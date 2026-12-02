@@ -48,9 +48,9 @@ Every material has a **generic ID**, shared by all lessons (`lessons/materials.j
   "name": { "en": "Clear container", "fil": "Malinaw na lalagyan", "hil": "Matin-aw nga sudlanan" },
   "category": "container",
   "detectClasses": ["cup", "wine glass", "beaker", "cup_clear"],
-  "roles": ["beaker"],
+  "roleLabel": { "en": "beaker", "fil": "beaker", "hil": "beaker" },
   "substitutes": [
-    { "id": "bottle_cut", "quality": 0.8 },
+    { "id": "bottle", "quality": 0.8 },
     { "id": "bowl", "quality": 0.5 }
   ],
   "virtual": true,
@@ -61,51 +61,62 @@ Every material has a **generic ID**, shared by all lessons (`lessons/materials.j
 | Field | Meaning |
 |-------|---------|
 | `detectClasses` | Detector classes that count as this material. The v0 model uses COCO names such as `cup` and `bottle`; later custom models add `beaker`, `calamansi`, and others. |
-| `roles` | Lab equipment this item can stand in for. These roles drive the AR label, e.g. "Cup → beaker". |
+| `roleLabel` | The lab equipment this item stands in for. It drives the AR label, e.g. "Cup → beaker". |
 | `substitutes` | Other materials that can replace this one, each with a **quality**: `1.0` exact, `0.8` good, `0.5` workable. |
 | `virtual` | Whether the app can provide a virtual version (fill the gap). |
-| `estimatedCostPHP` | Used for the low-cost kit guide. |
+| `estimatedCostPHP` | Used for the low-cost kit guide and the "get one more thing" card. |
+
+A catalog entry (`lessons/catalog.json`) can also say **how many** of a required material it needs (`"quantities": { "container_clear": 5 }`) and list **its own substitutes** for a material (`"substitutes": { "pencil": [] }`), which replace the material's general list for that experiment only. A spoon can be the "bent object" in the refraction test, but not stand in for the pencil in the conductor test, where graphite is the point.
 
 ## 4. Scoring (explainable)
 
-For each experiment *e* with required materials *R* and optional materials *O*:
+Implemented in `apps/web/src/features/finder/score.ts` and unit-tested.
 
-**Availability of a material** *a(m)*, taking the best of:
+**What the group has.** Camera detections count as seen (3 cups in view = 3). An item ticked by hand means "we have this" and counts as enough for any experiment.
 
-| Situation | a(m) |
-|-----------|------|
-| Detected (confirmed over several frames) or ticked by hand | 1.0 |
-| A listed substitute is available | substitute quality (1.0 / 0.8 / 0.5) |
-| Not available, but the app has a virtual version | 0.3 |
-| Not available | 0 |
+**Availability of a material** *a(m)*. Required materials are checked in order and **each real item fills one role only** (one bottle can't be both the bottle and the cup):
+
+| Situation | a(m) | Card shows |
+|-----------|------|-----------|
+| Enough of it (e.g. 5 of 5 cups) | 1.0 | ✓ item ×5 |
+| Some, but fewer than needed (3 of 5 cups) | have / need (0.6) | "have 3 of 5 · can be added virtually" |
+| A substitute is available (the experiment's own list first, then the material's) | substitute quality (1.0 / 0.8 / 0.5) | "bottle used as clear container" |
+| Not available, but the app has a virtual version | 0.3 | "can be added virtually" |
+| Not available | 0 | cheapest substitute to get |
 
 **Score**
 
 ```
 coverage = Σ_{m∈R} a(m) / |R|
-missing  = number of m ∈ R that are not physically available (no real item, no substitute)
-optFrac  = fraction of optional materials physically available
-fit      = 1.0 same grade · 0.7 same grade band · 0.4 one grade away · 0.1 otherwise
-score    = 0.6·coverage + 0.3·fit + 0.1·optFrac − 0.15·missing
+gaps     = required items not fully covered (missing, partial, virtual, or a weak substitute < 0.7)
+optFrac  = fraction of optional materials available
+fit      = 1.0 listed grade · 0.7 inside the grade band or grade unknown · 0.4 one grade outside · 0.1 otherwise
+score    = 0.6·coverage + 0.3·fit + 0.1·optFrac − 0.15·gaps
 ```
 
 **Hard filters (not weights):**
 
-- Experiments above the allowed **safety level** are hidden. S2 (adult supervision) is shown only when the teacher enables it, and S3 is never shown.
-- Experiments outside the teacher's selected **grade band** are hidden when a class is active.
+- Experiments above the allowed **safety level** are hidden. S2 (adult supervision, e.g. the teacher pours hot water) follows the Settings switch **Teacher supervision**, which is on by default because the first lesson is S2; turning it off hides S2. S3 is never shown.
+- When the group has joined a class, experiments more than one grade outside the grade band are hidden.
 
 **Tiers**
 
 | Tier | Rule | Card shows |
 |------|------|-----------|
-| ✅ **Ready now** | `missing = 0` | "Start lesson" |
-| 🟡 **Almost** | `missing ∈ {1, 2}` | Each missing item with its cheapest substitute and an "Add virtual" option |
-| 🔵 **Virtual only** | `missing ≥ 3` and all missing items have a virtual version | "Try in Virtual Mode" |
-| (hidden) | Otherwise | — |
+| ✅ **Ready now** | no gaps | "Start lesson" |
+| 🟡 **Almost** | 1–2 gaps **and** at least one required item is on the table | each gap with a cheap fix and "can be added virtually" |
+| 🔵 **Try in Virtual Mode** | otherwise, if every gap can be filled virtually | "Try it in Virtual Mode" |
+| (hidden) | otherwise | — |
 
-Within a tier, results are sorted by score, then by fewer missing items, then by lower safety level.
+An empty table is therefore never "almost ready": with nothing physical, an experiment can only be a virtual one.
 
-**Explanation string.** Every card gets a sentence built from the score parts, for example: "4 of 5 items · cup used as beaker · missing: balloon (use a plastic bag) · Grade 6 Q1". Students and teachers can see why an experiment was suggested.
+**Order.** Tier, then score (rounded to 0.01 so near-ties are equal), then experiments with a guided lesson, then fewer gaps, then lower safety level, then id. Each step is a plain comparison, so the order is always the same.
+
+**Explanation.** Every card lists what the group has (with counts), what stands in for what, and what is still missing with the cheapest fix, plus grade, safety level, time and whether a guided lesson exists. Students and teachers can see why an experiment was suggested.
+
+**Get one more thing.** For each item the group lacks, the Finder tries adding it and counts how many experiments become ready (or move up a tier). The top three appear in a card with a rough price and a **We have it** button, so a teacher knows what to bring next time.
+
+**Custom lessons.** Lessons made with the lesson builder are not in the catalog, so the Finder builds entries for them from their materials, grades and timing (a copy keeps its base lesson's safety level).
 
 > This "use what you have" ranking is similar to how ingredient-based recipe suggestion works (overlap with the pantry, plus substitutions for missing items) [R70]. We use a simple rule-based score instead of a learned model, so that every suggestion can be explained and checked.
 
@@ -115,10 +126,14 @@ Within a tier, results are sorted by score, then by fewer missing items, then by
 - COCO has **no** classes for battery, wire, bulb, magnet, nail, balloon, salt, sugar, baking soda, vinegar, cabbage, mirror, or thermometer. These come from the **manual checklist** until our custom model is trained (see [COMPUTER-VISION](COMPUTER-VISION.md)).
 - A material counts as present only after **multi-frame confirmation**, which keeps the list from flickering.
 
-## 6. Requirements
+## 6. Ask Sinag what to try first (optional, online)
+
+When the app is online and the AI Teacher is configured, a **Ask Sinag what to try first** button sends the Finder's own suggestions (id, title, tier, missing items, grades, minutes) and the inventory names to the `ai-teacher` Edge Function (`kind: "pick"`). The model may only choose among those ids; it returns up to three picks, each with one sentence in the group's language, and anything else is dropped by a strict parser (`supabase/functions/ai-teacher/pick.ts`). Picks move to the top of their tier with the reason on the card. The rule-based list stays the source of truth and works offline; the AI never invents experiments, materials or safety levels.
+
+## 7. Requirements
 
 See PRD **FR-130 to FR-136**.
 
-## 7. Offline behavior
+## 8. Offline behavior
 
-The catalog, the material ontology, the detector, and the scoring all run on the device. The Finder works fully offline.
+The catalog, the material ontology, the detector, the scoring and the "get one more thing" card all run on the device. The Finder works fully offline; only the optional AI pick needs a connection.
