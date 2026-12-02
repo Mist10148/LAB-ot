@@ -404,5 +404,15 @@
     "cornerHint": "Ipabilin nga makita sang camera ang apat ka sulok",
     "none": "Wala pa sang leksyon nga nagakinahanglan sini.",
     "open": "I-print ang banig nga pang-reference"
+  },
+  "secondOpinion": {
+    "prompt": "Indi sigurado sa kolor? Ipasusi liwat sa AI.",
+    "ask": "Susiha liwat",
+    "asking": "Ginasusi…",
+    "agree": "Pareho ang kolor nga nakita sang AI sa {{region}}.",
+    "disagree": "Lain ang kolor nga nakita sang AI sa {{region}}. Tan-awa liwat.",
+    "unsure": "Indi matiyak sang AI ang kolor sa {{region}}. Tilawi sa mas masanag nga lugar.",
+    "advisory": "Laygay lang: wala nagabag-o ang resulta sang check. Pamangkot sa manunudlo kon indi sigurado.",
+    "error": "Wala ang AI subong. Gamita ang tsart sang kolor."
   }
 }

@@ -404,5 +404,15 @@
     "cornerHint": "Panatilihing kita ng camera ang apat na sulok",
     "none": "Wala pang aralin na nangangailangan nito.",
     "open": "I-print ang banig na pang-reference"
+  },
+  "secondOpinion": {
+    "prompt": "Hindi sigurado sa kulay? Ipasuri muli sa AI.",
+    "ask": "Suriin muli",
+    "asking": "Sinusuri…",
+    "agree": "Pareho ang kulay na nakikita ng AI sa {{region}}.",
+    "disagree": "Iba ang kulay na nakikita ng AI sa {{region}}. Tingnan muli.",
+    "unsure": "Hindi matiyak ng AI ang kulay sa {{region}}. Subukan sa mas maliwanag na lugar.",
+    "advisory": "Payo lamang: hindi nagbabago ang resulta ng check. Magtanong sa guro kung hindi sigurado.",
+    "error": "Hindi available ang AI ngayon. Gamitin ang tsart ng kulay."
   }
 }

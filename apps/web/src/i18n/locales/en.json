@@ -404,5 +404,15 @@
     "cornerHint": "Keep all four corner marks in the camera view",
     "none": "No lesson needs a reference mat yet.",
     "open": "Print the colour reference mat"
+  },
+  "secondOpinion": {
+    "prompt": "Not sure about this colour? Ask the AI to double-check.",
+    "ask": "Double-check",
+    "asking": "Checking…",
+    "agree": "The AI sees the same colour in {{region}}.",
+    "disagree": "The AI sees a different colour in {{region}}. Look again.",
+    "unsure": "The AI could not tell the colour in {{region}}. Try better light.",
+    "advisory": "Advice only: your check result does not change. Ask your teacher if unsure.",
+    "error": "The AI is not available right now. Use the colour chart instead."
   }
 }
