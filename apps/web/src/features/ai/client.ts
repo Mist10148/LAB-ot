@@ -6,12 +6,27 @@ import { functionsUrl, getAccessToken } from '@/lib/supabase'
 import type { TutorPayload } from './context'
 
 export class TutorUnavailableError extends Error {
-  constructor(reason: 'not_configured' | 'offline' | 'http' | 'rate_limited', detail?: string) {
+  constructor(reason: TutorFailure, detail?: string) {
     super(detail ? `${reason}: ${detail}` : reason)
     this.name = 'TutorUnavailableError'
     this.reason = reason
   }
-  reason: 'not_configured' | 'offline' | 'http' | 'rate_limited'
+  reason: TutorFailure
+}
+
+export type TutorFailure = 'not_configured' | 'offline' | 'http' | 'rate_limited' | 'provider' | 'timeout'
+
+/** One SSE data payload: text to append, the end marker, or a server error. */
+export function readChunk(data: string): { text?: string; done?: true; error?: string } {
+  if (data === '[DONE]') return { done: true }
+  try {
+    const obj = JSON.parse(data) as { text?: unknown; error?: unknown }
+    if (typeof obj.error === 'string') return { error: obj.error }
+    if (typeof obj.text === 'string' && obj.text) return { text: obj.text }
+  } catch {
+    /* malformed chunk: ignore */
+  }
+  return {}
 }
 
 /** Parse SSE text into data payloads. Returns parsed chunks and the unconsumed remainder. */
@@ -56,23 +71,32 @@ export async function askTutor(
   const decoder = new TextDecoder()
   let buffer = ''
   let full = ''
+  const handle = (events: string[]): boolean => {
+    for (const data of events) {
+      const c = readChunk(data)
+      if (c.done) return true
+      if (c.error) throw new TutorUnavailableError('provider', c.error)
+      if (c.text) {
+        full += c.text
+        onText(c.text)
+      }
+    }
+    return false
+  }
   for (;;) {
     const { value, done } = await reader.read()
-    if (done) break
+    if (done) {
+      // Flush the decoder and any last event that had no trailing blank line.
+      buffer += decoder.decode()
+      handle(parseSse(buffer + '\n\n').events)
+      break
+    }
     buffer += decoder.decode(value, { stream: true })
     const { events, rest } = parseSse(buffer)
     buffer = rest
-    for (const data of events) {
-      if (data === '[DONE]') return full
-      try {
-        const { text } = JSON.parse(data) as { text?: string }
-        if (text) {
-          full += text
-          onText(text)
-        }
-      } catch {
-        /* ignore malformed chunk */
-      }
+    if (handle(events)) {
+      void reader.cancel().catch(() => undefined)
+      return full
     }
   }
   return full
