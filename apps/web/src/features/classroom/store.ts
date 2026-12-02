@@ -80,7 +80,23 @@ export function assignmentFor(
   return assignments.find((a) => a.lessonId === lessonId && isOpen(a, now))
 }
 
+/**
+ * The cached class data is only valid for the class in the current token. Before auth
+ * has loaded (e.g. offline start-up) the cache is trusted, so lessons keep the
+ * teacher's settings offline.
+ */
+export function cacheMatches(
+  cachedClassId: string | null,
+  auth: { ready: boolean; classId: string | null },
+): boolean {
+  return !auth.ready || cachedClassId === auth.classId
+}
+
 export function useAssignment(lessonId: string | undefined): Assignment | undefined {
   const assignments = useClassroom((s) => s.assignments)
-  return lessonId ? assignmentFor(assignments, lessonId) : undefined
+  const cached = useClassroom((s) => s.classId)
+  const ready = useAuth((s) => s.ready)
+  const classId = useAuth((s) => s.classId)
+  if (!lessonId || !cacheMatches(cached, { ready, classId })) return undefined
+  return assignmentFor(assignments, lessonId)
 }

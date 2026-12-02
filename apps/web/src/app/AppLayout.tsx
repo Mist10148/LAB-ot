@@ -115,13 +115,24 @@ export function AppLayout() {
   useEffect(() => startAuth(), [])
   // Refresh the class's assignments and goal when the class changes or we come back online.
   const classId = useAuth((s) => s.classId)
+  const authReady = useAuth((s) => s.ready)
+  const cachedClassId = useClassroom((s) => s.classId)
   const refreshClass = useClassroom((s) => s.refresh)
+  const clearClass = useClassroom((s) => s.clear)
+  // Left or changed class (or signed out): drop the old class's assignments and goal.
+  useEffect(() => {
+    if (authReady && cachedClassId && cachedClassId !== classId) clearClass()
+  }, [authReady, cachedClassId, classId, clearClass])
   useEffect(() => {
     if (!classId) return
     void refreshClass()
-    const onOnline = () => void refreshClass()
-    window.addEventListener('online', onOnline)
-    return () => window.removeEventListener('online', onOnline)
+    const onWake = () => void refreshClass()
+    window.addEventListener('online', onWake)
+    window.addEventListener('focus', onWake)
+    return () => {
+      window.removeEventListener('online', onWake)
+      window.removeEventListener('focus', onWake)
+    }
   }, [classId, refreshClass])
   useEffect(() => {
     setMoreOpen(false)
