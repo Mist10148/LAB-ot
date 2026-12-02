@@ -204,12 +204,24 @@ Details: [docs/PHASE-TASKS.md](docs/PHASE-TASKS.md#build-status)
 
 ```
 sinag-lab/
-├─ apps/web/            # React PWA (student + teacher)
-├─ supabase/            # migrations (schema + RLS) and Edge Functions (ai-teacher)
-├─ ml/                  # training notebooks and export scripts
-├─ lessons/             # lesson JSON files + schema
-├─ twa/                 # Android (Bubblewrap) wrapper
-└─ docs/                # documentation
+├─ apps/web/                 # React PWA (student + teacher)
+│  ├─ public/models/         # ONNX detector + labels
+│  └─ src/
+│     ├─ features/finder/    # Experiment Finder (inventory, scoring)
+│     ├─ features/detection/ # YOLO worker, decoding, multi-frame confirmation
+│     ├─ features/color/     # white-card correction, Lab, CIEDE2000
+│     ├─ features/rules/     # step rule engine
+│     ├─ features/lesson/    # lesson player
+│     ├─ features/ai/        # AI Teacher client (context, SSE, safety filter)
+│     ├─ features/virtual/   # R3F / WebXR virtual bench
+│     ├─ features/assessment/# events, rubric scoring, stars
+│     ├─ features/dashboard/ # teacher aggregates, CSV, demo data
+│     └─ pages/              # routes
+├─ lessons/                  # materials.json, catalog.json, lesson JSON + schema
+├─ supabase/                 # migrations (schema + RLS) and ai-teacher Edge Function
+├─ ml/                       # detector export/training scripts
+├─ scripts/                  # asset sync, content validation, icon generation
+└─ docs/                     # documentation
 ```
 
 ## Safety first
