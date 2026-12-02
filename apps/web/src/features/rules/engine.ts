@@ -6,6 +6,13 @@
 import type { Check, Lesson, Material, Step } from '@/content/types'
 import type { Inventory } from '@/features/finder/inventory'
 
+/** Detector trust snapshot (see useDetector.health). */
+export interface DetectorTrust {
+  ready: boolean
+  fresh: boolean
+  labels: ReadonlySet<string>
+}
+
 export type MaterialSource = 'detected' | 'manual' | 'substitute' | 'virtual' | 'none'
 
 export interface MaterialState {
@@ -29,6 +36,16 @@ export interface CheckContext {
   acknowledged: ReadonlySet<string>
   /** Check ids the group confirmed by self-report. */
   selfReports: ReadonlySet<string>
+  /** Absent when there is no camera (Virtual Mode) or the detector never started. */
+  detector?: DetectorTrust
+}
+
+/**
+ * Can the camera vouch that `detectClass` is NOT on the table? Only if the detector is
+ * running, has fresh results, and its model can actually recognize that class.
+ */
+export function cameraCanRuleOut(detectClass: string, d: DetectorTrust | undefined): boolean {
+  return !!d && d.ready && d.fresh && d.labels.has(detectClass)
 }
 
 export type CheckOutcome = 'pass' | 'fail' | 'uncertain'
@@ -58,7 +75,11 @@ export function evaluateCheck(check: Check, ctx: CheckContext): CheckOutcome {
       return n >= check.min && (check.max === undefined || n <= check.max) ? 'pass' : 'fail'
     }
     case 'absent':
-      return ctx.detectedClasses.has(check.detectClass) ? 'fail' : 'pass'
+      if (ctx.detectedClasses.has(check.detectClass)) return 'fail'
+      if (cameraCanRuleOut(check.detectClass, ctx.detector)) return 'pass'
+      // The camera can't prove it is gone (no detector, stale frames, or the model
+      // doesn't know the class): the group must confirm it themselves.
+      return ctx.selfReports.has(check.id) ? 'pass' : 'uncertain'
     case 'color_in': {
       const c = ctx.colors[check.region]
       if (!c || c.label === null) return 'uncertain'

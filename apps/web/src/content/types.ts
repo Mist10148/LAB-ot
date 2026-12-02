@@ -131,7 +131,7 @@ interface CheckBase {
 export type Check =
   | (CheckBase & { type: 'present'; material: string; min?: number })
   | (CheckBase & { type: 'count'; material: string; min: number; max?: number })
-  | (CheckBase & { type: 'absent'; detectClass: string })
+  | (CheckBase & { type: 'absent'; detectClass: string; /** Self-confirm text when the camera can't rule it out. */ confirm?: LStr })
   | (CheckBase & { type: 'color_in'; region: string; labels: string[] })
   | (CheckBase & { type: 'color_changed'; region: string })
   | (CheckBase & { type: 'order'; after: string })

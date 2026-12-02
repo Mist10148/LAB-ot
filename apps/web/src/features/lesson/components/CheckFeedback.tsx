@@ -24,7 +24,7 @@ export function CheckFeedback({
 }: {
   step: Step
   result: StepResult
-  /** Number of hints already shown for this step. */
+  /** Number of hints already shown for the current issue. */
   hintIndex: number
   onHint: () => void
 }) {
@@ -47,7 +47,9 @@ export function CheckFeedback({
       <p className={cn('flex items-center gap-2 text-lg font-extrabold', s.color)}>
         <s.Icon className="size-7" aria-hidden /> {t(s.key)}
       </p>
-      {result.status === 'uncertain' && <p>{t('player.uncertainBody')}</p>}
+      {result.status === 'uncertain' && (
+        <p>{issue?.type === 'absent' ? t('player.confirmAbsentBody') : t('player.uncertainBody')}</p>
+      )}
       {issue && result.status !== 'correct' && result.status !== 'uncertain' && (
         <p className="text-base font-semibold">{tr(issue.fail, locale)}</p>
       )}

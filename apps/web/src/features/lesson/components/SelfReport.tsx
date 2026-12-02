@@ -1,21 +1,35 @@
-import { CheckSquare, Square } from 'lucide-react'
+import { CheckSquare, ShieldAlert, Square } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { tr } from '@/content'
 import type { Check } from '@/content/types'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 
-/** Self-report confirmations for steps the camera cannot verify (FR-25). */
+/**
+ * Self-report confirmations for steps the camera cannot verify (FR-25). Forbidden-item
+ * (`absent`) checks are listed too when the camera can't rule the item out, so a safety
+ * check never passes silently.
+ */
 export function SelfReport({
   checks,
   confirmed,
   onToggle,
+  canRuleOut = () => false,
 }: {
   checks: Check[]
   confirmed: string[]
   onToggle: (id: string, on: boolean) => void
+  /** True when the camera itself can prove the forbidden class is absent. */
+  canRuleOut?: (detectClass: string) => boolean
 }) {
+  const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
-  const items = checks.filter((c): c is Extract<Check, { type: 'self_report' }> => c.type === 'self_report')
+  const items = checks.flatMap((c) => {
+    if (c.type === 'self_report') return [{ id: c.id, text: tr(c.question, locale), safety: false }]
+    if (c.type === 'absent' && !canRuleOut(c.detectClass))
+      return [{ id: c.id, text: c.confirm ? tr(c.confirm, locale) : t('player.confirmAbsent'), safety: true }]
+    return []
+  })
   if (!items.length) return null
   return (
     <div className="space-y-2">
@@ -31,8 +45,13 @@ export function SelfReport({
               on ? 'border-brand-700 bg-brand-50' : 'border-slate-200 bg-white',
             )}
           >
-            {on ? <CheckSquare className="size-6 text-brand-700" aria-hidden /> : <Square className="size-6 text-slate-400" aria-hidden />}
-            {tr(c.question, locale)}
+            {on ? (
+              <CheckSquare className="size-6 shrink-0 text-brand-700" aria-hidden />
+            ) : (
+              <Square className="size-6 shrink-0 text-slate-400" aria-hidden />
+            )}
+            <span className="flex-1">{c.text}</span>
+            {c.safety && <ShieldAlert className="size-5 shrink-0 text-danger" aria-hidden />}
           </button>
         )
       })}

@@ -27,8 +27,27 @@ describe('evaluateCheck', () => {
 
   it('absent fails when a forbidden class is detected', () => {
     const check: Check = { id: 'a', type: 'absent', detectClass: 'bleach_bottle', fail }
-    expect(evaluateCheck(check, ctx())).toBe('pass')
     expect(evaluateCheck(check, ctx({ detectedClasses: new Set(['bleach_bottle']) }))).toBe('fail')
+    // Detected beats a self-report.
+    expect(
+      evaluateCheck(check, ctx({ detectedClasses: new Set(['bleach_bottle']), selfReports: new Set(['a']) })),
+    ).toBe('fail')
+  })
+
+  it('absent only passes on the camera when the detector can really see that class', () => {
+    const check: Check = { id: 'a', type: 'absent', detectClass: 'bleach_bottle', fail }
+    const trusted = { ready: true, fresh: true, labels: new Set(['bleach_bottle']) }
+    expect(evaluateCheck(check, ctx({ detector: trusted }))).toBe('pass')
+    expect(evaluateCheck(check, ctx({ detector: { ...trusted, fresh: false } }))).toBe('uncertain')
+    expect(evaluateCheck(check, ctx({ detector: { ...trusted, ready: false } }))).toBe('uncertain')
+    // The v0 COCO model has no bleach class: never a silent pass.
+    expect(evaluateCheck(check, ctx({ detector: { ...trusted, labels: new Set(['bottle']) } }))).toBe('uncertain')
+    expect(evaluateCheck(check, ctx())).toBe('uncertain')
+  })
+
+  it('absent passes on a self-report when the camera cannot vouch', () => {
+    const check: Check = { id: 'a', type: 'absent', detectClass: 'bleach_bottle', fail }
+    expect(evaluateCheck(check, ctx({ selfReports: new Set(['a']) }))).toBe('pass')
   })
 
   it('color_in passes, fails or is uncertain', () => {
@@ -78,7 +97,7 @@ describe('evaluateStep', () => {
   })
 
   it('is correct when all checks pass', () => {
-    expect(evaluateStep(step, ctx({ materials: { cup: { count: 3, source: 'detected' } } })).status).toBe('correct')
+    expect(evaluateStep(step, ctx({ materials: { cup: { count: 3, source: 'detected' } }, detector: { ready: true, fresh: true, labels: new Set(['bleach_bottle']) } })).status).toBe('correct')
   })
 })
 
