@@ -43,6 +43,7 @@ describe('joinErrorReason', () => {
     expect(joinErrorReason('54000')).toBe('rate')
     expect(joinErrorReason('22023')).toBe('name')
     expect(joinErrorReason('XX000')).toBe('error')
+    expect(joinErrorReason('28000')).toBe('error') // not signed in is not "you are a teacher"
   })
 })
 

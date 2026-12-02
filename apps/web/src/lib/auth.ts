@@ -155,6 +155,8 @@ export function joinErrorReason(code: string | undefined): JoinError {
       return 'name'
     case '42501':
       return 'teacher'
+    case '28000': // not signed in
+      return 'error'
     default:
       return 'error'
   }
@@ -173,6 +175,8 @@ export async function joinClass(code: string, groupName: string): Promise<JoinRe
     p_group_name: groupName,
   })
   if (error) return { ok: false, reason: joinErrorReason(error.code) }
+  // A wrong or closed code returns null (raising would roll back the attempt log).
+  if (!data) return { ok: false, reason: 'invalid' }
   await refresh()
   return { ok: true, classId: String(data) }
 }
