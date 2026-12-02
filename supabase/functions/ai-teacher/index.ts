@@ -26,6 +26,10 @@ import type { LLMAdapter, TutorPayload } from './types.ts'
 
 const env = (k: string) => Deno.env.get(k) ?? undefined
 const MAX_TOKENS = Number(env('LLM_MAX_OUTPUT_TOKENS') ?? 400)
+// Gemini thinking budget (tokens). Default 0: short tutoring replies don't need it and
+// thinking tokens would otherwise eat the output budget. Unset with LLM_THINKING_BUDGET=.
+const THINKING_BUDGET =
+  env('LLM_THINKING_BUDGET') === '' ? undefined : Number(env('LLM_THINKING_BUDGET') ?? 0)
 const RATE_PER_MIN = Number(env('LLM_RATE_LIMIT_PER_GROUP_PER_MIN') ?? 6)
 // Demo deployments may allow signed-in devices that have not joined a class yet.
 const ALLOW_UNJOINED = env('AI_ALLOW_UNJOINED') === 'true'
@@ -109,8 +113,11 @@ Deno.serve(async (req) => {
           system: buildSecondOpinionPrompt(so),
           messages: [{ role: 'user', text: `Check ${clean(so.region, 40)}.` }],
           image: so.image,
-          maxOutputTokens: 120,
+          maxOutputTokens: 160,
           model,
+          thinkingBudget: THINKING_BUDGET,
+          // Stop the provider if the student closes the app mid-request.
+          signal: req.signal,
         }))
           text += chunk
       } catch (e) {
@@ -168,6 +175,7 @@ Deno.serve(async (req) => {
             maxOutputTokens: MAX_TOKENS,
             model,
             signal: upstream.signal,
+            thinkingBudget: THINKING_BUDGET,
           })) {
             if (closed) break
             chars += text.length

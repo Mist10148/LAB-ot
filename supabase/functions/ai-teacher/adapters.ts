@@ -23,10 +23,17 @@ export class GeminiAdapter implements LLMAdapter {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: req.system }] },
         contents,
-        generationConfig: { maxOutputTokens: req.maxOutputTokens, temperature: 0.4 },
+        generationConfig: {
+          maxOutputTokens: req.maxOutputTokens,
+          temperature: 0.4,
+          ...(req.thinkingBudget === undefined
+            ? {}
+            : { thinkingConfig: { thinkingBudget: req.thinkingBudget } }),
+        },
       }),
     })
     if (!res.ok || !res.body) throw new Error(`gemini ${res.status}: ${await res.text()}`)
+    let produced = false
     for await (const data of readSse(res.body)) {
       let json
       try {
@@ -35,8 +42,20 @@ export class GeminiAdapter implements LLMAdapter {
         continue // skip malformed chunk
       }
       if (json?.error) throw new Error(`gemini stream error: ${json.error.message ?? 'unknown'}`)
-      const parts = json?.candidates?.[0]?.content?.parts ?? []
-      for (const p of parts) if (typeof p.text === 'string' && p.text) yield p.text
+      const block = json?.promptFeedback?.blockReason
+      if (block) throw new Error(`gemini blocked the prompt: ${block}`)
+      const cand = json?.candidates?.[0]
+      for (const p of cand?.content?.parts ?? [])
+        // Skip thought summaries if a model returns them; only the answer is shown.
+        if (typeof p.text === 'string' && p.text && !p.thought) {
+          produced = true
+          yield p.text
+        }
+      const finish = cand?.finishReason as string | undefined
+      // A safety stop or an exhausted budget with nothing said must reach the caller as an
+      // error (the app then shows a prepared hint), not end as an empty reply.
+      if (finish && finish !== 'STOP' && !produced)
+        throw new Error(`gemini finished without text: ${finish}`)
     }
   }
 }

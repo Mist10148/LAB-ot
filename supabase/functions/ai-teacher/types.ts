@@ -44,6 +44,11 @@ export interface TutorRequest {
   model: string
   /** Aborted when the student closes the panel, so the provider stops generating. */
   signal?: AbortSignal
+  /**
+   * Gemini "thinking" token budget. Thinking tokens come out of maxOutputTokens, so a
+   * short tutoring reply could end empty; 0 turns thinking off (LLM_THINKING_BUDGET).
+   */
+  thinkingBudget?: number
 }
 
 export interface LLMAdapter {
