@@ -89,12 +89,13 @@ One group's attempt at one assignment.
 | `id` | uuid PK | Generated on the device |
 | `group_id` | uuid FK | Defaults to `auth.uid()` (anonymous group session) |
 | `assignment_id` | uuid FK null | Set when the lesson was assigned by a teacher |
-| `class_code` | text null | Links the session to a class for teacher visibility |
+| `class_id` | uuid FK null | The group's class when the session was created; teacher policies key on it, and a group can only write its own class (`class_id = jwt class_id`) |
+| `class_code` | text null | Kept for display; not used for access |
 | `lesson_id` | text | Lesson slug |
 | `group_name` | text | Copied from the device (no personal names) |
 | `mode` | text | Mode chosen |
 | `status` | text | `in_progress` / `completed` / `abandoned` |
-| `score` | jsonb null | Rubric result computed on the device (recomputed server-side later) |
+| `score` | jsonb null | Rubric result computed on the device. Only a teacher may change it after the first write (trigger `guard_session_score`); a server recompute is planned |
 | `current_step_id` | text | For the live dashboard |
 | `flag` | text null | `stuck` / `safety` |
 | `started_at`, `updated_at`, `completed_at` | timestamptz | |
@@ -106,7 +107,7 @@ An append-only process log (see [ASSESSMENT §3](ASSESSMENT.md#3-events-we-recor
 |--------|------|-------|
 | `id` | uuid PK | **Client-generated**, so retries are idempotent |
 | `session_id` | uuid FK | |
-| `type` | text | e.g. `check_attempt`, `hint_used`, `prediction_made` |
+| `type` | text | e.g. `check_attempt`, `hint_used`, `prediction_made` (checked against the list in [ASSESSMENT §3](ASSESSMENT.md#3-events-we-record)) |
 | `step_id` | text | |
 | `payload` | jsonb | Type-specific data (no images, no names) |
 | `client_ts` | timestamptz | Device time |
@@ -122,14 +123,21 @@ An append-only process log (see [ASSESSMENT §3](ASSESSMENT.md#3-events-we-recor
 | `competencies` | jsonb | Competency → level |
 | `computed_at` | timestamptz | |
 
-### `class_goals` (stretch)
+### `class_goals` (Challenge Mode)
 | Column | Type | Notes |
 |--------|------|-------|
 | `id` | uuid PK | |
-| `class_id` | uuid FK | |
-| `title` | text | "Earn 100 safety stars" |
-| `metric` | text | `safety_stars` / `lessons_completed` |
+| `class_id` | uuid FK | Groups of the class can read it |
+| `title` | text | "Light the class lantern" |
+| `metric` | text | `safety_stars` / `process_stars` / `lessons_completed` |
 | `target` | int | |
+| `starts_on`, `ends_on` | date | The goal's period (`ends_on` null = open-ended) |
+| `created_at` | timestamptz | |
+
+Progress comes from `class_goal_progress(goal_id)`, a security-definer function that returns **one number** for the whole class. Groups never see each other's sessions or a per-group breakdown.
+
+### `join_attempts` (no client access)
+One row per `join_class` call, used to slow down join-code guessing (10 tries per 10 minutes per device).
 
 ### `ai_usage` (for rate limiting; no content stored)
 | Column | Type | Notes |
@@ -138,6 +146,19 @@ An append-only process log (see [ASSESSMENT §3](ASSESSMENT.md#3-events-we-recor
 | `ts` | timestamptz | |
 | `provider`, `model` | text | |
 | `tokens_in`, `tokens_out` | int | |
+
+### Functions (RPC)
+
+| Function | Called by | What it does |
+|----------|-----------|--------------|
+| `create_class(name, grade)` | Teacher | Creates a class with a unique 6-character join code (retries on a clash) |
+| `join_class(code, group_name)` | Anonymous group | Checks the code is open, the name is not blank, and the attempt limit; creates or moves the `groups` row. The app then refreshes the session so the new `class_id` claim applies |
+| `class_goal_progress(goal_id)` | Group or teacher of that class | One total for a class goal |
+| `purge_old_ai_usage()` | Scheduled | Deletes old rate-limit rows ([§9](#9-retention)) |
+
+### Realtime
+
+`sessions` is in the `supabase_realtime` publication. The teacher dashboard subscribes to changes for its class (RLS still applies), so the live grid updates without polling.
 
 ## 4. Roles and authentication
 
@@ -198,27 +219,39 @@ Events are **insert-only** for groups (no update or delete), which keeps the pro
 
 ## 6. Local storage (device, Dexie)
 
+Database `sinag-lab` (`apps/web/src/lib/db.ts`):
+
 ```ts
 db.version(1).stores({
-  lessons:  'id, version',               // cached lesson JSON
-  sessions: 'id, assignmentId, status',  // local copy of the session
-  events:   'id, sessionId, type',       // all events (local history)
-  outbox:   'id, table, createdAt',      // pending writes to Supabase
-  settings: 'key'                        // language, class code, group id
-});
+  sessions: 'id, lessonId, status, updatedAt', // local copy of each session (with paused player state)
+  events:   'id, sessionId, type, clientTs',   // all events (local history)
+  outbox:   'id, table, createdAt',            // pending writes to Supabase
+})
+db.version(2).stores({
+  deadletter: 'id, table, createdAt',          // outbox rows that failed too often (kept for retry)
+})
+db.version(3).stores({
+  lessons: 'id, updatedAt',                    // custom lessons from the lesson builder
+})
 ```
+
+- **Settings** (language, theme, group name, hint level, privacy notice) are small and read at start-up, so they live in `localStorage` (`sinag-settings`).
+- **Classroom data** (the class's assignments and goal snapshot) is cached in `localStorage` (`sinag-classroom`) so assigned lessons and the lantern work offline.
+- **Built-in lessons** are bundled into the app and precached by the service worker; they are not copied into Dexie.
+- **Challenge Mode** keeps no store of its own: points, medals and science days are computed from `sessions` and `events`. Bug-hunt events use the session id `challenge:<lesson>:<challenge>` and are never queued in `outbox`.
 
 ## 7. Sync protocol
 
 1. Every write goes to the local table **and** to `outbox` in one Dexie transaction.
 2. The sync worker flushes `outbox` when:
    - the `online` event fires,
-   - the app regains focus,
-   - Background Sync fires (Chromium), or
+   - the app regains focus, or
    - every 30 s while online.
-3. Each item is **upserted** using its client UUID, so sending it twice does no harm.
-4. On success the item is removed from `outbox`. On failure it is retried with exponential backoff.
-5. Scores are recomputed on the device for instant feedback, and **recomputed by the server** (SQL function or Edge Function) from events. The teacher's dashboard uses the server values.
+   (Background Sync is not used: it is Chromium-only, and the triggers above cover the classroom case.)
+3. Each batch sends **session rows before their events**, and each item is **upserted** using its client UUID, so sending it twice does no harm.
+4. A session re-saved while an upload is in flight bumps its `rev`; the outbox row is deleted only if `rev` is unchanged, so an unsent update is never lost.
+5. On failure an item is retried with exponential backoff (`nextAttemptAt`). After too many failures it moves to `deadletter`, which Settings shows with a **Retry** button.
+6. Scores are computed on the device for instant feedback. A server-side recompute from events is planned (P6-08); until then the teacher can adjust a score.
 
 ## 8. Exports
 
