@@ -155,3 +155,28 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# ---------------------------------------------------------------
+# Sinag Lab
+# ---------------------------------------------------------------
+
+# Hackathon reference material (kept locally, not redistributed)
+Guidelines-Code-99-CSS-Hackathon-2027*.pdf
+
+# ML training artifacts (models are published via releases, not git)
+ml/runs/
+ml/datasets/
+ml/weights/
+*.pt
+*.onnx.tmp
+
+# Android / TWA build output
+twa/app/build/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Supabase local
+supabase/.branches
+supabase/.temp
