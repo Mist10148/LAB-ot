@@ -231,10 +231,13 @@ flowchart LR
 
 Everything **above this line (P0–P6)** is required for Demo Day. Everything below is stretch, quality, or release work.
 
-If time runs short, **cut in this order** (last item cut first):
+If time runs short:
 
-1. P7 lesson builder → 2. P7 Challenge Mode puzzles → 3. P7 circuits Full Kit/Improvised → 4. P7 Paper Mode.
-2. Within the MVP, these may be simplified but not removed: dashboard group detail (P6-11) → a simple list; AI second opinion (P4-12) → off; HIL audio clips (P4-13) → text only.
+- **Cut stretch work in this order:** P7 lesson builder first, then Challenge Mode puzzles, then circuit detection for Full Kit/Improvised, and Paper Mode last.
+- **Simplify (don't remove) inside the MVP:**
+  - dashboard group detail (P6-11) → a simple list
+  - AI second opinion (P4-12) → off
+  - HIL audio clips (P4-13) → text only
 
 **Never cut:** safety checks, offline lesson completion, the AI Teacher fallback, P8 device testing, or P9 submission tasks.
 
