@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { flags } from '@/lib/flags'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
   Check,
@@ -7,6 +8,7 @@ import {
   Monitor,
   Moon,
   Palette,
+  PencilRuler,
   ShieldCheck,
   Smartphone,
   Sun,
@@ -230,6 +232,11 @@ export function SettingsPage() {
                 onChange={(hintLevel) => s.update({ hintLevel })}
               />
             </Field>
+            {flags.lessonBuilder && (
+              <ButtonLink to="/builder" size="sm" variant="outline">
+                <PencilRuler className="size-4" aria-hidden /> {t('builder.open')}
+              </ButtonLink>
+            )}
           </Section>
 
           <SyncCard />

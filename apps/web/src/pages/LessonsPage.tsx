@@ -1,8 +1,10 @@
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, Clock, GraduationCap } from 'lucide-react'
+import { ArrowRight, Clock, GraduationCap, PencilRuler } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Badge } from '@/components/ui/badge'
+import { ButtonLink } from '@/components/ui/button'
+import { flags } from '@/lib/flags'
 import { PageHeader } from '@/components/ui/page'
 import { lessons, materialById, tr } from '@/content'
 import { db } from '@/lib/db'
@@ -29,7 +31,17 @@ export function LessonsPage() {
   )
   return (
     <div className="space-y-6">
-      <PageHeader title={t('lessons.title')} subtitle={t('lessons.subtitle')} />
+      <PageHeader
+        title={t('lessons.title')}
+        subtitle={t('lessons.subtitle')}
+        actions={
+          flags.lessonBuilder && (
+            <ButtonLink to="/builder" size="sm" variant="ghost">
+              <PencilRuler className="size-4" aria-hidden /> {t('builder.open')}
+            </ButtonLink>
+          )
+        }
+      />
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {ordered.map((l) => {
           const icons = l.materials
