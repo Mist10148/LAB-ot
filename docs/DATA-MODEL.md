@@ -11,7 +11,7 @@ This document describes what Sinag Lab stores, where it is stored, who can acces
 1. **Minimum data.** We store groups (a group name plus a class code), not individual student profiles. No student names are required.
 2. **Local first.** Everything a group does is written to the device (IndexedDB) first and synced later.
 3. **Least privilege.** Row Level Security (RLS) on every table. A group sees only its own data. A teacher sees only their own classes.
-4. **No images in the database.** Camera frames are not stored. The only exception is optional evidence photos for `self_report` steps, which are kept in private storage and auto-deleted after 30 days.
+4. **No images in the database.** Camera frames and the pictures sent to the AI Teacher are never stored. (Optional evidence photos for `self_report` steps are a possible future feature; there is no storage bucket today.)
 
 ## 2. Entity relationship
 
@@ -24,13 +24,12 @@ erDiagram
     GROUPS ||--o{ SESSIONS : runs
     ASSIGNMENTS ||--o{ SESSIONS : "attempted in"
     SESSIONS ||--o{ EVENTS : logs
-    SESSIONS ||--o| SCORES : "summarized by"
     CLASSES ||--o{ CLASS_GOALS : has
 ```
 
 ## 3. Tables (Postgres, Supabase)
 
-> Implemented in [`supabase/migrations/`](../supabase/migrations/). Teacher visibility of sessions is resolved through `class_code` → `classes.join_code`.
+> Implemented in [`supabase/migrations/`](../supabase/migrations/). Teacher visibility of sessions is resolved through `sessions.class_id`: teacher policies check that the class belongs to them.
 
 ### `teachers`
 | Column | Type | Notes |
@@ -61,6 +60,8 @@ erDiagram
 | `created_at` | timestamptz | |
 
 ### `lessons`
+Reserved for sharing teacher-made lessons between devices. Today the built-in lessons are bundled into the app and custom lessons stay on the teacher's device, so the app does not read this table.
+
 | Column | Type | Notes |
 |--------|------|-------|
 | `id` | text PK | Lesson slug (`red-cabbage-ph`) |
@@ -74,7 +75,7 @@ erDiagram
 |--------|------|-------|
 | `id` | uuid PK | |
 | `class_id` | uuid FK | |
-| `lesson_id` | text FK | |
+| `lesson_id` | text | Lesson slug. No foreign key: built-in lessons are bundled in the app, not stored in `lessons` |
 | `allowed_modes` | text[] | e.g. `{full_kit,improvised,virtual}` |
 | `ai_language` | text | `en` / `fil` / `hil` / `auto` |
 | `hint_level` | text | `strict` / `balanced` / `supportive` |
@@ -95,7 +96,8 @@ One group's attempt at one assignment.
 | `group_name` | text | Copied from the device (no personal names) |
 | `mode` | text | Mode chosen |
 | `status` | text | `in_progress` / `completed` / `abandoned` |
-| `score` | jsonb null | Rubric result computed on the device. Only a teacher may change it after the first write (trigger `guard_session_score`); a server recompute is planned |
+| `score` | jsonb null | Rubric result (criteria, total, level, stars, stats; see [ASSESSMENT §4](ASSESSMENT.md)). Trigger `guard_session_score` (before insert and update): a group's score is accepted only with `status = completed` and is frozen after that; teachers and the service role may change it |
+| `score_source` | text null | `client` (computed on the device, advisory), `server` (recomputed from the events by the `score-session` Edge Function) or `teacher` (adjusted by the teacher, never overwritten) |
 | `current_step_id` | text | For the live dashboard |
 | `flag` | text null | `stuck` / `safety` |
 | `started_at`, `updated_at`, `completed_at` | timestamptz | |
@@ -113,15 +115,7 @@ An append-only process log (see [ASSESSMENT §3](ASSESSMENT.md#3-events-we-recor
 | `client_ts` | timestamptz | Device time |
 | `server_ts` | timestamptz | default `now()` |
 
-### `scores`
-| Column | Type | Notes |
-|--------|------|-------|
-| `session_id` | uuid PK FK | |
-| `criteria` | jsonb | Per-criterion points (rubric) |
-| `total` | numeric | |
-| `stars` | int | |
-| `competencies` | jsonb | Competency → level |
-| `computed_at` | timestamptz | |
+> There is no separate `scores` table: the score is the `sessions.score` column above.
 
 ### `class_goals` (Challenge Mode)
 | Column | Type | Notes |
@@ -134,10 +128,10 @@ An append-only process log (see [ASSESSMENT §3](ASSESSMENT.md#3-events-we-recor
 | `starts_on`, `ends_on` | date | The goal's period (`ends_on` null = open-ended) |
 | `created_at` | timestamptz | |
 
-Progress comes from `class_goal_progress(goal_id)`, a security-definer function that returns **one number** for the whole class. Groups never see each other's sessions or a per-group breakdown.
+Progress comes from `class_goal_progress(goal_id)`, a security-definer function that returns **one number** for the whole class. Groups never see each other's sessions or a per-group breakdown. Star goals count only `server` or `teacher` scores, so a forged client score can't fill the lantern; dates are compared in Philippine time.
 
 ### `join_attempts` (no client access)
-One row per `join_class` call, used to slow down join-code guessing (10 tries per 10 minutes per device).
+One row per **failed** `join_class` call (`user_id`, `ip`, `ts`), used to slow down join-code guessing: 10 failed tries per anonymous user and 40 per network address in 10 minutes. `join_class` returns null for a wrong code instead of raising, so the row is not rolled back. Rows older than a day are purged.
 
 ### `ai_usage` (for rate limiting; no content stored)
 | Column | Type | Notes |
@@ -154,7 +148,14 @@ One row per `join_class` call, used to slow down join-code guessing (10 tries pe
 | `create_class(name, grade)` | Teacher | Creates a class with a unique 6-character join code (retries on a clash) |
 | `join_class(code, group_name)` | Anonymous group | Checks the code is open, the name is not blank, and the attempt limit; creates or moves the `groups` row. The app then refreshes the session so the new `class_id` claim applies |
 | `class_goal_progress(goal_id)` | Group or teacher of that class | One total for a class goal |
-| `purge_old_ai_usage()` | Scheduled | Deletes old rate-limit rows ([§9](#9-retention)) |
+| `purge_old_ai_usage()` | Scheduled | Deletes old rate-limit and join-attempt rows ([§9](#9-retention)) |
+
+### Edge Functions
+
+| Function | Called by | What it does |
+|----------|-----------|--------------|
+| `ai-teacher` | Group or teacher | The AI Teacher ([AI-TEACHER](AI-TEACHER.md)) |
+| `score-session` | Group (after sync) or teacher (dashboard) | Recomputes the score of completed sessions the caller may read, from the synced events, with the same shared scoring module as the app (`supabase/functions/_shared/scoring.ts`), and stores it with `score_source = 'server'` (P6-08) |
 
 ### Realtime
 
@@ -164,58 +165,35 @@ One row per `join_class` call, used to slow down join-code guessing (10 tries pe
 
 | Role | How they sign in | JWT claim `user_role` |
 |------|------------------|-----------------------|
-| Teacher | Email + password or magic link | `teacher` |
+| Teacher | Email + password | `teacher` |
 | Group | Anonymous sign-in, then an RPC `join_class(code, group_name)` creates the `groups` row | `group` |
 
-A **custom access token hook** (a Postgres function) adds `user_role` and, for groups, `class_id` to the JWT. Policies read these claims with `auth.jwt()` and do not query role tables. This avoids slow or recursive policies [R47][R48].
+A **custom access token hook** (a Postgres function) adds `user_role` and, for groups, `class_id` to the JWT. Policies read these claims through `jwt_role()` and `jwt_class_id()` instead of querying role tables, which avoids slow or recursive policies [R47][R48]. Teacher policies additionally check class ownership with an indexed subquery on `classes`.
 
-## 5. Row Level Security (examples)
+## 5. Row Level Security
+
+RLS is enabled on every table. The policies in the migrations, in short:
+
+| Table | Group (anonymous, joined a class) | Teacher |
+|-------|-----------------------------------|---------|
+| `teachers` | none | read, update and delete own profile; create it (not when anonymous) |
+| `classes` | none (joins through `join_class`) | full access to own classes |
+| `groups` | read itself | read and remove groups in own classes |
+| `assignments`, `class_goals` | read those of its class | manage those of own classes |
+| `sessions` | read, insert and update its own; `class_id` must be null or its JWT class; **no delete** | read and update sessions whose `class_id` is one of their classes |
+| `events` | insert and read on its own sessions; **insert-only** (no update or delete) | read events of sessions in their classes |
+| `join_attempts`, `ai_usage` | none | none |
 
 ```sql
--- Enable RLS everywhere
-alter table classes  enable row level security;
-alter table groups   enable row level security;
-alter table sessions enable row level security;
-alter table events   enable row level security;
-alter table scores   enable row level security;
-
--- Teachers manage their own classes
-create policy "teacher owns class" on classes
-  for all using (teacher_id = auth.uid())
-  with check (teacher_id = auth.uid());
-
--- Groups read only their own group row
-create policy "group reads self" on groups
-  for select using (id = auth.uid());
-
--- Teachers read groups in their classes
-create policy "teacher reads groups" on groups
+-- Example: teachers read sessions of their own classes
+create policy "teacher reads class sessions" on public.sessions
   for select using (
-    (auth.jwt() ->> 'user_role') = 'teacher'
-    and class_id in (select id from classes where teacher_id = auth.uid())
-  );
-
--- Groups write their own sessions and events
-create policy "group writes own sessions" on sessions
-  for all using (group_id = auth.uid()) with check (group_id = auth.uid());
-
-create policy "group inserts own events" on events
-  for insert with check (
-    session_id in (select id from sessions where group_id = auth.uid())
-  );
-
--- Teachers read sessions/events/scores for their classes
-create policy "teacher reads sessions" on sessions
-  for select using (
-    (auth.jwt() ->> 'user_role') = 'teacher'
-    and group_id in (
-      select g.id from groups g join classes c on c.id = g.class_id
-      where c.teacher_id = auth.uid()
-    )
+    public.jwt_role() = 'teacher'
+    and class_id in (select c.id from public.classes c where c.teacher_id = auth.uid())
   );
 ```
 
-Events are **insert-only** for groups (no update or delete), which keeps the process log honest.
+Events are **insert-only** for groups, which keeps the process log honest. pgTAP tests in `supabase/tests/rls.test.sql` cover cross-class reads and writes, the score guard and the join limit (`supabase test db`).
 
 ## 6. Local storage (device, Dexie)
 
@@ -248,21 +226,20 @@ db.version(3).stores({
    - the app regains focus, or
    - every 30 s while online.
    (Background Sync is not used: it is Chromium-only, and the triggers above cover the classroom case.)
-3. Each batch sends **session rows before their events**, and each item is **upserted** using its client UUID, so sending it twice does no harm.
+3. Only a group that **joined a class** syncs, and only the rows of sessions started in that class (sync never creates an account). Each batch sends **session rows before their events**, and each item is **upserted** using its client UUID, so sending it twice does no harm.
 4. A session re-saved while an upload is in flight bumps its `rev`; the outbox row is deleted only if `rev` is unchanged, so an unsent update is never lost.
-5. On failure an item is retried with exponential backoff (`nextAttemptAt`). After too many failures it moves to `deadletter`, which Settings shows with a **Retry** button.
-6. Scores are computed on the device for instant feedback. A server-side recompute from events is planned (P6-08); until then the teacher can adjust a score.
+5. If a batch fails, it is retried **session by session**, so one bad session (for example one whose assignment was deleted, which is retried without its `assignment_id`) can't block the others. A failing item is retried with exponential backoff (`nextAttemptAt`); after too many failures it moves to `deadletter`, which Settings shows with a **Retry** button.
+6. Scores are computed on the device for instant feedback. After a completed session syncs, the app asks the `score-session` Edge Function to recompute it from the events (P6-08); the teacher dashboard asks again for any completed session without a server score. A teacher can still adjust a score, and that adjustment is final.
 
 ## 8. Exports
 
-- **CSV export** per class and assignment: group name, mode, completion, rubric criteria, total, stars, and competency levels.
-- Teachers can delete a class, which **cascades** to its groups, sessions, events, and scores.
+- **CSV export** of the sessions on the dashboard: group name, lesson, mode, status, the six rubric criteria, total, level, stars and times. Cells that a spreadsheet would run as a formula are escaped. The dashboard's **competency coverage** card shows, per competency, how many groups started, completed and reached 75 points.
+- Deleting a class (from the Supabase dashboard; there is no button in the app yet) **cascades** to its groups, sessions and events.
 
 ## 9. Retention
 
 | Data | Retention |
 |------|-----------|
-| Events, scores | End of school year, or until the teacher deletes the class |
-| Evidence photos (if used) | 30 days |
+| Events and session scores | End of school year, or until the class is deleted |
 | AI usage counters | 30 days |
 | AI conversation | The student's **question text** is stored in the `hint_used` event so teachers can spot misconceptions. Full AI replies stay on the device for the session only, and images are never stored |
