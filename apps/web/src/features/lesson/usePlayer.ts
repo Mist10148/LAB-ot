@@ -28,11 +28,36 @@ export interface CheckInputs {
 
 const EMPTY_INVENTORY: Inventory = new Map()
 
+/**
+ * Merge the group's manual confirmations ("We have it") into the camera inventory.
+ * Manual entries always win: the item counts as the full lesson quantity, even when
+ * the camera only saw some of them (e.g. 3 of 5 clear cups).
+ */
+export function withManual(
+  lesson: Lesson,
+  inventory: Inventory,
+  manual: readonly string[],
+): Inventory {
+  const inv: Inventory = new Map(inventory)
+  for (const id of manual) {
+    const lm = lesson.materials.find((m) => m.id === id)
+    const mid = lm?.materialIds[0]
+    if (!lm || !mid) continue
+    const seen = inv.get(mid)?.count ?? 0
+    if (seen < lm.quantity) inv.set(mid, { materialId: mid, count: lm.quantity, source: 'manual' })
+  }
+  return inv
+}
+
 export function usePlayer(sessionId: string) {
   const [session, setSession] = useState<SessionRecord | null>(null)
   const [progress, setProgress] = useState<PlayerProgress>(emptyProgress())
   const [lastResult, setLastResult] = useState<StepResult | null>(null)
   const [loaded, setLoaded] = useState(false)
+  /** Set when the device refused a write (storage full, private mode). */
+  const [saveError, setSaveError] = useState(false)
+  /** Guards next()/Finish against double taps. */
+  const advancing = useRef(false)
   const progressRef = useRef(progress)
   const sessionRef = useRef<SessionRecord | null>(null)
   /** Event writes still in flight; awaited before scoring. */
@@ -67,9 +92,13 @@ export function usePlayer(sessionId: string) {
   const log = useCallback(
     (type: EventType, payload: Record<string, unknown> = {}, stepId?: string): Promise<void> => {
       if (!sessionId_) return Promise.resolve()
-      const p = recordEvent(makeEvent(sessionId_, type, payload, stepId)).finally(() =>
-        pendingWrites.current.delete(p),
-      )
+      // A failed write must not become an unhandled rejection or block scoring.
+      const p = recordEvent(makeEvent(sessionId_, type, payload, stepId))
+        .catch((err: unknown) => {
+          console.error('Sinag: could not save event', type, err)
+          setSaveError(true)
+        })
+        .finally(() => pendingWrites.current.delete(p))
       pendingWrites.current.add(p)
       return p
     },
@@ -90,7 +119,12 @@ export function usePlayer(sessionId: string) {
       }
       sessionRef.current = updated
       setSession(updated)
-      await saveSession(updated)
+      try {
+        await saveSession(updated)
+      } catch (err) {
+        console.error('Sinag: could not save progress', err)
+        setSaveError(true)
+      }
     },
     [steps],
   )
@@ -233,21 +267,21 @@ export function usePlayer(sessionId: string) {
     ): StepResult | null => {
       if (!lesson || !step || !session) return null
       const p = progressRef.current
-      const inv: Inventory = new Map(inputs.inventory)
-      // Manual confirmations ("We have it") map to the lesson material's first ontology id.
-      for (const id of p.manual) {
-        const lm = lesson.materials.find((m) => m.id === id)
-        const mid = lm?.materialIds[0]
-        if (mid && !inv.has(mid))
-          inv.set(mid, { materialId: mid, count: lm.quantity, source: 'manual' })
-      }
+      const inv = withManual(lesson, inputs.inventory, p.manual)
       const materials = resolveMaterials(lesson, inv, materialById, new Set(p.virtual))
-      const colors = { ...p.colors, ...(inputs.colors ?? {}) }
+      // Fresh camera readings replace the old ones; remember what they replaced so
+      // color_changed checks compare against the right reading.
+      const colors = { ...p.colors }
+      const previousColors = { ...p.previousColors }
+      for (const [region, r] of Object.entries(inputs.colors ?? {})) {
+        previousColors[region] = p.colors[region]?.label ?? null
+        colors[region] = { ...r, source: 'camera' as const }
+      }
       const result = evaluateStep(step, {
         materials,
         detectedClasses: inputs.detectedClasses,
         colors,
-        previousColors: p.previousColors,
+        previousColors,
         completedSteps: new Set(p.completedSteps),
         acknowledged: new Set(p.acknowledged),
         selfReports: new Set(p.selfReports),
@@ -290,6 +324,7 @@ export function usePlayer(sessionId: string) {
         (prev) => ({
           ...prev,
           colors,
+          previousColors,
           attempts: { ...prev.attempts, [step.id]: attempt },
           failedSinceHint: {
             ...prev.failedSinceHint,
@@ -359,31 +394,36 @@ export function usePlayer(sessionId: string) {
   }, [step, progress, lastResult])
 
   const next = useCallback(async () => {
-    if (!step || !lesson || !session) return
-    const p = progressRef.current
-    if (!p.completedSteps.includes(step.id))
-      void log('step_completed', { stepId: step.id }, step.id)
-    const completed = [...new Set([...p.completedSteps, step.id])]
-    setLastResult(null)
-    if (p.stepIndex + 1 >= steps.length) {
-      void log('session_completed', {})
-      // Every event must be stored before scoring reads them back.
-      await Promise.all([...pendingWrites.current])
-      const events = await db.events.where('sessionId').equals(session.id).toArray()
-      const score = scoreSession(lesson, events)
-      update((prev) => ({ ...prev, completedSteps: completed }), {
-        status: 'completed',
-        completedAt: Date.now(),
-        score,
+    if (!step || !lesson || !session || advancing.current) return
+    // A double tap on Finish must not log session_completed (and score) twice.
+    advancing.current = true
+    try {
+      const p = progressRef.current
+      if (!p.completedSteps.includes(step.id))
+        void log('step_completed', { stepId: step.id }, step.id)
+      const completed = [...new Set([...p.completedSteps, step.id])]
+      setLastResult(null)
+      if (p.stepIndex + 1 >= steps.length) {
+        void log('session_completed', {})
+        // Every event must be stored before scoring reads them back.
+        await Promise.all([...pendingWrites.current])
+        const events = await db.events.where('sessionId').equals(session.id).toArray()
+        const score = scoreSession(lesson, events)
+        const done = { ...progressRef.current, completedSteps: completed }
+        progressRef.current = done
+        setProgress(done)
+        // Wait for the save so the summary page never reads a half-finished session.
+        await persist(done, { status: 'completed', completedAt: Date.now(), score, flag: null })
+        return 'done' as const
+      }
+      update((prev) => ({ ...prev, completedSteps: completed, stepIndex: prev.stepIndex + 1 }), {
         flag: null,
       })
-      return 'done' as const
+      return 'next' as const
+    } finally {
+      advancing.current = false
     }
-    update((prev) => ({ ...prev, completedSteps: completed, stepIndex: prev.stepIndex + 1 }), {
-      flag: null,
-    })
-    return 'next' as const
-  }, [step, lesson, session, steps.length, log, update])
+  }, [step, lesson, session, steps.length, log, update, persist])
 
   const back = useCallback(() => {
     setLastResult(null)
@@ -399,6 +439,7 @@ export function usePlayer(sessionId: string) {
     progress,
     lastResult,
     canAdvance,
+    saveError,
     actions: {
       acknowledge,
       setSelfReport,

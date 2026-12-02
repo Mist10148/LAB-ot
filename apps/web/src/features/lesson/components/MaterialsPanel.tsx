@@ -35,7 +35,10 @@ export function MaterialsPanel({
           const lm = lesson.materials.find((m) => m.id === id)
           if (!lm) return null
           const st = states[id] ?? { count: 0, source: 'none' }
-          const ok = st.source !== 'none'
+          // Seen, but fewer than the lesson needs (e.g. the camera found 3 of 5 cups):
+          // the group can still vouch for the rest by hand.
+          const short = st.source === 'detected' || st.source === 'substitute'
+          const ok = st.source !== 'none' && !(short && st.count < lm.quantity)
           const onto = materialById.get(lm.materialIds[0])
           const name = tr(lm.name, locale)
           return (
@@ -65,11 +68,17 @@ export function MaterialsPanel({
                 <Check className="size-5 text-ok" aria-label={t('player.found')} />
               ) : (
                 <>
-                  <X className="size-5 text-warn" aria-hidden />
+                  {st.source === 'none' ? (
+                    <X className="size-5 text-warn" aria-hidden />
+                  ) : (
+                    <span className="text-sm font-semibold text-warn">
+                      {st.count}/{lm.quantity}
+                    </span>
+                  )}
                   <Button size="sm" variant="outline" onClick={() => onHaveIt(id)}>
                     {t('player.haveIt')}
                   </Button>
-                  {onto?.virtual !== false && (
+                  {st.source === 'none' && onto?.virtual !== false && (
                     <Button size="sm" variant="secondary" onClick={() => onVirtual(id)}>
                       <Sparkles className="size-4" /> {t('player.addVirtual', { item: name })}
                     </Button>

@@ -25,7 +25,7 @@ import { ReflectionPanel } from '@/features/lesson/components/ReflectionPanel'
 import { SafetyNotes } from '@/features/lesson/components/SafetyNotes'
 import { SelfReport } from '@/features/lesson/components/SelfReport'
 import { StepCard } from '@/features/lesson/components/StepCard'
-import { usePlayer } from '@/features/lesson/usePlayer'
+import { usePlayer, withManual } from '@/features/lesson/usePlayer'
 import { cameraCanRuleOut, resolveMaterials } from '@/features/rules/engine'
 import type { BenchCup } from '@/features/virtual/VirtualBench'
 import { RoleChip } from '@/features/challenge/RoleChip'
@@ -106,13 +106,7 @@ export function PlayerPage() {
   )
   const materialStates = useMemo(() => {
     if (!lesson) return {}
-    const inv = new Map(inventory)
-    for (const id of progress.manual) {
-      const lm = lesson.materials.find((m) => m.id === id)
-      const mid = lm?.materialIds[0]
-      if (mid && !inv.has(mid))
-        inv.set(mid, { materialId: mid, count: lm.quantity, source: 'manual' })
-    }
+    const inv = withManual(lesson, inventory, progress.manual)
     return resolveMaterials(lesson, inv, materialById, new Set(progress.virtual))
   }, [lesson, inventory, progress.manual, progress.virtual])
 
@@ -268,6 +262,12 @@ export function PlayerPage() {
           />
         </div>
       </div>
+
+      {P.saveError && (
+        <p role="alert" className="rounded-xl bg-danger/10 p-3 text-sm font-semibold text-danger">
+          {t('player.saveError')}
+        </p>
+      )}
 
       <div
         className={cn(

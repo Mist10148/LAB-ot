@@ -37,6 +37,7 @@ export function LessonStartPage() {
   const fromFinder = params.get('tier')
   const [picked, setPicked] = useState<Mode | null>(fromFinder === 'virtual' ? 'virtual' : null)
   const [busy, setBusy] = useState(false)
+  const [startError, setStartError] = useState(false)
 
   if (!lesson) return <NotFoundCard message={t('errors.lessonNotFound')} />
   // The teacher's assignment can narrow the modes (P6-05); the camera decides what this phone can do.
@@ -51,13 +52,21 @@ export function LessonStartPage() {
   async function start() {
     if (!lesson) return
     setBusy(true)
-    const s = await createSession(lesson, mode, {
-      groupName,
-      classCode,
-      classId,
-      assignmentId: assignment?.id ?? null,
-    })
-    navigate(`/play/${s.id}`)
+    setStartError(false)
+    try {
+      const s = await createSession(lesson, mode, {
+        groupName,
+        classCode,
+        classId,
+        assignmentId: assignment?.id ?? null,
+      })
+      navigate(`/play/${s.id}`)
+    } catch (err) {
+      // Storage full or private mode: say so instead of leaving the button stuck.
+      console.error('Sinag: could not start the lesson', err)
+      setStartError(true)
+      setBusy(false)
+    }
   }
 
   const cost = lesson.kitGuide?.reduce((sum, k) => sum + k.estimatedCostPHP, 0)
@@ -149,7 +158,17 @@ export function LessonStartPage() {
             )
           })}
         </div>
-        <Button size="lg" block onClick={start} disabled={busy || !checked || !modes.length}>
+        {startError && (
+          <p role="alert" className="text-sm font-semibold text-danger">
+            {t('player.saveError')}
+          </p>
+        )}
+        <Button
+          size="lg"
+          block
+          onClick={() => void start()}
+          disabled={busy || !checked || !modes.length}
+        >
           <Play className="size-5" aria-hidden /> {t('lessons.start')}
         </Button>
       </Card>

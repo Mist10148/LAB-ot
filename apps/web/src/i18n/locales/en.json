@@ -126,7 +126,8 @@
     "found": "Found",
     "source": "Pour from",
     "placeAr": "Place on desk (AR)",
-    "benchLoading": "Setting up the virtual bench…"
+    "benchLoading": "Setting up the virtual bench…",
+    "saveError": "This device could not save your progress. Free some storage or leave private browsing, then try again."
   },
   "summary": {
     "title": "Lesson complete!",

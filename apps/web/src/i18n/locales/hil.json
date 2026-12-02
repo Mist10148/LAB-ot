@@ -126,7 +126,8 @@
     "found": "Nakita",
     "source": "Ibubo halin sa",
     "placeAr": "Ibutang sa lamesa (AR)",
-    "benchLoading": "Ginahanda ang virtual nga lamesa…"
+    "benchLoading": "Ginahanda ang virtual nga lamesa…",
+    "saveError": "Indi ma-save sang device ang progreso mo. Maghaw-as sang storage ukon guwa sa private browsing, dayon tilawi liwat."
   },
   "summary": {
     "title": "Tapos ang leksyon!",

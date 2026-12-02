@@ -126,7 +126,8 @@
     "found": "Nakita",
     "source": "Ibuhos mula sa",
     "placeAr": "Ilagay sa mesa (AR)",
-    "benchLoading": "Inihahanda ang virtual na mesa…"
+    "benchLoading": "Inihahanda ang virtual na mesa…",
+    "saveError": "Hindi ma-save ng device ang progreso mo. Magbakante ng storage o umalis sa private browsing, saka subukan ulit."
   },
   "summary": {
     "title": "Tapos ang aralin!",
