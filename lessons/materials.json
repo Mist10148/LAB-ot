@@ -463,6 +463,66 @@
       "substitutes": [],
       "virtual": false,
       "estimatedCostPHP": 2
+    },
+    {
+      "id": "food_coloring",
+      "name": { "en": "Food coloring", "fil": "Pangkulay ng pagkain", "hil": "Pangkolor sang pagkaon" },
+      "category": "substance",
+      "icon": "🎨",
+      "detectClasses": [],
+      "substitutes": [{ "id": "red_cabbage", "quality": 0.5 }],
+      "virtual": true,
+      "estimatedCostPHP": 15
+    },
+    {
+      "id": "paper_towel",
+      "name": { "en": "Paper towel or tissue", "fil": "Paper towel o tisyu", "hil": "Paper towel ukon tisyu" },
+      "category": "material",
+      "icon": "🧻",
+      "detectClasses": [],
+      "substitutes": [{ "id": "cloth", "quality": 0.5 }],
+      "virtual": true,
+      "estimatedCostPHP": 5
+    },
+    {
+      "id": "pepper",
+      "name": { "en": "Ground pepper", "fil": "Durog na paminta", "hil": "Dinugmok nga paminta" },
+      "category": "substance",
+      "icon": "🧂",
+      "detectClasses": [],
+      "substitutes": [],
+      "virtual": true,
+      "estimatedCostPHP": 5
+    },
+    {
+      "id": "paper",
+      "name": { "en": "Scrap paper", "fil": "Lumang papel", "hil": "Daan nga papel" },
+      "category": "material",
+      "icon": "📄",
+      "detectClasses": [],
+      "substitutes": [{ "id": "paper_towel", "quality": 0.8 }],
+      "virtual": true,
+      "estimatedCostPHP": 1
+    },
+    {
+      "id": "egg",
+      "name": { "en": "Raw egg", "fil": "Hilaw na itlog", "hil": "Hilaw nga itlog" },
+      "category": "food",
+      "icon": "🥚",
+      "detectClasses": [],
+      "substitutes": [],
+      "virtual": true,
+      "estimatedCostPHP": 9
+    },
+    {
+      "id": "seeds",
+      "name": { "en": "Mung bean (monggo) seeds", "fil": "Buto ng monggo", "hil": "Liso sang balatong" },
+      "category": "living",
+      "icon": "🌱",
+      "detectClasses": [],
+      "substitutes": [],
+      "virtual": true,
+      "estimatedCostPHP": 10
     }
   ],
   "forbidden": [
