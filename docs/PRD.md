@@ -27,16 +27,17 @@
 
 Sinag Lab is a **mobile-first Progressive Web App (PWA)** that works as an **AI lab partner** for students in Philippine schools. A group of students points one phone camera at their experiment. The app then:
 
-1. **Recognizes** the lab materials and equipment, including low-cost household substitutes, and labels them in AR so students learn their names.
-2. **Checks the students' real, hands-on work step by step** and points out missing, wrong, or unsafe setups.
-3. **Predicts results and shows safety warnings** before the students continue.
-4. **Fills gaps with virtual materials** when a real one is missing, so the experiment goes on instead of being skipped.
-5. Provides an **AI Teacher** students can talk or chat with. The AI Teacher sees the group's actual setup and replies in **English, Filipino, or Hiligaynon**.
-6. **Records a process-based assessment** that the teacher can view on a dashboard.
+1. **Suggests experiments that fit the materials the group actually has.** The **Experiment Finder** scans the table and lists what can be done now, what is only one or two items away (with cheap substitutes), and what can run virtually.
+2. **Recognizes** the lab materials and equipment, including low-cost household substitutes, and labels them in AR so students learn their names.
+3. **Checks the students' real, hands-on work step by step** and points out missing, wrong, or unsafe setups.
+4. **Predicts results and shows safety warnings** before the students continue.
+5. **Fills gaps with virtual materials** when a real one is missing, so the experiment goes on instead of being skipped.
+6. Provides an **AI Teacher** students can talk or chat with. The AI Teacher sees the group's actual setup and replies in **English, Filipino, or Hiligaynon**.
+7. **Records a process-based assessment** that the teacher can view on a dashboard.
 
 The same lesson works in four modes, so it fits whatever the school has: **Full Kit**, **Improvised**, **Paper**, and **Virtual**.
 
-For the hackathon we build one complete experiment, the **red-cabbage pH indicator** (chemistry). A second module, **simple electric circuits** (physics), is a stretch goal. Other subjects are on the roadmap.
+For the hackathon we build two complete lessons, the **red-cabbage pH indicator** and the **baking soda + vinegar balloon** (chemistry). We also build a catalog of 16 low-cost experiments that the Experiment Finder can suggest ([EXPERIMENT-CATALOG](EXPERIMENT-CATALOG.md)). **Simple electric circuits** with Paper Mode is a stretch goal, and other full lessons are on the roadmap.
 
 ---
 
@@ -47,6 +48,8 @@ For the hackathon we build one complete experiment, the **red-cabbage pH indicat
 - A 2012 official report, cited in the Philippine Senate in 2014, found that only **1,923 of 38,521 public elementary schools** and **2,809 of 7,490 public high schools** had a science laboratory [R1][R2].
 - Money set aside for science equipment has gone unspent: in 2015, ₱6.56 billion appropriated over two years for science and math equipment had not yet been used to buy anything [R4].
 - The basic classroom shortage is still about **166,000 classrooms** (2026), so dedicated lab rooms are an even lower priority [R5][R6].
+- An education-sector estimate puts **about 80% of public schools without science laboratory facilities** (PBEd 2017, cited in [R66]).
+- **Lack of resources is the root problem.** Even when some materials exist, teachers often cannot tell which experiments those materials can support, so they skip practical work altogether.
 
 ### 3.2 Learning outcomes in science are low
 
@@ -60,6 +63,7 @@ For the hackathon we build one complete experiment, the **red-cabbage pH indicat
 |-----------|----------------------|-------------|
 | No lab, no equipment | The experiment is replaced by a lecture, a report, or a worksheet. | Students never practice the scientific process. |
 | Partial equipment | The experiment is skipped instead of adapted. | Lost practical competencies. |
+| Some household materials available | Nobody knows which experiments they can support. | Usable materials go unused. |
 | One teacher, 40+ students in 8–10 groups | The teacher cannot watch every group. | Mistakes, unsafe setups, and misconceptions go unnoticed. |
 | Assessment | Only the final answer or written report is checked. | Correct, safe procedure is not assessed. |
 
@@ -72,7 +76,7 @@ For the hackathon we build one complete experiment, the **red-cabbage pH indicat
 
 ### 3.5 Problem statement
 
-> Students in under-resourced Philippine schools lack the equipment, supervision, and feedback they need to do safe, hands-on science experiments. Existing digital tools either replace hands-on work entirely or assume a fully equipped lab, and they rarely support local languages, offline use, or process-based assessment.
+> Students in under-resourced Philippine schools lack the equipment, supervision, and feedback they need to do safe, hands-on science experiments. Teachers rarely know which experiments the materials they *do* have can support. Existing digital tools either replace hands-on work entirely or assume a fully equipped lab, and they rarely support local languages, offline use, or process-based assessment.
 
 ---
 
@@ -94,15 +98,17 @@ Develop a mobile AI lab assistant that lets students in under-resourced Philippi
 | O6 | Create a process-based assessment and teacher dashboard aligned with DepEd competencies. | Dashboard shows per-group process scores mapped to competencies |
 | O7 | Support English, Filipino, and Hiligaynon, offline use, and low-end Android phones. | Device test matrix; offline lesson completion |
 | O8 | Measure learning impact with a small pre-test/post-test study. | Normalized gain *g* and effect size |
+| O9 | Suggest experiments that match the materials available (Experiment Finder). | Suggestions match a teacher's judgement for 10 sample inventories |
 
 ### 4.3 Hackathon goals (what judges will see)
 
-1. One complete, polished experiment (red-cabbage pH) that runs end to end in **Full Kit**, **Improvised**, and **Virtual** modes.
-2. Live camera recognition with AR labels, step verification, a safety warning, and a prediction.
-3. A **"fill the gap"** moment: a missing material is added virtually.
-4. An AI Teacher conversation, by voice and by chat, that refers to what the camera sees, including one exchange in Filipino or Hiligaynon.
-5. A teacher dashboard showing the recorded process assessment.
-6. An installable build (APK plus web build) and complete documentation.
+1. The **Experiment Finder**: scan a table of household items and get ranked experiment suggestions.
+2. One complete, polished experiment (red-cabbage pH) that runs end to end in **Full Kit**, **Improvised**, and **Virtual** modes.
+3. Live camera recognition with AR labels, step verification, a safety warning, and a prediction.
+4. A **"fill the gap"** moment: a missing material is added virtually.
+5. An AI Teacher conversation, by voice and by chat, that refers to what the camera sees, including one exchange in Filipino or Hiligaynon.
+6. A teacher dashboard showing the recorded process assessment.
+7. An installable build (APK plus web build) and complete documentation.
 
 ### 4.4 Non-goals (for this release)
 
@@ -179,6 +185,8 @@ Stories are grouped by user. Each one links to the functional requirements in §
 | US-10 | keep going with the lesson when the internet drops | we can finish the experiment | FR-110–FR-114 |
 | US-11 | earn stars for safe, careful work | we stay motivated | FR-90–FR-94 |
 | US-12 | draw our circuit on paper and see it work | we can do circuits without parts | FR-60–FR-65 |
+| US-13 | scan the things on our table and see which experiments we can do | we can do science with what we already have | FR-130–FR-134 |
+| US-14 | see what is missing for an experiment and what we can use instead | we don't give up because one item is missing | FR-133, FR-135 |
 
 ### 6.2 Teacher
 
@@ -197,7 +205,7 @@ Stories are grouped by user. Each one links to the functional requirements in §
 
 | ID | As a coordinator, I want to… | So that… | FR |
 |----|------------------------------|----------|----|
-| UC-01 | see which lessons can run with our inventory | we plan practical lessons realistically | FR-121 |
+| UC-01 | see which lessons can run with our inventory | we plan practical lessons realistically | FR-121, FR-136 |
 | UC-02 | see class-wide completion of practical competencies | I can report to the division | FR-76, FR-77 |
 
 ---
@@ -236,15 +244,16 @@ flowchart TD
 ### 7.2 Step-by-step narrative (red-cabbage pH, Improvised Mode)
 
 1. **Join.** The group leader opens Sinag Lab and enters the class code from the board. The group picks its group name.
-2. **Choose.** They choose *"Natural pH Indicator: Red Cabbage"* and then *Improvised Mode*.
-3. **Prepare.** The app shows the materials list with pictures: cups, spoon, cabbage extract, calamansi, vinegar, baking soda, soap, and the white reference card. They point the camera at the table, and detected items get AR labels such as *"Cup → used as a beaker"*. Baking soda is missing, so the app offers to **add virtual baking soda**.
-4. **Predict.** Before they add calamansi juice to the purple extract, the app asks: *"What color do you think it will turn?"* The group picks "pink/red".
-5. **Safety.** The step card shows: *"Use only a few drops. Do not taste. Wipe spills."*
-6. **Do and check.** They add the juice and tap **Check my step**. The camera confirms the cup is present and reads the liquid's color against the white card: "red-pink, acidic range (about pH 2–3)". Their prediction was correct, so they earn a star.
-7. **Fill the gap.** For baking soda, the app overlays a virtual cup and shows the predicted green-blue color.
-8. **Ask.** A student asks by voice in Hiligaynon: *"Ngaa wala nagbag-o ang kolor?"* ("Why didn't the color change?"). The AI Teacher sees that the soap cup has too little extract and responds with a guiding question.
-9. **Explain.** At the end, the group arranges the cups from acidic to basic and answers two short reflection questions.
-10. **Teacher view.** Ma'am Liza's dashboard shows that Group 3 completed the lesson with 1 self-correction, 4 of 5 correct predictions, and all safety steps confirmed.
+2. **Find.** They open the **Experiment Finder** and sweep the camera over the table. It recognizes cups, a spoon, and a bottle, and they tick "vinegar", "calamansi", and "red cabbage" from the checklist. The Finder suggests *"Natural pH Indicator: Red Cabbage"* as **Ready now** and *"Baking soda balloon"* as **Almost** (missing: balloon → use a small plastic bag).
+3. **Choose.** They choose *"Natural pH Indicator: Red Cabbage"*. The app picks *Improvised Mode* because the inventory has cups instead of beakers.
+4. **Prepare.** The app shows the materials list with pictures: cups, spoon, cabbage extract, calamansi, vinegar, baking soda, soap, and the white reference card. They point the camera at the table, and detected items get AR labels such as *"Cup → used as a beaker"*. Baking soda is missing, so the app offers to **add virtual baking soda**.
+5. **Predict.** Before they add calamansi juice to the purple extract, the app asks: *"What color do you think it will turn?"* The group picks "pink/red".
+6. **Safety.** The step card shows: *"Use only a few drops. Do not taste. Wipe spills."*
+7. **Do and check.** They add the juice and tap **Check my step**. The camera confirms the cup is present and reads the liquid's color against the white card: "red-pink, acidic range (about pH 2–3)". Their prediction was correct, so they earn a star.
+8. **Fill the gap.** For baking soda, the app overlays a virtual cup and shows the predicted green-blue color.
+9. **Ask.** A student asks by voice in Hiligaynon: *"Ngaa wala nagbag-o ang kolor?"* ("Why didn't the color change?"). The AI Teacher sees that the soap cup has too little extract and responds with a guiding question.
+10. **Explain.** At the end, the group arranges the cups from acidic to basic and answers two short reflection questions.
+11. **Teacher view.** Ma'am Liza's dashboard shows that Group 3 completed the lesson with 1 self-correction, 4 of 5 correct predictions, and all safety steps confirmed.
 
 ### 7.3 Teacher journey
 
