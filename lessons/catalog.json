@@ -11,6 +11,7 @@
       "durationMinutes": 45,
       "required": ["container_clear", "red_cabbage", "vinegar", "baking_soda", "water"],
       "optional": ["soap", "spoon", "citrus", "reference_card"],
+      "quantities": { "container_clear": 5 },
       "competency": { "en": "Identify solutions found at home and in school that react with an indicator as acids, bases, and salts (G7 Q1)" },
       "summary": { "en": "Make an indicator from red cabbage and use its color to sort household liquids into acids and bases.", "fil": "Gumawa ng indicator mula sa pulang repolyo at gamitin ang kulay nito para malaman kung asido o base ang mga likido sa bahay.", "hil": "Maghimo sang indicator halin sa pula nga repolyo kag gamiton ang kolor para mahibal-an kon asido ukon base ang mga likido sa balay." },
       "hasLesson": true
@@ -37,6 +38,7 @@
       "durationMinutes": 30,
       "required": ["container_clear", "sugar", "water", "spoon"],
       "optional": ["warm_water", "timer"],
+      "quantities": { "container_clear": 2 },
       "competency": { "en": "Demonstrate how different factors affect the solubility of a solute in a given solvent (G7 Q1)" },
       "summary": { "en": "Compare stirring, temperature, and grain size to see what makes sugar or salt dissolve faster." },
       "hasLesson": false
@@ -50,6 +52,7 @@
       "durationMinutes": 40,
       "required": ["container_clear", "sand", "salt", "water", "cloth"],
       "optional": ["funnel", "spoon"],
+      "quantities": { "container_clear": 2 },
       "competency": { "en": "Demonstrate techniques in separating mixtures such as decantation, evaporation, and filtering (G6 Q1)" },
       "summary": { "en": "Use decanting and filtering through cloth to separate a sand-salt-water mixture." },
       "hasLesson": false
@@ -63,6 +66,7 @@
       "durationMinutes": 30,
       "required": ["container_clear", "water", "salt", "sand", "cooking_oil", "spoon"],
       "optional": [],
+      "quantities": { "container_clear": 3 },
       "competency": { "en": "Describe everyday examples of uniform and non-uniform mixtures (G6 Q1)" },
       "summary": { "en": "Mix water with salt, sand, and oil and decide which mixtures look the same throughout." },
       "hasLesson": false
@@ -76,6 +80,7 @@
       "durationMinutes": 30,
       "required": ["container_clear", "effervescent_tablet", "water"],
       "optional": ["warm_water", "timer"],
+      "quantities": { "container_clear": 2 },
       "competency": { "en": "Explain the factors affecting the rates of chemical reactions (G10 Q3)" },
       "summary": { "en": "Time how fast a fizzing tablet reacts in cold and warm water." },
       "hasLesson": false
@@ -89,6 +94,7 @@
       "durationMinutes": 40,
       "required": ["container_clear", "ice", "water"],
       "optional": ["bowl", "timer"],
+      "quantities": { "container_clear": 2 },
       "competency": { "en": "Describe how changes in temperature cause matter to change in state (G5 Q1)" },
       "summary": { "en": "Watch ice melt and water droplets form on a cold glass, and explain the changes of state." },
       "hasLesson": false
@@ -128,6 +134,7 @@
       "durationMinutes": 45,
       "required": ["battery", "wire", "bulb", "spoon", "coins", "pencil"],
       "optional": ["paper_clips", "plastic_spoon"],
+      "substitutes": { "pencil": [] },
       "competency": { "en": "Design and construct a simple circuit to identify what materials conduct electricity (G5 Q3)" },
       "summary": { "en": "Put everyday objects into a circuit and see which ones let the bulb light." },
       "hasLesson": false

@@ -60,6 +60,21 @@ for (const e of catalog.experiments) {
     err(where, 'title, summary and competency need English text')
   if (e.hasLesson && !existsSync(join(dir, e.id, 'lesson.json')))
     err(where, 'hasLesson is true but lesson.json is missing')
+  for (const [id, n] of Object.entries(e.quantities ?? {})) {
+    if (!e.required.includes(id)) err(where, `quantity for ${id}, which is not required`)
+    if (!Number.isInteger(n) || n < 1) err(where, `quantity for ${id} must be a whole number ≥ 1`)
+  }
+  for (const [id, subs] of Object.entries(e.substitutes ?? {})) {
+    if (![...e.required, ...e.optional].includes(id))
+      err(where, `substitutes for ${id}, which the experiment does not use`)
+    for (const s of subs) {
+      if (!materialIds.has(s.id)) err(where, `unknown substitute ${s.id}`)
+      if (!(s.quality > 0 && s.quality <= 1))
+        err(where, `substitute ${s.id} quality must be in (0, 1]`)
+    }
+  }
+  if (e.grades.some((g) => !Number.isInteger(g) || g < 1 || g > 12))
+    err(where, 'grades must be whole numbers from 1 to 12')
 }
 
 // ---- lessons
