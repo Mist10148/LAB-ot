@@ -117,7 +117,7 @@ export function BuilderPage() {
       <div className="grid gap-5 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
         <aside className="space-y-4 lg:sticky lg:top-4 lg:self-start">
           <Card className="space-y-3">
-            <CardTitle>{t('builder.startFrom')}</CardTitle>
+            <CardTitle as="h2">{t('builder.startFrom')}</CardTitle>
             <select
               className={field}
               value={base}
@@ -155,7 +155,7 @@ export function BuilderPage() {
           </Card>
 
           <Card className="space-y-2">
-            <CardTitle>{t('builder.yours')}</CardTitle>
+            <CardTitle as="h2">{t('builder.yours')}</CardTitle>
             {custom.length === 0 && <CardText>{t('builder.none')}</CardText>}
             <ul className="space-y-2">
               {custom.map((l) => (
@@ -248,7 +248,7 @@ export function BuilderPage() {
             </Card>
 
             <Card className="space-y-3">
-              <CardTitle>{t('builder.ai')}</CardTitle>
+              <CardTitle as="h2">{t('builder.ai')}</CardTitle>
               <div className="space-y-1">
                 <span className="text-sm font-semibold text-ink-muted">
                   {t('builder.hintLevel')}
@@ -282,7 +282,7 @@ export function BuilderPage() {
             </Card>
 
             <Card className="space-y-3">
-              <CardTitle>{t('builder.steps')}</CardTitle>
+              <CardTitle as="h2">{t('builder.steps')}</CardTitle>
               <CardText>{t('builder.stepsHint')}</CardText>
               {draft.stages.map((stage, si) => (
                 <div key={stage.stage} className="space-y-2">

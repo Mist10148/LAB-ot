@@ -10,8 +10,13 @@ export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   )
 }
 
-export function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
-  return <h3 className={cn('text-lg font-bold leading-tight tracking-tight', className)} {...props} />
+/** Card heading; pass `as="h2"` when the card sits directly under the page's h1. */
+export function CardTitle({
+  className,
+  as: Tag = 'h3',
+  ...props
+}: HTMLAttributes<HTMLHeadingElement> & { as?: 'h2' | 'h3' }) {
+  return <Tag className={cn('text-lg font-bold leading-tight tracking-tight', className)} {...props} />
 }
 
 export function CardText({ className, ...props }: HTMLAttributes<HTMLParagraphElement>) {
