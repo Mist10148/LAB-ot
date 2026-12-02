@@ -9,9 +9,12 @@ export type CameraStatus = 'idle' | 'starting' | 'on' | 'denied' | 'unsupported'
 export function useCamera() {
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
+  /** Bumped on every start/stop so a slow getUserMedia can tell it is stale. */
+  const genRef = useRef(0)
   const [status, setStatus] = useState<CameraStatus>('idle')
 
   const stop = useCallback(() => {
+    genRef.current++
     streamRef.current?.getTracks().forEach((t) => t.stop())
     streamRef.current = null
     if (videoRef.current) videoRef.current.srcObject = null
@@ -23,12 +26,21 @@ export function useCamera() {
       setStatus('unsupported')
       return
     }
+    // Never hold two streams: release any previous one first.
+    streamRef.current?.getTracks().forEach((t) => t.stop())
+    streamRef.current = null
+    const gen = ++genRef.current
     setStatus('starting')
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: false,
         video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
       })
+      if (gen !== genRef.current) {
+        // stop() or another start() ran while we waited (or the view unmounted).
+        stream.getTracks().forEach((t) => t.stop())
+        return
+      }
       streamRef.current = stream
       const video = videoRef.current
       if (video) {
@@ -39,6 +51,7 @@ export function useCamera() {
       }
       setStatus('on')
     } catch (e) {
+      if (gen !== genRef.current) return
       const name = (e as DOMException)?.name
       setStatus(name === 'NotAllowedError' || name === 'SecurityError' ? 'denied' : 'error')
     }
