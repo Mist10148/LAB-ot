@@ -73,6 +73,12 @@
         "id": { "type": "string" },
         "title": { "$ref": "#/definitions/lstr" },
         "image": { "type": "string", "description": "Path under /lessons/<id>/media/ (original artwork only)" },
+        "bench": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Virtual bench behaviour for this step",
+          "properties": { "inflates": { "type": "boolean", "description": "Once this step's virtual action is done, the balloon stays inflated" } }
+        },
         "instruction": { "$ref": "#/definitions/lstr" },
         "materials": { "type": "array", "items": { "type": "string" } },
         "safetyNotes": { "type": "array", "items": { "type": "string" } },

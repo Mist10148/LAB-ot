@@ -188,6 +188,15 @@ export function PlayerPage() {
       const lm = lesson.materials.find((m) => m.id === id)!
       return { id, label: tr(lm.name, locale), icon: materialById.get(lm.materialIds[0])?.icon }
     })
+  // A step marked `bench.inflates` keeps the balloon up once its virtual action ran (or the step was completed).
+  const balloonInflated = lesson.stages
+    .flatMap((st) => st.steps)
+    .some(
+      (s) =>
+        s.bench?.inflates &&
+        (progress.completedSteps.includes(s.id) ||
+          (s.id === step.id && s.checks.some((c) => c.type === 'self_report' && progress.selfReports.includes(c.id)))),
+    )
   const comparePred = step.compareWith ? lesson.predictions.find((p) => p.id === step.compareWith) : undefined
   const compareRegion = step.result?.regions ? Object.keys(step.result.regions)[0] : undefined
   const actualBand = lesson.colorTable?.find((b) => b.label === progress.colors[compareRegion ?? '']?.label)
@@ -243,7 +252,7 @@ export function PlayerPage() {
           key={step.id}
           cups={cups}
           sources={sources}
-          balloon={!lesson.colorGuide ? { inflated: step.checks.some((c) => c.type === 'self_report' && progress.selfReports.includes(c.id) && c.id.includes('grew')) || progress.completedSteps.includes('do-attach') } : undefined}
+          balloon={!lesson.colorGuide ? { inflated: balloonInflated } : undefined}
           onPour={onPour}
         />
       )}

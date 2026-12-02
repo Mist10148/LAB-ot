@@ -143,6 +143,7 @@
           "materials": ["bottle", "balloon"],
           "safetyNotes": ["eyes"],
           "compareWith": "pred-balloon",
+          "bench": { "inflates": true },
           "checks": [
             { "id": "ack-eyes", "type": "ack", "safetyNote": "eyes", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala.", "hil": "Batuna anay ang pahanumdom." } },
             { "id": "after-vinegar", "type": "order", "after": "do-vinegar", "fail": { "en": "Pour the vinegar into the bottle first.", "fil": "Ibuhos muna ang suka sa bote.", "hil": "Ibubo anay ang suka sa bote." } },

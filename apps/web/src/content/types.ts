@@ -161,6 +161,10 @@ export interface Step {
   result?: { regions?: Record<string, string>; text?: LStr }
   offlineHints?: OfflineHints
   teacherOnly?: boolean
+  /** Path under /lessons/<id>/media/ (original artwork only). */
+  image?: string
+  /** Virtual bench behaviour: `inflates` keeps the balloon inflated once this step's action is done. */
+  bench?: { inflates?: boolean }
 }
 
 export interface Stage {
