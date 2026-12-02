@@ -3,14 +3,15 @@
  * assets) rendered with React Three Fiber. Uses WebXR immersive-ar with hit-test when
  * available, otherwise a plain 3D view with orbit controls (fallback chain, ARCHITECTURE §6).
  */
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Html, OrbitControls } from '@react-three/drei'
-import { createXRStore, XR, useXRHitTest } from '@react-three/xr'
+import { createXRStore, XR, useXR, useXRHitTest } from '@react-three/xr'
 import { Color, Matrix4, Vector3, type Group, type Mesh, type MeshStandardMaterial } from 'three'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { useCapabilities } from '@/lib/capabilities'
+import { flags } from '@/lib/flags'
 
 export interface BenchCup {
   id: string
@@ -96,12 +97,24 @@ function Balloon({ inflated }: { inflated: boolean }) {
 const m4 = new Matrix4()
 const v3 = new Vector3()
 
-function Placement({ children }: { children: React.ReactNode }) {
+/**
+ * AR placement: in an immersive session the tray follows the hit-test point until the
+ * first tap places it. Only that tap places it (it never also pours), and nothing is
+ * placed by taps in the normal 3D view. `children` gets whether taps should act.
+ */
+function Placement({ children }: { children: (interactive: boolean) => ReactNode }) {
   const ref = useRef<Group>(null)
+  const session = useXR((s) => s.session)
   const [placed, setPlaced] = useState(false)
+  // Leaving AR puts the tray back at the origin for the 3D view.
+  useEffect(() => {
+    if (session) return
+    setPlaced(false)
+    ref.current?.position.set(0, 0, 0)
+  }, [session])
   useXRHitTest(
     (results, getWorldMatrix) => {
-      if (placed || !results.length || !ref.current) return
+      if (!session || placed || !results.length || !ref.current) return
       getWorldMatrix(m4, results[0])
       v3.setFromMatrixPosition(m4)
       ref.current.position.copy(v3)
@@ -109,9 +122,10 @@ function Placement({ children }: { children: React.ReactNode }) {
     'viewer',
     'plane',
   )
+  const placing = !!session && !placed
   return (
-    <group ref={ref} onClick={() => setPlaced(true)}>
-      {children}
+    <group ref={ref} onClick={placing ? () => setPlaced(true) : undefined}>
+      {children(!placing)}
     </group>
   )
 }
@@ -131,7 +145,8 @@ export function VirtualBench({
   onPour: (sourceId: string | null, cupId: string | null) => void
 }) {
   const { t } = useTranslation()
-  const webxrAR = useCapabilities((s) => s.webxrAR)
+  // VITE_FEATURE_WEBXR=false hides AR even on capable phones.
+  const webxrAR = useCapabilities((s) => s.webxrAR) && flags.webxr
   const [picked, setPicked] = useState<string | null>(sources[0]?.id ?? null)
   // Only keep a choice that still exists in this step's sources.
   const source = sources.some((s) => s.id === picked) ? picked : (sources[0]?.id ?? null)
@@ -139,7 +154,7 @@ export function VirtualBench({
   const spacing = 0.09
   const offset = ((cups.length - 1) * spacing) / 2
 
-  const scene = (
+  const scene = (interactive: boolean) => (
     <>
       <ambientLight intensity={0.8} />
       <directionalLight position={[0.5, 1, 0.5]} intensity={1.2} />
@@ -149,11 +164,11 @@ export function VirtualBench({
           cup={c}
           x={i * spacing - offset}
           selected={false}
-          onClick={() => onPour(source, c.id)}
+          onClick={() => interactive && onPour(source, c.id)}
         />
       ))}
       {balloon && (
-        <group onClick={() => onPour(source, null)}>
+        <group onClick={() => interactive && onPour(source, null)}>
           <Balloon inflated={balloon.inflated} />
         </group>
       )}
@@ -168,7 +183,7 @@ export function VirtualBench({
     <div className="space-y-2">
       <div className="h-64 overflow-hidden rounded-2xl bg-gradient-to-b from-sky-100 to-slate-200">
         <Canvas camera={{ position: [0, 0.25, 0.45], fov: 45 }}>
-          <XR store={xrStore}>{webxrAR ? <Placement>{scene}</Placement> : scene}</XR>
+          <XR store={xrStore}>{webxrAR ? <Placement>{scene}</Placement> : scene(true)}</XR>
           <OrbitControls
             target={[0, 0.05, 0]}
             enablePan={false}
