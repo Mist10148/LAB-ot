@@ -6,6 +6,18 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# A missing model or runtime file must be a 404, never index.html with 200 (the
+# service worker would cache that HTML as the model).
+[[redirects]]
+  from = "/models/*"
+  to = "/index.html"
+  status = 404
+
+[[redirects]]
+  from = "/ort/*"
+  to = "/index.html"
+  status = 404
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

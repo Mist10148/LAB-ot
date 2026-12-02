@@ -53,7 +53,12 @@ export default defineConfig({
           {
             urlPattern: ({ url }) => /\/(models|ort)\//.test(url.pathname),
             handler: 'CacheFirst',
-            options: { cacheName: 'sinag-models', expiration: { maxEntries: 30 } },
+            options: {
+              cacheName: 'sinag-models',
+              expiration: { maxEntries: 30 },
+              // Never cache an error page or an SPA fallback as the model.
+              cacheableResponse: { statuses: [200] },
+            },
           },
         ],
       },
