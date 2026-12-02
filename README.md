@@ -140,3 +140,82 @@ npx @bubblewrap/cli build          # -> app-release-signed.apk
 ```
 
 Releases (APK, web build, and model) are published on the GitHub **Releases** page.
+
+## Documentation
+
+| Document | Description |
+|----------|-------------|
+| [Product Requirements (PRD)](docs/PRD.md) | Problem, users, modes, requirements, scope, metrics, risks |
+| [Phase Tasks](docs/PHASE-TASKS.md) | Build plan by phase, with tasks, owners, and exit criteria |
+| [Architecture](docs/ARCHITECTURE.md) | System design, data flow, offline and AR strategies |
+| [Tech Stack](docs/TECH-STACK.md) | Technology choices, alternatives, and risks |
+| [AI Teacher](docs/AI-TEACHER.md) | Adapter, context, prompt, hint ladder, guardrails |
+| [Computer Vision](docs/COMPUTER-VISION.md) | Classes, datasets, training, color reading, Paper Mode |
+| [Lesson Specification](docs/LESSON-SPEC.md) | Lesson JSON format: materials, steps, rules |
+| [Data Model](docs/DATA-MODEL.md) | Database tables, RLS, offline sync |
+| [Assessment](docs/ASSESSMENT.md) | Process-based rubric, events, stars |
+| [Privacy and Safety](docs/PRIVACY-AND-SAFETY.md) | Data privacy, AI safety, lab safety, policy alignment |
+| [Testing and Evaluation](docs/TESTING-AND-EVALUATION.md) | Tests, accuracy targets, pilot study design |
+| [Module: Red Cabbage pH](docs/modules/red-cabbage-ph.md) | First experiment module |
+| [Module: Simple Circuits](docs/modules/simple-circuits.md) | Second (stretch) module with Paper Mode |
+| [Demo Script](docs/DEMO-SCRIPT.md) | Demo Day pitch flow and fallbacks |
+| [Hackathon Submission](docs/HACKATHON-SUBMISSION.md) | Deliverables checklist |
+| [Glossary](docs/GLOSSARY.md) | Terms in EN, FIL, and HIL |
+| [References](docs/REFERENCES.md) | Sources |
+
+Start at the [documentation index](docs/README.md) for the recommended reading order.
+
+## Project status
+
+| Phase | Status |
+|-------|--------|
+| Documentation and planning | ✅ Done |
+| P0 Setup and spikes | ⏳ Next |
+| P1–P6 MVP (app shell, vision, lesson engine, AI Teacher, Virtual Mode, dashboard) | ⬜ Planned |
+| P7 Stretch (circuits + Paper Mode, Challenge Mode, lesson builder) | ⬜ Planned |
+| P8–P9 Quality, release, and submission | ⬜ Planned |
+
+## Project structure (planned)
+
+```
+sinag-lab/
+├─ apps/web/            # React PWA (student + teacher)
+├─ supabase/            # migrations (schema + RLS) and Edge Functions (ai-teacher)
+├─ ml/                  # training notebooks and export scripts
+├─ lessons/             # lesson JSON files + schema
+├─ twa/                 # Android (Bubblewrap) wrapper
+└─ docs/                # documentation
+```
+
+## Safety first
+
+Sinag Lab lessons use **household-safe materials only**. Bleach, drain cleaners, mains electricity, and anything labelled corrosive or poison are never allowed. Hot water is handled by the teacher. The app shows safety warnings before risky steps and blocks unsafe setups. See [docs/PRIVACY-AND-SAFETY.md](docs/PRIVACY-AND-SAFETY.md).
+
+## Privacy
+
+- Groups join with a class code and a group name. **No student names are required.**
+- Camera video is processed **on the device** and never stored.
+- When a student asks the AI Teacher, only a **cropped, downscaled picture of the work area** is sent. Faces are excluded and nothing is stored.
+- The design follows the Data Privacy Act (RA 10173) and DepEd's guidance on AI in basic education.
+
+## Team
+
+| Role | Responsibility |
+|------|----------------|
+| Frontend | PWA, UI, camera, AR/3D |
+| CV/ML | Datasets, detector, color reading |
+| AI/Backend | Supabase, Edge Functions, AI Teacher |
+| Content/Pedagogy | Lessons, translations, assessment, pilot |
+| Design/Docs | UI/UX, illustrations, documentation, poster, pitch |
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for branches, commit conventions, and the PR checklist.
+
+## Credits
+
+The third-party libraries, datasets, models, and assets, along with our **AI-use disclosure**, are listed in [CREDITS.md](CREDITS.md).
+
+## License
+
+[MIT](LICENSE). Third-party components keep their own licenses (see [CREDITS.md](CREDITS.md)).
