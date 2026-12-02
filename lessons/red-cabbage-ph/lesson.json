@@ -378,5 +378,93 @@
     { "item": { "en": "Vinegar (small pack)" }, "estimatedCostPHP": 15 },
     { "item": { "en": "Baking soda (small pack)" }, "estimatedCostPHP": 15 },
     { "item": { "en": "Dishwashing liquid (sachet)" }, "estimatedCostPHP": 10 }
+  ],
+  "challenges": [
+    {
+      "id": "messy-table",
+      "title": {"en": "Fix Lina's indicator table", "fil": "Ayusin ang mesa ni Lina", "hil": "Kay-uha ang lamesa ni Lina"},
+      "story": {"en": "Lina's group set up their cabbage test, but their colours look strange. Three things on the table are wrong. Can you find and fix them?", "fil": "Inihanda ng grupo ni Lina ang cabbage test, pero kakaiba ang mga kulay. Tatlong bagay sa mesa ang mali. Kaya mo bang hanapin at ayusin?", "hil": "Gin-preparar sang grupo ni Lina ang cabbage test, pero katingala ang mga kolor. Tatlo ka butang sa lamesa ang sala. Masarangan mo bala pangitaon kag kay-uhon?"},
+      "plan": {"en": "Plan: A calamansi · B vinegar · C water · D baking soda · E soap — all on white paper.", "fil": "Plano: A kalamansi · B suka · C tubig · D baking soda · E sabon — lahat sa puting papel.", "hil": "Plano: A limonsito · B suka · C tubig · D baking soda · E habon — tanan sa puti nga papel."},
+      "scene": [
+        {
+          "id": "cup-a",
+          "icon": "🍋",
+          "label": {"en": "Cup A", "fil": "Baso A", "hil": "Baso A"},
+          "detail": {"en": "Calamansi juice + extract", "fil": "Katas ng kalamansi + extract", "hil": "Duga sang limonsito + extract"}
+        },
+        {
+          "id": "cup-b",
+          "icon": "🍶",
+          "label": {"en": "Cup B", "fil": "Baso B", "hil": "Baso B"},
+          "detail": {"en": "Vinegar + extract", "fil": "Suka + extract", "hil": "Suka + extract"}
+        },
+        {
+          "id": "cup-c",
+          "icon": "🥤",
+          "label": {"en": "Cup C", "fil": "Baso C", "hil": "Baso C"},
+          "detail": {"en": "Soap water + extract", "fil": "Tubig na may sabon + extract", "hil": "Tubig nga may habon + extract"}
+        },
+        {
+          "id": "cup-d",
+          "icon": "🧂",
+          "label": {"en": "Cup D", "fil": "Baso D", "hil": "Baso D"},
+          "detail": {"en": "Baking soda water + extract", "fil": "Tubig na may baking soda + extract", "hil": "Tubig nga may baking soda + extract"}
+        },
+        {
+          "id": "bleach",
+          "icon": "🧴",
+          "label": {"en": "Bleach bottle", "fil": "Bote ng bleach", "hil": "Bote sang bleach"},
+          "detail": {"en": "Open, next to the cups", "fil": "Bukas, katabi ng mga baso", "hil": "Bukas, sa tupad sang mga baso"}
+        },
+        {
+          "id": "mat",
+          "icon": "🟫",
+          "label": {"en": "Table cover", "fil": "Takip ng mesa", "hil": "Tabon sang lamesa"},
+          "detail": {"en": "Dark brown cloth behind the cups", "fil": "Madilim na kayumangging tela sa likod ng baso", "hil": "Madulom nga brown nga tela sa likod sang baso"}
+        },
+        {
+          "id": "spoon",
+          "icon": "🥄",
+          "label": {"en": "Spoon", "fil": "Kutsara", "hil": "Kutsara"},
+          "detail": {"en": "Rinsed between cups", "fil": "Hinuhugasan bawat baso", "hil": "Ginahugasan kada baso"}
+        }
+      ],
+      "bugs": [
+        {
+          "id": "bug-bleach",
+          "item": "bleach",
+          "clue": {"en": "Look for something that should never be on a student's table.", "fil": "Hanapin ang bagay na hindi dapat nasa mesa ng estudyante.", "hil": "Pangitaa ang butang nga indi dapat sa lamesa sang estudyante."},
+          "options": [
+            {"id": "a", "text": {"en": "Pour a little into Cup E to test it", "fil": "Ibuhos nang kaunti sa Baso E para subukan", "hil": "Ibubo sang diutay sa Baso E para tilawan"}},
+            {"id": "b", "text": {"en": "Close it and give it to the teacher, far from the table", "fil": "Isara at ibigay sa guro, malayo sa mesa", "hil": "Takpi kag ihatag sa manunudlo, malayo sa lamesa"}},
+            {"id": "c", "text": {"en": "Smell it to check what it is", "fil": "Amuyin para malaman kung ano", "hil": "Simhuta para mahibaluan kon ano"}}
+          ],
+          "answer": "b",
+          "why": {"en": "Bleach and strong cleaners are not used in this lesson. Never smell or mix them.", "fil": "Hindi ginagamit ang bleach at matapang na panlinis sa araling ito. Huwag amuyin o ihalo.", "hil": "Wala ginagamit ang bleach kag mabaskog nga panglimpyo sa sining leksyon. Indi pag-simhuta ukon isagol."}
+        },
+        {
+          "id": "bug-cup-c",
+          "item": "cup-c",
+          "clue": {"en": "Compare each cup with the plan.", "fil": "Ihambing ang bawat baso sa plano.", "hil": "Ikumpara ang kada baso sa plano."},
+          "options": [
+            {"id": "a", "text": {"en": "Keep it; soap and water are almost the same", "fil": "Hayaan; halos pareho ang sabon at tubig", "hil": "Pabay-i; halos pareho ang habon kag tubig"}},
+            {"id": "b", "text": {"en": "Swap it for plain water so Cup C is the neutral control", "fil": "Palitan ng tubig lang para ang Baso C ang neutral na kontrol", "hil": "Ilisan sang tubig lang para ang Baso C ang neutral nga kontrol"}}
+          ],
+          "answer": "b",
+          "why": {"en": "Plain water is the control: it shows the extract's own colour, so you can compare the others with it.", "fil": "Ang tubig ang kontrol: ipinapakita nito ang sariling kulay ng extract para maihambing ang iba.", "hil": "Ang tubig ang kontrol: ginapakita sini ang kaugalingon nga kolor sang extract para makumpara ang iban."}
+        },
+        {
+          "id": "bug-mat",
+          "item": "mat",
+          "clue": {"en": "Colours are hard to read on some backgrounds.", "fil": "Mahirap basahin ang kulay sa ilang background.", "hil": "Budlay basahon ang kolor sa pila ka background."},
+          "options": [
+            {"id": "a", "text": {"en": "Put a white paper or card behind the cups", "fil": "Maglagay ng puting papel o card sa likod ng baso", "hil": "Magbutang sang puti nga papel ukon card sa likod sang baso"}},
+            {"id": "b", "text": {"en": "Turn off the lights", "fil": "Patayin ang ilaw", "hil": "Patya ang suga"}}
+          ],
+          "answer": "a",
+          "why": {"en": "A white background lets your eyes (and the camera) see the true colour.", "fil": "Sa puting background, nakikita ng mata (at camera) ang tunay na kulay.", "hil": "Sa puti nga background, makita sang mata (kag camera) ang matuod nga kolor."}
+        }
+      ]
+    }
   ]
 }

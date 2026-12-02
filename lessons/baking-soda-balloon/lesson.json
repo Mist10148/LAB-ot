@@ -197,5 +197,86 @@
     { "item": { "en": "Baking soda (small pack)" }, "estimatedCostPHP": 15 },
     { "item": { "en": "Vinegar (small pack)" }, "estimatedCostPHP": 15 },
     { "item": { "en": "Balloons (pack)" }, "estimatedCostPHP": 20 }
+  ],
+  "challenges": [
+    {
+      "id": "flat-balloon",
+      "title": {"en": "Why won't Paolo's balloon grow?", "fil": "Bakit hindi lumalaki ang lobo ni Paolo?", "hil": "Ngaa indi magdaku ang lobo ni Paolo?"},
+      "story": {"en": "Paolo's group waited and waited, but the balloon stayed flat. Find the three mistakes in their setup.", "fil": "Naghintay nang naghintay ang grupo ni Paolo, pero hindi lumaki ang lobo. Hanapin ang tatlong mali sa kanilang setup.", "hil": "Naghulat kag naghulat ang grupo ni Paolo, pero wala nagdaku ang lobo. Pangitaa ang tatlo ka sala sa ila setup."},
+      "plan": {"en": "Plan: vinegar in the open bottle · baking soda inside the balloon · balloon over the bottle mouth · faces away.", "fil": "Plano: suka sa bukas na bote · baking soda sa loob ng lobo · lobo sa bibig ng bote · mukha palayo.", "hil": "Plano: suka sa bukas nga bote · baking soda sa sulod sang lobo · lobo sa baba sang bote · nawong palayo."},
+      "scene": [
+        {
+          "id": "bottle",
+          "icon": "🍾",
+          "label": {"en": "Bottle", "fil": "Bote", "hil": "Bote"},
+          "detail": {"en": "Vinegar inside, cap screwed on tight", "fil": "May suka, mahigpit ang takip", "hil": "May suka, higpit ang takop"}
+        },
+        {
+          "id": "balloon",
+          "icon": "🎈",
+          "label": {"en": "Balloon", "fil": "Lobo", "hil": "Lobo"},
+          "detail": {"en": "Empty, nothing inside", "fil": "Walang laman", "hil": "Wala sulod"}
+        },
+        {
+          "id": "funnel",
+          "icon": "🔻",
+          "label": {"en": "Funnel", "fil": "Funnel", "hil": "Funnel"},
+          "detail": {"en": "Clean and dry", "fil": "Malinis at tuyo", "hil": "Limpyo kag uga"}
+        },
+        {
+          "id": "soda",
+          "icon": "🧂",
+          "label": {"en": "Baking soda", "fil": "Baking soda", "hil": "Baking soda"},
+          "detail": {"en": "Still in the box", "fil": "Nasa kahon pa", "hil": "Yara pa sa kahon"}
+        },
+        {
+          "id": "face",
+          "icon": "👀",
+          "label": {"en": "Paolo", "fil": "Si Paolo", "hil": "Si Paolo"},
+          "detail": {"en": "Face right above the bottle to watch", "fil": "Nakadikit ang mukha sa itaas ng bote", "hil": "Ang nawong yara mismo sa ibabaw sang bote"}
+        },
+        {
+          "id": "tray",
+          "icon": "🍽️",
+          "label": {"en": "Tray", "fil": "Tray", "hil": "Tray"},
+          "detail": {"en": "Under the bottle to catch spills", "fil": "Nasa ilalim ng bote para sa natapon", "hil": "Sa idalom sang bote para sa matuga"}
+        }
+      ],
+      "bugs": [
+        {
+          "id": "bug-cap",
+          "item": "bottle",
+          "clue": {"en": "The gas needs a way into the balloon.", "fil": "Kailangan ng gas ng daan papunta sa lobo.", "hil": "Kinahanglan sang gas sang dalan pakadto sa lobo."},
+          "options": [
+            {"id": "a", "text": {"en": "Shake the closed bottle harder", "fil": "Alugin pa nang malakas ang saradong bote", "hil": "Uyuga pa sang mabaskog ang sirado nga bote"}},
+            {"id": "b", "text": {"en": "Take the cap off before attaching the balloon", "fil": "Tanggalin ang takip bago ikabit ang lobo", "hil": "Kuhaa ang takop antes ikabit ang lobo"}}
+          ],
+          "answer": "b",
+          "why": {"en": "With the cap on, the carbon dioxide gas cannot reach the balloon. Never shake a closed bottle.", "fil": "Kapag may takip, hindi makakarating ang carbon dioxide sa lobo. Huwag alugin ang saradong bote.", "hil": "Kon may takop, indi makaabot ang carbon dioxide sa lobo. Indi pag-uyuga ang sirado nga bote."}
+        },
+        {
+          "id": "bug-empty",
+          "item": "balloon",
+          "clue": {"en": "Check the plan: what should be inside the balloon?", "fil": "Tingnan ang plano: ano ang dapat nasa loob ng lobo?", "hil": "Tan-awa ang plano: ano ang dapat sa sulod sang lobo?"},
+          "options": [
+            {"id": "a", "text": {"en": "Use the funnel to put 2 teaspoons of baking soda in the balloon", "fil": "Gamitin ang funnel para maglagay ng 2 kutsarita ng baking soda sa lobo", "hil": "Gamita ang funnel para magbutang sang 2 ka kutsarita nga baking soda sa lobo"}},
+            {"id": "b", "text": {"en": "Blow air into the balloon first", "fil": "Hipan muna ang lobo", "hil": "Huypa anay ang lobo"}}
+          ],
+          "answer": "a",
+          "why": {"en": "The reaction needs both: an acid (vinegar) and a base (baking soda). No baking soda, no gas.", "fil": "Kailangan ng reaksiyon ang dalawa: asido (suka) at base (baking soda). Walang baking soda, walang gas.", "hil": "Kinahanglan sang reaksyon ang duha: asido (suka) kag base (baking soda). Wala baking soda, wala gas."}
+        },
+        {
+          "id": "bug-face",
+          "item": "face",
+          "clue": {"en": "Someone is not following a safety rule.", "fil": "May hindi sumusunod sa panuntunan sa kaligtasan.", "hil": "May wala nagasunod sa pagsulundan sa kaluwasan."},
+          "options": [
+            {"id": "a", "text": {"en": "Watch from the side, an arm's length away", "fil": "Manood mula sa gilid, isang braso ang layo", "hil": "Magtan-aw halin sa kilid, isa ka butkon ang layo"}},
+            {"id": "b", "text": {"en": "Get even closer to see the bubbles", "fil": "Lumapit pa para makita ang bula", "hil": "Magpalapit pa para makita ang bula"}}
+          ],
+          "answer": "a",
+          "why": {"en": "Fizzing can splash vinegar. Keep faces and eyes away from the bottle mouth.", "fil": "Puwedeng tumilamsik ang suka. Ilayo ang mukha at mata sa bibig ng bote.", "hil": "Mahimo magtilamsik ang suka. Ilayo ang nawong kag mata sa baba sang bote."}
+        }
+      ]
+    }
   ]
 }
