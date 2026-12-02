@@ -60,6 +60,13 @@ export interface CatalogEntry {
   durationMinutes: number
   required: string[]
   optional: string[]
+  /** How many of a required material the experiment needs (default 1), e.g. 5 cups. */
+  quantities?: Record<string, number>
+  /**
+   * Substitutes that work for THIS experiment, replacing the material's general list
+   * (a spoon can replace a pencil as a "bent" object, but not in a conductor test).
+   */
+  substitutes?: Record<string, Substitute[]>
   competency: LStr
   summary: LStr
   hasLesson: boolean

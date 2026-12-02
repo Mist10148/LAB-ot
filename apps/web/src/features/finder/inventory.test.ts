@@ -1,5 +1,6 @@
 import type { Material } from '@/content/types'
-import { buildInventory, materialsForClass } from './inventory'
+import { materialsFile } from '@/content'
+import { buildInventory, inventoryCounts, MANUAL_COUNT, materialsForClass } from './inventory'
 
 const m = (id: string, detectClasses: string[]): Material => ({
   id,
@@ -43,5 +44,17 @@ describe('buildInventory', () => {
 
   it('finds materials for a detector class', () => {
     expect(materialsForClass('cup', materials).map((x) => x.id)).toEqual(['container_clear'])
+  })
+})
+
+describe('inventoryCounts', () => {
+  it('keeps camera counts and treats hand-ticked items as enough', () => {
+    const inv = buildInventory(new Map([['cup', 3]]), materialsFile.materials, {
+      added: ['vinegar'],
+      removed: [],
+    })
+    const counts = inventoryCounts(inv)
+    expect(counts.get('container_clear')).toBe(3)
+    expect(counts.get('vinegar')).toBe(MANUAL_COUNT)
   })
 })

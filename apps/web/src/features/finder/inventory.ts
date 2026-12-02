@@ -45,3 +45,19 @@ export function buildInventory(
 export function materialsForClass(cls: string, materials: readonly Material[]): Material[] {
   return materials.filter((m) => m.detectClasses.includes(cls))
 }
+
+/** A hand-ticked item means "we have this", i.e. as many as an experiment needs. */
+export const MANUAL_COUNT = 99
+
+/**
+ * Material id -> count, for quantity-aware scoring. Camera counts are taken as seen
+ * (3 cups in view = 3); hand-ticked items count as enough.
+ */
+export function inventoryCounts(inv: Inventory): Map<string, number> {
+  return new Map(
+    [...inv.values()].map((i) => [
+      i.materialId,
+      i.source === 'manual' ? Math.max(i.count, MANUAL_COUNT) : i.count,
+    ]),
+  )
+}

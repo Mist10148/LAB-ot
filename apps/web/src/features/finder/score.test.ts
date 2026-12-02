@@ -1,7 +1,14 @@
 import type { CatalogEntry, Material } from '@/content/types'
 import { catalog, materialById, materialsFile } from '@/content'
-import { availability, findExperiments, gradeFit, scoreExperiment } from './score'
-import { buildInventory } from './inventory'
+import {
+  availability,
+  compareSuggestions,
+  findExperiments,
+  gradeFit,
+  scoreExperiment,
+  unlockSuggestions,
+} from './score'
+import { buildInventory, inventoryCounts } from './inventory'
 
 const mat = (id: string, extra: Partial<Material> = {}): Material => ({
   id,
@@ -76,17 +83,26 @@ describe('gradeFit', () => {
 
 describe('scoreExperiment tiers', () => {
   const e = entry('acid', ['cup', 'vinegar', 'balloon'])
-  it('ready when everything is physically available (substitutes count)', () => {
-    const s = scoreExperiment(e, new Set(['bottle', 'calamansi', 'bag']), materials)
+  it('ready when everything is physically available (good substitutes count)', () => {
+    const s = scoreExperiment(e, new Set(['bottle', 'calamansi', 'balloon']), materials)
     expect(s.tier).toBe('ready')
     expect(s.missing).toHaveLength(0)
-    expect(s.coverage).toBeCloseTo((0.8 + 0.8 + 0.5) / 3)
+    expect(s.coverage).toBeCloseTo((0.8 + 0.8 + 1) / 3)
+  })
+  it('B-52: a weak substitute (quality < 0.7) is "almost", not "ready"', () => {
+    const s = scoreExperiment(e, new Set(['bottle', 'calamansi', 'bag']), materials)
+    expect(s.tier).toBe('almost')
+    expect(s.missing.map((m) => m.materialId)).toEqual(['balloon'])
   })
   it('almost when 1-2 items are missing', () => {
     expect(scoreExperiment(e, new Set(['cup', 'vinegar']), materials).tier).toBe('almost')
   })
   it('virtual when 3+ missing but all can be virtual', () => {
     expect(scoreExperiment(e, new Set(), materials).tier).toBe('virtual')
+  })
+  it('B-50: an empty table is never "almost ready"', () => {
+    const two = entry('two', ['cup', 'balloon'])
+    expect(scoreExperiment(two, new Set(), materials).tier).toBe('virtual')
   })
   it('hidden when an unobtainable item is missing among many', () => {
     const hard = entry('mag', ['magnet', 'cup', 'vinegar', 'balloon'])
@@ -131,9 +147,68 @@ describe('findExperiments', () => {
       added: ['red_cabbage', 'vinegar', 'baking_soda', 'water'],
       removed: [],
     })
-    const list = findExperiments(catalog, new Set(inv.keys()), materialById, { grade: 7 })
+    const list = findExperiments(catalog, inventoryCounts(inv), materialById, { grade: 7 })
     const cabbage = list.find((s) => s.entry.id === 'red-cabbage-ph')!
     expect(cabbage.tier).toBe('ready')
     expect(list[0].tier).toBe('ready')
+  })
+})
+
+describe('quantities and roles', () => {
+  it('B-51: counts what the experiment needs (3 of 5 cups is partial)', () => {
+    const five = entry('five', ['cup'], { quantities: { cup: 5 } })
+    const s = scoreExperiment(five, new Map([['cup', 3]]), materials)
+    expect(s.tier).toBe('almost')
+    expect(s.required[0]).toMatchObject({ how: 'partial', count: 3, need: 5, a: 0.6 })
+    expect(scoreExperiment(five, new Map([['cup', 5]]), materials).tier).toBe('ready')
+  })
+  it('B-53: one item fills one role only', () => {
+    // A bottle can stand in for the cup, but not also be the bottle itself.
+    const both = entry('both', ['bottle', 'cup'])
+    const s = scoreExperiment(both, new Set(['bottle']), materials)
+    expect(s.required.map((r) => r.how)).toEqual(['have', 'virtual'])
+  })
+  it("uses an experiment's own substitutes before the general ones", () => {
+    const own = entry('own', ['magnet'], { substitutes: { magnet: [{ id: 'bag', quality: 0.9 }] } })
+    expect(scoreExperiment(own, new Set(['bag']), materials).tier).toBe('ready')
+    expect(scoreExperiment(entry('gen', ['magnet']), new Set(['bag']), materials).tier).not.toBe(
+      'ready',
+    )
+  })
+})
+
+describe('gradeFit bands (B-54)', () => {
+  it('gives 0.7 inside the band and 0.4 one grade outside it', () => {
+    expect(gradeFit([7, 10], 8)).toBe(0.7)
+    expect(gradeFit([7, 10], 11)).toBe(0.4)
+    expect(gradeFit([7, 10], 4)).toBe(0.1)
+  })
+})
+
+describe('compareSuggestions (B-55)', () => {
+  it('is a consistent order for near-ties', () => {
+    const list = ['x', 'y', 'z'].map((id, i) =>
+      scoreExperiment(entry(id, ['cup'], { hasLesson: i === 1 }), new Set(['cup']), materials),
+    )
+    const once = [...list].sort(compareSuggestions).map((s) => s.entry.id)
+    const twice = [...list]
+      .reverse()
+      .sort(compareSuggestions)
+      .map((s) => s.entry.id)
+    expect(once).toEqual(twice)
+    expect(once[0]).toBe('y') // the one with a guided lesson
+  })
+})
+
+describe('unlockSuggestions', () => {
+  it('names the single item that makes the most experiments ready', () => {
+    const list = [
+      entry('a', ['cup', 'vinegar']),
+      entry('b', ['vinegar']),
+      entry('c', ['cup', 'magnet']),
+    ]
+    const out = unlockSuggestions(list, new Set(['cup']), materials)
+    expect(out[0]).toMatchObject({ materialId: 'vinegar', ready: ['a', 'b'] })
+    expect(out.find((u) => u.materialId === 'magnet')?.ready).toEqual(['c'])
   })
 })
