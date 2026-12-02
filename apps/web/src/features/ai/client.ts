@@ -3,7 +3,13 @@
  * The function speaks a tiny SSE protocol: `data: {"text":"..."}` chunks, then `data: [DONE]`.
  */
 import { functionsUrl, getAccessToken } from '@/lib/supabase'
+import type {
+  SecondOpinion,
+  SecondOpinionPayload,
+} from '../../../../../supabase/functions/ai-teacher/second-opinion.ts'
 import type { TutorPayload } from './context'
+
+export type { SecondOpinion }
 
 export class TutorUnavailableError extends Error {
   constructor(reason: TutorFailure, detail?: string) {
@@ -100,4 +106,37 @@ export async function askTutor(
     }
   }
   return full
+}
+
+/**
+ * Advisory second opinion on a low-confidence colour reading (P4-12, behind
+ * flags.secondOpinion). The reply never changes a rule result.
+ */
+export async function askSecondOpinion(
+  payload: Omit<SecondOpinionPayload, 'kind'>,
+  signal?: AbortSignal,
+): Promise<SecondOpinion> {
+  const url = functionsUrl('ai-teacher')
+  if (!url) throw new TutorUnavailableError('not_configured')
+  if (!navigator.onLine) throw new TutorUnavailableError('offline')
+  const token = await getAccessToken()
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      apikey: import.meta.env.VITE_SUPABASE_ANON_KEY ?? '',
+    },
+    body: JSON.stringify({ kind: 'second_opinion', ...payload }),
+    signal,
+  })
+  if (res.status === 429) throw new TutorUnavailableError('rate_limited')
+  if (!res.ok) throw new TutorUnavailableError('http', String(res.status))
+  const body = (await res.json()) as Partial<SecondOpinion>
+  const verdict = body.verdict === 'agree' || body.verdict === 'disagree' ? body.verdict : 'unsure'
+  return {
+    verdict,
+    colour: typeof body.colour === 'string' ? body.colour : null,
+    note: typeof body.note === 'string' ? body.note : '',
+  }
 }
