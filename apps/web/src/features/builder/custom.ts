@@ -3,10 +3,13 @@
  * import/export it as JSON. Custom lessons live only on this device (Dexie `lessons`)
  * and are validated against lessons/schema/lesson.schema.json before they are saved.
  */
-import { isBundledLesson, registerCustomLessons } from '@/content'
+import { isBundledLesson } from '@/content'
 import type { Lesson, Locale, LStr } from '@/content/types'
 import validate from '@/content/validateLesson.gen.js'
 import { db } from '@/lib/db'
+import { loadCustomLessons } from './store'
+
+export { loadCustomLessons }
 
 export const CUSTOM_PREFIX = 'custom-'
 export const MAX_IMPORT_BYTES = 512 * 1024
@@ -86,13 +89,6 @@ export function setText(s: LStr, locale: Locale, value: string): LStr {
 }
 
 // ---- storage
-
-export async function loadCustomLessons(): Promise<Lesson[]> {
-  const rows = await db.lessons.orderBy('updatedAt').toArray()
-  const valid = rows.map((r) => r.lesson).filter((l) => checkLesson(l).ok)
-  registerCustomLessons(valid)
-  return valid
-}
 
 export async function saveCustomLesson(lesson: Lesson, baseId: string | null): Promise<void> {
   const r = checkLesson(lesson)
