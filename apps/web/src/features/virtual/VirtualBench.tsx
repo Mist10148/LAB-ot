@@ -118,7 +118,10 @@ export function VirtualBench({
   onPour: (sourceId: string | null, cupId: string | null) => void
 }) {
   const webxrAR = useCapabilities((s) => s.webxrAR)
-  const [source, setSource] = useState<string | null>(sources[0]?.id ?? null)
+  const [picked, setPicked] = useState<string | null>(sources[0]?.id ?? null)
+  // Only keep a choice that still exists in this step's sources.
+  const source = sources.some((s) => s.id === picked) ? picked : (sources[0]?.id ?? null)
+  const setSource = setPicked
   const spacing = 0.09
   const offset = ((cups.length - 1) * spacing) / 2
 
