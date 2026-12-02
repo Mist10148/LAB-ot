@@ -7,6 +7,7 @@ import { LessonsPage } from '@/pages/LessonsPage'
 import { LessonStartPage } from '@/pages/LessonStartPage'
 import { PlayerPage } from '@/pages/PlayerPage'
 import { SummaryPage } from '@/pages/SummaryPage'
+import { TeacherPage } from '@/pages/TeacherPage'
 
 export const router = createBrowserRouter([
   {
@@ -19,6 +20,7 @@ export const router = createBrowserRouter([
       { path: 'lessons/:lessonId', element: <LessonStartPage /> },
       { path: 'play/:sessionId', element: <PlayerPage /> },
       { path: 'summary/:sessionId', element: <SummaryPage /> },
+      { path: 'teacher', element: <TeacherPage /> },
       { path: 'settings', element: <SettingsPage /> },
     ],
   },
