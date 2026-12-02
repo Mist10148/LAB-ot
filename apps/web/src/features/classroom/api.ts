@@ -104,6 +104,7 @@ export function sessionFromRow(r: Row): SessionRecord {
     completedAt: r.completed_at ? ms(r.completed_at) : null,
     state: null,
     score: (r.score as SessionRecord['score']) ?? null,
+    scoreSource: (strOrNull(r.score_source) as SessionRecord['scoreSource']) ?? null,
   }
 }
 
@@ -226,17 +227,62 @@ export async function fetchClassSessions(classId: string): Promise<SessionRecord
   ).map(sessionFromRow)
 }
 
-export async function fetchCheckEvents(sessionIds: string[]): Promise<LabEvent[]> {
-  if (!supabase || !sessionIds.length) return []
+const PAGE = 1000
+const MAX_PAGES = 20
+
+/**
+ * Events of some types for a set of sessions, read page by page: PostgREST returns at
+ * most 1000 rows per request, which silently cut off "common mistakes" in big classes.
+ */
+export async function fetchClassEvents(
+  sessionIds: string[],
+  types: readonly string[] = ['check_attempt'],
+): Promise<LabEvent[]> {
+  const client = supabase
+  if (!client || !sessionIds.length) return []
+  const out: LabEvent[] = []
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const batch = await rows(
+      client
+        .from('events')
+        .select('*')
+        .in('type', [...types])
+        .in('session_id', sessionIds.slice(0, 200))
+        .order('client_ts', { ascending: true })
+        .range(page * PAGE, page * PAGE + PAGE - 1),
+    )
+    out.push(...batch.map(eventFromRow))
+    if (batch.length < PAGE) break
+  }
+  return out
+}
+
+/** @deprecated use fetchClassEvents */
+export const fetchCheckEvents = (ids: string[]) => fetchClassEvents(ids, ['check_attempt'])
+
+/** Every event of one session, oldest first (group timeline, P6-11). */
+export async function fetchSessionEvents(sessionId: string): Promise<LabEvent[]> {
+  if (!supabase) return []
   return (
     await rows(
       supabase
         .from('events')
         .select('*')
-        .eq('type', 'check_attempt')
-        .in('session_id', sessionIds.slice(0, 200)),
+        .eq('session_id', sessionId)
+        .order('client_ts', { ascending: true })
+        .limit(PAGE),
     )
   ).map(eventFromRow)
+}
+
+/** Ask the server to recompute scores (Edge Function score-session, P6-08). */
+export async function recomputeScores(sessionIds: string[]): Promise<number> {
+  if (!supabase || !sessionIds.length) return 0
+  const { data, error } = await supabase.functions.invoke('score-session', {
+    body: { sessionIds: sessionIds.slice(0, 50) },
+  })
+  if (error) return 0
+  return Number((data as { updated?: number } | null)?.updated ?? 0)
 }
 
 /** Live session changes for one class (needs `sessions` in the realtime publication). */
@@ -246,8 +292,11 @@ export function subscribeClassSessions(
 ): () => void {
   const client = supabase
   if (!client) return () => {}
+  // A unique topic per subscription: realtime-js returns the existing channel for a
+  // topic, and re-subscribing (StrictMode, A→B→A) would add listeners to a joined
+  // channel, which throws.
   const channel = client
-    .channel(`class-${classId}`)
+    .channel(`class-${classId}-${crypto.randomUUID?.() ?? Math.random().toString(36).slice(2)}`)
     .on(
       'postgres_changes',
       { event: '*', schema: 'public', table: 'sessions', filter: `class_id=eq.${classId}` },

@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react'
 import type { LabEvent } from '@/features/assessment/events'
 import type { SessionRecord } from '@/lib/db'
-import { fetchCheckEvents, fetchClassSessions, subscribeClassSessions } from './api'
+import {
+  fetchClassEvents,
+  fetchClassSessions,
+  recomputeScores,
+  subscribeClassSessions,
+} from './api'
 
 export interface ClassDashboard {
   sessions: SessionRecord[]
@@ -11,46 +16,89 @@ export interface ClassDashboard {
   live: boolean
 }
 
+const EMPTY: ClassDashboard = { sessions: [], events: [], loading: false, error: null, live: false }
+
+/** Event types the dashboard summarises (common mistakes, most-asked questions). */
+export const DASHBOARD_EVENT_TYPES = ['check_attempt', 'hint_used', 'safety_violation'] as const
+
 /** Upsert a session into a list kept newest-first. */
 export function mergeSession(list: readonly SessionRecord[], s: SessionRecord): SessionRecord[] {
   return [s, ...list.filter((x) => x.id !== s.id)].sort((a, b) => b.updatedAt - a.updatedAt)
 }
 
+/** Merge a fetched list with live updates that arrived meanwhile (newest `updatedAt` wins). */
+export function mergeFetched(
+  fetched: readonly SessionRecord[],
+  live: readonly SessionRecord[],
+): SessionRecord[] {
+  let out = [...fetched].sort((a, b) => b.updatedAt - a.updatedAt)
+  for (const s of live) {
+    const old = out.find((x) => x.id === s.id)
+    if (!old || s.updatedAt >= old.updatedAt) out = mergeSession(out, s)
+  }
+  return out
+}
+
+/** Readable message from an Error or a PostgREST error object. */
+export function errorMessage(e: unknown): string {
+  if (e instanceof Error) return e.message
+  if (e && typeof e === 'object' && 'message' in e)
+    return String((e as { message: unknown }).message)
+  return 'error'
+}
+
 /** Server sessions for one class, kept live with Realtime (P6-10). */
 export function useClassDashboard(classId: string | null): ClassDashboard {
-  const [state, setState] = useState<ClassDashboard>({
-    sessions: [],
-    events: [],
-    loading: false,
-    error: null,
-    live: false,
+  const [state, setState] = useState<ClassDashboard & { classId: string | null }>({
+    ...EMPTY,
+    classId: null,
   })
 
   useEffect(() => {
     if (!classId) return
     let cancelled = false
-    setState((s) => ({ ...s, loading: true, error: null }))
+    // Live rows received before the first fetch finishes.
+    const early: SessionRecord[] = []
+    let fetched = false
+    // A different class: never show (or export) the previous class's rows meanwhile.
+    setState({ ...EMPTY, loading: true, classId })
+    const unsubscribe = subscribeClassSessions(classId, (row) => {
+      if (cancelled) return
+      if (!fetched) early.push(row)
+      else setState((s) => ({ ...s, sessions: mergeSession(s.sessions, row) }))
+    })
     fetchClassSessions(classId)
       .then(async (sessions) => {
-        const events = await fetchCheckEvents(sessions.map((s) => s.id))
-        if (!cancelled) setState({ sessions, events, loading: false, error: null, live: true })
+        const events = await fetchClassEvents(
+          sessions.map((s) => s.id),
+          DASHBOARD_EVENT_TYPES,
+        )
+        if (cancelled) return
+        fetched = true
+        setState({
+          sessions: mergeFetched(sessions, early),
+          events,
+          loading: false,
+          error: null,
+          live: true,
+          classId,
+        })
+        // Completed sessions the server has not scored yet (P6-08): updates arrive live.
+        const pending = sessions
+          .filter((s) => s.status === 'completed' && !s.scoreSource?.match(/server|teacher/))
+          .map((s) => s.id)
+        if (pending.length) void recomputeScores(pending)
       })
       .catch((e: unknown) => {
-        if (!cancelled)
-          setState((s) => ({
-            ...s,
-            loading: false,
-            error: e instanceof Error ? e.message : 'error',
-          }))
+        if (!cancelled) setState((s) => ({ ...s, loading: false, error: errorMessage(e) }))
       })
-    const unsubscribe = subscribeClassSessions(classId, (row) => {
-      if (!cancelled) setState((s) => ({ ...s, sessions: mergeSession(s.sessions, row) }))
-    })
     return () => {
       cancelled = true
       unsubscribe()
     }
   }, [classId])
 
-  return classId ? state : { sessions: [], events: [], loading: false, error: null, live: false }
+  if (!classId || state.classId !== classId) return EMPTY
+  const { classId: _ignored, ...dash } = state
+  return dash
 }

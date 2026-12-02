@@ -29,6 +29,8 @@ export interface SessionRecord {
   /** Serialized player state for pause/resume. */
   state: unknown
   score: ScoreResult | null
+  /** Who computed the score on the server (P6-08); absent for local-only sessions. */
+  scoreSource?: 'client' | 'server' | 'teacher' | null
   /** True for generated demo sessions (teacher dashboard). */
   demo?: boolean
 }
