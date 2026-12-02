@@ -4,7 +4,7 @@
  *  - blur faces when the browser FaceDetector API is available
  *  - downscale to ≤ 768 px; no names, class codes or group names are included
  */
-import type { Lesson, Locale, Step } from '@/content/types'
+import type { Lesson, Locale, Rect, Step } from '@/content/types'
 import type { Detection } from '@/features/detection/decode'
 import type { CheckResult } from '@/features/rules/engine'
 import type { HintLevel } from '@/lib/settings'
@@ -76,13 +76,33 @@ type FaceDetectorCtor = new (opts?: { fastMode?: boolean }) => {
   detect: (src: CanvasImageSource) => Promise<{ boundingBox: DOMRectReadOnly }[]>
 }
 
-/** Crop + blur faces + downscale a video frame. Returns base64 JPEG (no data: prefix). */
-export async function captureForTutor(video: HTMLVideoElement, dets: readonly Detection[]): Promise<string | null> {
+/** Normalized rects (0..1) of the colour guide, scaled to pixels and merged into one box. */
+export function guideArea(rects: readonly Rect[], width: number, height: number): Box | null {
+  if (!rects.length) return null
+  return workArea(
+    rects.map((r) => ({ x1: r.x * width, y1: r.y * height, x2: (r.x + r.w) * width, y2: (r.y + r.h) * height })),
+    width,
+    height,
+    0.04,
+  )
+}
+
+/**
+ * Crop + blur faces + downscale a video frame. Returns base64 JPEG (no data: prefix).
+ * Privacy: only the work area is sent: the colour guide (when the step uses it) or the
+ * lab objects in view. With neither, no image is sent at all (never the full frame).
+ */
+export async function captureForTutor(
+  video: HTMLVideoElement,
+  dets: readonly Detection[],
+  guide: readonly Rect[] = [],
+): Promise<string | null> {
   const W = video.videoWidth
   const H = video.videoHeight
   if (!W || !H) return null
   const lab = dets.filter((d) => d.label !== 'person')
-  const area = workArea(lab, W, H)
+  const area = guideArea(guide, W, H) ?? (lab.length ? workArea(lab, W, H) : null)
+  if (!area) return null
   const { w, h } = fitWithin(area.x2 - area.x1, area.y2 - area.y1)
   const canvas = document.createElement('canvas')
   canvas.width = w

@@ -1,5 +1,5 @@
 import { getLesson } from '@/content'
-import { buildPayload, fitWithin, workArea } from './context'
+import { buildPayload, fitWithin, guideArea, workArea } from './context'
 
 describe('workArea', () => {
   it('returns the full frame when nothing is detected', () => {
@@ -52,5 +52,25 @@ describe('buildPayload', () => {
     const json = JSON.stringify(p)
     expect(json).not.toContain('"answer"')
     expect(json).not.toContain('groupName')
+  })
+})
+
+describe('guideArea', () => {
+  it('merges the colour-guide rects into one pixel box', () => {
+    const a = guideArea(
+      [
+        { x: 0.1, y: 0.1, w: 0.2, h: 0.2 },
+        { x: 0.5, y: 0.5, w: 0.2, h: 0.2 },
+      ],
+      1000,
+      1000,
+    )!
+    expect(a.x1).toBeLessThan(100)
+    expect(a.x2).toBeGreaterThan(700)
+    expect(a.x2).toBeLessThanOrEqual(1000)
+  })
+
+  it('returns null without a guide (no full-frame fallback)', () => {
+    expect(guideArea([], 640, 480)).toBeNull()
   })
 })
