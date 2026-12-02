@@ -1,11 +1,20 @@
+import { useMemo } from 'react'
 import { Link } from 'react-router'
-import { BookOpen, ScanSearch, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Button } from '@/components/ui/button'
+import { ArrowRight, BookOpen, Play, ScanSearch, Users } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { ButtonLink } from '@/components/ui/button'
 import { Card, CardText, CardTitle } from '@/components/ui/card'
-import { getLesson, tr } from '@/content'
+import { getLesson, missions, tr } from '@/content'
+import { LevelCard } from '@/features/challenge/LevelCard'
+import { missionStates, nextMission } from '@/features/challenge/missions'
+import { nodeHref, nodeTitle } from '@/features/challenge/nodes'
+import { SKILLS } from '@/features/challenge/progress'
+import { useChallenge } from '@/features/challenge/useChallenge'
+import { ClassGoal, Medal } from '@/features/challenge/ui'
 import { db } from '@/lib/db'
+import { flags } from '@/lib/flags'
 import { useSettings } from '@/lib/settings'
 
 export function HomePage() {
@@ -17,59 +26,113 @@ export function HomePage() {
   )
   const resume = active?.find((s) => !s.demo)
   const resumeLesson = resume ? getLesson(resume.lessonId) : undefined
+  const progress = useChallenge()
+  const next = useMemo(() => nextMission(missions, missionStates(missions, progress)), [progress])
+  const nextHref = next ? nodeHref(next) : null
 
   return (
-    <div className="space-y-4">
-      <section className="rounded-3xl bg-gradient-to-br from-brand-700 to-brand-900 p-5 text-white shadow">
-        <p className="text-sm font-semibold text-sun-300">{t('app.tagline')}</p>
-        <h1 className="mt-2 text-2xl font-extrabold leading-tight">{t('home.findTitle')}</h1>
-        <p className="mt-2 text-brand-50">{t('home.findBody')}</p>
-        <Link to="/finder" className="mt-4 block">
-          <Button variant="secondary" size="lg" block>
-            <ScanSearch className="size-5" /> {t('home.findCta')}
-          </Button>
-        </Link>
-      </section>
-
-      {resume && resumeLesson && (
-        <Card className="flex items-center justify-between gap-3">
-          <div>
-            <CardTitle>{tr(resumeLesson.title, locale)}</CardTitle>
-            <CardText>{resume.groupName}</CardText>
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="space-y-4">
+        <section className="bg-sinag relative overflow-hidden rounded-3xl p-6 text-white shadow-lift sm:p-8">
+          <div
+            aria-hidden
+            className="absolute -right-16 -top-16 size-64 rounded-full bg-sun-300/25 blur-3xl"
+          />
+          <p className="relative text-sm font-semibold text-sun-200">{t('app.tagline')}</p>
+          <h1 className="relative mt-2 max-w-lg text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+            {t('home.findTitle')}
+          </h1>
+          <p className="relative mt-3 max-w-lg text-white/85">{t('home.findBody')}</p>
+          <div className="relative mt-6 flex flex-col gap-2 sm:flex-row">
+            <ButtonLink to="/finder" variant="secondary" size="lg">
+              <ScanSearch className="size-5" aria-hidden /> {t('home.findCta')}
+            </ButtonLink>
+            <ButtonLink
+              to="/lessons"
+              size="lg"
+              className="bg-white/15 text-white shadow-none hover:bg-white/25 dark:bg-white/15 dark:text-white dark:hover:bg-white/25"
+            >
+              <BookOpen className="size-5" aria-hidden /> {t('home.lessonsCta')}
+            </ButtonLink>
           </div>
-          <Link to={`/play/${resume.id}`}>
-            <Button>{t('home.continue')}</Button>
-          </Link>
-        </Card>
-      )}
+        </section>
 
-      <Card>
-        <div className="flex items-start gap-3">
-          <BookOpen className="mt-1 size-6 text-accent-ink" aria-hidden />
-          <div className="flex-1">
-            <CardTitle>{t('home.lessonsTitle')}</CardTitle>
-            <Link to="/lessons" className="mt-3 block">
-              <Button variant="outline" block>
-                {t('home.lessonsCta')}
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </Card>
+        {resume && resumeLesson && (
+          <Card className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <CardTitle>{tr(resumeLesson.title, locale)}</CardTitle>
+              <CardText>{resume.groupName}</CardText>
+            </div>
+            <ButtonLink to={`/play/${resume.id}`}>
+              <Play className="size-4" aria-hidden /> {t('home.continue')}
+            </ButtonLink>
+          </Card>
+        )}
 
-      <Card className="flex items-center gap-3">
-        <Users className="size-6 text-accent-ink" aria-hidden />
-        <div>
-          <p className="text-xs font-semibold uppercase text-ink-soft">{t('home.group')}</p>
-          <p className="font-bold">
-            {groupName || (
-              <Link to="/settings" className="text-accent-ink underline">
-                {t('home.noGroup')}
+        {flags.challenge && (
+          <Card className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-bold uppercase tracking-wider text-accent-ink">
+                {t('challenge.next')}
+              </p>
+              <Link
+                to="/missions"
+                className="flex items-center gap-1 text-sm font-semibold text-accent-ink"
+              >
+                {t('nav.missions')} <ArrowRight className="size-4" aria-hidden />
               </Link>
+            </div>
+            {next ? (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0 space-y-1">
+                  <Badge tone={next.kind === 'bughunt' ? 'sun' : 'brand'}>
+                    {t(`challenge.kind_${next.kind}`)}
+                  </Badge>
+                  <p className="text-lg font-bold leading-tight">{nodeTitle(next, locale)}</p>
+                  {next.story && <p className="text-sm text-ink-muted">{tr(next.story, locale)}</p>}
+                </div>
+                {nextHref && <ButtonLink to={nextHref}>{t('challenge.play')}</ButtonLink>}
+              </div>
+            ) : (
+              <p className="text-sm text-ink-muted">{t('challenge.allDone')}</p>
             )}
-          </p>
-        </div>
-      </Card>
+          </Card>
+        )}
+
+        {flags.challenge && (
+          <Link
+            to="/badges"
+            className="flex items-center justify-between gap-3 rounded-3xl border border-line bg-surface p-4 shadow-soft transition hover:shadow-lift"
+          >
+            <span className="font-bold">{t('challenge.badgesTitle')}</span>
+            <span className="flex -space-x-2">
+              {SKILLS.map((s) => (
+                <Medal key={s} skill={s} tier={progress.skills[s].tier} size="sm" />
+              ))}
+            </span>
+          </Link>
+        )}
+      </div>
+
+      <aside className="space-y-4 lg:sticky lg:top-24">
+        {flags.challenge && <LevelCard p={progress} />}
+        {flags.challenge && <ClassGoal points={progress.points} />}
+        <Card className="flex items-center gap-3">
+          <span className="grid size-10 place-items-center rounded-xl bg-brand-50 text-accent-ink dark:bg-brand-950/60">
+            <Users className="size-5" aria-hidden />
+          </span>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase text-ink-soft">{t('home.group')}</p>
+            <p className="truncate font-bold">
+              {groupName || (
+                <Link to="/settings" className="text-accent-ink underline">
+                  {t('home.noGroup')}
+                </Link>
+              )}
+            </p>
+          </div>
+        </Card>
+      </aside>
     </div>
   )
 }
