@@ -393,5 +393,16 @@
     "optional": "Optional",
     "virtualOk": "Virtual OK",
     "insteadUse": "Or use:"
+  },
+  "print": {
+    "title": "Colour reference mat",
+    "subtitle": "Print once per group. It helps the camera read colours the same way in any light.",
+    "step1": "Print on plain white A4 at 100% (actual size).",
+    "step2": "Lay it flat on the table and stand each cup on its letter.",
+    "step3": "Hold the phone so all four corner marks are inside the camera view.",
+    "cupHint": "Put each cup on its letter",
+    "cornerHint": "Keep all four corner marks in the camera view",
+    "none": "No lesson needs a reference mat yet.",
+    "open": "Print the colour reference mat"
   }
 }

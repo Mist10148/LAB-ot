@@ -393,5 +393,16 @@
     "optional": "Opsyonal",
     "virtualOk": "Puwedeng virtual",
     "insteadUse": "O gamitin:"
+  },
+  "print": {
+    "title": "Banig na pang-reference ng kulay",
+    "subtitle": "Mag-print ng isa bawat grupo. Tumutulong ito sa camera na basahin ang kulay sa anumang liwanag.",
+    "step1": "I-print sa puting A4 sa 100% (aktuwal na laki).",
+    "step2": "Ilatag sa mesa at ilagay ang bawat baso sa letra nito.",
+    "step3": "Hawakan ang phone para nasa loob ng camera ang apat na sulok.",
+    "cupHint": "Ilagay ang bawat baso sa letra nito",
+    "cornerHint": "Panatilihing kita ng camera ang apat na sulok",
+    "none": "Wala pang aralin na nangangailangan nito.",
+    "open": "I-print ang banig na pang-reference"
   }
 }

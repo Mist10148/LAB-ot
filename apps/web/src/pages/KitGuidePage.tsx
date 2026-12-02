@@ -38,6 +38,16 @@ export function KitGuidePage() {
         title={tr(lesson.title, locale)}
         subtitle={tr(lesson.summary, locale)}
       />
+      {lesson.colorGuide && (
+        <ButtonLink
+          to={`/print?lesson=${lesson.id}`}
+          variant="outline"
+          size="sm"
+          className="no-print"
+        >
+          <Printer className="size-4" aria-hidden /> {t('print.open')}
+        </ButtonLink>
+      )}
 
       <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] print:grid-cols-2">
         <Card className="space-y-3 print:break-inside-avoid print:shadow-none">

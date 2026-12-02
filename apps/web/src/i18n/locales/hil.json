@@ -393,5 +393,16 @@
     "optional": "Opsyonal",
     "virtualOk": "Pwede virtual",
     "insteadUse": "Ukon gamita:"
+  },
+  "print": {
+    "title": "Banig nga pang-reference sang kolor",
+    "subtitle": "Mag-print sang isa kada grupo. Nagabulig ini sa camera nga basahon ang kolor sa bisan ano nga kasanag.",
+    "step1": "I-print sa puti nga A4 sa 100% (aktwal nga kadakuon).",
+    "step2": "Ilatag sa lamesa kag ibutang ang kada baso sa iya letra.",
+    "step3": "Kaptan ang phone para ara sa sulod sang camera ang apat ka sulok.",
+    "cupHint": "Ibutang ang kada baso sa iya letra",
+    "cornerHint": "Ipabilin nga makita sang camera ang apat ka sulok",
+    "none": "Wala pa sang leksyon nga nagakinahanglan sini.",
+    "open": "I-print ang banig nga pang-reference"
   }
 }
