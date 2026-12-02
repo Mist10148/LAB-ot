@@ -1,0 +1,77 @@
+/**
+ * Lesson session lifecycle: create, load, persist. Sessions and events live in
+ * IndexedDB first (local-first) and are queued for sync.
+ */
+import type { Lesson, Mode } from '@/content/types'
+import { makeEvent, newId } from '@/features/assessment/events'
+import { db, recordEvent, saveSession, type SessionRecord } from '@/lib/db'
+
+export interface PlayerProgress {
+  stepIndex: number
+  acknowledged: string[]
+  selfReports: string[]
+  completedSteps: string[]
+  predictions: Record<string, string>
+  colors: Record<string, { label: string | null; uncertain: boolean; phRange?: string; source?: 'camera' | 'virtual' }>
+  previousColors: Record<string, string | null>
+  /** Lesson material ids filled virtually ("fill the gap"). */
+  virtual: string[]
+  /** Lesson material ids the group confirmed by hand ("We have it"). */
+  manual: string[]
+  hintsUsed: Record<string, number>
+  attempts: Record<string, number>
+  failedSinceHint: Record<string, boolean>
+  reflections: Record<string, string[] | string>
+  /** Materials already logged as detected (avoid duplicate events). */
+  loggedMaterials: string[]
+}
+
+export const emptyProgress = (): PlayerProgress => ({
+  stepIndex: 0,
+  acknowledged: [],
+  selfReports: [],
+  completedSteps: [],
+  predictions: {},
+  colors: {},
+  previousColors: {},
+  virtual: [],
+  manual: [],
+  hintsUsed: {},
+  attempts: {},
+  failedSinceHint: {},
+  reflections: {},
+  loggedMaterials: [],
+})
+
+export async function createSession(
+  lesson: Lesson,
+  mode: Mode,
+  groupName: string,
+  classCode: string,
+): Promise<SessionRecord> {
+  const now = Date.now()
+  const progress = emptyProgress()
+  if (mode === 'virtual') progress.virtual = lesson.materials.map((m) => m.id)
+  const session: SessionRecord = {
+    id: newId(),
+    lessonId: lesson.id,
+    mode,
+    groupName: groupName || 'Group',
+    classCode: classCode || null,
+    status: 'in_progress',
+    currentStepId: lesson.stages[0]?.steps[0]?.id ?? null,
+    flag: null,
+    startedAt: now,
+    updatedAt: now,
+    completedAt: null,
+    state: progress,
+    score: null,
+  }
+  await saveSession(session)
+  await recordEvent(makeEvent(session.id, 'session_started', { mode, lessonId: lesson.id, lessonVersion: lesson.version }))
+  return session
+}
+
+export async function loadSession(id: string): Promise<SessionRecord | undefined> {
+  return db.sessions.get(id)
+}
