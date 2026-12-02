@@ -14,6 +14,7 @@ const PATTERNS = [
   { name: 'Google API key', re: /AIza[0-9A-Za-z_-]{35}/ },
   { name: 'OpenAI-style key', re: /\bsk-[A-Za-z0-9]{32,}\b/ },
   { name: 'private key', re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/ },
+  { name: 'Supabase secret key', re: /sb_secret_[A-Za-z0-9_-]{20,}/ },
   { name: 'service-role env name', re: /SUPABASE_SERVICE_ROLE_KEY\s*[:=]\s*["'][^"']+/ },
 ]
 
