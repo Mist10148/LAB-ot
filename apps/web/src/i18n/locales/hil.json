@@ -69,7 +69,8 @@
     "start": "Umpisahan",
     "subtitle": "Tikang-tikang nga eksperimento gamit ang matuod ukon virtual nga materyales.",
     "done": "Tapos na",
-    "open": "Buksan ang leksyon"
+    "open": "Buksan ang leksyon",
+    "steps": "{{n}} ka tikang"
   },
   "stage": {
     "prepare": "Maghanda",

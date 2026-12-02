@@ -69,7 +69,8 @@
     "start": "Simulan",
     "subtitle": "Hakbang-hakbang na eksperimento gamit ang totoo o virtual na materyales.",
     "done": "Tapos na",
-    "open": "Buksan ang aralin"
+    "open": "Buksan ang aralin",
+    "steps": "{{n}} hakbang"
   },
   "stage": {
     "prepare": "Maghanda",

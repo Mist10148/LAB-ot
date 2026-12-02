@@ -69,7 +69,8 @@
     "start": "Start",
     "subtitle": "Step-by-step experiments with real or virtual materials.",
     "done": "Done",
-    "open": "Open lesson"
+    "open": "Open lesson",
+    "steps": "{{n}} steps"
   },
   "stage": {
     "prepare": "Prepare",
