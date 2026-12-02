@@ -70,6 +70,6 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - run: deno check --node-modules-dir=auto supabase/functions/ai-teacher/index.ts supabase/functions/ai-teacher/eval/run.ts supabase/functions/score-session/index.ts
+      - run: deno check --no-config supabase/functions/ai-teacher/index.ts supabase/functions/ai-teacher/eval/run.ts supabase/functions/score-session/index.ts
       # Validates the AI eval scenarios (no API key in CI, so the model run is skipped).
-      - run: deno run --node-modules-dir=auto --allow-read --allow-env supabase/functions/ai-teacher/eval/run.ts
+      - run: deno run --no-config --allow-read --allow-env supabase/functions/ai-teacher/eval/run.ts
