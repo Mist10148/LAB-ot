@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardText } from '@/components/ui/card'
 import { getLesson, flattenSteps, tr } from '@/content'
+import type { LabEvent } from '@/features/assessment/events'
 import { classAverages, groupStatus, mostFailedChecks, type GroupStatus } from '@/features/dashboard/aggregate'
 import { downloadText, sessionsToCsv } from '@/features/dashboard/csv'
 import { clearDemoData, loadDemoData } from '@/features/dashboard/demo'
@@ -42,8 +43,8 @@ function checkLabel(checkId: string, locale: 'en' | 'fil' | 'hil'): string {
 export function TeacherPage() {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
-  const sessions = useLiveQuery(() => db.sessions.orderBy('updatedAt').reverse().toArray(), []) ?? []
-  const events = useLiveQuery(() => db.events.where('type').equals('check_attempt').toArray(), []) ?? []
+  const sessions = useLiveQuery(() => db.sessions.orderBy('updatedAt').reverse().toArray(), [], [] as SessionRecord[])
+  const events = useLiveQuery(() => db.events.where('type').equals('check_attempt').toArray(), [], [] as LabEvent[])
   const [selected, setSelected] = useState<SessionRecord | null>(null)
 
   const averages = useMemo(
