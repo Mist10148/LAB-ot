@@ -3,6 +3,7 @@ import {
   buildSystemPrompt,
   clean,
   hintRung,
+  RUNG_FORMAT,
   normalizeHistory,
   validatePayload,
 } from '../../../../../supabase/functions/ai-teacher/prompt.ts'
@@ -115,5 +116,15 @@ describe('clean', () => {
     const s = buildSystemPrompt(payload())
     expect(s.indexOf('<setup_data>')).toBeLessThan(s.indexOf('Lesson:'))
     expect(s.trim().endsWith('</setup_data>')).toBe(true)
+  })
+})
+
+describe('output format in the prompt (AI-TEACHER §5.1)', () => {
+  it('asks for the shape of the current rung', () => {
+    const rung2 = buildSystemPrompt(payload({ hintsUsedThisStep: 5, hintLevel: 'balanced' }))
+    expect(rung2).toContain('OUTPUT FORMAT')
+    for (const line of RUNG_FORMAT[2]) expect(rung2).toContain(line)
+    const rung0 = buildSystemPrompt(payload({ hintsUsedThisStep: 0, hintLevel: 'balanced' }))
+    for (const line of RUNG_FORMAT[0]) expect(rung0).toContain(line)
   })
 })

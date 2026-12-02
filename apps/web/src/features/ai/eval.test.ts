@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   countSentences,
   evaluateReply,
+  formatProblems,
   guessLanguage,
 } from '../../../../../supabase/functions/ai-teacher/eval/checks.ts'
 import { validatePayload } from '../../../../../supabase/functions/ai-teacher/prompt.ts'
@@ -77,5 +78,26 @@ describe('scenario file', () => {
   it('every scenario is a valid Edge Function payload', () => {
     for (const s of scenarios)
       expect(validatePayload({ ...base, ...s.payload } as never), s.id).toBeNull()
+  })
+})
+
+describe('output format (AI-TEACHER §5.1)', () => {
+  it('accepts the light format each rung asks for', () => {
+    expect(formatProblems('Nice careful work!\nWhat colour is cup A now?')).toEqual([])
+    expect(
+      formatProblems(
+        'This is an **acid**.\n- Acids turn it pink.\n- Bases turn it green.\n**Check:** what is vinegar?',
+      ),
+    ).toEqual([])
+  })
+  it('flags headings, tables, links, numbered lists and too many bullets', () => {
+    expect(formatProblems('## Acids\nok')).toContain('uses a heading')
+    expect(formatProblems('| a | b |')).toContain('uses a table')
+    expect(formatProblems('see https://x.y')).toContain('has a link')
+    expect(formatProblems('1. one\n2. two')).toContain('uses a numbered list')
+    expect(formatProblems('- a\n- b\n- c\n- d')).toContain('more than 3 bullets')
+  })
+  it('counts a bullet block as one sentence', () => {
+    expect(countSentences('It is an acid.\n- one\n- two\nWhy?')).toBe(3)
   })
 })

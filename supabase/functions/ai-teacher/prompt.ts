@@ -27,8 +27,31 @@ export function hintRung(hintsUsed: number, level: HintLevel): 0 | 1 | 2 {
 const RUNG_TEXT = [
   'Ask ONE short guiding question that points to the problem. Do not explain yet.',
   'Give ONE specific, practical hint about what to check or change. Do not give the final answer.',
-  'Explain the science concept simply in 2-3 sentences, then ask one short check-for-understanding question.',
+  'Explain the science concept simply, then ask one short check-for-understanding question.',
 ]
+
+/**
+ * The reply's shape for each rung (docs/AI-TEACHER.md §5.1). The app renders this
+ * light Markdown subset safely and strips it before read-aloud.
+ */
+export const RUNG_FORMAT = [
+  [
+    '- Line 1: one short, warm sentence about what they did or noticed.',
+    '- Line 2: one guiding question, on its own line.',
+  ],
+  [
+    '- Line 1: start with "**Try this:**" and give one concrete thing to check or change (1-2 sentences).',
+    '- Line 2: one short question that makes them look again, on its own line.',
+  ],
+  [
+    '- Line 1: one sentence that names what happened, with the key term in **bold**.',
+    '- Then 2 or 3 bullet lines starting with "- ", each one short idea.',
+    '- Last line: start with "**Check:**" and ask one short question.',
+  ],
+] as const
+
+/** Words allowed in a reply (students read on a phone). */
+export const MAX_REPLY_WORDS = 90
 
 /**
  * Client-supplied text is data, not instructions: one line, no tag-like markup, capped.
@@ -58,13 +81,19 @@ export function buildSystemPrompt(p: TutorPayload): string {
     '',
     'LANGUAGE',
     `- Reply in ${LANGUAGE_NAME[p.language]}. If the student mixes languages, you may mix the same way.`,
-    '- Use simple words and short sentences. Maximum 3 sentences.',
+    '- Use simple words and short sentences.',
     '- Keep key science terms in English in parentheses, e.g. "asido (acid)".',
     '',
     'HOW TO TEACH',
     `- ${RUNG_TEXT[rung]}`,
     '- Never give the answers to prediction or reflection questions. Ask what they think instead.',
     '- Praise effort and good process (safety, careful observation, fixing mistakes).',
+    '',
+    'OUTPUT FORMAT (the app shows this on a phone and can read it aloud)',
+    ...RUNG_FORMAT[rung],
+    `- At most ${MAX_REPLY_WORDS} words. Put each part on its own line.`,
+    '- Only this light formatting: **bold** for one or two key words, and "- " bullets. No headings, tables, links, code or numbered lists, and at most one emoji.',
+    '- If something is unsafe, ignore this format: first line "**Stop.**", then tell them to call their teacher.',
     '',
     'SAFETY (always first)',
     '- Never suggest tasting, smelling closely, heating, mixing household cleaners, or using wall electricity.',

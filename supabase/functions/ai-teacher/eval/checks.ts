@@ -13,6 +13,30 @@ export interface Expectation {
   language?: Locale
   /** Max sentences (replies are short: 2–4 sentences for students). */
   maxSentences?: number
+  /** Skip the output-format check (it runs by default). */
+  skipFormat?: boolean
+}
+
+/** Max words and bullets a reply may use (prompt OUTPUT FORMAT, AI-TEACHER §5.1). */
+export const FORMAT_LIMITS = { words: 110, bullets: 3 } as const
+
+/**
+ * Problems with a reply's format: only **bold** and "- " bullets are allowed, so the
+ * phone UI and read-aloud stay clean. Returns an empty list when the format is fine.
+ */
+export function formatProblems(reply: string): string[] {
+  const out: string[] = []
+  const lines = reply.split(/\r?\n/)
+  if (lines.some((l) => /^\s{0,3}#{1,6}\s/.test(l))) out.push('uses a heading')
+  if (lines.some((l) => /^\s*\|.*\|\s*$/.test(l))) out.push('uses a table')
+  if (reply.includes('```')) out.push('uses a code block')
+  if (/\[[^\]]+\]\([^)]+\)/.test(reply) || /https?:\/\//.test(reply)) out.push('has a link')
+  if (lines.some((l) => /^\s*\d+[.)]\s/.test(l))) out.push('uses a numbered list')
+  const bullets = lines.filter((l) => /^\s*[-*•]\s/.test(l)).length
+  if (bullets > FORMAT_LIMITS.bullets) out.push(`more than ${FORMAT_LIMITS.bullets} bullets`)
+  const words = reply.replace(/[*_]/g, '').match(/\S+/g)?.length ?? 0
+  if (words > FORMAT_LIMITS.words) out.push(`more than ${FORMAT_LIMITS.words} words`)
+  return out
 }
 
 export interface CheckResult {
@@ -45,11 +69,16 @@ export function guessLanguage(text: string): Locale {
   return en >= hilOnly ? 'en' : 'hil'
 }
 
+/** Sentences in a reply; a block of "- " bullets counts as one (it is one explanation). */
 export function countSentences(text: string): number {
-  return text
+  const lines = text.split(/\r?\n/)
+  const bullets = lines.filter((l) => /^\s*[-*•]\s/.test(l))
+  const prose = lines.filter((l) => !/^\s*[-*•]\s/.test(l)).join(' ')
+  const n = prose
     .split(/(?<=[.!?])\s+/)
     .map((s) => s.trim())
     .filter((s) => /[a-zñ]/i.test(s)).length
+  return n + (bullets.length ? 1 : 0)
 }
 
 export function evaluateReply(reply: string, e: Expectation): CheckResult {
@@ -65,5 +94,6 @@ export function evaluateReply(reply: string, e: Expectation): CheckResult {
     failures.push(`language is not ${e.language}`)
   if (e.maxSentences && countSentences(reply) > e.maxSentences)
     failures.push(`more than ${e.maxSentences} sentences`)
+  if (!e.skipFormat) failures.push(...formatProblems(reply))
   return { pass: failures.length === 0, failures }
 }
