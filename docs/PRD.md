@@ -466,6 +466,20 @@ Priority uses MoSCoW: **M** = Must (needed for the hackathon MVP), **S** = Shoul
 | FR-120 | Each lesson has a printable list of improvised materials with **estimated costs in PHP**. | S |
 | FR-121 | A coordinator can tick the materials the school has and see which lessons and modes are possible. | C |
 
+### 9.14 Experiment Finder
+
+Design: [EXPERIMENT-FINDER](EXPERIMENT-FINDER.md) · Catalog: [EXPERIMENT-CATALOG](EXPERIMENT-CATALOG.md)
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| FR-130 | The camera builds a **materials inventory** from confirmed detections, mapped to generic material IDs through the material ontology. | M |
+| FR-131 | Students can add and remove inventory items from an illustrated checklist. Manual entries override detections. | M |
+| FR-132 | The Finder ranks catalog experiments into **Ready now**, **Almost** (1–2 missing), and **Virtual only** tiers, using the explainable score in the design doc. | M |
+| FR-133 | Each suggestion shows an explanation: items found, substitutions used, missing items, and grade/competency. | M |
+| FR-134 | Experiments above the allowed safety level or outside the class grade band are hidden. | M |
+| FR-135 | Missing items show the cheapest substitute and, where available, an "Add virtual" option. | S |
+| FR-136 | Teachers and coordinators can run the Finder from a saved school inventory without the camera. | C |
+
 ---
 
 ## 10. Non-functional requirements
@@ -504,6 +518,8 @@ Priority uses MoSCoW: **M** = Must (needed for the hackathon MVP), **S** = Shoul
 ### 11.1 MVP (must ship for Demo Day)
 
 - PWA shell: installable, offline cache, three languages (FR-01–05, FR-100–101, FR-110–113).
+- **Experiment Finder** with the 16-experiment catalog (FR-130–FR-135).
+- Second full lesson: **baking soda + vinegar balloon**.
 - Red-cabbage pH module in **Full Kit**, **Improvised**, and **Virtual** modes.
 - On-device detection with AR labels and a materials checklist (FR-10–14).
 - Step verification with rule checks and pH color reading (FR-20–22, FR-24).
