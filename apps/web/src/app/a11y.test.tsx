@@ -1,0 +1,54 @@
+// Accessibility smoke tests (P8-08): axe-core over the main pages in jsdom.
+// jsdom has no layout, so colour-contrast is checked in the Playwright e2e run instead.
+import 'fake-indexeddb/auto'
+import { render, waitFor } from '@testing-library/react'
+import axe from 'axe-core'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import '@/i18n'
+import { BadgesPage } from '@/pages/BadgesPage'
+import { BuilderPage } from '@/pages/BuilderPage'
+import { HomePage } from '@/pages/HomePage'
+import { JoinPage } from '@/pages/JoinPage'
+import { KitGuidePage } from '@/pages/KitGuidePage'
+import { LessonsPage } from '@/pages/LessonsPage'
+import { LessonStartPage } from '@/pages/LessonStartPage'
+import { MissionsPage } from '@/pages/MissionsPage'
+import { SettingsPage } from '@/pages/SettingsPage'
+
+const routes = [
+  { path: '/', element: <HomePage /> },
+  { path: '/lessons', element: <LessonsPage /> },
+  { path: '/lessons/:lessonId', element: <LessonStartPage /> },
+  { path: '/lessons/:lessonId/kit', element: <KitGuidePage /> },
+  { path: '/missions', element: <MissionsPage /> },
+  { path: '/badges', element: <BadgesPage /> },
+  { path: '/settings', element: <SettingsPage /> },
+  { path: '/join', element: <JoinPage /> },
+  { path: '/builder', element: <BuilderPage /> },
+]
+
+async function violations(path: string) {
+  const router = createMemoryRouter(routes, { initialEntries: [path] })
+  const { container } = render(<RouterProvider router={router} />)
+  await waitFor(() => expect(container.querySelector('h1')).not.toBeNull())
+  const res = await axe.run(container, {
+    rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
+  })
+  return res.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
+}
+
+describe('accessibility (axe)', () => {
+  it.each([
+    '/',
+    '/lessons',
+    '/lessons/red-cabbage-ph',
+    '/lessons/red-cabbage-ph/kit',
+    '/missions',
+    '/badges',
+    '/settings',
+    '/join',
+    '/builder',
+  ])('%s has no axe violations', async (path) => {
+    expect(await violations(path)).toEqual([])
+  })
+})
