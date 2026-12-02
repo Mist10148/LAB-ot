@@ -20,7 +20,8 @@ export class TutorUnavailableError extends Error {
   reason: TutorFailure
 }
 
-export type TutorFailure = 'not_configured' | 'offline' | 'http' | 'rate_limited' | 'provider' | 'timeout'
+export type TutorFailure =
+  'not_configured' | 'offline' | 'http' | 'rate_limited' | 'provider' | 'timeout'
 
 /** One SSE data payload: text to append, the end marker, or a server error. */
 export function readChunk(data: string): { text?: string; done?: true; error?: string } {

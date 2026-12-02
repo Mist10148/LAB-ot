@@ -1,5 +1,11 @@
 // Tests for the Edge Function prompt builder (pure TS shared with supabase/functions).
-import { buildSystemPrompt, clean, hintRung, normalizeHistory, validatePayload } from '../../../../../supabase/functions/ai-teacher/prompt.ts'
+import {
+  buildSystemPrompt,
+  clean,
+  hintRung,
+  normalizeHistory,
+  validatePayload,
+} from '../../../../../supabase/functions/ai-teacher/prompt.ts'
 import type { TutorPayload } from '../../../../../supabase/functions/ai-teacher/types.ts'
 
 const payload = (over: Partial<TutorPayload> = {}): TutorPayload => ({
@@ -48,7 +54,9 @@ describe('buildSystemPrompt', () => {
     expect(s).toContain('Never taste any solution.')
   })
   it('moves to an explanation after two hints', () => {
-    expect(buildSystemPrompt(payload({ hintsUsedThisStep: 2 }))).toContain('Explain the science concept')
+    expect(buildSystemPrompt(payload({ hintsUsedThisStep: 2 }))).toContain(
+      'Explain the science concept',
+    )
   })
 })
 
@@ -64,11 +72,17 @@ describe('validatePayload (strict)', () => {
   it('rejects missing or malformed lists, history and images', () => {
     expect(validatePayload(payload({ history: undefined as never }))).toBeNull()
     expect(validatePayload(payload({ history: 'x' as never }))).toMatch(/history/)
-    expect(validatePayload(payload({ detectedObjects: undefined as never }))).toMatch(/detectedObjects/)
+    expect(validatePayload(payload({ detectedObjects: undefined as never }))).toMatch(
+      /detectedObjects/,
+    )
     expect(validatePayload(payload({ failedRules: [{}] as never }))).toMatch(/failedRules/)
     expect(validatePayload(payload({ colorReadings: [] as never }))).toMatch(/colorReadings/)
-    expect(validatePayload(payload({ image: { mimeType: 'image/png', base64: 'x' } as never }))).toMatch(/image/)
-    expect(validatePayload(payload({ image: { mimeType: 'image/jpeg' } as never }))).toMatch(/image/)
+    expect(
+      validatePayload(payload({ image: { mimeType: 'image/png', base64: 'x' } as never })),
+    ).toMatch(/image/)
+    expect(validatePayload(payload({ image: { mimeType: 'image/jpeg' } as never }))).toMatch(
+      /image/,
+    )
     expect(validatePayload(payload({ hintLevel: 'x' as never }))).toMatch(/hintLevel/)
   })
 })

@@ -12,7 +12,10 @@ const VOICE_PREFIXES: Record<Locale, string[]> = {
   hil: ['fil-PH', 'fil_PH', 'fil', 'tl'],
 }
 
-export function pickVoice(voices: SpeechSynthesisVoice[], locale: Locale): SpeechSynthesisVoice | undefined {
+export function pickVoice(
+  voices: SpeechSynthesisVoice[],
+  locale: Locale,
+): SpeechSynthesisVoice | undefined {
   for (const prefix of VOICE_PREFIXES[locale]) {
     const v = voices.find((x) => x.lang.toLowerCase().startsWith(prefix.toLowerCase()))
     if (v) return v
@@ -61,7 +64,10 @@ export function listen(
   onText: (text: string) => void,
   onEnd: (error?: string) => void,
 ): () => void {
-  const w = window as unknown as { SpeechRecognition?: new () => RecognitionLike; webkitSpeechRecognition?: new () => RecognitionLike }
+  const w = window as unknown as {
+    SpeechRecognition?: new () => RecognitionLike
+    webkitSpeechRecognition?: new () => RecognitionLike
+  }
   const Ctor = w.SpeechRecognition ?? w.webkitSpeechRecognition
   if (!Ctor) {
     onEnd('unsupported')

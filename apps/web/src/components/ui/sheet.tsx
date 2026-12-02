@@ -3,7 +3,8 @@ import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 
-const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])'
+const FOCUSABLE =
+  'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])'
 
 /**
  * Bottom sheet on phones, centred dialog on larger screens. Traps focus while open,
@@ -49,7 +50,9 @@ export function Sheet({
         return
       }
       if (e.key !== 'Tab' || !panel) return
-      const items = [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.offsetParent !== null)
+      const items = [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+        (el) => el.offsetParent !== null,
+      )
       if (!items.length) {
         e.preventDefault()
         return
@@ -75,7 +78,10 @@ export function Sheet({
   if (!open) return null
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-6">
-      <div className="absolute inset-0 bg-slate-950/50 backdrop-blur-[2px]" onClick={dismissable ? onClose : undefined} />
+      <div
+        className="absolute inset-0 bg-slate-950/50 backdrop-blur-[2px]"
+        onClick={dismissable ? onClose : undefined}
+      />
       <div
         ref={panelRef}
         role="dialog"
@@ -93,7 +99,11 @@ export function Sheet({
             {title}
           </h2>
           {dismissable && (
-            <button onClick={onClose} aria-label={t('common.close')} className="rounded-full p-2 hover:bg-surface-2">
+            <button
+              onClick={onClose}
+              aria-label={t('common.close')}
+              className="rounded-full p-2 hover:bg-surface-2"
+            >
               <X className="size-5" />
             </button>
           )}

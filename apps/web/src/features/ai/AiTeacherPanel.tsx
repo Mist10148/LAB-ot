@@ -21,7 +21,12 @@ interface Message extends TutorTurn {
 export const TUTOR_TIMEOUT_MS = 30_000
 
 /** Pick the next prepared hint from the step (offline fallback, FR-55). */
-export function nextOfflineHint(step: Step, locale: Locale, issueId: string | undefined, used: number): string | null {
+export function nextOfflineHint(
+  step: Step,
+  locale: Locale,
+  issueId: string | undefined,
+  used: number,
+): string | null {
   const hints = step.offlineHints ?? {}
   const key = issueId && hints[issueId] ? issueId : Object.keys(hints)[0]
   if (!key) return null
@@ -103,7 +108,11 @@ export function AiTeacherPanel({
       const payload = await buildPayload(q, history)
       let raw = ''
       // The safety filter runs on everything received so far, so unsafe text never shows.
-      const full = await askTutor(payload, (chunk) => show(filterReply((raw += chunk), locale).text), ctrl.signal)
+      const full = await askTutor(
+        payload,
+        (chunk) => show(filterReply((raw += chunk), locale).text),
+        ctrl.signal,
+      )
       show(filterReply(full, locale).text)
       setOfflineNote(null)
     } catch (e) {
@@ -191,7 +200,11 @@ export function AiTeacherPanel({
               {m.text || (busy && i === messages.length - 1 ? '…' : '')}
               {m.role === 'assistant' && m.text && (
                 <span className="mt-1 flex gap-3">
-                  <button onClick={() => speak(m.text, locale)} aria-label={t('ai.speak')} className="text-ink-soft">
+                  <button
+                    onClick={() => speak(m.text, locale)}
+                    aria-label={t('ai.speak')}
+                    className="text-ink-soft"
+                  >
                     <Volume2 className="size-4" />
                   </button>
                   {!m.offline && (
@@ -199,10 +212,15 @@ export function AiTeacherPanel({
                       onClick={() => report(i)}
                       aria-label={m.reported ? t('ai.reported') : t('ai.report')}
                       disabled={m.reported}
-                      className={cn('flex items-center gap-1 text-ink-soft', m.reported && 'text-ok')}
+                      className={cn(
+                        'flex items-center gap-1 text-ink-soft',
+                        m.reported && 'text-ok',
+                      )}
                     >
                       <Flag className="size-4" />
-                      {m.reported && <span className="text-xs font-semibold">{t('ai.reported')}</span>}
+                      {m.reported && (
+                        <span className="text-xs font-semibold">{t('ai.reported')}</span>
+                      )}
                     </button>
                   )}
                 </span>

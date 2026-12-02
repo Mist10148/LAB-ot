@@ -11,7 +11,13 @@ export interface TutorTurn {
 
 /** Request body sent by the app (apps/web/src/features/ai/context.ts). */
 export interface TutorPayload {
-  lesson: { title: string; topicSummary: string; keyConcepts: string[]; misconceptions: string[]; safety: string[] }
+  lesson: {
+    title: string
+    topicSummary: string
+    keyConcepts: string[]
+    misconceptions: string[]
+    safety: string[]
+  }
   lessonId: string
   lessonVersion: number
   mode: string

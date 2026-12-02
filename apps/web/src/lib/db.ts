@@ -83,7 +83,14 @@ db.version(3).stores({
 export async function recordEvent(event: LabEvent): Promise<void> {
   await db.transaction('rw', db.events, db.outbox, async () => {
     await db.events.put(event)
-    await db.outbox.put({ id: event.id, table: 'events', payload: event, createdAt: Date.now(), attempts: 0, rev: 1 })
+    await db.outbox.put({
+      id: event.id,
+      table: 'events',
+      payload: event,
+      createdAt: Date.now(),
+      attempts: 0,
+      rev: 1,
+    })
   })
 }
 

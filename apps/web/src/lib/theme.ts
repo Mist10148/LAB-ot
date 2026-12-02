@@ -16,7 +16,9 @@ export function useApplyTheme(): boolean {
   const dark = pref === 'dark' || (pref === 'system' && sys)
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark)
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0a1312' : '#0c6a60')
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', dark ? '#0a1312' : '#0c6a60')
   }, [dark])
   return dark
 }

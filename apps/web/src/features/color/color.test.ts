@@ -19,7 +19,11 @@ const band = (label: string, rgb: [number, number, number]): ColorBand => ({
   rgb,
   class: 'neutral',
 })
-const table = [band('red_pink', [215, 70, 130]), band('purple', [100, 55, 140]), band('green', [70, 145, 70])]
+const table = [
+  band('red_pink', [215, 70, 130]),
+  band('purple', [100, 55, 140]),
+  band('green', [70, 145, 70]),
+]
 
 describe('srgbToLab', () => {
   it('maps white and black correctly', () => {
@@ -77,7 +81,11 @@ describe('sampling', () => {
     expect(trimmedMean([10, 10, 10, 10, 10, 10, 10, 10, 255, 0], 0.2)).toBe(10)
   })
 
-  function fill(width: number, height: number, paint: (x: number, y: number) => [number, number, number]): PixelBuffer {
+  function fill(
+    width: number,
+    height: number,
+    paint: (x: number, y: number) => [number, number, number],
+  ): PixelBuffer {
     const data = new Uint8ClampedArray(width * height * 4)
     for (let y = 0; y < height; y++)
       for (let x = 0; x < width; x++) {
@@ -93,8 +101,16 @@ describe('sampling', () => {
     const tint = [0.9, 0.95, 1.0]
     const buf = fill(100, 100, (_x, y) =>
       y < 50
-        ? [255 * tint[0], 255 * tint[1], 255 * tint[2]].map(Math.round) as [number, number, number]
-        : [100 * tint[0], 55 * tint[1], 140 * tint[2]].map(Math.round) as [number, number, number],
+        ? ([255 * tint[0], 255 * tint[1], 255 * tint[2]].map(Math.round) as [
+            number,
+            number,
+            number,
+          ])
+        : ([100 * tint[0], 55 * tint[1], 140 * tint[2]].map(Math.round) as [
+            number,
+            number,
+            number,
+          ]),
     )
     expect(sampleRegion(buf, { x: 0, y: 0, w: 1, h: 0.5 })[2]).toBe(255)
     const readings = readRegions(

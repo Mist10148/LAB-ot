@@ -23,7 +23,11 @@ const materials = new Map<string, Material>([
   ['magnet', mat('magnet')],
 ])
 
-const entry = (id: string, required: string[], extra: Partial<CatalogEntry> = {}): CatalogEntry => ({
+const entry = (
+  id: string,
+  required: string[],
+  extra: Partial<CatalogEntry> = {},
+): CatalogEntry => ({
   id,
   title: { en: id },
   subject: 'chemistry',
@@ -43,10 +47,18 @@ describe('availability', () => {
     expect(availability('cup', new Set(['cup']), materials)).toMatchObject({ a: 1, how: 'have' })
   })
   it('uses the best owned substitute', () => {
-    expect(availability('cup', new Set(['bottle']), materials)).toMatchObject({ a: 0.8, how: 'substitute', via: 'bottle' })
+    expect(availability('cup', new Set(['bottle']), materials)).toMatchObject({
+      a: 0.8,
+      how: 'substitute',
+      via: 'bottle',
+    })
   })
   it('falls back to virtual with a cheap suggestion', () => {
-    expect(availability('balloon', new Set(), materials)).toMatchObject({ a: 0.3, how: 'virtual', suggestion: 'bag' })
+    expect(availability('balloon', new Set(), materials)).toMatchObject({
+      a: 0.3,
+      how: 'virtual',
+      suggestion: 'bag',
+    })
   })
   it('is missing when there is no substitute and no virtual version', () => {
     expect(availability('magnet', new Set(), materials)).toMatchObject({ a: 0, how: 'missing' })
@@ -82,17 +94,28 @@ describe('scoreExperiment tiers', () => {
   })
   it('hides S2 experiments when only S1 is allowed', () => {
     const s2 = entry('hot', ['cup'], { safety: 'S2' })
-    expect(scoreExperiment(s2, new Set(['cup']), materials, { maxSafety: 'S1' }).tier).toBe('hidden')
+    expect(scoreExperiment(s2, new Set(['cup']), materials, { maxSafety: 'S1' }).tier).toBe(
+      'hidden',
+    )
   })
   it('hides far-off grades when strict', () => {
-    expect(scoreExperiment(e, new Set(['cup', 'vinegar', 'balloon']), materials, { grade: 4, strictGrade: true }).tier).toBe('hidden')
+    expect(
+      scoreExperiment(e, new Set(['cup', 'vinegar', 'balloon']), materials, {
+        grade: 4,
+        strictGrade: true,
+      }).tier,
+    ).toBe('hidden')
   })
 })
 
 describe('findExperiments', () => {
   it('orders ready before almost before virtual, then by score', () => {
     const list = findExperiments(
-      [entry('v', ['cup', 'vinegar', 'balloon']), entry('a', ['cup', 'balloon']), entry('r', ['cup'])],
+      [
+        entry('v', ['cup', 'vinegar', 'balloon']),
+        entry('a', ['cup', 'balloon']),
+        entry('r', ['cup']),
+      ],
       new Set(['cup']),
       materials,
     )

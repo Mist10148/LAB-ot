@@ -10,7 +10,12 @@ export function PrivacyNotice() {
   const accepted = useSettings((s) => s.privacyAccepted)
   const update = useSettings((s) => s.update)
   return (
-    <Sheet open={!accepted} onClose={() => undefined} title={t('privacy.title')} dismissable={false}>
+    <Sheet
+      open={!accepted}
+      onClose={() => undefined}
+      title={t('privacy.title')}
+      dismissable={false}
+    >
       <ul className="space-y-4 text-base">
         <li className="flex gap-3">
           <Camera className="mt-0.5 size-6 shrink-0 text-accent-ink" aria-hidden />

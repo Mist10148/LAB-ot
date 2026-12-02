@@ -18,7 +18,11 @@ const session = (id: string, extra: Partial<SessionRecord> = {}): SessionRecord 
   score: null,
   ...extra,
 })
-const item = (table: OutboxItem['table'], payload: unknown, id = String(Math.random())): OutboxItem => ({
+const item = (
+  table: OutboxItem['table'],
+  payload: unknown,
+  id = String(Math.random()),
+): OutboxItem => ({
   id,
   table,
   payload,
@@ -33,7 +37,11 @@ describe('toRows', () => {
       item('sessions', session('s1', { status: 'completed', completedAt: 5000 })),
     ])
     expect(sessions).toHaveLength(1)
-    expect(sessions[0]).toMatchObject({ id: 's1', status: 'completed', lesson_id: 'red-cabbage-ph' })
+    expect(sessions[0]).toMatchObject({
+      id: 's1',
+      status: 'completed',
+      lesson_id: 'red-cabbage-ph',
+    })
     expect(sessions[0].completed_at).toBe(new Date(5000).toISOString())
     expect(sessions[0]).not.toHaveProperty('state')
   })
@@ -45,7 +53,12 @@ describe('toRows', () => {
   it('maps events with their client id (idempotent upsert)', () => {
     const e = makeEvent('s1', 'check_attempt', { result: 'correct' }, 'do-a')
     const { events } = toRows([item('events', e)])
-    expect(events[0]).toMatchObject({ id: e.id, session_id: 's1', type: 'check_attempt', step_id: 'do-a' })
+    expect(events[0]).toMatchObject({
+      id: e.id,
+      session_id: 's1',
+      type: 'check_attempt',
+      step_id: 'do-a',
+    })
   })
 })
 

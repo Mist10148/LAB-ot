@@ -7,13 +7,28 @@ import * as ort from 'onnxruntime-web/webgpu'
 import { decodeNms, decodeRaw, letterbox, rgbaToChw, type Detection } from './decode'
 
 export type WorkerIn =
-  | { type: 'init'; modelUrl: string; labels: string[]; size: number; wasmPaths: string; minScore?: number }
+  | {
+      type: 'init'
+      modelUrl: string
+      labels: string[]
+      size: number
+      wasmPaths: string
+      minScore?: number
+    }
   | { type: 'detect'; id: number; bitmap: ImageBitmap }
 
 export type WorkerOut =
   | { type: 'ready'; backend: string }
   | { type: 'error'; message: string }
-  | { type: 'result'; id: number; detections: Detection[]; ms: number; width: number; height: number; failed?: boolean }
+  | {
+      type: 'result'
+      id: number
+      detections: Detection[]
+      ms: number
+      width: number
+      height: number
+      failed?: boolean
+    }
 
 let session: ort.InferenceSession | null = null
 let labels: string[] = []
@@ -29,7 +44,8 @@ async function init(msg: Extract<WorkerIn, { type: 'init' }>) {
   minScore = msg.minScore ?? minScore
   ort.env.wasm.wasmPaths = msg.wasmPaths
   ort.env.wasm.numThreads = 1 // no COOP/COEP headers required
-  const tryCreate = async (eps: string[]) => ort.InferenceSession.create(msg.modelUrl, { executionProviders: eps })
+  const tryCreate = async (eps: string[]) =>
+    ort.InferenceSession.create(msg.modelUrl, { executionProviders: eps })
   let backend = 'webgpu'
   try {
     if (!('gpu' in navigator)) throw new Error('no webgpu')

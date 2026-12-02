@@ -74,8 +74,13 @@ export function isSendable(item: OutboxItem, now: number): boolean {
  * Ids that are safe to delete after a successful upload: a row re-saved while the
  * upload was in flight has a newer `rev` and must stay queued.
  */
-export function deletableIds(sent: readonly OutboxItem[], current: readonly (OutboxItem | undefined)[]): string[] {
-  return sent.filter((s, i) => current[i] !== undefined && (current[i]!.rev ?? 0) === (s.rev ?? 0)).map((s) => s.id)
+export function deletableIds(
+  sent: readonly OutboxItem[],
+  current: readonly (OutboxItem | undefined)[],
+): string[] {
+  return sent
+    .filter((s, i) => current[i] !== undefined && (current[i]!.rev ?? 0) === (s.rev ?? 0))
+    .map((s) => s.id)
 }
 
 let flushing = false
@@ -97,7 +102,9 @@ export async function flushOutbox(): Promise<{ sent: number; failed: number }> {
     const inBatch = new Set(batch.map((i) => i.id))
     const needed = [
       ...new Set(
-        batch.filter((i) => i.table === 'events').map((i) => `session:${(i.payload as LabEvent).sessionId}`),
+        batch
+          .filter((i) => i.table === 'events')
+          .map((i) => `session:${(i.payload as LabEvent).sessionId}`),
       ),
     ].filter((id) => !inBatch.has(id))
     const extra = (await db.outbox.bulkGet(needed)).filter((x): x is OutboxItem => !!x)
@@ -105,7 +112,9 @@ export async function flushOutbox(): Promise<{ sent: number; failed: number }> {
 
     const { sessions, events } = toRows(ready)
     // Sessions first so events satisfy the foreign key.
-    const r1 = sessions.length ? await supabase.from('sessions').upsert(sessions, { onConflict: 'id' }) : { error: null }
+    const r1 = sessions.length
+      ? await supabase.from('sessions').upsert(sessions, { onConflict: 'id' })
+      : { error: null }
     const r2 =
       !r1.error && events.length
         ? await supabase.from('events').upsert(events, { onConflict: 'id', ignoreDuplicates: true })
@@ -119,7 +128,10 @@ export async function flushOutbox(): Promise<{ sent: number; failed: number }> {
             await db.deadletter.put({ ...i, attempts })
             await db.outbox.delete(i.id)
           } else {
-            await db.outbox.update(i.id, { attempts, nextAttemptAt: Date.now() + backoffMs(attempts) })
+            await db.outbox.update(i.id, {
+              attempts,
+              nextAttemptAt: Date.now() + backoffMs(attempts),
+            })
           }
         }
       })

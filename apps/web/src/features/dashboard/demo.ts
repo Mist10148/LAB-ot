@@ -28,43 +28,65 @@ const PROFILES: Profile[] = [
 /** Deterministic pseudo-random generator so demos look the same every time. */
 function rng(seed: number) {
   let s = seed
-  return () => ((s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296)
+  return () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296
 }
 
-export function buildDemoSession(p: Profile, seed: number): { session: SessionRecord; events: LabEvent[] } {
+export function buildDemoSession(
+  p: Profile,
+  seed: number,
+): { session: SessionRecord; events: LabEvent[] } {
   const lesson = getLesson('red-cabbage-ph')!
   const rand = rng(seed)
   const id = newId()
   const start = Date.now() - 40 * 60_000 + seed * 60_000
   let ts = start
-  const ev = (type: LabEvent['type'], payload: Record<string, unknown> = {}, stepId?: string): LabEvent => {
+  const ev = (
+    type: LabEvent['type'],
+    payload: Record<string, unknown> = {},
+    stepId?: string,
+  ): LabEvent => {
     ts += 20_000 + rand() * 40_000
     return { ...makeEvent(id, type, payload, stepId), clientTs: ts }
   }
   const events: LabEvent[] = [ev('session_started', { mode: 'improvised' })]
   const steps = lesson.stages.flatMap((s) => s.steps)
   const limit = p.complete ? steps.length : Math.max(3, Math.floor(steps.length * p.skill * 0.8))
-  for (const note of ['no-taste', 'wipe-spills', 'no-bleach']) if (rand() < p.skill + 0.2) events.push(ev('safety_ack', { noteId: note }))
+  for (const note of ['no-taste', 'wipe-spills', 'no-bleach'])
+    if (rand() < p.skill + 0.2) events.push(ev('safety_ack', { noteId: note }))
   for (const pr of lesson.predictions)
-    if (rand() < p.skill + 0.15) events.push(ev('prediction_made', { predictionId: pr.id, correct: rand() < p.skill }))
+    if (rand() < p.skill + 0.15)
+      events.push(ev('prediction_made', { predictionId: pr.id, correct: rand() < p.skill }))
   let current = steps[0].id
   for (const step of steps.slice(0, limit)) {
     current = step.id
     if (step.checks.length) {
       const fails = rand() < p.skill ? 0 : 1 + Math.floor(rand() * 2)
       for (let i = 0; i < fails; i++)
-        events.push(ev('check_attempt', { result: 'not_yet', failedRules: [step.checks[step.checks.length - 1].id] }, step.id))
-      if (fails && rand() < 0.5) events.push(ev('hint_used', { level: 1, source: 'offline' }, step.id))
+        events.push(
+          ev(
+            'check_attempt',
+            { result: 'not_yet', failedRules: [step.checks[step.checks.length - 1].id] },
+            step.id,
+          ),
+        )
+      if (fails && rand() < 0.5)
+        events.push(ev('hint_used', { level: 1, source: 'offline' }, step.id))
       else if (fails) events.push(ev('self_correction', { stepId: step.id }, step.id))
       events.push(ev('check_attempt', { result: 'correct', failedRules: [] }, step.id))
     }
     events.push(ev('step_completed', {}, step.id))
   }
-  if (p.flag === 'safety') events.push(ev('safety_violation', { ruleId: 'no-bleach' }, 'prep-liquids'))
+  if (p.flag === 'safety')
+    events.push(ev('safety_violation', { ruleId: 'no-bleach' }, 'prep-liquids'))
   if (p.complete) {
-    for (const r of ['cupA', 'cupB', 'cupC', 'cupD', 'cupE']) if (rand() < p.skill + 0.2) events.push(ev('observation_recorded', { region: r }))
-    events.push(ev('reflection_answered', { reflectionId: 'refl-acids', correct: rand() < p.skill }))
-    events.push(ev('reflection_answered', { reflectionId: 'refl-bases', correct: rand() < p.skill }))
+    for (const r of ['cupA', 'cupB', 'cupC', 'cupD', 'cupE'])
+      if (rand() < p.skill + 0.2) events.push(ev('observation_recorded', { region: r }))
+    events.push(
+      ev('reflection_answered', { reflectionId: 'refl-acids', correct: rand() < p.skill }),
+    )
+    events.push(
+      ev('reflection_answered', { reflectionId: 'refl-bases', correct: rand() < p.skill }),
+    )
     events.push(ev('reflection_answered', { reflectionId: 'refl-water', answer: 'neutral' }))
     events.push(ev('session_completed'))
   }

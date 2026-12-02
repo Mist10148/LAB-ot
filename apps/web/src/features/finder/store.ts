@@ -18,8 +18,16 @@ export const useFinderStore = create<FinderState>()(
     (set) => ({
       added: [],
       removed: [],
-      add: (id) => set((s) => ({ added: [...new Set([...s.added, id])], removed: s.removed.filter((x) => x !== id) })),
-      remove: (id) => set((s) => ({ removed: [...new Set([...s.removed, id])], added: s.added.filter((x) => x !== id) })),
+      add: (id) =>
+        set((s) => ({
+          added: [...new Set([...s.added, id])],
+          removed: s.removed.filter((x) => x !== id),
+        })),
+      remove: (id) =>
+        set((s) => ({
+          removed: [...new Set([...s.removed, id])],
+          added: s.added.filter((x) => x !== id),
+        })),
       toggle: (id, have) =>
         set((s) =>
           have

@@ -39,7 +39,13 @@ export function CameraView({
 
   return (
     <div className={cn('relative overflow-hidden rounded-2xl bg-slate-900', className)}>
-      <video ref={videoRef} className="block w-full" playsInline muted aria-label={t('player.camera')} />
+      <video
+        ref={videoRef}
+        className="block w-full"
+        playsInline
+        muted
+        aria-label={t('player.camera')}
+      />
       {status !== 'on' && (
         <div className="flex aspect-video flex-col items-center justify-center gap-3 p-4 text-center text-white">
           <Camera className="size-10 opacity-70" aria-hidden />
@@ -64,7 +70,10 @@ export function CameraView({
             return (
               <div
                 key={i}
-                className={cn('absolute rounded-lg border-2', forbidden ? 'border-danger' : 'border-sun-300')}
+                className={cn(
+                  'absolute rounded-lg border-2',
+                  forbidden ? 'border-danger' : 'border-sun-300',
+                )}
                 style={{
                   left: `${(d.x1 / fw) * 100}%`,
                   top: `${(d.y1 / fh) * 100}%`,

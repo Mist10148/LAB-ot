@@ -4,3 +4,9 @@ apps/web/public/ort
 apps/web/public/lessons
 *.md
 apps/web/src/content/*.gen.js
+# Authored content and generated data keep their own layout
+lessons/**/*.json
+apps/web/public/models
+supabase/functions/ai-teacher/eval/scenarios.json
+.claude
+docs/print

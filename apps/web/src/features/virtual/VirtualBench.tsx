@@ -42,7 +42,17 @@ function Liquid({ color }: { color: string }) {
   )
 }
 
-function Cup({ cup, x, selected, onClick }: { cup: BenchCup; x: number; selected: boolean; onClick: () => void }) {
+function Cup({
+  cup,
+  x,
+  selected,
+  onClick,
+}: {
+  cup: BenchCup
+  x: number
+  selected: boolean
+  onClick: () => void
+}) {
   return (
     <group position={[x, 0, 0]} onClick={onClick}>
       <mesh position={[0, 0.04, 0]}>
@@ -51,7 +61,9 @@ function Cup({ cup, x, selected, onClick }: { cup: BenchCup; x: number; selected
       </mesh>
       <Liquid color={cup.color} />
       <Html position={[0, 0.11, 0]} center distanceFactor={0.6}>
-        <span className="rounded bg-sun-300 px-1.5 text-xs font-extrabold text-ink">{cup.label}</span>
+        <span className="rounded bg-sun-300 px-1.5 text-xs font-extrabold text-ink">
+          {cup.label}
+        </span>
       </Html>
     </group>
   )
@@ -132,7 +144,13 @@ export function VirtualBench({
       <ambientLight intensity={0.8} />
       <directionalLight position={[0.5, 1, 0.5]} intensity={1.2} />
       {cups.map((c, i) => (
-        <Cup key={c.id} cup={c} x={i * spacing - offset} selected={false} onClick={() => onPour(source, c.id)} />
+        <Cup
+          key={c.id}
+          cup={c}
+          x={i * spacing - offset}
+          selected={false}
+          onClick={() => onPour(source, c.id)}
+        />
       ))}
       {balloon && (
         <group onClick={() => onPour(source, null)}>
@@ -150,10 +168,13 @@ export function VirtualBench({
     <div className="space-y-2">
       <div className="h-64 overflow-hidden rounded-2xl bg-gradient-to-b from-sky-100 to-slate-200">
         <Canvas camera={{ position: [0, 0.25, 0.45], fov: 45 }}>
-          <XR store={xrStore}>
-            {webxrAR ? <Placement>{scene}</Placement> : scene}
-          </XR>
-          <OrbitControls target={[0, 0.05, 0]} enablePan={false} minDistance={0.25} maxDistance={0.9} />
+          <XR store={xrStore}>{webxrAR ? <Placement>{scene}</Placement> : scene}</XR>
+          <OrbitControls
+            target={[0, 0.05, 0]}
+            enablePan={false}
+            minDistance={0.25}
+            maxDistance={0.9}
+          />
         </Canvas>
       </div>
       {sources.length > 0 && (
@@ -166,7 +187,9 @@ export function VirtualBench({
               onClick={() => setSource(s.id)}
               className={
                 'min-h-11 rounded-xl border-2 px-3 text-sm font-semibold ' +
-                (source === s.id ? 'border-brand-700 bg-brand-50 dark:bg-brand-950/60' : 'border-line bg-surface')
+                (source === s.id
+                  ? 'border-brand-700 bg-brand-50 dark:bg-brand-950/60'
+                  : 'border-line bg-surface')
               }
             >
               {s.icon} {s.label}

@@ -10,7 +10,11 @@ export function OnlineBadge({ className }: { className?: string }) {
   return (
     <span role="status" aria-live="polite" className={className}>
       <Badge tone={online ? 'ok' : 'warn'}>
-        {online ? <Wifi className="size-3.5" aria-hidden /> : <WifiOff className="size-3.5" aria-hidden />}
+        {online ? (
+          <Wifi className="size-3.5" aria-hidden />
+        ) : (
+          <WifiOff className="size-3.5" aria-hidden />
+        )}
         {online ? t('app.online') : t('app.offline')}
       </Badge>
     </span>

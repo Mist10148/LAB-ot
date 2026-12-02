@@ -47,7 +47,9 @@ const list = (xs: string[]) => (xs.length ? xs.map((x) => clean(x)).join('; ') :
 
 export function buildSystemPrompt(p: TutorPayload): string {
   const rung = hintRung(p.hintsUsedThisStep, p.hintLevel)
-  const objects = p.detectedObjects.slice(0, LIMITS.listItems).map((o) => `${clean(o.class, 40)} x${Number(o.count) || 0}`)
+  const objects = p.detectedObjects
+    .slice(0, LIMITS.listItems)
+    .map((o) => `${clean(o.class, 40)} x${Number(o.count) || 0}`)
   const colors = Object.entries(p.colorReadings)
     .slice(0, LIMITS.listItems)
     .map(([k, v]) => `${clean(k, 20)}: ${clean(v ?? 'unknown', 30)}`)
@@ -90,7 +92,8 @@ export function buildSystemPrompt(p: TutorPayload): string {
   ].join('\n')
 }
 
-const isStrArray = (x: unknown): x is string[] => Array.isArray(x) && x.every((v) => typeof v === 'string')
+const isStrArray = (x: unknown): x is string[] =>
+  Array.isArray(x) && x.every((v) => typeof v === 'string')
 
 /** Full payload validation; returns an error message or null. */
 export function validatePayload(p: Partial<TutorPayload>): string | null {
@@ -98,13 +101,20 @@ export function validatePayload(p: Partial<TutorPayload>): string | null {
   if (!p.question || typeof p.question !== 'string') return 'question required'
   if (p.question.length > LIMITS.question) return 'question too long'
   if (!p.language || !['en', 'fil', 'hil'].includes(p.language)) return 'invalid language'
-  if (!p.hintLevel || !['strict', 'balanced', 'supportive'].includes(p.hintLevel)) return 'invalid hintLevel'
-  if (typeof p.hintsUsedThisStep !== 'number' || !Number.isFinite(p.hintsUsedThisStep) || p.hintsUsedThisStep < 0)
+  if (!p.hintLevel || !['strict', 'balanced', 'supportive'].includes(p.hintLevel))
+    return 'invalid hintLevel'
+  if (
+    typeof p.hintsUsedThisStep !== 'number' ||
+    !Number.isFinite(p.hintsUsedThisStep) ||
+    p.hintsUsedThisStep < 0
+  )
     return 'invalid hintsUsedThisStep'
   const l = p.lesson
-  if (!l || typeof l !== 'object' || typeof l.title !== 'string' || !l.title) return 'lesson context required'
+  if (!l || typeof l !== 'object' || typeof l.title !== 'string' || !l.title)
+    return 'lesson context required'
   if (typeof l.topicSummary !== 'string') return 'invalid lesson.topicSummary'
-  if (!isStrArray(l.keyConcepts) || !isStrArray(l.misconceptions) || !isStrArray(l.safety)) return 'invalid lesson lists'
+  if (!isStrArray(l.keyConcepts) || !isStrArray(l.misconceptions) || !isStrArray(l.safety))
+    return 'invalid lesson lists'
   if (typeof p.mode !== 'string' || typeof p.stepTitle !== 'string') return 'invalid step context'
   if (
     !Array.isArray(p.detectedObjects) ||
@@ -112,13 +122,17 @@ export function validatePayload(p: Partial<TutorPayload>): string | null {
   )
     return 'invalid detectedObjects'
   if (!isStrArray(p.virtualObjects)) return 'invalid virtualObjects'
-  if (!Array.isArray(p.failedRules) || !p.failedRules.every((r) => r && typeof r.message === 'string'))
+  if (
+    !Array.isArray(p.failedRules) ||
+    !p.failedRules.every((r) => r && typeof r.message === 'string')
+  )
     return 'invalid failedRules'
   if (!p.colorReadings || typeof p.colorReadings !== 'object' || Array.isArray(p.colorReadings))
     return 'invalid colorReadings'
   if (p.history !== undefined && !Array.isArray(p.history)) return 'invalid history'
   if (p.image !== undefined) {
-    if (!p.image || typeof p.image.base64 !== 'string' || p.image.mimeType !== 'image/jpeg') return 'invalid image'
+    if (!p.image || typeof p.image.base64 !== 'string' || p.image.mimeType !== 'image/jpeg')
+      return 'invalid image'
     if (p.image.base64.length > LIMITS.imageBase64) return 'image too large'
   }
   return null

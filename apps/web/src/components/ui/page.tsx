@@ -18,7 +18,9 @@ export function PageHeader({
   return (
     <header className={cn('flex flex-wrap items-end justify-between gap-3', className)}>
       <div className="min-w-0 space-y-1">
-        {eyebrow && <p className="text-xs font-bold uppercase tracking-wider text-accent-ink">{eyebrow}</p>}
+        {eyebrow && (
+          <p className="text-xs font-bold uppercase tracking-wider text-accent-ink">{eyebrow}</p>
+        )}
         <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
         {subtitle && <p className="max-w-2xl text-ink-muted">{subtitle}</p>}
       </div>
@@ -28,7 +30,17 @@ export function PageHeader({
 }
 
 /** Friendly empty state with an icon. */
-export function EmptyState({ icon, title, body, action }: { icon: ReactNode; title: string; body?: string; action?: ReactNode }) {
+export function EmptyState({
+  icon,
+  title,
+  body,
+  action,
+}: {
+  icon: ReactNode
+  title: string
+  body?: string
+  action?: ReactNode
+}) {
   return (
     <div className="flex flex-col items-center gap-2 rounded-3xl border border-dashed border-line px-6 py-10 text-center">
       <div className="mb-1 text-ink-soft">{icon}</div>

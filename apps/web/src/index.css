@@ -143,7 +143,12 @@ body {
 @utility bg-sinag {
   background-image:
     radial-gradient(120% 90% at 100% 0%, rgb(255 180 32 / 0.35) 0%, transparent 55%),
-    linear-gradient(135deg, var(--color-brand-700) 0%, var(--color-brand-900) 60%, var(--color-brand-950) 100%);
+    linear-gradient(
+      135deg,
+      var(--color-brand-700) 0%,
+      var(--color-brand-900) 60%,
+      var(--color-brand-950) 100%
+    );
 }
 
 @media (prefers-reduced-motion: reduce) {

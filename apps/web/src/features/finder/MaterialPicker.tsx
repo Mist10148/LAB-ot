@@ -7,7 +7,13 @@ import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 
 /** Illustrated checklist for materials the camera can't recognize (FR-131). */
-export function MaterialPicker({ have, onToggle }: { have: ReadonlySet<string>; onToggle: (id: string, have: boolean) => void }) {
+export function MaterialPicker({
+  have,
+  onToggle,
+}: {
+  have: ReadonlySet<string>
+  onToggle: (id: string, have: boolean) => void
+}) {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
   const [q, setQ] = useState('')
@@ -33,7 +39,9 @@ export function MaterialPicker({ have, onToggle }: { have: ReadonlySet<string>; 
       />
       {groups.map(([cat, items]) => (
         <div key={cat}>
-          <h4 className="mb-1.5 text-xs font-bold uppercase text-ink-soft">{t(`materials.category_${cat}`)}</h4>
+          <h4 className="mb-1.5 text-xs font-bold uppercase text-ink-soft">
+            {t(`materials.category_${cat}`)}
+          </h4>
           <div className="flex flex-wrap gap-2">
             {items.map((m) => {
               const on = have.has(m.id)
@@ -44,7 +52,9 @@ export function MaterialPicker({ have, onToggle }: { have: ReadonlySet<string>; 
                   aria-pressed={on}
                   className={cn(
                     'inline-flex min-h-10 items-center gap-1.5 rounded-full border-2 px-3 text-sm font-semibold',
-                    on ? 'border-brand-700 bg-brand-50 dark:bg-brand-950/60 text-accent-ink' : 'border-line bg-surface',
+                    on
+                      ? 'border-brand-700 bg-brand-50 dark:bg-brand-950/60 text-accent-ink'
+                      : 'border-line bg-surface',
                   )}
                 >
                   <span aria-hidden>{m.icon}</span>

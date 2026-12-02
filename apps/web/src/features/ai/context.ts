@@ -16,7 +16,13 @@ export interface TutorTurn {
 
 export interface TutorPayload {
   /** Non-secret lesson context for the system prompt (no answer keys). */
-  lesson: { title: string; topicSummary: string; keyConcepts: string[]; misconceptions: string[]; safety: string[] }
+  lesson: {
+    title: string
+    topicSummary: string
+    keyConcepts: string[]
+    misconceptions: string[]
+    safety: string[]
+  }
   lessonId: string
   lessonVersion: number
   mode: string
@@ -80,7 +86,12 @@ type FaceDetectorCtor = new (opts?: { fastMode?: boolean }) => {
 export function guideArea(rects: readonly Rect[], width: number, height: number): Box | null {
   if (!rects.length) return null
   return workArea(
-    rects.map((r) => ({ x1: r.x * width, y1: r.y * height, x2: (r.x + r.w) * width, y2: (r.y + r.h) * height })),
+    rects.map((r) => ({
+      x1: r.x * width,
+      y1: r.y * height,
+      x2: (r.x + r.w) * width,
+      y2: (r.y + r.h) * height,
+    })),
     width,
     height,
     0.04,
@@ -125,7 +136,8 @@ export async function captureForTutor(
         ctx.fillRect(b.x, b.y, b.width, b.height)
       }
       // A frame that is mostly a face is not sent at all.
-      if (faces.some((f) => (f.boundingBox.width * f.boundingBox.height) / (w * h) > 0.25)) return null
+      if (faces.some((f) => (f.boundingBox.width * f.boundingBox.height) / (w * h) > 0.25))
+        return null
     } catch {
       /* FaceDetector unavailable at runtime: rely on work-area crop */
     }
@@ -170,7 +182,9 @@ export function buildPayload(args: {
       .map(([cls, count]) => ({ class: cls, count })),
     virtualObjects: args.virtual,
     failedRules: args.failed.map((r) => ({ ruleId: r.check.id, message: r.check.fail.en })),
-    colorReadings: Object.fromEntries(Object.entries(args.colors).map(([k, v]) => [k, v?.label ?? null])),
+    colorReadings: Object.fromEntries(
+      Object.entries(args.colors).map(([k, v]) => [k, v?.label ?? null]),
+    ),
     hintsUsedThisStep: args.hintsUsed,
     history: args.history.slice(-6),
     image: args.image ? { mimeType: 'image/jpeg', base64: args.image } : undefined,

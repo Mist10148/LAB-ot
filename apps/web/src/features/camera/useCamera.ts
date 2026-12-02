@@ -34,7 +34,11 @@ export function useCamera() {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: false,
-        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        video: {
+          facingMode: { ideal: 'environment' },
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
+        },
       })
       if (gen !== genRef.current) {
         // stop() or another start() ran while we waited (or the view unmounted).
@@ -61,7 +65,10 @@ export function useCamera() {
   const lockColors = useCallback(async () => {
     const track = streamRef.current?.getVideoTracks()[0]
     if (!track?.getCapabilities) return false
-    const caps = track.getCapabilities() as MediaTrackCapabilities & { whiteBalanceMode?: string[]; exposureMode?: string[] }
+    const caps = track.getCapabilities() as MediaTrackCapabilities & {
+      whiteBalanceMode?: string[]
+      exposureMode?: string[]
+    }
     const advanced: Record<string, string>[] = []
     if (caps.whiteBalanceMode?.includes('manual')) advanced.push({ whiteBalanceMode: 'manual' })
     if (caps.exposureMode?.includes('manual')) advanced.push({ exposureMode: 'manual' })

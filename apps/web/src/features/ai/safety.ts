@@ -30,5 +30,7 @@ export function isUnsafeReply(text: string): boolean {
 }
 
 export function filterReply(text: string, locale: Locale): { text: string; blocked: boolean } {
-  return isUnsafeReply(text) ? { text: SAFE_MESSAGE[locale], blocked: true } : { text, blocked: false }
+  return isUnsafeReply(text)
+    ? { text: SAFE_MESSAGE[locale], blocked: true }
+    : { text, blocked: false }
 }

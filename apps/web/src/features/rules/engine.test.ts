@@ -22,7 +22,9 @@ describe('evaluateCheck', () => {
     const c = ctx({ materials: { cup: { count: 4, source: 'detected' } } })
     expect(evaluateCheck(present, c)).toBe('pass')
     expect(evaluateCheck(count, c)).toBe('fail')
-    expect(evaluateCheck(present, ctx({ materials: { cup: { count: 1, source: 'virtual' } } }))).toBe('pass')
+    expect(
+      evaluateCheck(present, ctx({ materials: { cup: { count: 1, source: 'virtual' } } })),
+    ).toBe('pass')
   })
 
   it('absent fails when a forbidden class is detected', () => {
@@ -30,7 +32,10 @@ describe('evaluateCheck', () => {
     expect(evaluateCheck(check, ctx({ detectedClasses: new Set(['bleach_bottle']) }))).toBe('fail')
     // Detected beats a self-report.
     expect(
-      evaluateCheck(check, ctx({ detectedClasses: new Set(['bleach_bottle']), selfReports: new Set(['a']) })),
+      evaluateCheck(
+        check,
+        ctx({ detectedClasses: new Set(['bleach_bottle']), selfReports: new Set(['a']) }),
+      ),
     ).toBe('fail')
   })
 
@@ -41,7 +46,9 @@ describe('evaluateCheck', () => {
     expect(evaluateCheck(check, ctx({ detector: { ...trusted, fresh: false } }))).toBe('uncertain')
     expect(evaluateCheck(check, ctx({ detector: { ...trusted, ready: false } }))).toBe('uncertain')
     // The v0 COCO model has no bleach class: never a silent pass.
-    expect(evaluateCheck(check, ctx({ detector: { ...trusted, labels: new Set(['bottle']) } }))).toBe('uncertain')
+    expect(
+      evaluateCheck(check, ctx({ detector: { ...trusted, labels: new Set(['bottle']) } })),
+    ).toBe('uncertain')
     expect(evaluateCheck(check, ctx())).toBe('uncertain')
   })
 
@@ -52,9 +59,15 @@ describe('evaluateCheck', () => {
 
   it('color_in passes, fails or is uncertain', () => {
     const check: Check = { id: 'k', type: 'color_in', region: 'A', labels: ['red_pink'], fail }
-    expect(evaluateCheck(check, ctx({ colors: { A: { label: 'red_pink', uncertain: false } } }))).toBe('pass')
-    expect(evaluateCheck(check, ctx({ colors: { A: { label: 'purple', uncertain: false } } }))).toBe('fail')
-    expect(evaluateCheck(check, ctx({ colors: { A: { label: 'purple', uncertain: true } } }))).toBe('uncertain')
+    expect(
+      evaluateCheck(check, ctx({ colors: { A: { label: 'red_pink', uncertain: false } } })),
+    ).toBe('pass')
+    expect(
+      evaluateCheck(check, ctx({ colors: { A: { label: 'purple', uncertain: false } } })),
+    ).toBe('fail')
+    expect(evaluateCheck(check, ctx({ colors: { A: { label: 'purple', uncertain: true } } }))).toBe(
+      'uncertain',
+    )
     expect(evaluateCheck(check, ctx())).toBe('uncertain')
   })
 
@@ -67,10 +80,18 @@ describe('evaluateCheck', () => {
   })
 
   it('order, ack and self_report', () => {
-    expect(evaluateCheck({ id: 'o', type: 'order', after: 's1', fail }, ctx({ completedSteps: new Set(['s1']) }))).toBe('pass')
+    expect(
+      evaluateCheck(
+        { id: 'o', type: 'order', after: 's1', fail },
+        ctx({ completedSteps: new Set(['s1']) }),
+      ),
+    ).toBe('pass')
     expect(evaluateCheck({ id: 'k', type: 'ack', safetyNote: 'n', fail }, ctx())).toBe('fail')
     expect(
-      evaluateCheck({ id: 'sr', type: 'self_report', question: fail, fail }, ctx({ selfReports: new Set(['sr']) })),
+      evaluateCheck(
+        { id: 'sr', type: 'self_report', question: fail, fail },
+        ctx({ selfReports: new Set(['sr']) }),
+      ),
     ).toBe('pass')
   })
 })
@@ -97,7 +118,15 @@ describe('evaluateStep', () => {
   })
 
   it('is correct when all checks pass', () => {
-    expect(evaluateStep(step, ctx({ materials: { cup: { count: 3, source: 'detected' } }, detector: { ready: true, fresh: true, labels: new Set(['bleach_bottle']) } })).status).toBe('correct')
+    expect(
+      evaluateStep(
+        step,
+        ctx({
+          materials: { cup: { count: 3, source: 'detected' } },
+          detector: { ready: true, fresh: true, labels: new Set(['bleach_bottle']) },
+        }),
+      ).status,
+    ).toBe('correct')
   })
 })
 
@@ -117,7 +146,12 @@ describe('resolveMaterials', () => {
   })
 
   it('falls back to an owned ontology substitute', () => {
-    const inventory = buildInventory(new Map(), materialsFile.materials, { added: ['citrus'], removed: [] })
-    expect(resolveMaterials(lesson, inventory, materialById, new Set()).vinegar.source).toBe('substitute')
+    const inventory = buildInventory(new Map(), materialsFile.materials, {
+      added: ['citrus'],
+      removed: [],
+    })
+    expect(resolveMaterials(lesson, inventory, materialById, new Set()).vinegar.source).toBe(
+      'substitute',
+    )
   })
 })

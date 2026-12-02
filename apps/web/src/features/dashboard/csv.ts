@@ -8,7 +8,18 @@ function cell(v: unknown): string {
 
 /** CSV export of process scores (FR-77). One row per group session. */
 export function sessionsToCsv(sessions: readonly SessionRecord[]): string {
-  const header = ['group', 'lesson', 'mode', 'status', ...CRITERIA.map((c) => c.id), 'total', 'level', 'stars', 'started', 'completed']
+  const header = [
+    'group',
+    'lesson',
+    'mode',
+    'status',
+    ...CRITERIA.map((c) => c.id),
+    'total',
+    'level',
+    'stars',
+    'started',
+    'completed',
+  ]
   const rows = sessions.map((s) => [
     s.groupName,
     s.lessonId,

@@ -4,7 +4,8 @@
 import type { Lesson } from '@/content/types'
 import type { LabEvent } from './events'
 
-export type Criterion = 'safety' | 'procedure' | 'prediction' | 'observation' | 'independence' | 'explanation'
+export type Criterion =
+  'safety' | 'procedure' | 'prediction' | 'observation' | 'independence' | 'explanation'
 
 export const CRITERIA: { id: Criterion; max: number }[] = [
   { id: 'safety', max: 25 },
@@ -18,11 +19,7 @@ export const CRITERIA: { id: Criterion; max: number }[] = [
 export type Star = 'safety' | 'scientist' | 'sharp_eye' | 'fixer' | 'independent'
 
 export type Level =
-  | 'outstanding'
-  | 'very_satisfactory'
-  | 'satisfactory'
-  | 'fairly_satisfactory'
-  | 'did_not_meet'
+  'outstanding' | 'very_satisfactory' | 'satisfactory' | 'fairly_satisfactory' | 'did_not_meet'
 
 export interface ScoreResult {
   criteria: Record<Criterion, number>
@@ -67,7 +64,9 @@ export function attemptValue(attemptsUntilCorrect: number | null): number {
 
 export function scoreSession(lesson: Lesson, events: readonly LabEvent[]): ScoreResult {
   const steps = lesson.stages.flatMap((s) => s.steps)
-  const observeStage = new Set(lesson.stages.filter((s) => s.stage === 'observe').flatMap((s) => s.steps.map((x) => x.id)))
+  const observeStage = new Set(
+    lesson.stages.filter((s) => s.stage === 'observe').flatMap((s) => s.steps.map((x) => x.id)),
+  )
   const of = (type: LabEvent['type']) => events.filter((e) => e.type === type)
 
   // A. Safety
@@ -151,7 +150,8 @@ export function scoreSession(lesson: Lesson, events: readonly LabEvent[]): Score
   const completed = of('session_completed').length > 0
 
   const stars: Star[] = []
-  if (requiredNotes.size > 0 && safetyAcked === requiredNotes.size && violations === 0) stars.push('safety')
+  if (requiredNotes.size > 0 && safetyAcked === requiredNotes.size && violations === 0)
+    stars.push('safety')
   if (offered > 0 && made.size === offered) stars.push('scientist')
   if (expected > 0 && recorded === expected) stars.push('sharp_eye')
   if (selfCorrections > 0) stars.push('fixer')

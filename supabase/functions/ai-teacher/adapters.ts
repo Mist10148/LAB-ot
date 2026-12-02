@@ -54,7 +54,10 @@ export class AnthropicAdapter implements LLMAdapter {
     const messages = req.messages.map((m, i) => {
       const content: Record<string, unknown>[] = []
       if (req.image && i === req.messages.length - 1)
-        content.push({ type: 'image', source: { type: 'base64', media_type: req.image.mimeType, data: req.image.base64 } })
+        content.push({
+          type: 'image',
+          source: { type: 'base64', media_type: req.image.mimeType, data: req.image.base64 },
+        })
       content.push({ type: 'text', text: m.text })
       return { role: m.role, content }
     })
@@ -66,7 +69,13 @@ export class AnthropicAdapter implements LLMAdapter {
         'x-api-key': this.apiKey,
         'anthropic-version': this.version,
       },
-      body: JSON.stringify({ model: req.model, max_tokens: req.maxOutputTokens, system: req.system, stream: true, messages }),
+      body: JSON.stringify({
+        model: req.model,
+        max_tokens: req.maxOutputTokens,
+        system: req.system,
+        stream: true,
+        messages,
+      }),
     })
     if (!res.ok || !res.body) throw new Error(`anthropic ${res.status}: ${await res.text()}`)
     for await (const data of readSse(res.body)) {
@@ -77,8 +86,10 @@ export class AnthropicAdapter implements LLMAdapter {
         continue // skip malformed chunk
       }
       // Errors (overloaded, invalid request…) must reach the caller, not end in silence.
-      if (json.type === 'error') throw new Error(`anthropic stream error: ${json.error?.message ?? 'unknown'}`)
-      if (json.type === 'content_block_delta' && json.delta?.type === 'text_delta') yield json.delta.text as string
+      if (json.type === 'error')
+        throw new Error(`anthropic stream error: ${json.error?.message ?? 'unknown'}`)
+      if (json.type === 'content_block_delta' && json.delta?.type === 'text_delta')
+        yield json.delta.text as string
     }
   }
 }

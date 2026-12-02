@@ -16,7 +16,9 @@ export function CardTitle({
   as: Tag = 'h3',
   ...props
 }: HTMLAttributes<HTMLHeadingElement> & { as?: 'h2' | 'h3' }) {
-  return <Tag className={cn('text-lg font-bold leading-tight tracking-tight', className)} {...props} />
+  return (
+    <Tag className={cn('text-lg font-bold leading-tight tracking-tight', className)} {...props} />
+  )
 }
 
 export function CardText({ className, ...props }: HTMLAttributes<HTMLParagraphElement>) {
@@ -25,5 +27,10 @@ export function CardText({ className, ...props }: HTMLAttributes<HTMLParagraphEl
 
 /** Small uppercase label above a section or value. */
 export function Eyebrow({ className, ...props }: HTMLAttributes<HTMLParagraphElement>) {
-  return <p className={cn('text-xs font-bold uppercase tracking-wider text-ink-soft', className)} {...props} />
+  return (
+    <p
+      className={cn('text-xs font-bold uppercase tracking-wider text-ink-soft', className)}
+      {...props}
+    />
+  )
 }

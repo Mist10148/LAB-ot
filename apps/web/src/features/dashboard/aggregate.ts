@@ -15,20 +15,30 @@ export function groupStatus(s: Pick<SessionRecord, 'status' | 'flag'>): GroupSta
 }
 
 /** Average percentage per criterion over scored sessions. */
-export function classAverages(sessions: readonly SessionRecord[]): { criterion: Criterion; pct: number }[] {
+export function classAverages(
+  sessions: readonly SessionRecord[],
+): { criterion: Criterion; pct: number }[] {
   const scored = sessions.filter((s) => s.score)
   return CRITERIA.map(({ id, max }) => ({
     criterion: id,
-    pct: scored.length ? Math.round((scored.reduce((a, s) => a + s.score!.criteria[id], 0) / scored.length / max) * 100) : 0,
+    pct: scored.length
+      ? Math.round(
+          (scored.reduce((a, s) => a + s.score!.criteria[id], 0) / scored.length / max) * 100,
+        )
+      : 0,
   }))
 }
 
 /** Most frequently failed checks across all sessions (common mistakes). */
-export function mostFailedChecks(events: readonly LabEvent[], limit = 5): { checkId: string; count: number }[] {
+export function mostFailedChecks(
+  events: readonly LabEvent[],
+  limit = 5,
+): { checkId: string; count: number }[] {
   const counts = new Map<string, number>()
   for (const e of events) {
     if (e.type !== 'check_attempt' || e.payload.result === 'correct') continue
-    for (const id of (e.payload.failedRules as string[] | undefined) ?? []) counts.set(id, (counts.get(id) ?? 0) + 1)
+    for (const id of (e.payload.failedRules as string[] | undefined) ?? [])
+      counts.set(id, (counts.get(id) ?? 0) + 1)
   }
   return [...counts.entries()]
     .map(([checkId, count]) => ({ checkId, count }))

@@ -20,6 +20,9 @@ describe('AI reply safety filter', () => {
   })
 
   it('swaps in a localized safe message', () => {
-    expect(filterReply('Taste it now.', 'fil')).toEqual({ text: expect.stringContaining('guro'), blocked: true })
+    expect(filterReply('Taste it now.', 'fil')).toEqual({
+      text: expect.stringContaining('guro'),
+      blocked: true,
+    })
   })
 })

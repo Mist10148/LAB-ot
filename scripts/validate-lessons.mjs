@@ -39,8 +39,10 @@ for (const m of materials.materials) {
 }
 for (const m of materials.materials) {
   for (const s of m.substitutes ?? []) {
-    if (!materialIds.has(s.id)) err('materials.json', m.id + ' substitute ' + s.id + ' is not a material')
-    if (!(s.quality > 0 && s.quality <= 1)) err('materials.json', m.id + ' substitute quality must be in (0,1]')
+    if (!materialIds.has(s.id))
+      err('materials.json', m.id + ' substitute ' + s.id + ' is not a material')
+    if (!(s.quality > 0 && s.quality <= 1))
+      err('materials.json', m.id + ' substitute quality must be in (0,1]')
   }
 }
 
@@ -51,10 +53,13 @@ for (const e of catalog.experiments) {
   const where = 'catalog.json#' + e.id
   if (catalogIds.has(e.id)) err(where, 'duplicate id')
   catalogIds.add(e.id)
-  for (const id of [...e.required, ...e.optional]) if (!materialIds.has(id)) err(where, 'unknown material ' + id)
+  for (const id of [...e.required, ...e.optional])
+    if (!materialIds.has(id)) err(where, 'unknown material ' + id)
   if (!['S1', 'S2'].includes(e.safety)) err(where, 'safety must be S1 or S2 (S3 is never allowed)')
-  if (!e.title?.en || !e.summary?.en || !e.competency?.en) err(where, 'title, summary and competency need English text')
-  if (e.hasLesson && !existsSync(join(dir, e.id, 'lesson.json'))) err(where, 'hasLesson is true but lesson.json is missing')
+  if (!e.title?.en || !e.summary?.en || !e.competency?.en)
+    err(where, 'title, summary and competency need English text')
+  if (e.hasLesson && !existsSync(join(dir, e.id, 'lesson.json')))
+    err(where, 'hasLesson is true but lesson.json is missing')
 }
 
 // ---- lessons
@@ -91,16 +96,30 @@ for (const d of lessonDirs) {
       seen.add(x)
     }
   }
-  dupes(lesson.predictions.map((p) => p.id), 'prediction')
-  dupes(lesson.reflections.map((r) => r.id), 'reflection')
-  dupes((lesson.colorTable ?? []).map((c) => c.label), 'color label')
-  dupes((lesson.colorGuide?.regions ?? []).map((r) => r.id), 'region')
+  dupes(
+    lesson.predictions.map((p) => p.id),
+    'prediction',
+  )
+  dupes(
+    lesson.reflections.map((r) => r.id),
+    'reflection',
+  )
+  dupes(
+    (lesson.colorTable ?? []).map((c) => c.label),
+    'color label',
+  )
+  dupes(
+    (lesson.colorGuide?.regions ?? []).map((r) => r.id),
+    'region',
+  )
 
   for (const p of lesson.predictions)
-    if (!p.options.some((o) => o.id === p.answer)) err(where, 'prediction ' + p.id + ' answer is not an option')
+    if (!p.options.some((o) => o.id === p.answer))
+      err(where, 'prediction ' + p.id + ' answer is not an option')
   for (const r of lesson.reflections) {
     const opts = new Set((r.options ?? []).map((o) => o.id))
-    for (const a of r.answer ?? []) if (!opts.has(a)) err(where, 'reflection ' + r.id + ' answer ' + a + ' is not an option')
+    for (const a of r.answer ?? [])
+      if (!opts.has(a)) err(where, 'reflection ' + r.id + ' answer ' + a + ' is not an option')
   }
 
   // Lesson and Finder catalog must agree on grade band and on whether a lesson exists.
@@ -111,12 +130,16 @@ for (const d of lessonDirs) {
     const w = where + '#' + step.id
     if (stepIds.has(step.id)) err(w, 'duplicate step id')
     stepIds.add(step.id)
-    for (const m of step.materials ?? []) if (!lessonMaterials.has(m)) err(w, 'unknown material ' + m)
+    for (const m of step.materials ?? [])
+      if (!lessonMaterials.has(m)) err(w, 'unknown material ' + m)
     for (const n of step.safetyNotes ?? []) if (!notes.has(n)) err(w, 'unknown safety note ' + n)
-    for (const p of step.predictions ?? []) if (!predictions.has(p)) err(w, 'unknown prediction ' + p)
-    if (step.compareWith && !predictions.has(step.compareWith)) err(w, 'unknown prediction ' + step.compareWith)
+    for (const p of step.predictions ?? [])
+      if (!predictions.has(p)) err(w, 'unknown prediction ' + p)
+    if (step.compareWith && !predictions.has(step.compareWith))
+      err(w, 'unknown prediction ' + step.compareWith)
     for (const r of step.observe ?? []) if (!regions.has(r)) err(w, 'unknown region ' + r)
-    for (const r of step.reflections ?? []) if (!reflections.has(r)) err(w, 'unknown reflection ' + r)
+    for (const r of step.reflections ?? [])
+      if (!reflections.has(r)) err(w, 'unknown reflection ' + r)
     for (const c of step.checks) {
       if (checkIds.has(c.id)) err(w, 'duplicate check id ' + c.id)
       checkIds.add(c.id)
@@ -125,12 +148,29 @@ for (const d of lessonDirs) {
       if ((c.type === 'color_in' || c.type === 'color_changed') && !regions.has(c.region))
         err(w, 'check ' + c.id + ' unknown region ' + c.region)
       if (c.type === 'color_in')
-        for (const l of c.labels) if (!labels.has(l)) err(w, 'check ' + c.id + ' unknown color label ' + l)
-      if (c.type === 'ack' && !notes.has(c.safetyNote)) err(w, 'check ' + c.id + ' unknown safety note ' + c.safetyNote)
-      if (c.type === 'count' && c.max !== undefined && c.max < c.min) err(w, 'check ' + c.id + ' has max < min')
+        for (const l of c.labels)
+          if (!labels.has(l)) err(w, 'check ' + c.id + ' unknown color label ' + l)
+      if (c.type === 'ack' && !notes.has(c.safetyNote))
+        err(w, 'check ' + c.id + ' unknown safety note ' + c.safetyNote)
+      if (c.type === 'count' && c.max !== undefined && c.max < c.min)
+        err(w, 'check ' + c.id + ' has max < min')
       if (c.type === 'absent' && modelLabels.size && !modelLabels.has(c.detectClass)) {
-        warn(w, 'check ' + c.id + ': the detector has no "' + c.detectClass + '" class; the app asks the group to confirm instead')
-        if (!c.confirm) err(w, 'check ' + c.id + ' needs "confirm" text because the camera cannot see ' + c.detectClass)
+        warn(
+          w,
+          'check ' +
+            c.id +
+            ': the detector has no "' +
+            c.detectClass +
+            '" class; the app asks the group to confirm instead',
+        )
+        if (!c.confirm)
+          err(
+            w,
+            'check ' +
+              c.id +
+              ' needs "confirm" text because the camera cannot see ' +
+              c.detectClass,
+          )
       }
     }
     for (const key of Object.keys(step.offlineHints ?? {}))
@@ -144,7 +184,8 @@ for (const d of lessonDirs) {
   for (const step of steps)
     for (const c of step.checks)
       if (c.type === 'order') {
-        if (!stepIds.has(c.after)) err(where + '#' + step.id, 'order check refers to unknown step ' + c.after)
+        if (!stepIds.has(c.after))
+          err(where + '#' + step.id, 'order check refers to unknown step ' + c.after)
         else if (order.indexOf(c.after) >= order.indexOf(step.id))
           err(where + '#' + step.id, 'order check must refer to an earlier step, not ' + c.after)
       }
@@ -166,7 +207,8 @@ for (const id of lessonDirs) {
       if (!items.has(b.item)) err(w, 'bug ' + b.id + ' points at unknown scene item ' + b.item)
       if (bugItems.has(b.item)) err(w, 'two bugs on scene item ' + b.item)
       bugItems.add(b.item)
-      if (!b.options.some((o) => o.id === b.answer)) err(w, 'bug ' + b.id + ' answer is not one of its options')
+      if (!b.options.some((o) => o.id === b.answer))
+        err(w, 'bug ' + b.id + ' answer is not one of its options')
     }
     if (bugItems.size >= items.size) err(w, 'needs at least one correct (distractor) scene item')
   }
@@ -178,25 +220,37 @@ const missionsPath = join(dir, 'missions.json')
 if (existsSync(missionsPath)) {
   const missions = read(missionsPath)
   const nodeIds = new Set()
-  for (const u of missions.units) for (const n of u.nodes) {
-    const w = 'missions.json#' + n.id
-    if (nodeIds.has(n.id)) err(w, 'duplicate node id')
-    nodeIds.add(n.id)
-    if (n.kind === 'lesson' && !challengeIds.has(n.lessonId)) err(w, 'unknown lesson ' + n.lessonId)
-    if (n.kind === 'bughunt' && !challengeIds.get(n.lessonId)?.has(n.challengeId))
-      err(w, 'unknown challenge ' + n.lessonId + ':' + n.challengeId)
-    if (n.kind === 'soon' && !catalogIds.has(n.catalogId)) err(w, 'unknown catalog entry ' + n.catalogId)
-    if (!['lesson', 'bughunt', 'soon'].includes(n.kind)) err(w, 'unknown kind ' + n.kind)
-  }
-  for (const u of missions.units) for (const n of u.nodes)
-    for (const a of n.after ?? []) if (!nodeIds.has(a)) err('missions.json#' + n.id, 'after refers to unknown node ' + a)
+  for (const u of missions.units)
+    for (const n of u.nodes) {
+      const w = 'missions.json#' + n.id
+      if (nodeIds.has(n.id)) err(w, 'duplicate node id')
+      nodeIds.add(n.id)
+      if (n.kind === 'lesson' && !challengeIds.has(n.lessonId))
+        err(w, 'unknown lesson ' + n.lessonId)
+      if (n.kind === 'bughunt' && !challengeIds.get(n.lessonId)?.has(n.challengeId))
+        err(w, 'unknown challenge ' + n.lessonId + ':' + n.challengeId)
+      if (n.kind === 'soon' && !catalogIds.has(n.catalogId))
+        err(w, 'unknown catalog entry ' + n.catalogId)
+      if (!['lesson', 'bughunt', 'soon'].includes(n.kind)) err(w, 'unknown kind ' + n.kind)
+    }
+  for (const u of missions.units)
+    for (const n of u.nodes)
+      for (const a of n.after ?? [])
+        if (!nodeIds.has(a)) err('missions.json#' + n.id, 'after refers to unknown node ' + a)
 }
 
-if (warnings.length) console.warn('⚠ ' + warnings.length + ' warning(s):\n  - ' + warnings.join('\n  - '))
+if (warnings.length)
+  console.warn('⚠ ' + warnings.length + ' warning(s):\n  - ' + warnings.join('\n  - '))
 if (errors.length) {
   console.error('✖ ' + errors.length + ' content error(s):\n  - ' + errors.join('\n  - '))
   process.exit(1)
 }
 console.log(
-  '✔ content valid: ' + materialIds.size + ' materials, ' + catalogIds.size + ' catalog entries, ' + lessonDirs.length + ' lessons',
+  '✔ content valid: ' +
+    materialIds.size +
+    ' materials, ' +
+    catalogIds.size +
+    ' catalog entries, ' +
+    lessonDirs.length +
+    ' lessons',
 )

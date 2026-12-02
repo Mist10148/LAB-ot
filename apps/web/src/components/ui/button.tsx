@@ -28,7 +28,10 @@ interface StyleProps {
   block?: boolean
 }
 
-export function buttonClasses({ variant = 'primary', size = 'md', block }: StyleProps, className?: string) {
+export function buttonClasses(
+  { variant = 'primary', size = 'md', block }: StyleProps,
+  className?: string,
+) {
   return cn(
     'inline-flex select-none items-center justify-center gap-2 rounded-2xl font-semibold transition-[background-color,transform,box-shadow] duration-150 active:scale-[0.98]',
     'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-400/50',
@@ -47,7 +50,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   { className, variant, size, block, type = 'button', ...props },
   ref,
 ) {
-  return <button ref={ref} type={type} className={buttonClasses({ variant, size, block }, className)} {...props} />
+  return (
+    <button
+      ref={ref}
+      type={type}
+      className={buttonClasses({ variant, size, block }, className)}
+      {...props}
+    />
+  )
 })
 
 /** A link styled as a button (one focus stop, valid HTML: no <button> inside <a>). */

@@ -46,7 +46,8 @@ export function ciede2000([L1, a1, b1]: Lab, [L2, a2, b2]: Lab): number {
   const a2p = (1 + G) * a2
   const C1p = Math.hypot(a1p, b1)
   const C2p = Math.hypot(a2p, b2)
-  const hue = (b: number, a: number) => (b === 0 && a === 0 ? 0 : (Math.atan2(b, a) * deg + 360) % 360)
+  const hue = (b: number, a: number) =>
+    b === 0 && a === 0 ? 0 : (Math.atan2(b, a) * deg + 360) % 360
   const h1p = hue(b1, a1p)
   const h2p = hue(b2, a2p)
   const dLp = L2 - L1
@@ -134,7 +135,11 @@ export interface ColorReading {
 export const MAX_DELTA_E = 25
 
 /** Classify a (white-corrected) RGB color against the lesson's color table. */
-export function classifyColor(rgb: RGB, table: readonly ColorBand[], maxDeltaE = MAX_DELTA_E): ColorReading {
+export function classifyColor(
+  rgb: RGB,
+  table: readonly ColorBand[],
+  maxDeltaE = MAX_DELTA_E,
+): ColorReading {
   const lab = srgbToLab(rgb)
   let best: ColorBand | null = null
   let bestDE = Infinity

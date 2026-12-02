@@ -15,7 +15,8 @@ describe('groupStatus', () => {
 
 describe('mostFailedChecks', () => {
   it('counts failed rules across attempts', () => {
-    const e = (failed: string[], result = 'not_yet') => makeEvent('s', 'check_attempt', { result, failedRules: failed })
+    const e = (failed: string[], result = 'not_yet') =>
+      makeEvent('s', 'check_attempt', { result, failedRules: failed })
     const top = mostFailedChecks([e(['a', 'b']), e(['a']), e([], 'correct'), e(['c'])])
     expect(top[0]).toEqual({ checkId: 'a', count: 2 })
     expect(top).toHaveLength(3)
@@ -23,7 +24,9 @@ describe('mostFailedChecks', () => {
 })
 
 describe('demo data, averages and CSV', () => {
-  const demo = [1, 2, 3].map((i) => buildDemoSession({ name: `G${i}`, skill: 0.9, complete: true }, i).session)
+  const demo = [1, 2, 3].map(
+    (i) => buildDemoSession({ name: `G${i}`, skill: 0.9, complete: true }, i).session,
+  )
 
   it('demo sessions are scored with the real scoring module', () => {
     for (const s of demo) {

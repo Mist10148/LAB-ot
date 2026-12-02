@@ -38,7 +38,9 @@ describe('second opinion', () => {
   })
   it('parses a valid reply, even wrapped in prose or code fences', () => {
     expect(
-      parseSecondOpinion('```json\n{"verdict":"disagree","colour":"Purple","note":"Tingnan ang gilid."}\n```'),
+      parseSecondOpinion(
+        '```json\n{"verdict":"disagree","colour":"Purple","note":"Tingnan ang gilid."}\n```',
+      ),
     ).toEqual({ verdict: 'disagree', colour: 'purple', note: 'Tingnan ang gilid.' })
   })
   it('falls back to unsure on anything unexpected', () => {

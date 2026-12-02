@@ -15,7 +15,9 @@ describe('letterbox', () => {
 
 describe('rgbaToChw', () => {
   it('splits channels into planes and normalizes', () => {
-    const rgba = new Uint8ClampedArray([255, 0, 51, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 255])
+    const rgba = new Uint8ClampedArray([
+      255, 0, 51, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 255,
+    ])
     const t = rgbaToChw(rgba, 2)
     expect(Array.from(t.slice(0, 4))).toEqual([1, 0, 0, 1])
     expect(Array.from(t.slice(4, 8))).toEqual([0, 1, 0, 1])

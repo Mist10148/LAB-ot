@@ -59,7 +59,10 @@ export function availability(
   const subs = [...(m?.substitutes ?? [])].sort((x, y) => y.quality - x.quality)
   const owned = subs.find((s) => have.has(s.id))
   if (owned) return { materialId, a: owned.quality, how: 'substitute', via: owned.id }
-  const suggestion = cheapestSubstitute(subs.map((s) => s.id), materials)
+  const suggestion = cheapestSubstitute(
+    subs.map((s) => s.id),
+    materials,
+  )
   if (m?.virtual) return { materialId, a: VIRTUAL_AVAILABILITY, how: 'virtual', suggestion }
   return { materialId, a: 0, how: 'missing', suggestion }
 }
@@ -97,7 +100,8 @@ export function scoreExperiment(
   const optionalHave = entry.optional.filter((id) => availability(id, have, materials).a >= 0.5)
   const optFrac = entry.optional.length ? optionalHave.length / entry.optional.length : 0
   const fit = gradeFit(entry.grades, opts.grade)
-  const score = W_COVERAGE * coverage + W_FIT * fit + W_OPTIONAL * optFrac - MISSING_PENALTY * missing.length
+  const score =
+    W_COVERAGE * coverage + W_FIT * fit + W_OPTIONAL * optFrac - MISSING_PENALTY * missing.length
 
   let tier: Tier
   if (missing.length === 0) tier = 'ready'
@@ -127,7 +131,8 @@ export function findExperiments(
       (a, b) =>
         TIER_ORDER[a.tier] - TIER_ORDER[b.tier] ||
         // Experiments with a full guided lesson come first on (near) ties.
-        Math.round((b.score - a.score) * 100) / 100 + (Number(b.entry.hasLesson) - Number(a.entry.hasLesson)) * 0.02 ||
+        Math.round((b.score - a.score) * 100) / 100 +
+          (Number(b.entry.hasLesson) - Number(a.entry.hasLesson)) * 0.02 ||
         a.missing.length - b.missing.length ||
         a.entry.safety.localeCompare(b.entry.safety),
     )

@@ -26,7 +26,11 @@ export interface Detection {
 }
 
 /** Compute letterbox parameters to fit a w×h image into a size×size square. */
-export function letterbox(w: number, h: number, size: number): Letterbox & { nw: number; nh: number } {
+export function letterbox(
+  w: number,
+  h: number,
+  size: number,
+): Letterbox & { nw: number; nh: number } {
   const r = Math.min(size / w, size / h)
   const nw = Math.round(w * r)
   const nh = Math.round(h * r)

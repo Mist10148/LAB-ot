@@ -10,13 +10,16 @@ const ev = (type: EventType, payload: Record<string, unknown> = {}, stepId?: str
 function perfectRun(): LabEvent[] {
   const steps = lesson.stages.flatMap((s) => s.steps)
   const events: LabEvent[] = [ev('session_started')]
-  for (const n of ['no-taste', 'wipe-spills', 'no-bleach']) events.push(ev('safety_ack', { noteId: n }))
-  for (const p of lesson.predictions) events.push(ev('prediction_made', { predictionId: p.id, correct: true }))
+  for (const n of ['no-taste', 'wipe-spills', 'no-bleach'])
+    events.push(ev('safety_ack', { noteId: n }))
+  for (const p of lesson.predictions)
+    events.push(ev('prediction_made', { predictionId: p.id, correct: true }))
   for (const s of steps) {
     if (s.checks.length) events.push(ev('check_attempt', { result: 'correct' }, s.id))
     events.push(ev('step_completed', {}, s.id))
   }
-  for (const r of ['cupA', 'cupB', 'cupC', 'cupD', 'cupE']) events.push(ev('observation_recorded', { region: r }))
+  for (const r of ['cupA', 'cupB', 'cupC', 'cupD', 'cupE'])
+    events.push(ev('observation_recorded', { region: r }))
   events.push(ev('reflection_answered', { reflectionId: 'refl-acids', correct: true }))
   events.push(ev('reflection_answered', { reflectionId: 'refl-bases', correct: true }))
   events.push(ev('reflection_answered', { reflectionId: 'refl-water', answer: 'Water is neutral' }))
@@ -33,7 +36,9 @@ describe('scoreSession', () => {
   })
 
   it('penalizes safety violations and missing acknowledgements', () => {
-    const events = perfectRun().filter((e) => !(e.type === 'safety_ack' && e.payload.noteId === 'no-bleach'))
+    const events = perfectRun().filter(
+      (e) => !(e.type === 'safety_ack' && e.payload.noteId === 'no-bleach'),
+    )
     events.push(ev('safety_violation', { ruleId: 'no-bleach' }))
     const r = scoreSession(lesson, events)
     expect(r.criteria.safety).toBeCloseTo(25 * (2 / 3) - 10, 1)
@@ -68,7 +73,9 @@ describe('scoreSession', () => {
 
   it('ignores prediction changes made after the prediction step was completed', () => {
     const events = perfectRun().map((e) =>
-      e.type === 'prediction_made' ? { ...e, stepId: 'predict-all', payload: { ...e.payload, correct: false } } : e,
+      e.type === 'prediction_made'
+        ? { ...e, stepId: 'predict-all', payload: { ...e.payload, correct: false } }
+        : e,
     )
     const done = events.find((e) => e.type === 'step_completed' && e.stepId === 'predict-all')!
     const late = ev('prediction_made', { predictionId: 'pred-A', correct: true }, 'predict-all')

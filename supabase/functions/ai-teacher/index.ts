@@ -7,7 +7,14 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from '../_shared/cors.ts'
 import { getAdapter } from './adapters.ts'
-import { buildSystemPrompt, clean, hintRung, LIMITS, normalizeHistory, validatePayload } from './prompt.ts'
+import {
+  buildSystemPrompt,
+  clean,
+  hintRung,
+  LIMITS,
+  normalizeHistory,
+  validatePayload,
+} from './prompt.ts'
 import {
   buildSecondOpinionPrompt,
   isSecondOpinion,
@@ -26,7 +33,10 @@ const ALLOW_UNJOINED = env('AI_ALLOW_UNJOINED') === 'true'
 const SECOND_OPINION = env('AI_SECOND_OPINION') === 'true'
 
 const json = (status: number, body: unknown) =>
-  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  })
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
@@ -131,7 +141,10 @@ Deno.serve(async (req) => {
     const slot = { id: slotId }
 
     const question = clean(payload.question, LIMITS.question)
-    const messages = [...normalizeHistory(payload.history), { role: 'user' as const, text: question }]
+    const messages = [
+      ...normalizeHistory(payload.history),
+      { role: 'user' as const, text: question },
+    ]
     const encoder = new TextEncoder()
     const upstream = new AbortController()
     let chars = 0
@@ -179,7 +192,10 @@ Deno.serve(async (req) => {
           // Usage counters only, never prompt, image or reply content.
           await admin
             .from('ai_usage')
-            .update({ tokens_out: Math.round(chars / 4), tokens_in: Math.round(JSON.stringify(messages).length / 4) })
+            .update({
+              tokens_out: Math.round(chars / 4),
+              tokens_in: Math.round(JSON.stringify(messages).length / 4),
+            })
             .eq('id', slot.id)
         }
       },

@@ -53,7 +53,9 @@ export async function detectCapabilities(): Promise<Capabilities> {
     }
   }
   const webgpu = await safe(async () => nav.gpu && (await nav.gpu.requestAdapter()))
-  const webxrAR = await safe(async () => nav.xr && (await nav.xr.isSessionSupported('immersive-ar')))
+  const webxrAR = await safe(
+    async () => nav.xr && (await nav.xr.isSessionSupported('immersive-ar')),
+  )
   const w = window as SpeechWindow
   const speechRecognition = !!(w.SpeechRecognition || w.webkitSpeechRecognition)
   const speechSynthesis = 'speechSynthesis' in window

@@ -24,7 +24,9 @@ export function Progress({
       <div
         className={cn(
           'h-full rounded-full transition-[width] duration-500 ease-out',
-          tone === 'sun' ? 'bg-gradient-to-r from-sun-300 to-sun-500' : 'bg-gradient-to-r from-brand-400 to-brand-600',
+          tone === 'sun'
+            ? 'bg-gradient-to-r from-sun-300 to-sun-500'
+            : 'bg-gradient-to-r from-brand-400 to-brand-600',
         )}
         style={{ width: `${pct}%` }}
       />

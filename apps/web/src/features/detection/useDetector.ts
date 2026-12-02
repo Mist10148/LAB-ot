@@ -23,7 +23,10 @@ export interface DetectorHealth {
   labels: ReadonlySet<string>
 }
 
-export function sameCounts(a: ReadonlyMap<string, number>, b: ReadonlyMap<string, number>): boolean {
+export function sameCounts(
+  a: ReadonlyMap<string, number>,
+  b: ReadonlyMap<string, number>,
+): boolean {
   if (a.size !== b.size) return false
   for (const [k, v] of a) if (b.get(k) !== v) return false
   return true
@@ -74,7 +77,9 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
         if (!res.ok) throw new Error(`Model labels not found (${res.status})`)
         const meta = (await res.json()) as LabelsFile
         labelsRef.current = new Set(meta.labels)
-        const worker = new Worker(new URL('./detector.worker.ts', import.meta.url), { type: 'module' })
+        const worker = new Worker(new URL('./detector.worker.ts', import.meta.url), {
+          type: 'module',
+        })
         workerRef.current = worker
         worker.onmessage = (e: MessageEvent<WorkerOut>) => {
           if (workerRef.current !== worker) return
@@ -96,7 +101,9 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
             setMs((prev) => (prev === rounded ? prev : rounded))
             setDetections(msg.detections)
             setFrameSize((prev) =>
-              prev.width === msg.width && prev.height === msg.height ? prev : { width: msg.width, height: msg.height },
+              prev.width === msg.width && prev.height === msg.height
+                ? prev
+                : { width: msg.width, height: msg.height },
             )
             confirmer.current.push(msg.detections)
             const next = confirmer.current.confirmed()
@@ -189,5 +196,19 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
     [teardown],
   )
 
-  return { status, backend, detections, confirmed, frameSize, ms, error, load, start, stop, detectOnce, reset, health }
+  return {
+    status,
+    backend,
+    detections,
+    confirmed,
+    frameSize,
+    ms,
+    error,
+    load,
+    start,
+    stop,
+    detectOnce,
+    reset,
+    health,
+  }
 }

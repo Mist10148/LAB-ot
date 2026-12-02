@@ -2,7 +2,8 @@
  * Feature flags (PHASE-TASKS: stretch work ships behind flags so turning one off hides
  * it cleanly). Values come from VITE_FEATURE_* at build time.
  */
-const on = (v: string | undefined, fallback: boolean) => (v === undefined || v === '' ? fallback : v === 'true')
+const on = (v: string | undefined, fallback: boolean) =>
+  v === undefined || v === '' ? fallback : v === 'true'
 
 export const flags = {
   /** Missions, badges, Sinag points, class goals, bug hunts, roles (P7-10–13). */

@@ -27,14 +27,26 @@ export default defineConfig({
         icons: [
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'pwa-maskable-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          {
+            src: 'pwa-maskable-512x512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
         ],
       },
       workbox: {
         // Precache the app shell; large model/runtime files are cached on first use.
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,json}'],
         // Skip model/runtime binaries and the WebXR desktop-emulator room assets.
-        globIgnores: ['**/ort/**', '**/models/**', '**/*.wasm', '**/assets/*room*', '**/assets/emulate*', '**/assets/office*'],
+        globIgnores: [
+          '**/ort/**',
+          '**/models/**',
+          '**/*.wasm',
+          '**/assets/*room*',
+          '**/assets/emulate*',
+          '**/assets/office*',
+        ],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: '/index.html',
         runtimeCaching: [
