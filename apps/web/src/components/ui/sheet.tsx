@@ -83,17 +83,17 @@ export function Sheet({
         aria-labelledby={titleId}
         tabIndex={-1}
         className={cn(
-          'relative z-10 max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl outline-none md:rounded-3xl',
+          'relative z-10 max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl outline-none md:rounded-3xl',
           className,
         )}
       >
-        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-200 md:hidden" aria-hidden />
+        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line md:hidden" aria-hidden />
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 id={titleId} className="text-xl font-bold">
             {title}
           </h2>
           {dismissable && (
-            <button onClick={onClose} aria-label={t('common.close')} className="rounded-full p-2 hover:bg-slate-100">
+            <button onClick={onClose} aria-label={t('common.close')} className="rounded-full p-2 hover:bg-surface-2">
               <X className="size-5" />
             </button>
           )}

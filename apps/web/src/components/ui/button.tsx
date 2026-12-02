@@ -6,12 +6,14 @@ type Variant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'succe
 type Size = 'sm' | 'md' | 'lg'
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-brand-700 text-white hover:bg-brand-600 active:bg-brand-900',
-  secondary: 'bg-sun-300 text-slate-900 hover:bg-sun-400',
-  outline: 'border-2 border-brand-700 text-brand-700 bg-white hover:bg-brand-50',
-  ghost: 'text-slate-700 hover:bg-slate-100',
-  danger: 'bg-danger text-white hover:opacity-90',
-  success: 'bg-ok text-white hover:opacity-90',
+  primary:
+    'bg-brand-700 text-white shadow-soft hover:bg-brand-600 active:bg-brand-800 dark:bg-brand-400 dark:text-brand-950 dark:hover:bg-brand-300',
+  secondary: 'bg-sun-300 text-slate-900 shadow-soft hover:bg-sun-400 active:bg-sun-500',
+  outline:
+    'border-2 border-brand-600 bg-surface text-accent-ink hover:bg-brand-50 dark:border-brand-400 dark:hover:bg-brand-950/60',
+  ghost: 'text-ink-muted hover:bg-surface-2 hover:text-ink',
+  danger: 'bg-danger text-white shadow-soft hover:opacity-90',
+  success: 'bg-ok text-white shadow-soft hover:opacity-90',
 }
 
 const sizes: Record<Size, string> = {
@@ -28,8 +30,8 @@ interface StyleProps {
 
 export function buttonClasses({ variant = 'primary', size = 'md', block }: StyleProps, className?: string) {
   return cn(
-    'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors',
-    'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/40',
+    'inline-flex select-none items-center justify-center gap-2 rounded-2xl font-semibold transition-[background-color,transform,box-shadow] duration-150 active:scale-[0.98]',
+    'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-400/50',
     'disabled:cursor-not-allowed disabled:opacity-50',
     variants[variant],
     sizes[size],

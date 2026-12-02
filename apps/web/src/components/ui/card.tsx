@@ -2,13 +2,23 @@ import type { HTMLAttributes } from 'react'
 import { cn } from '@/lib/utils'
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200', className)} {...props} />
+  return (
+    <div
+      className={cn('rounded-3xl border border-line bg-surface p-4 shadow-soft sm:p-5', className)}
+      {...props}
+    />
+  )
 }
 
 export function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
-  return <h3 className={cn('text-lg font-bold leading-tight', className)} {...props} />
+  return <h3 className={cn('text-lg font-bold leading-tight tracking-tight', className)} {...props} />
 }
 
 export function CardText({ className, ...props }: HTMLAttributes<HTMLParagraphElement>) {
-  return <p className={cn('text-sm text-slate-600', className)} {...props} />
+  return <p className={cn('text-sm text-ink-muted', className)} {...props} />
+}
+
+/** Small uppercase label above a section or value. */
+export function Eyebrow({ className, ...props }: HTMLAttributes<HTMLParagraphElement>) {
+  return <p className={cn('text-xs font-bold uppercase tracking-wider text-ink-soft', className)} {...props} />
 }
