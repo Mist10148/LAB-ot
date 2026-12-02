@@ -41,6 +41,18 @@ Terms used across the Sinag Lab documentation. Where it helps, the Filipino (FIL
 | **Process-based assessment** | Scoring how students worked (safety, procedure, predictions, self-correction), not just answers |
 | **Self-correction** | Fixing a failed step without a hint |
 | **Stars** | Rewards for good process in Challenge Mode |
+| **Challenge Mode** | The optional game layer: points, levels, skill medals, missions, bug hunts, roles and the class goal ([ASSESSMENT §7](ASSESSMENT.md#7-challenge-mode-gamification)) |
+| **Sinag points** | Points a group earns from process events (predicting, observing, fixing). Never taken away |
+| **Level** | A group's rank from its points: Spark, Glow, Beam, Ray, Sunrise, Daylight |
+| **Skill medal** | Bronze, Silver or Gold medal for a process skill (Safety, Predictor, Observer, Fixer, Independent, Explainer) |
+| **Mission path** | The branching map of lessons and bug hunts, each with a short story |
+| **Bug hunt** | A "fix the broken setup" puzzle: find and fix the planted mistakes in a scene |
+| **Class lantern** | The one shared class goal; it fills as all groups do good lab work |
+| **Science days** | Days with lab activity this week; a quiet week starts again at zero with no penalty |
+| **Roles** | Camera, Reader, Recorder and Safety Officer, passed around the group each step |
+| **Second opinion** | An optional, advisory AI check of a low-confidence colour reading |
+| **Lesson builder** | The teacher tool to copy, adapt, import and export lessons |
+| **Reference mat** | The printable A4 sheet with grey patches and cup circles that the camera reads colours against |
 | **Class goal** | A shared target for the whole class, used instead of leaderboards |
 | **Lesson file** | JSON document that defines an experiment ([LESSON-SPEC](LESSON-SPEC.md)) |
 | **Join code** | 6-character code groups use to join a class |
