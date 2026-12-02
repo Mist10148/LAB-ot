@@ -1,33 +1,77 @@
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
+import { ArrowRight, Clock, GraduationCap } from 'lucide-react'
+import { useLiveQuery } from 'dexie-react-hooks'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardText, CardTitle } from '@/components/ui/card'
-import { lessons, tr } from '@/content'
+import { PageHeader } from '@/components/ui/page'
+import { lessons, materialById, tr } from '@/content'
+import { db } from '@/lib/db'
 import { useSettings } from '@/lib/settings'
 
 export function LessonsPage() {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
+  const done = useLiveQuery(
+    async () =>
+      new Set(
+        (await db.sessions.where('status').equals('completed').toArray())
+          .filter((s) => !s.demo)
+          .map((s) => s.lessonId),
+      ),
+    [],
+  )
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-extrabold">{t('lessons.title')}</h1>
-      {lessons.map((l) => (
-        <Link key={l.id} to={`/lessons/${l.id}`} className="block">
-          <Card className="space-y-2 transition hover:ring-brand-500">
-            <CardTitle>{tr(l.title, locale)}</CardTitle>
-            <CardText>{tr(l.summary, locale)}</CardText>
-            <div className="flex flex-wrap gap-1.5">
-              <Badge tone="brand">{t('finder.grade', { grades: l.gradeLevels.join(', ') })}</Badge>
-              <Badge>{t('lessons.minutes', { n: l.durationMinutes })}</Badge>
-              {l.modes.map((m) => (
-                <Badge key={m} tone="info">
-                  {t(`lessons.mode_${m}`)}
-                </Badge>
-              ))}
-            </div>
-          </Card>
-        </Link>
-      ))}
+    <div className="space-y-6">
+      <PageHeader title={t('lessons.title')} subtitle={t('lessons.subtitle')} />
+      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {lessons.map((l) => {
+          const icons = l.materials
+            .slice(0, 5)
+            .map((m) => materialById.get(m.materialIds[0])?.icon)
+            .filter(Boolean)
+          return (
+            <li key={l.id}>
+              <Link
+                to={`/lessons/${l.id}`}
+                className="group flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift"
+              >
+                <div className="bg-sinag flex items-center justify-between px-5 py-4 text-white">
+                  <span className="text-2xl tracking-widest" aria-hidden>
+                    {icons.join(' ')}
+                  </span>
+                  {done?.has(l.id) && <Badge tone="sun">{t('lessons.done')}</Badge>}
+                </div>
+                <div className="flex flex-1 flex-col gap-3 p-5">
+                  <h2 className="text-lg font-bold leading-tight">{tr(l.title, locale)}</h2>
+                  <p className="text-sm text-ink-muted">{tr(l.summary, locale)}</p>
+                  <div className="mt-auto flex flex-wrap gap-1.5">
+                    <Badge tone="brand">
+                      <GraduationCap className="size-3.5" aria-hidden />
+                      {t('finder.grade', { grades: l.gradeLevels.join(', ') })}
+                    </Badge>
+                    <Badge>
+                      <Clock className="size-3.5" aria-hidden />
+                      {t('lessons.minutes', { n: l.durationMinutes })}
+                    </Badge>
+                    {l.modes.map((m) => (
+                      <Badge key={m} tone="info">
+                        {t(`lessons.mode_${m}`)}
+                      </Badge>
+                    ))}
+                  </div>
+                  <span className="flex items-center gap-1 text-sm font-bold text-accent-ink">
+                    {t('lessons.open')}{' '}
+                    <ArrowRight
+                      className="size-4 transition group-hover:translate-x-0.5"
+                      aria-hidden
+                    />
+                  </span>
+                </div>
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
     </div>
   )
 }

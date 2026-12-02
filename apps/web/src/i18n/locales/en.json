@@ -66,7 +66,10 @@
     "mode_improvised_desc": "We use cups, spoons, and kitchen items.",
     "mode_virtual": "Virtual",
     "mode_virtual_desc": "We have no materials. Do it on screen or in AR.",
-    "start": "Start"
+    "start": "Start",
+    "subtitle": "Step-by-step experiments with real or virtual materials.",
+    "done": "Done",
+    "open": "Open lesson"
   },
   "stage": {
     "prepare": "Prepare",

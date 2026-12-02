@@ -66,7 +66,10 @@
     "mode_improvised_desc": "Gagamit kami ng baso, kutsara, at gamit sa kusina.",
     "mode_virtual": "Virtual",
     "mode_virtual_desc": "Wala kaming materyales. Gawin sa screen o sa AR.",
-    "start": "Simulan"
+    "start": "Simulan",
+    "subtitle": "Hakbang-hakbang na eksperimento gamit ang totoo o virtual na materyales.",
+    "done": "Tapos na",
+    "open": "Buksan ang aralin"
   },
   "stage": {
     "prepare": "Maghanda",
