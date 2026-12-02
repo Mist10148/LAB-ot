@@ -18,6 +18,10 @@ export type EventType =
   | 'reflection_answered'
   | 'session_completed'
   | 'ai_reported'
+  | 'challenge_started'
+  | 'challenge_fixed'
+  | 'role_passed'
+  | 'badge_earned'
 
 export interface LabEvent {
   /** Client-generated UUID (idempotent sync). */
