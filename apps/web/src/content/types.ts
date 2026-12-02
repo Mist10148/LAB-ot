@@ -35,6 +35,12 @@ export interface Material {
 export interface ForbiddenItem {
   detectClass: string
   reason: LStr
+  /**
+   * Detector classes that look like this item when the model can't recognise it
+   * (a bleach bottle is just a "bottle" to the COCO model). Seeing one makes the
+   * group read the label before confirming.
+   */
+  lookalikes?: string[]
 }
 
 export interface MaterialsFile {

@@ -15,23 +15,28 @@ export function SelfReport({
   confirmed,
   onToggle,
   canRuleOut = () => false,
+  lookalikeSeen = () => undefined,
 }: {
   checks: Check[]
   confirmed: string[]
   onToggle: (id: string, on: boolean) => void
   /** True when the camera itself can prove the forbidden class is absent. */
   canRuleOut?: (detectClass: string) => boolean
+  /** A lookalike class the camera sees for this forbidden class (e.g. "bottle"), if any. */
+  lookalikeSeen?: (detectClass: string) => string | undefined
 }) {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
   const items = checks.flatMap((c) => {
-    if (c.type === 'self_report') return [{ id: c.id, text: tr(c.question, locale), safety: false }]
+    if (c.type === 'self_report')
+      return [{ id: c.id, text: tr(c.question, locale), safety: false, warn: undefined }]
     if (c.type === 'absent' && !canRuleOut(c.detectClass))
       return [
         {
           id: c.id,
           text: c.confirm ? tr(c.confirm, locale) : t('player.confirmAbsent'),
           safety: true,
+          warn: lookalikeSeen(c.detectClass),
         },
       ]
     return []
@@ -56,7 +61,14 @@ export function SelfReport({
             ) : (
               <Square className="size-6 shrink-0 text-ink-soft" aria-hidden />
             )}
-            <span className="flex-1">{c.text}</span>
+            <span className="flex-1">
+              {c.text}
+              {c.warn && (
+                <span role="alert" className="mt-1 block text-sm font-semibold text-danger">
+                  {t('player.lookalikeWarn', { item: c.warn })}
+                </span>
+              )}
+            </span>
             {c.safety && <ShieldAlert className="size-5 shrink-0 text-danger" aria-hidden />}
           </button>
         )

@@ -468,6 +468,7 @@
   "forbidden": [
     {
       "detectClass": "bleach_bottle",
+      "lookalikes": ["bottle"],
       "reason": {
         "en": "Bleach is never allowed. Mixed with acids like vinegar it releases toxic chlorine gas.",
         "fil": "Bawal ang bleach. Kapag nahalo sa suka, naglalabas ito ng nakalalasong chlorine gas.",

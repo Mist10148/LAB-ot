@@ -141,6 +141,15 @@ export function PlayerPage() {
   const hintsUsed = progress.hintsUsed[step.id] ?? 0
   const issueHints = progress.issueHints[`${step.id}:${P.lastResult?.firstIssue?.id ?? ''}`] ?? 0
   const canRuleOut = (cls: string) => usesCamera && cameraCanRuleOut(cls, detector.health())
+  // The model can't see bleach, but it sees bottles: point the group at that bottle's label.
+  const lookalikeSeen = (cls: string) => {
+    const seen = materialsFile.forbidden
+      .find((f) => f.detectClass === cls)
+      ?.lookalikes?.find((l) => detector.confirmed.has(l))
+    if (!seen) return undefined
+    const m = materialsFile.materials.find((x) => x.detectClasses.includes(seen))
+    return m ? tr(m.name, locale).toLowerCase() : seen
+  }
   // Pour results learned from the lesson: which colour each liquid makes in the indicator.
   const pourColor = new Map<string, string>()
   for (const s of P.steps) {
@@ -363,6 +372,7 @@ export function PlayerPage() {
             confirmed={progress.selfReports}
             onToggle={actions.setSelfReport}
             canRuleOut={canRuleOut}
+            lookalikeSeen={lookalikeSeen}
           />
 
           {step.observe && (
