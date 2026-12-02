@@ -139,3 +139,7 @@ Notes:
 | R78 | Johnson, D. W., & Johnson, R. T. (2009). An educational psychology success story: social interdependence theory and cooperative learning. *Educational Researcher*, 38(5), 365–379 | https://doi.org/10.3102/0013189X09339057 |
 | R79 | UK Information Commissioner's Office. Age appropriate design: a code of practice for online services (the Children's Code), including standard 13 on nudge techniques | https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/ |
 | R80 | Ryan, R. M., & Deci, E. L. (2000). Self-determination theory and the facilitation of intrinsic motivation, social development, and well-being. *American Psychologist*, 55(1), 68–78 | https://doi.org/10.1037/0003-066X.55.1.68 |
+| R81 | Meta-analysis of gamified learning interventions on intrinsic motivation and the basic psychological needs of self-determination theory (35 interventions, small overall effect, g ≈ 0.26). *Educational Technology Research and Development* (2023) | https://doi.org/10.1007/s11423-023-10337-7 |
+| R82 | Royal Horticultural Society, School Gardening: red cabbage indicator colour chart (pH 1–14) | https://schoolgardening.rhs.org.uk/getmedia/8899c9a5-bda9-4938-984b-81c507792b84/red-cabbage-indicator-colour-chart |
+| R83 | American Chemical Society: Red cabbage indicator (classroom activity) | https://www.acs.org/education/activities/red-cabbage-indicator.html |
+| R84 | DepEd LRMDS: NSTIC Science Manual activity sheet, Acids, Bases and pH | https://lrmds.deped.gov.ph/detail/7412 |

@@ -112,13 +112,14 @@ Challenge Mode is a light game layer on top of the rubric, behind `VITE_FEATURE_
 
 ### 7.1 Design rules
 
-The rules follow self-determination theory: support **competence** (visible skill growth), **autonomy** (branching missions, optional bug hunts) and **relatedness** (group roles, one class goal) rather than control by rewards [R80]. Meta-analyses find small-to-medium positive effects of gamification on learning, largest when game elements support the learning activity itself [R73][R74].
+The rules follow self-determination theory: support **competence** (visible skill growth, mastery tiers, mini-games with explanations), **autonomy** (branching missions, optional bug hunts, quests the group chooses) and **relatedness** (group roles, one class goal) rather than control by rewards [R80]. Meta-analyses find small-to-medium positive effects of gamification on learning, largest when game elements support the learning activity itself [R73][R74]; a meta-analysis grounded in self-determination theory found the clearest gains in perceived autonomy and relatedness and little change in intrinsic motivation, which is why rewards here stay small and tied to process [R81]. Over-emphasising extrinsic rewards can undermine intrinsic motivation [R75], so nothing in Challenge Mode can be bought, gambled or lost.
 
 | Rule | Why |
 |------|-----|
 | Reward process, **never speed** or "first to finish" | Rewards tied to the target behaviour (predicting, observing, fixing) support learning; speed rewards push groups to skip the thinking [R73][R74] |
 | **No leaderboards**, no group-vs-group ranking | Public ranking lowers motivation for many students and harms the lowest-ranked groups [R76]; the class shares one cooperative goal instead [R78] |
 | Points are **never taken away**; no lives, no streak loss | Avoids loss aversion and guilt mechanics, which children's design codes ask services to avoid [R79] |
+| **Each action counts once** | Tapping the same prediction again, re-reading the same cup or replaying a solved bug hunt adds nothing, so points measure process, not clicking |
 | No currency, shop or random rewards | Keeps the focus on competence and avoids gambling-like loops [R75][R79] |
 | Mistakes are part of the game | The bug hunt and the Fixer medal value finding and correcting errors [R77] |
 | Group identity only | Groups use a team name; no personal names, no photos (see [PRIVACY-AND-SAFETY](PRIVACY-AND-SAFETY.md)) |
@@ -138,47 +139,66 @@ Up to 5 stars per lesson, shown on the Summary screen. **No stars for speed.**
 
 ### 7.3 Sinag points and levels
 
-Points come only from process events:
+Points come only from process events, and each is counted once (`pointsKey` in `progress.ts`):
 
-| Event | Points |
-|-------|-------:|
-| `safety_ack` | 5 |
-| `prediction_made` | 10 |
-| `observation_recorded` | 5 |
-| `self_correction` | 15 |
-| `reflection_answered` | 10 |
-| `step_completed` | 2 |
-| `session_completed` | 25 |
-| `challenge_fixed` | 20 |
+| Event | Points | Counted once per |
+|-------|-------:|------------------|
+| `safety_ack` | 5 | session and safety note |
+| `prediction_made` | 10 | session and prediction |
+| `observation_recorded` | 5 | session and cup/region |
+| `self_correction` | 15 | session and step |
+| `reflection_answered` | 10 | session and question |
+| `step_completed` | 2 | session and step |
+| `session_completed` | 25 | session |
+| `challenge_fixed` | 20 | bug hunt, ever (a replay is practice) |
+| `minigame_played` | 10 | game and day |
+| finished accepted quest | 30 | quest and week |
 
 Levels follow the sun rising: **Spark** (0) → **Glow** (100) → **Beam** (300) → **Ray** (600) → **Sunrise** (1000) → **Daylight** (1600). Points are private to the group's device.
 
 ### 7.4 Skill medals
 
-Six medals, each with **Bronze** (1), **Silver** (3) and **Gold** (5) tiers, counted across lessons:
+Six medals, each with **Bronze** (1), **Silver** (3) and **Gold** (5) tiers, counted across **different** lessons (repeating one lesson five times does not give Gold):
 
 | Medal | Counts |
 |-------|--------|
 | Safety | Lessons with the Safety Star |
 | Predictor | Lessons with the Scientist Star |
 | Observer | Lessons with the Sharp Eye Star |
-| Fixer | Lessons with the Fixer Star, plus fixed bug-hunt bugs |
+| Fixer | Lessons with the Fixer Star, plus different bug hunts solved |
 | Independent | Lessons with the Independent Star |
 | Explainer | Lessons with every reflection answered |
 
 ### 7.5 Missions and bug hunts
 
 - **Mission path** (`lessons/missions.json`): units of nodes (lesson, bug hunt, or "coming soon"), each with a short story in EN/FIL/HIL. A node opens when any node in its `after` list is done. Some units branch, so groups choose what comes next.
-- **Bug hunt** ("fix the broken setup"): a lesson's `challenges[]` describes a scene with planted errors (for example the wrong liquid in a cup, a missing material, an unsafe item). The group taps an item, picks what is wrong, and gets a clue after two wrong tries. Each fixed bug gives 20 points and counts toward the Fixer medal. The format is in [LESSON-SPEC](LESSON-SPEC.md).
+- **Bug hunt** ("fix the broken setup"): a lesson's `challenges[]` describes a scene with planted errors (for example the wrong liquid in a cup, a missing material, an unsafe item). The group taps an item, picks what is wrong, and gets a clue after two wrong tries. A solved hunt gives 20 points once and counts toward the Fixer medal; replaying it is practice ("Solved before"). The solved screen recaps what every fix teaches. Each of the six lessons has one bug hunt. The format is in [LESSON-SPEC](LESSON-SPEC.md).
 
 ### 7.6 Group play and the class goal
 
 - **Rotating roles** on a shared phone: Camera, Reader, Recorder and Safety Officer. A "Pass the phone to…" chip changes each step, so every member gets a turn. Roles are not scored.
 - **Science days** count the days with lab activity this week and in total. A week without lab work simply starts again at zero; nothing is lost.
 - **Indicator journal**: the colours the group has observed, collected as swatches. It only grows.
-- **Class goal (the lantern)**: one shared bar for the whole class. Offline, it shows the group's own contribution toward a default target; when the class is online and the teacher has set a goal (`class_goals`, `class_goal_progress()`), it shows the class total for that period. There is no per-group breakdown for students.
+- **Class goal (the lantern)**: one shared bar for the whole class. Offline, it shows the group's own contribution toward a default target; when the class is online and the teacher has set a goal (`class_goals`, `class_goal_progress()`), it shows the class total for that period (star goals count only server-checked scores). Milestone messages (a quarter, half, almost, lit) celebrate the class together. There is no per-group breakdown for students.
+- **Several groups on one phone**: progress is computed for the group named in Settings (sessions by group name and class; bug hunts and mini-games carry the group name), so groups sharing a phone don't mix their medals.
 
-## 8. Fairness notes
+### 7.7 Weekly quests (autonomy)
+
+Each week three quests rotate in from a pool of nine (`features/challenge/quests.ts`), the same on every phone: make predictions, fix a check on your own, read safety notes, record observations, answer explain questions, solve a bug hunt, finish a new lesson, play mini-games, pass checks on the first try. The group **chooses up to two**. Progress is computed from that week's events (each action once); a finished chosen quest adds 30 points. Unfinished quests simply end with the week. Quests ask for science habits, never speed.
+
+### 7.8 Mini-challenges
+
+Short practice rounds on the Games page (`lessons/minigames.json`), six cards each, **no timer** and no penalty; every answer shows why:
+
+- **Safe or Not?** Fourteen lab situations (tasting, mixing bleach with vinegar, a magnet on a phone, letting the teacher pour hot water…) to sort as safe or not safe.
+- **Colour Detective.** Eleven household liquids (calamansi, vinegar, soft drink, tomato, water, sugar water, milk, baking soda, egg white, laundry soap, antacid) to match with the red-cabbage colour family, with the approximate pH. Answers are colour families from common indicator charts, because real colours vary with brand and amount [R82][R83].
+
+A round counts once per game per day.
+
+### 7.9 Lab Almanac (collection)
+
+Every material the group really uses in a lesson (not virtual ones) or has on the table in the Experiment Finder becomes an almanac card: the name in **English, Filipino and Hiligaynon**, its category, its lab role ("in the lab: beaker") and a short fact (`lessons/almanac.json`). Collecting builds vocabulary and sends groups back to the Finder to look for real materials.
+
 ## 8. Fairness notes
 
 - Groups using **Virtual** or **Paper** mode are scored on the same criteria, and earn the same Challenge Mode points and medals. Checks that cannot apply (e.g. real color reading) are taken out of the denominator.
