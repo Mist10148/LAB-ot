@@ -396,7 +396,11 @@
     "lantern_quarter": "A quarter lit. Keep helping each other!",
     "lantern_half": "Half lit! The whole class is getting there.",
     "lantern_almost": "Almost lit. One more push together!",
-    "lantern_lit": "The lantern is lit! Great teamwork, class."
+    "lantern_lit": "The lantern is lit! Great teamwork, class.",
+    "role_reader_tip": "Read the step out loud to the group.",
+    "role_camera_tip": "Hold the phone steady so the camera sees the table.",
+    "role_recorder_tip": "Write down what you see before anyone talks.",
+    "role_safety_tip": "Check the safety note and watch hands and faces."
   },
   "join": {
     "title": "Join your class",

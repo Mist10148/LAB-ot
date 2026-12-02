@@ -396,7 +396,11 @@
     "lantern_quarter": "Isang-kapat na ang may ilaw. Magtulungan pa!",
     "lantern_half": "Kalahati na ang may ilaw! Malapit na ang buong klase.",
     "lantern_almost": "Halos may ilaw na. Isa pang tulak nang sama-sama!",
-    "lantern_lit": "Maliwanag na ang parol! Mahusay na pagtutulungan, klase."
+    "lantern_lit": "Maliwanag na ang parol! Mahusay na pagtutulungan, klase.",
+    "role_reader_tip": "Basahin nang malakas ang hakbang sa grupo.",
+    "role_camera_tip": "Hawakan nang matatag ang phone para makita ng camera ang mesa.",
+    "role_recorder_tip": "Isulat ang nakikita bago magsalita ang iba.",
+    "role_safety_tip": "Tingnan ang paalala sa kaligtasan at bantayan ang kamay at mukha."
   },
   "join": {
     "title": "Sumali sa klase",

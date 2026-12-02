@@ -396,7 +396,11 @@
     "lantern_quarter": "Ikaapat na ang may suga. Magbinuligay pa!",
     "lantern_half": "Katunga na ang may suga! Malapit na ang bug-os nga klase.",
     "lantern_almost": "Halos may suga na. Isa pa ka tulod nga tingob!",
-    "lantern_lit": "Nagasiga na ang parol! Maayo nga binuligay, klase."
+    "lantern_lit": "Nagasiga na ang parol! Maayo nga binuligay, klase.",
+    "role_reader_tip": "Basaha sing mabaskog ang lakang sa grupo.",
+    "role_camera_tip": "Hawiri sing malig-on ang phone para makita sang camera ang lamesa.",
+    "role_recorder_tip": "Isulat ang nakita antes maghambal ang iban.",
+    "role_safety_tip": "Tan-awa ang pahanumdom sa kaluwasan kag bantayi ang kamot kag nawong."
   },
   "join": {
     "title": "Mag-entra sa klase",
