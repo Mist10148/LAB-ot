@@ -14,9 +14,10 @@
     "test": "npm run test -w apps/web",
     "lint": "npm run lint -w apps/web",
     "typecheck": "npm run typecheck -w apps/web",
-    "lessons:validate": "node scripts/validate-lessons.mjs"
+    "lessons:validate": "node scripts/validate-lessons.mjs",
+    "lint:fix": "npm run lint -w apps/web -- --fix"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   }
 }
