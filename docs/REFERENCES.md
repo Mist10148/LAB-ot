@@ -88,7 +88,7 @@ Notes:
 | R43 | Color calibration for smartphone colorimetry (arXiv:1703.10217) | https://arxiv.org/pdf/1703.10217 |
 | R44 | Can I use: SpeechRecognition `processLocally` | https://caniuse.com/mdn-api_speechrecognition_processlocally |
 | R45 | Meta AI. MMS-TTS Hiligaynon model (`facebook/mms-tts-hil`), CC-BY-NC 4.0 | https://huggingface.co/facebook/mms-tts-hil |
-| R46 | js-aruco2 (ArUco marker detection in JavaScript) | https://github.com/damianofalcioni/js-aruco2 |
+| R46 | js-aruco2 (ArUco marker detection in JavaScript) | https://www.npmjs.com/package/js-aruco2 |
 | R47 | Supabase Docs. Custom claims and role-based access control | https://supabase.com/docs/guides/database/postgres/custom-claims-and-role-based-access-control-rbac |
 | R48 | Supabase Docs. Custom access token hook | https://supabase.com/docs/guides/auth/auth-hooks/custom-access-token-hook |
 | R49 | Supabase Docs. Edge Functions | https://supabase.com/docs/guides/functions |
