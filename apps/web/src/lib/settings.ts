@@ -1,0 +1,50 @@
+import { create } from 'zustand'
+import { createJSONStorage, persist } from 'zustand/middleware'
+import type { Locale, SafetyLevel } from '@/content/types'
+import i18n from '@/i18n'
+
+export type HintLevel = 'strict' | 'balanced' | 'supportive'
+
+interface SettingsState {
+  locale: Locale
+  groupName: string
+  grade: number | null
+  classCode: string
+  /** Teacher supervision on -> S2 experiments allowed. */
+  teacherSupervision: boolean
+  hintLevel: HintLevel
+  privacyAccepted: boolean
+  setLocale: (l: Locale) => void
+  update: (patch: Partial<Omit<SettingsState, 'setLocale' | 'update'>>) => void
+}
+
+export const useSettings = create<SettingsState>()(
+  persist(
+    (set) => ({
+      locale: 'en',
+      groupName: '',
+      grade: null,
+      classCode: '',
+      teacherSupervision: false,
+      hintLevel: 'balanced',
+      privacyAccepted: false,
+      setLocale: (locale) => {
+        void i18n.changeLanguage(locale)
+        document.documentElement.lang = locale
+        set({ locale })
+      },
+      update: (patch) => set(patch),
+    }),
+    {
+      name: 'sinag-settings',
+      storage: createJSONStorage(() => localStorage),
+      onRehydrateStorage: () => (state) => {
+        if (state) void i18n.changeLanguage(state.locale)
+      },
+    },
+  ),
+)
+
+export function maxSafetyFor(teacherSupervision: boolean): SafetyLevel {
+  return teacherSupervision ? 'S2' : 'S1'
+}
