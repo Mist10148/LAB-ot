@@ -25,13 +25,13 @@ The phone screen is mirrored to the projector (screen cast or USB mirroring). Th
 | 1:30–2:30 | **Solution in one sentence** | "Sinag Lab is an AI lab partner. Point your phone at your experiment, and it checks your real work, keeps you safe, and helps you think, in your own language." Show the four modes on one slide. | Originality |
 | 2:30–4:30 | **Live demo 1: Improvised Mode** | The students place cups on the reference card. AR labels appear ("Cup → beaker"). The materials checklist ticks off. Baking soda is "missing". | Functionality, Technical |
 | 4:30–5:30 | **Predict and safety** | Prediction for calamansi: the student picks pink-red. A safety card appears ("Never taste"). They acknowledge it. | Functionality, Impact |
-| 5:30–6:30 | **Check my step** | Add calamansi, then tap Check → color reading "pink-red, acidic, about pH 2–3" → prediction correct → Safety Star. | Technical |
+| 5:30–6:30 | **Check my step** | Add calamansi, then tap Check → color reading "pink-red, acidic, about pH 2–3" → the prediction is compared with the result. (Stars come at the end: predicting before acting earns the Scientist Star, safe work the Safety Star.) | Technical |
 | 6:30–7:30 | **Mistake and self-correction** | Cup C has too little extract → **Not yet**. The student fixes it → Correct. A self-correction is logged. | Originality (process assessment) |
 | 7:30–8:30 | **Fill the gap** | The student taps "Add virtual baking soda". A virtual cup appears beside the real ones and turns blue-green. | Originality |
 | 8:30–9:45 | **AI Teacher** | The student asks by voice in Filipino: *"Bakit hindi nagbago ang kulay?"* The AI replies with a guiding question about the actual cup. Then a Hiligaynon chat exchange shown on screen. | Originality, Technical |
 | 9:45–10:30 | **Offline moment** | Turn on airplane mode → the next check still works, and the AI panel shows saved hints. | Technical, Impact |
 | 10:30–11:30 | **Teacher dashboard** | Live grid with Group 3 finished. Process scores by criterion, common mistakes, competency mapping. | Functionality, Impact |
-| 11:30–12:15 | **(Stretch) Paper Mode** | A drawn circuit is scanned and the bulb lights up in AR. *Skip if not built.* | Originality |
+| 11:30–12:15 | **Challenge Mode** | The Summary shows the stars and the points gained. Open **Missions**: the path unlocked a bug hunt. In "Lina's messy table" the group finds the wrong liquid in a cup and fixes it (+20, Fixer medal). Show **Badges** (medals, indicator journal, science days) and the class lantern filling. Point out: no leaderboard, nothing is ever taken away. | Originality, Design |
 | 12:15–13:00 | **Tech and impact close** | Architecture in one slide (on-device YOLO, color correction, rules first and AI second, provider-agnostic AI, offline sync). Pilot results (*g*), roadmap, and the closing line. | Technical, Impact, Presentation |
 
 **Closing line:** *"No lab? No problem. With Sinag Lab, every Filipino student can do real science safely, guided, and in their own language."*
@@ -43,7 +43,8 @@ The phone screen is mirrored to the projector (screen cast or USB mirroring). Th
 - [ ] Laptop: dashboard logged in, class created, group joined
 - [ ] Phone stand, good light at the demo table (bring a small LED lamp)
 - [ ] Materials: 5 labelled cups, extract (made that morning), calamansi, vinegar, water, soap solution; baking soda **left out** on purpose for the fill-the-gap moment
-- [ ] Printed reference card, marker mat, paper circuit (if Paper Mode is built)
+- [ ] Printed reference mat (from `/print` or `docs/print/red-cabbage-ph-reference-mat.svg`, at 100% scale) and the kit guide (`/lessons/red-cabbage-ph/kit`)
+- [ ] Challenge Mode ready: the demo group has finished the red-cabbage lesson once, so the bug hunt is unlocked
 - [ ] Paper towels; small tray for spills
 - [ ] Screen mirroring tested with the venue projector
 - [ ] Mobile hotspot as a backup for venue Wi-Fi
