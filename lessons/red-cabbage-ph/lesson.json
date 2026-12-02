@@ -1,7 +1,7 @@
 {
   "$comment": "Red cabbage pH indicator lesson. See docs/modules/red-cabbage-ph.md. FIL/HIL text is a first draft for native-speaker review. Color rgb values are placeholders to be calibrated with our own extract (P3-06).",
   "id": "red-cabbage-ph",
-  "version": 1,
+  "version": 2,
   "title": { "en": "Natural pH Indicator: Red Cabbage", "fil": "Natural na pH Indicator: Pulang Repolyo", "hil": "Natural nga pH Indicator: Pula nga Repolyo" },
   "summary": {
     "en": "Use red cabbage extract to find out which household liquids are acids and which are bases.",
@@ -23,18 +23,18 @@
     { "id": "acid2", "materialIds": ["vinegar"], "name": { "en": "Vinegar", "fil": "Suka", "hil": "Suka" }, "quantity": 1, "required": true },
     { "id": "neutral", "materialIds": ["water"], "name": { "en": "Clean water", "fil": "Malinis na tubig", "hil": "Limpyo nga tubig" }, "quantity": 1, "required": true },
     { "id": "base1", "materialIds": ["baking_soda"], "name": { "en": "Baking soda solution", "fil": "Tubig na may baking soda", "hil": "Tubig nga may baking soda" }, "quantity": 1, "required": true },
-    { "id": "base2", "materialIds": ["soap"], "name": { "en": "Soap solution", "fil": "Tubig na may sabon", "hil": "Tubig nga may habon" }, "quantity": 1, "required": true },
+    { "id": "base2", "materialIds": ["soap"], "name": { "en": "Laundry soap solution", "fil": "Tubig na may sabong panlaba", "hil": "Tubig nga may habon panglaba" }, "quantity": 1, "required": true },
     { "id": "stirrer", "materialIds": ["spoon"], "name": { "en": "Spoon or dropper", "fil": "Kutsara o dropper", "hil": "Kutsara ukon dropper" }, "quantity": 1, "required": false },
     { "id": "card", "materialIds": ["reference_card"], "name": { "en": "White paper or reference card", "fil": "Puting papel o reference card", "hil": "Puti nga papel ukon reference card" }, "quantity": 1, "required": false }
   ],
   "colorTable": [
     { "label": "red", "name": { "en": "Red", "fil": "Pula", "hil": "Pula" }, "phRange": "1-2", "rgb": [190, 30, 60], "class": "acidic" },
-    { "label": "red_pink", "name": { "en": "Pink-red", "fil": "Rosas-pula", "hil": "Rosas-pula" }, "phRange": "2-4", "rgb": [215, 70, 130], "class": "acidic" },
-    { "label": "violet", "name": { "en": "Violet", "fil": "Lila", "hil": "Lila" }, "phRange": "4-6", "rgb": [140, 60, 150], "class": "acidic" },
-    { "label": "purple", "name": { "en": "Purple", "fil": "Ube", "hil": "Ube" }, "phRange": "6-7", "rgb": [100, 55, 140], "class": "neutral" },
-    { "label": "blue", "name": { "en": "Blue", "fil": "Asul", "hil": "Asul" }, "phRange": "7-9", "rgb": [55, 75, 165], "class": "basic" },
-    { "label": "blue_green", "name": { "en": "Blue-green", "fil": "Asul-berde", "hil": "Asul-berde" }, "phRange": "9-11", "rgb": [40, 125, 140], "class": "basic" },
-    { "label": "green", "name": { "en": "Green", "fil": "Berde", "hil": "Berde" }, "phRange": "11-13", "rgb": [70, 145, 70], "class": "basic" },
+    { "label": "red_pink", "name": { "en": "Pink-red", "fil": "Rosas-pula", "hil": "Rosas-pula" }, "phRange": "3-4", "rgb": [215, 70, 130], "class": "acidic" },
+    { "label": "violet", "name": { "en": "Violet", "fil": "Lila", "hil": "Lila" }, "phRange": "5-6", "rgb": [140, 60, 150], "class": "acidic" },
+    { "label": "purple", "name": { "en": "Purple", "fil": "Ube", "hil": "Ube" }, "phRange": "7", "rgb": [100, 55, 140], "class": "neutral" },
+    { "label": "blue", "name": { "en": "Blue", "fil": "Asul", "hil": "Asul" }, "phRange": "8", "rgb": [55, 75, 165], "class": "basic" },
+    { "label": "blue_green", "name": { "en": "Blue-green", "fil": "Asul-berde", "hil": "Asul-berde" }, "phRange": "9-10", "rgb": [40, 125, 140], "class": "basic" },
+    { "label": "green", "name": { "en": "Green", "fil": "Berde", "hil": "Berde" }, "phRange": "11-12", "rgb": [70, 145, 70], "class": "basic" },
     { "label": "yellow", "name": { "en": "Yellow", "fil": "Dilaw", "hil": "Dalag" }, "phRange": "13-14", "rgb": [205, 195, 70], "class": "basic" }
   ],
   "colorGuide": {
@@ -98,12 +98,12 @@
         { "id": "green", "label": { "en": "Green", "fil": "Berde", "hil": "Berde" }, "color": "#469146" }
       ],
       "answer": "blue",
-      "explain": { "en": "Baking soda is a weak base. Weak bases turn the indicator blue to blue-green.", "fil": "Mahinang base ang baking soda kaya nagiging asul o asul-berde ang indicator.", "hil": "Maluya nga base ang baking soda gani nangin asul ukon asul-berde ang indicator." }
+      "explain": { "en": "Baking soda is a weak base (about pH 8). Weak bases turn the indicator blue.", "fil": "Mahinang base ang baking soda (mga pH 8). Ginagawang asul ng mahinang base ang indicator.", "hil": "Maluya nga base ang baking soda (mga pH 8). Ginahimo nga asul sang maluya nga base ang indicator." }
     },
     {
       "id": "pred-E",
       "type": "color_choice",
-      "prompt": { "en": "Cup E gets soap solution. What color will it turn?", "fil": "Lalagyan ng sabon ang Cup E. Anong kulay ang lalabas?", "hil": "Butangan sang habon ang Cup E. Ano nga kolor ang magguwa?" },
+      "prompt": { "en": "Cup E gets laundry soap solution. What color will it turn?", "fil": "Lalagyan ng sabon ang Cup E. Anong kulay ang lalabas?", "hil": "Butangan sang habon ang Cup E. Ano nga kolor ang magguwa?" },
       "options": [
         { "id": "red_pink", "label": { "en": "Pink-red", "fil": "Rosas-pula", "hil": "Rosas-pula" }, "color": "#d74682" },
         { "id": "purple", "label": { "en": "Stays purple", "fil": "Ube pa rin", "hil": "Ube gihapon" }, "color": "#64378c" },
@@ -111,7 +111,7 @@
         { "id": "green", "label": { "en": "Green", "fil": "Berde", "hil": "Berde" }, "color": "#469146" }
       ],
       "answer": "green",
-      "explain": { "en": "Soap is a base. Stronger bases turn the indicator green.", "fil": "Base ang sabon. Ginagawang berde ng mas malakas na base ang indicator.", "hil": "Base ang habon. Ginahimo nga berde sang mas makusog nga base ang indicator." }
+      "explain": { "en": "Laundry soap is a stronger base than baking soda (about pH 10), so it turns the indicator blue-green to green. Mild dish liquid is nearly neutral and may only turn it blue.", "fil": "Mas malakas na base ang sabong panlaba kaysa baking soda (mga pH 10), kaya nagiging asul-berde o berde ang indicator. Halos neutral ang dishwashing liquid kaya baka asul lang.", "hil": "Mas makusog nga base ang habon panglaba sangsa baking soda (mga pH 10), gani nangin asul-berde ukon berde ang indicator. Halos neutral ang dishwashing liquid gani basi asul lang." }
     }
   ],
   "reflections": [
@@ -206,7 +206,7 @@
           "id": "prep-liquids",
           "title": { "en": "Gather the test liquids", "fil": "Ihanda ang mga likido", "hil": "Ihanda ang mga likido" },
           "instruction": {
-            "en": "Get calamansi juice, vinegar, water, baking soda solution, and soap solution. Missing one? Use a virtual one.",
+            "en": "Get calamansi juice, vinegar, water, baking soda solution (1 teaspoon in half a cup of water), and laundry soap solution (a pinch of powder or a rub of bar soap in half a cup of water). Missing one? Use a virtual one.",
             "fil": "Kunin ang katas ng kalamansi, suka, tubig, baking soda, at sabon. Kulang? Gumamit ng virtual.",
             "hil": "Kuhaa ang duga sang lemonsito, suka, tubig, baking soda, kag habon. Kulang? Gamit sang virtual."
           },
@@ -242,12 +242,12 @@
         {
           "id": "do-a",
           "title": { "en": "Cup A: calamansi", "fil": "Cup A: kalamansi", "hil": "Cup A: lemonsito" },
-          "instruction": { "en": "Add 10 drops of calamansi juice to cup A. Swirl gently.", "fil": "Maglagay ng 10 patak ng kalamansi sa Cup A. Haluin nang dahan-dahan.", "hil": "Magbutang sang 10 ka tulo sang lemonsito sa Cup A. Kiwa-kiwaa sing hinay." },
+          "instruction": { "en": "Add 1 teaspoon of calamansi juice (about 2 squeezed calamansi) to cup A. Swirl gently.", "fil": "Maglagay ng 1 kutsaritang katas ng kalamansi (mga 2 pinigang kalamansi) sa Cup A. Haluin nang dahan-dahan.", "hil": "Magbutang sang 1 ka kutsarita nga duga sang lemonsito (mga 2 ka ginpuga nga lemonsito) sa Cup A. Kiwa-kiwaa sing hinay." },
           "materials": ["container", "acid1"],
           "safetyNotes": ["no-taste"],
           "compareWith": "pred-A",
           "checks": [
-            { "id": "cupA-acidic", "type": "color_in", "region": "cupA", "labels": ["red", "red_pink", "violet"], "fail": { "en": "Cup A is not pink yet. Did you add enough juice?", "fil": "Hindi pa rosas ang Cup A. Sapat ba ang kalamansi?", "hil": "Indi pa rosas ang Cup A. Igo bala ang lemonsito?" } }
+            { "id": "cupA-acidic", "type": "color_in", "region": "cupA", "labels": ["red", "red_pink"], "fail": { "en": "Cup A is not pink yet. Did you add enough juice?", "fil": "Hindi pa rosas ang Cup A. Sapat ba ang kalamansi?", "hil": "Indi pa rosas ang Cup A. Igo bala ang lemonsito?" } }
           ],
           "result": { "regions": { "cupA": "red_pink" } },
           "offlineHints": {
@@ -266,7 +266,7 @@
           "safetyNotes": ["no-taste"],
           "compareWith": "pred-B",
           "checks": [
-            { "id": "cupB-acidic", "type": "color_in", "region": "cupB", "labels": ["red", "red_pink", "violet"], "fail": { "en": "Cup B is not pink yet. Add a little more vinegar.", "fil": "Hindi pa rosas ang Cup B. Dagdagan ng suka.", "hil": "Indi pa rosas ang Cup B. Dugangi sang suka." } }
+            { "id": "cupB-acidic", "type": "color_in", "region": "cupB", "labels": ["red", "red_pink"], "fail": { "en": "Cup B is not pink yet. Add a little more vinegar.", "fil": "Hindi pa rosas ang Cup B. Dagdagan ng suka.", "hil": "Indi pa rosas ang Cup B. Dugangi sang suka." } }
           ],
           "result": { "regions": { "cupB": "red_pink" } },
           "offlineHints": {
@@ -305,7 +305,7 @@
           "checks": [
             { "id": "cupD-basic", "type": "color_in", "region": "cupD", "labels": ["blue", "blue_green", "green"], "fail": { "en": "Cup D is not blue yet. Stir so the baking soda dissolves.", "fil": "Hindi pa asul ang Cup D. Haluin para matunaw ang baking soda.", "hil": "Indi pa asul ang Cup D. Kiwa-kiwaa para matunaw ang baking soda." } }
           ],
-          "result": { "regions": { "cupD": "blue_green" } },
+          "result": { "regions": { "cupD": "blue" } },
           "offlineHints": {
             "cupD-basic": {
               "en": ["Did the baking soda dissolve completely?", "Stir for 10 seconds, then check again."],
@@ -317,14 +317,14 @@
         {
           "id": "do-e",
           "title": { "en": "Cup E: soap", "fil": "Cup E: sabon", "hil": "Cup E: habon" },
-          "instruction": { "en": "Add 1 teaspoon of soap solution to cup E. Swirl gently.", "fil": "Maglagay ng 1 kutsaritang sabon sa Cup E.", "hil": "Magbutang sang 1 ka kutsarita nga habon sa Cup E." },
+          "instruction": { "en": "Add 1 teaspoon of laundry soap solution to cup E. Swirl gently.", "fil": "Maglagay ng 1 kutsaritang tubig na may sabong panlaba sa Cup E. Haluin nang dahan-dahan.", "hil": "Magbutang sang 1 ka kutsarita nga tubig nga may habon panglaba sa Cup E. Kiwa-kiwaa sing hinay." },
           "materials": ["container", "base2"],
           "safetyNotes": ["wipe-spills"],
           "compareWith": "pred-E",
           "checks": [
-            { "id": "cupE-basic", "type": "color_in", "region": "cupE", "labels": ["blue_green", "green", "blue", "yellow"], "fail": { "en": "Cup E is not green or blue yet. Add a bit more soap solution.", "fil": "Hindi pa berde o asul ang Cup E. Dagdagan ng sabon.", "hil": "Indi pa berde ukon asul ang Cup E. Dugangi sang habon." } }
+            { "id": "cupE-basic", "type": "color_in", "region": "cupE", "labels": ["blue", "blue_green", "green"], "fail": { "en": "Cup E is not green or blue yet. Add a bit more soap solution.", "fil": "Hindi pa berde o asul ang Cup E. Dagdagan ng sabon.", "hil": "Indi pa berde ukon asul ang Cup E. Dugangi sang habon." } }
           ],
-          "result": { "regions": { "cupE": "green" } },
+          "result": { "regions": { "cupE": "blue_green" } },
           "offlineHints": {
             "cupE-basic": {
               "en": ["How is soap different from baking soda?", "Add a few more drops of soap solution and swirl."],
@@ -377,7 +377,7 @@
     { "item": { "en": "Calamansi (3-4 pieces)" }, "estimatedCostPHP": 20 },
     { "item": { "en": "Vinegar (small pack)" }, "estimatedCostPHP": 15 },
     { "item": { "en": "Baking soda (small pack)" }, "estimatedCostPHP": 15 },
-    { "item": { "en": "Dishwashing liquid (sachet)" }, "estimatedCostPHP": 10 }
+    { "item": { "en": "Laundry soap (bar or powder sachet)", "fil": "Sabong panlaba (bareta o sachet)", "hil": "Habon panglaba (bareta ukon sachet)" }, "estimatedCostPHP": 10 }
   ],
   "challenges": [
     {
