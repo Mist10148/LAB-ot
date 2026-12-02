@@ -1,5 +1,5 @@
 {
-  "$comment": "Challenge Mode mission path (P7-13). Nodes unlock when any node in `after` is complete (default: the node before). Spec: docs/ASSESSMENT.md §7.4",
+  "$comment": "Challenge Mode mission path (P7-13). Nodes unlock when any node in `after` is complete (default: the node before). Spec: docs/ASSESSMENT.md §7.5",
   "units": [
     {
       "id": "kitchen-chemistry",

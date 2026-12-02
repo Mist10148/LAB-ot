@@ -48,7 +48,8 @@ lessons/
   "stages": [ /* §6 */ ],
   "safety": { /* §9 */ },
   "aiTeacher": { /* §10 */ },
-  "kitGuide": [ /* §11 */ ]
+  "kitGuide": [ /* §11 */ ],
+  "challenges": [ /* §14, optional: bug hunts for Challenge Mode */ ]
 }
 ```
 
@@ -126,7 +127,8 @@ Each material describes **what role it plays** and how each mode provides it.
       "result": { "regions": { "cupA": "red_pink" } },
       "offlineHints": { /* see AI-TEACHER §8 */ },
       "teacherOnly": false,
-      "evidencePhoto": false
+      "evidencePhoto": false,
+      "bench": { "inflates": true }
     }
   ]
 }
@@ -148,6 +150,13 @@ Each material describes **what role it plays** and how each mode provides it.
 ```
 
 > `answer` and `explain` are **never sent to the AI Teacher** (see [AI-TEACHER §4](AI-TEACHER.md#4-context-payload)).
+
+Optional step fields added for the player:
+
+| Field | Meaning |
+|-------|---------|
+| `image` | Path of a step illustration (shown next to the instruction when present) |
+| `bench` | Hints for the virtual bench. `{ "inflates": true }` marks the step whose virtual action inflates the balloon (non-colour lessons) |
 
 ## 7. Rule checks
 
@@ -268,4 +277,65 @@ Every experiment, with or without a full lesson, has an entry in `lessons/catalo
   - Every material in `materials` has `byMode` for every mode listed in `modes`.
   - Every `prediction` referenced by a step exists.
   - Every safety note referenced by a step exists.
-- **Lesson Builder (stretch):** a form-based editor that produces the same JSON. Teachers start by duplicating an existing lesson.
+- Further checks in `scripts/validate-lessons.mjs`: duplicate ids, `order` checks that refer to earlier steps, reflection answers that exist, detector classes that the shipped model knows (it warns and the app falls back to a confirmation when a class like `bleach_bottle` is not in the v0 model), catalog/lesson consistency, and every challenge and mission node.
+- **Lesson builder (`/builder`, P7-16):** teachers duplicate a built-in lesson (or import a JSON file) and edit its title, summary, minutes, AI options and step text in EN/FIL/HIL. Materials, checks and safety notes stay as in the original. Custom lessons get a `custom-` id, are validated against the same schema at runtime, are saved only on that device (Dexie `lessons`), and can be exported as JSON to share. Because the app's Content-Security-Policy forbids `eval`, the schema is precompiled into a standalone validator (`npm run lessons:validator`, checked for freshness in CI).
+
+## 14. Challenges (bug hunts)
+
+A lesson may include `challenges`: broken setups for Challenge Mode ([ASSESSMENT §7.5](ASSESSMENT.md#75-missions-and-bug-hunts)). The group inspects the scene, taps the item that is wrong and picks the fix.
+
+```jsonc
+"challenges": [
+  {
+    "id": "flat-balloon",
+    "title": { "en": "Why won't Paolo's balloon grow?" },
+    "story": { "en": "Paolo's group waited, but the balloon stayed flat. Find the three mistakes." },
+    "plan":  { "en": "Plan: vinegar in the open bottle · baking soda inside the balloon · …" },
+    "scene": [
+      { "id": "bottle", "icon": "🍾", "label": { "en": "Bottle" },
+        "detail": { "en": "Vinegar inside, cap screwed on tight" } }
+      // … items that are fine act as distractors
+    ],
+    "bugs": [
+      {
+        "id": "bug-cap",
+        "item": "bottle",                                   // a scene item id
+        "clue": { "en": "The gas needs a way into the balloon." },   // shown after 2 wrong tries
+        "options": [
+          { "id": "a", "text": { "en": "Shake the closed bottle harder" } },
+          { "id": "b", "text": { "en": "Take the cap off before attaching the balloon" } }
+        ],
+        "answer": "b",
+        "why": { "en": "With the cap on, the gas cannot reach the balloon. Never shake a closed bottle." }
+      }
+    ]
+  }
+]
+```
+
+Rules: every `bugs[].item` is a scene item, every `answer` is one of its `options`, and a scene has more items than bugs. Planted errors must be **safe to show**: an unsafe item appears only as something to remove, and the `why` text explains the safe practice.
+
+## 15. Mission path
+
+`lessons/missions.json` lists units for the mission path ([ASSESSMENT §7.5](ASSESSMENT.md#75-missions-and-bug-hunts)):
+
+```jsonc
+{
+  "units": [
+    {
+      "id": "kitchen-chemistry",
+      "title": { "en": "Kitchen Chemistry" },
+      "story": { "en": "Barangay Sinag's science fair is coming…" },
+      "nodes": [
+        { "id": "m-cabbage", "kind": "lesson", "lessonId": "red-cabbage-ph",
+          "story": { "en": "Is calamansi an acid? Make a colour-changing detective potion to find out." } },
+        { "id": "m-cabbage-bug", "kind": "bughunt", "lessonId": "red-cabbage-ph",
+          "challengeId": "messy-table", "after": ["m-cabbage"] },
+        { "id": "m-solubility", "kind": "soon", "catalogId": "solubility-rate", "after": ["m-balloon"] }
+      ]
+    }
+  ]
+}
+```
+
+A node opens when **any** node in its `after` list is done (default: the node before it), so a unit can branch and groups choose their path. Each node may carry its own short `story`. `soon` nodes point at catalog entries without a full lesson yet and show as "coming soon".
