@@ -8,7 +8,7 @@
 |-------|-------|
 | Product | Sinag Lab |
 | Document | Product Requirements Document |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Approved for hackathon build |
 | Event | Code 99: CSS Hackathon 2027 |
 | Track | EdTech (Educational Technology), with AI & Automation components |
@@ -20,6 +20,7 @@
 | Version | Change |
 |---------|--------|
 | 1.0 | First complete PRD based on the project proposal and background research |
+| 1.1 | Challenge Mode defined in full (points, medals, missions, bug hunts, roles, class goal) with research-based design rules; lesson builder v0 scope; responsive layout for phone, tablet and desktop (NFR); status of FR-80–FR-95 updated to match the build |
 
 ---
 
@@ -315,13 +316,15 @@ flowchart LR
 
 ### 8.4 Challenge Mode (light gamification)
 
-Challenge Mode is an optional layer on top of lessons. It is not a separate game.
+Challenge Mode is an optional layer on top of lessons, not a separate game. It turns the same process skills the rubric measures into visible progress for the group:
 
-- **Teacher-made puzzles:** "Fix the broken setup" (the app shows a setup with one error) and "Complete the experiment with limited materials".
-- **Missions** that progress from simple to harder experiments.
-- **Stars for good process**: safe steps, correct predictions, and fixing your own mistakes. Stars are never given for speed.
-- **Class-wide goals** (e.g. "The class earns 100 safety stars this week") instead of individual leaderboards, so struggling students are not discouraged.
-- Rewards come from the assessment events (see [ASSESSMENT](ASSESSMENT.md)), so the game reinforces correct scientific procedure.
+- **Bug hunts ("fix the broken setup"):** a story scene with planted mistakes (wrong liquid, missing material, unsafe item) that the group finds and fixes.
+- **A mission path** of short local stories (a barangay science fair, a sari-sari store) that branches, so groups choose what comes next. Experiments without a full lesson yet appear as "coming soon".
+- **Stars, Sinag points, sunrise levels and six skill medals** (Bronze/Silver/Gold) for safe work, predicting first, careful observation, fixing mistakes, working independently and explaining. Never for speed.
+- **Rotating roles** on the shared phone (Camera, Reader, Recorder, Safety Officer) so every member takes part.
+- **One class lantern goal** instead of leaderboards, so struggling groups are not discouraged.
+- **No loss mechanics:** points are never taken away and a missed week resets nothing.
+- Rewards come from the assessment events (see [ASSESSMENT §7](ASSESSMENT.md#7-challenge-mode-gamification)), so the game reinforces correct scientific procedure. Game progress stays on the device and does not change teacher scores.
 
 ---
 
@@ -425,20 +428,21 @@ Priority uses MoSCoW: **M** = Must (needed for the hackathon MVP), **S** = Shoul
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | FR-80 | Teachers create a lesson from a form: title, grade, competencies, materials, steps. No coding needed. | C |
-| FR-81 | Teachers duplicate an existing lesson and change its text, materials, and AI options. | S |
+| FR-81 | Teachers duplicate an existing lesson and change its text, materials, and AI options. *(Built: text, timing and AI options; materials stay as in the original.)* | S |
 | FR-82 | Steps can reuse rule-check templates (object present, count, color range, order). | C |
-| FR-83 | Lessons are validated against the schema before publishing. | C |
-| FR-84 | Lessons can be shared with other teachers (export/import JSON). | C |
+| FR-83 | Lessons are validated against the schema before publishing. *(Built.)* | C |
+| FR-84 | Lessons can be shared with other teachers (export/import JSON). *(Built.)* | C |
 
 ### 9.10 Challenge Mode
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | FR-90 | Stars are awarded for safe steps, correct predictions, and self-corrections. | S |
-| FR-91 | "Fix the broken setup" puzzles show a setup with one planted error. | C |
-| FR-92 | Missions unlock in order from simple to harder. | C |
-| FR-93 | Class-wide goals with a shared progress bar. | C |
+| FR-91 | "Fix the broken setup" puzzles show a setup with one or more planted errors. *(Built: bug hunts.)* | C |
+| FR-92 | Missions unlock in order from simple to harder. *(Built: branching mission path.)* | C |
+| FR-93 | Class-wide goals with a shared progress bar. *(Built: class lantern.)* | C |
 | FR-94 | No individual public leaderboards. | M |
+| FR-95 | No loss mechanics: points are never deducted, and streaks pause instead of resetting with a penalty. | M |
 
 ### 9.11 Localization
 
@@ -509,6 +513,7 @@ Design: [EXPERIMENT-FINDER](EXPERIMENT-FINDER.md) · Catalog: [EXPERIMENT-CATALO
 | NFR-21 | Security | HTTPS only (camera and WebXR require a secure context) | — |
 | NFR-22 | Cost | AI calls only on question or "Check" (never per frame); per-group rate limit | ≤ 6 calls/min/group |
 | NFR-23 | Maintainability | TypeScript strict mode; lesson files validated by schema | CI fails on schema errors |
+| NFR-24 | Responsive layout | The student and teacher screens work on phones, tablets and desktops (portrait and landscape), in light and dark themes | No horizontal scrolling at 375 px, 768 px and 1440 px (checked by the e2e tests) |
 | NFR-24 | Portability | AI provider swappable without code changes (env config) | Switch tested for both providers |
 
 ---
