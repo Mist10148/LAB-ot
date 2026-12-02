@@ -43,7 +43,13 @@ async function init(msg: Extract<WorkerIn, { type: 'init' }>) {
 }
 
 async function detect(msg: Extract<WorkerIn, { type: 'detect' }>) {
-  if (!session || !canvas) return
+  if (!session || !canvas) {
+    // Always answer so the caller never waits forever.
+    const { width, height } = msg.bitmap
+    msg.bitmap.close()
+    post({ type: 'result', id: msg.id, detections: [], ms: 0, width, height })
+    return
+  }
   const t0 = performance.now()
   const { bitmap } = msg
   const lb = letterbox(bitmap.width, bitmap.height, size)

@@ -22,6 +22,7 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
   const confirmer = useRef(new FrameConfirmer())
   const runningRef = useRef(false)
   const busyRef = useRef(false)
+  const readyRef = useRef(false)
   const seq = useRef(0)
   const [status, setStatus] = useState<DetectorStatus>('idle')
   const [backend, setBackend] = useState<string | null>(null)
@@ -42,6 +43,7 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
       worker.onmessage = (e: MessageEvent<WorkerOut>) => {
         const msg = e.data
         if (msg.type === 'ready') {
+          readyRef.current = true
           setBackend(msg.backend)
           setStatus('ready')
         } else if (msg.type === 'error') {
@@ -75,7 +77,8 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
   const detectOnce = useCallback(async () => {
     const video = videoRef.current
     const worker = workerRef.current
-    if (!video || !worker || busyRef.current || video.readyState < 2) return
+    // Only send frames once the model session is ready, one at a time.
+    if (!video || !worker || !readyRef.current || busyRef.current || video.readyState < 2) return
     busyRef.current = true
     try {
       const bitmap = await createImageBitmap(video)
