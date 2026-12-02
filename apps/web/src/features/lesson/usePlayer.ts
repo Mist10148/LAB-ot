@@ -8,7 +8,13 @@ import type { Lesson, Step } from '@/content/types'
 import { makeEvent, type EventType } from '@/features/assessment/events'
 import { scoreSession } from '@/features/assessment/scoring'
 import type { Inventory } from '@/features/finder/inventory'
-import { evaluateStep, resolveMaterials, type ColorState, type StepResult } from '@/features/rules/engine'
+import {
+  evaluateStep,
+  resolveMaterials,
+  type ColorState,
+  type DetectorTrust,
+  type StepResult,
+} from '@/features/rules/engine'
 import { db, recordEvent, saveSession, type SessionRecord } from '@/lib/db'
 import { emptyProgress, loadSession, type PlayerProgress } from './session'
 
@@ -16,6 +22,8 @@ export interface CheckInputs {
   inventory: Inventory
   detectedClasses: ReadonlySet<string>
   colors?: Record<string, ColorState & { phRange?: string }>
+  /** Detector trust at check time; omitted in Virtual Mode. */
+  detector?: DetectorTrust
 }
 
 const EMPTY_INVENTORY: Inventory = new Map()
@@ -26,12 +34,16 @@ export function usePlayer(sessionId: string) {
   const [lastResult, setLastResult] = useState<StepResult | null>(null)
   const [loaded, setLoaded] = useState(false)
   const progressRef = useRef(progress)
+  const sessionRef = useRef<SessionRecord | null>(null)
+  /** Event writes still in flight; awaited before scoring. */
+  const pendingWrites = useRef(new Set<Promise<void>>())
 
   useEffect(() => {
     let alive = true
     void loadSession(sessionId).then((s) => {
       if (!alive) return
       if (s) {
+        sessionRef.current = s
         setSession(s)
         const restored = { ...emptyProgress(), ...(s.state as PlayerProgress) }
         progressRef.current = restored
@@ -48,29 +60,34 @@ export function usePlayer(sessionId: string) {
   const steps = useMemo(() => (lesson ? flattenSteps(lesson) : []), [lesson])
   const step = steps[progress.stepIndex] as (Step & { stage: string }) | undefined
 
+  const sessionId_ = session?.id
   const log = useCallback(
-    (type: EventType, payload: Record<string, unknown> = {}, stepId?: string) => {
-      if (!session) return
-      void recordEvent(makeEvent(session.id, type, payload, stepId))
+    (type: EventType, payload: Record<string, unknown> = {}, stepId?: string): Promise<void> => {
+      if (!sessionId_) return Promise.resolve()
+      const p = recordEvent(makeEvent(sessionId_, type, payload, stepId)).finally(() => pendingWrites.current.delete(p))
+      pendingWrites.current.add(p)
+      return p
     },
-    [session],
+    [sessionId_],
   )
 
-  /** Persist progress (and optional session fields). */
+  /** Persist progress (and optional session fields). Builds on the latest session so patches never drop. */
   const persist = useCallback(
     async (next: PlayerProgress, patch: Partial<SessionRecord> = {}) => {
-      if (!session) return
+      const base = sessionRef.current
+      if (!base) return
       const updated: SessionRecord = {
-        ...session,
+        ...base,
         ...patch,
         state: next,
         currentStepId: steps[next.stepIndex]?.id ?? null,
         updatedAt: Date.now(),
       }
+      sessionRef.current = updated
       setSession(updated)
       await saveSession(updated)
     },
-    [session, steps],
+    [steps],
   )
 
   const update = useCallback(
@@ -106,6 +123,8 @@ export function usePlayer(sessionId: string) {
 
   const predict = useCallback(
     (predictionId: string, optionId: string) => {
+      // A prediction is locked once its step is done: no changing it after seeing the result.
+      if (step && progressRef.current.completedSteps.includes(step.id)) return
       const pred = lesson?.predictions.find((p) => p.id === predictionId)
       log('prediction_made', { predictionId, choice: optionId, correct: pred?.answer === optionId }, step?.id)
       update((p) => ({ ...p, predictions: { ...p.predictions, [predictionId]: optionId } }))
@@ -123,8 +142,13 @@ export function usePlayer(sessionId: string) {
 
   const confirmManual = useCallback(
     (materialId: string) => {
-      log('material_detected', { materialId, source: 'manual' }, step?.id)
-      update((p) => ({ ...p, manual: [...new Set([...p.manual, materialId])] }))
+      if (!progressRef.current.loggedMaterials.includes(materialId))
+        log('material_detected', { materialId, source: 'manual' }, step?.id)
+      update((p) => ({
+        ...p,
+        manual: [...new Set([...p.manual, materialId])],
+        loggedMaterials: [...new Set([...p.loggedMaterials, materialId])],
+      }))
     },
     [log, step, update],
   )
@@ -205,6 +229,7 @@ export function usePlayer(sessionId: string) {
         completedSteps: new Set(p.completedSteps),
         acknowledged: new Set(p.acknowledged),
         selfReports: new Set(p.selfReports),
+        detector: inputs.detector,
       })
       setLastResult(result)
 
@@ -247,10 +272,13 @@ export function usePlayer(sessionId: string) {
   const takeHint = useCallback(() => {
     if (!step) return 0
     const level = progressRef.current.hintsUsed[step.id] ?? 0
-    log('hint_used', { level: Math.min(level, 2), source: 'offline', checkId: lastResult?.firstIssue?.id }, step.id)
+    const checkId = lastResult?.firstIssue?.id
+    const issueKey = `${step.id}:${checkId ?? ''}`
+    void log('hint_used', { level: Math.min(level, 2), source: 'offline', checkId }, step.id)
     update((p) => ({
       ...p,
       hintsUsed: { ...p.hintsUsed, [step.id]: level + 1 },
+      issueHints: { ...p.issueHints, [issueKey]: (p.issueHints[issueKey] ?? 0) + 1 },
       failedSinceHint: { ...p.failedSinceHint, [step.id]: false },
     }))
     return level
@@ -285,13 +313,13 @@ export function usePlayer(sessionId: string) {
   const next = useCallback(async () => {
     if (!step || !lesson || !session) return
     const p = progressRef.current
-    if (!p.completedSteps.includes(step.id)) log('step_completed', { stepId: step.id }, step.id)
+    if (!p.completedSteps.includes(step.id)) void log('step_completed', { stepId: step.id }, step.id)
     const completed = [...new Set([...p.completedSteps, step.id])]
     setLastResult(null)
     if (p.stepIndex + 1 >= steps.length) {
-      log('session_completed', {})
-      // Let the outbox writes land before scoring.
-      await new Promise((r) => setTimeout(r, 50))
+      void log('session_completed', {})
+      // Every event must be stored before scoring reads them back.
+      await Promise.all([...pendingWrites.current])
       const events = await db.events.where('sessionId').equals(session.id).toArray()
       const score = scoreSession(lesson, events)
       update((prev) => ({ ...prev, completedSteps: completed }), {

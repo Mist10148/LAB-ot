@@ -1,9 +1,10 @@
+import { useEffect } from 'react'
 import { Volume2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { tr } from '@/content'
 import type { Step } from '@/content/types'
-import { speak } from '@/lib/speech'
+import { speak, stopSpeaking } from '@/lib/speech'
 import { useSettings } from '@/lib/settings'
 
 /** Step instruction card with read-aloud (FR-04). */
@@ -12,6 +13,8 @@ export function StepCard({ step, stage }: { step: Step; stage: string }) {
   const locale = useSettings((s) => s.locale)
   const title = tr(step.title, locale)
   const text = tr(step.instruction, locale)
+  // Don't keep reading the old step aloud after moving on.
+  useEffect(() => () => stopSpeaking(), [step.id])
   return (
     <div className="space-y-2">
       <Badge tone="brand" className="uppercase">

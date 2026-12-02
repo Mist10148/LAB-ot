@@ -105,7 +105,10 @@
     "cameraOff": "Camera is off",
     "cameraStart": "Turn on camera",
     "cameraDenied": "Camera permission was denied. You can still continue with manual checks or Virtual Mode.",
-    "leave": "Leave lesson"
+    "leave": "Leave lesson",
+    "confirmAbsent": "We checked: no bleach or strong cleaners are on our table.",
+    "confirmAbsentBody": "The camera can't rule this out by itself. Look at your table and tap the safety confirmation below.",
+    "reflectionAll": "Answer every question to submit."
   },
   "summary": {
     "title": "Lesson complete!",
@@ -198,5 +201,15 @@
     "category_indicator": "Indicators",
     "category_electric": "Electric parts",
     "category_living": "Plants and food"
+  },
+  "errors": {
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "This link doesn't lead anywhere. Let's go back home.",
+    "goHome": "Go home",
+    "sessionNotFound": "We couldn't find this lesson session on this device.",
+    "lessonNotFound": "We couldn't find this lesson.",
+    "crashTitle": "Something went wrong",
+    "crashBody": "Your progress is saved on this device. Try reloading the page.",
+    "reload": "Reload"
   }
 }

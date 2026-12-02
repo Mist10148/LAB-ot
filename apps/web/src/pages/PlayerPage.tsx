@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, ArrowRight, Bot, LogOut, ScanEye } from 'lucide-react'
+import { NotFoundCard } from '@/components/NotFoundCard'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { materialById, materialsFile, tr } from '@/content'
@@ -23,7 +24,7 @@ import { SafetyNotes } from '@/features/lesson/components/SafetyNotes'
 import { SelfReport } from '@/features/lesson/components/SelfReport'
 import { StepCard } from '@/features/lesson/components/StepCard'
 import { usePlayer } from '@/features/lesson/usePlayer'
-import { resolveMaterials } from '@/features/rules/engine'
+import { cameraCanRuleOut, resolveMaterials } from '@/features/rules/engine'
 import { VirtualBench, type BenchCup } from '@/features/virtual/VirtualBench'
 import { useSettings } from '@/lib/settings'
 
@@ -57,17 +58,24 @@ export function PlayerPage() {
   const { start: startCam, stop: stopCam } = camera
   const { load, start: startDet, stop: stopDet } = detector
   useEffect(() => {
-    if (!usesCamera) {
-      stopDet()
-      return
-    }
+    if (!usesCamera) return
+    let cancelled = false
     void (async () => {
       await startCam()
+      if (cancelled) return
       await load()
-      startDet()
+      if (!cancelled) startDet()
     })()
-  }, [usesCamera, startCam, load, startDet, stopDet])
-  useEffect(() => () => stopCam(), [stopCam])
+    return () => {
+      // Leaving a camera step (or the page) releases the camera and stops detection.
+      cancelled = true
+      stopDet()
+      stopCam()
+    }
+  }, [usesCamera, startCam, load, startDet, stopDet, stopCam])
+  // Old detections must not leak into the next step's checks.
+  const resetDet = detector.reset
+  useEffect(() => resetDet(), [step?.id, resetDet])
 
   const inventory = useMemo(() => buildInventory(detector.confirmed, materialsFile.materials), [detector.confirmed])
   const materialStates = useMemo(() => {
@@ -103,10 +111,19 @@ export function PlayerPage() {
   }, [lesson, camera.videoRef, colorRegions, progress.colors])
 
   if (!P.loaded) return <p className="p-4">…</p>
-  if (!lesson || !step || !session) return <p className="p-4">Session not found.</p>
+  if (!lesson || !step || !session) return <NotFoundCard message={t('errors.sessionNotFound')} />
 
   const total = P.steps.length
   const hintsUsed = progress.hintsUsed[step.id] ?? 0
+  const issueHints = progress.issueHints[`${step.id}:${P.lastResult?.firstIssue?.id ?? ''}`] ?? 0
+  const canRuleOut = (cls: string) => usesCamera && cameraCanRuleOut(cls, detector.health())
+  // Pour results learned from the lesson: which colour each liquid makes in the indicator.
+  const pourColor = new Map<string, string>()
+  for (const s of P.steps) {
+    const src = s.materials?.find((m) => !NON_SOURCE.has(m))
+    const label = s.result?.regions ? Object.values(s.result.regions)[0] : undefined
+    if (src && label && !pourColor.has(src)) pourColor.set(src, label)
+  }
   const stepMaterials = step.materials ?? []
   const hasVirtualPart = stepMaterials.some((m) => progress.virtual.includes(m) && !NON_SOURCE.has(m))
   const showBench = isVirtual || (hasVirtualPart && (colorRegions.length > 0 || !lesson.colorGuide))
@@ -115,7 +132,12 @@ export function PlayerPage() {
   async function onCheck() {
     setBusy(true)
     const colors = usesCamera && colorRegions.length ? readColorsNow() : undefined
-    actions.check({ inventory, detectedClasses: new Set(detector.confirmed.keys()), colors })
+    actions.check({
+      inventory,
+      detectedClasses: new Set(detector.confirmed.keys()),
+      colors,
+      detector: usesCamera ? detector.health() : undefined,
+    })
     setBusy(false)
   }
 
@@ -142,7 +164,8 @@ export function PlayerPage() {
         )
       return
     }
-    const label = cupId ? step.result?.regions?.[cupId] : undefined
+    // The liquid decides the colour, wherever it is poured (so a wrong pour shows a wrong colour).
+    const label = cupId && sourceId ? pourColor.get(sourceId) : undefined
     if (cupId && label) {
       const band = lesson.colorTable?.find((b) => b.label === label)
       actions.setColors({ [cupId]: { label, uncertain: false, phRange: band?.phRange } }, 'virtual')
@@ -217,6 +240,7 @@ export function PlayerPage() {
 
       {showBench && (
         <VirtualBench
+          key={step.id}
           cups={cups}
           sources={sources}
           balloon={!lesson.colorGuide ? { inflated: step.checks.some((c) => c.type === 'self_report' && progress.selfReports.includes(c.id) && c.id.includes('grew')) || progress.completedSteps.includes('do-attach') } : undefined}
@@ -227,11 +251,22 @@ export function PlayerPage() {
       {step.predictions?.map((id) => {
         const pred = lesson.predictions.find((p) => p.id === id)
         return pred ? (
-          <PredictionPicker key={id} prediction={pred} value={progress.predictions[id]} onChange={(o) => actions.predict(id, o)} />
+          <PredictionPicker
+            key={id}
+            prediction={pred}
+            value={progress.predictions[id]}
+            onChange={(o) => actions.predict(id, o)}
+            locked={progress.completedSteps.includes(step.id)}
+          />
         ) : null
       })}
 
-      <SelfReport checks={step.checks} confirmed={progress.selfReports} onToggle={actions.setSelfReport} />
+      <SelfReport
+        checks={step.checks}
+        confirmed={progress.selfReports}
+        onToggle={actions.setSelfReport}
+        canRuleOut={canRuleOut}
+      />
 
       {step.observe && (
         <div className="space-y-2">
@@ -251,7 +286,7 @@ export function PlayerPage() {
       )}
 
       {P.lastResult && (
-        <CheckFeedback step={step} result={P.lastResult} hintIndex={hintsUsed} onHint={() => actions.takeHint()} />
+        <CheckFeedback step={step} result={P.lastResult} hintIndex={issueHints} onHint={() => actions.takeHint()} />
       )}
       {P.lastResult?.status === 'correct' && comparePred && (
         <PredictionCompare

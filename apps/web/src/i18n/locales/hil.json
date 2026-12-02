@@ -105,7 +105,10 @@
     "cameraOff": "Patay ang camera",
     "cameraStart": "Buksi ang camera",
     "cameraDenied": "Wala gintugot ang camera. Pwede gihapon kamo magpadayon gamit ang manwal nga pag-usisa ukon Virtual Mode.",
-    "leave": "Bayai ang leksyon"
+    "leave": "Bayai ang leksyon",
+    "confirmAbsent": "Gin-usisa namon: wala sang bleach ukon mabaskog nga panlimpyo sa lamesa.",
+    "confirmAbsentBody": "Indi ini masiguro sang camera nga isahanon. Tan-awa ang lamesa kag pinduta ang kumpirmasyon sa idalom.",
+    "reflectionAll": "Sabta ang tanan nga pamangkot para mapasa."
   },
   "summary": {
     "title": "Tapos ang leksyon!",
@@ -198,5 +201,15 @@
     "category_indicator": "Indicator",
     "category_electric": "Piyesa sang kuryente",
     "category_living": "Tanom kag pagkaon"
+  },
+  "errors": {
+    "notFoundTitle": "Wala makita ang pahina",
+    "notFoundBody": "Wala sang ginakadtuan ini nga link. Balik kita sa home.",
+    "goHome": "Kadto sa home",
+    "sessionNotFound": "Wala namon makita ini nga sesyon sa sini nga device.",
+    "lessonNotFound": "Wala namon makita ini nga leksyon.",
+    "crashTitle": "May sala nga natabo",
+    "crashBody": "Naka-save ang progreso sa sini nga device. Tilawi i-reload ang pahina.",
+    "reload": "I-reload"
   }
 }

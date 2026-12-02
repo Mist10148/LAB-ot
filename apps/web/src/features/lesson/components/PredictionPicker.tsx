@@ -9,14 +9,17 @@ export function PredictionPicker({
   prediction,
   value,
   onChange,
+  locked = false,
 }: {
   prediction: Prediction
   value?: string
   onChange: (optionId: string) => void
+  /** Predictions can't change after the step is completed. */
+  locked?: boolean
 }) {
   const locale = useSettings((s) => s.locale)
   return (
-    <fieldset className="space-y-2 rounded-2xl bg-white p-3 ring-1 ring-slate-200">
+    <fieldset className="space-y-2 rounded-2xl bg-white p-3 ring-1 ring-slate-200" disabled={locked}>
       <legend className="px-1 text-base font-bold">{tr(prediction.prompt, locale)}</legend>
       <div className="grid grid-cols-2 gap-2">
         {prediction.options.map((o) => (

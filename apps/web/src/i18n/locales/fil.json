@@ -105,7 +105,10 @@
     "cameraOff": "Nakapatay ang camera",
     "cameraStart": "Buksan ang camera",
     "cameraDenied": "Hindi pinayagan ang camera. Puwede pa rin kayong magpatuloy gamit ang manwal na pagsusuri o Virtual Mode.",
-    "leave": "Umalis sa aralin"
+    "leave": "Umalis sa aralin",
+    "confirmAbsent": "Sinuri namin: walang bleach o matapang na panlinis sa mesa.",
+    "confirmAbsentBody": "Hindi ito matiyak ng camera nang mag-isa. Tingnan ang mesa at pindutin ang kumpirmasyon sa ibaba.",
+    "reflectionAll": "Sagutin ang lahat ng tanong para maipasa."
   },
   "summary": {
     "title": "Tapos ang aralin!",
@@ -198,5 +201,15 @@
     "category_indicator": "Indicator",
     "category_electric": "Piyesang elektrikal",
     "category_living": "Halaman at pagkain"
+  },
+  "errors": {
+    "notFoundTitle": "Hindi makita ang pahina",
+    "notFoundBody": "Walang patutunguhan ang link na ito. Bumalik tayo sa home.",
+    "goHome": "Pumunta sa home",
+    "sessionNotFound": "Hindi namin makita ang sesyong ito sa device na ito.",
+    "lessonNotFound": "Hindi namin makita ang araling ito.",
+    "crashTitle": "May nagkamali",
+    "crashBody": "Naka-save ang progreso sa device na ito. Subukang i-reload ang pahina.",
+    "reload": "I-reload"
   }
 }

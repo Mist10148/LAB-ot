@@ -19,7 +19,19 @@ export function ReflectionPanel({
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
   const [draft, setDraft] = useState<Record<string, string[] | string>>(answers)
+  const [prevAnswers, setPrevAnswers] = useState(answers)
+  if (prevAnswers !== answers) {
+    // Answers restored or submitted elsewhere: keep the draft in step.
+    setPrevAnswers(answers)
+    setDraft((d) => ({ ...d, ...answers }))
+  }
   const submittedAll = reflections.every((r) => answers[r.id] !== undefined)
+  const filled = (r: Reflection) => {
+    const v = draft[r.id]
+    return Array.isArray(v) ? v.length > 0 : typeof v === 'string' && v.trim().length > 0
+  }
+  const pending = reflections.filter((r) => answers[r.id] === undefined)
+  const ready = pending.length > 0 && pending.every(filled)
 
   const toggle = (id: string, opt: string) => {
     const cur = (draft[id] as string[] | undefined) ?? []
@@ -69,13 +81,18 @@ export function ReflectionPanel({
       {!submittedAll && (
         <Button
           block
+          disabled={!ready}
           onClick={() => {
-            for (const r of reflections) if (answers[r.id] === undefined) onSubmit(r.id, draft[r.id] ?? (r.type === 'short' ? '' : []))
+            for (const r of pending) {
+              const v = draft[r.id]
+              onSubmit(r.id, typeof v === 'string' ? v.trim() : (v ?? []))
+            }
           }}
         >
           {t('player.reflectionSubmit')}
         </Button>
       )}
+      {!submittedAll && !ready && <p className="text-center text-sm text-slate-500">{t('player.reflectionAll')}</p>}
     </div>
   )
 }
