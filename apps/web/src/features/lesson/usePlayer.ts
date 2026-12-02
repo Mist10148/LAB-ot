@@ -360,10 +360,18 @@ export function usePlayer(sessionId: string) {
     return level
   }, [step, lastResult, log, update])
 
-  /** Record an AI Teacher hint (level from hint ladder). */
+  /**
+   * Record an AI Teacher question. Only questions asked while a check is failing climb
+   * the hint ladder (and can cost the Independent star); a general or safety question
+   * is logged at level 0 so the teacher still sees it among the most-asked questions.
+   */
   const recordAiHint = useCallback(
-    (question: string) => {
+    (question: string, countsAsHint = true) => {
       if (!step) return 0
+      if (!countsAsHint) {
+        log('hint_used', { level: 0, source: 'ai', question, general: true }, step.id)
+        return 0
+      }
       const level = Math.min(progressRef.current.hintsUsed[step.id] ?? 0, 2)
       log('hint_used', { level, source: 'ai', question }, step.id)
       update((p) => ({

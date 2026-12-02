@@ -169,7 +169,16 @@
     "suggest2": "Bakit nagbago ang kulay?",
     "suggest3": "Ligtas ba ito?",
     "reported": "Naiulat",
-    "rateLimited": "Nagpapahinga muna si Sinag. Narito ang inihandang pahiwatig."
+    "rateLimited": "Nagpapahinga muna si Sinag. Narito ang inihandang pahiwatig.",
+    "rung0": "Gabay na tanong",
+    "rung1": "Hint",
+    "rung2": "Paliwanag",
+    "savedHint": "Naka-save na hint",
+    "thinking": "Nag-iisip si Sinag",
+    "cut": "Mabagal ang koneksiyon kaya dito huminto ang sagot. Magtanong ulit para sa higit pa.",
+    "retry": "Subukan ulit",
+    "joinClass": "Sumali sa klase ng guro para makausap si Sinag. Narito ang naka-save na hint.",
+    "intro": "Magtanong tungkol sa set-up, sa nakikita mo, o sa susunod na gagawin. Tanong o hint muna ang isasagot ni Sinag."
   },
   "teacher": {
     "title": "Dashboard ng guro",

@@ -169,7 +169,16 @@
     "suggest2": "Why did the color change?",
     "suggest3": "Is this safe?",
     "reported": "Reported",
-    "rateLimited": "Sinag is resting for a moment. Here is a prepared hint."
+    "rateLimited": "Sinag is resting for a moment. Here is a prepared hint.",
+    "rung0": "Guiding question",
+    "rung1": "Hint",
+    "rung2": "Explanation",
+    "savedHint": "Saved hint",
+    "thinking": "Sinag is thinking",
+    "cut": "The connection is slow, so the answer stopped here. Ask again for more.",
+    "retry": "Try again",
+    "joinClass": "Join your teacher's class to talk with Sinag. Showing a saved hint.",
+    "intro": "Ask about your setup, what you see, or what to do next. Sinag answers with a question or a hint first."
   },
   "teacher": {
     "title": "Teacher dashboard",

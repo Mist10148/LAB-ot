@@ -1,24 +1,50 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Bot, Flag, Mic, Send, Volume2, WifiOff } from 'lucide-react'
+import {
+  Bot,
+  Flag,
+  Lightbulb,
+  MessageCircleQuestion,
+  Mic,
+  RotateCcw,
+  Send,
+  Volume2,
+  WifiOff,
+} from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Sheet } from '@/components/ui/sheet'
 import type { Locale, Step } from '@/content/types'
+import type { HintLevel } from '@/lib/settings'
 import { canListen, listen, speak } from '@/lib/speech'
-import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
-import { askTutor, TutorUnavailableError } from './client'
+import { hintRung } from '../../../../../supabase/functions/ai-teacher/prompt.ts'
+import { askTutor, TutorUnavailableError, type TutorFailure } from './client'
 import type { TutorPayload, TutorTurn } from './context'
+import { RichReply, stripMarkdown } from './markdown'
 import { filterReply } from './safety'
 
+type Rung = 0 | 1 | 2
+
 interface Message extends TutorTurn {
+  /** A prepared hint shown instead of an AI reply. */
   offline?: boolean
   reported?: boolean
+  /** Hint-ladder rung the reply was asked for. */
+  rung?: Rung
+  /** The reply stopped early (slow connection); what arrived is kept. */
+  cut?: boolean
+  /** For a fallback: the question, so the group can try again. */
+  retry?: string
 }
 
-/** A reply that takes longer than this falls back to the prepared hints. */
-export const TUTOR_TIMEOUT_MS = 30_000
+/** No new text for this long ends the request (a slow but steady reply is never cut). */
+export const TUTOR_IDLE_MS = 20_000
+/** @deprecated kept for older imports; the timeout is now per silence, see TUTOR_IDLE_MS. */
+export const TUTOR_TIMEOUT_MS = TUTOR_IDLE_MS
+
+const RUNG_KEY: Record<Rung, string> = { 0: 'ai.rung0', 1: 'ai.rung1', 2: 'ai.rung2' }
+const RUNG_ICON = { 0: MessageCircleQuestion, 1: Lightbulb, 2: Bot } as const
 
 /** Pick the next prepared hint from the step (offline fallback, FR-55). */
 export function nextOfflineHint(
@@ -34,9 +60,26 @@ export function nextOfflineHint(
   return list[Math.min(used, list.length - 1)] ?? null
 }
 
+/** The note shown above the chat when the AI could not answer. */
+export function failureNoteKey(reason: TutorFailure): string {
+  switch (reason) {
+    case 'not_configured':
+      return 'ai.notConfigured'
+    case 'offline':
+      return 'ai.offlineBadge'
+    case 'rate_limited':
+      return 'ai.rateLimited'
+    case 'unauthorized':
+      return 'ai.joinClass'
+    default:
+      return 'ai.error'
+  }
+}
+
 /**
- * Chat + push-to-talk AI Teacher (FR-50–FR-57). Answers stream from the Edge
- * Function; offline or unconfigured, it falls back to prepared hints.
+ * Chat + push-to-talk AI Teacher (FR-50–FR-57). Answers stream from the Edge Function
+ * and are shown with light formatting (bold, bullets); offline or unconfigured, it
+ * falls back to prepared hints.
  */
 export function AiTeacherPanel({
   open,
@@ -46,6 +89,9 @@ export function AiTeacherPanel({
   buildPayload,
   issueId,
   hintsUsed,
+  hintLevel,
+  replyLocale,
+  checkFailing,
   onAsked,
   onReport,
 }: {
@@ -53,22 +99,32 @@ export function AiTeacherPanel({
   onClose: () => void
   step: Step
   allowVoice: boolean
-  buildPayload: (question: string, history: TutorTurn[]) => Promise<TutorPayload>
+  buildPayload: (
+    question: string,
+    history: TutorTurn[],
+    countsAsHint: boolean,
+  ) => Promise<TutorPayload>
   issueId?: string
   hintsUsed: number
-  onAsked: (question: string) => void
+  hintLevel: HintLevel
+  /** Language the AI replies in (the teacher may set one); used for voice and fallbacks. */
+  replyLocale: Locale
+  /** A check on this step is failing: questions then climb the hint ladder. */
+  checkFailing: boolean
+  /** `countsAsHint` is false for general or safety questions (no hint-ladder step). */
+  onAsked: (question: string, countsAsHint: boolean) => void
   /** Flag an AI reply for the teacher (stored as an event and synced). */
   onReport?: (text: string) => void
 }) {
   const { t } = useTranslation()
-  const locale = useSettings((s) => s.locale)
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [listening, setListening] = useState(false)
-  const [offlineNote, setOfflineNote] = useState<string | null>(null)
+  const [note, setNote] = useState<string | null>(null)
   const stopRef = useRef<() => void>(() => undefined)
   const abortRef = useRef<AbortController | null>(null)
+  const listRef = useRef<HTMLDivElement>(null)
 
   // Closing the panel, changing step or leaving the page cancels the request.
   useEffect(() => {
@@ -77,7 +133,7 @@ export function AiTeacherPanel({
   useEffect(() => {
     abortRef.current?.abort()
     setMessages([])
-    setOfflineNote(null)
+    setNote(null)
   }, [step.id])
   useEffect(
     () => () => {
@@ -86,49 +142,74 @@ export function AiTeacherPanel({
     },
     [],
   )
+  // Keep the newest message (and streaming text) in view.
+  useEffect(() => {
+    const el = listRef.current
+    if (el) el.scrollTop = el.scrollHeight
+  }, [messages, open])
 
-  async function ask(question: string) {
+  async function ask(question: string, { safety = false } = {}) {
     const q = question.trim()
     if (!q || busy) return
     setInput('')
     setBusy(true)
-    const history = messages.filter((m) => !m.offline).map(({ role, text }) => ({ role, text }))
-    setMessages((m) => [...m, { role: 'user', text: q }, { role: 'assistant', text: '' }])
-    onAsked(q)
+    const countsAsHint = checkFailing && !safety
+    const rung = hintRung(countsAsHint ? hintsUsed : 0, hintLevel)
+    const history = messages
+      .filter((m) => !m.offline && m.text)
+      .map(({ role, text }) => ({ role, text }))
+    setMessages((m) => [...m, { role: 'user', text: q }, { role: 'assistant', text: '', rung }])
+    onAsked(q, countsAsHint)
     const ctrl = new AbortController()
     abortRef.current = ctrl
     let timedOut = false
-    const timer = window.setTimeout(() => {
-      timedOut = true
-      ctrl.abort()
-    }, TUTOR_TIMEOUT_MS)
-    const show = (text: string) =>
-      setMessages((m) => [...m.slice(0, -1), { role: 'assistant', text }])
+    let timer = 0
+    // An idle timer: every chunk resets it, so only a stalled reply is stopped.
+    const arm = () => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => {
+        timedOut = true
+        ctrl.abort()
+      }, TUTOR_IDLE_MS)
+    }
+    let shown = ''
+    const show = (text: string, extra: Partial<Message> = {}) =>
+      setMessages((m) => [...m.slice(0, -1), { role: 'assistant', text, rung, ...extra }])
     try {
-      const payload = await buildPayload(q, history)
+      arm()
+      const payload = await buildPayload(q, history, countsAsHint)
       let raw = ''
       // The safety filter runs on everything received so far, so unsafe text never shows.
       const full = await askTutor(
         payload,
-        (chunk) => show(filterReply((raw += chunk), locale).text),
+        (chunk) => {
+          arm()
+          shown = filterReply((raw += chunk), replyLocale).text
+          show(shown)
+        },
         ctrl.signal,
       )
-      show(filterReply(full, locale).text)
-      setOfflineNote(null)
+      show(filterReply(full, replyLocale).text)
+      setNote(null)
     } catch (e) {
-      if (ctrl.signal.aborted && !timedOut) return // closed or moved on: say nothing
-      const reason = timedOut ? 'timeout' : e instanceof TutorUnavailableError ? e.reason : 'http'
-      setOfflineNote(
-        reason === 'not_configured'
-          ? t('ai.notConfigured')
-          : reason === 'offline'
-            ? t('ai.offlineBadge')
-            : reason === 'rate_limited'
-              ? t('ai.rateLimited')
-              : t('ai.error'),
-      )
-      const hint = nextOfflineHint(step, locale, issueId, hintsUsed) ?? t('ai.error')
-      setMessages((m) => [...m.slice(0, -1), { role: 'assistant', text: hint, offline: true }])
+      if (ctrl.signal.aborted && !timedOut) {
+        // Closed or moved on: drop an empty placeholder instead of leaving a blank bubble.
+        setMessages((m) => (m.at(-1)?.role === 'assistant' && !m.at(-1)?.text ? m.slice(0, -1) : m))
+        return
+      }
+      if (timedOut && shown.trim()) {
+        // Slow connection: keep what arrived and say it stopped.
+        show(shown, { cut: true })
+        return
+      }
+      const reason: TutorFailure = timedOut
+        ? 'timeout'
+        : e instanceof TutorUnavailableError
+          ? e.reason
+          : 'http'
+      setNote(t(failureNoteKey(reason)))
+      const hint = nextOfflineHint(step, replyLocale, issueId, hintsUsed) ?? t('ai.error')
+      show(hint, { offline: true, retry: reason === 'not_configured' ? undefined : q })
     } finally {
       window.clearTimeout(timer)
       if (abortRef.current === ctrl) abortRef.current = null
@@ -145,7 +226,7 @@ export function AiTeacherPanel({
   function startListening() {
     try {
       stopRef.current = listen(
-        locale,
+        replyLocale,
         (text) => void askRef.current(text),
         () => setListening(false),
       )
@@ -158,76 +239,131 @@ export function AiTeacherPanel({
   function report(i: number) {
     const m = messages[i]
     if (!m || m.reported) return
-    onReport?.(m.text)
+    onReport?.(stripMarkdown(m.text))
     setMessages((all) => all.map((x, j) => (j === i ? { ...x, reported: true } : x)))
   }
 
+  const suggestions: { key: string; safety?: boolean }[] = [
+    { key: 'ai.suggest1' },
+    { key: 'ai.suggest2' },
+    { key: 'ai.suggest3', safety: true },
+  ]
+
   return (
-    <Sheet open={open} onClose={onClose} title={t('ai.title')}>
-      <p className="mb-2 text-xs text-ink-soft">{t('ai.disclaimer')}</p>
-      {offlineNote && (
-        <Badge tone="warn" className="mb-2">
-          <WifiOff className="size-3.5" /> {offlineNote}
+    <Sheet open={open} onClose={onClose} title={t('ai.title')} className="md:max-w-2xl">
+      <p className="mb-3 flex items-center gap-1.5 text-xs text-ink-soft">
+        <Bot className="size-3.5 shrink-0" aria-hidden /> {t('ai.disclaimer')}
+      </p>
+      {note && (
+        <Badge tone="warn" className="mb-3">
+          <WifiOff className="size-3.5" aria-hidden /> {note}
         </Badge>
       )}
-      <div className="mb-3 max-h-[45vh] space-y-2 overflow-y-auto" aria-live="polite">
+      <div
+        ref={listRef}
+        className="mb-3 max-h-[50dvh] min-h-32 space-y-3 overflow-y-auto overscroll-contain pr-1 md:max-h-[60dvh]"
+        aria-live="polite"
+      >
         {messages.length === 0 && (
-          <div className="flex flex-wrap gap-2">
-            {['ai.suggest1', 'ai.suggest2', 'ai.suggest3'].map((k) => (
-              <button
-                key={k}
-                onClick={() => void ask(t(k))}
-                className="rounded-full border border-brand-600 px-3 py-1.5 text-sm font-semibold text-accent-ink"
-              >
-                {t(k)}
-              </button>
-            ))}
-          </div>
-        )}
-        {messages.map((m, i) => (
-          <div key={i} className={cn('flex', m.role === 'user' ? 'justify-end' : 'justify-start')}>
-            <div
-              className={cn(
-                'max-w-[85%] rounded-2xl px-3 py-2 text-base',
-                m.role === 'user' ? 'bg-brand-700 text-white' : 'bg-surface-2 text-ink',
-              )}
-            >
-              {m.role === 'assistant' && (
-                <p className="mb-0.5 flex items-center gap-1 text-[11px] font-bold text-accent-ink">
-                  <Bot className="size-3.5" /> {t('ai.label')}
-                </p>
-              )}
-              {m.text || (busy && i === messages.length - 1 ? '…' : '')}
-              {m.role === 'assistant' && m.text && (
-                <span className="mt-1 flex gap-3">
-                  <button
-                    onClick={() => speak(m.text, locale)}
-                    aria-label={t('ai.speak')}
-                    className="text-ink-soft"
-                  >
-                    <Volume2 className="size-4" />
-                  </button>
-                  {!m.offline && (
-                    <button
-                      onClick={() => report(i)}
-                      aria-label={m.reported ? t('ai.reported') : t('ai.report')}
-                      disabled={m.reported}
-                      className={cn(
-                        'flex items-center gap-1 text-ink-soft',
-                        m.reported && 'text-ok',
-                      )}
-                    >
-                      <Flag className="size-4" />
-                      {m.reported && (
-                        <span className="text-xs font-semibold">{t('ai.reported')}</span>
-                      )}
-                    </button>
-                  )}
-                </span>
-              )}
+          <div className="space-y-2">
+            <p className="text-sm text-ink-muted">{t('ai.intro')}</p>
+            <div className="flex flex-wrap gap-2">
+              {suggestions.map((s) => (
+                <button
+                  key={s.key}
+                  onClick={() => void ask(t(s.key), { safety: s.safety })}
+                  className="rounded-full border border-line bg-surface-2 px-3 py-1.5 text-sm font-semibold text-accent-ink transition hover:border-sun-400 hover:bg-sun-50 dark:hover:bg-sun-950/30"
+                >
+                  {t(s.key)}
+                </button>
+              ))}
             </div>
           </div>
-        ))}
+        )}
+        {messages.map((m, i) => {
+          const last = i === messages.length - 1
+          if (m.role === 'user')
+            return (
+              <div key={i} className="flex justify-end">
+                <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-sinag px-3.5 py-2 text-base text-white shadow-soft">
+                  {m.text}
+                </p>
+              </div>
+            )
+          const Icon = m.offline ? Lightbulb : RUNG_ICON[m.rung ?? 0]
+          return (
+            <div key={i} className="flex justify-start">
+              <div
+                className={cn(
+                  'max-w-[92%] rounded-2xl rounded-bl-md border px-3.5 py-2.5 text-base shadow-soft',
+                  m.offline
+                    ? 'border-sun-200 bg-sun-50 dark:border-sun-800 dark:bg-sun-950/40'
+                    : 'border-line bg-surface-2',
+                )}
+              >
+                <p className="mb-1 flex flex-wrap items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-accent-ink">
+                  <Icon className="size-3.5" aria-hidden />
+                  {m.offline ? t('ai.savedHint') : t('ai.label')}
+                  {!m.offline && m.rung !== undefined && (
+                    <span className="rounded-full bg-surface px-1.5 py-px font-semibold normal-case tracking-normal text-ink-soft">
+                      {t(RUNG_KEY[m.rung])}
+                    </span>
+                  )}
+                </p>
+                {m.text ? (
+                  <RichReply text={m.text} />
+                ) : busy && last ? (
+                  <span className="flex gap-1 py-2" aria-label={t('ai.thinking')}>
+                    {[0, 1, 2].map((d) => (
+                      <span
+                        key={d}
+                        className="size-2 animate-bounce rounded-full bg-ink-soft motion-reduce:animate-none"
+                        style={{ animationDelay: `${d * 150}ms` }}
+                      />
+                    ))}
+                  </span>
+                ) : null}
+                {m.cut && <p className="mt-1 text-xs text-ink-soft">{t('ai.cut')}</p>}
+                {m.text && !(busy && last) && (
+                  <span className="mt-2 flex flex-wrap items-center gap-3 text-ink-soft">
+                    <button
+                      onClick={() => speak(stripMarkdown(m.text), replyLocale)}
+                      aria-label={t('ai.speak')}
+                      className="rounded-full p-1 hover:bg-surface hover:text-ink"
+                    >
+                      <Volume2 className="size-4" />
+                    </button>
+                    {m.retry && (
+                      <button
+                        onClick={() => void ask(m.retry!)}
+                        disabled={busy}
+                        className="flex items-center gap-1 rounded-full px-1 text-xs font-semibold hover:text-ink"
+                      >
+                        <RotateCcw className="size-3.5" aria-hidden /> {t('ai.retry')}
+                      </button>
+                    )}
+                    {!m.offline && (
+                      <button
+                        onClick={() => report(i)}
+                        aria-label={m.reported ? t('ai.reported') : t('ai.report')}
+                        disabled={m.reported}
+                        className={cn(
+                          'flex items-center gap-1 rounded-full p-1 hover:bg-surface hover:text-ink',
+                          m.reported && 'text-ok',
+                        )}
+                      >
+                        <Flag className="size-4" />
+                        {m.reported && (
+                          <span className="text-xs font-semibold">{t('ai.reported')}</span>
+                        )}
+                      </button>
+                    )}
+                  </span>
+                )}
+              </div>
+            </div>
+          )
+        })}
       </div>
       <form
         className="flex items-center gap-2"
@@ -240,11 +376,13 @@ export function AiTeacherPanel({
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder={t('ai.placeholder')}
-          className="min-h-12 flex-1 rounded-xl border border-line px-3"
+          maxLength={500}
+          className="min-h-12 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 text-base text-ink placeholder:text-ink-soft focus:border-sun-500 focus:outline-none focus:ring-2 focus:ring-sun-500/30"
           aria-label={t('ai.placeholder')}
         />
         {allowVoice && canListen() && (
           <Button
+            type="button"
             variant={listening ? 'danger' : 'outline'}
             aria-label={t('ai.holdToTalk')}
             onPointerDown={startListening}

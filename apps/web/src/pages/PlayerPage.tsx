@@ -139,6 +139,9 @@ export function PlayerPage() {
 
   const total = P.steps.length
   const hintsUsed = progress.hintsUsed[step.id] ?? 0
+  // The teacher may fix the AI's language; voice and saved hints follow it.
+  const replyLocale =
+    assignment && assignment.aiLanguage !== 'auto' ? assignment.aiLanguage : locale
   const issueHints = progress.issueHints[`${step.id}:${P.lastResult?.firstIssue?.id ?? ''}`] ?? 0
   const canRuleOut = (cls: string) => usesCamera && cameraCanRuleOut(cls, detector.health())
   // The model can't see bleach, but it sees bottles: point the group at that bottle's label.
@@ -492,9 +495,12 @@ export function PlayerPage() {
         allowVoice={lesson.aiTeacher.allowVoice && (assignment?.allowVoice ?? true)}
         issueId={P.lastResult?.firstIssue?.id}
         hintsUsed={hintsUsed}
+        hintLevel={hintLevel}
+        replyLocale={replyLocale}
+        checkFailing={P.lastResult?.status === 'not_yet' || P.lastResult?.status === 'unsafe'}
         onAsked={actions.recordAiHint}
         onReport={actions.reportAiReply}
-        buildPayload={async (question: string, history: TutorTurn[]) => {
+        buildPayload={async (question: string, history: TutorTurn[], countsAsHint: boolean) => {
           const image =
             usesCamera && camera.videoRef.current
               ? await captureForTutor(
@@ -512,15 +518,15 @@ export function PlayerPage() {
             lesson,
             step,
             mode,
-            language:
-              assignment && assignment.aiLanguage !== 'auto' ? assignment.aiLanguage : locale,
+            language: replyLocale,
             hintLevel,
             question,
             confirmed: detector.confirmed,
             virtual: progress.virtual,
             failed: P.lastResult?.results.filter((r) => r.outcome !== 'pass') ?? [],
             colors: progress.colors,
-            hintsUsed,
+            // A general question gets a guiding first answer, not the next hint rung.
+            hintsUsed: countsAsHint ? hintsUsed : 0,
             history,
             image,
           })

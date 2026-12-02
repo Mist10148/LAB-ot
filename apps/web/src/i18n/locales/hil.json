@@ -169,7 +169,16 @@
     "suggest2": "Ngaa nagbag-o ang kolor?",
     "suggest3": "Luwas bala ini?",
     "reported": "Na-report",
-    "rateLimited": "Nagapahuway anay si Sinag. Ari ang ginhanda nga pahibalo."
+    "rateLimited": "Nagapahuway anay si Sinag. Ari ang ginhanda nga pahibalo.",
+    "rung0": "Panuytoy nga pamangkot",
+    "rung1": "Hint",
+    "rung2": "Paathag",
+    "savedHint": "Naka-save nga hint",
+    "thinking": "Nagapanghunahuna si Sinag",
+    "cut": "Mahinay ang koneksyon gani diri nag-untat ang sabat. Pamangkot liwat para sa dugang.",
+    "retry": "Tilawi liwat",
+    "joinClass": "Mag-intra sa klase sang maestra para makahambal kay Sinag. Ari ang naka-save nga hint.",
+    "intro": "Pamangkot parte sa set-up, sa nakita mo, ukon sa masunod nga himuon. Pamangkot ukon hint anay ang isabat ni Sinag."
   },
   "teacher": {
     "title": "Dashboard sang maestra",
