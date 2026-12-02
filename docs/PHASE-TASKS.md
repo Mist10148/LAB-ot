@@ -8,21 +8,21 @@ This is the build plan for Sinag Lab, split into **phases**. Each phase has a go
 
 ## Build status
 
-The checkboxes below track progress. A box is ticked only when the task meets its acceptance note; where the build took a different route or is only partly done, the task says so in *italics*. Status as of 2026-12-03:
+The checkboxes below track progress. A box is ticked only when the task meets its acceptance note; where the build took a different route or is only partly done, the task says so in *italics*. Status as of 2026-12-03 (after the December audit; every fix is listed in [BUGFIX-LOG](BUGFIX-LOG.md)):
 
 | Area | Done | Remaining (and why) |
 |------|------|-----------|
 | P0 Setup | Monorepo, Vite/React/TS, Tailwind, CI (typecheck, lint, Prettier, unit, build, secret scan, e2e, Deno check), Vercel/Netlify config, PR/issue templates | Hosting account and preview URLs (P0-05), Supabase project (P0-06), project board (P0-07), device spikes on real phones (P0-10–P0-16) |
 | P1 Shell | PWA, routes, responsive shell (phone / tablet / desktop), light and dark themes, i18n (EN/FIL/HIL), Dexie v3, camera, capabilities, privacy notice | Native-speaker review of FIL/HIL (P1-04) |
 | P2 Vision | COCO-bootstrap YOLO11n (ONNX, NMS), WebGPU/WASM worker, confirmation, AR labels, checklist, printable reference mat | Quantized model ≤ 6 MB (P2-06), own dataset and custom v1 model (P2-02–P2-05) |
-| P3 Lessons | Rule engine, colour reader (fixed guide regions), player, 2 full lessons, Experiment Finder | ArUco card localization (P3-05), colour calibration with real extract (P3-06), illustrations (P3-12) |
-| P4 AI Teacher | Edge Function (membership check, Gemini/Claude adapters, SSE, rate limit), chat, voice, hint ladder, filter, offline hints, second opinion (flag), eval set and runner | HIL audio clips (P4-13) |
-| P5 Virtual | R3F bench (lazy-loaded), WebXR placement, 3D fallback, fill the gap | ArUco marker-mat anchoring (P5-04) |
-| P6 Assessment | Events, scoring, stars, migrations, RLS and pgTAP tests, sync with backoff and dead letters, teacher sign-in, classes, join codes, assignments, live dashboard (Realtime) | Server-side score recompute (P6-08); the Supabase flows need a real project to run end to end |
-| P7 Stretch | Challenge Mode (points, skill medals, missions, bug hunts, roles, class goal), lesson builder v0, kit guide, teacher summaries | Paper Mode and circuits (7A, deferred) |
-| P8 Quality | Bundle splitting, axe and contrast checks, Playwright e2e at three viewports, secret scan, RLS tests, CSP | Field evaluations (P8-01–P8-05, P8-09), fake-camera e2e, Lighthouse on a phone, bug bash |
+| P3 Lessons | Rule engine, colour reader (fixed guide regions, hue-weighted matching), player, **6 full lessons**, Experiment Finder (26 experiments, quantities, unlock suggestions, optional AI pick), original step illustrations | ArUco card localization (P3-05), colour calibration with real extract (P3-06) |
+| P4 AI Teacher | Edge Function (membership check, Gemini/Claude adapters, SSE, rate limit), structured per-rung replies with a safe renderer, chat, voice, hint ladder, filter, offline hints, second opinion (flag), Finder pick, eval set with format checks | HIL audio clips (P4-13) |
+| P5 Virtual | R3F bench (lazy-loaded, procedural models), WebXR placement, 3D fallback, fill the gap | ArUco marker-mat anchoring (P5-04); drag-to-pour (tap source, tap cup today) |
+| P6 Assessment | Events, scoring, stars, migrations, RLS and pgTAP tests, sync with per-session isolation, teacher sign-in, classes, join codes, assignments, live dashboard (Realtime), group timeline, server-side score recompute (`score-session`) | The Supabase flows need a real project to run end to end |
+| P7 Stretch | Challenge Mode (once-only points, per-lesson medals, missions with 6 lessons and 6 bug hunts, weekly quests, mini-games, Lab Almanac, roles, class goal), lesson builder v0, kit guide, most-asked questions, competency coverage | Paper Mode and circuits (7A, deferred) |
+| P8 Quality | Bundle splitting, axe and contrast checks, Playwright e2e at three viewports under the production CSP (incl. a fake-camera scan), secret scan, RLS tests, CSP, code audit and bug fixes | Field evaluations (P8-01–P8-05, P8-09), Lighthouse on a phone |
 
-> Unit tests (`npm test`, 195 tests) cover the Experiment Finder, scoring, rules, colour math, decoding, sync, Challenge Mode, classroom mappers, auth helpers, the lesson builder, AI prompt and eval checks, and page accessibility. `npm run test:e2e` runs the browser journeys.
+> Unit tests (`npm test`, 275 tests) cover the Experiment Finder, scoring, rules, colour math, decoding, sync, Challenge Mode (points, quests, almanac, games), classroom and dashboard aggregates, auth helpers, the lesson builder, the AI prompt, renderer, pick and eval checks, and page accessibility. `npm run test:e2e` runs 33 browser journeys (11 per viewport) under the production CSP.
 
 ## How to use this document
 
@@ -162,7 +162,7 @@ flowchart LR
 - [x] **P3-09** Safety acknowledgements, blocking unsafe alerts, and the teacher-only step confirmation. *Owner:* FE · *Effort:* S
 - [x] **P3-10** Observe stage ("Read colors" for all cups, with a results table) and Explain stage (ordering and multiple-select questions with auto-check). *Owner:* FE · *Effort:* M
 - [x] **P3-11** Offline hints panel keyed by failed rule (used before the AI is ready, and as the AI fallback). *Owner:* FE/CP · *Effort:* S
-- [ ] **P3-12** Step illustrations for the module (original artwork). *Owner:* DD · *Effort:* M
+- [x] **P3-12** Step illustrations for the module (original artwork). *Owner:* DD · *Effort:* M · *Original inline SVGs, one per stage (`StepIllustration`).*
 
 ### Experiment Finder
 
@@ -171,7 +171,7 @@ flowchart LR
 - [x] **P3-15** Scoring module (availability, coverage, fit, tiers, explanation) with unit tests. *Owner:* FE · *Effort:* M · *Depends:* P3-13
 - [x] **P3-16** Inventory builder: confirmed detections → material IDs, plus the manual checklist with overrides. *Owner:* FE · *Effort:* S · *Depends:* P2-08
 - [x] **P3-17** Finder page with live scan, inventory chips, tiered suggestion cards, substitutes, and "Start lesson". *Owner:* FE/DD · *Effort:* M · *Depends:* P3-15, P3-16
-- [x] **P3-18** Second full lesson: `lessons/baking-soda-balloon/lesson.json` (EN/FIL/HIL). *Owner:* CP · *Effort:* M
+- [x] **P3-18** Second full lesson: `lessons/baking-soda-balloon/lesson.json` (EN/FIL/HIL). *Owner:* CP · *Effort:* M · *Plus four more: solubility, separating mixtures, magnets, refraction.*
 
 **Exit criteria**
 
@@ -213,12 +213,12 @@ flowchart LR
 
 **Goal:** mixed reality. Missing materials can be added virtually, and the whole experiment can run with virtual materials only.
 
-- [x] **P5-01** 3D assets: cup, beaker, dropper, extract jar, liquid sources (calamansi, vinegar, water, baking soda, soap). Low-poly GLB, ≤ 300 KB each, original or CC-licensed (record in CREDITS). *Owner:* DD/FE · *Effort:* L
+- [x] **P5-01** 3D assets: cup, beaker, dropper, extract jar, liquid sources (calamansi, vinegar, water, baking soda, soap). Low-poly GLB, ≤ 300 KB each, original or CC-licensed (record in CREDITS). *Owner:* DD/FE · *Effort:* L · *Different route: the apparatus is procedural three.js geometry (no GLB files, nothing to license).*
 - [x] **P5-02** Liquid color shader/material that animates between the colors in the lesson's color table. *Owner:* FE · *Effort:* M
 - [x] **P5-03** WebXR scene: enter AR, place the experiment tray with hit-test, and handle session start/end. *Owner:* FE · *Effort:* M · *Depends:* P0-11
 - [ ] **P5-04** Marker-mat fallback: anchor the tray to the ArUco mat over the camera feed. *Owner:* FE · *Effort:* M · *Depends:* P0-12
 - [x] **P5-05** Plain 3D fallback: R3F canvas with orbit controls and the same interactions. *Owner:* FE · *Effort:* S
-- [x] **P5-06** Interactions: drag the dropper from a source to a cup, play the pour animation, and get the result from the lesson's result table. *Owner:* FE · *Effort:* M · *Depends:* P5-02
+- [x] **P5-06** Interactions: drag the dropper from a source to a cup, play the pour animation, and get the result from the lesson's result table. *Owner:* FE · *Effort:* M · *Depends:* P5-02 · *Different route: tap a source, then tap a cup (easier on small screens).*
 - [x] **P5-07** "Fill the gap" flow: when a required material is missing, offer substitute / add virtual / skip, and place the virtual item next to the real setup. *Owner:* FE · *Effort:* M · *Depends:* P2-11
 - [x] **P5-08** Mixed observations: virtual results count as observations with `source: virtual`, and the assessment does not penalize them. *Owner:* FE · *Effort:* S
 - [x] **P5-09** Mode selection screen showing the teacher-allowed modes and the device capabilities ([PRD §8.2](PRD.md#82-mode-selection-logic)). *Owner:* FE · *Effort:* S
@@ -241,7 +241,7 @@ flowchart LR
 - [x] **P6-05** Assignment creation: lesson, allowed modes, AI language, hint level, and voice toggle. *Owner:* FE · *Effort:* S
 - [x] **P6-06** Event logger for all event types in [ASSESSMENT §3](ASSESSMENT.md#3-events-we-record), written to Dexie and the outbox. *Owner:* FE · *Effort:* M
 - [x] **P6-07** Sync service: flush the outbox (online event, focus, interval, Background Sync), idempotent upsert, and backoff. *Owner:* FE/BE · *Effort:* M · *Depends:* P6-06 · *Flushes on online, focus and an interval with exponential backoff and a dead-letter store; Background Sync is not used (no Safari support).*
-- [ ] **P6-08** Scoring module (shared TypeScript) for the rubric formulas and stars, with unit tests. Server-side recompute. *Owner:* BE · *Effort:* M · *Partly done: the scoring module and tests ship; the server-side recompute is left (teachers can adjust scores).*
+- [x] **P6-08** Scoring module (shared TypeScript) for the rubric formulas and stars, with unit tests. Server-side recompute. *Owner:* BE · *Effort:* M · *One module in `supabase/functions/_shared/scoring.ts`, used by the app and by the `score-session` Edge Function.*
 - [x] **P6-09** Student summary screen: stars, process feedback per criterion, and a "what you did well" message. *Owner:* FE · *Effort:* S · *Depends:* P6-08
 - [x] **P6-10** Dashboard live grid: groups, current step, and status (on track / stuck / safety) via Supabase Realtime. *Owner:* FE · *Effort:* M · *Depends:* P6-07 · *Realtime on `sessions` when a teacher is signed in; demo data otherwise.*
 - [x] **P6-11** Dashboard group detail (event timeline) and scores table with per-criterion values. *Owner:* FE · *Effort:* M
@@ -320,12 +320,12 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 - [ ] **P8-03** Step-verification evaluation (30 scripted setups, with 100% of safety errors caught). *Owner:* CV/CP · *Effort:* M
 - [ ] **P8-04** AI Teacher evaluation: grounding, Socratic compliance, red-team, and language ratings on both providers. *Owner:* BE/CP · *Effort:* M · *Depends:* P4-14
 - [ ] **P8-05** Device matrix test pass ([TESTING §2](TESTING-AND-EVALUATION.md#2-device-test-matrix)), with bugs filed. *Owner:* all · *Effort:* M
-- [ ] **P8-06** Playwright end-to-end tests with a fake camera video for the main flow. *Owner:* FE · *Effort:* M · *Partly done: journeys at phone, tablet and desktop size (virtual lesson, missions, bug hunt, dashboard, overflow and contrast) run in CI; the fake-camera run is left.*
+- [x] **P8-06** Playwright end-to-end tests with a fake camera video for the main flow. *Owner:* FE · *Effort:* M · *33 journeys at three sizes, including a fake-camera Finder scan that loads the detector, run under the production CSP.*
 - [ ] **P8-07** Performance pass: bundle splitting, lazy-load the 3D/AR and OpenCV code, model caching, Lighthouse. *Owner:* FE · *Effort:* M · *Partly done: vendor chunks, lazy routes and a lazy 3D bench (player chunk 1.1 MB → 48 kB), model caching, and only the used ONNX runtime binary deployed (−62 MB). Lighthouse on a real phone is left.*
 - [x] **P8-08** Accessibility pass: contrast, focus order, labels, reduced motion, and text size. *Owner:* DD/FE · *Effort:* S · *axe on nine pages (unit) plus colour contrast in e2e; focus-trapped sheets; reduced motion honoured.*
 - [ ] **P8-09** Usability test with 5–8 groups (or volunteer stand-ins), then fix the top issues. *Owner:* CP/DD · *Effort:* M
 - [x] **P8-10** Security check: no secrets in the bundle, RLS tests, rate limits, and CSP headers. *Owner:* BE · *Effort:* S · *Build secret scan in CI, pgTAP RLS tests, per-group AI rate limit, CSP in `vercel.json` / `netlify.toml`.*
-- [ ] **P8-11** Bug bash and fixes. Freeze new features after this. *Owner:* all · *Effort:* M
+- [ ] **P8-11** Bug bash and fixes. Freeze new features after this. *Owner:* all · *Effort:* M · *Partly done: a full code audit found and fixed about 80 issues ([BUGFIX-LOG](BUGFIX-LOG.md)); a bug bash on real devices is left.*
 
 **Exit criteria**
 
@@ -340,7 +340,7 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 
 - [ ] **P9-01** Production deploy (HTTPS) with the production Supabase project and secrets. *Owner:* BE/FE · *Effort:* S
 - [ ] **P9-02** Build the signed APK with Bubblewrap, serve `assetlinks.json`, and test the install on two phones. *Owner:* FE · *Effort:* M · *Depends:* P0-16
-- [ ] **P9-03** Package the web build (`dist/`) as a `.zip`, plus the APK, named per the rules (`TeamName.zip`). *Owner:* FE · *Effort:* S
+- [ ] **P9-03** Package the web build (`dist/`) as a `.zip`, plus the APK, named per the rules (`TeamName.zip`). *Owner:* FE · *Effort:* S · *Partly done: `TEAM_NAME=… npm run package` writes `release/<TeamName>.zip`; the APK is left.*
 - [ ] **P9-04** Create a GitHub Release with the APK, the web zip, the ONNX model, and release notes. *Owner:* FE · *Effort:* S
 - [ ] **P9-05** Finalize the README (setup, features, screenshots, demo GIF, links) and update the docs with the actual results. *Owner:* DD · *Effort:* M
 - [ ] **P9-06** Complete [CREDITS](../CREDITS.md): every dataset, library, model, font, icon, and 3D asset, plus the AI-use disclosure. *Owner:* DD · *Effort:* S
