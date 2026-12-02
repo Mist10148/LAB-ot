@@ -116,10 +116,10 @@ export function TeacherPage() {
           <div className="h-56" role="img" aria-label={t('teacher.average')}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={averages} layout="vertical" margin={{ left: 24, right: 16 }}>
-                <XAxis type="number" domain={[0, 100]} tickFormatter={(v) => `${v}%`} />
+                <XAxis type="number" dataKey="pct" domain={[0, 100]} tickFormatter={(v) => `${v}%`} />
                 <YAxis type="category" dataKey="name" width={110} tick={{ fontSize: 12 }} />
                 <Tooltip formatter={(v) => `${v}%`} />
-                <Bar dataKey="pct" fill="#0f766e" radius={[0, 6, 6, 0]} />
+                <Bar dataKey="pct" fill="#0f766e" radius={[0, 6, 6, 0]} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>
