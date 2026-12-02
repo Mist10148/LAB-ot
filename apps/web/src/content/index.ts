@@ -6,8 +6,11 @@ import materialsJson from '@content/materials.json'
 import catalogJson from '@content/catalog.json'
 import redCabbage from '@content/red-cabbage-ph/lesson.json'
 import bakingSodaBalloon from '@content/baking-soda-balloon/lesson.json'
+import missionsJson from '@content/missions.json'
 import type {
   CatalogEntry,
+  Challenge,
+  MissionsFile,
   CatalogFile,
   Lesson,
   Locale,
@@ -31,6 +34,13 @@ export function getLesson(id: string): Lesson | undefined {
   return lessons.find((l) => l.id === id)
 }
 
+/** Challenge Mode mission path (lessons/missions.json). */
+export const missions = missionsJson as unknown as MissionsFile
+
+export function getChallenge(lessonId: string, challengeId: string): Challenge | undefined {
+  return getLesson(lessonId)?.challenges?.find((c) => c.id === challengeId)
+}
+
 /** Resolve a localized string with fallback to English. */
 export function tr(s: LStr | undefined, locale: Locale): string {
   if (!s) return ''
@@ -38,6 +48,8 @@ export function tr(s: LStr | undefined, locale: Locale): string {
 }
 
 /** All steps of a lesson in order, with their stage. */
-export function flattenSteps(lesson: Lesson): (Step & { stage: Lesson['stages'][number]['stage'] })[] {
+export function flattenSteps(
+  lesson: Lesson,
+): (Step & { stage: Lesson['stages'][number]['stage'] })[] {
   return lesson.stages.flatMap((s) => s.steps.map((step) => ({ ...step, stage: s.stage })))
 }

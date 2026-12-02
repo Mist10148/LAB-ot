@@ -131,7 +131,11 @@ interface CheckBase {
 export type Check =
   | (CheckBase & { type: 'present'; material: string; min?: number })
   | (CheckBase & { type: 'count'; material: string; min: number; max?: number })
-  | (CheckBase & { type: 'absent'; detectClass: string; /** Self-confirm text when the camera can't rule it out. */ confirm?: LStr })
+  | (CheckBase & {
+      type: 'absent'
+      detectClass: string
+      /** Self-confirm text when the camera can't rule it out. */ confirm?: LStr
+    })
   | (CheckBase & { type: 'color_in'; region: string; labels: string[] })
   | (CheckBase & { type: 'color_changed'; region: string })
   | (CheckBase & { type: 'order'; after: string })
@@ -220,4 +224,58 @@ export interface Lesson {
     misconceptions: string[]
   }
   kitGuide?: { item: LStr; estimatedCostPHP: number }[]
+  /** Bug hunts for Challenge Mode (P7-12). */
+  challenges?: Challenge[]
+}
+
+// ---- Challenge Mode (P7-12, P7-13)
+
+export interface ChallengeSceneItem {
+  id: string
+  icon: string
+  label: LStr
+  detail?: LStr
+}
+
+export interface ChallengeBug {
+  id: string
+  /** Scene item that is wrong. */
+  item: string
+  clue?: LStr
+  options: { id: string; text: LStr }[]
+  answer: string
+  why: LStr
+}
+
+/** Bug hunt: a broken setup the group inspects and fixes. */
+export interface Challenge {
+  id: string
+  title: LStr
+  story: LStr
+  plan?: LStr
+  scene: ChallengeSceneItem[]
+  bugs: ChallengeBug[]
+}
+
+export type MissionNode =
+  | { id: string; kind: 'lesson'; lessonId: string; story?: LStr; after?: string[] }
+  | {
+      id: string
+      kind: 'bughunt'
+      lessonId: string
+      challengeId: string
+      story?: LStr
+      after?: string[]
+    }
+  | { id: string; kind: 'soon'; catalogId: string; story?: LStr; after?: string[] }
+
+export interface MissionUnit {
+  id: string
+  title: LStr
+  story: LStr
+  nodes: MissionNode[]
+}
+
+export interface MissionsFile {
+  units: MissionUnit[]
 }
