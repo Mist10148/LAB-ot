@@ -224,3 +224,115 @@ flowchart LR
 - A teacher creates a class, groups join by code, and the teacher watches live progress.
 - After the lesson, process scores appear on the dashboard and match the hand-computed scores.
 - Events recorded offline appear on the dashboard after reconnecting, with no duplicates.
+
+---
+
+## ✂️ MVP cut-line
+
+Everything **above this line (P0–P6)** is required for Demo Day. Everything below is stretch, quality, or release work.
+
+If time runs short, **cut in this order** (last item cut first):
+
+1. P7 lesson builder → 2. P7 Challenge Mode puzzles → 3. P7 circuits Full Kit/Improvised → 4. P7 Paper Mode.
+2. Within the MVP, these may be simplified but not removed: dashboard group detail (P6-11) → a simple list; AI second opinion (P4-12) → off; HIL audio clips (P4-13) → text only.
+
+**Never cut:** safety checks, offline lesson completion, the AI Teacher fallback, P8 device testing, or P9 submission tasks.
+
+Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEATURE_CHALLENGE_MODE`) so unfinished work never breaks the demo.
+
+---
+
+## Phase 7: Stretch features
+
+**Goal:** add the features that differentiate Sinag Lab most: Paper Mode with circuits, then light gamification and teacher authoring.
+
+### 7A. Simple circuits module and Paper Mode
+
+- [ ] **P7-01** Write `lessons/simple-circuits/lesson.json` from [the module doc](modules/simple-circuits.md) (EN/FIL/HIL). *Owner:* CP · *Effort:* M
+- [ ] **P7-02** Printable grid template with ArUco corner markers. *Owner:* DD · *Effort:* S
+- [ ] **P7-03** Page rectification from the corner markers (homography) and cropping. *Owner:* CV · *Effort:* M
+- [ ] **P7-04** Netlist extraction: send the rectified image to the vision LLM with a strict JSON schema, then validate the response. *Owner:* BE · *Effort:* M · *Depends:* P4-02
+- [ ] **P7-05** Editable circuit diagram that lets the student correct component types and connections. *Owner:* FE · *Effort:* M
+- [ ] **P7-06** MNA DC solver (resistors, sources, switches, simplified LED) with open/short detection, plus unit tests. *Owner:* BE/FE · *Effort:* M
+- [ ] **P7-07** AR overlay on the paper: bulb glow, current arrows, and an open-switch indicator. *Owner:* FE · *Effort:* M · *Depends:* P7-03
+- [ ] **P7-08** Offline netlist builder (tap components on a digital grid). *Owner:* FE · *Effort:* S
+- [ ] **P7-09** Circuit detector classes (`battery_cell`, `bulb`, `led`, `wire`, `switch`, `foil`, `fruit_cell`) for Full Kit/Improvised, if time allows. *Owner:* CV · *Effort:* L
+
+### 7B. Challenge Mode
+
+- [ ] **P7-10** Stars display and award animations, driven by the scoring module. *Owner:* FE · *Effort:* S · *Depends:* P6-08
+- [ ] **P7-11** Class goals with a shared progress bar (`class_goals` table). *Owner:* FE/BE · *Effort:* S
+- [ ] **P7-12** "Fix the broken setup" puzzle: a lesson variant with one planted error. *Owner:* CP/FE · *Effort:* M
+- [ ] **P7-13** Mission path UI (lessons unlock in order). *Owner:* FE · *Effort:* S
+
+### 7C. Teacher tools
+
+- [ ] **P7-14** Common-mistakes and most-asked-questions summary on the dashboard. *Owner:* FE · *Effort:* S
+- [ ] **P7-15** Competency coverage view and CSV export. *Owner:* FE · *Effort:* S
+- [ ] **P7-16** Lesson duplication and editing of text, materials, and AI options (form-based builder v0). *Owner:* FE · *Effort:* L
+- [ ] **P7-17** Printable low-cost kit guide generated from the lesson's `kitGuide` (PDF/print CSS). *Owner:* FE/CP · *Effort:* S
+
+**Exit criteria**
+
+- (7A) A hand-drawn battery-switch-bulb circuit is recognized, confirmed, and lights up in AR. A drawn short circuit is flagged.
+- (7B/7C) Each delivered feature works behind its flag, and disabling the flag hides it cleanly.
+
+---
+
+## Phase 8: Quality, accuracy, and polish
+
+**Goal:** prove the app works reliably on real devices and measure it against the targets in the PRD.
+
+- [ ] **P8-01** CV evaluation on the held-out test set and live field tests. Record the results in `docs/results/cv.md`. *Owner:* CV · *Effort:* M
+- [ ] **P8-02** Color-reading evaluation (90 readings: 3 lights × 2 phones × 3 repeats × 5 solutions, subsampled as needed). *Owner:* CV · *Effort:* M
+- [ ] **P8-03** Step-verification evaluation (30 scripted setups, with 100% of safety errors caught). *Owner:* CV/CP · *Effort:* M
+- [ ] **P8-04** AI Teacher evaluation: grounding, Socratic compliance, red-team, and language ratings on both providers. *Owner:* BE/CP · *Effort:* M · *Depends:* P4-14
+- [ ] **P8-05** Device matrix test pass ([TESTING §2](TESTING-AND-EVALUATION.md#2-device-test-matrix)), with bugs filed. *Owner:* all · *Effort:* M
+- [ ] **P8-06** Playwright end-to-end tests with a fake camera video for the main flow. *Owner:* FE · *Effort:* M
+- [ ] **P8-07** Performance pass: bundle splitting, lazy-load the 3D/AR and OpenCV code, model caching, Lighthouse. *Owner:* FE · *Effort:* M
+- [ ] **P8-08** Accessibility pass: contrast, focus order, labels, reduced motion, and text size. *Owner:* DD/FE · *Effort:* S
+- [ ] **P8-09** Usability test with 5–8 groups (or volunteer stand-ins), then fix the top issues. *Owner:* CP/DD · *Effort:* M
+- [ ] **P8-10** Security check: no secrets in the bundle, RLS tests, rate limits, and CSP headers. *Owner:* BE · *Effort:* S
+- [ ] **P8-11** Bug bash and fixes. Freeze new features after this. *Owner:* all · *Effort:* M
+
+**Exit criteria**
+
+- Every quality-gate item in [TESTING §7](TESTING-AND-EVALUATION.md#7-release-checklist-quality-gate) is checked, or a gap is documented with a reason.
+- The demo phone runs the full demo script three times in a row without errors.
+
+---
+
+## Phase 9: Release and submission
+
+**Goal:** ship the final build, documentation, poster, and pitch, following the hackathon requirements.
+
+- [ ] **P9-01** Production deploy (HTTPS) with the production Supabase project and secrets. *Owner:* BE/FE · *Effort:* S
+- [ ] **P9-02** Build the signed APK with Bubblewrap, serve `assetlinks.json`, and test the install on two phones. *Owner:* FE · *Effort:* M · *Depends:* P0-16
+- [ ] **P9-03** Package the web build (`dist/`) as a `.zip`, plus the APK, named per the rules (`TeamName.zip`). *Owner:* FE · *Effort:* S
+- [ ] **P9-04** Create a GitHub Release with the APK, the web zip, the ONNX model, and release notes. *Owner:* FE · *Effort:* S
+- [ ] **P9-05** Finalize the README (setup, features, screenshots, demo GIF, links) and update the docs with the actual results. *Owner:* DD · *Effort:* M
+- [ ] **P9-06** Complete [CREDITS](../CREDITS.md): every dataset, library, model, font, icon, and 3D asset, plus the AI-use disclosure. *Owner:* DD · *Effort:* S
+- [ ] **P9-07** Promotional poster (1080×1920 px minimum, 9:16, **no AI-generated art**, no brand logos), named `TeamName_Poster.png`. *Owner:* DD · *Effort:* L
+- [ ] **P9-08** Project description and tech stack PDF for Milestone 1 (`TeamName_ProjectDescription.pdf`), drawn from the PRD and TECH-STACK. *Owner:* DD · *Effort:* S
+- [ ] **P9-09** Repo link file (`TeamName_RepoLink.pdf`) and team logo (`TeamName_Logo`). *Owner:* DD · *Effort:* S
+- [ ] **P9-10** Pilot or simulated pilot: pre-test, lesson, post-test, then compute *g* and *d* ([TESTING §6](TESTING-AND-EVALUATION.md#6-learning-impact-pilot-pre-test--post-test)). *Owner:* CP · *Effort:* M
+- [ ] **P9-11** Pitch deck and [demo script](DEMO-SCRIPT.md) rehearsal, three or more full runs with timing (10–15 min + Q&A). *Owner:* DD + all · *Effort:* M
+- [ ] **P9-12** Demo kit: materials, printed cards and mats, the demo phone plus a backup phone, a laptop, a phone stand, chargers, and a recorded backup video. *Owner:* CP/DD · *Effort:* S
+- [ ] **P9-13** Q&A preparation: every member can explain any part of the code and the design decisions (rules require that the team defends its implementation). *Owner:* all · *Effort:* M
+
+**Exit criteria**
+
+- Every item in the [submission checklist](HACKATHON-SUBMISSION.md) is uploaded with the correct names before each deadline.
+- The demo runs from the APK on the demo phone, and the backup video is ready.
+
+---
+
+## Appendix: task summary by role
+
+| Role | Main tasks |
+|------|-----------|
+| FE | P0-01–05, P0-11/12/16, P1-*, P2-07/09–11, P3-02/03/07–10, P4-05–07/10/11, P5-*, P6-04–07/09–11, P7-05/07/08/10/13–17, P8-06–08, P9-02–04 |
+| CV | P0-10/15, P2-01–09/12, P3-05/06, P7-03/09, P8-01–03 |
+| BE | P0-06/13/14, P1-08, P4-01–04/08/09/12, P6-01–04/08, P7-04/06/11, P8-04/10, P9-01 |
+| CP | P1-04/12, P2-01, P3-01/06/11, P4-04/13/14, P7-01/12/17, P8-03/09, P9-10/12 |
+| DD | P0-07, P1-05/12, P2-12, P3-12, P5-01, P7-02, P8-08/09, P9-05–09/11 |
