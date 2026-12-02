@@ -18,6 +18,8 @@ import { PrivacyNotice } from '@/components/PrivacyNotice'
 import { Sheet } from '@/components/ui/sheet'
 import { useCapabilities } from '@/lib/capabilities'
 import { flags } from '@/lib/flags'
+import { useClassroom } from '@/features/classroom/store'
+import { startAuth, useAuth } from '@/lib/auth'
 import { startSync } from '@/lib/sync'
 import { useApplyTheme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
@@ -65,7 +67,9 @@ function RailLink({ item, expanded }: { item: NavItem; expanded: boolean }) {
       className={({ isActive }) =>
         cn(
           'group flex items-center rounded-2xl font-semibold transition-colors',
-          expanded ? 'gap-3 px-3 py-2 text-sm' : 'flex-col justify-center gap-1 px-1 py-2 text-[11px]',
+          expanded
+            ? 'gap-3 px-3 py-2 text-sm'
+            : 'flex-col justify-center gap-1 px-1 py-2 text-[11px]',
           isActive ? 'text-accent-ink' : 'text-ink-muted hover:bg-surface-2 hover:text-ink',
           isActive && expanded && 'bg-brand-50 dark:bg-brand-950/60',
         )
@@ -76,7 +80,8 @@ function RailLink({ item, expanded }: { item: NavItem; expanded: boolean }) {
           <span
             className={cn(
               'grid size-9 place-items-center rounded-xl transition-colors',
-              isActive && 'bg-brand-600 text-white shadow-soft dark:bg-brand-400 dark:text-brand-950',
+              isActive &&
+                'bg-brand-600 text-white shadow-soft dark:bg-brand-400 dark:text-brand-950',
             )}
           >
             <Icon className="size-5" aria-hidden />
@@ -107,6 +112,17 @@ export function AppLayout() {
     void detect()
   }, [detect])
   useEffect(() => startSync(), [])
+  useEffect(() => startAuth(), [])
+  // Refresh the class's assignments and goal when the class changes or we come back online.
+  const classId = useAuth((s) => s.classId)
+  const refreshClass = useClassroom((s) => s.refresh)
+  useEffect(() => {
+    if (!classId) return
+    void refreshClass()
+    const onOnline = () => void refreshClass()
+    window.addEventListener('online', onOnline)
+    return () => window.removeEventListener('online', onOnline)
+  }, [classId, refreshClass])
   useEffect(() => {
     setMoreOpen(false)
     window.scrollTo({ top: 0 })
@@ -172,7 +188,10 @@ export function AppLayout() {
 
         <main
           id="main"
-          className={cn('mx-auto w-full max-w-6xl flex-1 px-4 py-5 md:px-6 md:py-8', !immersive && 'pb-28 md:pb-10')}
+          className={cn(
+            'mx-auto w-full max-w-6xl flex-1 px-4 py-5 md:px-6 md:py-8',
+            !immersive && 'pb-28 md:pb-10',
+          )}
         >
           <Outlet />
         </main>
