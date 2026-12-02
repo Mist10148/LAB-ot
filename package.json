@@ -18,6 +18,7 @@
     "lessons:validate": "node scripts/validate-lessons.mjs",
     "lessons:validator": "node scripts/build-lesson-validator.mjs && node scripts/build-server-lessons.mjs",
     "check:secrets": "node scripts/check-secrets.mjs",
+    "package": "node scripts/package-build.mjs",
     "lint:fix": "npm run lint -w apps/web -- --fix"
   },
   "engines": {

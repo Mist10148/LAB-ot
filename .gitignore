@@ -193,3 +193,6 @@ apps/web/public/ort/
 # Playwright
 apps/web/test-results/
 apps/web/playwright-report/
+
+# Packaged submission builds (npm run package)
+release/
