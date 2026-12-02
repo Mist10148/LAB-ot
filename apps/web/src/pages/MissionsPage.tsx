@@ -56,7 +56,7 @@ export function MissionsPage() {
             <section key={unit.id} className="space-y-4" aria-labelledby={`unit-${unit.id}`}>
               <Card className="relative overflow-hidden">
                 <p className="text-xs font-bold uppercase tracking-wider text-accent-ink">
-                  {t('challenge.missionsTitle')} {ui + 1}
+                  {t('challenge.unit', { n: ui + 1 })}
                 </p>
                 <h2 id={`unit-${unit.id}`} className="text-xl font-extrabold">
                   {tr(unit.title, locale)}

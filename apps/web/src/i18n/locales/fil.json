@@ -388,7 +388,13 @@
     "roleHint": "Magpalitan para lahat ay magkaroon ng bawat gawain.",
     "yourProgress": "Liwanag ng inyong grupo",
     "practiceAgain": "Nalutas na dati: magandang pagsasanay!",
-    "whatYouFixed": "Ang mga inayos mo"
+    "whatYouFixed": "Ang mga inayos mo",
+    "unit": "Yunit {{n}}",
+    "lantern_start": "Sindi na ang unang liwanag. Bawat grupo ay nakadaragdag.",
+    "lantern_quarter": "Isang-kapat na ang may ilaw. Magtulungan pa!",
+    "lantern_half": "Kalahati na ang may ilaw! Malapit na ang buong klase.",
+    "lantern_almost": "Halos may ilaw na. Isa pang tulak nang sama-sama!",
+    "lantern_lit": "Maliwanag na ang parol! Mahusay na pagtutulungan, klase."
   },
   "join": {
     "title": "Sumali sa klase",

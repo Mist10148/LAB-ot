@@ -388,7 +388,13 @@
     "roleHint": "Take turns so everyone gets each job.",
     "yourProgress": "Your group's light",
     "practiceAgain": "Solved before: great practice!",
-    "whatYouFixed": "What you fixed"
+    "whatYouFixed": "What you fixed",
+    "unit": "Unit {{n}}",
+    "lantern_start": "The first light is on. Every group adds to it.",
+    "lantern_quarter": "A quarter lit. Keep helping each other!",
+    "lantern_half": "Half lit! The whole class is getting there.",
+    "lantern_almost": "Almost lit. One more push together!",
+    "lantern_lit": "The lantern is lit! Great teamwork, class."
   },
   "join": {
     "title": "Join your class",

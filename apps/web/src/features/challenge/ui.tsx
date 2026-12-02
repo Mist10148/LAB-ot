@@ -138,6 +138,15 @@ export const CLASS_GOAL_DEFAULT = 1500
  * Cooperative class goal: everyone's progress lights one shared lantern (no ranking).
  * Uses the teacher's goal once the group has joined a class; otherwise this phone's points.
  */
+/** Shared milestones for the class lantern: everyone's light adds up. */
+export function lanternMilestone(pct: number): 'start' | 'quarter' | 'half' | 'almost' | 'lit' {
+  if (pct >= 100) return 'lit'
+  if (pct >= 75) return 'almost'
+  if (pct >= 50) return 'half'
+  if (pct >= 25) return 'quarter'
+  return 'start'
+}
+
 export function ClassGoal({
   points,
   target = CLASS_GOAL_DEFAULT,
@@ -186,6 +195,11 @@ export function ClassGoal({
                   target: target.toLocaleString(),
                 })}
           </p>
+          {pct > 0 && (
+            <p className="mt-1 text-xs font-semibold text-sun-700 dark:text-sun-300">
+              {t(`challenge.lantern_${lanternMilestone(pct)}`)}
+            </p>
+          )}
           {!goal && (
             <p className="mt-1 text-[11px] text-ink-soft">{t('challenge.classGoalLocal')}</p>
           )}

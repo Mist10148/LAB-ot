@@ -388,7 +388,13 @@
     "roleHint": "Magbululig-ilis para ang tanan makahimo sang kada obra.",
     "yourProgress": "Kasanag sang inyo grupo",
     "practiceAgain": "Nasolbar na sang una: maayo nga pagbansay!",
-    "whatYouFixed": "Ang mga ginkay-o mo"
+    "whatYouFixed": "Ang mga ginkay-o mo",
+    "unit": "Yunit {{n}}",
+    "lantern_start": "Nasindihan na ang una nga kasanag. Kada grupo nagadugang.",
+    "lantern_quarter": "Ikaapat na ang may suga. Magbinuligay pa!",
+    "lantern_half": "Katunga na ang may suga! Malapit na ang bug-os nga klase.",
+    "lantern_almost": "Halos may suga na. Isa pa ka tulod nga tingob!",
+    "lantern_lit": "Nagasiga na ang parol! Maayo nga binuligay, klase."
   },
   "join": {
     "title": "Mag-entra sa klase",
