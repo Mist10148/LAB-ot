@@ -266,6 +266,47 @@ if (existsSync(missionsPath)) {
         if (!nodeIds.has(a)) err('missions.json#' + n.id, 'after refers to unknown node ' + a)
 }
 
+// ---- minigames.json and almanac.json (Challenge Mode, ASSESSMENT §7.7–7.8)
+const trilingual = (o) => !!(o?.en && o?.fil && o?.hil)
+const gamesPath = join(dir, 'minigames.json')
+if (existsSync(gamesPath)) {
+  const games = read(gamesPath)
+  const seen = new Set()
+  for (const c of games.safeOrNot ?? []) {
+    const w = 'minigames.json#safeOrNot/' + c.id
+    if (seen.has(c.id)) err(w, 'duplicate id')
+    seen.add(c.id)
+    if (typeof c.safe !== 'boolean') err(w, 'safe must be true or false')
+    if (!trilingual(c.text) || !trilingual(c.why)) err(w, 'text and why need en, fil and hil')
+  }
+  const cd = games.colourDetective
+  if (cd) {
+    const lesson = existsSync(join(dir, cd.lessonId, 'lesson.json'))
+      ? read(join(dir, cd.lessonId, 'lesson.json'))
+      : null
+    if (!lesson) err('minigames.json#colourDetective', 'unknown lesson ' + cd.lessonId)
+    const bands = new Set((lesson?.colorTable ?? []).map((b) => b.label))
+    const families = new Set()
+    for (const f of cd.families ?? []) {
+      families.add(f.id)
+      if (!bands.has(f.band)) err('minigames.json#family/' + f.id, 'unknown colour band ' + f.band)
+      if (!trilingual(f.label)) err('minigames.json#family/' + f.id, 'label needs en, fil and hil')
+    }
+    for (const l of cd.liquids ?? []) {
+      const w = 'minigames.json#liquid/' + l.id
+      if (!families.has(l.answer)) err(w, 'answer is not a family: ' + l.answer)
+      if (!trilingual(l.name) || !trilingual(l.why)) err(w, 'name and why need en, fil and hil')
+    }
+  }
+}
+const almanacPath = join(dir, 'almanac.json')
+if (existsSync(almanacPath)) {
+  for (const [id, fact] of Object.entries(read(almanacPath).facts ?? {})) {
+    if (!materialIds.has(id)) err('almanac.json#' + id, 'not a material')
+    if (!trilingual(fact)) err('almanac.json#' + id, 'fact needs en, fil and hil')
+  }
+}
+
 if (warnings.length)
   console.warn('⚠ ' + warnings.length + ' warning(s):\n  - ' + warnings.join('\n  - '))
 if (errors.length) {
