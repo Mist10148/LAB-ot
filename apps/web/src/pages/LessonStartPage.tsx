@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Boxes, FlaskConical, Glasses } from 'lucide-react'
+import { NotFoundCard } from '@/components/NotFoundCard'
 import { Button } from '@/components/ui/button'
 import { Card, CardText } from '@/components/ui/card'
 import { getLesson, materialById, tr } from '@/content'
@@ -21,13 +22,18 @@ export function LessonStartPage() {
   const { t } = useTranslation()
   const { locale, groupName, classCode } = useSettings()
   const camera = useCapabilities((s) => s.camera)
+  const checked = useCapabilities((s) => s.checked)
   const lesson = getLesson(lessonId)
   const fromFinder = params.get('tier')
-  const [mode, setMode] = useState<Mode>(fromFinder === 'virtual' ? 'virtual' : 'improvised')
+  const [picked, setPicked] = useState<Mode | null>(fromFinder === 'virtual' ? 'virtual' : null)
   const [busy, setBusy] = useState(false)
 
-  if (!lesson) return <p>Lesson not found.</p>
+  if (!lesson) return <NotFoundCard message={t('errors.lessonNotFound')} />
   const modes = lesson.modes.filter((m) => m === 'virtual' || camera)
+  // Only ever start a mode that is actually offered on this device.
+  const preferred: Mode = modes.includes('improvised') ? 'improvised' : (modes[0] ?? 'virtual')
+  const mode: Mode = picked && modes.includes(picked) ? picked : preferred
+  const setMode = setPicked
 
   async function start() {
     if (!lesson) return
@@ -84,7 +90,7 @@ export function LessonStartPage() {
         })}
       </div>
 
-      <Button size="lg" block onClick={start} disabled={busy}>
+      <Button size="lg" block onClick={start} disabled={busy || !checked || !modes.length}>
         {t('lessons.start')}
       </Button>
     </div>
