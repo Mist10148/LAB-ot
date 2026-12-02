@@ -90,14 +90,14 @@ Why these choices: [docs/TECH-STACK.md](docs/TECH-STACK.md)
 
 ## Getting started
 
-> The application code is being built following [docs/PHASE-TASKS.md](docs/PHASE-TASKS.md). The commands below describe the planned setup.
+The app is **local-first**. It runs fully on the device with the bundled lessons and the detector model, with no backend and no API keys. Supabase and the AI provider are optional. They add sync, a multi-device dashboard, and live AI Teacher answers.
 
 ### Prerequisites
 
-- Node.js 20 LTS or newer, and npm
-- A Supabase project (the free tier is fine) and the [Supabase CLI](https://supabase.com/docs/guides/cli)
-- An API key for the AI provider: Gemini (default) or Anthropic
-- An Android phone with Chrome for camera and AR testing (ARCore-supported for WebXR)
+- Node.js 20 LTS or newer (22+ recommended), and npm
+- Chrome or Edge (desktop or Android) for the camera, WebGPU, and WebXR
+- *Optional:* a Supabase project plus a Gemini or Anthropic API key for the AI Teacher
+- *Optional:* Python 3.11+ to re-export or train the detector (`ml/`)
 
 ### Run locally
 
@@ -105,32 +105,48 @@ Why these choices: [docs/TECH-STACK.md](docs/TECH-STACK.md)
 git clone https://github.com/Mist10148/sinag-lab.git
 cd sinag-lab
 npm install
-
-# Frontend env (public values only)
-cp .env.example apps/web/.env.local
-# edit VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
-
-# Database
-supabase link --project-ref <your-project-ref>
-supabase db push
-
-# AI Teacher secrets (server-side only)
-supabase secrets set LLM_PROVIDER=gemini LLM_MODEL=<latest-gemini-flash-model-id> GEMINI_API_KEY=<key>
-supabase functions deploy ai-teacher
-
-# Start the app
-npm run dev
+npm run dev          # http://localhost:5173
 ```
 
-The camera and WebXR need **HTTPS**. Use `localhost` on your computer. On a phone, use the deployed preview URL or a dev server with HTTPS (`npm run dev -- --host` with the HTTPS plugin).
+| Command | What it does |
+|---------|--------------|
+| `npm run dev` | Dev server (copies onnxruntime-web binaries to `public/ort/` first) |
+| `npm test` | Unit and component tests (Vitest) |
+| `npm run lint` / `npm run typecheck` | ESLint / TypeScript |
+| `npm run lessons:validate` | Validate lessons, catalog, and material ontology |
+| `npm run build` / `npm run preview` | Production PWA build / local preview |
+
+The camera and WebXR need **HTTPS** or `localhost`. To test on a phone, deploy a preview (Vercel/Netlify) or use an HTTPS tunnel.
+
+### Try it without materials
+
+1. **Find** → open "Add items the camera can't see" → tick *Clear cup*, *Red cabbage*, *Vinegar*, *Baking soda*, and *Clean water*. The red-cabbage lesson appears under **Ready now**.
+2. Start it in **Virtual** mode, pick a liquid, and tap a 3D cup to "pour".
+3. **Teacher** → **Load demo data** to see the dashboard with eight sample groups.
+
+### Connect the backend (optional)
+
+```bash
+cp .env.example apps/web/.env.local        # set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
+supabase link --project-ref <project-ref>
+supabase db push                           # migrations in supabase/migrations
+supabase secrets set LLM_PROVIDER=gemini LLM_MODEL=gemini-3.8-flash GEMINI_API_KEY=<key>
+supabase functions deploy ai-teacher
+```
+
+For the complete steps, including the auth hook and anonymous sign-ins, see [supabase/README.md](supabase/README.md).
 
 ### Switch the AI provider
 
 ```bash
-supabase secrets set LLM_PROVIDER=anthropic LLM_MODEL=<claude-model-id> ANTHROPIC_API_KEY=<key>
+supabase secrets set LLM_PROVIDER=anthropic LLM_MODEL=claude-haiku-5-5   LLM_MODEL_ESCALATION=claude-sonnet-5-5 ANTHROPIC_API_KEY=<key>
 ```
 
 No code changes are needed. See [docs/AI-TEACHER.md](docs/AI-TEACHER.md).
+
+### Detector model
+
+The app ships `sinag-detector-v0-coco-320.onnx`: YOLO11n pretrained on COCO, which already recognizes cups, bottles, bowls, spoons, fruit, and more. To re-export it or train the custom v1 model, see [ml/README.md](ml/README.md).
 
 ### Build and install on Android
 
@@ -173,12 +189,18 @@ Start at the [documentation index](docs/README.md) for the recommended reading o
 | Phase | Status |
 |-------|--------|
 | Documentation and planning | ✅ Done |
-| P0 Setup and spikes | ⏳ Next |
-| P1–P6 MVP (app shell, vision, lesson engine, AI Teacher, Virtual Mode, dashboard) | ⬜ Planned |
-| P7 Stretch (circuits + Paper Mode, Challenge Mode, lesson builder) | ⬜ Planned |
-| P8–P9 Quality, release, and submission | ⬜ Planned |
+| P0–P1 Setup and app shell (PWA, i18n, offline store, CI) | ✅ Done |
+| P2 Computer vision (in-browser YOLO, AR labels; COCO bootstrap model) | ✅ Done · custom-trained model pending |
+| P3 Lesson engine, 2 lessons, **Experiment Finder** | ✅ Done · color calibration with real extract pending |
+| P4 AI Teacher (Edge Function, chat, voice, hint ladder, offline hints) | ✅ Done · needs API key to go live |
+| P5 Virtual Mode and fill the gap (R3F, WebXR) | ✅ Done · marker mat pending |
+| P6 Assessment, sync, and teacher dashboard | ✅ Done · teacher login/class management UI pending |
+| P7 Stretch (Paper Mode deferred, lesson builder) | ⬜ Planned |
+| P8–P9 Device testing, APK, submission | ⬜ Planned |
 
-## Project structure (planned)
+Details: [docs/PHASE-TASKS.md](docs/PHASE-TASKS.md#build-status)
+
+## Project structure
 
 ```
 sinag-lab/
