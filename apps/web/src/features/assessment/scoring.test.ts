@@ -59,6 +59,24 @@ describe('scoreSession', () => {
     expect(r.stars).not.toContain('independent')
   })
 
+  it('never counts "I can’t see clearly" checks as failed attempts', () => {
+    const events = perfectRun()
+    const i = events.findIndex((e) => e.type === 'check_attempt' && e.stepId === 'do-a')
+    events.splice(i, 0, ev('check_attempt', { result: 'uncertain' }, 'do-a'))
+    expect(scoreSession(lesson, events).criteria.procedure).toBe(25)
+  })
+
+  it('ignores prediction changes made after the prediction step was completed', () => {
+    const events = perfectRun().map((e) =>
+      e.type === 'prediction_made' ? { ...e, stepId: 'predict-all', payload: { ...e.payload, correct: false } } : e,
+    )
+    const done = events.find((e) => e.type === 'step_completed' && e.stepId === 'predict-all')!
+    const late = ev('prediction_made', { predictionId: 'pred-A', correct: true }, 'predict-all')
+    late.clientTs = done.clientTs + 1000
+    const r = scoreSession(lesson, [...events, late])
+    expect(r.stats.predictionsCorrect).toBe(0)
+  })
+
   it('scores zero procedure for steps never completed', () => {
     const r = scoreSession(lesson, [ev('session_started')])
     expect(r.criteria.procedure).toBe(0)

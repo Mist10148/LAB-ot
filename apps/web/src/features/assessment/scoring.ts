@@ -67,6 +67,7 @@ export function attemptValue(attemptsUntilCorrect: number | null): number {
 
 export function scoreSession(lesson: Lesson, events: readonly LabEvent[]): ScoreResult {
   const steps = lesson.stages.flatMap((s) => s.steps)
+  const observeStage = new Set(lesson.stages.filter((s) => s.stage === 'observe').flatMap((s) => s.steps.map((x) => x.id)))
   const of = (type: LabEvent['type']) => events.filter((e) => e.type === type)
 
   // A. Safety
@@ -83,7 +84,10 @@ export function scoreSession(lesson: Lesson, events: readonly LabEvent[]): Score
   // B. Procedure
   const checkedSteps = steps.filter((s) => s.checks.length > 0)
   const values = checkedSteps.map((s) => {
-    const attempts = events.filter((e) => e.type === 'check_attempt' && e.stepId === s.id)
+    // "I can't see clearly" is the camera's problem, not the group's: it never costs an attempt.
+    const attempts = events.filter(
+      (e) => e.type === 'check_attempt' && e.stepId === s.id && e.payload.result !== 'uncertain',
+    )
     const idx = attempts.findIndex((e) => e.payload.result === 'correct')
     return attemptValue(idx === -1 ? null : idx + 1)
   })
@@ -91,14 +95,22 @@ export function scoreSession(lesson: Lesson, events: readonly LabEvent[]): Score
 
   // C. Prediction
   const offered = lesson.predictions.length
+  // Changes made after the prediction's step was completed (i.e. after seeing results) don't count.
+  const stepDoneAt = new Map<string, number>()
+  for (const e of of('step_completed'))
+    if (e.stepId && !stepDoneAt.has(e.stepId)) stepDoneAt.set(e.stepId, e.clientTs)
   const made = new Map<string, boolean>()
-  for (const e of of('prediction_made')) made.set(String(e.payload.predictionId), Boolean(e.payload.correct))
+  for (const e of of('prediction_made')) {
+    const doneAt = e.stepId ? stepDoneAt.get(e.stepId) : undefined
+    if (doneAt !== undefined && e.clientTs > doneAt) continue
+    made.set(String(e.payload.predictionId), Boolean(e.payload.correct))
+  }
   const correct = [...made.values()].filter(Boolean).length
   const prediction = offered ? (10 * made.size) / offered + (5 * correct) / offered : 15
 
   // D. Observation
   const expectedRegions = new Set(steps.flatMap((s) => s.observe ?? []))
-  const observeSteps = steps.filter((s) => s.id.startsWith('observe') && !(s.observe?.length))
+  const observeSteps = steps.filter((s) => observeStage.has(s.id) && !s.observe?.length)
   const recordedRegions = new Set(of('observation_recorded').map((e) => String(e.payload.region)))
   const completedSteps = new Set(of('step_completed').map((e) => e.stepId))
   const expected = expectedRegions.size + observeSteps.length
