@@ -13,7 +13,17 @@ const Ajv = require('ajv')
 const dir = join(root, 'lessons')
 const read = (p) => JSON.parse(readFileSync(p, 'utf8'))
 const errors = []
+const warnings = []
 const err = (where, msg) => errors.push(where + ': ' + msg)
+const warn = (where, msg) => warnings.push(where + ': ' + msg)
+
+// Classes the bundled detector can actually see (absent checks on other classes fall
+// back to a self-report in the app, so they are warnings, not errors).
+const modelLabels = new Set()
+const modelsDir = join(root, 'apps/web/public/models')
+if (existsSync(modelsDir))
+  for (const f of readdirSync(modelsDir).filter((f) => f.endsWith('.labels.json')))
+    for (const l of read(join(modelsDir, f)).labels ?? []) modelLabels.add(l)
 
 const schema = read(join(dir, 'schema/lesson.schema.json'))
 const ajv = new Ajv({ allErrors: true, strict: false })
@@ -74,8 +84,28 @@ for (const d of lessonDirs) {
   const stepIds = new Set()
   const checkIds = new Set()
 
+  const dupes = (xs, what) => {
+    const seen = new Set()
+    for (const x of xs) {
+      if (seen.has(x)) err(where, 'duplicate ' + what + ' id ' + x)
+      seen.add(x)
+    }
+  }
+  dupes(lesson.predictions.map((p) => p.id), 'prediction')
+  dupes(lesson.reflections.map((r) => r.id), 'reflection')
+  dupes((lesson.colorTable ?? []).map((c) => c.label), 'color label')
+  dupes((lesson.colorGuide?.regions ?? []).map((r) => r.id), 'region')
+
   for (const p of lesson.predictions)
     if (!p.options.some((o) => o.id === p.answer)) err(where, 'prediction ' + p.id + ' answer is not an option')
+  for (const r of lesson.reflections) {
+    const opts = new Set((r.options ?? []).map((o) => o.id))
+    for (const a of r.answer ?? []) if (!opts.has(a)) err(where, 'reflection ' + r.id + ' answer ' + a + ' is not an option')
+  }
+
+  // Lesson and Finder catalog must agree on grade band and on whether a lesson exists.
+  const entry = catalog.experiments.find((e) => e.id === lesson.id)
+  if (entry && !entry.hasLesson) err(where, 'catalog entry says hasLesson: false')
 
   for (const step of steps) {
     const w = where + '#' + step.id
@@ -97,6 +127,11 @@ for (const d of lessonDirs) {
       if (c.type === 'color_in')
         for (const l of c.labels) if (!labels.has(l)) err(w, 'check ' + c.id + ' unknown color label ' + l)
       if (c.type === 'ack' && !notes.has(c.safetyNote)) err(w, 'check ' + c.id + ' unknown safety note ' + c.safetyNote)
+      if (c.type === 'count' && c.max !== undefined && c.max < c.min) err(w, 'check ' + c.id + ' has max < min')
+      if (c.type === 'absent' && modelLabels.size && !modelLabels.has(c.detectClass)) {
+        warn(w, 'check ' + c.id + ': the detector has no "' + c.detectClass + '" class; the app asks the group to confirm instead')
+        if (!c.confirm) err(w, 'check ' + c.id + ' needs "confirm" text because the camera cannot see ' + c.detectClass)
+      }
     }
     for (const key of Object.keys(step.offlineHints ?? {}))
       if (!step.checks.some((c) => c.id === key)) err(w, 'offline hints for unknown check ' + key)
@@ -105,11 +140,17 @@ for (const d of lessonDirs) {
       if (!labels.has(label)) err(w, 'result uses unknown color label ' + label)
     }
   }
+  const order = steps.map((s) => s.id)
   for (const step of steps)
     for (const c of step.checks)
-      if (c.type === 'order' && !stepIds.has(c.after)) err(where + '#' + step.id, 'order check refers to unknown step ' + c.after)
+      if (c.type === 'order') {
+        if (!stepIds.has(c.after)) err(where + '#' + step.id, 'order check refers to unknown step ' + c.after)
+        else if (order.indexOf(c.after) >= order.indexOf(step.id))
+          err(where + '#' + step.id, 'order check must refer to an earlier step, not ' + c.after)
+      }
 }
 
+if (warnings.length) console.warn('⚠ ' + warnings.length + ' warning(s):\n  - ' + warnings.join('\n  - '))
 if (errors.length) {
   console.error('✖ ' + errors.length + ' content error(s):\n  - ' + errors.join('\n  - '))
   process.exit(1)
