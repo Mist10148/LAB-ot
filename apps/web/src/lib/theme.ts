@@ -18,7 +18,7 @@ export function useApplyTheme(): boolean {
     document.documentElement.classList.toggle('dark', dark)
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', dark ? '#0a1312' : '#0c6a60')
+      ?.setAttribute('content', dark ? '#0c0e1d' : '#b53418')
   }, [dark])
   return dark
 }

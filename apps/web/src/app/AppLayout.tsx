@@ -73,7 +73,7 @@ function RailLink({ item, expanded }: { item: NavItem; expanded: boolean }) {
             ? 'gap-3 px-3 py-2 text-sm'
             : 'flex-col justify-center gap-1 px-1 py-2 text-[11px]',
           isActive ? 'text-accent-ink' : 'text-ink-muted hover:bg-surface-2 hover:text-ink',
-          isActive && expanded && 'bg-brand-50 dark:bg-brand-950/60',
+          isActive && expanded && 'bg-brand-50 dark:bg-surface-2',
         )
       }
     >
