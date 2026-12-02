@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { lazyRetry } from '@/app/lazyRetry'
 import { useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, ArrowRight, Bot, LogOut, ScanEye } from 'lucide-react'
@@ -26,12 +27,19 @@ import { SelfReport } from '@/features/lesson/components/SelfReport'
 import { StepCard } from '@/features/lesson/components/StepCard'
 import { usePlayer } from '@/features/lesson/usePlayer'
 import { cameraCanRuleOut, resolveMaterials } from '@/features/rules/engine'
-import { VirtualBench, type BenchCup } from '@/features/virtual/VirtualBench'
+import type { BenchCup } from '@/features/virtual/VirtualBench'
 import { RoleChip } from '@/features/challenge/RoleChip'
 import { flags } from '@/lib/flags'
 import { useClassroom } from '@/features/classroom/store'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
+
+// three.js + WebXR (~1 MB) load only when a step shows the virtual bench (P8-07).
+const VirtualBench = lazy(
+  lazyRetry(() =>
+    import('@/features/virtual/VirtualBench').then((m) => ({ default: m.VirtualBench })),
+  ),
+)
 
 const CAMERA_CHECKS: Check['type'][] = ['present', 'count', 'absent', 'color_in', 'color_changed']
 const EMPTY_CUP = 'rgb(226,232,240)'
@@ -318,13 +326,21 @@ export function PlayerPage() {
             )}
 
             {showBench && (
-              <VirtualBench
-                key={step.id}
-                cups={cups}
-                sources={sources}
-                balloon={!lesson.colorGuide ? { inflated: balloonInflated } : undefined}
-                onPour={onPour}
-              />
+              <Suspense
+                fallback={
+                  <div className="grid aspect-[4/3] place-items-center rounded-3xl bg-surface-2 text-ink-soft">
+                    {t('player.benchLoading')}
+                  </div>
+                }
+              >
+                <VirtualBench
+                  key={step.id}
+                  cups={cups}
+                  sources={sources}
+                  balloon={!lesson.colorGuide ? { inflated: balloonInflated } : undefined}
+                  onPour={onPour}
+                />
+              </Suspense>
             )}
           </div>
         )}

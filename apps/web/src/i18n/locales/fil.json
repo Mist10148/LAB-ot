@@ -125,7 +125,8 @@
     "whiteBox": "PUTI",
     "found": "Nakita",
     "source": "Ibuhos mula sa",
-    "placeAr": "Ilagay sa mesa (AR)"
+    "placeAr": "Ilagay sa mesa (AR)",
+    "benchLoading": "Inihahanda ang virtual na mesa…"
   },
   "summary": {
     "title": "Tapos ang aralin!",

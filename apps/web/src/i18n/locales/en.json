@@ -125,7 +125,8 @@
     "whiteBox": "WHITE",
     "found": "Found",
     "source": "Pour from",
-    "placeAr": "Place on desk (AR)"
+    "placeAr": "Place on desk (AR)",
+    "benchLoading": "Setting up the virtual bench…"
   },
   "summary": {
     "title": "Lesson complete!",
