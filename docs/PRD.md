@@ -161,7 +161,7 @@ Develop a mobile AI lab assistant that lets students in under-resourced Philippi
 
 ## 6. User stories
 
-Stories are grouped by user. Each one links to the functional requirements in §8.
+Stories are grouped by user. Each one links to the functional requirements in §9.
 
 ### 6.1 Student group
 
@@ -313,3 +313,146 @@ Challenge Mode is an optional layer on top of lessons. It is not a separate game
 - **Stars for good process**: safe steps, correct predictions, and fixing your own mistakes. Stars are never given for speed.
 - **Class-wide goals** (e.g. "The class earns 100 safety stars this week") instead of individual leaderboards, so struggling students are not discouraged.
 - Rewards come from the assessment events (see [ASSESSMENT](ASSESSMENT.md)), so the game reinforces correct scientific procedure.
+
+---
+
+## 9. Functional requirements
+
+Priority uses MoSCoW: **M** = Must (needed for the hackathon MVP), **S** = Should, **C** = Could, **W** = Won't this release.
+
+### 9.1 Lesson and mode flow
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| FR-01 | The app lists the available lessons, with grade level, subject, duration, and supported modes. | M |
+| FR-02 | Students choose a mode from the modes the teacher allowed. Modes the device cannot support (e.g. no camera) are hidden. | M |
+| FR-03 | Every lesson follows the same stages: **Prepare → Predict → Do → Observe → Explain**. | M |
+| FR-04 | A step card shows the instruction text, an illustration, the required materials, and the safety notes. Text can be read aloud. | M |
+| FR-05 | Lessons are loaded from a versioned JSON file (see [LESSON-SPEC](LESSON-SPEC.md)) and cached for offline use. | M |
+| FR-06 | Students can pause and resume a lesson. Progress survives an app restart. | S |
+
+### 9.2 Material and equipment recognition
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| FR-10 | The camera view detects the lesson's materials on the device with a YOLO model (no upload needed). | M |
+| FR-11 | Each detected item gets an AR label with its name in the selected language. Improvised items also show the equipment they replace (e.g. "Cup → beaker"). | M |
+| FR-12 | A materials checklist ticks off items as they are detected. A detection counts only after it is **confirmed across several frames**. | M |
+| FR-13 | Students can confirm an item by hand ("I have this") when detection fails. This is logged as a manual confirmation. | M |
+| FR-14 | Detection runs at a reduced frame rate, or on a "Scan" tap, to save battery on low-end phones. | M |
+| FR-15 | PPE (safety goggles) detection is available for lessons that require it. | C |
+
+### 9.3 Step verification
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| FR-20 | Each step defines **rule checks** (e.g. objects present, object count, color in range, ordering) evaluated on a "Check my step" tap. | M |
+| FR-21 | The result is one of **Correct**, **Not yet** (with the failed rule shown in plain words), or **Unsafe** (blocks progress). | M |
+| FR-22 | Color-based checks read the liquid color with **white-reference-card correction** and map it to a pH range. | M |
+| FR-23 | When the rule checks are uncertain, the app can ask the vision AI for a **second opinion**. The rule engine's decision has priority. | S |
+| FR-24 | The app logs every check attempt, its result, and any self-correction (a failed attempt followed by success without a hint). | M |
+| FR-25 | Steps that cannot be checked by camera use a self-report with a photo as evidence. | S |
+
+### 9.4 Prediction and safety
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| FR-30 | Before key steps, students choose or say their **prediction** (multiple choice or color picker). | M |
+| FR-31 | After the step, the app compares the actual result with the prediction and explains the difference. | M |
+| FR-32 | Safety warnings appear **before** a risky step. The student must acknowledge each one before continuing. | M |
+| FR-33 | Unsafe combinations defined in the lesson (e.g. bleach + acid) trigger a blocking alert if they are detected or selected. | M |
+| FR-34 | Steps marked "teacher only" (e.g. handling boiling water) ask for teacher confirmation. | S |
+
+### 9.5 Mixed reality ("fill the gap") and Virtual Mode
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| FR-40 | When a required material is missing, the app offers: substitute, add virtual, or skip (optional items only). | M |
+| FR-41 | Virtual materials render in 3D next to real ones, anchored with WebXR hit-test where supported or with a printed marker mat. | M |
+| FR-42 | Interactions with virtual materials (pour, mix, connect) produce results from the lesson's result table. | M |
+| FR-43 | Virtual Mode runs the full experiment with only virtual materials (AR on desk, or a plain 3D fallback). | M |
+| FR-44 | The assessment records which materials were real and which were virtual. | M |
+
+### 9.6 AI Teacher
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| FR-50 | Students can ask questions anytime by **chat** (typing). | M |
+| FR-51 | Students can ask by **voice** (push-to-talk). Answers can be read aloud. | M |
+| FR-52 | When a question is asked or "Check" is tapped, the AI Teacher receives **context**: the current camera frame (downscaled), the current lesson step, detected objects, failed rule checks, and the selected language. | M |
+| FR-53 | The AI Teacher follows a **hint ladder**: guiding question → hint → worked explanation. It does not give quiz answers. | M |
+| FR-54 | The AI Teacher replies in **English, Filipino, or Hiligaynon**, matching the student's language or the teacher's setting. | M |
+| FR-55 | When offline, the AI Teacher falls back to **prepared hints** stored in the lesson file. | M |
+| FR-56 | Teachers set per-lesson AI options: language, hint level (strict / balanced / supportive), and voice on or off. | S |
+| FR-57 | Hands-free voice mode (wake by tap-and-hold or a large button; no always-on listening). | S |
+| FR-58 | The AI provider and model are configured by environment variables through a provider-agnostic adapter (default: Gemini Flash; alternative: Claude). | M |
+
+### 9.7 Paper Mode
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| FR-60 | Students draw a circuit on a printed grid template (or plain paper) and scan it. | S |
+| FR-61 | The app converts the drawing into a **netlist** (components and connections). | S |
+| FR-62 | Students see the recognized circuit as an editable diagram and can correct it before it is simulated. | S |
+| FR-63 | The app simulates the circuit (DC solver) and shows the result in AR over the paper (bulb lights up, current flow). | S |
+| FR-64 | The app detects open circuits and short circuits and explains them. | S |
+| FR-65 | Paper Mode for chemistry setups (drawn apparatus labelling). | W |
+
+### 9.8 Teacher dashboard
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| FR-70 | Teachers create classes. Each class has a short **join code**. | M |
+| FR-71 | Student groups join with the code and a group name. No individual student accounts are needed. | M |
+| FR-72 | A live overview shows each group's current step and status (on track / stuck / safety flag). | M |
+| FR-73 | A group detail view shows that group's check attempts, hints used, and predictions. | S |
+| FR-74 | A class summary shows the **most common mistakes** (most-failed rules). | S |
+| FR-75 | Each group's process score is shown by rubric criterion (see [ASSESSMENT](ASSESSMENT.md)). | M |
+| FR-76 | Scores are mapped to DepEd learning competencies. | S |
+| FR-77 | Teachers can export scores as **CSV**. | S |
+
+### 9.9 Lesson builder
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| FR-80 | Teachers create a lesson from a form: title, grade, competencies, materials, steps. No coding needed. | C |
+| FR-81 | Teachers duplicate an existing lesson and change its text, materials, and AI options. | S |
+| FR-82 | Steps can reuse rule-check templates (object present, count, color range, order). | C |
+| FR-83 | Lessons are validated against the schema before publishing. | C |
+| FR-84 | Lessons can be shared with other teachers (export/import JSON). | C |
+
+### 9.10 Challenge Mode
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| FR-90 | Stars are awarded for safe steps, correct predictions, and self-corrections. | S |
+| FR-91 | "Fix the broken setup" puzzles show a setup with one planted error. | C |
+| FR-92 | Missions unlock in order from simple to harder. | C |
+| FR-93 | Class-wide goals with a shared progress bar. | C |
+| FR-94 | No individual public leaderboards. | M |
+
+### 9.11 Localization
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| FR-100 | The whole UI is available in **English, Filipino, and Hiligaynon**. | M |
+| FR-101 | Lesson content (steps, hints, safety notes) is stored per language in the lesson file. | M |
+| FR-102 | Scientific terms show the English term alongside the local term (e.g. "Asido (acid)"). | S |
+| FR-103 | Text-to-speech uses the best available voice for the language. Where no device voice exists (Hiligaynon), the app plays pre-recorded or pre-generated clips for fixed lesson text. | S |
+
+### 9.12 Offline support
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| FR-110 | The app shell, lessons, 3D models, and the detection model are cached for offline use after the first load. | M |
+| FR-111 | Detection, rule checks, color reading, predictions, and safety warnings work **fully offline**. | M |
+| FR-112 | Assessment events are queued locally and synced when the device is back online. | M |
+| FR-113 | The UI clearly shows the online/offline state and which features need internet (AI chat, voice recognition). | M |
+| FR-114 | A teacher can download a class pack (lessons + roster codes) ahead of time. | C |
+
+### 9.13 Low-cost kit guide
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| FR-120 | Each lesson has a printable list of improvised materials with **estimated costs in PHP**. | S |
+| FR-121 | A coordinator can tick the materials the school has and see which lessons and modes are possible. | C |
