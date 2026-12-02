@@ -10,3 +10,4 @@ apps/web/public/models
 supabase/functions/ai-teacher/eval/scenarios.json
 .claude
 docs/print
+supabase/functions/_shared/*.gen.ts

@@ -23,8 +23,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lessons:validate
-      - name: Lesson validator is up to date with the schema
-        run: npm run lessons:validator && git diff --exit-code apps/web/src/content/validateLesson.gen.js
+      - name: Generated lesson validator and server lesson data are up to date
+        run: npm run lessons:validator && git diff --exit-code apps/web/src/content/validateLesson.gen.js supabase/functions/_shared/lessons.gen.ts
       - run: npx prettier --check .
       - run: npm run typecheck
       - run: npm run lint
@@ -70,6 +70,6 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - run: deno check supabase/functions/ai-teacher/index.ts supabase/functions/ai-teacher/eval/run.ts
+      - run: deno check supabase/functions/ai-teacher/index.ts supabase/functions/ai-teacher/eval/run.ts supabase/functions/score-session/index.ts
       # Validates the AI eval scenarios (no API key in CI, so the model run is skipped).
       - run: deno run --allow-read --allow-env supabase/functions/ai-teacher/eval/run.ts
