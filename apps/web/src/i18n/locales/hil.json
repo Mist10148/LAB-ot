@@ -11,7 +11,12 @@
     "finder": "Pangita",
     "lessons": "Leksyon",
     "teacher": "Maestra",
-    "settings": "Settings"
+    "settings": "Settings",
+    "missions": "Misyon",
+    "badges": "Badge",
+    "more": "Iban pa",
+    "skip": "Laktaw sa sulod",
+    "main": "Panguna"
   },
   "home": {
     "findTitle": "Ano ang mahimo naton sa yara sa aton?",
@@ -195,7 +200,11 @@
     "capCamera": "Camera",
     "capAr": "AR sa lamesa",
     "capVoice": "Paghambal",
-    "capTts": "Basaha sing mabaskog"
+    "capTts": "Basaha sing mabaskog",
+    "theme": "Itsura",
+    "theme_system": "Auto",
+    "theme_light": "Masanag",
+    "theme_dark": "Madulom"
   },
   "privacy": {
     "title": "Antes kita mag-umpisa",

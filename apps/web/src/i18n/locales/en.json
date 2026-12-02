@@ -11,7 +11,12 @@
     "finder": "Find",
     "lessons": "Lessons",
     "teacher": "Teacher",
-    "settings": "Settings"
+    "settings": "Settings",
+    "missions": "Missions",
+    "badges": "Badges",
+    "more": "More",
+    "skip": "Skip to content",
+    "main": "Main"
   },
   "home": {
     "findTitle": "What can we do with what we have?",
@@ -195,7 +200,11 @@
     "capCamera": "Camera",
     "capAr": "AR placement",
     "capVoice": "Voice input",
-    "capTts": "Read aloud"
+    "capTts": "Read aloud",
+    "theme": "Appearance",
+    "theme_system": "Auto",
+    "theme_light": "Light",
+    "theme_dark": "Dark"
   },
   "privacy": {
     "title": "Before we start",

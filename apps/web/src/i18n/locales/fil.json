@@ -11,7 +11,12 @@
     "finder": "Hanap",
     "lessons": "Aralin",
     "teacher": "Guro",
-    "settings": "Settings"
+    "settings": "Settings",
+    "missions": "Misyon",
+    "badges": "Badge",
+    "more": "Iba pa",
+    "skip": "Lumaktaw sa nilalaman",
+    "main": "Pangunahin"
   },
   "home": {
     "findTitle": "Ano ang magagawa natin sa mayroon tayo?",
@@ -195,7 +200,11 @@
     "capCamera": "Camera",
     "capAr": "AR sa mesa",
     "capVoice": "Pagsasalita",
-    "capTts": "Basahin nang malakas"
+    "capTts": "Basahin nang malakas",
+    "theme": "Itsura",
+    "theme_system": "Auto",
+    "theme_light": "Maliwanag",
+    "theme_dark": "Madilim"
   },
   "privacy": {
     "title": "Bago tayo magsimula",
