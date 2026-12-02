@@ -10,6 +10,7 @@ import { LessonsPage } from '@/pages/LessonsPage'
 import { LessonStartPage } from '@/pages/LessonStartPage'
 import { SummaryPage } from '@/pages/SummaryPage'
 import { JoinPage } from '@/pages/JoinPage'
+import { KitGuidePage } from '@/pages/KitGuidePage'
 import { flags } from '@/lib/flags'
 
 // Heavy pages (camera/ONNX, three.js, charts) are code-split.
@@ -46,6 +47,7 @@ export const router = createBrowserRouter([
       { path: 'finder', element: page(<FinderPage />) },
       { path: 'lessons', element: <LessonsPage /> },
       { path: 'lessons/:lessonId', element: <LessonStartPage /> },
+      { path: 'lessons/:lessonId/kit', element: <KitGuidePage /> },
       { path: 'play/:sessionId', element: page(<PlayerPage />) },
       { path: 'summary/:sessionId', element: <SummaryPage /> },
       ...(flags.challenge

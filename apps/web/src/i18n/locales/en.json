@@ -373,5 +373,25 @@
     "setGoal": "Set goal",
     "live": "Live",
     "loadError": "Couldn't load class data. Showing this device only."
+  },
+  "kit": {
+    "title": "Kit guide",
+    "open": "Kit guide",
+    "back": "Back to lesson",
+    "print": "Print",
+    "shopping": "Shopping list",
+    "noList": "No shopping list for this lesson yet.",
+    "item": "Item",
+    "cost": "Cost",
+    "total": "Estimated total",
+    "priceNote": "Typical sari-sari store prices; one kit serves one group. Share bottles between groups to save more.",
+    "safety": "Safety",
+    "teacher": "Teacher",
+    "forbidden": "Never bring bleach, strong cleaners, acids from hardware stores or flames to this lesson.",
+    "materials": "Materials and what to use instead",
+    "required": "Needed",
+    "optional": "Optional",
+    "virtualOk": "Virtual OK",
+    "insteadUse": "Or use:"
   }
 }

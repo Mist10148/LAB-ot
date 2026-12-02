@@ -373,5 +373,25 @@
     "setGoal": "Itakda",
     "live": "Live",
     "loadError": "Indi ma-load ang datos sang klase. Ginapakita ining device lang."
+  },
+  "kit": {
+    "title": "Giya sa kit",
+    "open": "Giya sa kit",
+    "back": "Balik sa leksyon",
+    "print": "I-print",
+    "shopping": "Listahan sang baklon",
+    "noList": "Wala pa sang listahan para sa sini nga leksyon.",
+    "item": "Butang",
+    "cost": "Bili",
+    "total": "Banta nga kabilugan",
+    "priceNote": "Kasarangan nga presyo sa sari-sari store; isa ka kit kada grupo. Mag-ambitanay sang bote para makatipid.",
+    "safety": "Kaluwasan",
+    "teacher": "Manunudlo",
+    "forbidden": "Indi magdala sang bleach, mabaskog nga panglimpyo, asido halin sa hardware ukon kalayo.",
+    "materials": "Materyales kag mga ilis",
+    "required": "Kinahanglan",
+    "optional": "Opsyonal",
+    "virtualOk": "Pwede virtual",
+    "insteadUse": "Ukon gamita:"
   }
 }

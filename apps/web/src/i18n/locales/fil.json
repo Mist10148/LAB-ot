@@ -373,5 +373,25 @@
     "setGoal": "Itakda",
     "live": "Live",
     "loadError": "Hindi ma-load ang datos ng klase. Ipinapakita ang device na ito lang."
+  },
+  "kit": {
+    "title": "Gabay sa kit",
+    "open": "Gabay sa kit",
+    "back": "Bumalik sa aralin",
+    "print": "I-print",
+    "shopping": "Listahan ng bibilhin",
+    "noList": "Wala pang listahan para sa araling ito.",
+    "item": "Bagay",
+    "cost": "Halaga",
+    "total": "Tantiyang kabuuan",
+    "priceNote": "Karaniwang presyo sa sari-sari store; isang kit bawat grupo. Maghatian ng bote para makatipid.",
+    "safety": "Kaligtasan",
+    "teacher": "Guro",
+    "forbidden": "Huwag magdala ng bleach, matapang na panlinis, asido mula sa hardware o apoy.",
+    "materials": "Materyales at mga kapalit",
+    "required": "Kailangan",
+    "optional": "Opsyonal",
+    "virtualOk": "Puwedeng virtual",
+    "insteadUse": "O gamitin:"
   }
 }

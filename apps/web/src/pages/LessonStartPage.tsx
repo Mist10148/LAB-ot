@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Boxes, Clock, FlaskConical, Glasses, ListChecks, Play } from 'lucide-react'
+import { Boxes, ClipboardList, Clock, FlaskConical, Glasses, ListChecks, Play } from 'lucide-react'
 import { NotFoundCard } from '@/components/NotFoundCard'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -80,6 +80,12 @@ export function LessonStartPage() {
             {t('lessons.steps', { n: lesson.stages.reduce((n, st) => n + st.steps.length, 0) })}
           </Badge>
           {cost != null && <Badge tone="sun">≈ ₱{cost}</Badge>}
+          <Link
+            to={`/lessons/${lesson.id}/kit`}
+            className="inline-flex items-center gap-1 text-sm font-semibold text-accent-ink underline"
+          >
+            <ClipboardList className="size-4" aria-hidden /> {t('kit.open')}
+          </Link>
         </div>
 
         <Card>
