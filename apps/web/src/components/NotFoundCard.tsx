@@ -9,7 +9,7 @@ export function NotFoundCard({ message }: { message?: string }) {
     <div className="mx-auto flex max-w-md flex-col items-center gap-4 py-12 text-center">
       <Compass className="size-14 text-brand-600" aria-hidden />
       <h1 className="text-2xl font-extrabold">{t('errors.notFoundTitle')}</h1>
-      <p className="text-slate-600">{message ?? t('errors.notFoundBody')}</p>
+      <p className="text-ink-muted">{message ?? t('errors.notFoundBody')}</p>
       <ButtonLink to="/" size="lg">
         {t('errors.goHome')}
       </ButtonLink>

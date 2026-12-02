@@ -9,10 +9,10 @@ import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 
 const STYLE = {
-  correct: { cls: 'bg-green-50 border-green-300', Icon: CheckCircle2, color: 'text-ok', key: 'player.correct' },
-  not_yet: { cls: 'bg-amber-50 border-amber-300', Icon: XCircle, color: 'text-warn', key: 'player.notYet' },
-  unsafe: { cls: 'bg-red-50 border-red-400', Icon: AlertOctagon, color: 'text-danger', key: 'player.unsafe' },
-  uncertain: { cls: 'bg-sky-50 border-sky-300', Icon: CircleHelp, color: 'text-sky-700', key: 'player.uncertain' },
+  correct: { cls: 'bg-green-50 dark:bg-green-950/40 border-green-300', Icon: CheckCircle2, color: 'text-ok', key: 'player.correct' },
+  not_yet: { cls: 'bg-amber-50 dark:bg-amber-950/40 border-amber-300', Icon: XCircle, color: 'text-warn', key: 'player.notYet' },
+  unsafe: { cls: 'bg-red-50 dark:bg-red-950/40 border-red-400', Icon: AlertOctagon, color: 'text-danger', key: 'player.unsafe' },
+  uncertain: { cls: 'bg-sky-50 dark:bg-sky-950/40 border-sky-300', Icon: CircleHelp, color: 'text-sky-700', key: 'player.uncertain' },
 } as const
 
 /** Result of "Check my step" with the offline hint ladder (FR-21, FR-53, FR-55). */
@@ -54,7 +54,7 @@ export function CheckFeedback({
         <p className="text-base font-semibold">{tr(issue.fail, locale)}</p>
       )}
       {shown.map((h, i) => (
-        <p key={i} className="flex gap-2 rounded-xl bg-white/70 p-2 text-sm">
+        <p key={i} className="flex gap-2 rounded-xl bg-surface/70 p-2 text-sm">
           <Lightbulb className="size-4 shrink-0 text-sun-400" aria-hidden /> {h}
         </p>
       ))}

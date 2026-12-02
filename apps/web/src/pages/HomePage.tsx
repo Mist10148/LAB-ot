@@ -45,7 +45,7 @@ export function HomePage() {
 
       <Card>
         <div className="flex items-start gap-3">
-          <BookOpen className="mt-1 size-6 text-brand-700" aria-hidden />
+          <BookOpen className="mt-1 size-6 text-accent-ink" aria-hidden />
           <div className="flex-1">
             <CardTitle>{t('home.lessonsTitle')}</CardTitle>
             <Link to="/lessons" className="mt-3 block">
@@ -58,12 +58,12 @@ export function HomePage() {
       </Card>
 
       <Card className="flex items-center gap-3">
-        <Users className="size-6 text-brand-700" aria-hidden />
+        <Users className="size-6 text-accent-ink" aria-hidden />
         <div>
-          <p className="text-xs font-semibold uppercase text-slate-500">{t('home.group')}</p>
+          <p className="text-xs font-semibold uppercase text-ink-soft">{t('home.group')}</p>
           <p className="font-bold">
             {groupName || (
-              <Link to="/settings" className="text-brand-700 underline">
+              <Link to="/settings" className="text-accent-ink underline">
                 {t('home.noGroup')}
               </Link>
             )}

@@ -42,13 +42,13 @@ export function SelfReport({
             aria-pressed={on}
             className={cn(
               'flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 px-4 text-left font-semibold',
-              on ? 'border-brand-700 bg-brand-50' : 'border-slate-200 bg-white',
+              on ? 'border-brand-700 bg-brand-50 dark:bg-brand-950/60' : 'border-line bg-surface',
             )}
           >
             {on ? (
-              <CheckSquare className="size-6 shrink-0 text-brand-700" aria-hidden />
+              <CheckSquare className="size-6 shrink-0 text-accent-ink" aria-hidden />
             ) : (
-              <Square className="size-6 shrink-0 text-slate-400" aria-hidden />
+              <Square className="size-6 shrink-0 text-ink-soft" aria-hidden />
             )}
             <span className="flex-1">{c.text}</span>
             {c.safety && <ShieldAlert className="size-5 shrink-0 text-danger" aria-hidden />}

@@ -45,13 +45,13 @@ export function LessonStartPage() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-extrabold">{tr(lesson.title, locale)}</h1>
-      <p className="text-slate-700">{tr(lesson.summary, locale)}</p>
+      <p className="text-ink-muted">{tr(lesson.summary, locale)}</p>
 
       <Card>
         <h2 className="mb-2 font-bold">{t('player.materials')}</h2>
         <ul className="grid grid-cols-1 gap-1 text-sm sm:grid-cols-2">
           {lesson.materials.map((m) => (
-            <li key={m.id} className={cn(!m.required && 'text-slate-500')}>
+            <li key={m.id} className={cn(!m.required && 'text-ink-soft')}>
               <span aria-hidden>{materialById.get(m.materialIds[0])?.icon} </span>
               {tr(m.name, locale)}
               {m.quantity > 1 && ` ×${m.quantity}`}
@@ -76,14 +76,14 @@ export function LessonStartPage() {
               aria-checked={mode === m}
               onClick={() => setMode(m)}
               className={cn(
-                'flex w-full items-center gap-3 rounded-2xl border-2 bg-white p-4 text-left',
-                mode === m ? 'border-brand-700 ring-4 ring-brand-500/20' : 'border-slate-200',
+                'flex w-full items-center gap-3 rounded-2xl border-2 bg-surface p-4 text-left',
+                mode === m ? 'border-brand-700 ring-4 ring-brand-500/20' : 'border-line',
               )}
             >
-              <Icon className="size-8 shrink-0 text-brand-700" aria-hidden />
+              <Icon className="size-8 shrink-0 text-accent-ink" aria-hidden />
               <span>
                 <span className="block font-bold">{t(`lessons.mode_${m}`)}</span>
-                <span className="block text-sm text-slate-600">{t(`lessons.mode_${m}_desc`)}</span>
+                <span className="block text-sm text-ink-muted">{t(`lessons.mode_${m}_desc`)}</span>
               </span>
             </button>
           )

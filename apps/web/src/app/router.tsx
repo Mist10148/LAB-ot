@@ -15,7 +15,7 @@ const FinderPage = lazy(lazyRetry(() => import('@/pages/FinderPage').then((m) =>
 const PlayerPage = lazy(lazyRetry(() => import('@/pages/PlayerPage').then((m) => ({ default: m.PlayerPage }))))
 const TeacherPage = lazy(lazyRetry(() => import('@/pages/TeacherPage').then((m) => ({ default: m.TeacherPage }))))
 
-const page = (node: ReactNode) => <Suspense fallback={<p className="p-4 text-slate-500">…</p>}>{node}</Suspense>
+const page = (node: ReactNode) => <Suspense fallback={<p className="p-4 text-ink-soft">…</p>}>{node}</Suspense>
 
 export const router = createBrowserRouter([
   {

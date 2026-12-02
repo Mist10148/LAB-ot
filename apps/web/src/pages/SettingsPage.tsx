@@ -31,19 +31,19 @@ function Field({
           {label}
         </span>
         {children}
-        {hint && <span className="block text-xs text-slate-500">{hint}</span>}
+        {hint && <span className="block text-xs text-ink-soft">{hint}</span>}
       </div>
     )
   return (
     <label className="block space-y-1.5">
       <span className="text-sm font-bold">{label}</span>
       {children}
-      {hint && <span className="block text-xs text-slate-500">{hint}</span>}
+      {hint && <span className="block text-xs text-ink-soft">{hint}</span>}
     </label>
   )
 }
 
-const input = 'min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-base focus:border-brand-600 focus:outline-none'
+const input = 'min-h-12 w-full rounded-xl border border-line bg-surface px-3 text-base focus:border-brand-600 focus:outline-none'
 
 export function SettingsPage() {
   const { t } = useTranslation()
@@ -63,7 +63,7 @@ export function SettingsPage() {
                 aria-pressed={s.locale === l}
                 className={cn(
                   'min-h-12 rounded-xl border-2 font-semibold',
-                  s.locale === l ? 'border-brand-700 bg-brand-50 text-brand-900' : 'border-slate-200',
+                  s.locale === l ? 'border-brand-700 bg-brand-50 dark:bg-brand-950/60 text-accent-ink' : 'border-line',
                 )}
               >
                 {LANGUAGE_NAMES[l]}
@@ -124,7 +124,7 @@ export function SettingsPage() {
                 aria-pressed={s.hintLevel === h}
                 className={cn(
                   'min-h-12 rounded-xl border-2 text-sm font-semibold',
-                  s.hintLevel === h ? 'border-brand-700 bg-brand-50 text-brand-900' : 'border-slate-200',
+                  s.hintLevel === h ? 'border-brand-700 bg-brand-50 dark:bg-brand-950/60 text-accent-ink' : 'border-line',
                 )}
               >
                 {t(`settings.hint_${h}`)}
@@ -151,7 +151,7 @@ export function SettingsPage() {
             </Badge>
           ))}
         </div>
-        <button className="text-sm font-semibold text-brand-700 underline" onClick={() => s.update({ privacyAccepted: false })}>
+        <button className="text-sm font-semibold text-accent-ink underline" onClick={() => s.update({ privacyAccepted: false })}>
           {t('settings.privacy')}
         </button>
       </Card>

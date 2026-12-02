@@ -199,7 +199,7 @@ export function PlayerPage() {
           <LogOut className="size-5" />
         </Button>
         <div className="flex-1">
-          <p className="text-xs font-semibold text-slate-500">
+          <p className="text-xs font-semibold text-ink-soft">
             {tr(lesson.title, locale)} · {t('player.step', { n: progress.stepIndex + 1, total })}
           </p>
           <Progress value={((progress.stepIndex + 1) / total) * 100} label={t('player.step', { n: progress.stepIndex + 1, total })} />
@@ -234,7 +234,7 @@ export function PlayerPage() {
               ) : undefined
             }
           />
-          {lesson.colorGuide && colorRegions.length > 0 && <p className="text-sm text-slate-600">{t('player.alignCups')}</p>}
+          {lesson.colorGuide && colorRegions.length > 0 && <p className="text-sm text-ink-muted">{t('player.alignCups')}</p>}
         </>
       )}
 
@@ -296,7 +296,7 @@ export function PlayerPage() {
         />
       )}
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 p-3 backdrop-blur">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 p-3 backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center gap-2">
           <Button variant="ghost" onClick={actions.back} disabled={progress.stepIndex === 0} aria-label={t('player.back')}>
             <ArrowLeft className="size-5" />

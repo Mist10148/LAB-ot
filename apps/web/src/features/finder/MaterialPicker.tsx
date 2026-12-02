@@ -29,11 +29,11 @@ export function MaterialPicker({ have, onToggle }: { have: ReadonlySet<string>; 
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder={t('finder.search')}
-        className="min-h-12 w-full rounded-xl border border-slate-300 px-3"
+        className="min-h-12 w-full rounded-xl border border-line px-3"
       />
       {groups.map(([cat, items]) => (
         <div key={cat}>
-          <h4 className="mb-1.5 text-xs font-bold uppercase text-slate-500">{t(`materials.category_${cat}`)}</h4>
+          <h4 className="mb-1.5 text-xs font-bold uppercase text-ink-soft">{t(`materials.category_${cat}`)}</h4>
           <div className="flex flex-wrap gap-2">
             {items.map((m) => {
               const on = have.has(m.id)
@@ -44,7 +44,7 @@ export function MaterialPicker({ have, onToggle }: { have: ReadonlySet<string>; 
                   aria-pressed={on}
                   className={cn(
                     'inline-flex min-h-10 items-center gap-1.5 rounded-full border-2 px-3 text-sm font-semibold',
-                    on ? 'border-brand-700 bg-brand-50 text-brand-900' : 'border-slate-200 bg-white',
+                    on ? 'border-brand-700 bg-brand-50 dark:bg-brand-950/60 text-accent-ink' : 'border-line bg-surface',
                   )}
                 >
                   <span aria-hidden>{m.icon}</span>

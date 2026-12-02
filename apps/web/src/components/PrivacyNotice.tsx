@@ -13,15 +13,15 @@ export function PrivacyNotice() {
     <Sheet open={!accepted} onClose={() => undefined} title={t('privacy.title')} dismissable={false}>
       <ul className="space-y-4 text-base">
         <li className="flex gap-3">
-          <Camera className="mt-0.5 size-6 shrink-0 text-brand-700" aria-hidden />
+          <Camera className="mt-0.5 size-6 shrink-0 text-accent-ink" aria-hidden />
           <span>{t('privacy.body1')}</span>
         </li>
         <li className="flex gap-3">
-          <Cpu className="mt-0.5 size-6 shrink-0 text-brand-700" aria-hidden />
+          <Cpu className="mt-0.5 size-6 shrink-0 text-accent-ink" aria-hidden />
           <span>{t('privacy.body2')}</span>
         </li>
         <li className="flex gap-3">
-          <UserRound className="mt-0.5 size-6 shrink-0 text-brand-700" aria-hidden />
+          <UserRound className="mt-0.5 size-6 shrink-0 text-accent-ink" aria-hidden />
           <span>{t('privacy.body3')}</span>
         </li>
       </ul>

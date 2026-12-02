@@ -11,8 +11,8 @@ export function ObservePanel({ lesson, regions, progress }: { lesson: Lesson; re
   const guide = lesson.colorGuide
   if (!guide) return null
   return (
-    <table className="w-full overflow-hidden rounded-2xl bg-white text-sm ring-1 ring-slate-200">
-      <thead className="bg-slate-100 text-left">
+    <table className="w-full overflow-hidden rounded-2xl bg-surface text-sm ring-1 ring-line">
+      <thead className="bg-surface-2 text-left">
         <tr>
           <th className="p-2">{t('player.cup')}</th>
           <th className="p-2">{t('player.predictionActual')}</th>
@@ -28,7 +28,7 @@ export function ObservePanel({ lesson, regions, progress }: { lesson: Lesson; re
           const pred = lesson.predictions.find((p) => p.id === `pred-${tr(r?.label, 'en')}`)
           const chosen = pred?.options.find((o) => o.id === progress.predictions[pred.id])
           return (
-            <tr key={id} className="border-t border-slate-100">
+            <tr key={id} className="border-t border-line">
               <td className="p-2 font-bold">{r ? tr(r.label, locale) : id}</td>
               <td className="p-2">
                 {band ? (

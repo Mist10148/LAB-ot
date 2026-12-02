@@ -19,7 +19,7 @@ export function PredictionPicker({
 }) {
   const locale = useSettings((s) => s.locale)
   return (
-    <fieldset className="space-y-2 rounded-2xl bg-white p-3 ring-1 ring-slate-200" disabled={locked}>
+    <fieldset className="space-y-2 rounded-2xl bg-surface p-3 ring-1 ring-line" disabled={locked}>
       <legend className="px-1 text-base font-bold">{tr(prediction.prompt, locale)}</legend>
       <div className="grid grid-cols-2 gap-2">
         {prediction.options.map((o) => (
@@ -29,7 +29,7 @@ export function PredictionPicker({
             aria-pressed={value === o.id}
             className={cn(
               'flex min-h-12 items-center gap-2 rounded-xl border-2 px-3 text-left text-sm font-semibold',
-              value === o.id ? 'border-brand-700 bg-brand-50' : 'border-slate-200',
+              value === o.id ? 'border-brand-700 bg-brand-50 dark:bg-brand-950/60' : 'border-line',
             )}
           >
             {o.color && <span className="size-6 shrink-0 rounded-full ring-2 ring-white" style={{ background: o.color }} aria-hidden />}
@@ -56,7 +56,7 @@ export function PredictionCompare({
   const opt = prediction.options.find((o) => o.id === chosen)
   const right = chosen === prediction.answer
   return (
-    <div className={cn('rounded-2xl p-3 text-sm', right ? 'bg-green-50' : 'bg-sky-50')}>
+    <div className={cn('rounded-2xl p-3 text-sm', right ? 'bg-green-50 dark:bg-green-950/40' : 'bg-sky-50 dark:bg-sky-950/40')}>
       <p>
         <strong>{t('player.predictionYour')}:</strong> {opt ? tr(opt.label, locale) : '—'}
         {actualLabel && (
@@ -67,7 +67,7 @@ export function PredictionCompare({
         )}
       </p>
       <p className="mt-1 font-semibold">{right ? t('player.predictionRight') : t('player.predictionWrong')}</p>
-      <p className="mt-1 text-slate-700">{tr(prediction.explain, locale)}</p>
+      <p className="mt-1 text-ink-muted">{tr(prediction.explain, locale)}</p>
     </div>
   )
 }

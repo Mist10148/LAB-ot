@@ -51,7 +51,7 @@ function Cup({ cup, x, selected, onClick }: { cup: BenchCup; x: number; selected
       </mesh>
       <Liquid color={cup.color} />
       <Html position={[0, 0.11, 0]} center distanceFactor={0.6}>
-        <span className="rounded bg-sun-300 px-1.5 text-xs font-extrabold text-slate-900">{cup.label}</span>
+        <span className="rounded bg-sun-300 px-1.5 text-xs font-extrabold text-ink">{cup.label}</span>
       </Html>
     </group>
   )
@@ -166,7 +166,7 @@ export function VirtualBench({
               onClick={() => setSource(s.id)}
               className={
                 'min-h-11 rounded-xl border-2 px-3 text-sm font-semibold ' +
-                (source === s.id ? 'border-brand-700 bg-brand-50' : 'border-slate-200 bg-white')
+                (source === s.id ? 'border-brand-700 bg-brand-50 dark:bg-brand-950/60' : 'border-line bg-surface')
               }
             >
               {s.icon} {s.label}

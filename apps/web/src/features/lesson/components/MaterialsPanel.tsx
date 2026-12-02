@@ -29,7 +29,7 @@ export function MaterialsPanel({
   if (!materialIds.length) return null
   return (
     <section className="space-y-2">
-      <h2 className="text-sm font-bold uppercase text-slate-500">{t('player.materials')}</h2>
+      <h2 className="text-sm font-bold uppercase text-ink-soft">{t('player.materials')}</h2>
       <ul className="space-y-2">
         {materialIds.map((id) => {
           const lm = lesson.materials.find((m) => m.id === id)
@@ -43,7 +43,7 @@ export function MaterialsPanel({
               key={id}
               className={cn(
                 'flex flex-wrap items-center gap-2 rounded-xl border p-2.5',
-                ok ? 'border-green-200 bg-green-50' : lm.required ? 'border-amber-200 bg-amber-50' : 'border-slate-200 bg-white',
+                ok ? 'border-green-200 bg-green-50 dark:bg-green-950/40' : lm.required ? 'border-amber-200 bg-amber-50 dark:bg-amber-950/40' : 'border-line bg-surface',
               )}
             >
               <span aria-hidden className="text-xl">

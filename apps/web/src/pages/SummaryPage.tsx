@@ -27,12 +27,12 @@ export function SummaryPage() {
       <motion.h1 initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-center text-3xl font-extrabold">
         🎉 {t('summary.title')}
       </motion.h1>
-      <p className="text-center text-slate-600">{tr(lesson.title, locale)}</p>
+      <p className="text-center text-ink-muted">{tr(lesson.title, locale)}</p>
 
       <Card>
         <h2 className="mb-2 font-bold">{t('summary.stars')}</h2>
         {score.stars.length === 0 ? (
-          <p className="text-sm text-slate-500">—</p>
+          <p className="text-sm text-ink-soft">—</p>
         ) : (
           <ul className="space-y-2">
             {score.stars.map((s, i) => (
@@ -53,7 +53,7 @@ export function SummaryPage() {
       <Card className="space-y-3">
         <div className="flex items-baseline justify-between">
           <h2 className="font-bold">{t('summary.score')}</h2>
-          <p className="text-2xl font-extrabold text-brand-700">{Math.round(score.total)}</p>
+          <p className="text-2xl font-extrabold text-accent-ink">{Math.round(score.total)}</p>
         </div>
         <p className="font-semibold">{t(`summary.level_${score.level}`)}</p>
         {CRITERIA.map((c) => (

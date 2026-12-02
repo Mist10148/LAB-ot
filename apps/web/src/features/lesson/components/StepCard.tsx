@@ -25,12 +25,12 @@ export function StepCard({ step, stage }: { step: Step; stage: string }) {
         <button
           onClick={() => speak(`${title}. ${text}`, locale)}
           aria-label={t('ai.speak')}
-          className="rounded-full bg-brand-50 p-3 text-brand-700 hover:bg-brand-100"
+          className="rounded-full bg-brand-50 dark:bg-brand-950/60 p-3 text-accent-ink hover:bg-brand-100"
         >
           <Volume2 className="size-5" />
         </button>
       </div>
-      <p className="text-lg leading-relaxed text-slate-800">{text}</p>
+      <p className="text-lg leading-relaxed text-ink">{text}</p>
       {step.teacherOnly && <Badge tone="warn">{t('player.teacherOnly')}</Badge>}
     </div>
   )

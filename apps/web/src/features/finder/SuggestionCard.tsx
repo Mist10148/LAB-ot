@@ -48,7 +48,7 @@ export function SuggestionCard({ s }: { s: Suggestion }) {
       </div>
 
       {subs.length > 0 && (
-        <ul className="space-y-0.5 text-sm text-slate-700">
+        <ul className="space-y-0.5 text-sm text-ink-muted">
           {subs.map((r) => (
             <li key={r.materialId}>
               ↔ {t('finder.uses', { item: name(r.via), role: name(r.materialId) })}
@@ -58,7 +58,7 @@ export function SuggestionCard({ s }: { s: Suggestion }) {
       )}
 
       {s.missing.length > 0 && (
-        <div className="rounded-xl bg-amber-50 p-3 text-sm">
+        <div className="rounded-xl bg-amber-50 dark:bg-amber-950/40 p-3 text-sm">
           <p className="font-bold text-amber-900">{t('finder.missing')}</p>
           <ul className="mt-1 space-y-0.5">
             {s.missing.map((r) => (
@@ -73,7 +73,7 @@ export function SuggestionCard({ s }: { s: Suggestion }) {
         </div>
       )}
 
-      <p className="text-xs text-slate-500">{tr(s.entry.competency, locale)}</p>
+      <p className="text-xs text-ink-soft">{tr(s.entry.competency, locale)}</p>
 
       {s.entry.hasLesson ? (
         <Link to={`/lessons/${s.entry.id}?tier=${s.tier}`} className="block">

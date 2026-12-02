@@ -155,7 +155,7 @@ export function AiTeacherPanel({
 
   return (
     <Sheet open={open} onClose={onClose} title={t('ai.title')}>
-      <p className="mb-2 text-xs text-slate-500">{t('ai.disclaimer')}</p>
+      <p className="mb-2 text-xs text-ink-soft">{t('ai.disclaimer')}</p>
       {offlineNote && (
         <Badge tone="warn" className="mb-2">
           <WifiOff className="size-3.5" /> {offlineNote}
@@ -168,7 +168,7 @@ export function AiTeacherPanel({
               <button
                 key={k}
                 onClick={() => void ask(t(k))}
-                className="rounded-full border border-brand-600 px-3 py-1.5 text-sm font-semibold text-brand-700"
+                className="rounded-full border border-brand-600 px-3 py-1.5 text-sm font-semibold text-accent-ink"
               >
                 {t(k)}
               </button>
@@ -180,18 +180,18 @@ export function AiTeacherPanel({
             <div
               className={cn(
                 'max-w-[85%] rounded-2xl px-3 py-2 text-base',
-                m.role === 'user' ? 'bg-brand-700 text-white' : 'bg-slate-100 text-slate-900',
+                m.role === 'user' ? 'bg-brand-700 text-white' : 'bg-surface-2 text-ink',
               )}
             >
               {m.role === 'assistant' && (
-                <p className="mb-0.5 flex items-center gap-1 text-[11px] font-bold text-brand-700">
+                <p className="mb-0.5 flex items-center gap-1 text-[11px] font-bold text-accent-ink">
                   <Bot className="size-3.5" /> {t('ai.label')}
                 </p>
               )}
               {m.text || (busy && i === messages.length - 1 ? '…' : '')}
               {m.role === 'assistant' && m.text && (
                 <span className="mt-1 flex gap-3">
-                  <button onClick={() => speak(m.text, locale)} aria-label={t('ai.speak')} className="text-slate-500">
+                  <button onClick={() => speak(m.text, locale)} aria-label={t('ai.speak')} className="text-ink-soft">
                     <Volume2 className="size-4" />
                   </button>
                   {!m.offline && (
@@ -199,7 +199,7 @@ export function AiTeacherPanel({
                       onClick={() => report(i)}
                       aria-label={m.reported ? t('ai.reported') : t('ai.report')}
                       disabled={m.reported}
-                      className={cn('flex items-center gap-1 text-slate-500', m.reported && 'text-ok')}
+                      className={cn('flex items-center gap-1 text-ink-soft', m.reported && 'text-ok')}
                     >
                       <Flag className="size-4" />
                       {m.reported && <span className="text-xs font-semibold">{t('ai.reported')}</span>}
@@ -222,7 +222,7 @@ export function AiTeacherPanel({
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder={t('ai.placeholder')}
-          className="min-h-12 flex-1 rounded-xl border border-slate-300 px-3"
+          className="min-h-12 flex-1 rounded-xl border border-line px-3"
           aria-label={t('ai.placeholder')}
         />
         {allowVoice && canListen() && (

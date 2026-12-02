@@ -13,7 +13,7 @@ export function RouteError() {
   return (
     <div role="alert" className="mx-auto flex max-w-md flex-col items-center gap-4 px-4 py-16 text-center">
       <h1 className="text-2xl font-extrabold">{t('errors.crashTitle')}</h1>
-      <p className="text-slate-600">{t('errors.crashBody')}</p>
+      <p className="text-ink-muted">{t('errors.crashBody')}</p>
       <div className="flex gap-2">
         <Button onClick={() => window.location.reload()}>
           <RefreshCw className="size-5" /> {t('errors.reload')}

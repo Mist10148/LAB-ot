@@ -75,7 +75,7 @@ export function CameraView({
                 <span
                   className={cn(
                     'absolute -top-7 left-0 whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-bold shadow',
-                    forbidden ? 'bg-danger text-white' : 'bg-sun-300 text-slate-900',
+                    forbidden ? 'bg-danger text-white' : 'bg-sun-300 text-ink',
                   )}
                 >
                   {m?.icon} {name}

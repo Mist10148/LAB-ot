@@ -80,7 +80,7 @@ export function TeacherPage() {
           {t('teacher.groups')} ({sessions.length})
         </h2>
         {sessions.length === 0 ? (
-          <p className="text-sm text-slate-500">{t('teacher.noSessions')}</p>
+          <p className="text-sm text-ink-soft">{t('teacher.noSessions')}</p>
         ) : (
           <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {sessions.map((s) => {
@@ -91,17 +91,17 @@ export function TeacherPage() {
                 <li key={s.id}>
                   <button
                     onClick={() => setSelected(s)}
-                    className="w-full rounded-xl border border-slate-200 p-3 text-left hover:border-brand-500"
+                    className="w-full rounded-xl border border-line p-3 text-left hover:border-brand-500"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-bold">{s.groupName}</span>
                       <Badge tone={STATUS_TONE[st]}>{t(STATUS_KEY[st])}</Badge>
                     </div>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-ink-soft">
                       {lesson ? tr(lesson.title, locale) : s.lessonId}
                       {step && ` · ${tr(step.title, locale)}`}
                     </p>
-                    {s.score && <p className="mt-1 text-sm font-semibold text-brand-700">{Math.round(s.score.total)} / 100 · ⭐ {s.score.stars.length}</p>}
+                    {s.score && <p className="mt-1 text-sm font-semibold text-accent-ink">{Math.round(s.score.total)} / 100 · ⭐ {s.score.stars.length}</p>}
                   </button>
                 </li>
               )
@@ -132,7 +132,7 @@ export function TeacherPage() {
           <ol className="list-decimal space-y-1 pl-5 text-sm">
             {mistakes.map((m) => (
               <li key={m.checkId}>
-                {checkLabel(m.checkId, locale)} <span className="text-slate-500">×{m.count}</span>
+                {checkLabel(m.checkId, locale)} <span className="text-ink-soft">×{m.count}</span>
               </li>
             ))}
           </ol>
@@ -143,7 +143,7 @@ export function TeacherPage() {
         <Card className="space-y-2">
           <div className="flex items-center justify-between">
             <h2 className="font-bold">{selected.groupName}</h2>
-            <button className="text-sm text-slate-500 underline" onClick={() => setSelected(null)}>
+            <button className="text-sm text-ink-soft underline" onClick={() => setSelected(null)}>
               ✕
             </button>
           </div>
@@ -161,7 +161,7 @@ export function TeacherPage() {
               </li>
             </ul>
           ) : (
-            <p className="text-sm text-slate-500">{t(STATUS_KEY[groupStatus(selected)])}</p>
+            <p className="text-sm text-ink-soft">{t(STATUS_KEY[groupStatus(selected)])}</p>
           )}
         </Card>
       )}

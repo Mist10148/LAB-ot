@@ -27,7 +27,7 @@ export function ColorGuideOverlay({
   return (
     <>
       <div
-        className="absolute rounded-md border-2 border-dashed border-white/90 bg-white/10"
+        className="absolute rounded-md border-2 border-dashed border-white/90 bg-surface/10"
         style={{ left: pct(guide.white.x), top: pct(guide.white.y), width: pct(guide.white.w), height: pct(guide.white.h) }}
       >
         <span className="absolute left-1 top-0.5 text-[10px] font-bold text-white drop-shadow">{t('player.whiteBox')}</span>
@@ -45,11 +45,11 @@ export function ColorGuideOverlay({
             )}
             style={{ left: pct(r.x), top: pct(r.y), width: pct(r.w), height: pct(r.h) }}
           >
-            <span className="absolute -top-6 rounded bg-sun-300 px-1.5 text-xs font-extrabold text-slate-900">
+            <span className="absolute -top-6 rounded bg-sun-300 px-1.5 text-xs font-extrabold text-ink">
               {tr(r.label, locale)}
             </span>
             {band && (
-              <span className="rounded bg-white/90 px-1 text-[10px] font-bold text-slate-900">
+              <span className="rounded bg-surface/90 px-1 text-[10px] font-bold text-ink">
                 <span className="mr-0.5 inline-block size-2 rounded-full" style={{ background: `rgb(${band.rgb.join(',')})` }} />
                 {tr(band.name, locale)}
                 {reading?.uncertain && ' ?'}

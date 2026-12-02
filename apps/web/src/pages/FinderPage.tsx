@@ -91,7 +91,7 @@ export function FinderPage() {
         )}
       </div>
       {scanning && (
-        <p className="text-xs text-slate-500" aria-live="polite">
+        <p className="text-xs text-ink-soft" aria-live="polite">
           {detector.status === 'loading' && t('finder.detectorLoading')}
           {detector.status === 'ready' && `${detector.backend?.toUpperCase()} · ${detector.ms} ms`}
           {detector.status === 'error' && t('finder.detectorError', { error: detector.error })}
@@ -103,7 +103,7 @@ export function FinderPage() {
           <h2 className="font-bold">{t('finder.inventory')}</h2>
           {inventory.size > 0 && (
             <button
-              className="text-xs font-semibold text-slate-500 underline"
+              className="text-xs font-semibold text-ink-soft underline"
               onClick={() => {
                 clear()
                 setSeen(new Map())
@@ -115,7 +115,7 @@ export function FinderPage() {
           )}
         </div>
         {inventory.size === 0 ? (
-          <p className="text-sm text-slate-500">{t('finder.inventoryEmpty')}</p>
+          <p className="text-sm text-ink-soft">{t('finder.inventoryEmpty')}</p>
         ) : (
           <div className="flex flex-wrap gap-2">
             {[...inventory.values()].map((item) => {
@@ -136,7 +136,7 @@ export function FinderPage() {
           </div>
         )}
         <details>
-          <summary className="cursor-pointer py-2 text-sm font-bold text-brand-700">{t('finder.addItems')}</summary>
+          <summary className="cursor-pointer py-2 text-sm font-bold text-accent-ink">{t('finder.addItems')}</summary>
           <div className="pt-2">
             <MaterialPicker have={have} onToggle={(id, on) => (on ? add(id) : toggle(id, false))} />
           </div>
@@ -144,7 +144,7 @@ export function FinderPage() {
       </Card>
 
       {suggestions.length === 0 ? (
-        <p className="text-center text-sm text-slate-500">{t('finder.noResults')}</p>
+        <p className="text-center text-sm text-ink-soft">{t('finder.noResults')}</p>
       ) : (
         TIERS.map(({ tier, key }) => {
           const list = suggestions.filter((s) => s.tier === tier)
@@ -152,7 +152,7 @@ export function FinderPage() {
           return (
             <section key={tier} className="space-y-3">
               <h2 className="text-lg font-extrabold">
-                {t(key)} <span className="text-slate-400">({list.length})</span>
+                {t(key)} <span className="text-ink-soft">({list.length})</span>
               </h2>
               {list.map((s) => (
                 <SuggestionCard key={s.entry.id} s={s} />

@@ -43,11 +43,11 @@ export function ReflectionPanel({
       {reflections.map((r) => {
         const submitted = answers[r.id] !== undefined
         return (
-          <fieldset key={r.id} className="space-y-2 rounded-2xl bg-white p-3 ring-1 ring-slate-200" disabled={submitted}>
+          <fieldset key={r.id} className="space-y-2 rounded-2xl bg-surface p-3 ring-1 ring-line" disabled={submitted}>
             <legend className="px-1 font-bold">{tr(r.prompt, locale)}</legend>
             {r.type === 'short' ? (
               <textarea
-                className="min-h-20 w-full rounded-xl border border-slate-300 p-2"
+                className="min-h-20 w-full rounded-xl border border-line p-2"
                 placeholder={t('player.yourAnswer')}
                 value={(draft[r.id] as string) ?? ''}
                 onChange={(e) => setDraft({ ...draft, [r.id]: e.target.value })}
@@ -65,7 +65,7 @@ export function ReflectionPanel({
                       aria-pressed={on}
                       className={cn(
                         'min-h-11 rounded-xl border-2 px-3 text-sm font-semibold',
-                        on ? 'border-brand-700 bg-brand-50' : 'border-slate-200',
+                        on ? 'border-brand-700 bg-brand-50 dark:bg-brand-950/60' : 'border-line',
                         graded && correct && 'ring-2 ring-ok',
                       )}
                     >
@@ -92,7 +92,7 @@ export function ReflectionPanel({
           {t('player.reflectionSubmit')}
         </Button>
       )}
-      {!submittedAll && !ready && <p className="text-center text-sm text-slate-500">{t('player.reflectionAll')}</p>}
+      {!submittedAll && !ready && <p className="text-center text-sm text-ink-soft">{t('player.reflectionAll')}</p>}
     </div>
   )
 }

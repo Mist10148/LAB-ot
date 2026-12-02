@@ -32,7 +32,7 @@ export function SafetyNotes({
             key={id}
             className={cn(
               'flex items-center gap-3 rounded-2xl border-2 p-3',
-              done ? 'border-green-200 bg-green-50' : 'border-amber-300 bg-amber-50',
+              done ? 'border-green-200 bg-green-50 dark:bg-green-950/40' : 'border-amber-300 bg-amber-50 dark:bg-amber-950/40',
             )}
           >
             {done ? (
