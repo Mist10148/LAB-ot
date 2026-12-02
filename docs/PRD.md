@@ -456,3 +456,69 @@ Priority uses MoSCoW: **M** = Must (needed for the hackathon MVP), **S** = Shoul
 |----|-------------|----------|
 | FR-120 | Each lesson has a printable list of improvised materials with **estimated costs in PHP**. | S |
 | FR-121 | A coordinator can tick the materials the school has and see which lessons and modes are possible. | C |
+
+---
+
+## 10. Non-functional requirements
+
+| ID | Category | Requirement | Target |
+|----|----------|-------------|--------|
+| NFR-01 | Device support | Runs on Android phones with Chrome, from entry-level devices (2–3 GB RAM, Android 10+) upward | Usable on the team's lowest-spec test phone |
+| NFR-02 | Device support | Runs on school laptops (Chrome/Edge) for the teacher dashboard and Virtual Mode | Latest two major browser versions |
+| NFR-03 | iOS | Works on iOS Safari without WebXR (marker or plain 3D fallback) | Core lesson flow works |
+| NFR-04 | Performance | Detection model size | ≤ 6 MB (quantized, 320 px input) |
+| NFR-05 | Performance | Detection latency per inference on a mid-range phone | ≤ 150 ms (WebGPU) / ≤ 400 ms (WASM) |
+| NFR-06 | Performance | "Check my step" result (offline rules) | ≤ 1.5 s |
+| NFR-07 | Performance | AI Teacher first response (online, streaming) | ≤ 4 s to first words on 4G |
+| NFR-08 | Performance | First load of the app shell on 4G | ≤ 5 s; later loads ≤ 2 s from cache |
+| NFR-09 | Size | Total offline cache for one lesson (shell + model + 3D assets) | ≤ 25 MB |
+| NFR-10 | Offline | All non-AI features work with no network | 100% of lesson steps completable offline |
+| NFR-11 | Reliability | Assessment events are never lost on network failure | Outbox with retry; idempotent upserts |
+| NFR-12 | Accuracy | Object detection on unseen test images | mAP@0.5 ≥ 0.80; per-class recall ≥ 0.85 for required items |
+| NFR-13 | Accuracy | pH color range classification under classroom light with reference card | ≥ 85% correct range |
+| NFR-14 | Usability | A new group completes "join + choose lesson + mode" without help | ≤ 2 minutes |
+| NFR-15 | Usability | Touch targets and text readable at arm's length | Targets ≥ 48 px; body text ≥ 16 px |
+| NFR-16 | Accessibility | Color is never the only signal (icons + text for status); WCAG 2.1 AA contrast | AA |
+| NFR-17 | Localization | No hardcoded UI strings; all strings in locale files | 100% of strings |
+| NFR-18 | Privacy | No faces or personal data sent to the AI provider; frames are cropped/blurred to the work area | See [PRIVACY-AND-SAFETY](PRIVACY-AND-SAFETY.md) |
+| NFR-19 | Privacy | Student groups are identified by group name + class code only; no student names required | — |
+| NFR-20 | Security | AI keys live only in Supabase Edge Function secrets; Row Level Security on all tables | No secrets in client bundle |
+| NFR-21 | Security | HTTPS only (camera and WebXR require a secure context) | — |
+| NFR-22 | Cost | AI calls only on question or "Check" (never per frame); per-group rate limit | ≤ 6 calls/min/group |
+| NFR-23 | Maintainability | TypeScript strict mode; lesson files validated by schema | CI fails on schema errors |
+| NFR-24 | Portability | AI provider swappable without code changes (env config) | Switch tested for both providers |
+
+---
+
+## 11. Scope: MVP, stretch, and roadmap
+
+### 11.1 MVP (must ship for Demo Day)
+
+- PWA shell: installable, offline cache, three languages (FR-01–05, FR-100–101, FR-110–113).
+- Red-cabbage pH module in **Full Kit**, **Improvised**, and **Virtual** modes.
+- On-device detection with AR labels and a materials checklist (FR-10–14).
+- Step verification with rule checks and pH color reading (FR-20–22, FR-24).
+- Predictions and safety warnings (FR-30–33).
+- Fill the gap with at least one virtual material (FR-40–44).
+- AI Teacher with chat and push-to-talk voice, context-aware, hint ladder, offline hints, swappable provider (FR-50–55, FR-58).
+- Teacher dashboard: class, join code, live status, process scores (FR-70–72, FR-75).
+- Group-based process assessment with event logging and offline sync.
+- APK (Trusted Web Activity) and web build. Complete documentation.
+
+### 11.2 Stretch (if time allows, in priority order)
+
+1. Simple circuits module, including **Paper Mode** (FR-60–64).
+2. Stars and class goals from Challenge Mode (FR-90, FR-93).
+3. Common-mistakes summary, competency mapping, and CSV export (FR-74, FR-76, FR-77).
+4. Teacher AI settings per lesson (FR-56) and lesson duplication (FR-81).
+5. Printable low-cost kit guide (FR-120).
+6. Vision-AI second opinion for uncertain checks (FR-23).
+
+### 11.3 Roadmap (after the hackathon)
+
+| Horizon | Items |
+|---------|-------|
+| Next | Full lesson builder (FR-80–84); more chemistry lessons (density, solubility, chemical vs physical change); PPE detection |
+| Later | Biology lessons (microscope-free cell models, plant transpiration); physics (pendulum, simple machines) using phone sensors |
+| Later | Teacher community lesson library; division-level reports; more languages (Cebuano, Waray, Ilocano) |
+| Research | On-device small language model for fully offline AI Teacher; Hiligaynon speech recognition |
