@@ -1,0 +1,478 @@
+{
+  "$comment": "Sinag Lab material ontology. detectClasses lists detector class names (v0 = COCO) that count as this material. substitutes = other material IDs that can replace this one, with quality 1.0 exact / 0.8 good / 0.5 workable. See docs/EXPERIMENT-FINDER.md.",
+  "version": 1,
+  "materials": [
+    {
+      "id": "container_clear",
+      "name": { "en": "Clear cup or glass", "fil": "Malinaw na baso", "hil": "Matin-aw nga baso" },
+      "category": "container",
+      "icon": "🥤",
+      "detectClasses": ["cup", "wine glass", "beaker", "cup_clear"],
+      "roleLabel": { "en": "beaker", "fil": "beaker", "hil": "beaker" },
+      "substitutes": [
+        { "id": "bottle", "quality": 0.8 },
+        { "id": "bowl", "quality": 0.5 }
+      ],
+      "virtual": true,
+      "estimatedCostPHP": 5
+    },
+    {
+      "id": "bottle",
+      "name": { "en": "Plastic bottle", "fil": "Plastik na bote", "hil": "Plastik nga bote" },
+      "category": "container",
+      "icon": "🍶",
+      "detectClasses": ["bottle"],
+      "roleLabel": { "en": "flask", "fil": "flask", "hil": "flask" },
+      "substitutes": [{ "id": "container_clear", "quality": 0.5 }],
+      "virtual": true,
+      "estimatedCostPHP": 0
+    },
+    {
+      "id": "bowl",
+      "name": { "en": "Bowl", "fil": "Mangkok", "hil": "Yahong" },
+      "category": "container",
+      "icon": "🥣",
+      "detectClasses": ["bowl"],
+      "roleLabel": { "en": "basin", "fil": "palanggana", "hil": "palanggana" },
+      "substitutes": [{ "id": "container_clear", "quality": 0.5 }],
+      "virtual": true,
+      "estimatedCostPHP": 0
+    },
+    {
+      "id": "measuring_cup",
+      "name": { "en": "Measuring cup", "fil": "Panukat na tasa", "hil": "Takal nga tasa" },
+      "category": "container",
+      "icon": "🧪",
+      "detectClasses": ["measuring_cup", "graduated_cylinder"],
+      "roleLabel": { "en": "graduated cylinder", "fil": "graduated cylinder", "hil": "graduated cylinder" },
+      "substitutes": [{ "id": "container_clear", "quality": 0.5 }],
+      "virtual": true,
+      "estimatedCostPHP": 35
+    },
+    {
+      "id": "funnel",
+      "name": { "en": "Funnel", "fil": "Embudo", "hil": "Embudo" },
+      "category": "tool",
+      "icon": "🔻",
+      "detectClasses": ["funnel"],
+      "substitutes": [{ "id": "bottle", "quality": 0.8 }],
+      "virtual": true,
+      "estimatedCostPHP": 15
+    },
+    {
+      "id": "spoon",
+      "name": { "en": "Spoon", "fil": "Kutsara", "hil": "Kutsara" },
+      "category": "tool",
+      "icon": "🥄",
+      "detectClasses": ["spoon"],
+      "roleLabel": { "en": "stirring rod", "fil": "panghalo", "hil": "panghalo" },
+      "substitutes": [{ "id": "metal_utensil", "quality": 0.8 }],
+      "virtual": true,
+      "estimatedCostPHP": 0
+    },
+    {
+      "id": "metal_utensil",
+      "name": { "en": "Fork or knife (metal)", "fil": "Tinidor o kutsilyo", "hil": "Tinidor ukon kutsilyo" },
+      "category": "tool",
+      "icon": "🍴",
+      "detectClasses": ["fork", "knife"],
+      "substitutes": [{ "id": "spoon", "quality": 0.8 }],
+      "virtual": false,
+      "estimatedCostPHP": 0
+    },
+    {
+      "id": "plastic_spoon",
+      "name": { "en": "Plastic spoon", "fil": "Plastik na kutsara", "hil": "Plastik nga kutsara" },
+      "category": "tool",
+      "icon": "🥄",
+      "detectClasses": ["plastic_spoon"],
+      "substitutes": [{ "id": "pencil", "quality": 0.5 }],
+      "virtual": true,
+      "estimatedCostPHP": 2
+    },
+    {
+      "id": "red_cabbage",
+      "name": { "en": "Red cabbage (extract)", "fil": "Pulang repolyo", "hil": "Pula nga repolyo" },
+      "category": "indicator",
+      "icon": "🥬",
+      "detectClasses": ["cabbage"],
+      "roleLabel": { "en": "pH indicator", "fil": "pH indicator", "hil": "pH indicator" },
+      "substitutes": [],
+      "virtual": true,
+      "estimatedCostPHP": 40
+    },
+    {
+      "id": "water",
+      "name": { "en": "Clean water", "fil": "Malinis na tubig", "hil": "Limpyo nga tubig" },
+      "category": "liquid",
+      "icon": "💧",
+      "detectClasses": [],
+      "substitutes": [],
+      "virtual": true,
+      "estimatedCostPHP": 0
+    },
+    {
+      "id": "warm_water",
+      "name": { "en": "Warm water (teacher)", "fil": "Maligamgam na tubig (guro)", "hil": "Mainit-init nga tubig (maestra)" },
+      "category": "liquid",
+      "icon": "♨️",
+      "detectClasses": [],
+      "substitutes": [],
+      "virtual": true,
+      "estimatedCostPHP": 0
+    },
+    {
+      "id": "ice",
+      "name": { "en": "Ice", "fil": "Yelo", "hil": "Yelo" },
+      "category": "substance",
+      "icon": "🧊",
+      "detectClasses": [],
+      "substitutes": [],
+      "virtual": true,
+      "estimatedCostPHP": 5
+    },
+    {
+      "id": "vinegar",
+      "name": { "en": "Vinegar", "fil": "Suka", "hil": "Suka" },
+      "category": "acid",
+      "icon": "🫙",
+      "detectClasses": [],
+      "substitutes": [{ "id": "citrus", "quality": 0.8 }],
+      "virtual": true,
+      "estimatedCostPHP": 15
+    },
+    {
+      "id": "citrus",
+      "name": { "en": "Calamansi or lemon", "fil": "Kalamansi o lemon", "hil": "Lemonsito ukon lemon" },
+      "category": "acid",
+      "icon": "🍋",
+      "detectClasses": ["orange", "calamansi"],
+      "roleLabel": { "en": "acid", "fil": "asido", "hil": "asido" },
+      "substitutes": [{ "id": "vinegar", "quality": 0.8 }],
+      "virtual": true,
+      "estimatedCostPHP": 20
+    },
+    {
+      "id": "baking_soda",
+      "name": { "en": "Baking soda", "fil": "Baking soda", "hil": "Baking soda" },
+      "category": "base",
+      "icon": "🧂",
+      "detectClasses": ["baking_soda"],
+      "roleLabel": { "en": "base", "fil": "base", "hil": "base" },
+      "substitutes": [],
+      "virtual": true,
+      "estimatedCostPHP": 15
+    },
+    {
+      "id": "soap",
+      "name": { "en": "Soap or dishwashing liquid", "fil": "Sabon", "hil": "Habon" },
+      "category": "base",
+      "icon": "🧼",
+      "detectClasses": [],
+      "substitutes": [],
+      "virtual": true,
+      "estimatedCostPHP": 10
+    },
+    {
+      "id": "effervescent_tablet",
+      "name": { "en": "Effervescent tablet", "fil": "Effervescent na tableta", "hil": "Effervescent nga tableta" },
+      "category": "substance",
+      "icon": "💊",
+      "detectClasses": [],
+      "substitutes": [{ "id": "baking_soda", "quality": 0.8 }],
+      "virtual": true,
+      "estimatedCostPHP": 15
+    },
+    {
+      "id": "salt",
+      "name": { "en": "Salt", "fil": "Asin", "hil": "Asin" },
+      "category": "substance",
+      "icon": "🧂",
+      "detectClasses": [],
+      "substitutes": [{ "id": "sugar", "quality": 0.8 }],
+      "virtual": true,
+      "estimatedCostPHP": 5
+    },
+    {
+      "id": "sugar",
+      "name": { "en": "Sugar", "fil": "Asukal", "hil": "Kalamay" },
+      "category": "substance",
+      "icon": "🍬",
+      "detectClasses": [],
+      "substitutes": [{ "id": "salt", "quality": 0.8 }],
+      "virtual": true,
+      "estimatedCostPHP": 5
+    },
+    {
+      "id": "sand",
+      "name": { "en": "Sand or soil", "fil": "Buhangin o lupa", "hil": "Balas ukon duta" },
+      "category": "substance",
+      "icon": "🏖️",
+      "detectClasses": [],
+      "substitutes": [],
+      "virtual": true,
+      "estimatedCostPHP": 0
+    },
+    {
+      "id": "cooking_oil",
+      "name": { "en": "Cooking oil", "fil": "Mantika", "hil": "Mantika" },
+      "category": "liquid",
+      "icon": "🫗",
+      "detectClasses": [],
+      "substitutes": [],
+      "virtual": true,
+      "estimatedCostPHP": 10
+    },
+    {
+      "id": "cloth",
+      "name": { "en": "Clean cloth or tissue", "fil": "Malinis na tela o tissue", "hil": "Limpyo nga panapton ukon tissue" },
+      "category": "tool",
+      "icon": "🧻",
+      "detectClasses": [],
+      "roleLabel": { "en": "filter paper", "fil": "filter paper", "hil": "filter paper" },
+      "substitutes": [],
+      "virtual": true,
+      "estimatedCostPHP": 5
+    },
+    {
+      "id": "balloon",
+      "name": { "en": "Balloon", "fil": "Lobo", "hil": "Lobo" },
+      "category": "tool",
+      "icon": "🎈",
+      "detectClasses": ["balloon"],
+      "substitutes": [{ "id": "plastic_bag", "quality": 0.5 }],
+      "virtual": true,
+      "estimatedCostPHP": 5
+    },
+    {
+      "id": "plastic_bag",
+      "name": { "en": "Small plastic bag", "fil": "Maliit na plastik", "hil": "Gamay nga supot" },
+      "category": "tool",
+      "icon": "🛍️",
+      "detectClasses": [],
+      "substitutes": [],
+      "virtual": false,
+      "estimatedCostPHP": 1
+    },
+    {
+      "id": "string",
+      "name": { "en": "String or rubber band", "fil": "Tali o goma", "hil": "Higot ukon goma" },
+      "category": "tool",
+      "icon": "🧵",
+      "detectClasses": [],
+      "substitutes": [],
+      "virtual": false,
+      "estimatedCostPHP": 1
+    },
+    {
+      "id": "tape",
+      "name": { "en": "Tape", "fil": "Tape", "hil": "Tape" },
+      "category": "tool",
+      "icon": "🩹",
+      "detectClasses": [],
+      "substitutes": [{ "id": "string", "quality": 0.5 }],
+      "virtual": false,
+      "estimatedCostPHP": 10
+    },
+    {
+      "id": "battery",
+      "name": { "en": "Battery (dry cell)", "fil": "Baterya", "hil": "Baterya" },
+      "category": "electric",
+      "icon": "🔋",
+      "detectClasses": ["battery_cell"],
+      "substitutes": [],
+      "virtual": true,
+      "estimatedCostPHP": 25
+    },
+    {
+      "id": "wire",
+      "name": { "en": "Wire", "fil": "Kawad", "hil": "Kawad" },
+      "category": "electric",
+      "icon": "〰️",
+      "detectClasses": ["wire"],
+      "substitutes": [{ "id": "foil", "quality": 0.5 }],
+      "virtual": true,
+      "estimatedCostPHP": 10
+    },
+    {
+      "id": "foil",
+      "name": { "en": "Aluminium foil", "fil": "Aluminum foil", "hil": "Aluminum foil" },
+      "category": "electric",
+      "icon": "🪙",
+      "detectClasses": ["foil"],
+      "substitutes": [],
+      "virtual": false,
+      "estimatedCostPHP": 10
+    },
+    {
+      "id": "bulb",
+      "name": { "en": "Small bulb or LED", "fil": "Maliit na bombilya o LED", "hil": "Gamay nga bombilya ukon LED" },
+      "category": "electric",
+      "icon": "💡",
+      "detectClasses": ["bulb", "led"],
+      "substitutes": [],
+      "virtual": true,
+      "estimatedCostPHP": 15
+    },
+    {
+      "id": "switch",
+      "name": { "en": "Switch (or paper clip)", "fil": "Switch (o paper clip)", "hil": "Switch (ukon paper clip)" },
+      "category": "electric",
+      "icon": "🔘",
+      "detectClasses": ["switch"],
+      "substitutes": [{ "id": "paper_clips", "quality": 0.8 }],
+      "virtual": true,
+      "estimatedCostPHP": 10
+    },
+    {
+      "id": "paper_clips",
+      "name": { "en": "Paper clips", "fil": "Paper clip", "hil": "Paper clip" },
+      "category": "tool",
+      "icon": "📎",
+      "detectClasses": [],
+      "substitutes": [],
+      "virtual": true,
+      "estimatedCostPHP": 5
+    },
+    {
+      "id": "coins",
+      "name": { "en": "Coins", "fil": "Barya", "hil": "Sinsilyo" },
+      "category": "tool",
+      "icon": "🪙",
+      "detectClasses": [],
+      "substitutes": [],
+      "virtual": true,
+      "estimatedCostPHP": 0
+    },
+    {
+      "id": "pencil",
+      "name": { "en": "Pencil", "fil": "Lapis", "hil": "Lapis" },
+      "category": "tool",
+      "icon": "✏️",
+      "detectClasses": [],
+      "substitutes": [{ "id": "spoon", "quality": 0.8 }],
+      "virtual": true,
+      "estimatedCostPHP": 5
+    },
+    {
+      "id": "iron_nail",
+      "name": { "en": "Iron nail", "fil": "Pako", "hil": "Lansang" },
+      "category": "tool",
+      "icon": "📍",
+      "detectClasses": [],
+      "substitutes": [],
+      "virtual": true,
+      "estimatedCostPHP": 2
+    },
+    {
+      "id": "magnet",
+      "name": { "en": "Magnet", "fil": "Magnet", "hil": "Magnet" },
+      "category": "tool",
+      "icon": "🧲",
+      "detectClasses": [],
+      "substitutes": [],
+      "virtual": true,
+      "estimatedCostPHP": 20
+    },
+    {
+      "id": "mirror",
+      "name": { "en": "Small mirror", "fil": "Maliit na salamin", "hil": "Gamay nga salamin" },
+      "category": "tool",
+      "icon": "🪞",
+      "detectClasses": ["mirror"],
+      "substitutes": [{ "id": "spoon", "quality": 0.5 }],
+      "virtual": true,
+      "estimatedCostPHP": 20
+    },
+    {
+      "id": "flashlight",
+      "name": { "en": "Flashlight", "fil": "Flashlight", "hil": "Flashlight" },
+      "category": "tool",
+      "icon": "🔦",
+      "detectClasses": [],
+      "substitutes": [{ "id": "phone", "quality": 1.0 }],
+      "virtual": true,
+      "estimatedCostPHP": 50
+    },
+    {
+      "id": "phone",
+      "name": { "en": "Phone (timer / flashlight)", "fil": "Cellphone", "hil": "Cellphone" },
+      "category": "tool",
+      "icon": "📱",
+      "detectClasses": ["cell phone"],
+      "substitutes": [],
+      "virtual": false,
+      "estimatedCostPHP": 0
+    },
+    {
+      "id": "timer",
+      "name": { "en": "Timer or clock", "fil": "Timer o orasan", "hil": "Timer ukon orasan" },
+      "category": "tool",
+      "icon": "⏱️",
+      "detectClasses": ["clock"],
+      "substitutes": [{ "id": "phone", "quality": 1.0 }],
+      "virtual": true,
+      "estimatedCostPHP": 0
+    },
+    {
+      "id": "potted_plant",
+      "name": { "en": "Potted plant", "fil": "Halaman sa paso", "hil": "Tanom sa paso" },
+      "category": "living",
+      "icon": "🪴",
+      "detectClasses": ["potted plant"],
+      "substitutes": [{ "id": "vegetable", "quality": 0.5 }],
+      "virtual": false,
+      "estimatedCostPHP": 0
+    },
+    {
+      "id": "vegetable",
+      "name": { "en": "Leafy vegetable", "fil": "Gulay", "hil": "Utan" },
+      "category": "living",
+      "icon": "🥦",
+      "detectClasses": ["broccoli", "carrot"],
+      "substitutes": [],
+      "virtual": false,
+      "estimatedCostPHP": 15
+    },
+    {
+      "id": "fruit",
+      "name": { "en": "Fruit", "fil": "Prutas", "hil": "Prutas" },
+      "category": "living",
+      "icon": "🍎",
+      "detectClasses": ["apple", "banana", "orange"],
+      "substitutes": [],
+      "virtual": false,
+      "estimatedCostPHP": 15
+    },
+    {
+      "id": "scissors",
+      "name": { "en": "Scissors (teacher)", "fil": "Gunting (guro)", "hil": "Gunting (maestra)" },
+      "category": "tool",
+      "icon": "✂️",
+      "detectClasses": ["scissors"],
+      "substitutes": [],
+      "virtual": false,
+      "estimatedCostPHP": 0
+    },
+    {
+      "id": "reference_card",
+      "name": { "en": "White reference card", "fil": "Puting reference card", "hil": "Puti nga reference card" },
+      "category": "tool",
+      "icon": "⬜",
+      "detectClasses": ["reference_card"],
+      "substitutes": [],
+      "virtual": false,
+      "estimatedCostPHP": 2
+    }
+  ],
+  "forbidden": [
+    {
+      "detectClass": "bleach_bottle",
+      "reason": {
+        "en": "Bleach is never allowed. Mixed with acids like vinegar it releases toxic chlorine gas.",
+        "fil": "Bawal ang bleach. Kapag nahalo sa suka, naglalabas ito ng nakalalasong chlorine gas.",
+        "hil": "Indi pwede ang bleach. Kon masagol sa suka, maggwa ang makahilo nga chlorine gas."
+      }
+    }
+  ]
+}
