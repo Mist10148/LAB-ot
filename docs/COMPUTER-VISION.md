@@ -26,6 +26,7 @@ Classes are kept **small and lesson-driven**. Each class maps to one or more les
 | 9 | `cabbage` | Red cabbage (leaf or head) | indicator_source | Both |
 | 10 | `reference_card` | Printed Sinag Lab white card | calibration | Both |
 | 11 | `marker_mat` | Printed ArUco marker mat | anchor | Both |
+| 12 | `bleach_bottle` | Common household bleach bottles | **forbidden** (safety rule) | Both |
 
 Stretch (circuits module): `battery_cell`, `bulb`, `led`, `wire`, `switch`, `foil`, `fruit_cell`.
 
