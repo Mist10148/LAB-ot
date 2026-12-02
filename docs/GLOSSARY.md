@@ -1,0 +1,89 @@
+# Glossary
+
+Terms used across the Sinag Lab documentation. Where it helps, the Filipino (FIL) and Hiligaynon (HIL) words used in the app are listed. Native speakers should review the translations.
+
+## Science terms
+
+| Term | Meaning | FIL | HIL |
+|------|---------|-----|-----|
+| Acid | A substance with pH below 7; tastes sour (never taste in lab!) | Asido | Asido |
+| Base | A substance with pH above 7; feels slippery (e.g. soap) | Base | Base |
+| Neutral | pH about 7; neither acidic nor basic (e.g. pure water) | Neutral | Neutral |
+| pH | A scale from 0 to 14 showing how acidic or basic a solution is | pH | pH |
+| Indicator | A substance that changes color depending on pH | Indikador | Indikador |
+| Anthocyanin | The colored pigment in red cabbage that acts as an indicator | Antosyanin | Antosyanin |
+| Solution | A mixture where one substance is dissolved in another | Solusyon | Solusyon |
+| Prediction | What you expect will happen, before you do it | Hula / prediksyon | Tagna |
+| Observation | What you actually see happen | Obserbasyon | Obserbasyon |
+| Circuit | A closed path that electric current flows through | Sirkito | Sirkito |
+| Conductor | A material that lets electricity flow (e.g. metal) | Konduktor | Konduktor |
+| Insulator | A material that blocks electricity (e.g. plastic) | Insulator | Insulator |
+| Series / parallel | Components connected one after another / side by side on separate paths | Serye / parallel | Serye / parallel |
+| Short circuit | A path with almost no resistance that skips the load; dangerous heating | Short circuit | Short circuit |
+
+## Product terms
+
+| Term | Meaning |
+|------|---------|
+| **Sinag Lab** | The product. *Sinag* means "ray of light" in Filipino. |
+| **AI Teacher / "Sinag"** | The AI lab partner students talk or chat with |
+| **Mode** | How materials are provided: Full Kit, Improvised, Paper, or Virtual |
+| **Full Kit Mode** | Using standard lab equipment |
+| **Improvised Mode** | Using household substitutes (cups, spoons, calamansi) |
+| **Paper Mode** | Drawing the setup on paper; the app simulates it in AR |
+| **Virtual Mode** | Entire experiment in AR or 3D |
+| **Fill the gap** | Adding a virtual material to a real setup when one is missing |
+| **Check my step** | Button that runs the step's rule checks |
+| **Rule check** | A declarative test for a step (presence, count, color, order, safety) |
+| **Hint ladder** | The AI Teacher's escalation: guiding question → hint → explanation |
+| **Reference card** | Printed white card used to correct colors and position cups |
+| **Marker mat** | Printed sheet with ArUco markers used to anchor virtual objects |
+| **Process-based assessment** | Scoring how students worked (safety, procedure, predictions, self-correction), not just answers |
+| **Self-correction** | Fixing a failed step without a hint |
+| **Stars** | Rewards for good process in Challenge Mode |
+| **Class goal** | A shared target for the whole class, used instead of leaderboards |
+| **Lesson file** | JSON document that defines an experiment ([LESSON-SPEC](LESSON-SPEC.md)) |
+| **Join code** | 6-character code groups use to join a class |
+
+## Technical terms
+
+| Term | Meaning |
+|------|---------|
+| **PWA** | Progressive Web App: a website that installs and works offline like an app |
+| **TWA** | Trusted Web Activity: packages a PWA as an Android APK |
+| **Service worker** | Background script that caches files for offline use |
+| **IndexedDB / Dexie** | Browser database / a library that makes it easy to use |
+| **Outbox** | Local queue of changes waiting to be synced to the server |
+| **YOLO** | "You Only Look Once", a fast object-detection model family |
+| **ONNX / ONNX Runtime Web** | Portable model format / library that runs it in the browser |
+| **WebGPU / WASM** | Fast GPU compute in the browser / portable CPU code in the browser |
+| **mAP, precision, recall** | Detection accuracy metrics: overall quality, share of detections that are right, share of real objects found |
+| **Multi-frame confirmation** | Counting a detection only if it appears in several recent frames |
+| **WebXR / hit-test** | Browser AR API / finding real surfaces to place virtual objects on |
+| **ArUco marker** | Black-and-white square code that a camera can locate precisely |
+| **CIELAB (Lab), ΔE** | A color space close to human perception / the distance between two colors |
+| **White-patch correction** | Adjusting colors so a known white area appears white |
+| **Netlist** | List of circuit components and how they connect |
+| **MNA** | Modified Nodal Analysis, a method to solve circuit voltages and currents |
+| **LLM** | Large language model (the AI Teacher's brain) |
+| **Adapter (LLM)** | Code layer that lets us switch AI providers by configuration |
+| **Edge Function** | Server-side function on Supabase (used to protect API keys) |
+| **RLS** | Row Level Security: database rules for who can see each row |
+| **JWT** | Signed login token that carries the user's role |
+| **SSE** | Server-Sent Events, used to stream AI replies |
+
+## Education and policy terms
+
+| Term | Meaning |
+|------|---------|
+| **DepEd** | Department of Education (Philippines) |
+| **MATATAG** | DepEd's revised K–10 curriculum, rolled out from SY 2024–2025 |
+| **MELC** | Most Essential Learning Competencies (earlier DepEd competency list) |
+| **Learning competency** | A specific skill or knowledge students should show |
+| **DO** | DepEd Order (policy issuance) |
+| **RA 10173** | Data Privacy Act of 2012 |
+| **RA 12027** | 2024 law on the language of instruction for Kindergarten to Grade 3 |
+| **NPC** | National Privacy Commission |
+| **PIA** | Privacy Impact Assessment |
+| **Normalized gain (*g*)** | Learning gain relative to the maximum possible: (post − pre) / (100 − pre) |
+| **Cohen's *d*** | Effect size: how big a difference is, in standard deviations |
