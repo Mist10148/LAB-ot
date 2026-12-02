@@ -8,13 +8,22 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from '../_shared/cors.ts'
 import { getAdapter } from './adapters.ts'
 import { buildSystemPrompt, clean, hintRung, LIMITS, normalizeHistory, validatePayload } from './prompt.ts'
-import type { TutorPayload } from './types.ts'
+import {
+  buildSecondOpinionPrompt,
+  isSecondOpinion,
+  parseSecondOpinion,
+  type SecondOpinionPayload,
+  validateSecondOpinion,
+} from './second-opinion.ts'
+import type { LLMAdapter, TutorPayload } from './types.ts'
 
 const env = (k: string) => Deno.env.get(k) ?? undefined
 const MAX_TOKENS = Number(env('LLM_MAX_OUTPUT_TOKENS') ?? 400)
 const RATE_PER_MIN = Number(env('LLM_RATE_LIMIT_PER_GROUP_PER_MIN') ?? 6)
 // Demo deployments may allow signed-in devices that have not joined a class yet.
 const ALLOW_UNJOINED = env('AI_ALLOW_UNJOINED') === 'true'
+// Second opinion on low-confidence colour checks (P4-12): off unless enabled server-side too.
+const SECOND_OPINION = env('AI_SECOND_OPINION') === 'true'
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
@@ -38,12 +47,75 @@ Deno.serve(async (req) => {
     if (!group && !teacher && !ALLOW_UNJOINED) return json(403, { error: 'join a class first' })
 
     // ---- payload
-    let payload: TutorPayload
+    let body: unknown
     try {
-      payload = await req.json()
+      body = await req.json()
     } catch {
       return json(400, { error: 'invalid json' })
     }
+
+    let adapter: LLMAdapter
+    try {
+      adapter = getAdapter(env)
+    } catch (e) {
+      console.error('ai-teacher:', (e as Error).message)
+      return json(500, { error: 'server not configured' })
+    }
+
+    // ---- rate limit: reserve the slot first, then count (no race, fails closed)
+    const reserve = async (model: string): Promise<string | Response> => {
+      const { data: slot, error: slotErr } = await admin
+        .from('ai_usage')
+        .insert({ group_id: user.id, provider: adapter.provider, model })
+        .select('id')
+        .single()
+      if (slotErr || !slot) return json(503, { error: 'try again' })
+      const since = new Date(Date.now() - 60_000).toISOString()
+      const { count, error: countErr } = await admin
+        .from('ai_usage')
+        .select('id', { count: 'exact', head: true })
+        .eq('group_id', user.id)
+        .gte('ts', since)
+      if (countErr || count === null || count > RATE_PER_MIN) {
+        await admin.from('ai_usage').delete().eq('id', slot.id)
+        return json(429, { error: 'rate limited' })
+      }
+      return slot.id as string
+    }
+
+    // ---- second opinion: one short JSON verdict, not streamed
+    if (isSecondOpinion(body)) {
+      if (!SECOND_OPINION) return json(404, { error: 'not enabled' })
+      const so = body as SecondOpinionPayload
+      const bad = validateSecondOpinion(so)
+      if (bad) return json(400, { error: bad })
+      const model = env('LLM_MODEL')
+      if (!model) return json(500, { error: 'server not configured' })
+      const slotId = await reserve(model)
+      if (slotId instanceof Response) return slotId
+      let text = ''
+      try {
+        for await (const chunk of adapter.stream({
+          system: buildSecondOpinionPrompt(so),
+          messages: [{ role: 'user', text: `Check ${clean(so.region, 40)}.` }],
+          image: so.image,
+          maxOutputTokens: 120,
+          model,
+        }))
+          text += chunk
+      } catch (e) {
+        console.error('ai-teacher second opinion error', (e as Error).message)
+        return json(502, { error: 'provider_error' })
+      } finally {
+        await admin
+          .from('ai_usage')
+          .update({ tokens_out: Math.round(text.length / 4) })
+          .eq('id', slotId)
+      }
+      return json(200, parseSecondOpinion(text))
+    }
+
+    const payload = body as TutorPayload
     const invalid = validatePayload(payload)
     if (invalid) return json(400, { error: invalid })
 
@@ -54,31 +126,9 @@ Deno.serve(async (req) => {
       console.error('ai-teacher: LLM_MODEL is not set')
       return json(500, { error: 'server not configured' })
     }
-    let adapter
-    try {
-      adapter = getAdapter(env)
-    } catch (e) {
-      console.error('ai-teacher:', (e as Error).message)
-      return json(500, { error: 'server not configured' })
-    }
-
-    // ---- rate limit: reserve the slot first, then count (no race, fails closed)
-    const { data: slot, error: slotErr } = await admin
-      .from('ai_usage')
-      .insert({ group_id: user.id, provider: adapter.provider, model })
-      .select('id')
-      .single()
-    if (slotErr || !slot) return json(503, { error: 'try again' })
-    const since = new Date(Date.now() - 60_000).toISOString()
-    const { count, error: countErr } = await admin
-      .from('ai_usage')
-      .select('id', { count: 'exact', head: true })
-      .eq('group_id', user.id)
-      .gte('ts', since)
-    if (countErr || count === null || count > RATE_PER_MIN) {
-      await admin.from('ai_usage').delete().eq('id', slot.id)
-      return json(429, { error: 'rate limited' })
-    }
+    const slotId = await reserve(model)
+    if (slotId instanceof Response) return slotId
+    const slot = { id: slotId }
 
     const question = clean(payload.question, LIMITS.question)
     const messages = [...normalizeHistory(payload.history), { role: 'user' as const, text: question }]
