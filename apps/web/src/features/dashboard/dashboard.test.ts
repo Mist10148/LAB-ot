@@ -1,7 +1,7 @@
 import { makeEvent } from '@/features/assessment/events'
 import type { SessionRecord } from '@/lib/db'
 import { classAverages, groupStatus, mostFailedChecks } from './aggregate'
-import { sessionsToCsv } from './csv'
+import { cell, sessionsToCsv } from './csv'
 import { buildDemoSession } from './demo'
 
 describe('groupStatus', () => {
@@ -49,5 +49,18 @@ describe('demo data, averages and CSV', () => {
     expect(lines[0]).toMatch(/^group,lesson,mode,status,safety/)
     expect(lines).toHaveLength(3)
     expect(lines[1].startsWith('"Grupo, ""A"""')).toBe(true)
+  })
+})
+
+describe('csv cell (B-39)', () => {
+  it('neutralises spreadsheet formulas typed as group names', () => {
+    expect(cell('=HYPERLINK("http://x","y")')).toBe(`"'=HYPERLINK(""http://x"",""y"")"`)
+    expect(cell('+1')).toBe("'+1")
+    expect(cell('@SUM(A1)')).toBe("'@SUM(A1)")
+  })
+  it('keeps numbers (including negatives) and quotes carriage returns', () => {
+    expect(cell(-5)).toBe('-5')
+    expect(cell('a\rb')).toBe('"a\rb"')
+    expect(cell('Grupo 3')).toBe('Grupo 3')
   })
 })
