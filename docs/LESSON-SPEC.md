@@ -81,6 +81,7 @@ Each material describes **what role it plays** and how each mode provides it.
 ```json
 {
   "id": "container",
+  "materialIds": ["container_clear"],
   "name": { "en": "Container (beaker)", "fil": "Lalagyan (beaker)", "hil": "Sudlanan (beaker)" },
   "quantity": 5,
   "required": true,
@@ -100,6 +101,7 @@ Each material describes **what role it plays** and how each mode provides it.
 
 | Field | Meaning |
 |-------|---------|
+| `materialIds` | One or more generic IDs from the shared ontology `lessons/materials.json` that satisfy this material. The Experiment Finder and the detector mapping use these IDs (see [EXPERIMENT-FINDER §3](EXPERIMENT-FINDER.md#3-material-ontology)) |
 | `required` | If true, the lesson cannot proceed without it (real, substitute, or virtual) |
 | `byMode.*.detectClasses` | Detector classes that satisfy this material in that mode |
 | `substitutes` | Suggestions shown when the material is missing |
@@ -237,7 +239,28 @@ These options help the AI Teacher stay on topic. Teachers can override `defaultH
 
 Prices are **estimates** and should be updated per locality.
 
-## 12. Validation and authoring
+## 12. Catalog entries (Experiment Finder)
+
+Every experiment, with or without a full lesson, has an entry in `lessons/catalog.json`:
+
+```json
+{
+  "id": "baking-soda-balloon",
+  "title": { "en": "Baking soda balloon", "fil": "Lobo ng baking soda", "hil": "Lobo sang baking soda" },
+  "subject": "chemistry",
+  "grades": [6, 10],
+  "safety": "S1",
+  "required": ["bottle", "baking_soda", "vinegar", "balloon", "spoon"],
+  "optional": ["funnel"],
+  "competency": { "en": "Describe the indicators of a chemical reaction such as the release of gas (G10 Q3)" },
+  "summary": { "en": "Mix baking soda and vinegar in a bottle and watch the gas inflate a balloon." },
+  "hasLesson": true
+}
+```
+
+`required` and `optional` contain **material IDs** from `lessons/materials.json`. The Finder scores entries as described in [EXPERIMENT-FINDER §4](EXPERIMENT-FINDER.md#4-scoring-explainable).
+
+## 13. Validation and authoring
 
 - `lessons/schema/lesson.schema.json` is the source of truth. CI validates every `lesson.json` against it with Ajv.
 - Additional lint rules:
