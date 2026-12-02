@@ -151,3 +151,76 @@ flowchart LR
 - A group can complete the red-cabbage lesson with real materials in Improvised mode on the demo phone, **fully offline**.
 - The color reader gives the correct range for all 5 cups under normal classroom light.
 - A planted bleach bottle triggers the blocking alert.
+
+---
+
+## Phase 4: AI Teacher
+
+**Goal:** a context-aware AI Teacher with chat and voice that follows the hint ladder, works in three languages, and degrades gracefully offline.
+
+- [ ] **P4-01** Edge Function `ai-teacher`: JWT verification, class membership check, CORS, and error handling. *Owner:* BE · *Effort:* M · *Depends:* P0-14
+- [ ] **P4-02** Provider-agnostic adapter interface plus `GeminiAdapter` (default) and `AnthropicAdapter`. Select provider and model only through env vars. *Owner:* BE · *Effort:* M · *Depends:* P4-01
+- [ ] **P4-03** Streaming responses (SSE) from the Edge Function to the client. *Owner:* BE · *Effort:* S · *Depends:* P4-02
+- [ ] **P4-04** System prompt builder from the lesson's `aiTeacher` options, the language, and the hint level ([AI-TEACHER §5](AI-TEACHER.md#5-system-prompt-template)). *Owner:* BE/CP · *Effort:* M
+- [ ] **P4-05** Client context builder: crop to the work area, run the face check and blur, downscale to ≤ 768 px, and add detections, failed rules, color reading, and history. *Owner:* FE · *Effort:* M · *Depends:* P3-07
+- [ ] **P4-06** Chat panel UI: bottom sheet, streaming text, "Sinag (AI)" label, Report button, and suggested questions. *Owner:* FE · *Effort:* M
+- [ ] **P4-07** Push-to-talk voice input (SpeechRecognition with a per-language locale) and read-aloud replies (speechSynthesis with voice matching). *Owner:* FE · *Effort:* M · *Depends:* P0-13
+- [ ] **P4-08** Hint ladder logic: track `hintsUsedThisStep`, set thresholds from the teacher's hint level, and log `hint_used` events. *Owner:* FE/BE · *Effort:* S
+- [ ] **P4-09** Rate limiting per group (`ai_usage` table), plus caps on output tokens and image size. *Owner:* BE · *Effort:* S
+- [ ] **P4-10** Client-side unsafe-reply filter that replaces unsafe content with a safe message. *Owner:* FE · *Effort:* S
+- [ ] **P4-11** Offline fallback: detect offline or error and switch to the prepared hints with an "Offline" badge. *Owner:* FE · *Effort:* S · *Depends:* P3-11
+- [ ] **P4-12** Optional "second opinion" call when rule confidence is low (advisory, behind a feature flag). *Owner:* BE · *Effort:* S
+- [ ] **P4-13** Pre-generate Hiligaynon (and Filipino, if no device voice) audio clips for fixed lesson text. *Owner:* CP · *Effort:* M
+- [ ] **P4-14** Build the AI evaluation set: 30 scenarios plus 20 red-team prompts ([TESTING §4](TESTING-AND-EVALUATION.md#4-ai-teacher-evaluation)). *Owner:* CP · *Effort:* M
+
+**Exit criteria**
+
+- A student can ask by voice (EN/FIL) or by chat (EN/FIL/HIL) and get a reply that mentions their actual setup.
+- The first reply on a step is a guiding question, and answers to predictions are never given.
+- The provider can be switched between Gemini and Claude by changing env vars only.
+- With airplane mode on, prepared hints appear instead.
+
+---
+
+## Phase 5: Virtual Mode and "fill the gap"
+
+**Goal:** mixed reality. Missing materials can be added virtually, and the whole experiment can run with virtual materials only.
+
+- [ ] **P5-01** 3D assets: cup, beaker, dropper, extract jar, liquid sources (calamansi, vinegar, water, baking soda, soap). Low-poly GLB, ≤ 300 KB each, original or CC-licensed (record in CREDITS). *Owner:* DD/FE · *Effort:* L
+- [ ] **P5-02** Liquid color shader/material that animates between the colors in the lesson's color table. *Owner:* FE · *Effort:* M
+- [ ] **P5-03** WebXR scene: enter AR, place the experiment tray with hit-test, and handle session start/end. *Owner:* FE · *Effort:* M · *Depends:* P0-11
+- [ ] **P5-04** Marker-mat fallback: anchor the tray to the ArUco mat over the camera feed. *Owner:* FE · *Effort:* M · *Depends:* P0-12
+- [ ] **P5-05** Plain 3D fallback: R3F canvas with orbit controls and the same interactions. *Owner:* FE · *Effort:* S
+- [ ] **P5-06** Interactions: drag the dropper from a source to a cup, play the pour animation, and get the result from the lesson's result table. *Owner:* FE · *Effort:* M · *Depends:* P5-02
+- [ ] **P5-07** "Fill the gap" flow: when a required material is missing, offer substitute / add virtual / skip, and place the virtual item next to the real setup. *Owner:* FE · *Effort:* M · *Depends:* P2-11
+- [ ] **P5-08** Mixed observations: virtual results count as observations with `source: virtual`, and the assessment does not penalize them. *Owner:* FE · *Effort:* S
+- [ ] **P5-09** Mode selection screen showing the teacher-allowed modes and the device capabilities ([PRD §8.2](PRD.md#82-mode-selection-logic)). *Owner:* FE · *Effort:* S
+
+**Exit criteria**
+
+- Virtual Mode completes the red-cabbage lesson on an ARCore phone (WebXR), on an iPhone or older Android (marker or 3D), and on a laptop (3D).
+- In Improvised mode, removing the baking soda triggers the "fill the gap" offer, and the virtual baking soda shows the predicted color.
+
+---
+
+## Phase 6: Assessment and teacher dashboard
+
+**Goal:** process events are recorded, scored, synced, and visible to the teacher.
+
+- [ ] **P6-01** Supabase migrations for all tables in [DATA-MODEL §3](DATA-MODEL.md#3-tables-postgres-supabase). *Owner:* BE · *Effort:* M · *Depends:* P0-06
+- [ ] **P6-02** Custom access token hook that adds `user_role` and `class_id`, plus RLS policies and RLS tests. *Owner:* BE · *Effort:* M · *Depends:* P6-01
+- [ ] **P6-03** Teacher auth (email) and class creation with a unique 6-character join code. *Owner:* BE/FE · *Effort:* M
+- [ ] **P6-04** Group join flow: anonymous sign-in → `join_class(code, group_name)` RPC, with a name warning (no full names). *Owner:* BE/FE · *Effort:* M
+- [ ] **P6-05** Assignment creation: lesson, allowed modes, AI language, hint level, and voice toggle. *Owner:* FE · *Effort:* S
+- [ ] **P6-06** Event logger for all event types in [ASSESSMENT §3](ASSESSMENT.md#3-events-we-record), written to Dexie and the outbox. *Owner:* FE · *Effort:* M
+- [ ] **P6-07** Sync service: flush the outbox (online event, focus, interval, Background Sync), idempotent upsert, and backoff. *Owner:* FE/BE · *Effort:* M · *Depends:* P6-06
+- [ ] **P6-08** Scoring module (shared TypeScript) for the rubric formulas and stars, with unit tests. Server-side recompute. *Owner:* BE · *Effort:* M
+- [ ] **P6-09** Student summary screen: stars, process feedback per criterion, and a "what you did well" message. *Owner:* FE · *Effort:* S · *Depends:* P6-08
+- [ ] **P6-10** Dashboard live grid: groups, current step, and status (on track / stuck / safety) via Supabase Realtime. *Owner:* FE · *Effort:* M · *Depends:* P6-07
+- [ ] **P6-11** Dashboard group detail (event timeline) and scores table with per-criterion values. *Owner:* FE · *Effort:* M
+
+**Exit criteria**
+
+- A teacher creates a class, groups join by code, and the teacher watches live progress.
+- After the lesson, process scores appear on the dashboard and match the hand-computed scores.
+- Events recorded offline appear on the dashboard after reconnecting, with no duplicates.
