@@ -25,7 +25,8 @@ export const useSettings = create<SettingsState>()(
       groupName: '',
       grade: null,
       classCode: '',
-      teacherSupervision: false,
+      // Lessons are teacher-directed (DepEd DO 006 s. 2026), so S2 experiments are shown by default.
+      teacherSupervision: true,
       hintLevel: 'balanced',
       privacyAccepted: false,
       setLocale: (locale) => {
