@@ -1,0 +1,511 @@
+import { useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { LogOut, Plus, Target, Trash2 } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Segmented } from '@/components/ui/segmented'
+import { lessons, tr } from '@/content'
+import type { Mode } from '@/content/types'
+import { signOut, teacherSignIn, teacherSignUp, useAuth } from '@/lib/auth'
+import { useSettings, type HintLevel } from '@/lib/settings'
+import { cn } from '@/lib/utils'
+import {
+  createAssignment,
+  createClass,
+  createGoal,
+  deleteAssignment,
+  goalProgress,
+  listAssignments,
+  listClasses,
+  listGoals,
+  setJoinOpen,
+  type AiLanguage,
+  type Assignment,
+  type ClassRow,
+  type Goal,
+  type GoalMetric,
+} from './api'
+
+const input =
+  'min-h-12 w-full rounded-xl border border-line bg-surface px-3 text-base focus:border-brand-600 focus:outline-none'
+const MODES: Mode[] = ['full_kit', 'improvised', 'virtual']
+const errText = (e: unknown) =>
+  e instanceof Error
+    ? e.message
+    : typeof e === 'object' && e && 'message' in e
+      ? String(e.message)
+      : 'error'
+
+function AuthCard() {
+  const { t } = useTranslation()
+  const [mode, setMode] = useState<'in' | 'up'>('in')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [name, setName] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState<string | null>(null)
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault()
+    setBusy(true)
+    setMsg(null)
+    const r =
+      mode === 'in'
+        ? await teacherSignIn(email, password)
+        : await teacherSignUp(email, password, name)
+    setBusy(false)
+    if (!r.ok) setMsg(r.message)
+    else if (mode === 'up' && !useAuth.getState().userId) setMsg(t('teacherx.checkEmail'))
+  }
+
+  return (
+    <Card className="mx-auto max-w-md space-y-4">
+      <div>
+        <h2 className="text-lg font-bold">{t('teacherx.signInTitle')}</h2>
+        <p className="text-sm text-ink-muted">{t('teacherx.signInBody')}</p>
+      </div>
+      <Segmented
+        options={[
+          { value: 'in', label: t('teacherx.signIn') },
+          { value: 'up', label: t('teacherx.signUp') },
+        ]}
+        value={mode}
+        onChange={setMode}
+      />
+      <form onSubmit={submit} className="space-y-3">
+        {mode === 'up' && (
+          <input
+            className={input}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder={t('teacherx.displayName')}
+            aria-label={t('teacherx.displayName')}
+          />
+        )}
+        <input
+          className={input}
+          type="email"
+          required
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder={t('teacherx.email')}
+          aria-label={t('teacherx.email')}
+        />
+        <input
+          className={input}
+          type="password"
+          required
+          minLength={8}
+          autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder={t('teacherx.password')}
+          aria-label={t('teacherx.password')}
+        />
+        {msg && (
+          <p role="alert" className="text-sm text-ink-muted">
+            {msg}
+          </p>
+        )}
+        <Button type="submit" block disabled={busy}>
+          {mode === 'in' ? t('teacherx.signIn') : t('teacherx.signUp')}
+        </Button>
+      </form>
+    </Card>
+  )
+}
+
+function AssignmentForm({
+  classId,
+  onCreated,
+}: {
+  classId: string
+  onCreated: (a: Assignment) => void
+}) {
+  const { t } = useTranslation()
+  const locale = useSettings((s) => s.locale)
+  const [lessonId, setLessonId] = useState(lessons[0]?.id ?? '')
+  const [modes, setModes] = useState<Mode[]>(MODES)
+  const [hint, setHint] = useState<HintLevel>('balanced')
+  const [lang, setLang] = useState<AiLanguage>('auto')
+  const [voice, setVoice] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault()
+    if (!modes.length) return
+    setBusy(true)
+    setErr(null)
+    try {
+      onCreated(
+        await createAssignment({
+          classId,
+          lessonId,
+          allowedModes: modes,
+          hintLevel: hint,
+          aiLanguage: lang,
+          allowVoice: voice,
+          opensAt: null,
+          closesAt: null,
+        }),
+      )
+    } catch (e2) {
+      setErr(errText(e2))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-3 rounded-2xl bg-surface-2 p-3">
+      <select
+        className={input}
+        value={lessonId}
+        onChange={(e) => setLessonId(e.target.value)}
+        aria-label={t('teacherx.lesson')}
+      >
+        {lessons.map((l) => (
+          <option key={l.id} value={l.id}>
+            {tr(l.title, locale)}
+          </option>
+        ))}
+      </select>
+      <fieldset className="flex flex-wrap gap-2">
+        <legend className="mb-1 text-xs font-bold text-ink-soft">{t('teacherx.modes')}</legend>
+        {MODES.map((m) => (
+          <label
+            key={m}
+            className="flex items-center gap-2 rounded-xl bg-surface px-3 py-2 text-sm"
+          >
+            <input
+              type="checkbox"
+              className="size-4 accent-brand-700"
+              checked={modes.includes(m)}
+              onChange={(e) =>
+                setModes((cur) => (e.target.checked ? [...cur, m] : cur.filter((x) => x !== m)))
+              }
+            />
+            {t(`lessons.mode_${m}`)}
+          </label>
+        ))}
+      </fieldset>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <label className="space-y-1 text-xs font-bold text-ink-soft">
+          {t('settings.hintLevel')}
+          <select
+            className={input}
+            value={hint}
+            onChange={(e) => setHint(e.target.value as HintLevel)}
+          >
+            {(['strict', 'balanced', 'supportive'] as const).map((h) => (
+              <option key={h} value={h}>
+                {t(`settings.hint_${h}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="space-y-1 text-xs font-bold text-ink-soft">
+          {t('teacherx.aiLanguage')}
+          <select
+            className={input}
+            value={lang}
+            onChange={(e) => setLang(e.target.value as AiLanguage)}
+          >
+            <option value="auto">{t('settings.theme_system')}</option>
+            <option value="en">English</option>
+            <option value="fil">Filipino</option>
+            <option value="hil">Hiligaynon</option>
+          </select>
+        </label>
+      </div>
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          className="size-4 accent-brand-700"
+          checked={voice}
+          onChange={(e) => setVoice(e.target.checked)}
+        />
+        {t('teacherx.allowVoice')}
+      </label>
+      {err && <p className="text-sm text-danger">{err}</p>}
+      <Button type="submit" size="sm" disabled={busy || !modes.length}>
+        <Plus className="size-4" aria-hidden /> {t('teacherx.assign')}
+      </Button>
+    </form>
+  )
+}
+
+function GoalPanel({ classId }: { classId: string }) {
+  const { t } = useTranslation()
+  const [goal, setGoal] = useState<Goal | null>(null)
+  const [progress, setProgress] = useState(0)
+  const [title, setTitle] = useState('')
+  const [metric, setMetric] = useState<GoalMetric>('process_stars')
+  const [target, setTarget] = useState(30)
+
+  useEffect(() => {
+    let off = false
+    listGoals(classId)
+      .then(async (gs) => {
+        if (off) return
+        setGoal(gs[0] ?? null)
+        if (gs[0]) setProgress(await goalProgress(gs[0].id))
+      })
+      .catch(() => {})
+    return () => {
+      off = true
+    }
+  }, [classId])
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault()
+    if (!title.trim() || target < 1) return
+    try {
+      const g = await createGoal({ classId, title: title.trim(), metric, target })
+      setGoal(g)
+      setProgress(await goalProgress(g.id))
+      setTitle('')
+    } catch {
+      // keep the form as is
+    }
+  }
+
+  return (
+    <div className="space-y-3">
+      <h3 className="flex items-center gap-2 font-bold">
+        <Target className="size-4 text-accent-ink" aria-hidden /> {t('challenge.classGoal')}
+      </h3>
+      {goal && (
+        <div className="rounded-2xl bg-sun-50 p-3 dark:bg-sun-700/15">
+          <p className="font-semibold">{goal.title}</p>
+          <p className="text-sm text-ink-muted">
+            {progress} / {goal.target} · {t(`teacherx.metric_${goal.metric}`)}
+          </p>
+        </div>
+      )}
+      <form onSubmit={submit} className="grid gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
+        <input
+          className={input}
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder={t('challenge.classGoalTitle')}
+          aria-label={t('teacherx.goalTitle')}
+        />
+        <select
+          className={input}
+          value={metric}
+          onChange={(e) => setMetric(e.target.value as GoalMetric)}
+          aria-label={t('teacherx.metric')}
+        >
+          {(['process_stars', 'safety_stars', 'lessons_completed'] as const).map((m) => (
+            <option key={m} value={m}>
+              {t(`teacherx.metric_${m}`)}
+            </option>
+          ))}
+        </select>
+        <input
+          className={cn(input, 'w-24')}
+          type="number"
+          min={1}
+          value={target}
+          onChange={(e) => setTarget(Number(e.target.value))}
+          aria-label={t('teacherx.target')}
+        />
+        <Button type="submit" variant="outline">
+          {t('teacherx.setGoal')}
+        </Button>
+      </form>
+    </div>
+  )
+}
+
+/**
+ * Teacher class tools (P6-03, P6-04, P6-05, P7-11): sign in, classes and join codes,
+ * assignments and the class goal. Renders nothing when Supabase is not configured.
+ */
+export function TeacherClassroom({
+  classId,
+  onClassChange,
+}: {
+  classId: string | null
+  onClassChange: (id: string | null) => void
+}) {
+  const { t } = useTranslation()
+  const locale = useSettings((s) => s.locale)
+  const role = useAuth((s) => s.role)
+  const email = useAuth((s) => s.email)
+  const [classes, setClasses] = useState<ClassRow[]>([])
+  const [assignments, setAssignments] = useState<Assignment[]>([])
+  const [newName, setNewName] = useState('')
+  const [newGrade, setNewGrade] = useState<number | ''>(7)
+  const [err, setErr] = useState<string | null>(null)
+  const current = classes.find((c) => c.id === classId) ?? null
+
+  const load = useCallback(async () => {
+    try {
+      const cs = await listClasses()
+      setClasses(cs)
+      if (cs.length && !cs.some((c) => c.id === classId)) onClassChange(cs[0].id)
+    } catch (e) {
+      setErr(errText(e))
+    }
+  }, [classId, onClassChange])
+
+  useEffect(() => {
+    if (role === 'teacher') void load()
+  }, [role, load])
+
+  useEffect(() => {
+    if (!classId || role !== 'teacher') return
+    let off = false
+    listAssignments(classId)
+      .then((as) => !off && setAssignments(as))
+      .catch(() => {})
+    return () => {
+      off = true
+    }
+  }, [classId, role])
+
+  if (role !== 'teacher') return <AuthCard />
+
+  async function addClass(e: React.FormEvent) {
+    e.preventDefault()
+    if (!newName.trim()) return
+    try {
+      const c = await createClass(newName.trim(), newGrade === '' ? null : newGrade)
+      setClasses((cs) => [...cs, c])
+      onClassChange(c.id)
+      setNewName('')
+    } catch (e2) {
+      setErr(errText(e2))
+    }
+  }
+
+  async function toggleJoin() {
+    if (!current) return
+    await setJoinOpen(current.id, !current.joinOpen)
+    setClasses((cs) => cs.map((c) => (c.id === current.id ? { ...c, joinOpen: !c.joinOpen } : c)))
+  }
+
+  return (
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <Card className="space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <p className="truncate text-sm text-ink-muted">{email}</p>
+          <Button size="sm" variant="ghost" onClick={() => void signOut()}>
+            <LogOut className="size-4" aria-hidden /> {t('teacherx.signOut')}
+          </Button>
+        </div>
+        {classes.length > 0 && (
+          <select
+            className={input}
+            value={classId ?? ''}
+            onChange={(e) => onClassChange(e.target.value || null)}
+            aria-label={t('teacherx.class')}
+          >
+            {classes.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+                {c.gradeLevel ? ` · G${c.gradeLevel}` : ''}
+              </option>
+            ))}
+          </select>
+        )}
+        {current && (
+          <div className="rounded-2xl bg-sinag p-4 text-center text-white">
+            <p className="text-xs font-bold uppercase tracking-wider text-sun-200">
+              {t('teacherx.joinCode')}
+            </p>
+            <p className="font-mono text-4xl font-extrabold tracking-[0.3em] sm:text-5xl">
+              {current.joinCode}
+            </p>
+            <p className="mt-1 text-xs text-white/80">{t('teacherx.joinHint')}</p>
+            <button
+              onClick={() => void toggleJoin()}
+              className="mt-2 text-xs font-semibold underline"
+            >
+              {current.joinOpen ? t('teacherx.closeJoin') : t('teacherx.openJoin')}
+            </button>
+          </div>
+        )}
+        <form onSubmit={addClass} className="flex gap-2">
+          <input
+            className={input}
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            placeholder={t('teacherx.newClass')}
+            aria-label={t('teacherx.newClass')}
+          />
+          <input
+            className={cn(input, 'w-20')}
+            type="number"
+            min={1}
+            max={12}
+            value={newGrade}
+            onChange={(e) => setNewGrade(e.target.value ? Number(e.target.value) : '')}
+            aria-label={t('settings.grade')}
+          />
+          <Button type="submit" variant="outline" aria-label={t('teacherx.newClass')}>
+            <Plus className="size-4" aria-hidden />
+          </Button>
+        </form>
+        {err && <p className="text-sm text-danger">{err}</p>}
+      </Card>
+
+      {current && (
+        <Card className="space-y-5">
+          <div className="space-y-3">
+            <h3 className="font-bold">{t('teacherx.assignments')}</h3>
+            {assignments.length === 0 ? (
+              <p className="text-sm text-ink-soft">{t('teacherx.noAssignments')}</p>
+            ) : (
+              <ul className="space-y-2">
+                {assignments.map((a) => {
+                  const l = lessons.find((x) => x.id === a.lessonId)
+                  return (
+                    <li
+                      key={a.id}
+                      className="flex items-center gap-2 rounded-2xl border border-line p-3"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-semibold">
+                          {l ? tr(l.title, locale) : a.lessonId}
+                        </p>
+                        <div className="mt-1 flex flex-wrap gap-1">
+                          {a.allowedModes.map((m) => (
+                            <Badge key={m}>{t(`lessons.mode_${m}`)}</Badge>
+                          ))}
+                          <Badge tone="info">{t(`settings.hint_${a.hintLevel}`)}</Badge>
+                        </div>
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        aria-label={t('teacherx.remove')}
+                        onClick={() =>
+                          void deleteAssignment(a.id).then(() =>
+                            setAssignments((as) => as.filter((x) => x.id !== a.id)),
+                          )
+                        }
+                      >
+                        <Trash2 className="size-4" aria-hidden />
+                      </Button>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+            <AssignmentForm
+              classId={current.id}
+              onCreated={(a) => setAssignments((as) => [...as, a])}
+            />
+          </div>
+          <GoalPanel classId={current.id} />
+        </Card>
+      )}
+    </div>
+  )
+}
