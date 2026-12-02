@@ -13,7 +13,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button, ButtonLink } from '@/components/ui/button'
 import { Card, CardText, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
-import { materialById, tr } from '@/content'
+import { getLesson, materialById, tr } from '@/content'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 import type { Availability, Suggestion } from './score'
@@ -34,6 +34,8 @@ export function SuggestionCard({ s, reason }: { s: Suggestion; reason?: string }
   const locale = useSettings((st) => st.locale)
   const name = (id?: string) => (id ? tr(materialById.get(id)?.name, locale) : '')
   const icon = (id: string) => materialById.get(id)?.icon
+  // Only lessons with a 3D/AR bench have a Virtual Mode; others fill gaps virtually in place.
+  const virtualMode = s.tier === 'virtual' && !!getLesson(s.entry.id)?.modes.includes('virtual')
   const haveCount = s.required.filter((r) => r.how === 'have' || r.how === 'substitute').length
   const chip = (r: Availability) => {
     if (r.how === 'have')
@@ -137,9 +139,9 @@ export function SuggestionCard({ s, reason }: { s: Suggestion; reason?: string }
         <ButtonLink
           to={`/lessons/${s.entry.id}?tier=${s.tier}`}
           block
-          variant={s.tier === 'virtual' ? 'secondary' : 'primary'}
+          variant={virtualMode ? 'secondary' : 'primary'}
         >
-          {s.tier === 'virtual' ? (
+          {virtualMode ? (
             <>
               <Sparkles className="size-4" aria-hidden /> {t('finder.tryVirtual')}
             </>
