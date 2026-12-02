@@ -5,10 +5,11 @@ import { Badge } from '@/components/ui/badge'
 import { ButtonLink } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { PageHeader } from '@/components/ui/page'
-import { catalogById, getChallenge, getLesson, missions, tr } from '@/content'
-import type { Locale, MissionNode } from '@/content/types'
+import { missions, tr } from '@/content'
+import type { MissionNode } from '@/content/types'
 import { LevelCard } from '@/features/challenge/LevelCard'
 import { missionStates, type NodeState } from '@/features/challenge/missions'
+import { nodeHref, nodeTitle } from '@/features/challenge/nodes'
 import { useChallenge } from '@/features/challenge/useChallenge'
 import { ClassGoal } from '@/features/challenge/ui'
 import { useSettings } from '@/lib/settings'
@@ -18,19 +19,6 @@ const KIND_ICON: Record<MissionNode['kind'], LucideIcon> = {
   lesson: BookOpen,
   bughunt: Bug,
   soon: Clock,
-}
-
-export function nodeTitle(node: MissionNode, locale: Locale): string {
-  if (node.kind === 'lesson') return tr(getLesson(node.lessonId)?.title, locale)
-  if (node.kind === 'bughunt')
-    return tr(getChallenge(node.lessonId, node.challengeId)?.title, locale)
-  return tr(catalogById.get(node.catalogId)?.title, locale)
-}
-
-export function nodeHref(node: MissionNode): string | null {
-  if (node.kind === 'lesson') return `/lessons/${node.lessonId}`
-  if (node.kind === 'bughunt') return `/challenge/${node.lessonId}/${node.challengeId}`
-  return null
 }
 
 function NodeDot({ node, state }: { node: MissionNode; state: NodeState }) {
