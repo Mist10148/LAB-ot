@@ -1,0 +1,219 @@
+/**
+ * Types for Sinag Lab content files (lessons/*.json).
+ * Spec: docs/LESSON-SPEC.md and docs/EXPERIMENT-FINDER.md
+ */
+
+export type Locale = 'en' | 'fil' | 'hil'
+export const LOCALES: Locale[] = ['en', 'fil', 'hil']
+
+/** Localized string. `en` is required; other languages fall back to `en`. */
+export type LStr = { en: string } & Partial<Record<Exclude<Locale, 'en'>, string>>
+
+export type Mode = 'full_kit' | 'improvised' | 'virtual'
+export type SafetyLevel = 'S1' | 'S2'
+export type Subject = 'chemistry' | 'physics' | 'biology'
+
+// ---------- Material ontology (lessons/materials.json) ----------
+
+export interface Substitute {
+  id: string
+  quality: number
+}
+
+export interface Material {
+  id: string
+  name: LStr
+  category: string
+  icon?: string
+  detectClasses: string[]
+  roleLabel?: LStr
+  substitutes: Substitute[]
+  virtual: boolean
+  estimatedCostPHP?: number
+}
+
+export interface ForbiddenItem {
+  detectClass: string
+  reason: LStr
+}
+
+export interface MaterialsFile {
+  version: number
+  materials: Material[]
+  forbidden: ForbiddenItem[]
+}
+
+// ---------- Experiment catalog (lessons/catalog.json) ----------
+
+export interface CatalogEntry {
+  id: string
+  title: LStr
+  subject: Subject
+  grades: number[]
+  safety: SafetyLevel
+  durationMinutes: number
+  required: string[]
+  optional: string[]
+  competency: LStr
+  summary: LStr
+  hasLesson: boolean
+}
+
+export interface CatalogFile {
+  version: number
+  experiments: CatalogEntry[]
+}
+
+// ---------- Lessons (lessons/<id>/lesson.json) ----------
+
+export type StageId = 'prepare' | 'predict' | 'do' | 'observe' | 'explain'
+
+export interface LessonMaterial {
+  /** Lesson-local id referenced by steps and checks. */
+  id: string
+  /** Ontology ids that satisfy this material. */
+  materialIds: string[]
+  name: LStr
+  quantity: number
+  required: boolean
+}
+
+export interface ColorBand {
+  label: string
+  name: LStr
+  phRange: string
+  /** Typical sRGB color of the indicator in this band (calibrate per extract). */
+  rgb: [number, number, number]
+  class: 'acidic' | 'neutral' | 'basic'
+}
+
+/** Rectangle in normalized (0..1) coordinates of the camera frame. */
+export interface Rect {
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
+export interface Region extends Rect {
+  id: string
+  label: LStr
+}
+
+export interface ColorGuide {
+  /** Where the white reference card / paper must appear. */
+  white: Rect
+  regions: Region[]
+}
+
+export interface ChoiceOption {
+  id: string
+  label: LStr
+  /** Optional swatch color (CSS) for color choices. */
+  color?: string
+}
+
+export interface Prediction {
+  id: string
+  type: 'color_choice' | 'choice'
+  prompt: LStr
+  options: ChoiceOption[]
+  answer: string
+  explain: LStr
+}
+
+interface CheckBase {
+  id: string
+  fail: LStr
+  severity?: 'unsafe'
+}
+
+export type Check =
+  | (CheckBase & { type: 'present'; material: string; min?: number })
+  | (CheckBase & { type: 'count'; material: string; min: number; max?: number })
+  | (CheckBase & { type: 'absent'; detectClass: string })
+  | (CheckBase & { type: 'color_in'; region: string; labels: string[] })
+  | (CheckBase & { type: 'color_changed'; region: string })
+  | (CheckBase & { type: 'order'; after: string })
+  | (CheckBase & { type: 'ack'; safetyNote: string })
+  | (CheckBase & { type: 'self_report'; question: LStr })
+
+export type CheckType = Check['type']
+
+export type OfflineHints = Record<string, Partial<Record<Locale, string[]>> & { en: string[] }>
+
+export interface Step {
+  id: string
+  title: LStr
+  instruction: LStr
+  materials?: string[]
+  safetyNotes?: string[]
+  /** Predictions asked in this step (predict stage). */
+  predictions?: string[]
+  /** Prediction to compare with after this step passes. */
+  compareWith?: string
+  /** Regions to read in an observe step. */
+  observe?: string[]
+  /** Reflection questions answered in this step (explain stage). */
+  reflections?: string[]
+  checks: Check[]
+  /** Expected outcome, used for virtual materials and feedback. */
+  result?: { regions?: Record<string, string>; text?: LStr }
+  offlineHints?: OfflineHints
+  teacherOnly?: boolean
+}
+
+export interface Stage {
+  stage: StageId
+  steps: Step[]
+}
+
+export interface SafetyNote {
+  text: LStr
+  icon?: string
+  teacherOnly?: boolean
+}
+
+export interface Reflection {
+  id: string
+  type: 'order' | 'multi' | 'short'
+  prompt: LStr
+  options?: ChoiceOption[]
+  /** For order: option ids in correct order. For multi: correct option ids. */
+  answer?: string[]
+}
+
+export interface Competency {
+  framework: string
+  grade: number
+  quarter?: number
+  code?: string | null
+  text: LStr
+}
+
+export interface Lesson {
+  id: string
+  version: number
+  title: LStr
+  summary: LStr
+  subject: Subject
+  gradeLevels: number[]
+  durationMinutes: number
+  modes: Mode[]
+  competencies: Competency[]
+  materials: LessonMaterial[]
+  colorTable?: ColorBand[]
+  colorGuide?: ColorGuide
+  predictions: Prediction[]
+  reflections: Reflection[]
+  safety: { notes: Record<string, SafetyNote>; forbidden: string[] }
+  stages: Stage[]
+  aiTeacher: {
+    defaultHintLevel: 'strict' | 'balanced' | 'supportive'
+    allowVoice: boolean
+    topicSummary: string
+    keyConcepts: string[]
+    misconceptions: string[]
+  }
+  kitGuide?: { item: LStr; estimatedCostPHP: number }[]
+}
