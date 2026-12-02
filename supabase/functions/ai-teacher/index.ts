@@ -1,18 +1,20 @@
 // Sinag Lab AI Teacher Edge Function (Deno).
-// - verifies the caller's Supabase JWT (anonymous group sessions allowed)
-// - rate-limits per group (ai_usage table; no content stored)
+// - verifies the caller's Supabase JWT and that it is a group in a class (or a teacher)
+// - rate-limits per group (ai_usage table; no content stored), reserving the slot first
 // - builds the system prompt (hint ladder, language, safety) and streams the reply
 // - provider/model come from env: LLM_PROVIDER, LLM_MODEL, LLM_MODEL_ESCALATION
 // Deploy: supabase functions deploy ai-teacher
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from '../_shared/cors.ts'
 import { getAdapter } from './adapters.ts'
-import { buildSystemPrompt, hintRung, validatePayload } from './prompt.ts'
+import { buildSystemPrompt, clean, hintRung, LIMITS, normalizeHistory, validatePayload } from './prompt.ts'
 import type { TutorPayload } from './types.ts'
 
 const env = (k: string) => Deno.env.get(k) ?? undefined
 const MAX_TOKENS = Number(env('LLM_MAX_OUTPUT_TOKENS') ?? 400)
 const RATE_PER_MIN = Number(env('LLM_RATE_LIMIT_PER_GROUP_PER_MIN') ?? 6)
+// Demo deployments may allow signed-in devices that have not joined a class yet.
+const ALLOW_UNJOINED = env('AI_ALLOW_UNJOINED') === 'true'
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
@@ -21,81 +23,127 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
   if (req.method !== 'POST') return json(405, { error: 'method not allowed' })
 
-  // ---- auth
-  const admin = createClient(env('SUPABASE_URL')!, env('SUPABASE_SERVICE_ROLE_KEY')!)
-  const token = req.headers.get('Authorization')?.replace(/^Bearer\s+/i, '')
-  const { data: userData } = token ? await admin.auth.getUser(token) : { data: { user: null } }
-  const user = userData.user
-  if (!user) return json(401, { error: 'unauthorized' })
-
-  // ---- payload
-  let payload: TutorPayload
   try {
-    payload = await req.json()
-  } catch {
-    return json(400, { error: 'invalid json' })
-  }
-  const invalid = validatePayload(payload)
-  if (invalid) return json(400, { error: invalid })
+    const admin = createClient(env('SUPABASE_URL')!, env('SUPABASE_SERVICE_ROLE_KEY')!)
 
-  // ---- rate limit
-  const since = new Date(Date.now() - 60_000).toISOString()
-  const { count } = await admin
-    .from('ai_usage')
-    .select('id', { count: 'exact', head: true })
-    .eq('group_id', user.id)
-    .gte('ts', since)
-  if ((count ?? 0) >= RATE_PER_MIN) return json(429, { error: 'rate limited' })
+    // ---- auth: a signed-in group that joined a class, or a teacher
+    const token = req.headers.get('Authorization')?.replace(/^Bearer\s+/i, '')
+    const { data: userData } = token ? await admin.auth.getUser(token) : { data: { user: null } }
+    const user = userData.user
+    if (!user) return json(401, { error: 'unauthorized' })
+    const [{ data: group }, { data: teacher }] = await Promise.all([
+      admin.from('groups').select('id').eq('id', user.id).maybeSingle(),
+      admin.from('teachers').select('id').eq('id', user.id).maybeSingle(),
+    ])
+    if (!group && !teacher && !ALLOW_UNJOINED) return json(403, { error: 'join a class first' })
 
-  // ---- model selection (escalate to a stronger model for explanations)
-  const rung = hintRung(payload.hintsUsedThisStep, payload.hintLevel)
-  const model = (rung === 2 && env('LLM_MODEL_ESCALATION')) || env('LLM_MODEL')
-  if (!model) return json(500, { error: 'LLM_MODEL is not set' })
+    // ---- payload
+    let payload: TutorPayload
+    try {
+      payload = await req.json()
+    } catch {
+      return json(400, { error: 'invalid json' })
+    }
+    const invalid = validatePayload(payload)
+    if (invalid) return json(400, { error: invalid })
 
-  let adapter
-  try {
-    adapter = getAdapter(env)
-  } catch (e) {
-    return json(500, { error: (e as Error).message })
-  }
+    // ---- model selection (escalate to a stronger model for explanations)
+    const rung = hintRung(payload.hintsUsedThisStep, payload.hintLevel)
+    const model = (rung === 2 && env('LLM_MODEL_ESCALATION')) || env('LLM_MODEL')
+    if (!model) {
+      console.error('ai-teacher: LLM_MODEL is not set')
+      return json(500, { error: 'server not configured' })
+    }
+    let adapter
+    try {
+      adapter = getAdapter(env)
+    } catch (e) {
+      console.error('ai-teacher:', (e as Error).message)
+      return json(500, { error: 'server not configured' })
+    }
 
-  const messages = [...payload.history.slice(-6), { role: 'user' as const, text: payload.question }]
-  const encoder = new TextEncoder()
-  let chars = 0
+    // ---- rate limit: reserve the slot first, then count (no race, fails closed)
+    const { data: slot, error: slotErr } = await admin
+      .from('ai_usage')
+      .insert({ group_id: user.id, provider: adapter.provider, model })
+      .select('id')
+      .single()
+    if (slotErr || !slot) return json(503, { error: 'try again' })
+    const since = new Date(Date.now() - 60_000).toISOString()
+    const { count, error: countErr } = await admin
+      .from('ai_usage')
+      .select('id', { count: 'exact', head: true })
+      .eq('group_id', user.id)
+      .gte('ts', since)
+    if (countErr || count === null || count > RATE_PER_MIN) {
+      await admin.from('ai_usage').delete().eq('id', slot.id)
+      return json(429, { error: 'rate limited' })
+    }
 
-  const stream = new ReadableStream<Uint8Array>({
-    async start(controller) {
-      const send = (data: string) => controller.enqueue(encoder.encode(`data: ${data}\n\n`))
-      try {
-        for await (const text of adapter.stream({
-          system: buildSystemPrompt(payload),
-          messages,
-          image: payload.image,
-          maxOutputTokens: MAX_TOKENS,
-          model,
-        })) {
-          chars += text.length
-          send(JSON.stringify({ text }))
+    const question = clean(payload.question, LIMITS.question)
+    const messages = [...normalizeHistory(payload.history), { role: 'user' as const, text: question }]
+    const encoder = new TextEncoder()
+    const upstream = new AbortController()
+    let chars = 0
+    let closed = false
+
+    const stream = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        const send = (data: string) => {
+          if (closed) return
+          try {
+            controller.enqueue(encoder.encode(`data: ${data}\n\n`))
+          } catch {
+            closed = true // client went away
+          }
         }
-        send('[DONE]')
-      } catch (e) {
-        console.error('ai-teacher provider error', (e as Error).message)
-        send(JSON.stringify({ error: 'provider_error' }))
-        send('[DONE]')
-      } finally {
-        controller.close()
-        // Usage counters only — never prompt, image or reply content.
-        await admin.from('ai_usage').insert({
-          group_id: user.id,
-          provider: adapter.provider,
-          model,
-          tokens_out: Math.round(chars / 4),
-        })
-      }
-    },
-  })
+        try {
+          for await (const text of adapter.stream({
+            system: buildSystemPrompt(payload),
+            messages,
+            image: payload.image,
+            maxOutputTokens: MAX_TOKENS,
+            model,
+            signal: upstream.signal,
+          })) {
+            if (closed) break
+            chars += text.length
+            send(JSON.stringify({ text }))
+          }
+          send('[DONE]')
+        } catch (e) {
+          if (!closed) {
+            console.error('ai-teacher provider error', (e as Error).message)
+            send(JSON.stringify({ error: 'provider_error' }))
+            send('[DONE]')
+          }
+        } finally {
+          if (!closed) {
+            closed = true
+            try {
+              controller.close()
+            } catch {
+              /* already closed */
+            }
+          }
+          // Usage counters only, never prompt, image or reply content.
+          await admin
+            .from('ai_usage')
+            .update({ tokens_out: Math.round(chars / 4), tokens_in: Math.round(JSON.stringify(messages).length / 4) })
+            .eq('id', slot.id)
+        }
+      },
+      cancel() {
+        closed = true
+        upstream.abort() // stop paying for tokens nobody will read
+      },
+    })
 
-  return new Response(stream, {
-    headers: { ...corsHeaders, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' },
-  })
+    return new Response(stream, {
+      headers: { ...corsHeaders, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' },
+    })
+  } catch (e) {
+    console.error('ai-teacher unexpected error', (e as Error).message)
+    return json(500, { error: 'internal error' })
+  }
 })
