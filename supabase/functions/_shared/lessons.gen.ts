@@ -132,6 +132,148 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
       }
     }
   },
+  "magnet-properties": {
+    "version": 1,
+    "stages": [
+      {
+        "stage": "prepare",
+        "steps": [
+          {
+            "id": "prep-objects",
+            "checks": [
+              {
+                "type": "ack",
+                "safetyNote": "devices"
+              },
+              {
+                "type": "present"
+              },
+              {
+                "type": "absent"
+              },
+              {
+                "type": "self_report"
+              }
+            ],
+            "safetyNotes": [
+              "devices"
+            ]
+          }
+        ]
+      },
+      {
+        "stage": "predict",
+        "steps": [
+          {
+            "id": "predict-all",
+            "checks": []
+          }
+        ]
+      },
+      {
+        "stage": "do",
+        "steps": [
+          {
+            "id": "do-sort",
+            "checks": [
+              {
+                "type": "ack",
+                "safetyNote": "no-mouth"
+              },
+              {
+                "type": "present"
+              },
+              {
+                "type": "self_report"
+              }
+            ],
+            "safetyNotes": [
+              "no-mouth"
+            ]
+          },
+          {
+            "id": "do-through",
+            "checks": [
+              {
+                "type": "order"
+              },
+              {
+                "type": "self_report"
+              }
+            ]
+          },
+          {
+            "id": "do-poles",
+            "checks": [
+              {
+                "type": "ack",
+                "safetyNote": "pinch"
+              },
+              {
+                "type": "order"
+              },
+              {
+                "type": "self_report"
+              }
+            ],
+            "safetyNotes": [
+              "pinch"
+            ]
+          }
+        ]
+      },
+      {
+        "stage": "observe",
+        "steps": [
+          {
+            "id": "observe-results",
+            "checks": [
+              {
+                "type": "self_report"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "stage": "explain",
+        "steps": [
+          {
+            "id": "explain-all",
+            "checks": []
+          }
+        ]
+      }
+    ],
+    "predictions": [
+      {
+        "id": "pred-metals"
+      },
+      {
+        "id": "pred-through"
+      },
+      {
+        "id": "pred-poles"
+      }
+    ],
+    "reflections": [
+      {
+        "id": "refl-properties",
+        "type": "multi"
+      },
+      {
+        "id": "refl-use",
+        "type": "short"
+      }
+    ],
+    "safety": {
+      "notes": {
+        "devices": {},
+        "no-mouth": {},
+        "pinch": {}
+      }
+    }
+  },
   "red-cabbage-ph": {
     "version": 2,
     "stages": [
@@ -313,6 +455,473 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
           "teacherOnly": true
         },
         "no-bleach": {}
+      }
+    }
+  },
+  "refraction-water": {
+    "version": 1,
+    "stages": [
+      {
+        "stage": "prepare",
+        "steps": [
+          {
+            "id": "prep-cup",
+            "checks": [
+              {
+                "type": "ack",
+                "safetyNote": "wipe-spills"
+              },
+              {
+                "type": "ack",
+                "safetyNote": "glass"
+              },
+              {
+                "type": "present"
+              },
+              {
+                "type": "absent"
+              },
+              {
+                "type": "self_report"
+              }
+            ],
+            "safetyNotes": [
+              "wipe-spills",
+              "glass"
+            ]
+          }
+        ]
+      },
+      {
+        "stage": "predict",
+        "steps": [
+          {
+            "id": "predict-all",
+            "checks": []
+          }
+        ]
+      },
+      {
+        "stage": "do",
+        "steps": [
+          {
+            "id": "do-pencil",
+            "checks": [
+              {
+                "type": "present"
+              },
+              {
+                "type": "self_report"
+              }
+            ]
+          },
+          {
+            "id": "do-pencil-angles",
+            "checks": [
+              {
+                "type": "order"
+              },
+              {
+                "type": "self_report"
+              }
+            ]
+          },
+          {
+            "id": "do-coin",
+            "checks": [
+              {
+                "type": "ack",
+                "safetyNote": "wipe-spills"
+              },
+              {
+                "type": "order"
+              },
+              {
+                "type": "self_report"
+              }
+            ],
+            "safetyNotes": [
+              "wipe-spills"
+            ]
+          }
+        ]
+      },
+      {
+        "stage": "observe",
+        "steps": [
+          {
+            "id": "observe-light",
+            "checks": [
+              {
+                "type": "ack",
+                "safetyNote": "no-eyes"
+              },
+              {
+                "type": "self_report"
+              }
+            ],
+            "safetyNotes": [
+              "no-eyes"
+            ]
+          }
+        ]
+      },
+      {
+        "stage": "explain",
+        "steps": [
+          {
+            "id": "explain-all",
+            "checks": []
+          }
+        ]
+      }
+    ],
+    "predictions": [
+      {
+        "id": "pred-pencil"
+      },
+      {
+        "id": "pred-coin"
+      }
+    ],
+    "reflections": [
+      {
+        "id": "refl-refraction",
+        "type": "multi"
+      },
+      {
+        "id": "refl-fishing",
+        "type": "short"
+      }
+    ],
+    "safety": {
+      "notes": {
+        "wipe-spills": {},
+        "glass": {},
+        "no-eyes": {}
+      }
+    }
+  },
+  "separating-mixtures": {
+    "version": 1,
+    "stages": [
+      {
+        "stage": "prepare",
+        "steps": [
+          {
+            "id": "prep-cups",
+            "checks": [
+              {
+                "type": "count"
+              },
+              {
+                "type": "absent"
+              },
+              {
+                "type": "self_report"
+              }
+            ]
+          },
+          {
+            "id": "prep-mix",
+            "checks": [
+              {
+                "type": "ack",
+                "safetyNote": "no-taste"
+              },
+              {
+                "type": "ack",
+                "safetyNote": "wipe-spills"
+              },
+              {
+                "type": "self_report"
+              }
+            ],
+            "safetyNotes": [
+              "no-taste",
+              "wipe-spills"
+            ]
+          }
+        ]
+      },
+      {
+        "stage": "predict",
+        "steps": [
+          {
+            "id": "predict-all",
+            "checks": []
+          }
+        ]
+      },
+      {
+        "stage": "do",
+        "steps": [
+          {
+            "id": "do-settle",
+            "checks": [
+              {
+                "type": "order"
+              },
+              {
+                "type": "self_report"
+              }
+            ]
+          },
+          {
+            "id": "do-filter",
+            "checks": [
+              {
+                "type": "ack",
+                "safetyNote": "eyes"
+              },
+              {
+                "type": "order"
+              },
+              {
+                "type": "count"
+              },
+              {
+                "type": "self_report"
+              }
+            ],
+            "safetyNotes": [
+              "eyes"
+            ]
+          },
+          {
+            "id": "do-evaporate",
+            "checks": [
+              {
+                "type": "ack",
+                "safetyNote": "no-flame"
+              },
+              {
+                "type": "ack",
+                "safetyNote": "wash-hands"
+              },
+              {
+                "type": "order"
+              },
+              {
+                "type": "self_report"
+              }
+            ],
+            "safetyNotes": [
+              "no-flame",
+              "wash-hands"
+            ]
+          }
+        ]
+      },
+      {
+        "stage": "observe",
+        "steps": [
+          {
+            "id": "observe-results",
+            "checks": [
+              {
+                "type": "self_report"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "stage": "explain",
+        "steps": [
+          {
+            "id": "explain-all",
+            "checks": []
+          }
+        ]
+      }
+    ],
+    "predictions": [
+      {
+        "id": "pred-sand"
+      },
+      {
+        "id": "pred-salt"
+      },
+      {
+        "id": "pred-evap"
+      }
+    ],
+    "reflections": [
+      {
+        "id": "refl-methods",
+        "type": "multi"
+      },
+      {
+        "id": "refl-why-not-filter",
+        "type": "short"
+      }
+    ],
+    "safety": {
+      "notes": {
+        "no-taste": {},
+        "wipe-spills": {},
+        "eyes": {},
+        "no-flame": {},
+        "wash-hands": {}
+      }
+    }
+  },
+  "solubility-rate": {
+    "version": 1,
+    "stages": [
+      {
+        "stage": "prepare",
+        "steps": [
+          {
+            "id": "prep-cups",
+            "checks": [
+              {
+                "type": "count"
+              },
+              {
+                "type": "absent"
+              },
+              {
+                "type": "ack",
+                "safetyNote": "wipe-spills"
+              },
+              {
+                "type": "self_report"
+              }
+            ],
+            "safetyNotes": [
+              "wipe-spills"
+            ]
+          },
+          {
+            "id": "prep-sugar",
+            "checks": [
+              {
+                "type": "ack",
+                "safetyNote": "no-taste"
+              },
+              {
+                "type": "present"
+              },
+              {
+                "type": "self_report"
+              }
+            ],
+            "safetyNotes": [
+              "no-taste"
+            ]
+          }
+        ]
+      },
+      {
+        "stage": "predict",
+        "steps": [
+          {
+            "id": "predict-all",
+            "checks": []
+          }
+        ]
+      },
+      {
+        "stage": "do",
+        "steps": [
+          {
+            "id": "do-stir",
+            "checks": [
+              {
+                "type": "ack",
+                "safetyNote": "no-taste"
+              },
+              {
+                "type": "order"
+              },
+              {
+                "type": "present"
+              },
+              {
+                "type": "self_report"
+              }
+            ],
+            "safetyNotes": [
+              "no-taste"
+            ]
+          },
+          {
+            "id": "do-warm",
+            "checks": [
+              {
+                "type": "ack",
+                "safetyNote": "warm-water"
+              },
+              {
+                "type": "order"
+              },
+              {
+                "type": "self_report"
+              }
+            ],
+            "safetyNotes": [
+              "warm-water"
+            ]
+          }
+        ]
+      },
+      {
+        "stage": "observe",
+        "steps": [
+          {
+            "id": "observe-cups",
+            "checks": [
+              {
+                "type": "self_report"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "stage": "explain",
+        "steps": [
+          {
+            "id": "explain-all",
+            "checks": []
+          }
+        ]
+      }
+    ],
+    "predictions": [
+      {
+        "id": "pred-stir"
+      },
+      {
+        "id": "pred-warm"
+      },
+      {
+        "id": "pred-where"
+      }
+    ],
+    "reflections": [
+      {
+        "id": "refl-fair",
+        "type": "multi"
+      },
+      {
+        "id": "refl-factors",
+        "type": "multi"
+      },
+      {
+        "id": "refl-saturated",
+        "type": "short"
+      }
+    ],
+    "safety": {
+      "notes": {
+        "no-taste": {},
+        "wipe-spills": {},
+        "warm-water": {
+          "teacherOnly": true
+        }
       }
     }
   }

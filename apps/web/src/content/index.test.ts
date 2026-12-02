@@ -2,8 +2,15 @@ import { catalog, flattenSteps, getLesson, lessons, materialById, tr } from '.'
 
 describe('content registry', () => {
   it('loads the bundled lessons, catalog and materials', () => {
-    expect(lessons.map((l) => l.id)).toEqual(['red-cabbage-ph', 'baking-soda-balloon'])
-    expect(catalog.length).toBeGreaterThanOrEqual(16)
+    expect(lessons.map((l) => l.id)).toEqual([
+      'red-cabbage-ph',
+      'baking-soda-balloon',
+      'solubility-rate',
+      'separating-mixtures',
+      'magnet-properties',
+      'refraction-water',
+    ])
+    expect(catalog.length).toBeGreaterThanOrEqual(26)
     expect(materialById.get('container_clear')?.detectClasses).toContain('cup')
   })
 

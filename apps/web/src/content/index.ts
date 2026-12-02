@@ -6,6 +6,10 @@ import materialsJson from '@content/materials.json'
 import catalogJson from '@content/catalog.json'
 import redCabbage from '@content/red-cabbage-ph/lesson.json'
 import bakingSodaBalloon from '@content/baking-soda-balloon/lesson.json'
+import solubilityRate from '@content/solubility-rate/lesson.json'
+import separatingMixtures from '@content/separating-mixtures/lesson.json'
+import magnetProperties from '@content/magnet-properties/lesson.json'
+import refractionWater from '@content/refraction-water/lesson.json'
 import missionsJson from '@content/missions.json'
 import type {
   CatalogEntry,
@@ -22,7 +26,14 @@ import type {
 
 export const materialsFile = materialsJson as unknown as MaterialsFile
 export const catalog = (catalogJson as unknown as CatalogFile).experiments
-const bundled = [redCabbage, bakingSodaBalloon] as unknown as Lesson[]
+const bundled = [
+  redCabbage,
+  bakingSodaBalloon,
+  solubilityRate,
+  separatingMixtures,
+  magnetProperties,
+  refractionWater,
+] as unknown as Lesson[]
 /** Bundled lessons plus the teacher's custom lessons from this device (P7-16). */
 export const lessons: Lesson[] = [...bundled]
 
