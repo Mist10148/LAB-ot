@@ -1,0 +1,314 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useNavigate, useParams } from 'react-router'
+import { useTranslation } from 'react-i18next'
+import { ArrowLeft, ArrowRight, Bot, LogOut, ScanEye } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Progress } from '@/components/ui/progress'
+import { materialById, materialsFile, tr } from '@/content'
+import type { Check } from '@/content/types'
+import { AiTeacherPanel } from '@/features/ai/AiTeacherPanel'
+import { buildPayload, captureForTutor, type TutorTurn } from '@/features/ai/context'
+import { CameraView } from '@/features/camera/CameraView'
+import { grabFrame, useCamera } from '@/features/camera/useCamera'
+import { readRegions } from '@/features/color/color'
+import { useDetector } from '@/features/detection/useDetector'
+import { buildInventory } from '@/features/finder/inventory'
+import { CheckFeedback } from '@/features/lesson/components/CheckFeedback'
+import { ColorGuideOverlay } from '@/features/lesson/components/ColorGuide'
+import { MaterialsPanel } from '@/features/lesson/components/MaterialsPanel'
+import { ObservePanel } from '@/features/lesson/components/ObservePanel'
+import { PredictionCompare, PredictionPicker } from '@/features/lesson/components/PredictionPicker'
+import { ReflectionPanel } from '@/features/lesson/components/ReflectionPanel'
+import { SafetyNotes } from '@/features/lesson/components/SafetyNotes'
+import { SelfReport } from '@/features/lesson/components/SelfReport'
+import { StepCard } from '@/features/lesson/components/StepCard'
+import { usePlayer } from '@/features/lesson/usePlayer'
+import { resolveMaterials } from '@/features/rules/engine'
+import { VirtualBench, type BenchCup } from '@/features/virtual/VirtualBench'
+import { useSettings } from '@/lib/settings'
+
+const CAMERA_CHECKS: Check['type'][] = ['present', 'count', 'absent', 'color_in', 'color_changed']
+const EMPTY_CUP = 'rgb(226,232,240)'
+const NON_SOURCE = new Set(['container', 'card', 'stirrer', 'bottle', 'spoon', 'funnel'])
+
+export function PlayerPage() {
+  const { sessionId = '' } = useParams()
+  const navigate = useNavigate()
+  const { t } = useTranslation()
+  const { locale, hintLevel } = useSettings()
+  const P = usePlayer(sessionId)
+  const { lesson, step, progress, session, actions } = P
+  const camera = useCamera()
+  const detector = useDetector(camera.videoRef)
+  const [aiOpen, setAiOpen] = useState(false)
+  const [busy, setBusy] = useState(false)
+
+  const mode = session?.mode ?? 'improvised'
+  const isVirtual = mode === 'virtual'
+  const colorRegions = useMemo(() => {
+    if (!step) return []
+    const fromChecks = step.checks.flatMap((c) => (c.type === 'color_in' || c.type === 'color_changed' ? [c.region] : []))
+    return [...new Set([...fromChecks, ...(step.observe ?? [])])]
+  }, [step])
+  const usesCamera =
+    !isVirtual && !!step && (step.checks.some((c) => CAMERA_CHECKS.includes(c.type)) || colorRegions.length > 0)
+
+  // Camera + detector follow the step.
+  const { start: startCam, stop: stopCam } = camera
+  const { load, start: startDet, stop: stopDet } = detector
+  useEffect(() => {
+    if (!usesCamera) {
+      stopDet()
+      return
+    }
+    void (async () => {
+      await startCam()
+      await load()
+      startDet()
+    })()
+  }, [usesCamera, startCam, load, startDet, stopDet])
+  useEffect(() => () => stopCam(), [stopCam])
+
+  const inventory = useMemo(() => buildInventory(detector.confirmed, materialsFile.materials), [detector.confirmed])
+  const materialStates = useMemo(() => {
+    if (!lesson) return {}
+    const inv = new Map(inventory)
+    for (const id of progress.manual) {
+      const lm = lesson.materials.find((m) => m.id === id)
+      const mid = lm?.materialIds[0]
+      if (mid && !inv.has(mid)) inv.set(mid, { materialId: mid, count: lm.quantity, source: 'manual' })
+    }
+    return resolveMaterials(lesson, inv, materialById, new Set(progress.virtual))
+  }, [lesson, inventory, progress.manual, progress.virtual])
+
+  const bandColor = useCallback(
+    (label: string | null | undefined) => {
+      const band = lesson?.colorTable?.find((b) => b.label === label)
+      return band ? `rgb(${band.rgb.join(',')})` : EMPTY_CUP
+    },
+    [lesson],
+  )
+
+  const readColorsNow = useCallback(() => {
+    if (!lesson?.colorGuide || !lesson.colorTable || !camera.videoRef.current) return undefined
+    const frame = grabFrame(camera.videoRef.current)
+    if (!frame) return undefined
+    const regions = lesson.colorGuide.regions.filter(
+      (r) => colorRegions.includes(r.id) && progress.colors[r.id]?.source !== 'virtual',
+    )
+    const readings = readRegions(frame, lesson.colorGuide.white, regions, lesson.colorTable)
+    return Object.fromEntries(
+      Object.entries(readings).map(([k, r]) => [k, { label: r.label, uncertain: r.uncertain, phRange: r.phRange }]),
+    )
+  }, [lesson, camera.videoRef, colorRegions, progress.colors])
+
+  if (!P.loaded) return <p className="p-4">…</p>
+  if (!lesson || !step || !session) return <p className="p-4">Session not found.</p>
+
+  const total = P.steps.length
+  const hintsUsed = progress.hintsUsed[step.id] ?? 0
+  const stepMaterials = step.materials ?? []
+  const hasVirtualPart = stepMaterials.some((m) => progress.virtual.includes(m) && !NON_SOURCE.has(m))
+  const showBench = isVirtual || (hasVirtualPart && (colorRegions.length > 0 || !lesson.colorGuide))
+  const needsCheck = step.checks.length > 0
+
+  async function onCheck() {
+    setBusy(true)
+    const colors = usesCamera && colorRegions.length ? readColorsNow() : undefined
+    actions.check({ inventory, detectedClasses: new Set(detector.confirmed.keys()), colors })
+    setBusy(false)
+  }
+
+  function onReadColors() {
+    const colors = isVirtual ? undefined : readColorsNow()
+    if (colors) actions.setColors(colors)
+    setTimeout(() => actions.recordObservations(step?.observe ?? []), 0)
+  }
+
+  function onPour(sourceId: string | null, cupId: string | null) {
+    if (!lesson || !step) return
+    if (!lesson.colorGuide) {
+      // Non-color lesson (balloon): a virtual action completes the step's self-reports.
+      for (const c of step.checks) if (c.type === 'self_report') actions.setSelfReport(c.id, true)
+      return
+    }
+    const isExtract = lesson.materials.find((m) => m.id === sourceId)?.materialIds.includes('red_cabbage')
+    if (isExtract) {
+      const neutral = lesson.colorTable?.find((b) => b.class === 'neutral')
+      if (neutral)
+        actions.setColors(
+          Object.fromEntries(lesson.colorGuide.regions.map((r) => [r.id, { label: neutral.label, uncertain: false, phRange: neutral.phRange }])),
+          'virtual',
+        )
+      return
+    }
+    const label = cupId ? step.result?.regions?.[cupId] : undefined
+    if (cupId && label) {
+      const band = lesson.colorTable?.find((b) => b.label === label)
+      actions.setColors({ [cupId]: { label, uncertain: false, phRange: band?.phRange } }, 'virtual')
+    }
+  }
+
+  async function onNext() {
+    const r = await actions.next()
+    if (r === 'done') navigate(`/summary/${session!.id}`)
+  }
+
+  const cups: BenchCup[] = (lesson.colorGuide?.regions ?? []).map((r) => ({
+    id: r.id,
+    label: tr(r.label, locale),
+    color: bandColor(progress.colors[r.id]?.label),
+  }))
+  const sources = stepMaterials
+    .filter((m) => !NON_SOURCE.has(m) || (isVirtual && m === 'bottle' && !lesson.colorGuide))
+    .map((id) => {
+      const lm = lesson.materials.find((m) => m.id === id)!
+      return { id, label: tr(lm.name, locale), icon: materialById.get(lm.materialIds[0])?.icon }
+    })
+  const comparePred = step.compareWith ? lesson.predictions.find((p) => p.id === step.compareWith) : undefined
+  const compareRegion = step.result?.regions ? Object.keys(step.result.regions)[0] : undefined
+  const actualBand = lesson.colorTable?.find((b) => b.label === progress.colors[compareRegion ?? '']?.label)
+
+  return (
+    <div className="space-y-4 pb-28">
+      <div className="flex items-center gap-3">
+        <Button variant="ghost" size="sm" onClick={() => navigate('/')} aria-label={t('player.leave')}>
+          <LogOut className="size-5" />
+        </Button>
+        <div className="flex-1">
+          <p className="text-xs font-semibold text-slate-500">
+            {tr(lesson.title, locale)} · {t('player.step', { n: progress.stepIndex + 1, total })}
+          </p>
+          <Progress value={((progress.stepIndex + 1) / total) * 100} label={t('player.step', { n: progress.stepIndex + 1, total })} />
+        </div>
+      </div>
+
+      <StepCard step={step} stage={step.stage} />
+
+      <SafetyNotes lesson={lesson} noteIds={step.safetyNotes ?? []} acknowledged={progress.acknowledged} onAck={actions.acknowledge} />
+
+      {!isVirtual && (
+        <MaterialsPanel
+          lesson={lesson}
+          materialIds={stepMaterials}
+          states={materialStates}
+          onHaveIt={actions.confirmManual}
+          onVirtual={actions.fillVirtual}
+        />
+      )}
+
+      {usesCamera && (
+        <>
+          <CameraView
+            videoRef={camera.videoRef}
+            status={camera.status}
+            onStart={() => void camera.start()}
+            detections={detector.detections}
+            frameSize={detector.frameSize}
+            overlay={
+              lesson.colorGuide && colorRegions.length > 0 ? (
+                <ColorGuideOverlay guide={lesson.colorGuide} table={lesson.colorTable ?? []} readings={progress.colors} highlight={colorRegions} />
+              ) : undefined
+            }
+          />
+          {lesson.colorGuide && colorRegions.length > 0 && <p className="text-sm text-slate-600">{t('player.alignCups')}</p>}
+        </>
+      )}
+
+      {showBench && (
+        <VirtualBench
+          cups={cups}
+          sources={sources}
+          balloon={!lesson.colorGuide ? { inflated: step.checks.some((c) => c.type === 'self_report' && progress.selfReports.includes(c.id) && c.id.includes('grew')) || progress.completedSteps.includes('do-attach') } : undefined}
+          onPour={onPour}
+        />
+      )}
+
+      {step.predictions?.map((id) => {
+        const pred = lesson.predictions.find((p) => p.id === id)
+        return pred ? (
+          <PredictionPicker key={id} prediction={pred} value={progress.predictions[id]} onChange={(o) => actions.predict(id, o)} />
+        ) : null
+      })}
+
+      <SelfReport checks={step.checks} confirmed={progress.selfReports} onToggle={actions.setSelfReport} />
+
+      {step.observe && (
+        <div className="space-y-2">
+          <Button variant="secondary" block onClick={onReadColors}>
+            <ScanEye className="size-5" /> {t('player.readColors')}
+          </Button>
+          <ObservePanel lesson={lesson} regions={step.observe} progress={progress} />
+        </div>
+      )}
+
+      {step.reflections && (
+        <ReflectionPanel
+          reflections={lesson.reflections.filter((r) => step.reflections!.includes(r.id))}
+          answers={progress.reflections}
+          onSubmit={actions.answerReflection}
+        />
+      )}
+
+      {P.lastResult && (
+        <CheckFeedback step={step} result={P.lastResult} hintIndex={hintsUsed} onHint={() => actions.takeHint()} />
+      )}
+      {P.lastResult?.status === 'correct' && comparePred && (
+        <PredictionCompare
+          prediction={comparePred}
+          chosen={progress.predictions[comparePred.id]}
+          actualLabel={actualBand ? tr(actualBand.name, locale) : undefined}
+        />
+      )}
+
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 p-3 backdrop-blur">
+        <div className="mx-auto flex max-w-3xl items-center gap-2">
+          <Button variant="ghost" onClick={actions.back} disabled={progress.stepIndex === 0} aria-label={t('player.back')}>
+            <ArrowLeft className="size-5" />
+          </Button>
+          <Button variant="outline" onClick={() => setAiOpen(true)}>
+            <Bot className="size-5" /> <span className="hidden sm:inline">{t('player.askTeacher')}</span>
+          </Button>
+          {needsCheck && P.lastResult?.status !== 'correct' && !progress.completedSteps.includes(step.id) ? (
+            <Button className="flex-1" size="lg" onClick={() => void onCheck()} disabled={busy}>
+              {busy ? t('player.checking') : t('player.check')}
+            </Button>
+          ) : (
+            <Button className="flex-1" size="lg" variant="success" onClick={() => void onNext()} disabled={!P.canAdvance}>
+              {progress.stepIndex + 1 >= total ? t('player.finish') : t('player.next')} <ArrowRight className="size-5" />
+            </Button>
+          )}
+        </div>
+      </div>
+
+      <AiTeacherPanel
+        open={aiOpen}
+        onClose={() => setAiOpen(false)}
+        step={step}
+        allowVoice={lesson.aiTeacher.allowVoice}
+        issueId={P.lastResult?.firstIssue?.id}
+        hintsUsed={hintsUsed}
+        onAsked={actions.recordAiHint}
+        buildPayload={async (question: string, history: TutorTurn[]) => {
+          const image =
+            usesCamera && camera.videoRef.current ? await captureForTutor(camera.videoRef.current, detector.detections) : null
+          return buildPayload({
+            lesson,
+            step,
+            mode,
+            language: locale,
+            hintLevel,
+            question,
+            confirmed: detector.confirmed,
+            virtual: progress.virtual,
+            failed: P.lastResult?.results.filter((r) => r.outcome !== 'pass') ?? [],
+            colors: progress.colors,
+            hintsUsed,
+            history,
+            image,
+          })
+        }}
+      />
+    </div>
+  )
+}
