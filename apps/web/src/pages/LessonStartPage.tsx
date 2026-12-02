@@ -10,6 +10,8 @@ import { PageHeader } from '@/components/ui/page'
 import { getLesson, materialById, tr } from '@/content'
 import type { Mode } from '@/content/types'
 import { createSession } from '@/features/lesson/session'
+import { useAssignment } from '@/features/classroom/store'
+import { useAuth } from '@/lib/auth'
 import { useCapabilities } from '@/lib/capabilities'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
@@ -30,12 +32,17 @@ export function LessonStartPage() {
   const camera = useCapabilities((s) => s.camera)
   const checked = useCapabilities((s) => s.checked)
   const lesson = getLesson(lessonId)
+  const assignment = useAssignment(lesson?.id)
+  const classId = useAuth((s) => s.classId)
   const fromFinder = params.get('tier')
   const [picked, setPicked] = useState<Mode | null>(fromFinder === 'virtual' ? 'virtual' : null)
   const [busy, setBusy] = useState(false)
 
   if (!lesson) return <NotFoundCard message={t('errors.lessonNotFound')} />
-  const modes = lesson.modes.filter((m) => m === 'virtual' || camera)
+  // The teacher's assignment can narrow the modes (P6-05); the camera decides what this phone can do.
+  const modes = lesson.modes.filter(
+    (m) => (m === 'virtual' || camera) && (!assignment || assignment.allowedModes.includes(m)),
+  )
   // Only ever start a mode that is actually offered on this device.
   const preferred: Mode = modes.includes('improvised') ? 'improvised' : (modes[0] ?? 'virtual')
   const mode: Mode = picked && modes.includes(picked) ? picked : preferred
@@ -44,7 +51,12 @@ export function LessonStartPage() {
   async function start() {
     if (!lesson) return
     setBusy(true)
-    const s = await createSession(lesson, mode, groupName, classCode)
+    const s = await createSession(lesson, mode, {
+      groupName,
+      classCode,
+      classId,
+      assignmentId: assignment?.id ?? null,
+    })
     navigate(`/play/${s.id}`)
   }
 

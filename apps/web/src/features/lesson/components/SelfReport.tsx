@@ -27,7 +27,13 @@ export function SelfReport({
   const items = checks.flatMap((c) => {
     if (c.type === 'self_report') return [{ id: c.id, text: tr(c.question, locale), safety: false }]
     if (c.type === 'absent' && !canRuleOut(c.detectClass))
-      return [{ id: c.id, text: c.confirm ? tr(c.confirm, locale) : t('player.confirmAbsent'), safety: true }]
+      return [
+        {
+          id: c.id,
+          text: c.confirm ? tr(c.confirm, locale) : t('player.confirmAbsent'),
+          safety: true,
+        },
+      ]
     return []
   })
   if (!items.length) return null

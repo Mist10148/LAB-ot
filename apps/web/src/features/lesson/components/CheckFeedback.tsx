@@ -9,10 +9,30 @@ import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 
 const STYLE = {
-  correct: { cls: 'bg-green-50 dark:bg-green-950/40 border-green-300', Icon: CheckCircle2, color: 'text-ok', key: 'player.correct' },
-  not_yet: { cls: 'bg-amber-50 dark:bg-amber-950/40 border-amber-300', Icon: XCircle, color: 'text-warn', key: 'player.notYet' },
-  unsafe: { cls: 'bg-red-50 dark:bg-red-950/40 border-red-400', Icon: AlertOctagon, color: 'text-danger', key: 'player.unsafe' },
-  uncertain: { cls: 'bg-sky-50 dark:bg-sky-950/40 border-sky-300', Icon: CircleHelp, color: 'text-sky-700', key: 'player.uncertain' },
+  correct: {
+    cls: 'bg-green-50 dark:bg-green-950/40 border-green-300',
+    Icon: CheckCircle2,
+    color: 'text-ok',
+    key: 'player.correct',
+  },
+  not_yet: {
+    cls: 'bg-amber-50 dark:bg-amber-950/40 border-amber-300',
+    Icon: XCircle,
+    color: 'text-warn',
+    key: 'player.notYet',
+  },
+  unsafe: {
+    cls: 'bg-red-50 dark:bg-red-950/40 border-red-400',
+    Icon: AlertOctagon,
+    color: 'text-danger',
+    key: 'player.unsafe',
+  },
+  uncertain: {
+    cls: 'bg-sky-50 dark:bg-sky-950/40 border-sky-300',
+    Icon: CircleHelp,
+    color: 'text-sky-700',
+    key: 'player.uncertain',
+  },
 } as const
 
 /** Result of "Check my step" with the offline hint ladder (FR-21, FR-53, FR-55). */
@@ -48,7 +68,9 @@ export function CheckFeedback({
         <s.Icon className="size-7" aria-hidden /> {t(s.key)}
       </p>
       {result.status === 'uncertain' && (
-        <p>{issue?.type === 'absent' ? t('player.confirmAbsentBody') : t('player.uncertainBody')}</p>
+        <p>
+          {issue?.type === 'absent' ? t('player.confirmAbsentBody') : t('player.uncertainBody')}
+        </p>
       )}
       {issue && result.status !== 'correct' && result.status !== 'uncertain' && (
         <p className="text-base font-semibold">{tr(issue.fail, locale)}</p>

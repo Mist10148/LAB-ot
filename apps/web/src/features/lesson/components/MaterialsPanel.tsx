@@ -43,7 +43,11 @@ export function MaterialsPanel({
               key={id}
               className={cn(
                 'flex flex-wrap items-center gap-2 rounded-xl border p-2.5',
-                ok ? 'border-green-200 bg-green-50 dark:bg-green-950/40' : lm.required ? 'border-amber-200 bg-amber-50 dark:bg-amber-950/40' : 'border-line bg-surface',
+                ok
+                  ? 'border-green-200 bg-green-50 dark:bg-green-950/40'
+                  : lm.required
+                    ? 'border-amber-200 bg-amber-50 dark:bg-amber-950/40'
+                    : 'border-line bg-surface',
               )}
             >
               <span aria-hidden className="text-xl">
@@ -52,7 +56,9 @@ export function MaterialsPanel({
               <span className="flex-1 font-semibold">
                 {name}
                 {st.source === 'virtual' && (
-                  <span className="ml-1.5 rounded bg-sky-100 px-1.5 text-xs text-sky-800">{t('player.virtualTag')}</span>
+                  <span className="ml-1.5 rounded bg-sky-100 px-1.5 text-xs text-sky-800">
+                    {t('player.virtualTag')}
+                  </span>
                 )}
               </span>
               {ok ? (

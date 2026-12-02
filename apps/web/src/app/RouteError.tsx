@@ -11,7 +11,10 @@ export function RouteError() {
   if (isRouteErrorResponse(error) && error.status === 404) return <NotFoundCard />
   if (import.meta.env.DEV) console.error(error)
   return (
-    <div role="alert" className="mx-auto flex max-w-md flex-col items-center gap-4 px-4 py-16 text-center">
+    <div
+      role="alert"
+      className="mx-auto flex max-w-md flex-col items-center gap-4 px-4 py-16 text-center"
+    >
       <h1 className="text-2xl font-extrabold">{t('errors.crashTitle')}</h1>
       <p className="text-ink-muted">{t('errors.crashBody')}</p>
       <div className="flex gap-2">

@@ -12,7 +12,10 @@ export interface PlayerProgress {
   selfReports: string[]
   completedSteps: string[]
   predictions: Record<string, string>
-  colors: Record<string, { label: string | null; uncertain: boolean; phRange?: string; source?: 'camera' | 'virtual' }>
+  colors: Record<
+    string,
+    { label: string | null; uncertain: boolean; phRange?: string; source?: 'camera' | 'virtual' }
+  >
   previousColors: Record<string, string | null>
   /** Lesson material ids filled virtually ("fill the gap"). */
   virtual: string[]
@@ -49,9 +52,14 @@ export const emptyProgress = (): PlayerProgress => ({
 export async function createSession(
   lesson: Lesson,
   mode: Mode,
-  groupName: string,
-  classCode: string,
+  owner: {
+    groupName: string
+    classCode: string
+    classId?: string | null
+    assignmentId?: string | null
+  },
 ): Promise<SessionRecord> {
+  const { groupName, classCode } = owner
   const now = Date.now()
   const progress = emptyProgress()
   if (mode === 'virtual') progress.virtual = lesson.materials.map((m) => m.id)
@@ -61,6 +69,8 @@ export async function createSession(
     mode,
     groupName: groupName || 'Group',
     classCode: classCode || null,
+    classId: owner.classId ?? null,
+    assignmentId: owner.assignmentId ?? null,
     status: 'in_progress',
     currentStepId: lesson.stages[0]?.steps[0]?.id ?? null,
     flag: null,
@@ -71,7 +81,13 @@ export async function createSession(
     score: null,
   }
   await saveSession(session)
-  await recordEvent(makeEvent(session.id, 'session_started', { mode, lessonId: lesson.id, lessonVersion: lesson.version }))
+  await recordEvent(
+    makeEvent(session.id, 'session_started', {
+      mode,
+      lessonId: lesson.id,
+      lessonVersion: lesson.version,
+    }),
+  )
   return session
 }
 

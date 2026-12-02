@@ -5,7 +5,15 @@ import type { PlayerProgress } from '@/features/lesson/session'
 import { useSettings } from '@/lib/settings'
 
 /** Observation table: each region's reading, pH range and the group's prediction (P3-10). */
-export function ObservePanel({ lesson, regions, progress }: { lesson: Lesson; regions: string[]; progress: PlayerProgress }) {
+export function ObservePanel({
+  lesson,
+  regions,
+  progress,
+}: {
+  lesson: Lesson
+  regions: string[]
+  progress: PlayerProgress
+}) {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
   const guide = lesson.colorGuide
@@ -33,9 +41,15 @@ export function ObservePanel({ lesson, regions, progress }: { lesson: Lesson; re
               <td className="p-2">
                 {band ? (
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="size-4 rounded-full" style={{ background: `rgb(${band.rgb.join(',')})` }} aria-hidden />
+                    <span
+                      className="size-4 rounded-full"
+                      style={{ background: `rgb(${band.rgb.join(',')})` }}
+                      aria-hidden
+                    />
                     {tr(band.name, locale)}
-                    {c?.source === 'virtual' && <span className="text-xs text-sky-700">({t('player.virtualTag')})</span>}
+                    {c?.source === 'virtual' && (
+                      <span className="text-xs text-sky-700">({t('player.virtualTag')})</span>
+                    )}
                   </span>
                 ) : (
                   '—'

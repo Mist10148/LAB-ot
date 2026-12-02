@@ -32,7 +32,13 @@ export function PredictionPicker({
               value === o.id ? 'border-brand-700 bg-brand-50 dark:bg-brand-950/60' : 'border-line',
             )}
           >
-            {o.color && <span className="size-6 shrink-0 rounded-full ring-2 ring-white" style={{ background: o.color }} aria-hidden />}
+            {o.color && (
+              <span
+                className="size-6 shrink-0 rounded-full ring-2 ring-white"
+                style={{ background: o.color }}
+                aria-hidden
+              />
+            )}
             {tr(o.label, locale)}
           </button>
         ))}
@@ -56,7 +62,12 @@ export function PredictionCompare({
   const opt = prediction.options.find((o) => o.id === chosen)
   const right = chosen === prediction.answer
   return (
-    <div className={cn('rounded-2xl p-3 text-sm', right ? 'bg-green-50 dark:bg-green-950/40' : 'bg-sky-50 dark:bg-sky-950/40')}>
+    <div
+      className={cn(
+        'rounded-2xl p-3 text-sm',
+        right ? 'bg-green-50 dark:bg-green-950/40' : 'bg-sky-50 dark:bg-sky-950/40',
+      )}
+    >
       <p>
         <strong>{t('player.predictionYour')}:</strong> {opt ? tr(opt.label, locale) : '—'}
         {actualLabel && (
@@ -66,7 +77,9 @@ export function PredictionCompare({
           </>
         )}
       </p>
-      <p className="mt-1 font-semibold">{right ? t('player.predictionRight') : t('player.predictionWrong')}</p>
+      <p className="mt-1 font-semibold">
+        {right ? t('player.predictionRight') : t('player.predictionWrong')}
+      </p>
       <p className="mt-1 text-ink-muted">{tr(prediction.explain, locale)}</p>
     </div>
   )

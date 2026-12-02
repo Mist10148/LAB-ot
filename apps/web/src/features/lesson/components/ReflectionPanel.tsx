@@ -43,7 +43,11 @@ export function ReflectionPanel({
       {reflections.map((r) => {
         const submitted = answers[r.id] !== undefined
         return (
-          <fieldset key={r.id} className="space-y-2 rounded-2xl bg-surface p-3 ring-1 ring-line" disabled={submitted}>
+          <fieldset
+            key={r.id}
+            className="space-y-2 rounded-2xl bg-surface p-3 ring-1 ring-line"
+            disabled={submitted}
+          >
             <legend className="px-1 font-bold">{tr(r.prompt, locale)}</legend>
             {r.type === 'short' ? (
               <textarea
@@ -92,7 +96,9 @@ export function ReflectionPanel({
           {t('player.reflectionSubmit')}
         </Button>
       )}
-      {!submittedAll && !ready && <p className="text-center text-sm text-ink-soft">{t('player.reflectionAll')}</p>}
+      {!submittedAll && !ready && (
+        <p className="text-center text-sm text-ink-soft">{t('player.reflectionAll')}</p>
+      )}
     </div>
   )
 }

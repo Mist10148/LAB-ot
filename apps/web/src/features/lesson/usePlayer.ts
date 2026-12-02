@@ -56,7 +56,10 @@ export function usePlayer(sessionId: string) {
     }
   }, [sessionId])
 
-  const lesson: Lesson | undefined = useMemo(() => (session ? getLesson(session.lessonId) : undefined), [session])
+  const lesson: Lesson | undefined = useMemo(
+    () => (session ? getLesson(session.lessonId) : undefined),
+    [session],
+  )
   const steps = useMemo(() => (lesson ? flattenSteps(lesson) : []), [lesson])
   const step = steps[progress.stepIndex] as (Step & { stage: string }) | undefined
 
@@ -64,7 +67,9 @@ export function usePlayer(sessionId: string) {
   const log = useCallback(
     (type: EventType, payload: Record<string, unknown> = {}, stepId?: string): Promise<void> => {
       if (!sessionId_) return Promise.resolve()
-      const p = recordEvent(makeEvent(sessionId_, type, payload, stepId)).finally(() => pendingWrites.current.delete(p))
+      const p = recordEvent(makeEvent(sessionId_, type, payload, stepId)).finally(() =>
+        pendingWrites.current.delete(p),
+      )
       pendingWrites.current.add(p)
       return p
     },
@@ -116,7 +121,9 @@ export function usePlayer(sessionId: string) {
     (checkId: string, on: boolean) =>
       update((p) => ({
         ...p,
-        selfReports: on ? [...new Set([...p.selfReports, checkId])] : p.selfReports.filter((x) => x !== checkId),
+        selfReports: on
+          ? [...new Set([...p.selfReports, checkId])]
+          : p.selfReports.filter((x) => x !== checkId),
       })),
     [update],
   )
@@ -126,7 +133,11 @@ export function usePlayer(sessionId: string) {
       // A prediction is locked once its step is done: no changing it after seeing the result.
       if (step && progressRef.current.completedSteps.includes(step.id)) return
       const pred = lesson?.predictions.find((p) => p.id === predictionId)
-      log('prediction_made', { predictionId, choice: optionId, correct: pred?.answer === optionId }, step?.id)
+      log(
+        'prediction_made',
+        { predictionId, choice: optionId, correct: pred?.answer === optionId },
+        step?.id,
+      )
       update((p) => ({ ...p, predictions: { ...p.predictions, [predictionId]: optionId } }))
     },
     [lesson, log, step, update],
@@ -168,7 +179,10 @@ export function usePlayer(sessionId: string) {
   }, [lesson, step, update])
 
   const setColors = useCallback(
-    (readings: Record<string, ColorState & { phRange?: string }>, source: 'camera' | 'virtual' = 'camera') =>
+    (
+      readings: Record<string, ColorState & { phRange?: string }>,
+      source: 'camera' | 'virtual' = 'camera',
+    ) =>
       update((p) => {
         const previousColors = { ...p.previousColors }
         const colors = { ...p.colors }
@@ -185,7 +199,12 @@ export function usePlayer(sessionId: string) {
     (regions: string[]) => {
       for (const region of regions) {
         const c = progressRef.current.colors[region]
-        if (c?.label) log('observation_recorded', { region, label: c.label, phRange: c.phRange, source: c.source }, step?.id)
+        if (c?.label)
+          log(
+            'observation_recorded',
+            { region, label: c.label, phRange: c.phRange, source: c.source },
+            step?.id,
+          )
       }
     },
     [log, step],
@@ -209,7 +228,9 @@ export function usePlayer(sessionId: string) {
 
   /** Run "Check my step" with the latest camera inputs. */
   const check = useCallback(
-    (inputs: CheckInputs = { inventory: EMPTY_INVENTORY, detectedClasses: new Set() }): StepResult | null => {
+    (
+      inputs: CheckInputs = { inventory: EMPTY_INVENTORY, detectedClasses: new Set() },
+    ): StepResult | null => {
       if (!lesson || !step || !session) return null
       const p = progressRef.current
       const inv: Inventory = new Map(inputs.inventory)
@@ -217,7 +238,8 @@ export function usePlayer(sessionId: string) {
       for (const id of p.manual) {
         const lm = lesson.materials.find((m) => m.id === id)
         const mid = lm?.materialIds[0]
-        if (mid && !inv.has(mid)) inv.set(mid, { materialId: mid, count: lm.quantity, source: 'manual' })
+        if (mid && !inv.has(mid))
+          inv.set(mid, { materialId: mid, count: lm.quantity, source: 'manual' })
       }
       const materials = resolveMaterials(lesson, inv, materialById, new Set(p.virtual))
       const colors = { ...p.colors, ...(inputs.colors ?? {}) }
@@ -245,20 +267,39 @@ export function usePlayer(sessionId: string) {
       const attempt = (p.attempts[step.id] ?? 0) + 1
       log(
         'check_attempt',
-        { attempt, result: result.status, failedRules: result.results.filter((r) => r.outcome === 'fail').map((r) => r.check.id) },
+        {
+          attempt,
+          result: result.status,
+          failedRules: result.results.filter((r) => r.outcome === 'fail').map((r) => r.check.id),
+        },
         step.id,
       )
-      if (result.status === 'unsafe') log('safety_violation', { ruleId: result.firstIssue?.id }, step.id)
+      if (result.status === 'unsafe')
+        log('safety_violation', { ruleId: result.firstIssue?.id }, step.id)
       const wasFailing = p.failedSinceHint[step.id]
-      if (result.status === 'correct' && wasFailing) log('self_correction', { stepId: step.id, attempts: attempt }, step.id)
+      if (result.status === 'correct' && wasFailing)
+        log('self_correction', { stepId: step.id, attempts: attempt }, step.id)
 
-      const flag = result.status === 'unsafe' ? 'safety' : result.status === 'not_yet' && attempt >= 3 ? 'stuck' : null
+      const flag =
+        result.status === 'unsafe'
+          ? 'safety'
+          : result.status === 'not_yet' && attempt >= 3
+            ? 'stuck'
+            : null
       update(
         (prev) => ({
           ...prev,
           colors,
           attempts: { ...prev.attempts, [step.id]: attempt },
-          failedSinceHint: { ...prev.failedSinceHint, [step.id]: result.status === 'not_yet' ? true : result.status === 'correct' ? false : prev.failedSinceHint[step.id] ?? false },
+          failedSinceHint: {
+            ...prev.failedSinceHint,
+            [step.id]:
+              result.status === 'not_yet'
+                ? true
+                : result.status === 'correct'
+                  ? false
+                  : (prev.failedSinceHint[step.id] ?? false),
+          },
           loggedMaterials: [...prev.loggedMaterials, ...newlyLogged],
         }),
         { flag },
@@ -311,7 +352,8 @@ export function usePlayer(sessionId: string) {
     if (progress.completedSteps.includes(step.id)) return true
     if (step.checks.length) return lastResult?.status === 'correct'
     if (step.predictions?.length) return step.predictions.every((id) => progress.predictions[id])
-    if (step.reflections?.length) return step.reflections.every((id) => progress.reflections[id] !== undefined)
+    if (step.reflections?.length)
+      return step.reflections.every((id) => progress.reflections[id] !== undefined)
     if (step.observe?.length) return step.observe.every((r) => progress.colors[r]?.label)
     return true
   }, [step, progress, lastResult])
@@ -319,7 +361,8 @@ export function usePlayer(sessionId: string) {
   const next = useCallback(async () => {
     if (!step || !lesson || !session) return
     const p = progressRef.current
-    if (!p.completedSteps.includes(step.id)) void log('step_completed', { stepId: step.id }, step.id)
+    if (!p.completedSteps.includes(step.id))
+      void log('step_completed', { stepId: step.id }, step.id)
     const completed = [...new Set([...p.completedSteps, step.id])]
     setLastResult(null)
     if (p.stepIndex + 1 >= steps.length) {
@@ -336,7 +379,9 @@ export function usePlayer(sessionId: string) {
       })
       return 'done' as const
     }
-    update((prev) => ({ ...prev, completedSteps: completed, stepIndex: prev.stepIndex + 1 }), { flag: null })
+    update((prev) => ({ ...prev, completedSteps: completed, stepIndex: prev.stepIndex + 1 }), {
+      flag: null,
+    })
     return 'next' as const
   }, [step, lesson, session, steps.length, log, update])
 

@@ -28,6 +28,7 @@ import { cameraCanRuleOut, resolveMaterials } from '@/features/rules/engine'
 import { VirtualBench, type BenchCup } from '@/features/virtual/VirtualBench'
 import { RoleChip } from '@/features/challenge/RoleChip'
 import { flags } from '@/lib/flags'
+import { useClassroom } from '@/features/classroom/store'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 
@@ -39,7 +40,8 @@ export function PlayerPage() {
   const { sessionId = '' } = useParams()
   const navigate = useNavigate()
   const { t } = useTranslation()
-  const { locale, hintLevel } = useSettings()
+  const settings = useSettings()
+  const locale = settings.locale
   const P = usePlayer(sessionId)
   const { lesson, step, progress, session, actions } = P
   const camera = useCamera()
@@ -47,6 +49,11 @@ export function PlayerPage() {
   const [aiOpen, setAiOpen] = useState(false)
   const [busy, setBusy] = useState(false)
 
+  // A teacher assignment overrides the device's AI hint level, voice and language (P6-05).
+  const assignment = useClassroom((c) =>
+    session?.assignmentId ? c.assignments.find((x) => x.id === session.assignmentId) : undefined,
+  )
+  const hintLevel = assignment?.hintLevel ?? settings.hintLevel
   const mode = session?.mode ?? 'improvised'
   const isVirtual = mode === 'virtual'
   const colorRegions = useMemo(() => {
@@ -417,7 +424,7 @@ export function PlayerPage() {
         open={aiOpen}
         onClose={() => setAiOpen(false)}
         step={step}
-        allowVoice={lesson.aiTeacher.allowVoice}
+        allowVoice={lesson.aiTeacher.allowVoice && (assignment?.allowVoice ?? true)}
         issueId={P.lastResult?.firstIssue?.id}
         hintsUsed={hintsUsed}
         onAsked={actions.recordAiHint}
@@ -440,7 +447,8 @@ export function PlayerPage() {
             lesson,
             step,
             mode,
-            language: locale,
+            language:
+              assignment && assignment.aiLanguage !== 'auto' ? assignment.aiLanguage : locale,
             hintLevel,
             question,
             confirmed: detector.confirmed,
