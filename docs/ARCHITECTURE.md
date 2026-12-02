@@ -177,7 +177,7 @@ The app detects capabilities at startup (`navigator.xr?.isSessionSupported('imme
 ## 8. Security and privacy architecture
 
 - **Secrets.** LLM API keys exist only as Supabase Edge Function secrets. The browser receives only the public Supabase URL and anon key.
-- **Auth.** Teachers sign in with email (magic link or password). Groups join with a class code and receive an anonymous session tied to the class.
+- **Auth.** Teachers sign in with email and password (magic link is not built yet). Groups join with a class code and receive an anonymous session tied to the class.
 - **Authorization.** Postgres Row Level Security on every table. Roles (`teacher`, `group`) are added to the JWT with a custom access token hook. Policies read the claim from the JWT instead of querying role tables.
 - **AI privacy filter.** Frames are cropped to the work area and downscaled before upload. The prompt contains no names. The Edge Function does not store images. See [PRIVACY-AND-SAFETY](PRIVACY-AND-SAFETY.md).
 - **Transport.** HTTPS only; this is required for the camera and WebXR.

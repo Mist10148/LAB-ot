@@ -95,7 +95,7 @@ The app enforces rules 1–4 with **safety acknowledgements**, **teacher-only st
 - HTTPS only. Content Security Policy and Permissions-Policy headers (`vercel.json`, `netlify.toml`). No third-party trackers or ads. The font is self-hosted.
 - AI keys live only in Edge Function secrets. Nothing secret ships in the client bundle (`VITE_` variables are public by design).
 - RLS on every table, with pgTAP tests for cross-class isolation ([TESTING-AND-EVALUATION](TESTING-AND-EVALUATION.md)). Security-definer functions pin `search_path`.
-- Only signed-in, non-anonymous users can create a teacher profile. Groups cannot change their own scores after the first write.
+- Only signed-in, non-anonymous users can create a teacher profile. A group's score is accepted only together with completion and is frozen after that (trigger on insert and update); the server recomputes it from the events (`score-session`), and class star goals count only server- or teacher-confirmed scores.
 - Rate limits on AI calls (a slot is reserved before the provider is called) and on join attempts (10 per 10 minutes, to stop class-code guessing).
 - CI scans the production build for API keys and service-role tokens (`npm run check:secrets`).
 - Dependency scanning (`npm audit`, GitHub Dependabot).

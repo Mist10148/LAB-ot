@@ -101,7 +101,7 @@ Guidelines:
 ## 8. Machine learning assets
 
 - Do **not** commit raw datasets or training runs (they are ignored in `.gitignore`).
-- Commit the **exported ONNX model** to `apps/web/public/models/` only when it is ≤ 6 MB, with a version number in the file name. Larger files go in GitHub Releases.
+- Commit the **exported ONNX model** to `apps/web/public/models/` only when it is ≤ 6 MB, with a version number in the file name. Larger files go in GitHub Releases. (Exception: the v0 COCO bootstrap model, 10.6 MB FP32, is committed so the app works out of the box until the quantized custom model replaces it; see COMPUTER-VISION.)
 - Record every dataset and its license in [CREDITS.md](CREDITS.md).
 
 ## 9. Documentation rules

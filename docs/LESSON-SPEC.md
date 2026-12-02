@@ -23,13 +23,20 @@ Every lesson follows the same five **stages**, so students learn one routine:
 ```
 lessons/
 ├─ schema/lesson.schema.json        # JSON Schema (validated in CI)
-├─ red-cabbage-ph/
-│  ├─ lesson.json                   # the lesson
-│  ├─ media/                        # step illustrations (webp), 3D models (glb)
-│  └─ audio/{en,fil,hil}/           # optional pre-generated narration
-└─ simple-circuits/
-   └─ ...
+├─ materials.json                   # material ontology (ids, detector classes, substitutes)
+├─ catalog.json                     # Experiment Finder catalog (26 experiments)
+├─ missions.json                    # Challenge Mode mission path
+├─ minigames.json                   # Safe or Not? and Colour Detective data
+├─ almanac.json                     # Lab Almanac facts
+├─ red-cabbage-ph/lesson.json       # the six guided lessons
+├─ baking-soda-balloon/lesson.json
+├─ solubility-rate/lesson.json
+├─ separating-mixtures/lesson.json
+├─ magnet-properties/lesson.json
+└─ refraction-water/lesson.json
 ```
+
+Step illustrations are drawn in code (`StepIllustration`, one per stage) and the 3D bench is procedural, so lessons need no `media/` folder today. The `image`, `virtual.model` and narration `audio/` fields below are supported by the format for future original artwork and pre-recorded clips.
 
 ## 3. Top-level fields
 

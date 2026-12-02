@@ -56,7 +56,7 @@ This document lists every major technology in Sinag Lab: what it does, why we ch
 
 ### 2.3 UI: Tailwind + shadcn/ui + Framer Motion + Recharts
 
-- shadcn/ui components are copied into the repo, so they are customizable, accessible (Radix primitives), and add no runtime theme cost.
+- The UI kit (`apps/web/src/components/ui/`) is written in the shadcn/ui style: small components copied into the repo, so they are customizable and add no runtime theme cost. No Radix package is installed; dialogs (the sheet) implement focus trapping and Escape themselves.
 - Framer Motion handles short, purposeful animations: correct/incorrect feedback and step transitions. Animations respect `prefers-reduced-motion`.
 - Recharts provides simple bar and line charts for the dashboard.
 

@@ -16,7 +16,7 @@ If you are new to the project, read the documents in the order below.
 | 4b | [EXPERIMENT-CATALOG.md](EXPERIMENT-CATALOG.md) | The 16 low-cost experiments the Finder can suggest | Content writers, teachers |
 | 5 | [LESSON-SPEC.md](LESSON-SPEC.md) | How is a lesson (experiment) described in data? | Developers, content writers |
 | 6 | [modules/red-cabbage-ph.md](modules/red-cabbage-ph.md) | The first full experiment module | Content writers, developers, teachers |
-| 7 | [modules/simple-circuits.md](modules/simple-circuits.md) | The second (stretch) module, including Paper Mode | Content writers, developers |
+| 7 | [modules/simple-circuits.md](modules/simple-circuits.md) | A planned (stretch) module, including Paper Mode, which is deferred; the six built lessons are listed in [EXPERIMENT-CATALOG](EXPERIMENT-CATALOG.md) | Content writers, developers |
 | 8 | [COMPUTER-VISION.md](COMPUTER-VISION.md) | How the camera recognizes materials and reads colors | CV/ML developers |
 | 9 | [AI-TEACHER.md](AI-TEACHER.md) | How the AI Teacher works, what it sees, and its guardrails | AI/backend developers, content writers |
 | 10 | [ASSESSMENT.md](ASSESSMENT.md) | How student process is recorded and scored | Developers, teachers |
