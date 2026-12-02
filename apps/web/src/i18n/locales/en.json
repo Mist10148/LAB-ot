@@ -66,7 +66,12 @@
     "unlockCloser_one": "Brings {{count}} experiment closer",
     "unlockCloser_other": "Brings {{count}} experiments closer",
     "weHaveIt": "We have it",
-    "unlockHave": "We have {{item}}"
+    "unlockHave": "We have {{item}}",
+    "pick": "Ask Sinag what to try first",
+    "picking": "Sinag is choosing…",
+    "pickHint": "Sinag picks from the list below and says why.",
+    "pickOffline": "Needs internet. The list below works offline.",
+    "pickNone": "Sinag could not choose this time. Start with any Ready now experiment."
   },
   "lessons": {
     "title": "Lessons",

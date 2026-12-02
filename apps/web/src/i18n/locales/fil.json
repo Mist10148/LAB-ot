@@ -66,7 +66,12 @@
     "unlockCloser_one": "Mas malapit na ang {{count}} eksperimento",
     "unlockCloser_other": "Mas malapit na ang {{count}} eksperimento",
     "weHaveIt": "Meron kami",
-    "unlockHave": "Meron kaming {{item}}"
+    "unlockHave": "Meron kaming {{item}}",
+    "pick": "Itanong kay Sinag kung ano ang uunahin",
+    "picking": "Pumipili si Sinag…",
+    "pickHint": "Pumipili si Sinag mula sa listahan sa ibaba at sinasabi kung bakit.",
+    "pickOffline": "Kailangan ng internet. Gumagana offline ang listahan sa ibaba.",
+    "pickNone": "Hindi nakapili si Sinag ngayon. Magsimula sa kahit anong Handa na."
   },
   "lessons": {
     "title": "Mga Aralin",

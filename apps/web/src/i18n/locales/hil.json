@@ -66,7 +66,12 @@
     "unlockCloser_one": "Mas malapit na ang {{count}} ka eksperimento",
     "unlockCloser_other": "Mas malapit na ang {{count}} ka eksperimento",
     "weHaveIt": "Ara sa amon",
-    "unlockHave": "Ara sa amon ang {{item}}"
+    "unlockHave": "Ara sa amon ang {{item}}",
+    "pick": "Pamangkuta si Sinag kon ano ang unahon",
+    "picking": "Nagapili si Sinag…",
+    "pickHint": "Nagapili si Sinag halin sa listahan sa idalom kag ginasiling kon ngaa.",
+    "pickOffline": "Kinahanglan sang internet. Nagagana offline ang listahan sa idalom.",
+    "pickNone": "Wala nakapili si Sinag subong. Magsugod sa bisan ano nga Handa na."
   },
   "lessons": {
     "title": "Mga Leksyon",

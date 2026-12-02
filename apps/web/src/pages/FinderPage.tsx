@@ -12,6 +12,8 @@ import { useDetector } from '@/features/detection/useDetector'
 import { buildInventory, inventoryCounts } from '@/features/finder/inventory'
 import { finderCatalog } from '@/features/finder/lessonEntries'
 import { UnlockCard } from '@/features/finder/UnlockCard'
+import { AskSinagPick } from '@/features/finder/AskSinagPick'
+import type { Pick } from '@/features/ai/client'
 import { MaterialPicker } from '@/features/finder/MaterialPicker'
 import { findExperiments, unlockSuggestions, type Tier } from '@/features/finder/score'
 import { useFinderStore } from '@/features/finder/store'
@@ -67,6 +69,14 @@ export function FinderPage() {
     () => findExperiments(allEntries, counts, materialById, opts),
     [allEntries, counts, opts],
   )
+  // Optional AI order and reasons (cleared when the inventory changes).
+  const [picks, setPicks] = useState<{ key: string; list: Pick[] }>({ key: '', list: [] })
+  const inventoryKey = [...counts.entries()].map(([k, v]) => `${k}:${v}`).join(',')
+  const activePicks = picks.key === inventoryKey ? picks.list : []
+  const pickRank = (id: string) => {
+    const i = activePicks.findIndex((p) => p.id === id)
+    return i === -1 ? Infinity : i
+  }
   const unlocks = useMemo(
     () => (inventory.size ? unlockSuggestions(allEntries, counts, materialById, opts) : []),
     [allEntries, counts, opts, inventory.size],
@@ -190,6 +200,11 @@ export function FinderPage() {
         </div>
 
         <div className="space-y-8">
+          <AskSinagPick
+            suggestions={suggestions}
+            inventoryIds={[...inventory.keys()]}
+            onPicks={(list) => setPicks({ key: inventoryKey, list })}
+          />
           <UnlockCard unlocks={unlocks} onAdd={add} />
           {suggestions.length === 0 ? (
             <EmptyState
@@ -198,7 +213,12 @@ export function FinderPage() {
             />
           ) : (
             TIERS.map(({ tier, key }) => {
-              const list = suggestions.filter((s) => s.tier === tier)
+              // Sinag's picks (if asked) lead their tier; the rest keep the Finder's order.
+              const list = suggestions
+                .filter((s) => s.tier === tier)
+                .map((s, i) => ({ s, i }))
+                .sort((a, b) => pickRank(a.s.entry.id) - pickRank(b.s.entry.id) || a.i - b.i)
+                .map(({ s }) => s)
               if (!list.length) return null
               return (
                 <section key={tier} className="space-y-3">
@@ -207,7 +227,11 @@ export function FinderPage() {
                   </h2>
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">
                     {list.map((s) => (
-                      <SuggestionCard key={s.entry.id} s={s} />
+                      <SuggestionCard
+                        key={s.entry.id}
+                        s={s}
+                        reason={activePicks.find((p) => p.id === s.entry.id)?.reason}
+                      />
                     ))}
                   </div>
                 </section>
