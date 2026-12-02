@@ -1,7 +1,7 @@
-// Copies runtime assets into apps/web/public before dev/build:
+// Copies runtime assets into apps/web/public before dev/build.
+// (Lesson content is bundled directly via the @content alias.)
 //  - onnxruntime-web wasm/mjs binaries -> public/ort/
-//  - lesson content (lessons/**) -> public/lessons/
-import { cpSync, existsSync, mkdirSync, readdirSync } from 'node:fs'
+import { cpSync, mkdirSync, readdirSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
@@ -10,7 +10,9 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const pub = join(root, 'apps/web/public')
 const require = createRequire(join(root, 'apps/web/package.json'))
 
-const ortDist = dirname(require.resolve('onnxruntime-web/package.json')) + '/dist'
+// The package does not export package.json, so locate dist/ from its main entry.
+const entry = require.resolve('onnxruntime-web')
+const ortDist = entry.slice(0, entry.lastIndexOf('dist') + 4)
 mkdirSync(join(pub, 'ort'), { recursive: true })
 let n = 0
 for (const f of readdirSync(ortDist)) {
@@ -20,8 +22,4 @@ for (const f of readdirSync(ortDist)) {
   }
 }
 
-const lessons = join(root, 'lessons')
-if (existsSync(lessons)) {
-  cpSync(lessons, join(pub, 'lessons'), { recursive: true })
-}
-console.log(`sync-assets: copied ${n} ORT files and lessons/`)
+console.log(`sync-assets: copied ${n} onnxruntime-web files to public/ort/`)
