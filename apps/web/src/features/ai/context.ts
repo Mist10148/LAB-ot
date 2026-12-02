@@ -15,6 +15,8 @@ export interface TutorTurn {
 }
 
 export interface TutorPayload {
+  /** Non-secret lesson context for the system prompt (no answer keys). */
+  lesson: { title: string; topicSummary: string; keyConcepts: string[]; misconceptions: string[]; safety: string[] }
   lessonId: string
   lessonVersion: number
   mode: string
@@ -128,6 +130,13 @@ export function buildPayload(args: {
 }): TutorPayload {
   const { lesson, step } = args
   return {
+    lesson: {
+      title: lesson.title.en,
+      topicSummary: lesson.aiTeacher.topicSummary,
+      keyConcepts: lesson.aiTeacher.keyConcepts,
+      misconceptions: lesson.aiTeacher.misconceptions,
+      safety: Object.values(lesson.safety.notes).map((n) => n.text.en),
+    },
     lessonId: lesson.id,
     lessonVersion: lesson.version,
     mode: args.mode,
