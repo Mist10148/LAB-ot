@@ -1,6 +1,6 @@
 {
   "$comment": "Sinag Lab material ontology. detectClasses lists detector class names (v0 = COCO) that count as this material. substitutes = other material IDs that can replace this one, with quality 1.0 exact / 0.8 good / 0.5 workable. See docs/EXPERIMENT-FINDER.md.",
-  "version": 1,
+  "version": 2,
   "materials": [
     {
       "id": "container_clear",
@@ -143,7 +143,7 @@
     },
     {
       "id": "citrus",
-      "name": { "en": "Calamansi or lemon", "fil": "Kalamansi o lemon", "hil": "Lemonsito ukon lemon" },
+      "name": { "en": "Citrus (calamansi, lemon, orange)", "fil": "Sitrus (kalamansi, lemon, dalandan)", "hil": "Sitrus (lemonsito, lemon, kahil)" },
       "category": "acid",
       "icon": "🍋",
       "detectClasses": ["orange", "calamansi"],
@@ -179,7 +179,7 @@
       "category": "substance",
       "icon": "💊",
       "detectClasses": [],
-      "substitutes": [{ "id": "baking_soda", "quality": 0.8 }],
+      "substitutes": [],
       "virtual": true,
       "estimatedCostPHP": 15
     },
@@ -290,7 +290,7 @@
       "category": "electric",
       "icon": "〰️",
       "detectClasses": ["wire"],
-      "substitutes": [{ "id": "foil", "quality": 0.5 }],
+      "substitutes": [],
       "virtual": true,
       "estimatedCostPHP": 10
     },
