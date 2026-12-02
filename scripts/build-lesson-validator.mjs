@@ -26,7 +26,9 @@ const code = standalone(ajv, validate).replace(
   /require\("(ajv\/dist\/runtime\/[a-z0-9]+)"\)\.default/g,
   (_, mod) => {
     const name = `rt${helpers.length}`
-    helpers.push(`import ${name} from '${mod}'`)
+    // CJS interop differs between Vite (browser) and Node: unwrap `default` either way.
+    helpers.push(`import * as ${name}m from '${mod}'`)
+    helpers.push(`const ${name} = ${name}m.default?.default ?? ${name}m.default ?? ${name}m`)
     return name
   },
 )
