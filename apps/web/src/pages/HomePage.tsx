@@ -13,6 +13,7 @@ import { nodeHref, nodeTitle } from '@/features/challenge/nodes'
 import { SKILLS } from '@/features/challenge/progress'
 import { useChallenge } from '@/features/challenge/useChallenge'
 import { ClassGoal, Medal } from '@/features/challenge/ui'
+import { QuestsCard } from '@/features/challenge/QuestsCard'
 import { db } from '@/lib/db'
 import { flags } from '@/lib/flags'
 import { useSettings } from '@/lib/settings'
@@ -116,6 +117,7 @@ export function HomePage() {
 
       <aside className="space-y-4 lg:sticky lg:top-24">
         {flags.challenge && <LevelCard p={progress} />}
+        {flags.challenge && <QuestsCard compact />}
         {flags.challenge && <ClassGoal points={progress.points} />}
         <Card className="flex items-center gap-3">
           <span className="grid size-10 place-items-center rounded-xl bg-brand-50 text-accent-ink dark:bg-brand-950/60">

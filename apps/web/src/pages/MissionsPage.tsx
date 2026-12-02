@@ -12,6 +12,8 @@ import { missionStates, type NodeState } from '@/features/challenge/missions'
 import { nodeHref, nodeTitle } from '@/features/challenge/nodes'
 import { useChallenge } from '@/features/challenge/useChallenge'
 import { ClassGoal } from '@/features/challenge/ui'
+import { QuestsCard } from '@/features/challenge/QuestsCard'
+import { ExtrasLinks } from '@/features/challenge/ExtrasLinks'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 
@@ -135,7 +137,9 @@ export function MissionsPage() {
 
         <aside className="space-y-4 lg:sticky lg:top-24">
           <LevelCard p={progress} />
+          <QuestsCard />
           <ClassGoal points={progress.points} />
+          <ExtrasLinks />
         </aside>
       </div>
     </div>
