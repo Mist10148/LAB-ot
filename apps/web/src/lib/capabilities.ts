@@ -23,6 +23,22 @@ type SpeechWindow = Window & {
   webkitSpeechRecognition?: unknown
 }
 
+/** Chrome fills the voice list asynchronously; wait briefly for `voiceschanged`. */
+function loadVoices(timeoutMs = 1500): Promise<string[]> {
+  const synth = window.speechSynthesis
+  const now = synth.getVoices()
+  if (now.length) return Promise.resolve(now.map((v) => v.lang))
+  return new Promise((resolve) => {
+    const done = () => {
+      synth.removeEventListener?.('voiceschanged', done)
+      clearTimeout(timer)
+      resolve(synth.getVoices().map((v) => v.lang))
+    }
+    const timer = setTimeout(done, timeoutMs)
+    synth.addEventListener?.('voiceschanged', done)
+  })
+}
+
 export async function detectCapabilities(): Promise<Capabilities> {
   const nav = navigator as Navigator & {
     gpu?: { requestAdapter: () => Promise<unknown> }
@@ -41,7 +57,7 @@ export async function detectCapabilities(): Promise<Capabilities> {
   const w = window as SpeechWindow
   const speechRecognition = !!(w.SpeechRecognition || w.webkitSpeechRecognition)
   const speechSynthesis = 'speechSynthesis' in window
-  const voices = speechSynthesis ? window.speechSynthesis.getVoices().map((v) => v.lang) : []
+  const voices = speechSynthesis ? await loadVoices() : []
   return { camera, webgpu, webxrAR, speechRecognition, speechSynthesis, voices, checked: true }
 }
 
