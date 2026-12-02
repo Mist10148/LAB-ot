@@ -35,11 +35,13 @@ Sinag Lab is used by minors, in classrooms, with a camera pointed at real materi
 | Camera frames sent to AI | Only on **Ask/Check**, cropped and downscaled, not stored | The AI Teacher needs to see the setup |
 | Faces / biometrics | **No** | Prohibited by policy and design |
 | Location, contacts, device IDs | **No** | Not needed |
+| Challenge Mode progress (points, medals, science days, colour journal) | **On the device only** | Computed from local events; never uploaded |
+| Custom lessons from the lesson builder | **On the device only** | Shared only when the teacher exports the JSON file |
 
 ### 2.2 Keeping faces and personal data out of AI requests
 
-1. **Crop to the work area.** The frame is cropped to the union of detected lab-object boxes (plus a margin) or to the reference card or marker-mat area, not the full camera view.
-2. **Face check.** Before upload, a lightweight on-device face detector checks the crop (e.g. the browser `FaceDetector` API where available, or a tiny face model). Any face is **blurred**, and if the crop is mostly a face the frame is **not sent**.
+1. **Crop to the work area.** The frame is cropped to the colour-guide area when the step uses it (for the second opinion, just one cup and the white reference), otherwise to the union of detected lab-object boxes plus a margin. If neither exists, **no image is sent**, never the full camera view.
+2. **Face check.** Where the browser offers the `FaceDetector` API, any face in the crop is blurred and covered before upload. Browsers without it rely on the crop (the guide area sits on the table, below faces). A small on-device face model for all browsers is a planned improvement.
 3. **Downscale.** The longest side is at most 768 px, as JPEG at moderate quality.
 4. **No identifiers.** The request contains a lesson ID, step ID, detections, and the question, but no names, class codes, or group names.
 5. **No server storage.** The Edge Function forwards the image to the provider and keeps nothing. We record only usage counts (tokens, time).
@@ -53,6 +55,16 @@ On first launch, and whenever the AI Teacher is opened, students see:
 
 The notice is shown in EN, FIL, and HIL, with simple icons.
 
+### 2.4 Challenge Mode and children's design
+
+The game layer follows children's design guidance [R79] and the rules in [ASSESSMENT §7.1](ASSESSMENT.md#71-design-rules):
+
+- **No leaderboards** and no comparison between groups; the class shares one goal, shown as a total.
+- **No loss mechanics:** points are never taken away, there are no lives, and missing a week does not break anything.
+- **No purchases, currency or random rewards.**
+- **No personal data:** groups use a team name; progress stays on the device.
+- **No time pressure:** nothing rewards speed.
+
 ## 3. AI safety
 
 | Risk | Control |
@@ -63,6 +75,8 @@ The notice is shown in EN, FIL, and HIL, with simple icons.
 | Inappropriate content | Provider safety filters on; scope restricted to the lesson; reply length cap |
 | Over-reliance | AI is presented as a lab partner, not a teacher replacement; hints are logged and visible to the teacher |
 | Disclosure | AI replies are clearly labelled "Sinag (AI)". Use of AI is disclosed in [CREDITS](../CREDITS.md) |
+| Prompt injection | Student text is sent as data, not instructions; the system prompt is built from cleaned lesson fields; red-team prompts test it ([AI-TEACHER §9](AI-TEACHER.md#9-guardrails)) |
+| Second opinion overriding rules | The second opinion is advice only: never offered for unsafe results, never changes a rule result or score ([AI-TEACHER §11](AI-TEACHER.md#11-second-opinion-on-colour-checks)) |
 
 ## 4. Lab safety rules (all lessons)
 
@@ -78,14 +92,16 @@ The app enforces rules 1–4 with **safety acknowledgements**, **teacher-only st
 
 ## 5. Security
 
-- HTTPS only. Content Security Policy headers. No third-party trackers or ads.
+- HTTPS only. Content Security Policy and Permissions-Policy headers (`vercel.json`, `netlify.toml`). No third-party trackers or ads. The font is self-hosted.
 - AI keys live only in Edge Function secrets. Nothing secret ships in the client bundle (`VITE_` variables are public by design).
-- RLS on every table, with policies tested ([TESTING-AND-EVALUATION](TESTING-AND-EVALUATION.md)).
-- Rate limits on AI calls and on join attempts (to stop class-code guessing).
+- RLS on every table, with pgTAP tests for cross-class isolation ([TESTING-AND-EVALUATION](TESTING-AND-EVALUATION.md)). Security-definer functions pin `search_path`.
+- Only signed-in, non-anonymous users can create a teacher profile. Groups cannot change their own scores after the first write.
+- Rate limits on AI calls (a slot is reserved before the provider is called) and on join attempts (10 per 10 minutes, to stop class-code guessing).
+- CI scans the production build for API keys and service-role tokens (`npm run check:secrets`).
 - Dependency scanning (`npm audit`, GitHub Dependabot).
 
 ## 6. Incident handling
 
 - **Data concern:** the teacher can delete the class and all its data from the dashboard.
-- **Unsafe AI output reported:** the AI reply is shown with a "Report" button. Reports store the step ID, question, and reply text (no image) for review, and the team updates prompts or filters.
+- **Unsafe AI output reported:** the AI reply is shown with a "Report" button. A report is logged as an `ai_reported` event (step ID and reply text, no image) that the teacher can see, and the team updates prompts or filters.
 - **Physical incident:** the app always shows "Stop and call your teacher" for safety flags. First-aid guidance is the school's responsibility.
