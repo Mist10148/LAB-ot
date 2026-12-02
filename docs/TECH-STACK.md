@@ -119,14 +119,32 @@ This document lists every major technology in Sinag Lab: what it does, why we ch
 
 ---
 
-## 3. Version policy
+## 3. Versions in use (first build)
+
+| Package | Version |
+|---------|---------|
+| react / react-dom | 19.3 |
+| vite | 8.4 |
+| typescript | 6.0 (strict) |
+| tailwindcss | 4.3 (`@tailwindcss/vite`) |
+| react-router | 8.5 (library mode) |
+| vite-plugin-pwa | 2.0 |
+| onnxruntime-web | 1.31 (WebGPU → WASM, single-threaded) |
+| three / @react-three/fiber / drei / xr | 0.187 / 9.8 / 10.7 / 6.6 |
+| zustand / dexie / i18next | 5.1 / 4.4 / 27.2 |
+| @supabase/supabase-js | 2.120 |
+| vitest | 5.1 |
+
+Measured on the development laptop (Chrome, WebGPU): YOLO11n 320 px inference took **≈ 37 ms per frame** after a ~2.3 s warm-up. Phone measurements are still pending (P0-10).
+
+## 4. Version policy
 
 - Use the latest stable versions at project start. Pin exact versions in `package-lock.json`.
 - Upgrade only between phases, never during the final phase.
 
 ---
 
-## 4. Risk register (technology)
+## 5. Risk register (technology)
 
 | Risk | Fallback |
 |------|----------|
