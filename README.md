@@ -182,7 +182,7 @@ Releases (APK, web build, and model) are published on the GitHub **Releases** pa
 | [AI Teacher](docs/AI-TEACHER.md) | Adapter, context, prompt, hint ladder, guardrails |
 | [Computer Vision](docs/COMPUTER-VISION.md) | Classes, datasets, training, color reading, Paper Mode |
 | [Experiment Finder](docs/EXPERIMENT-FINDER.md) | Suggests experiments from available materials |
-| [Experiment Catalog](docs/EXPERIMENT-CATALOG.md) | 16 safe, low-cost experiments |
+| [Experiment Catalog](docs/EXPERIMENT-CATALOG.md) | 26 safe, low-cost experiments (6 with guided lessons) |
 | [Lesson Specification](docs/LESSON-SPEC.md) | Lesson JSON format: materials, steps, rules |
 | [Data Model](docs/DATA-MODEL.md) | Database tables, RLS, offline sync |
 | [Assessment](docs/ASSESSMENT.md) | Process-based rubric, events, stars |
