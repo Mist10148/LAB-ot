@@ -56,7 +56,7 @@ export function MaterialsPanel({
                 )}
               </span>
               {ok ? (
-                <Check className="size-5 text-ok" aria-label="ok" />
+                <Check className="size-5 text-ok" aria-label={t('player.found')} />
               ) : (
                 <>
                   <X className="size-5 text-warn" aria-hidden />

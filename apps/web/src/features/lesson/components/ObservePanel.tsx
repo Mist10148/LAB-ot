@@ -14,7 +14,7 @@ export function ObservePanel({ lesson, regions, progress }: { lesson: Lesson; re
     <table className="w-full overflow-hidden rounded-2xl bg-white text-sm ring-1 ring-slate-200">
       <thead className="bg-slate-100 text-left">
         <tr>
-          <th className="p-2">Cup</th>
+          <th className="p-2">{t('player.cup')}</th>
           <th className="p-2">{t('player.predictionActual')}</th>
           <th className="p-2">pH</th>
           <th className="p-2">{t('player.predictionYour')}</th>

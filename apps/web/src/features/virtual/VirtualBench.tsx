@@ -8,6 +8,7 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { Html, OrbitControls } from '@react-three/drei'
 import { createXRStore, XR, useXRHitTest } from '@react-three/xr'
 import { Color, Matrix4, Vector3, type Group, type Mesh, type MeshStandardMaterial } from 'three'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { useCapabilities } from '@/lib/capabilities'
 
@@ -117,6 +118,7 @@ export function VirtualBench({
   balloon?: { inflated: boolean }
   onPour: (sourceId: string | null, cupId: string | null) => void
 }) {
+  const { t } = useTranslation()
   const webxrAR = useCapabilities((s) => s.webxrAR)
   const [picked, setPicked] = useState<string | null>(sources[0]?.id ?? null)
   // Only keep a choice that still exists in this step's sources.
@@ -155,7 +157,7 @@ export function VirtualBench({
         </Canvas>
       </div>
       {sources.length > 0 && (
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Source">
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('player.source')}>
           {sources.map((s) => (
             <button
               key={s.id}
@@ -174,7 +176,7 @@ export function VirtualBench({
       )}
       {webxrAR && (
         <Button variant="outline" size="sm" onClick={() => void xrStore.enterAR()}>
-          Place on desk (AR)
+          {t('player.placeAr')}
         </Button>
       )}
     </div>

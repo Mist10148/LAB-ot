@@ -47,7 +47,9 @@
     "safetyS2": "Teacher supervision",
     "detected": "seen",
     "manual": "added",
-    "remove": "Remove"
+    "remove": "Remove",
+    "detectorLoading": "Loading detector…",
+    "detectorError": "Detector problem: {{error}}"
   },
   "lessons": {
     "title": "Lessons",
@@ -108,7 +110,12 @@
     "leave": "Leave lesson",
     "confirmAbsent": "We checked: no bleach or strong cleaners are on our table.",
     "confirmAbsentBody": "The camera can't rule this out by itself. Look at your table and tap the safety confirmation below.",
-    "reflectionAll": "Answer every question to submit."
+    "reflectionAll": "Answer every question to submit.",
+    "cup": "Cup",
+    "whiteBox": "WHITE",
+    "found": "Found",
+    "source": "Pour from",
+    "placeAr": "Place on desk (AR)"
   },
   "summary": {
     "title": "Lesson complete!",
@@ -184,7 +191,11 @@
     "hint_supportive": "Supportive",
     "device": "This device",
     "privacy": "Privacy notice",
-    "saved": "Saved"
+    "saved": "Saved",
+    "capCamera": "Camera",
+    "capAr": "AR placement",
+    "capVoice": "Voice input",
+    "capTts": "Read aloud"
   },
   "privacy": {
     "title": "Before we start",
@@ -213,5 +224,8 @@
     "crashTitle": "Something went wrong",
     "crashBody": "Your progress is saved on this device. Try reloading the page.",
     "reload": "Reload"
+  },
+  "common": {
+    "close": "Close"
   }
 }

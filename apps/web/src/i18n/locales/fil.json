@@ -47,7 +47,9 @@
     "safetyS2": "Kailangan ang guro",
     "detected": "nakita",
     "manual": "idinagdag",
-    "remove": "Alisin"
+    "remove": "Alisin",
+    "detectorLoading": "Ikinakarga ang detector…",
+    "detectorError": "Problema sa detector: {{error}}"
   },
   "lessons": {
     "title": "Mga Aralin",
@@ -108,7 +110,12 @@
     "leave": "Umalis sa aralin",
     "confirmAbsent": "Sinuri namin: walang bleach o matapang na panlinis sa mesa.",
     "confirmAbsentBody": "Hindi ito matiyak ng camera nang mag-isa. Tingnan ang mesa at pindutin ang kumpirmasyon sa ibaba.",
-    "reflectionAll": "Sagutin ang lahat ng tanong para maipasa."
+    "reflectionAll": "Sagutin ang lahat ng tanong para maipasa.",
+    "cup": "Baso",
+    "whiteBox": "PUTI",
+    "found": "Nakita",
+    "source": "Ibuhos mula sa",
+    "placeAr": "Ilagay sa mesa (AR)"
   },
   "summary": {
     "title": "Tapos ang aralin!",
@@ -184,7 +191,11 @@
     "hint_supportive": "Matulungin",
     "device": "Ang device na ito",
     "privacy": "Abiso sa privacy",
-    "saved": "Na-save"
+    "saved": "Na-save",
+    "capCamera": "Camera",
+    "capAr": "AR sa mesa",
+    "capVoice": "Pagsasalita",
+    "capTts": "Basahin nang malakas"
   },
   "privacy": {
     "title": "Bago tayo magsimula",
@@ -213,5 +224,8 @@
     "crashTitle": "May nagkamali",
     "crashBody": "Naka-save ang progreso sa device na ito. Subukang i-reload ang pahina.",
     "reload": "I-reload"
+  },
+  "common": {
+    "close": "Isara"
   }
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { tr } from '@/content'
 import type { ColorBand, ColorGuide as Guide } from '@/content/types'
 import { useSettings } from '@/lib/settings'
@@ -20,6 +21,7 @@ export function ColorGuideOverlay({
   readings: Record<string, Reading>
   highlight?: string[]
 }) {
+  const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
   const pct = (v: number) => `${v * 100}%`
   return (
@@ -28,7 +30,7 @@ export function ColorGuideOverlay({
         className="absolute rounded-md border-2 border-dashed border-white/90 bg-white/10"
         style={{ left: pct(guide.white.x), top: pct(guide.white.y), width: pct(guide.white.w), height: pct(guide.white.h) }}
       >
-        <span className="absolute left-1 top-0.5 text-[10px] font-bold text-white drop-shadow">WHITE</span>
+        <span className="absolute left-1 top-0.5 text-[10px] font-bold text-white drop-shadow">{t('player.whiteBox')}</span>
       </div>
       {guide.regions.map((r) => {
         const reading = readings[r.id]

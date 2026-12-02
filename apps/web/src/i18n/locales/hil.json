@@ -47,7 +47,9 @@
     "safetyS2": "Kinahanglan ang maestra",
     "detected": "nakita",
     "manual": "gindugang",
-    "remove": "Kuhaa"
+    "remove": "Kuhaa",
+    "detectorLoading": "Ginakarga ang detector…",
+    "detectorError": "Problema sa detector: {{error}}"
   },
   "lessons": {
     "title": "Mga Leksyon",
@@ -108,7 +110,12 @@
     "leave": "Bayai ang leksyon",
     "confirmAbsent": "Gin-usisa namon: wala sang bleach ukon mabaskog nga panlimpyo sa lamesa.",
     "confirmAbsentBody": "Indi ini masiguro sang camera nga isahanon. Tan-awa ang lamesa kag pinduta ang kumpirmasyon sa idalom.",
-    "reflectionAll": "Sabta ang tanan nga pamangkot para mapasa."
+    "reflectionAll": "Sabta ang tanan nga pamangkot para mapasa.",
+    "cup": "Baso",
+    "whiteBox": "PUTI",
+    "found": "Nakita",
+    "source": "Ibubo halin sa",
+    "placeAr": "Ibutang sa lamesa (AR)"
   },
   "summary": {
     "title": "Tapos ang leksyon!",
@@ -184,7 +191,11 @@
     "hint_supportive": "Mabuligon",
     "device": "Ini nga device",
     "privacy": "Pahibalo sa privacy",
-    "saved": "Na-save"
+    "saved": "Na-save",
+    "capCamera": "Camera",
+    "capAr": "AR sa lamesa",
+    "capVoice": "Paghambal",
+    "capTts": "Basaha sing mabaskog"
   },
   "privacy": {
     "title": "Antes kita mag-umpisa",
@@ -213,5 +224,8 @@
     "crashTitle": "May sala nga natabo",
     "crashBody": "Naka-save ang progreso sa sini nga device. Tilawi i-reload ang pahina.",
     "reload": "I-reload"
+  },
+  "common": {
+    "close": "Isara"
   }
 }
