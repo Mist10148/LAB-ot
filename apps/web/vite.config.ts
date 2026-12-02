@@ -4,8 +4,18 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import vercel from '../../vercel.json'
+
+/**
+ * The production security headers (CSP, Permissions-Policy, …) from vercel.json, so
+ * `vite preview` and the e2e tests run under the same rules as the deployed app.
+ */
+const productionHeaders: Record<string, string> = Object.fromEntries(
+  (vercel.headers.find((h) => h.source === '/(.*)')?.headers ?? []).map((h) => [h.key, h.value]),
+)
 
 export default defineConfig({
+  preview: { headers: productionHeaders },
   plugins: [
     react(),
     tailwindcss(),

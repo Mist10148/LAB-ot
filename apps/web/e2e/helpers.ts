@@ -1,4 +1,5 @@
 // Shared helpers for the end-to-end journeys.
+import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { expect, test, type Page } from '@playwright/test'
 
@@ -49,7 +50,9 @@ export async function noHorizontalScroll(page: Page) {
 }
 
 export async function contrast(page: Page) {
-  await page.addScriptTag({ path: AXE })
+  // Evaluate the source directly: the page's CSP (as in production) blocks injected
+  // script tags, but not code run through the DevTools protocol.
+  if (!(await page.evaluate(() => 'axe' in window))) await page.evaluate(readFileSync(AXE, 'utf8'))
   const violations = await page.evaluate(async () => {
     const r = await (window as unknown as { axe: typeof import('axe-core') }).axe.run(document, {
       runOnly: ['color-contrast'],
