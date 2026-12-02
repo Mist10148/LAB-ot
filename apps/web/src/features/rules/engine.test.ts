@@ -71,6 +71,29 @@ describe('evaluateCheck', () => {
     expect(evaluateCheck(check, ctx())).toBe('uncertain')
   })
 
+  it('B-01: an uncertain reading never passes, even when its nearest band is accepted', () => {
+    const check: Check = { id: 'k', type: 'color_in', region: 'A', labels: ['red_pink'], fail }
+    expect(
+      evaluateCheck(check, ctx({ colors: { A: { label: 'red_pink', uncertain: true } } })),
+    ).toBe('uncertain')
+  })
+
+  it('B-04: missing materials are uncertain, not a scored fail, while the detector warms up', () => {
+    const present: Check = { id: 'p', type: 'present', material: 'cup', fail }
+    const count: Check = { id: 'c', type: 'count', material: 'cup', min: 5, max: 6, fail }
+    const warming = { ready: false, fresh: false, labels: new Set(['cup']) }
+    const live = { ready: true, fresh: true, labels: new Set(['cup']) }
+    expect(evaluateCheck(present, ctx({ detector: warming }))).toBe('uncertain')
+    expect(evaluateCheck(present, ctx({ detector: live }))).toBe('fail')
+    expect(evaluateCheck(present, ctx())).toBe('fail') // Virtual Mode: no camera at all
+    const three = { cup: { count: 3, source: 'detected' as const } }
+    expect(evaluateCheck(count, ctx({ materials: three, detector: warming }))).toBe('uncertain')
+    expect(evaluateCheck(count, ctx({ materials: three, detector: live }))).toBe('fail')
+    // Too many is a real error, camera or not.
+    const eight = { cup: { count: 8, source: 'detected' as const } }
+    expect(evaluateCheck(count, ctx({ materials: eight, detector: warming }))).toBe('fail')
+  })
+
   it('color_changed compares with the previous reading', () => {
     const check: Check = { id: 'k', type: 'color_changed', region: 'A', fail }
     const colors = { A: { label: 'green', uncertain: false } }
@@ -153,5 +176,36 @@ describe('resolveMaterials', () => {
     expect(resolveMaterials(lesson, inventory, materialById, new Set()).vinegar.source).toBe(
       'substitute',
     )
+  })
+
+  it('B-05: picks the best substitute and never lets one item fill two roles', () => {
+    const fake = {
+      ...lesson,
+      materials: [
+        { id: 'a', materialIds: ['x'], quantity: 1, required: true },
+        { id: 'b', materialIds: ['y'], quantity: 1, required: true },
+      ],
+    } as unknown as typeof lesson
+    const onto = new Map([
+      [
+        'x',
+        {
+          id: 'x',
+          substitutes: [
+            { id: 'low', quality: 0.5 },
+            { id: 'high', quality: 0.9 },
+          ],
+        },
+      ],
+      ['y', { id: 'y', substitutes: [{ id: 'high', quality: 0.9 }] }],
+    ]) as unknown as typeof materialById
+    const inv = new Map([
+      ['low', { materialId: 'low', count: 1, source: 'manual' as const }],
+      ['high', { materialId: 'high', count: 1, source: 'manual' as const }],
+    ])
+    const s = resolveMaterials(fake, inv, onto, new Set())
+    expect(s.a).toEqual({ count: 1, source: 'substitute' })
+    // "high" went to role a (best first), so role b has nothing left.
+    expect(s.b).toEqual({ count: 0, source: 'none' })
   })
 })

@@ -48,6 +48,18 @@ export function cameraCanRuleOut(detectClass: string, d: DetectorTrust | undefin
   return !!d && d.ready && d.fresh && d.labels.has(detectClass)
 }
 
+/**
+ * A missing material only counts as a real "not yet" when the camera had a fair chance
+ * to see it. While the detector is still loading or has no fresh frames, the group has
+ * not done anything wrong: report "uncertain" instead of a scored failure. Materials the
+ * group confirmed by hand or added virtually are never affected.
+ */
+function detectorWarmingUp(m: MaterialState | undefined, d: DetectorTrust | undefined): boolean {
+  if (!d) return false
+  if (m && (m.source === 'manual' || m.source === 'virtual')) return false
+  return !d.ready || !d.fresh
+}
+
 export type CheckOutcome = 'pass' | 'fail' | 'uncertain'
 
 export interface CheckResult {
@@ -68,11 +80,16 @@ export function evaluateCheck(check: Check, ctx: CheckContext): CheckOutcome {
   switch (check.type) {
     case 'present': {
       const m = ctx.materials[check.material]
-      return m && m.source !== 'none' && m.count >= (check.min ?? 1) ? 'pass' : 'fail'
+      if (m && m.source !== 'none' && m.count >= (check.min ?? 1)) return 'pass'
+      return detectorWarmingUp(m, ctx.detector) ? 'uncertain' : 'fail'
     }
     case 'count': {
-      const n = ctx.materials[check.material]?.count ?? 0
-      return n >= check.min && (check.max === undefined || n <= check.max) ? 'pass' : 'fail'
+      const m = ctx.materials[check.material]
+      const n = m?.count ?? 0
+      if (n >= check.min && (check.max === undefined || n <= check.max)) return 'pass'
+      // Too many is a real problem; too few may just be the camera warming up.
+      if (check.max !== undefined && n > check.max) return 'fail'
+      return detectorWarmingUp(m, ctx.detector) ? 'uncertain' : 'fail'
     }
     case 'absent':
       if (ctx.detectedClasses.has(check.detectClass)) return 'fail'
@@ -82,9 +99,10 @@ export function evaluateCheck(check: Check, ctx: CheckContext): CheckOutcome {
       return ctx.selfReports.has(check.id) ? 'pass' : 'uncertain'
     case 'color_in': {
       const c = ctx.colors[check.region]
-      if (!c || c.label === null) return 'uncertain'
-      if (check.labels.includes(c.label)) return 'pass'
-      return c.uncertain ? 'uncertain' : 'fail'
+      // An unreliable reading (too far from every band, or a bad white card) never
+      // passes: an empty or unreacted cup can sit nearest to an accepted band.
+      if (!c || c.label === null || c.uncertain) return 'uncertain'
+      return check.labels.includes(c.label) ? 'pass' : 'fail'
     }
     case 'color_changed': {
       const c = ctx.colors[check.region]
@@ -128,6 +146,10 @@ export function resolveMaterials(
   virtual: ReadonlySet<string>,
 ): Record<string, MaterialState> {
   const out: Record<string, MaterialState> = {}
+  // Inventory items already used for a role. One physical item can't fill two roles
+  // (e.g. a single bottle as both the container and the funnel).
+  const claimed = new Set<string>()
+  const pending: typeof lesson.materials = []
   for (const lm of lesson.materials) {
     let count = 0
     let anyDetected = false
@@ -135,25 +157,28 @@ export function resolveMaterials(
       const item = inventory.get(id)
       if (item) {
         count += item.count
+        claimed.add(id)
         if (item.source === 'detected') anyDetected = true
       }
     }
-    let source: MaterialSource = count === 0 ? 'none' : anyDetected ? 'detected' : 'manual'
-    if (count === 0) {
-      for (const id of lm.materialIds) {
-        const sub = materials.get(id)?.substitutes.find((s) => inventory.has(s.id))
-        if (sub) {
-          count = inventory.get(sub.id)!.count
-          source = 'substitute'
-          break
-        }
-      }
+    if (count > 0) out[lm.id] = { count, source: anyDetected ? 'detected' : 'manual' }
+    else pending.push(lm)
+  }
+  // Substitutes second, best quality first (same order as the Finder's scoring).
+  for (const lm of pending) {
+    let state: MaterialState = { count: 0, source: 'none' }
+    const subs = lm.materialIds
+      .flatMap((id) => materials.get(id)?.substitutes ?? [])
+      .filter((s) => inventory.has(s.id) && !claimed.has(s.id))
+      .sort((a, b) => b.quality - a.quality)
+    const sub = subs[0]
+    if (sub) {
+      claimed.add(sub.id)
+      state = { count: inventory.get(sub.id)!.count, source: 'substitute' }
+    } else if (virtual.has(lm.id)) {
+      state = { count: lm.quantity, source: 'virtual' }
     }
-    if (count === 0 && virtual.has(lm.id)) {
-      count = lm.quantity
-      source = 'virtual'
-    }
-    out[lm.id] = { count, source }
+    out[lm.id] = state
   }
   return out
 }
