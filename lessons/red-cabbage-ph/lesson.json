@@ -213,7 +213,7 @@
           "materials": ["acid1", "acid2", "neutral", "base1", "base2"],
           "safetyNotes": ["no-bleach"],
           "checks": [
-            { "id": "no-bleach", "type": "absent", "detectClass": "bleach_bottle", "severity": "unsafe", "fail": { "en": "Stop! Bleach is not allowed. Call your teacher.", "fil": "Tigil! Bawal ang bleach. Tawagin ang guro.", "hil": "Untat! Indi pwede ang bleach. Tawga ang maestra." } },
+            { "id": "no-bleach", "type": "absent", "detectClass": "bleach_bottle", "confirm": { "en": "We checked: no bleach or strong cleaners are on our table.", "fil": "Sinuri namin: walang bleach o matapang na panlinis sa mesa.", "hil": "Gin-usisa namon: wala sang bleach ukon mabaskog nga panlimpyo sa lamesa." }, "severity": "unsafe", "fail": { "en": "Stop! Bleach is not allowed. Call your teacher.", "fil": "Tigil! Bawal ang bleach. Tawagin ang guro.", "hil": "Untat! Indi pwede ang bleach. Tawga ang maestra." } },
             { "id": "ack-no-bleach", "type": "ack", "safetyNote": "no-bleach", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala.", "hil": "Batuna anay ang pahanumdom." } },
             { "id": "have-liquids", "type": "self_report", "question": { "en": "We have all five liquids (real or virtual).", "fil": "Kumpleto ang limang likido (totoo o virtual).", "hil": "Kumpleto ang lima ka likido (matuod ukon virtual)." }, "fail": { "en": "Gather all five liquids, or add virtual ones.", "fil": "Kumpletuhin ang limang likido o gumamit ng virtual.", "hil": "Kumpletoha ang lima ka likido ukon gamit sang virtual." } }
           ]

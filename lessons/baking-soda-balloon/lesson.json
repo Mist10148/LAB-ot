@@ -87,7 +87,7 @@
           "materials": ["bottle"],
           "checks": [
             { "id": "bottle-present", "type": "present", "material": "bottle", "fail": { "en": "I can't see the bottle. Put it in the middle of the camera view.", "fil": "Hindi ko makita ang bote. Ilagay ito sa gitna.", "hil": "Indi ko makita ang bote. Ibutang ini sa tunga." } },
-            { "id": "no-bleach", "type": "absent", "detectClass": "bleach_bottle", "severity": "unsafe", "fail": { "en": "Stop! Bleach is not allowed. Call your teacher.", "fil": "Tigil! Bawal ang bleach. Tawagin ang guro.", "hil": "Untat! Indi pwede ang bleach. Tawga ang maestra." } }
+            { "id": "no-bleach", "type": "absent", "detectClass": "bleach_bottle", "confirm": { "en": "We checked: no bleach or strong cleaners are on our table.", "fil": "Sinuri namin: walang bleach o matapang na panlinis sa mesa.", "hil": "Gin-usisa namon: wala sang bleach ukon mabaskog nga panlimpyo sa lamesa." }, "severity": "unsafe", "fail": { "en": "Stop! Bleach is not allowed. Call your teacher.", "fil": "Tigil! Bawal ang bleach. Tawagin ang guro.", "hil": "Untat! Indi pwede ang bleach. Tawga ang maestra." } }
           ],
           "offlineHints": {
             "bottle-present": {
