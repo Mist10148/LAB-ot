@@ -26,6 +26,8 @@ import { StepCard } from '@/features/lesson/components/StepCard'
 import { usePlayer } from '@/features/lesson/usePlayer'
 import { cameraCanRuleOut, resolveMaterials } from '@/features/rules/engine'
 import { VirtualBench, type BenchCup } from '@/features/virtual/VirtualBench'
+import { RoleChip } from '@/features/challenge/RoleChip'
+import { flags } from '@/lib/flags'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 
@@ -260,6 +262,7 @@ export function PlayerPage() {
         )}
       >
         <div className="space-y-4 lg:col-start-2">
+          {flags.challenge && <RoleChip stepIndex={progress.stepIndex} />}
           <StepCard step={step} stage={step.stage} />
 
           <SafetyNotes

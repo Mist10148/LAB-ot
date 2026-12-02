@@ -87,7 +87,9 @@ export function BadgesPage() {
                 />
               ))}
             </div>
-            <p className="text-xs text-ink-soft">{t('challenge.daysTotal', { count: p.days.total })}</p>
+            <p className="text-xs text-ink-soft">
+              {t('challenge.daysTotal', { count: p.days.total })}
+            </p>
           </Card>
           <ClassGoal points={p.points} />
         </aside>
