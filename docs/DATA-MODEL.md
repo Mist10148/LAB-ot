@@ -30,6 +30,8 @@ erDiagram
 
 ## 3. Tables (Postgres, Supabase)
 
+> Implemented in [`supabase/migrations/`](../supabase/migrations/). Teacher visibility of sessions is resolved through `class_code` → `classes.join_code`.
+
 ### `teachers`
 | Column | Type | Notes |
 |--------|------|-------|
@@ -85,10 +87,14 @@ One group's attempt at one assignment.
 | Column | Type | Notes |
 |--------|------|-------|
 | `id` | uuid PK | Generated on the device |
-| `group_id` | uuid FK | |
-| `assignment_id` | uuid FK | |
+| `group_id` | uuid FK | Defaults to `auth.uid()` (anonymous group session) |
+| `assignment_id` | uuid FK null | Set when the lesson was assigned by a teacher |
+| `class_code` | text null | Links the session to a class for teacher visibility |
+| `lesson_id` | text | Lesson slug |
+| `group_name` | text | Copied from the device (no personal names) |
 | `mode` | text | Mode chosen |
 | `status` | text | `in_progress` / `completed` / `abandoned` |
+| `score` | jsonb null | Rubric result computed on the device (recomputed server-side later) |
 | `current_step_id` | text | For the live dashboard |
 | `flag` | text null | `stuck` / `safety` |
 | `started_at`, `updated_at`, `completed_at` | timestamptz | |
