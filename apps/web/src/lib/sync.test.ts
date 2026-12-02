@@ -1,6 +1,6 @@
 import { makeEvent } from '@/features/assessment/events'
 import type { OutboxItem, SessionRecord } from './db'
-import { toRows } from './sync'
+import { backoffMs, deletableIds, isSendable, MAX_ATTEMPTS, toRows } from './sync'
 
 const session = (id: string, extra: Partial<SessionRecord> = {}): SessionRecord => ({
   id,
@@ -46,5 +46,36 @@ describe('toRows', () => {
     const e = makeEvent('s1', 'check_attempt', { result: 'correct' }, 'do-a')
     const { events } = toRows([item('events', e)])
     expect(events[0]).toMatchObject({ id: e.id, session_id: 's1', type: 'check_attempt', step_id: 'do-a' })
+  })
+})
+
+describe('outbox helpers', () => {
+  it('backs off exponentially and caps at 30 minutes', () => {
+    expect(backoffMs(1)).toBe(15_000)
+    expect(backoffMs(2)).toBe(30_000)
+    expect(backoffMs(3)).toBe(60_000)
+    expect(backoffMs(20)).toBe(30 * 60_000)
+  })
+
+  it('skips dead rows and rows still in backoff', () => {
+    const base = item('events', {}, 'a')
+    expect(isSendable(base, 1000)).toBe(true)
+    expect(isSendable({ ...base, attempts: MAX_ATTEMPTS }, 1000)).toBe(false)
+    expect(isSendable({ ...base, nextAttemptAt: 2000 }, 1000)).toBe(false)
+    expect(isSendable({ ...base, nextAttemptAt: 500 }, 1000)).toBe(true)
+  })
+
+  it('keeps a session row that was re-saved while uploading', () => {
+    const sent = [
+      { ...item('sessions', session('s1'), 'session:s1'), rev: 2 },
+      { ...item('events', {}, 'e1'), rev: 1 },
+    ]
+    const current = [{ ...sent[0], rev: 3 }, sent[1]]
+    expect(deletableIds(sent, current)).toEqual(['e1'])
+  })
+
+  it('ignores rows that are already gone', () => {
+    const sent = [item('events', {}, 'e1')]
+    expect(deletableIds(sent, [undefined])).toEqual([])
   })
 })

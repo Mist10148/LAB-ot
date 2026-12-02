@@ -16,6 +16,10 @@ export interface SessionRecord {
   mode: Mode
   groupName: string
   classCode: string | null
+  /** Server class id once the group has joined a class (P6-04). */
+  classId?: string | null
+  /** Teacher assignment this session belongs to (P6-05). */
+  assignmentId?: string | null
   status: SessionStatus
   currentStepId: string | null
   flag: SessionFlag
@@ -33,14 +37,21 @@ export interface OutboxItem {
   id: string
   table: 'sessions' | 'events'
   payload: unknown
+  /** First time this row was queued. Kept across re-saves so ordering stays stable. */
   createdAt: number
   attempts: number
+  /** Bumped on every re-save of the same row; guards against deleting an unsent update. */
+  rev?: number
+  /** Earliest time the next upload may be tried (exponential backoff). */
+  nextAttemptAt?: number
 }
 
 export const db = new Dexie('sinag-lab') as Dexie & {
   sessions: EntityTable<SessionRecord, 'id'>
   events: EntityTable<LabEvent, 'id'>
   outbox: EntityTable<OutboxItem, 'id'>
+  /** Outbox rows that failed too many times; kept for manual retry, never lost. */
+  deadletter: EntityTable<OutboxItem, 'id'>
 }
 
 db.version(1).stores({
@@ -49,11 +60,16 @@ db.version(1).stores({
   outbox: 'id, table, createdAt',
 })
 
+db.version(2).stores({
+  outbox: 'id, table, createdAt',
+  deadletter: 'id, table, createdAt',
+})
+
 /** Save an event locally and queue it for sync, atomically. */
 export async function recordEvent(event: LabEvent): Promise<void> {
   await db.transaction('rw', db.events, db.outbox, async () => {
     await db.events.put(event)
-    await db.outbox.put({ id: event.id, table: 'events', payload: event, createdAt: Date.now(), attempts: 0 })
+    await db.outbox.put({ id: event.id, table: 'events', payload: event, createdAt: Date.now(), attempts: 0, rev: 1 })
   })
 }
 
@@ -61,12 +77,16 @@ export async function recordEvent(event: LabEvent): Promise<void> {
 export async function saveSession(session: SessionRecord): Promise<void> {
   await db.transaction('rw', db.sessions, db.outbox, async () => {
     await db.sessions.put(session)
+    const id = `session:${session.id}`
+    const prev = await db.outbox.get(id)
     await db.outbox.put({
-      id: `session:${session.id}`,
+      id,
       table: 'sessions',
       payload: session,
-      createdAt: Date.now(),
+      // Keep the original queue time so the session row is always sent before its events.
+      createdAt: prev?.createdAt ?? Date.now(),
       attempts: 0,
+      rev: (prev?.rev ?? 0) + 1,
     })
   })
 }
