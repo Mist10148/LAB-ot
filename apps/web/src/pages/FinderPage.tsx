@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PackageSearch, ScanLine, Square, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -56,14 +56,27 @@ export function FinderPage() {
     [have, grade, teacherSupervision],
   )
 
+  // Each scan gets a token; Stop (or a newer scan) invalidates the older one.
+  const scanToken = useRef(0)
   async function startScan() {
+    const token = ++scanToken.current
     setScanning(true)
     clearRemoved()
-    if (camera.status !== 'on') await camera.start()
+    // A new scan starts from what the camera sees now, not from earlier scans
+    // (otherwise items the group removed come back from stale detections).
+    setSeen(new Map())
+    detector.reset()
+    const on = camera.status === 'on' || (await camera.start())
+    if (!on || token !== scanToken.current) {
+      if (token === scanToken.current) setScanning(false)
+      return
+    }
     await detector.load()
+    if (token !== scanToken.current) return
     detector.start()
   }
   function stopScan() {
+    scanToken.current++
     setScanning(false)
     detector.stop()
     camera.stop()

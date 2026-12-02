@@ -21,10 +21,11 @@ export function useCamera() {
     setStatus('idle')
   }, [])
 
-  const start = useCallback(async () => {
+  /** Resolves true only when this call ended with the camera on. */
+  const start = useCallback(async (): Promise<boolean> => {
     if (!navigator.mediaDevices?.getUserMedia) {
       setStatus('unsupported')
-      return
+      return false
     }
     // Never hold two streams: release any previous one first.
     streamRef.current?.getTracks().forEach((t) => t.stop())
@@ -43,7 +44,7 @@ export function useCamera() {
       if (gen !== genRef.current) {
         // stop() or another start() ran while we waited (or the view unmounted).
         stream.getTracks().forEach((t) => t.stop())
-        return
+        return false
       }
       streamRef.current = stream
       const video = videoRef.current
@@ -54,10 +55,12 @@ export function useCamera() {
         await video.play().catch(() => undefined)
       }
       setStatus('on')
+      return true
     } catch (e) {
-      if (gen !== genRef.current) return
+      if (gen !== genRef.current) return false
       const name = (e as DOMException)?.name
       setStatus(name === 'NotAllowedError' || name === 'SecurityError' ? 'denied' : 'error')
+      return false
     }
   }, [])
 
