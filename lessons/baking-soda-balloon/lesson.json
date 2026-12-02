@@ -1,7 +1,7 @@
 {
   "$comment": "Baking soda + vinegar balloon lesson (gas production as evidence of a chemical reaction). FIL/HIL text is a first draft for native-speaker review.",
   "id": "baking-soda-balloon",
-  "version": 1,
+  "version": 2,
   "title": { "en": "Baking Soda Balloon", "fil": "Lobo ng Baking Soda", "hil": "Lobo sang Baking Soda" },
   "summary": {
     "en": "Mix baking soda and vinegar in a bottle and use the gas to blow up a balloon.",
@@ -14,7 +14,7 @@
   "modes": ["full_kit", "improvised", "virtual"],
   "competencies": [
     { "framework": "MATATAG", "grade": 10, "quarter": 3, "code": null, "text": { "en": "Describe the indicators for a chemical reaction such as color change, formation of a precipitate, and release of gas (verify wording)" } },
-    { "framework": "MATATAG", "grade": 6, "quarter": 1, "code": null, "text": { "en": "Explain why physical changes are reversible and chemical changes are irreversible (verify wording)" } }
+    { "framework": "MATATAG", "grade": 6, "quarter": 1, "code": null, "text": { "en": "Describe evidence that a chemical change produced a new substance, and compare it with a physical change (verify wording)" } }
   ],
   "materials": [
     { "id": "bottle", "materialIds": ["bottle"], "name": { "en": "Empty plastic bottle", "fil": "Walang lamang plastik na bote", "hil": "Wala sulod nga plastik nga bote" }, "quantity": 1, "required": true },
@@ -47,7 +47,7 @@
         { "id": "air", "label": { "en": "Air from outside", "fil": "Hangin mula sa labas", "hil": "Hangin halin sa guwa" } }
       ],
       "answer": "gas",
-      "explain": { "en": "A gas that was not there before is a sign of a chemical reaction.", "fil": "Ang bagong gas ay palatandaan ng kemikal na reaksiyon.", "hil": "Ang bag-o nga gas isa ka tanda sang kemikal nga reaksyon." }
+      "explain": { "en": "The bubbles are a new substance, carbon dioxide, that was not in the bottle before. A new substance is the sign of a chemical reaction (boiling also makes bubbles, but that is the same water turning into vapour).", "fil": "Ang mga bula ay bagong substance, carbon dioxide, na wala sa bote dati. Ang bagong substance ang palatandaan ng kemikal na reaksiyon (may bula rin kapag kumukulo, pero iyon ay tubig din na nagiging singaw).", "hil": "Ang mga bula bag-o nga substance, carbon dioxide, nga wala sa bote sang una. Ang bag-o nga substance ang tanda sang kemikal nga reaksyon (may bula man kon nagabukal, pero amo man ina nga tubig nga nangin alisngaw)." }
     }
   ],
   "reflections": [
@@ -149,7 +149,7 @@
             { "id": "after-vinegar", "type": "order", "after": "do-vinegar", "fail": { "en": "Pour the vinegar into the bottle first.", "fil": "Ibuhos muna ang suka sa bote.", "hil": "Ibubo anay ang suka sa bote." } },
             { "id": "balloon-grew", "type": "self_report", "question": { "en": "The balloon is getting bigger.", "fil": "Lumalaki ang lobo.", "hil": "Nagadaku ang lobo." }, "fail": { "en": "Wait a few seconds and watch the balloon.", "fil": "Maghintay ng ilang segundo at panoorin ang lobo.", "hil": "Maghulat sang pila ka segundo kag tan-awa ang lobo." } }
           ],
-          "result": { "text": { "en": "The mixture fizzes and the balloon fills with carbon dioxide gas.", "fil": "Bumubula ang halo at napupuno ng carbon dioxide ang lobo.", "hil": "Nagabula ang sagol kag napuno sang carbon dioxide ang lobo." } },
+          "result": { "text": { "en": "The mixture fizzes, the balloon fills with carbon dioxide gas, and the bottle feels slightly cool: this reaction takes in heat.", "fil": "Bumubula ang halo, napupuno ng carbon dioxide ang lobo, at medyo lumalamig ang bote: kumukuha ng init ang reaksiyong ito.", "hil": "Nagabula ang sagol, napuno sang carbon dioxide ang lobo, kag medyo nagatugnaw ang bote: nagakuha sang init ini nga reaksyon." } },
           "offlineHints": {
             "balloon-grew": {
               "en": ["Is the balloon tight around the bottle mouth? Where could the gas escape?", "Hold the balloon neck firmly so no gas leaks out."],
@@ -190,8 +190,8 @@
     "defaultHintLevel": "balanced",
     "allowVoice": true,
     "topicSummary": "Acid-base reaction between baking soda and vinegar producing carbon dioxide gas as evidence of a chemical change",
-    "keyConcepts": ["chemical reaction", "gas", "carbon dioxide", "evidence of reaction", "acid", "base"],
-    "misconceptions": ["The balloon fills with air from outside", "The vinegar evaporates into the balloon", "Bubbles mean the mixture is boiling"]
+    "keyConcepts": ["chemical reaction", "new substance", "gas", "carbon dioxide", "evidence of reaction", "acid", "base", "endothermic (the bottle feels cool)"],
+    "misconceptions": ["The balloon fills with air from outside", "The vinegar evaporates into the balloon", "Bubbles mean the mixture is boiling", "Every reaction gets hot", "Any change that makes bubbles is a chemical change"]
   },
   "kitGuide": [
     { "item": { "en": "Baking soda (small pack)" }, "estimatedCostPHP": 15 },
