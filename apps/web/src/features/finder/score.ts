@@ -126,7 +126,8 @@ export function findExperiments(
     .sort(
       (a, b) =>
         TIER_ORDER[a.tier] - TIER_ORDER[b.tier] ||
-        b.score - a.score ||
+        // Experiments with a full guided lesson come first on (near) ties.
+        Math.round((b.score - a.score) * 100) / 100 + (Number(b.entry.hasLesson) - Number(a.entry.hasLesson)) * 0.02 ||
         a.missing.length - b.missing.length ||
         a.entry.safety.localeCompare(b.entry.safety),
     )
