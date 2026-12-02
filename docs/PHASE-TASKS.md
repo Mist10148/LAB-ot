@@ -70,7 +70,7 @@ flowchart LR
 
 ### Setup
 
-- [x] **P0-01** Create the monorepo layout (`apps/web`, `supabase`, `ml`, `lessons`, `twa`, `docs`) as in [ARCHITECTURE §9](ARCHITECTURE.md#9-proposed-repository-layout). *Owner:* FE · *Effort:* S
+- [x] **P0-01** Create the monorepo layout (`apps/web`, `supabase`, `ml`, `lessons`, `twa`, `docs`) as in [ARCHITECTURE §9](ARCHITECTURE.md#9-repository-layout). *Owner:* FE · *Effort:* S
 - [x] **P0-02** Scaffold Vite + React + TypeScript (strict), with ESLint, Prettier, and path aliases. *Owner:* FE · *Effort:* S · *Depends:* P0-01
 - [x] **P0-03** Add Tailwind CSS and shadcn/ui, and set the base theme tokens (colors, fonts, spacing). *Owner:* FE/DD · *Effort:* S · *Depends:* P0-02
 - [x] **P0-04** Set up GitHub Actions CI: install, type-check, lint, test, build. *Owner:* FE · *Effort:* S · *Depends:* P0-02

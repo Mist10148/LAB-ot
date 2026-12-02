@@ -60,19 +60,22 @@ flowchart TB
 
 | Module | Responsibility | Runs where | Key tech |
 |--------|----------------|-----------|----------|
-| **App shell** | Routing, layout, theme, language switch, install prompt, online/offline indicator | Browser main thread | React, Vite, Tailwind, shadcn/ui, i18next |
+| **App shell** | Routing (lazy routes with one retry on a stale chunk), responsive layout, light/dark theme, language switch, online/offline indicator, route error page | Browser main thread | React, React Router, Vite, Tailwind, i18next |
 | **Experiment Finder** | Builds the materials inventory from detections and the checklist, then scores the catalog into Ready / Almost / Virtual tiers | Main thread | Pure TypeScript scoring over `materials.json` + `catalog.json` |
 | **Lesson engine** | Loads lesson JSON, manages stages and steps, holds the current state | Main thread | TypeScript state machine (Zustand store) |
 | **Camera module** | Opens the rear camera, provides frames, handles permissions | Main thread | `getUserMedia`, `<video>`, `<canvas>` |
 | **Detector** | Object detection on frames, multi-frame confirmation | **Web Worker** | ONNX Runtime Web (WebGPU → WASM) |
-| **Color reader** | Finds the white card, corrects colors, reads liquid color, maps it to a pH range | Worker or main thread | Canvas pixel math; OpenCV.js lazily loaded only if needed |
+| **Color reader** | Reads the white reference and each cup region of the colour guide, corrects colours, maps them to a pH range with an uncertainty flag | Main thread | Canvas pixel math, CIEDE2000 (no OpenCV) |
 | **Rule engine** | Evaluates step rules (presence, count, color range, order, safety), predictions, results | Main thread | Pure TypeScript functions (unit-tested) |
-| **AR / 3D scene** | AR labels, virtual materials, Virtual Mode, Paper Mode overlay | Main thread (WebGL) | three.js, React Three Fiber, @react-three/xr, js-aruco2 |
+| **AR / 3D scene** | AR labels, virtual bench (lazy-loaded), WebXR placement, 3D fallback | Main thread (WebGL) | three.js, React Three Fiber, @react-three/xr |
 | **AI Teacher client** | Chat UI, push-to-talk, text-to-speech, context builder, offline hints | Main thread | Web Speech API, fetch (SSE streaming) |
 | **Assessment logger** | Records process events, computes local scores, stars | Main thread | Dexie outbox |
-| **Sync service** | Pushes queued events to Supabase, pulls class/lesson updates | Main thread | supabase-js, `online` event, Background Sync |
+| **Sync service** | Pushes queued sessions and events to Supabase with backoff and a dead-letter store; refreshes the class's assignments and goal | Main thread | supabase-js, `online` / focus events, interval |
 | **Edge Function `ai-teacher`** | Authenticates request, applies rate limit and privacy filter, calls the configured LLM, streams the reply | Supabase (Deno) | Provider adapters (Gemini / Anthropic) |
-| **Teacher dashboard** | Class management, live status, scores, exports | Browser | React, Recharts, Supabase Realtime |
+| **Teacher dashboard** | Sign-in, classes and join codes, assignments, class goals, live status, scores, exports (demo data when no backend is configured) | Browser | React, Recharts, Supabase Auth + Realtime |
+| **Challenge Mode** | Points, levels, skill medals, science days, mission path, bug hunts, roles, class lantern; computed from local events | Main thread | Pure TypeScript (`features/challenge`) |
+| **Lesson builder** | Duplicate, edit, import and export lessons; validates against the precompiled schema; stores custom lessons in Dexie | Main thread | Ajv standalone validator, Dexie |
+| **Print** | Kit guide and the A4 colour reference mat (SVG generated from the lesson's colour guide) | Main thread | Print CSS, SVG |
 
 ---
 
@@ -158,10 +161,13 @@ The app detects capabilities at startup (`navigator.xr?.isSessionSupported('imme
 | Asset / feature | Strategy |
 |-----------------|----------|
 | App shell (HTML, JS, CSS, fonts, icons) | Precached by Workbox (vite-plugin-pwa) |
-| Lesson JSON, images, audio clips | Precached per lesson; runtime cache-first |
-| ONNX model, 3D models (GLB) | Cache-first with versioned file names |
+| Lesson JSON | Bundled into the app build, so it is precached with the shell |
+| ONNX model and runtime (`/models`, `/ort`) | Runtime cache-first (`sinag-models`), not precached, so the first install stays small |
+| 3D bench and WebXR code | Separate lazy chunk, loaded only when a step shows the bench |
 | Progress, assessment events | Written to IndexedDB first (Dexie), then synced |
-| Sync | Outbox table; each event has a client UUID; upsert on UUID (idempotent); flush on `online` event, app focus, and Background Sync where supported |
+| Sync | Outbox table; each row has a client UUID; sessions before events; upsert on UUID (idempotent); flush on `online`, app focus and every 30 s; exponential backoff, then a dead-letter store with manual retry |
+| Classroom data | Assignments and the class goal are cached in localStorage and refreshed when online |
+| Custom lessons | Dexie `lessons` store, registered before the first render |
 | AI Teacher | Online only; offline → prepared hints from the lesson |
 | Voice input | Online only on Android; offline → typed input |
 | Text-to-speech | Uses device voices offline if installed; pre-generated clips for fixed text |
@@ -175,42 +181,62 @@ The app detects capabilities at startup (`navigator.xr?.isSessionSupported('imme
 - **Authorization.** Postgres Row Level Security on every table. Roles (`teacher`, `group`) are added to the JWT with a custom access token hook. Policies read the claim from the JWT instead of querying role tables.
 - **AI privacy filter.** Frames are cropped to the work area and downscaled before upload. The prompt contains no names. The Edge Function does not store images. See [PRIVACY-AND-SAFETY](PRIVACY-AND-SAFETY.md).
 - **Transport.** HTTPS only; this is required for the camera and WebXR.
+- **Headers.** `vercel.json` / `netlify.toml` set a Content-Security-Policy (`script-src 'self' 'wasm-unsafe-eval'`, `worker-src blob:`, `connect-src` limited to the app and Supabase), `Permissions-Policy` (camera and microphone for this origin only), `X-Content-Type-Options` and `Referrer-Policy`. Because `eval` is not allowed, the lesson schema is precompiled into a standalone validator.
+- **Checks.** CI scans the production build for server secrets; pgTAP tests cover the RLS rules ([TESTING §1](TESTING-AND-EVALUATION.md#1-test-levels)).
 
 ---
 
-## 9. Proposed repository layout
+## 9. Repository layout
 
 ```
 sinag-lab/
 ├─ apps/
 │  └─ web/                     # React + Vite PWA (student + teacher)
 │     ├─ public/
-│     │  ├─ models/            # ONNX detector (versioned)
-│     │  ├─ lessons/           # lesson JSON + media
-│     │  └─ .well-known/       # assetlinks.json for TWA
+│     │  ├─ models/            # ONNX detector + labels (versioned)
+│     │  └─ ort/               # onnxruntime-web binary (copied by scripts/sync-assets.mjs)
+│     ├─ e2e/                  # Playwright journeys (phone / tablet / desktop)
 │     └─ src/
-│        ├─ app/               # routes, layout, providers
+│        ├─ app/               # router, responsive layout, error page, lazy-load retry
+│        ├─ components/        # UI kit (button, card, sheet, segmented, …)
+│        ├─ content/           # lesson registry, types, generated lesson validator
 │        ├─ features/
-│        │  ├─ lesson/         # lesson engine, step cards
-│        │  ├─ camera/         # camera + overlays
-│        │  ├─ detection/      # worker + post-processing
-│        │  ├─ color/          # color reader
-│        │  ├─ rules/          # rule engine
-│        │  ├─ ar/             # R3F scenes, WebXR, markers
-│        │  ├─ teacher-ai/     # AI Teacher client
+│        │  ├─ ai/             # AI Teacher client, second opinion
 │        │  ├─ assessment/     # event logger, scoring
-│        │  ├─ dashboard/      # teacher views
-│        │  └─ paper/          # Paper Mode (stretch)
-│        ├─ lib/               # supabase client, dexie db, i18n
-│        └─ locales/           # en, fil, hil
+│        │  ├─ builder/        # lesson builder (custom lessons)
+│        │  ├─ camera/         # camera hook + view
+│        │  ├─ challenge/      # Challenge Mode: progress, missions, bug hunts, roles
+│        │  ├─ classroom/      # teacher classes, assignments, goals, live dashboard
+│        │  ├─ color/          # colour reader
+│        │  ├─ dashboard/      # teacher views and demo data
+│        │  ├─ detection/      # worker + post-processing
+│        │  ├─ finder/         # Experiment Finder
+│        │  ├─ lesson/         # player state, step components
+│        │  ├─ print/          # reference mat generator
+│        │  ├─ rules/          # rule engine
+│        │  └─ virtual/        # 3D / WebXR bench
+│        ├─ i18n/locales/      # en, fil, hil
+│        ├─ lib/               # supabase client, auth, dexie db, sync, settings, flags
+│        └─ pages/             # one file per route
 ├─ supabase/
-│  ├─ migrations/              # SQL schema + RLS
-│  └─ functions/ai-teacher/    # Edge Function + provider adapters
-├─ ml/                         # training notebooks, data.yaml, export scripts
-├─ lessons/                    # source lesson files + JSON schema
-├─ twa/                        # Bubblewrap Android wrapper config
-└─ docs/                       # this documentation
+│  ├─ migrations/              # SQL schema, RLS, security fixes, realtime
+│  ├─ tests/                   # pgTAP RLS tests
+│  └─ functions/ai-teacher/    # Edge Function, provider adapters, second opinion, eval set
+├─ lessons/                    # lesson JSON, catalog, materials, missions, schema
+├─ scripts/                    # content validator, schema → validator, asset sync, print export, secret scan
+├─ ml/                         # training notebooks, export scripts
+└─ docs/                       # this documentation (+ docs/print/ for printable files)
 ```
+
+### 9.1 Responsive shell
+
+| Width | Navigation | Content |
+|-------|-----------|---------|
+| < 768 px (phone) | Top bar plus a bottom tab bar (Home, Missions, Finder, Lessons, More) | One column; sheets slide up from the bottom |
+| 768–1279 px (tablet) | Icon side rail | Two columns where it helps (lesson start, player) |
+| ≥ 1280 px (desktop) | Side rail with labels | `max-w-6xl`; player shows camera/bench and the step side by side |
+
+Safe-area insets are respected, the theme follows the system or the Settings choice, and motion follows the device's reduce-motion setting.
 
 ---
 
@@ -225,3 +251,5 @@ sinag-lab/
 | AD-5 | Provider-agnostic LLM adapter | Avoid lock-in; use free tiers; switch on outage | Must test both providers' prompt behavior |
 | AD-6 | Group accounts, not individual student accounts | Privacy and simplicity; one phone per group | Individual-level analytics not available |
 | AD-7 | Color ranges, not exact pH | Natural indicators and phone cameras cannot give exact pH | Less precise, but honest |
+| AD-8 | Challenge Mode computed from local events, never synced | Works offline, adds no data to the server, and cannot affect teacher scores | Progress is per device; a group that switches phones starts its medals again |
+| AD-9 | Precompiled lesson validator | The CSP forbids `eval`, which Ajv needs at runtime | The generated file must be rebuilt when the schema changes (CI checks it) |

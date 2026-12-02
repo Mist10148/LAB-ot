@@ -86,7 +86,7 @@ Guidelines:
 
 - **TypeScript strict** mode. Avoid `any`; prefer explicit types at module boundaries.
 - **Prettier** formats the code and **ESLint** catches mistakes. Run `npm run lint:fix`.
-- **File structure:** use feature folders under `src/features/` (see [ARCHITECTURE §9](docs/ARCHITECTURE.md#9-proposed-repository-layout)).
+- **File structure:** use feature folders under `src/features/` (see [ARCHITECTURE §9](docs/ARCHITECTURE.md#9-repository-layout)).
 - **Components:** function components with hooks. Keep logic in hooks or pure functions so it can be tested.
 - **No hardcoded strings** in UI components. Use `t('key')`.
 - **Accessibility:** buttons need labels, color is never the only signal, and touch targets are at least 48 px.
