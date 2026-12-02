@@ -49,6 +49,10 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
   const lastResultAt = useRef(0)
   const labelsRef = useRef<ReadonlySet<string>>(new Set())
   const seq = useRef(0)
+  /** Frames sent at or before this id belong to an earlier step or scan: ignore them. */
+  const resetAt = useRef(0)
+  /** Set on unmount so a load still in flight never creates an orphan worker. */
+  const disposed = useRef(false)
   const [status, setStatus] = useState<DetectorStatus>('idle')
   const [backend, setBackend] = useState<string | null>(null)
   const [detections, setDetections] = useState<Detection[]>([])
@@ -77,6 +81,7 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
         if (!res.ok) throw new Error(`Model labels not found (${res.status})`)
         const meta = (await res.json()) as LabelsFile
         labelsRef.current = new Set(meta.labels)
+        if (disposed.current) return
         const worker = new Worker(new URL('./detector.worker.ts', import.meta.url), {
           type: 'module',
         })
@@ -94,7 +99,7 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
             teardown() // allow load() to retry
           } else if (msg.type === 'result') {
             busyRef.current = false
-            if (msg.failed) return
+            if (msg.failed || msg.id <= resetAt.current) return
             lastResultAt.current = performance.now()
             msRef.current = msg.ms
             const rounded = Math.round(msg.ms / 10) * 10
@@ -150,6 +155,7 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
   }, [videoRef])
 
   const reset = useCallback(() => {
+    resetAt.current = seq.current
     confirmer.current.reset()
     lastResultAt.current = 0
     setConfirmed((prev) => (prev.size ? new Map() : prev))
@@ -187,14 +193,15 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
     [],
   )
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    disposed.current = false
+    return () => {
+      disposed.current = true
       runningRef.current = false
       loopGen.current++
       teardown()
-    },
-    [teardown],
-  )
+    }
+  }, [teardown])
 
   return {
     status,
