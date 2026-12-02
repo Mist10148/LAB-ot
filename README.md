@@ -30,7 +30,7 @@ Sources and details: [docs/PRD.md §3](docs/PRD.md#3-problem) · [docs/REFERENCE
 |------|-------------------|--------------|
 | 🧪 **Full Kit** | Standard lab equipment | The camera recognizes beakers, test tubes, and droppers, and checks the setup |
 | 🥤 **Improvised** | Little equipment | The camera recognizes household substitutes: cups as beakers, spoons, calamansi |
-| ✏️ **Paper** | Pen and paper | A drawn circuit becomes a working AR simulation over the paper |
+| ✏️ **Paper** *(planned)* | Pen and paper | A drawn circuit becomes a working AR simulation over the paper |
 | 📱 **Virtual** | Nothing | The whole experiment is placed on the desk in AR (or a 3D view) |
 
 **Fill the gap:** missing a material? Add a virtual one next to your real setup, and the experiment continues instead of being skipped.
@@ -44,8 +44,11 @@ Sources and details: [docs/PRD.md §3](docs/PRD.md#3-problem) · [docs/REFERENCE
 - **Predict before it happens:** students commit to a prediction, and safety warnings appear before risky steps.
 - **AI Teacher (voice and chat)** that sees the actual setup, asks guiding questions instead of giving answers, and replies in EN, FIL, or HIL. It falls back to prepared hints when offline.
 - **Process-based assessment** covering safety, procedure, predictions, observation, self-correction, and explanation, mapped to DepEd competencies.
-- **Teacher dashboard** with live group status, common mistakes, and exportable scores.
-- **Challenge Mode** (light gamification): stars for good process, never speed, plus class-wide goals instead of leaderboards.
+- **Teacher tools:** sign in, create a class with a join code, assign lessons (allowed modes, AI language, hint level, voice), set a class goal, and watch a live dashboard with common mistakes and exportable scores.
+- **Challenge Mode** (gamification built on learning research): Sinag points and sunrise levels, six skill medals (Bronze/Silver/Gold), a branching **mission path** with short local stories, **bug hunts** where groups fix a broken setup, rotating group roles, an indicator colour journal, and one shared **class lantern** goal. It rewards good process, never speed; no leaderboards, and nothing is ever taken away.
+- **Lesson builder:** teachers copy a lesson, adapt its words and AI settings in EN/FIL/HIL, and export it as JSON.
+- **Printables:** a low-cost kit guide and an A4 colour reference mat generated from the lesson.
+- **Works on phone, tablet and desktop**, in light and dark themes.
 - **Built for Philippine classrooms:** one phone per group, offline-first, low-end Android, three languages, and a low-cost kit guide.
 
 ### First module: red-cabbage pH indicator
@@ -79,12 +82,13 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 | Layer | Technology |
 |-------|-----------|
 | App | React · Vite · TypeScript · PWA (vite-plugin-pwa) · Android APK via Bubblewrap (TWA) |
-| UI | Tailwind CSS · shadcn/ui · Framer Motion · Recharts · i18next |
-| 3D / AR | three.js · React Three Fiber · WebXR (@react-three/xr) · js-aruco2 marker mat |
+| UI | Tailwind CSS v4 (semantic tokens, light/dark) · Framer Motion · lucide · Recharts · i18next · Inter (self-hosted) |
+| 3D / AR | three.js · React Three Fiber · WebXR (@react-three/xr), lazy-loaded |
 | Vision | YOLO11n (Ultralytics) → ONNX → ONNX Runtime Web (WebGPU/WASM) · canvas color math (CIELAB, ΔE) |
 | AI Teacher | Provider-agnostic adapter: Gemini Flash (default) / Claude · Web Speech API |
 | Backend | Supabase (Postgres + RLS, Auth, Realtime, Edge Functions) · Dexie (offline outbox) |
-| Hosting | Vercel or Netlify (HTTPS) |
+| Hosting | Vercel or Netlify (HTTPS, CSP headers included) |
+| Quality | Vitest · Testing Library · axe-core · Playwright · pgTAP · GitHub Actions |
 
 Why these choices: [docs/TECH-STACK.md](docs/TECH-STACK.md)
 
@@ -111,10 +115,13 @@ npm run dev          # http://localhost:5173
 | Command | What it does |
 |---------|--------------|
 | `npm run dev` | Dev server (copies onnxruntime-web binaries to `public/ort/` first) |
-| `npm test` | Unit and component tests (Vitest) |
+| `npm test` | Unit, component and accessibility tests (Vitest) |
+| `npm run test:e2e` | Playwright journeys at phone, tablet and desktop size (after `npm run build`) |
 | `npm run lint` / `npm run typecheck` | ESLint / TypeScript |
-| `npm run lessons:validate` | Validate lessons, catalog, and material ontology |
+| `npm run lessons:validate` | Validate lessons, catalog, materials, challenges and missions |
+| `npm run lessons:validator` | Rebuild the runtime lesson validator after a schema change |
 | `npm run build` / `npm run preview` | Production PWA build / local preview |
+| `npm run check:secrets` | Scan the build for API keys and service-role tokens |
 
 The camera and WebXR need **HTTPS** or `localhost`. To test on a phone, deploy a preview (Vercel/Netlify) or use an HTTPS tunnel.
 
@@ -123,6 +130,8 @@ The camera and WebXR need **HTTPS** or `localhost`. To test on a phone, deploy a
 1. **Find** → open "Add items the camera can't see" → tick *Clear cup*, *Red cabbage*, *Vinegar*, *Baking soda*, and *Clean water*. The red-cabbage lesson appears under **Ready now**.
 2. Start it in **Virtual** mode, pick a liquid, and tap a 3D cup to "pour".
 3. **Teacher** → **Load demo data** to see the dashboard with eight sample groups.
+4. **Missions** → follow the path; after the lesson, the bug hunt "Lina's messy table" unlocks. **Badges** shows medals, the colour journal and science days.
+5. **Settings** → **Lesson builder** to copy and adapt a lesson.
 
 ### Connect the backend (optional)
 
@@ -189,14 +198,15 @@ Start at the [documentation index](docs/README.md) for the recommended reading o
 | Phase | Status |
 |-------|--------|
 | Documentation and planning | ✅ Done |
-| P0–P1 Setup and app shell (PWA, i18n, offline store, CI) | ✅ Done |
-| P2 Computer vision (in-browser YOLO, AR labels; COCO bootstrap model) | ✅ Done · custom-trained model pending |
+| P0–P1 Setup and app shell (PWA, responsive shell, themes, i18n, offline store, CI) | ✅ Done · hosting account pending |
+| P2 Computer vision (in-browser YOLO, AR labels; COCO bootstrap model) | ✅ Done · custom-trained and quantized model pending |
 | P3 Lesson engine, 2 lessons, **Experiment Finder** | ✅ Done · color calibration with real extract pending |
-| P4 AI Teacher (Edge Function, chat, voice, hint ladder, offline hints) | ✅ Done · needs API key to go live |
-| P5 Virtual Mode and fill the gap (R3F, WebXR) | ✅ Done · marker mat pending |
-| P6 Assessment, sync, and teacher dashboard | ✅ Done · teacher login/class management UI pending |
-| P7 Stretch (Paper Mode deferred, lesson builder) | ⬜ Planned |
-| P8–P9 Device testing, APK, submission | ⬜ Planned |
+| P4 AI Teacher (Edge Function, chat, voice, hint ladder, offline hints, second opinion, eval set) | ✅ Done · needs an API key to go live |
+| P5 Virtual Mode and fill the gap (R3F, WebXR) | ✅ Done · marker mat anchoring pending |
+| P6 Assessment, sync, teacher sign-in, classes, assignments, live dashboard | ✅ Done · server score recompute pending; needs a Supabase project |
+| P7 Stretch: Challenge Mode, lesson builder, kit guide | ✅ Done · Paper Mode deferred |
+| P8 Quality: bundle splitting, accessibility, e2e, security checks | 🟨 Partly done · device and field evaluations pending |
+| P9 APK, release, submission | ⬜ Planned |
 
 Details: [docs/PHASE-TASKS.md](docs/PHASE-TASKS.md#build-status)
 
@@ -206,22 +216,30 @@ Details: [docs/PHASE-TASKS.md](docs/PHASE-TASKS.md#build-status)
 sinag-lab/
 ├─ apps/web/                 # React PWA (student + teacher)
 │  ├─ public/models/         # ONNX detector + labels
+│  ├─ e2e/                   # Playwright journeys
 │  └─ src/
+│     ├─ app/                # router, responsive layout, error page
+│     ├─ components/ui/      # UI kit
+│     ├─ content/            # lesson registry, types, generated validator
 │     ├─ features/finder/    # Experiment Finder (inventory, scoring)
 │     ├─ features/detection/ # YOLO worker, decoding, multi-frame confirmation
 │     ├─ features/color/     # white-card correction, Lab, CIEDE2000
 │     ├─ features/rules/     # step rule engine
 │     ├─ features/lesson/    # lesson player
-│     ├─ features/ai/        # AI Teacher client (context, SSE, safety filter)
+│     ├─ features/ai/        # AI Teacher client, second opinion
 │     ├─ features/virtual/   # R3F / WebXR virtual bench
 │     ├─ features/assessment/# events, rubric scoring, stars
+│     ├─ features/challenge/ # Challenge Mode: points, medals, missions, bug hunts
+│     ├─ features/classroom/ # classes, assignments, goals, live dashboard
+│     ├─ features/builder/   # lesson builder
+│     ├─ features/print/     # reference mat generator
 │     ├─ features/dashboard/ # teacher aggregates, CSV, demo data
 │     └─ pages/              # routes
-├─ lessons/                  # materials.json, catalog.json, lesson JSON + schema
-├─ supabase/                 # migrations (schema + RLS) and ai-teacher Edge Function
+├─ lessons/                  # materials, catalog, missions, lesson JSON + schema
+├─ supabase/                 # migrations, RLS tests, ai-teacher Edge Function + eval set
 ├─ ml/                       # detector export/training scripts
-├─ scripts/                  # asset sync, content validation, icon generation
-└─ docs/                     # documentation
+├─ scripts/                  # validation, asset sync, print export, secret scan
+└─ docs/                     # documentation (+ docs/print/)
 ```
 
 ## Safety first
