@@ -1,0 +1,119 @@
+// Validates Sinag Lab content: lesson JSON Schema + cross-references between
+// lessons, the material ontology (materials.json) and the Finder catalog (catalog.json).
+// Usage: npm run lessons:validate
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { createRequire } from 'node:module'
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const require = createRequire(join(root, 'apps/web/package.json'))
+const Ajv = require('ajv')
+
+const dir = join(root, 'lessons')
+const read = (p) => JSON.parse(readFileSync(p, 'utf8'))
+const errors = []
+const err = (where, msg) => errors.push(where + ': ' + msg)
+
+const schema = read(join(dir, 'schema/lesson.schema.json'))
+const ajv = new Ajv({ allErrors: true, strict: false })
+const validate = ajv.compile(schema)
+
+// ---- materials.json
+const materials = read(join(dir, 'materials.json'))
+const materialIds = new Set()
+for (const m of materials.materials) {
+  if (materialIds.has(m.id)) err('materials.json', 'duplicate id ' + m.id)
+  materialIds.add(m.id)
+  if (!m.name?.en) err('materials.json', m.id + ' missing name.en')
+}
+for (const m of materials.materials) {
+  for (const s of m.substitutes ?? []) {
+    if (!materialIds.has(s.id)) err('materials.json', m.id + ' substitute ' + s.id + ' is not a material')
+    if (!(s.quality > 0 && s.quality <= 1)) err('materials.json', m.id + ' substitute quality must be in (0,1]')
+  }
+}
+
+// ---- catalog.json
+const catalog = read(join(dir, 'catalog.json'))
+const catalogIds = new Set()
+for (const e of catalog.experiments) {
+  const where = 'catalog.json#' + e.id
+  if (catalogIds.has(e.id)) err(where, 'duplicate id')
+  catalogIds.add(e.id)
+  for (const id of [...e.required, ...e.optional]) if (!materialIds.has(id)) err(where, 'unknown material ' + id)
+  if (!['S1', 'S2'].includes(e.safety)) err(where, 'safety must be S1 or S2 (S3 is never allowed)')
+  if (!e.title?.en || !e.summary?.en || !e.competency?.en) err(where, 'title, summary and competency need English text')
+  if (e.hasLesson && !existsSync(join(dir, e.id, 'lesson.json'))) err(where, 'hasLesson is true but lesson.json is missing')
+}
+
+// ---- lessons
+const lessonDirs = readdirSync(dir).filter(
+  (d) => statSync(join(dir, d)).isDirectory() && existsSync(join(dir, d, 'lesson.json')),
+)
+for (const d of lessonDirs) {
+  const where = d + '/lesson.json'
+  const lesson = read(join(dir, d, 'lesson.json'))
+  if (!validate(lesson)) {
+    for (const e of validate.errors) err(where, (e.instancePath || '/') + ' ' + e.message)
+    continue
+  }
+  if (lesson.id !== d) err(where, 'id must match folder name')
+  if (!catalogIds.has(lesson.id)) err(where, 'lesson is not listed in catalog.json')
+
+  const lessonMaterials = new Set(lesson.materials.map((m) => m.id))
+  for (const m of lesson.materials)
+    for (const id of m.materialIds)
+      if (!materialIds.has(id)) err(where, 'material ' + m.id + ' -> unknown ontology id ' + id)
+  const regions = new Set((lesson.colorGuide?.regions ?? []).map((r) => r.id))
+  const labels = new Set((lesson.colorTable ?? []).map((c) => c.label))
+  const notes = new Set(Object.keys(lesson.safety.notes))
+  const predictions = new Set(lesson.predictions.map((p) => p.id))
+  const reflections = new Set(lesson.reflections.map((r) => r.id))
+  const steps = lesson.stages.flatMap((s) => s.steps)
+  const stepIds = new Set()
+  const checkIds = new Set()
+
+  for (const p of lesson.predictions)
+    if (!p.options.some((o) => o.id === p.answer)) err(where, 'prediction ' + p.id + ' answer is not an option')
+
+  for (const step of steps) {
+    const w = where + '#' + step.id
+    if (stepIds.has(step.id)) err(w, 'duplicate step id')
+    stepIds.add(step.id)
+    for (const m of step.materials ?? []) if (!lessonMaterials.has(m)) err(w, 'unknown material ' + m)
+    for (const n of step.safetyNotes ?? []) if (!notes.has(n)) err(w, 'unknown safety note ' + n)
+    for (const p of step.predictions ?? []) if (!predictions.has(p)) err(w, 'unknown prediction ' + p)
+    if (step.compareWith && !predictions.has(step.compareWith)) err(w, 'unknown prediction ' + step.compareWith)
+    for (const r of step.observe ?? []) if (!regions.has(r)) err(w, 'unknown region ' + r)
+    for (const r of step.reflections ?? []) if (!reflections.has(r)) err(w, 'unknown reflection ' + r)
+    for (const c of step.checks) {
+      if (checkIds.has(c.id)) err(w, 'duplicate check id ' + c.id)
+      checkIds.add(c.id)
+      if ((c.type === 'present' || c.type === 'count') && !lessonMaterials.has(c.material))
+        err(w, 'check ' + c.id + ' unknown material ' + c.material)
+      if ((c.type === 'color_in' || c.type === 'color_changed') && !regions.has(c.region))
+        err(w, 'check ' + c.id + ' unknown region ' + c.region)
+      if (c.type === 'color_in')
+        for (const l of c.labels) if (!labels.has(l)) err(w, 'check ' + c.id + ' unknown color label ' + l)
+      if (c.type === 'ack' && !notes.has(c.safetyNote)) err(w, 'check ' + c.id + ' unknown safety note ' + c.safetyNote)
+    }
+    for (const key of Object.keys(step.offlineHints ?? {}))
+      if (!step.checks.some((c) => c.id === key)) err(w, 'offline hints for unknown check ' + key)
+    for (const [region, label] of Object.entries(step.result?.regions ?? {})) {
+      if (!regions.has(region)) err(w, 'result for unknown region ' + region)
+      if (!labels.has(label)) err(w, 'result uses unknown color label ' + label)
+    }
+  }
+  for (const step of steps)
+    for (const c of step.checks)
+      if (c.type === 'order' && !stepIds.has(c.after)) err(where + '#' + step.id, 'order check refers to unknown step ' + c.after)
+}
+
+if (errors.length) {
+  console.error('✖ ' + errors.length + ' content error(s):\n  - ' + errors.join('\n  - '))
+  process.exit(1)
+}
+console.log(
+  '✔ content valid: ' + materialIds.size + ' materials, ' + catalogIds.size + ' catalog entries, ' + lessonDirs.length + ' lessons',
+)
