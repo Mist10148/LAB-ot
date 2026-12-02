@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210" font-family="Inter, Arial, sans-serif">
+<rect width="297" height="210" fill="#fff"/>
+<path d="M 12 26 L 12 12 L 26 12" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="square"/>
+<path d="M 285 26 L 285 12 L 271 12" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="square"/>
+<path d="M 12 184 L 12 198 L 26 198" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="square"/>
+<path d="M 285 184 L 285 198 L 271 198" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="square"/>
+<rect x="22" y="20" width="253" height="34" rx="3" fill="#fff" stroke="#bbb" stroke-width="0.4"/>
+<rect x="187" y="26" width="18" height="22" fill="rgb(255,255,255)" stroke="#999" stroke-width="0.3"/>
+<text x="196" y="52.5" font-size="3" text-anchor="middle" fill="#666">W</text>
+<rect x="208" y="26" width="18" height="22" fill="rgb(204,204,204)" stroke="#999" stroke-width="0.3"/>
+<text x="217" y="52.5" font-size="3" text-anchor="middle" fill="#666">80</text>
+<rect x="229" y="26" width="18" height="22" fill="rgb(128,128,128)" stroke="#999" stroke-width="0.3"/>
+<text x="238" y="52.5" font-size="3" text-anchor="middle" fill="#666">50</text>
+<rect x="250" y="26" width="18" height="22" fill="rgb(51,51,51)" stroke="#999" stroke-width="0.3"/>
+<text x="259" y="52.5" font-size="3" text-anchor="middle" fill="#666">20</text>
+<text x="28" y="34" font-size="7" font-weight="800" fill="#0c6a60">Natural pH Indicator: Red Cabbage</text>
+<text x="28" y="42" font-size="4" fill="#444">Keep all four corner marks in the camera view</text>
+<circle cx="51.095" cy="112" r="19" fill="none" stroke="#0c6a60" stroke-width="0.8" stroke-dasharray="3 2"/>
+<text x="51.095" y="118" font-size="18" font-weight="800" text-anchor="middle" fill="#0c6a60" opacity="0.35">A</text>
+<circle cx="99.16499999999999" cy="112" r="19" fill="none" stroke="#0c6a60" stroke-width="0.8" stroke-dasharray="3 2"/>
+<text x="99.16499999999999" y="118" font-size="18" font-weight="800" text-anchor="middle" fill="#0c6a60" opacity="0.35">B</text>
+<circle cx="147.235" cy="112" r="19" fill="none" stroke="#0c6a60" stroke-width="0.8" stroke-dasharray="3 2"/>
+<text x="147.235" y="118" font-size="18" font-weight="800" text-anchor="middle" fill="#0c6a60" opacity="0.35">C</text>
+<circle cx="195.305" cy="112" r="19" fill="none" stroke="#0c6a60" stroke-width="0.8" stroke-dasharray="3 2"/>
+<text x="195.305" y="118" font-size="18" font-weight="800" text-anchor="middle" fill="#0c6a60" opacity="0.35">D</text>
+<circle cx="243.375" cy="112" r="19" fill="none" stroke="#0c6a60" stroke-width="0.8" stroke-dasharray="3 2"/>
+<text x="243.375" y="118" font-size="18" font-weight="800" text-anchor="middle" fill="#0c6a60" opacity="0.35">E</text>
+<text x="148.5" y="140" font-size="4.2" text-anchor="middle" fill="#444">Put each cup on its letter</text>
+<rect x="23" y="166" width="29.625" height="14" rx="2" fill="rgb(190,30,60)"/>
+<text x="37.8125" y="185" font-size="3.4" text-anchor="middle" fill="#222">Red</text>
+<text x="37.8125" y="189.5" font-size="3" text-anchor="middle" fill="#666">pH 1-2</text>
+<rect x="54.625" y="166" width="29.625" height="14" rx="2" fill="rgb(215,70,130)"/>
+<text x="69.4375" y="185" font-size="3.4" text-anchor="middle" fill="#222">Pink-red</text>
+<text x="69.4375" y="189.5" font-size="3" text-anchor="middle" fill="#666">pH 2-4</text>
+<rect x="86.25" y="166" width="29.625" height="14" rx="2" fill="rgb(140,60,150)"/>
+<text x="101.0625" y="185" font-size="3.4" text-anchor="middle" fill="#222">Violet</text>
+<text x="101.0625" y="189.5" font-size="3" text-anchor="middle" fill="#666">pH 4-6</text>
+<rect x="117.875" y="166" width="29.625" height="14" rx="2" fill="rgb(100,55,140)"/>
+<text x="132.6875" y="185" font-size="3.4" text-anchor="middle" fill="#222">Purple</text>
+<text x="132.6875" y="189.5" font-size="3" text-anchor="middle" fill="#666">pH 6-7</text>
+<rect x="149.5" y="166" width="29.625" height="14" rx="2" fill="rgb(55,75,165)"/>
+<text x="164.3125" y="185" font-size="3.4" text-anchor="middle" fill="#222">Blue</text>
+<text x="164.3125" y="189.5" font-size="3" text-anchor="middle" fill="#666">pH 7-9</text>
+<rect x="181.125" y="166" width="29.625" height="14" rx="2" fill="rgb(40,125,140)"/>
+<text x="195.9375" y="185" font-size="3.4" text-anchor="middle" fill="#222">Blue-green</text>
+<text x="195.9375" y="189.5" font-size="3" text-anchor="middle" fill="#666">pH 9-11</text>
+<rect x="212.75" y="166" width="29.625" height="14" rx="2" fill="rgb(70,145,70)"/>
+<text x="227.5625" y="185" font-size="3.4" text-anchor="middle" fill="#222">Green</text>
+<text x="227.5625" y="189.5" font-size="3" text-anchor="middle" fill="#666">pH 11-13</text>
+<rect x="244.375" y="166" width="29.625" height="14" rx="2" fill="rgb(205,195,70)"/>
+<text x="259.1875" y="185" font-size="3.4" text-anchor="middle" fill="#222">Yellow</text>
+<text x="259.1875" y="189.5" font-size="3" text-anchor="middle" fill="#666">pH 13-14</text>
+<text x="283" y="205" font-size="2.8" text-anchor="end" fill="#888">Sinag Lab · red-cabbage-ph · print at 100% (actual size)</text>
+</svg>
