@@ -107,7 +107,7 @@
       "hasLesson": false
     },
     {
-      "id": "simple-circuit",
+      "id": "simple-circuits",
       "title": { "en": "Build a simple circuit", "fil": "Bumuo ng simpleng sirkito", "hil": "Maghimo sang simple nga sirkito" },
       "subject": "physics",
       "grades": [5],
