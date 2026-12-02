@@ -114,3 +114,15 @@ Notes:
 | R59 | DFKI. CGHD: Circuit Graph Hand-Drawn dataset (Zenodo) | https://zenodo.org/records/15333233 |
 
 > Check each dataset's license on its page before training, and record it in [CREDITS.md](../CREDITS.md).
+
+## I. Improvised and low-cost science (Experiment Finder)
+
+| ID | Source | URL |
+|----|--------|-----|
+| R66 | Micro-lab activities for resource-limited schools; cites PBEd (2017) that about 80% of Philippine public schools lack science laboratory facilities. *Jurnal Pendidikan IPA Indonesia* (2026) | https://journal.unnes.ac.id/journals/jpii/article/download/36125/10384/174297 |
+| R67 | UP NISMED. *Improvised Science Equipment for Secondary Science* | https://tuklas.up.edu.ph/Record/UP-99796217608682363 |
+| R68 | Heriales. Improvised apparatus for experiments in electricity and magnetism (DLSU thesis) | https://animorepository.dlsu.edu.ph/etd_masteral/1457 |
+| R69 | DepEd LRMDS: natural acid-base indicator activity sheets | https://lrmds.deped.gov.ph/detail/7409 |
+| R70 | Food ingredient substitution: a survey (arXiv:2501.01958), on recipe recommendation with missing ingredients | https://arxiv.org/html/2501.01958v1 |
+| R71 | DepEd MATATAG Curriculum page | https://www.deped.gov.ph/matatagcurriculumk147/ |
+| R72 | COCO dataset (class list used by the bootstrap detector) | https://cocodataset.org/ |
