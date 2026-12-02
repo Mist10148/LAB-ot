@@ -29,18 +29,15 @@ export async function detectCapabilities(): Promise<Capabilities> {
     xr?: { isSessionSupported: (mode: string) => Promise<boolean> }
   }
   const camera = !!nav.mediaDevices?.getUserMedia
-  let webgpu = false
-  try {
-    webgpu = !!(nav.gpu && (await nav.gpu.requestAdapter()))
-  } catch {
-    webgpu = false
+  const safe = async (fn: () => Promise<unknown>) => {
+    try {
+      return !!(await fn())
+    } catch {
+      return false
+    }
   }
-  let webxrAR = false
-  try {
-    webxrAR = !!(nav.xr && (await nav.xr.isSessionSupported('immersive-ar')))
-  } catch {
-    webxrAR = false
-  }
+  const webgpu = await safe(async () => nav.gpu && (await nav.gpu.requestAdapter()))
+  const webxrAR = await safe(async () => nav.xr && (await nav.xr.isSessionSupported('immersive-ar')))
   const w = window as SpeechWindow
   const speechRecognition = !!(w.SpeechRecognition || w.webkitSpeechRecognition)
   const speechSynthesis = 'speechSynthesis' in window
