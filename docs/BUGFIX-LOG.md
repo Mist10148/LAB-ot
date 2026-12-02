@@ -66,3 +66,17 @@ Every bug found in the December 2026 audit, what it did, and how it was fixed. I
 | B-47 | Low | Tests | The pgTAP file used an event type the database rejects, and inserted sessions without ids. | Fixed, plus four new assertions. |
 | B-48 | Low | Goals | Class-goal dates were compared in UTC (8 hours off). | Asia/Manila. |
 | B-49 | Medium | Docs | PHASE-TASKS ticked P6-11 (timeline), P7-14 (most-asked questions) and P7-15 (competency coverage), but they were not built. | Built (see the teacher dashboard). |
+
+## 4. AI Teacher
+
+| ID | Sev. | Area | Symptom | Fix |
+|----|------|------|---------|-----|
+| B-16 | Medium | Prompt / panel | The prompt had no output-format rule and replies were shown as raw text: `**acid**`, `* item` and line breaks appeared literally, and read-aloud read the symbols. | Per-rung output contract in the prompt; safe light-Markdown renderer; plain text for read-aloud. |
+| B-17 | Medium | Panel | One 30-second timer covered image capture and the whole stream, so a slow but working reply was cut and replaced by a hint. | Idle timer reset on every chunk; text that arrived is kept. |
+| B-18 | Medium | Safety filter | "Don’t taste it" (curly apostrophe) and hyphenated FIL/HIL negations were treated as unsafe advice and replaced. | Negations normalised before matching. |
+| B-19 | Medium | Client | An empty reply (safety stop, token budget) left an empty bubble. | Empty replies fall back to prepared hints. |
+| B-20 | Low | Panel | Closing the panel mid-request left an empty bubble; the list never scrolled to new messages. | Placeholder removed; auto-scroll. |
+| B-21 | Medium | Client | 401/403 ("join a class first") showed a generic error. | Mapped to a "join your teacher's class" message. |
+| B-22 | Medium | Gemini adapter | Thinking tokens came out of the 400-token budget (120 for the second opinion), so replies could end empty and the second opinion never parsed; safety finishes were ignored. | `thinkingConfig` (default budget 0), errors on blocked/empty finishes, second opinion budget 160 and abortable. |
+| B-23 | Low | Panel | Read-aloud, voice input and saved hints used the app language even when the teacher set the AI language. | They follow the reply language. |
+| B-24 | Medium | Hint ladder | Every question, including the "Is this safe?" chip, counted as a hint: after two questions the AI jumped to full explanations and the Independent star was lost. | Only questions asked while a check is failing count; others are logged at level 0. |
