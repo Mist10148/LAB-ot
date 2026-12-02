@@ -10,6 +10,9 @@ interface FinderState {
   clear: () => void
   /** A new scan trusts the camera again: forget items hidden in an earlier scan. */
   clearRemoved: () => void
+  /** Material id -> first time the group had it on the table (Lab Almanac). */
+  seen: Record<string, number>
+  markSeen: (ids: readonly string[]) => void
 }
 
 /** Manual inventory edits (persisted per device so the table can be re-scanned). */
@@ -36,6 +39,14 @@ export const useFinderStore = create<FinderState>()(
         ),
       clear: () => set({ added: [], removed: [] }),
       clearRemoved: () => set({ removed: [] }),
+      seen: {},
+      markSeen: (ids) =>
+        set((s) => {
+          const fresh = ids.filter((id) => s.seen[id] === undefined)
+          if (!fresh.length) return s
+          const now = Date.now()
+          return { seen: { ...s.seen, ...Object.fromEntries(fresh.map((id) => [id, now])) } }
+        }),
     }),
     { name: 'sinag-finder', storage: createJSONStorage(() => localStorage) },
   ),

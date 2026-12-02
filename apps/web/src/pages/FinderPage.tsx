@@ -52,6 +52,9 @@ export function FinderPage() {
     [seen, added, removed],
   )
   const have = useMemo(() => new Set(inventory.keys()), [inventory])
+  // Everything the group has had on the table goes into its Lab Almanac.
+  const markSeen = useFinderStore((s) => s.markSeen)
+  useEffect(() => markSeen([...inventory.keys()]), [inventory, markSeen])
   const counts = useMemo(() => inventoryCounts(inventory), [inventory])
   // In a class, experiments far outside the grade band are hidden (spec §4).
   const inClass = !!useAuth((a) => a.classId)

@@ -292,3 +292,40 @@ export interface MissionUnit {
 export interface MissionsFile {
   units: MissionUnit[]
 }
+
+// ---------- Challenge Mode extras (lessons/minigames.json, lessons/almanac.json) ----------
+
+export interface SafeOrNotCard {
+  id: string
+  icon: string
+  safe: boolean
+  text: LStr
+  why: LStr
+}
+
+export interface ColourFamily {
+  id: string
+  /** Colour band label in the lesson's colour table, for the swatch. */
+  band: string
+  label: LStr
+}
+
+export interface DetectiveLiquid {
+  id: string
+  icon: string
+  answer: string
+  ph: string
+  name: LStr
+  why: LStr
+}
+
+export interface MiniGamesFile {
+  version: number
+  safeOrNot: SafeOrNotCard[]
+  colourDetective: { lessonId: string; families: ColourFamily[]; liquids: DetectiveLiquid[] }
+}
+
+export interface AlmanacFile {
+  version: number
+  facts: Record<string, LStr>
+}
