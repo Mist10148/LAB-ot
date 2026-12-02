@@ -142,7 +142,7 @@ export function AppLayout() {
       {/* Tablet / desktop rail */}
       {!immersive && (
         <aside
-          className="sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-surface/80 backdrop-blur md:flex md:w-24 xl:w-64"
+          className="no-print sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-surface/80 backdrop-blur md:flex md:w-24 xl:w-64"
           aria-label={t('nav.main')}
         >
           <div className="flex h-16 items-center justify-center px-3 xl:justify-start xl:px-5">
@@ -174,7 +174,7 @@ export function AppLayout() {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="pt-safe sticky top-0 z-30 border-b border-line bg-canvas/85 backdrop-blur-md">
+        <header className="no-print pt-safe sticky top-0 z-30 border-b border-line bg-canvas/85 backdrop-blur-md">
           <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 md:h-16 md:px-6">
             <span className={cn(!immersive && 'md:invisible')}>
               <Logo />
@@ -200,7 +200,7 @@ export function AppLayout() {
       {/* Phone bottom tab bar */}
       {!immersive && (
         <nav
-          className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/90 backdrop-blur-md md:hidden"
+          className="no-print pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/90 backdrop-blur-md md:hidden"
           aria-label={t('nav.main')}
         >
           <ul className="grid grid-cols-5 px-1">

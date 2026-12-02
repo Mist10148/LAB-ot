@@ -158,6 +158,18 @@ body {
 }
 
 @media print {
+  /* Always print light, whatever the theme. */
+  :root,
+  .dark {
+    --canvas: #fff;
+    --surface: #fff;
+    --surface-2: #f4f4f5;
+    --line: #d4d4d8;
+    --ink: #000;
+    --ink-muted: #27272a;
+    --ink-soft: #52525b;
+    --accent-ink: #0c6a60;
+  }
   body {
     background: white;
     color: black;
