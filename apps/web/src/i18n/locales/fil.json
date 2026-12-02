@@ -70,7 +70,8 @@
     "subtitle": "Hakbang-hakbang na eksperimento gamit ang totoo o virtual na materyales.",
     "done": "Tapos na",
     "open": "Buksan ang aralin",
-    "steps": "{{n}} hakbang"
+    "steps": "{{n}} hakbang",
+    "assigned": "Itinakda"
   },
   "stage": {
     "prepare": "Maghanda",
@@ -215,7 +216,9 @@
     "syncPending": "Naghihintay i-upload",
     "syncFailed": "Hindi na-upload",
     "syncHint": "Unang nai-save sa phone ang resulta at ina-upload kapag online.",
-    "syncRetry": "Subukang i-upload muli"
+    "syncRetry": "Subukang i-upload muli",
+    "classJoined": "Kasali sa klase",
+    "classNone": "Wala pa sa klase"
   },
   "privacy": {
     "title": "Bago tayo magsimula",
@@ -322,5 +325,19 @@
     "role_safety": "Bantay-kaligtasan",
     "roleHint": "Magpalitan para lahat ay magkaroon ng bawat gawain.",
     "yourProgress": "Liwanag ng inyong grupo"
+  },
+  "join": {
+    "title": "Sumali sa klase",
+    "subtitle": "I-type ang code mula sa guro at pangalan ng grupo. Hindi kailangan ang tunay na pangalan.",
+    "already": "Nasa klase na ang phone na ito. Kapag sumali ulit, lilipat ito sa bagong klase.",
+    "nameWarning": "Mukhang pangalan ng tao iyan. Gumamit ng pangalan ng grupo tulad ng \"Grupo 3\".",
+    "joining": "Sumasali…",
+    "offline": "Offline ang kopyang ito ng Sinag Lab: sa phone lang naka-save ang code.",
+    "error_invalid": "Walang bukas na klase sa code na iyan. Suriin ang mga letra kasama ang guro.",
+    "error_rate": "Sobrang daming subok. Maghintay ng ilang minuto.",
+    "error_name": "Mag-type ng pangalan ng grupo.",
+    "error_teacher": "May gurong naka-sign in sa phone na ito. Mag-sign out muna.",
+    "error_offline": "Offline ka. Subukan ulit kapag may internet.",
+    "error_error": "May nangyaring mali. Subukan ulit."
   }
 }

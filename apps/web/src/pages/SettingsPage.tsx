@@ -15,12 +15,13 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Button, ButtonLink } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { PageHeader } from '@/components/ui/page'
 import { Segmented } from '@/components/ui/segmented'
 import { LOCALES } from '@/content/types'
 import { LANGUAGE_NAMES } from '@/i18n'
+import { useAuth } from '@/lib/auth'
 import { useCapabilities } from '@/lib/capabilities'
 import { db } from '@/lib/db'
 import { useSettings, type HintLevel, type ThemePref } from '@/lib/settings'
@@ -134,6 +135,7 @@ export function SettingsPage() {
   const { t } = useTranslation()
   const s = useSettings()
   const caps = useCapabilities()
+  const classId = useAuth((a) => a.classId)
 
   return (
     <div className="space-y-6">
@@ -174,17 +176,23 @@ export function SettingsPage() {
                   ))}
                 </select>
               </Field>
-              <Field label={t('settings.classCode')} hint={t('settings.classCodeHint')}>
-                <input
-                  className={cn(input, 'uppercase tracking-widest')}
-                  value={s.classCode}
-                  maxLength={6}
-                  placeholder="K7P2QX"
-                  onChange={(e) =>
-                    s.update({ classCode: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') })
-                  }
-                />
-              </Field>
+              <div className="space-y-1.5">
+                <span className="block text-sm font-bold">{t('settings.classCode')}</span>
+                <div className="flex min-h-12 items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3">
+                  <span className="truncate text-sm">
+                    {classId ? (
+                      t('settings.classJoined')
+                    ) : s.classCode ? (
+                      <span className="font-mono tracking-widest">{s.classCode}</span>
+                    ) : (
+                      t('settings.classNone')
+                    )}
+                  </span>
+                  <ButtonLink to="/join" size="sm" variant="ghost">
+                    {t('settings.join')}
+                  </ButtonLink>
+                </div>
+              </div>
             </div>
           </Section>
 

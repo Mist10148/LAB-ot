@@ -9,6 +9,7 @@ import { SettingsPage } from '@/pages/SettingsPage'
 import { LessonsPage } from '@/pages/LessonsPage'
 import { LessonStartPage } from '@/pages/LessonStartPage'
 import { SummaryPage } from '@/pages/SummaryPage'
+import { JoinPage } from '@/pages/JoinPage'
 import { flags } from '@/lib/flags'
 
 // Heavy pages (camera/ONNX, three.js, charts) are code-split.
@@ -56,6 +57,7 @@ export const router = createBrowserRouter([
         : []),
       { path: 'teacher', element: page(<TeacherPage />) },
       { path: 'settings', element: <SettingsPage /> },
+      { path: 'join', element: <JoinPage /> },
       { path: '*', element: <NotFoundCard /> },
     ],
   },

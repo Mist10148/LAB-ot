@@ -70,7 +70,8 @@
     "subtitle": "Step-by-step experiments with real or virtual materials.",
     "done": "Done",
     "open": "Open lesson",
-    "steps": "{{n}} steps"
+    "steps": "{{n}} steps",
+    "assigned": "Assigned"
   },
   "stage": {
     "prepare": "Prepare",
@@ -215,7 +216,9 @@
     "syncPending": "Waiting to upload",
     "syncFailed": "Could not upload",
     "syncHint": "Results are saved on this phone first and upload when you are online.",
-    "syncRetry": "Try uploading again"
+    "syncRetry": "Try uploading again",
+    "classJoined": "Joined a class",
+    "classNone": "Not in a class yet"
   },
   "privacy": {
     "title": "Before we start",
@@ -322,5 +325,19 @@
     "role_safety": "Safety officer",
     "roleHint": "Take turns so everyone gets each job.",
     "yourProgress": "Your group's light"
+  },
+  "join": {
+    "title": "Join your class",
+    "subtitle": "Type the code your teacher shows and a group name. No real names needed.",
+    "already": "This phone is already in a class. Joining again moves it to the new class.",
+    "nameWarning": "That looks like a person's name. Please use a group name like \"Grupo 3\" instead.",
+    "joining": "Joining…",
+    "offline": "This copy of Sinag Lab works offline: the code is saved on this phone only.",
+    "error_invalid": "That code doesn't match an open class. Check the letters with your teacher.",
+    "error_rate": "Too many tries. Wait a few minutes and try again.",
+    "error_name": "Please type a group name.",
+    "error_teacher": "A teacher is signed in on this phone. Sign out first to join as a group.",
+    "error_offline": "You're offline. Try again when you have internet.",
+    "error_error": "Something went wrong. Try again."
   }
 }

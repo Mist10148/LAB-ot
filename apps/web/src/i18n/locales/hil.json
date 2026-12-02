@@ -70,7 +70,8 @@
     "subtitle": "Tikang-tikang nga eksperimento gamit ang matuod ukon virtual nga materyales.",
     "done": "Tapos na",
     "open": "Buksan ang leksyon",
-    "steps": "{{n}} ka tikang"
+    "steps": "{{n}} ka tikang",
+    "assigned": "Gintugyan"
   },
   "stage": {
     "prepare": "Maghanda",
@@ -215,7 +216,9 @@
     "syncPending": "Nagahulat i-upload",
     "syncFailed": "Indi na-upload",
     "syncHint": "Una nga gina-save sa phone ang resulta kag gina-upload kon online.",
-    "syncRetry": "Tilawi liwat i-upload"
+    "syncRetry": "Tilawi liwat i-upload",
+    "classJoined": "Kaupod sa klase",
+    "classNone": "Wala pa sa klase"
   },
   "privacy": {
     "title": "Antes kita mag-umpisa",
@@ -322,5 +325,19 @@
     "role_safety": "Manugbantay sang kaluwasan",
     "roleHint": "Magbululig-ilis para ang tanan makahimo sang kada obra.",
     "yourProgress": "Kasanag sang inyo grupo"
+  },
+  "join": {
+    "title": "Mag-entra sa klase",
+    "subtitle": "I-type ang code halin sa manunudlo kag ngalan sang grupo. Indi kinahanglan ang matuod nga ngalan.",
+    "already": "Ara na sa klase ining phone. Kon mag-entra liwat, mabalhin ini sa bag-o nga klase.",
+    "nameWarning": "Daw ngalan sang tawo ina. Gamita ang ngalan sang grupo pareho sang \"Grupo 3\".",
+    "joining": "Nagaentra…",
+    "offline": "Offline ining kopya sang Sinag Lab: sa phone lang naka-save ang code.",
+    "error_invalid": "Wala sang bukas nga klase sa sina nga code. Usisaa ang mga letra upod ang manunudlo.",
+    "error_rate": "Sobra kadamo nga tilaw. Maghulat sang pila ka minuto.",
+    "error_name": "Mag-type sang ngalan sang grupo.",
+    "error_teacher": "May manunudlo nga naka-sign in sa sini nga phone. Mag-sign out anay.",
+    "error_offline": "Offline ka. Tilawi liwat kon may internet.",
+    "error_error": "May sala nga natabo. Tilawi liwat."
   }
 }
