@@ -30,6 +30,12 @@ const BadgesPage = lazy(
 const BugHuntPage = lazy(
   lazyRetry(() => import('@/pages/BugHuntPage').then((m) => ({ default: m.BugHuntPage }))),
 )
+const GamesPage = lazy(
+  lazyRetry(() => import('@/pages/GamesPage').then((m) => ({ default: m.GamesPage }))),
+)
+const AlmanacPage = lazy(
+  lazyRetry(() => import('@/pages/AlmanacPage').then((m) => ({ default: m.AlmanacPage }))),
+)
 const BuilderPage = lazy(
   lazyRetry(() => import('@/pages/BuilderPage').then((m) => ({ default: m.BuilderPage }))),
 )
@@ -59,6 +65,9 @@ export const router = createBrowserRouter([
             { path: 'missions', element: page(<MissionsPage />) },
             { path: 'badges', element: page(<BadgesPage />) },
             { path: 'challenge/:lessonId/:challengeId', element: page(<BugHuntPage />) },
+            { path: 'games', element: page(<GamesPage />) },
+            { path: 'games/:gameId', element: page(<GamesPage />) },
+            { path: 'almanac', element: page(<AlmanacPage />) },
           ]
         : []),
       { path: 'teacher', element: page(<TeacherPage />) },

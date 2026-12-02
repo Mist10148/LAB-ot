@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import {
   Award,
+  Gamepad2,
   BookOpen,
   Home,
   Map,
@@ -37,6 +38,7 @@ const NAV: NavItem[] = [
   { to: '/finder', key: 'finder', icon: ScanSearch },
   { to: '/lessons', key: 'lessons', icon: BookOpen },
   ...(flags.challenge ? [{ to: '/badges', key: 'badges', icon: Award }] : []),
+  ...(flags.challenge ? [{ to: '/games', key: 'games', icon: Gamepad2 }] : []),
   { to: '/teacher', key: 'teacher', icon: Presentation },
   { to: '/settings', key: 'settings', icon: Settings },
 ]
