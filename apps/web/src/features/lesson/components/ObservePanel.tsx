@@ -1,0 +1,52 @@
+import { useTranslation } from 'react-i18next'
+import { tr } from '@/content'
+import type { Lesson } from '@/content/types'
+import type { PlayerProgress } from '@/features/lesson/session'
+import { useSettings } from '@/lib/settings'
+
+/** Observation table: each region's reading, pH range and the group's prediction (P3-10). */
+export function ObservePanel({ lesson, regions, progress }: { lesson: Lesson; regions: string[]; progress: PlayerProgress }) {
+  const { t } = useTranslation()
+  const locale = useSettings((s) => s.locale)
+  const guide = lesson.colorGuide
+  if (!guide) return null
+  return (
+    <table className="w-full overflow-hidden rounded-2xl bg-white text-sm ring-1 ring-slate-200">
+      <thead className="bg-slate-100 text-left">
+        <tr>
+          <th className="p-2">Cup</th>
+          <th className="p-2">{t('player.predictionActual')}</th>
+          <th className="p-2">pH</th>
+          <th className="p-2">{t('player.predictionYour')}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {regions.map((id) => {
+          const r = guide.regions.find((g) => g.id === id)
+          const c = progress.colors[id]
+          const band = lesson.colorTable?.find((b) => b.label === c?.label)
+          const pred = lesson.predictions.find((p) => p.id === `pred-${tr(r?.label, 'en')}`)
+          const chosen = pred?.options.find((o) => o.id === progress.predictions[pred.id])
+          return (
+            <tr key={id} className="border-t border-slate-100">
+              <td className="p-2 font-bold">{r ? tr(r.label, locale) : id}</td>
+              <td className="p-2">
+                {band ? (
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="size-4 rounded-full" style={{ background: `rgb(${band.rgb.join(',')})` }} aria-hidden />
+                    {tr(band.name, locale)}
+                    {c?.source === 'virtual' && <span className="text-xs text-sky-700">({t('player.virtualTag')})</span>}
+                  </span>
+                ) : (
+                  '—'
+                )}
+              </td>
+              <td className="p-2">{band?.phRange ?? '—'}</td>
+              <td className="p-2">{chosen ? tr(chosen.label, locale) : '—'}</td>
+            </tr>
+          )
+        })}
+      </tbody>
+    </table>
+  )
+}
