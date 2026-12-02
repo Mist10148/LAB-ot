@@ -18,6 +18,7 @@ export class GeminiAdapter implements LLMAdapter {
     })
     const res = await fetch(url, {
       method: 'POST',
+      signal: req.signal,
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': this.apiKey },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: req.system }] },
@@ -27,13 +28,15 @@ export class GeminiAdapter implements LLMAdapter {
     })
     if (!res.ok || !res.body) throw new Error(`gemini ${res.status}: ${await res.text()}`)
     for await (const data of readSse(res.body)) {
+      let json
       try {
-        const json = JSON.parse(data)
-        const parts = json?.candidates?.[0]?.content?.parts ?? []
-        for (const p of parts) if (typeof p.text === 'string' && p.text) yield p.text
+        json = JSON.parse(data)
       } catch {
-        /* skip malformed chunk */
+        continue // skip malformed chunk
       }
+      if (json?.error) throw new Error(`gemini stream error: ${json.error.message ?? 'unknown'}`)
+      const parts = json?.candidates?.[0]?.content?.parts ?? []
+      for (const p of parts) if (typeof p.text === 'string' && p.text) yield p.text
     }
   }
 }
@@ -43,7 +46,8 @@ export class AnthropicAdapter implements LLMAdapter {
   readonly provider = 'anthropic' as const
   constructor(
     private apiKey: string,
-    private version = '2026-10-21',
+    // The Messages API version header; 2023-06-01 is the stable, documented value.
+    private version = '2023-06-01',
   ) {}
 
   async *stream(req: TutorRequest): AsyncIterable<string> {
@@ -56,6 +60,7 @@ export class AnthropicAdapter implements LLMAdapter {
     })
     const res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
+      signal: req.signal,
       headers: {
         'content-type': 'application/json',
         'x-api-key': this.apiKey,
@@ -65,13 +70,15 @@ export class AnthropicAdapter implements LLMAdapter {
     })
     if (!res.ok || !res.body) throw new Error(`anthropic ${res.status}: ${await res.text()}`)
     for await (const data of readSse(res.body)) {
+      let json
       try {
-        const json = JSON.parse(data)
-        if (json.type === 'content_block_delta' && json.delta?.type === 'text_delta') yield json.delta.text as string
-        if (json.type === 'error') throw new Error(json.error?.message ?? 'anthropic stream error')
-      } catch (e) {
-        if (e instanceof Error && e.message.includes('stream error')) throw e
+        json = JSON.parse(data)
+      } catch {
+        continue // skip malformed chunk
       }
+      // Errors (overloaded, invalid request…) must reach the caller, not end in silence.
+      if (json.type === 'error') throw new Error(`anthropic stream error: ${json.error?.message ?? 'unknown'}`)
+      if (json.type === 'content_block_delta' && json.delta?.type === 'text_delta') yield json.delta.text as string
     }
   }
 }
@@ -81,7 +88,7 @@ export function getAdapter(env: (k: string) => string | undefined): LLMAdapter {
   if (provider === 'anthropic') {
     const key = env('ANTHROPIC_API_KEY')
     if (!key) throw new Error('ANTHROPIC_API_KEY is not set')
-    return new AnthropicAdapter(key, env('ANTHROPIC_VERSION') ?? '2026-10-21')
+    return new AnthropicAdapter(key, env('ANTHROPIC_VERSION') ?? '2023-06-01')
   }
   const key = env('GEMINI_API_KEY')
   if (!key) throw new Error('GEMINI_API_KEY is not set')

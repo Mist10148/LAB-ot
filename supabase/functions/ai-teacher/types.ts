@@ -36,6 +36,8 @@ export interface TutorRequest {
   image?: { mimeType: string; base64: string }
   maxOutputTokens: number
   model: string
+  /** Aborted when the student closes the panel, so the provider stops generating. */
+  signal?: AbortSignal
 }
 
 export interface LLMAdapter {
