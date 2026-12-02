@@ -80,3 +80,16 @@ Every bug found in the December 2026 audit, what it did, and how it was fixed. I
 | B-22 | Medium | Gemini adapter | Thinking tokens came out of the 400-token budget (120 for the second opinion), so replies could end empty and the second opinion never parsed; safety finishes were ignored. | `thinkingConfig` (default budget 0), errors on blocked/empty finishes, second opinion budget 160 and abortable. |
 | B-23 | Low | Panel | Read-aloud, voice input and saved hints used the app language even when the teacher set the AI language. | They follow the reply language. |
 | B-24 | Medium | Hint ladder | Every question, including the "Is this safe?" chip, counted as a hint: after two questions the AI jumped to full explanations and the Independent star was lost. | Only questions asked while a check is failing count; others are logged at level 0. |
+
+## 5. Experiment Finder
+
+| ID | Sev. | Area | Symptom | Fix |
+|----|------|------|---------|-----|
+| B-50 | Medium | Tiers | With nothing on the table, two-item experiments showed as "Almost ready" (and the empty state never appeared). | "Almost" needs at least one real item; otherwise the virtual tier. |
+| B-51 | Medium | Quantities | One cup made red cabbage "Ready" although it needs five. | Catalog quantities; partial counts; hand-ticked items count as enough. |
+| B-52 | Low | Tiers | A 0.5 "workable" substitute counted as Ready. | Ready needs a substitute of quality ≥ 0.7. |
+| B-53 | Medium | Roles | One item could fill several roles (a bottle as the bottle and the funnel). | Each item is claimed by one role. |
+| B-54 | Low | Grade fit | No "same grade band" rule: grade 8 got 0.4 for a 7–10 experiment; the strict grade filter was never used. | Band rule (0.7); strict filter when the group is in a class. |
+| B-55 | Low | Sorting | Rounding plus a bonus made the comparator inconsistent for near-ties. | Plain chain of comparisons ending with the id. |
+| B-56 | Medium | Custom lessons | Builder lessons never appeared in the Finder. | Entries built from the lesson. |
+| B-57 | Low | Docs | The Finder doc used fields (`roles`, `bottle_cut`) that the data does not have. | Updated. |
