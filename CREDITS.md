@@ -1,0 +1,98 @@
+# Credits and Attributions
+
+Sinag Lab is built with open-source software, open datasets, and external services. As the hackathon rules require, this file credits every external asset and discloses our use of AI.
+
+> **Maintenance rule:** any new library, dataset, model, font, icon, image, sound, or 3D model is added to this file **in the same pull request** that introduces it.
+
+---
+
+## Software libraries and frameworks
+
+| Library | Use | License |
+|---------|-----|---------|
+| [React](https://react.dev/) | UI framework | MIT |
+| [Vite](https://vitejs.dev/) | Build tool / dev server | MIT |
+| [TypeScript](https://www.typescriptlang.org/) | Language | Apache-2.0 |
+| [vite-plugin-pwa](https://vite-pwa-org.netlify.app/) / [Workbox](https://developer.chrome.com/docs/workbox) | PWA, service worker, offline cache | MIT |
+| [Tailwind CSS](https://tailwindcss.com/) | Styling | MIT |
+| [shadcn/ui](https://ui.shadcn.com/) / [Radix UI](https://www.radix-ui.com/) | UI components | MIT |
+| [Framer Motion](https://www.framer.com/motion/) | Animations | MIT |
+| [Recharts](https://recharts.org/) | Dashboard charts | MIT |
+| [Zustand](https://github.com/pmndrs/zustand) | State management | MIT |
+| [i18next](https://www.i18next.com/) / react-i18next | Localization | MIT |
+| [Dexie.js](https://dexie.org/) | IndexedDB wrapper | Apache-2.0 |
+| [three.js](https://threejs.org/) | 3D rendering | MIT |
+| [React Three Fiber](https://docs.pmnd.rs/react-three-fiber) / [drei](https://github.com/pmndrs/drei) | React renderer for three.js | MIT |
+| [@react-three/xr](https://github.com/pmndrs/xr) | WebXR integration | MIT |
+| [js-aruco2](https://www.npmjs.com/package/js-aruco2) | ArUco marker detection | MIT (verify) |
+| [ONNX Runtime Web](https://onnxruntime.ai/) | In-browser model inference | MIT |
+| [OpenCV.js](https://docs.opencv.org/) (optional) | Image processing fallback | Apache-2.0 |
+| [supabase-js](https://github.com/supabase/supabase-js) | Supabase client | MIT |
+| [Ajv](https://ajv.js.org/) | JSON Schema validation | MIT |
+| [Vitest](https://vitest.dev/), [Testing Library](https://testing-library.com/), [Playwright](https://playwright.dev/) | Testing | MIT / Apache-2.0 |
+| [Bubblewrap](https://github.com/GoogleChromeLabs/bubblewrap) | Android TWA packaging | Apache-2.0 |
+| [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) | Training and exporting the detection model | **AGPL-3.0** (see note below) |
+
+> **Licence note (Ultralytics):** Ultralytics YOLO is AGPL-3.0. Our repository is public and MIT-licensed. We train with Ultralytics and distribute only the exported ONNX weights. Before any commercial use, review AGPL obligations or obtain an Ultralytics Enterprise licence.
+
+## Services
+
+| Service | Use |
+|---------|-----|
+| [Supabase](https://supabase.com/) | Database, authentication, Edge Functions |
+| [Google Gemini API](https://ai.google.dev/) | Default AI Teacher model provider |
+| [Anthropic Claude API](https://www.anthropic.com/api) | Alternative AI Teacher model provider |
+| [Vercel](https://vercel.com/) / [Netlify](https://www.netlify.com/) | Hosting |
+| [Roboflow](https://roboflow.com/) | Dataset management and labelling |
+| [Google Colab](https://colab.research.google.com/) | Model training (GPU) |
+
+## Datasets
+
+| Dataset | Source | License |
+|---------|--------|---------|
+| chemlab | [Roboflow Universe](https://universe.roboflow.com/trupti-satpute/chemlab) | Check on page before use |
+| lab-glassware-augmented | [Roboflow Universe](https://universe.roboflow.com/trupti-satpute/lab-glassware-augmented) | Check on page before use |
+| LabAssist object-detection | [Roboflow Universe](https://universe.roboflow.com/labassist/object-detection-ypcrs) | Check on page before use |
+| first-data | [Roboflow Universe](https://universe.roboflow.com/cola-new-ver/first-data) | Check on page before use |
+| hand-drawn-circuits (stretch) | [Roboflow Universe](https://universe.roboflow.com/school-jl9q1/hand-drawn-circuits) | CC BY 4.0 |
+| CGHD (stretch, reference) | [DFKI / Zenodo](https://zenodo.org/records/15333233) | Check on page before use |
+| Sinag Lab own photos | Collected by the team | MIT (this repo) |
+
+## Models
+
+| Model | Use | License |
+|-------|-----|---------|
+| YOLO11n / YOLOv8n pretrained weights (Ultralytics) | Starting point for fine-tuning | AGPL-3.0 |
+| Sinag detector (fine-tuned, ONNX) | Equipment and substitute detection | Released with this repo |
+| [MMS-TTS Hiligaynon](https://huggingface.co/facebook/mms-tts-hil) (optional) | Pre-generating Hiligaynon narration clips | CC-BY-NC 4.0 (non-commercial) |
+
+## Content sources
+
+Science facts, curriculum competencies, and statistics are cited in [docs/REFERENCES.md](docs/REFERENCES.md).
+
+## Visual assets
+
+| Asset | Source | License |
+|-------|--------|---------|
+| Step illustrations | Original, by the team | MIT (this repo) |
+| 3D models (cups, beakers, droppers) | Original, by the team, unless listed here | MIT (this repo) |
+| Icons | [Lucide](https://lucide.dev/) | ISC |
+| Fonts | [Google Fonts](https://fonts.google.com/) (to be listed with final choice) | SIL Open Font License |
+| Reference card and marker mat | Original, by the team; ArUco patterns are a standard dictionary | MIT (this repo) |
+
+*(Add any third-party image, sound, or 3D model here with its author, link, and license.)*
+
+---
+
+## AI-use disclosure
+
+The hackathon rules allow AI-generated code as a development aid, but the project must be original and the team must be able to explain and defend it. Limited use of AI must be disclosed. We disclose the following:
+
+| Area | AI use | Human role |
+|------|--------|------------|
+| **Product feature** | Sinag Lab's AI Teacher calls a third-party large language model (Gemini by default, Claude as an alternative) at runtime | Prompts, guardrails, hint ladder, and evaluation designed and tested by the team |
+| **Documentation** | An AI assistant helped draft and structure parts of the documentation, based on the team's project proposal and research | All content was reviewed, edited, and approved by the team |
+| **Code** | AI coding assistants may be used for boilerplate and suggestions | All code is reviewed, understood, and tested by team members, who can explain it during judging |
+| **Translations** | AI may produce first drafts of Filipino and Hiligaynon text | Native speakers review the final lesson text |
+| **Promotional poster** | **No AI-generated assets** (as required by the poster rules) | Created entirely by the team |
+| **In-app images and 3D assets** | None planned. Any AI-generated asset will be listed above | — |
