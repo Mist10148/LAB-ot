@@ -54,7 +54,19 @@
     "manual": "idinagdag",
     "remove": "Alisin",
     "detectorLoading": "Ikinakarga ang detector…",
-    "detectorError": "Problema sa detector: {{error}}"
+    "detectorError": "Problema sa detector: {{error}}",
+    "guided": "May gabay na aralin",
+    "missingVirtual": "Wala sa mesa (pupunan ng Virtual Mode)",
+    "partial": "may {{have}} sa {{need}}",
+    "weakSubstitute": "puwede ang {{item}}, pero baka iba ang resulta",
+    "tryVirtual": "Subukan sa Virtual Mode",
+    "unlockTitle": "Isa pang kailangan",
+    "unlockReady_one": "Mabubuksan ang {{count}} eksperimento: {{list}}",
+    "unlockReady_other": "Mabubuksan ang {{count}} eksperimento: {{list}}",
+    "unlockCloser_one": "Mas malapit na ang {{count}} eksperimento",
+    "unlockCloser_other": "Mas malapit na ang {{count}} eksperimento",
+    "weHaveIt": "Meron kami",
+    "unlockHave": "Meron kaming {{item}}"
   },
   "lessons": {
     "title": "Mga Aralin",

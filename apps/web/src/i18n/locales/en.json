@@ -54,7 +54,19 @@
     "manual": "added",
     "remove": "Remove",
     "detectorLoading": "Loading detector…",
-    "detectorError": "Detector problem: {{error}}"
+    "detectorError": "Detector problem: {{error}}",
+    "guided": "Guided lesson",
+    "missingVirtual": "Not on the table (Virtual Mode fills these in)",
+    "partial": "have {{have}} of {{need}}",
+    "weakSubstitute": "{{item}} works, but the result may differ",
+    "tryVirtual": "Try it in Virtual Mode",
+    "unlockTitle": "Get one more thing",
+    "unlockReady_one": "Unlocks {{count}} experiment: {{list}}",
+    "unlockReady_other": "Unlocks {{count}} experiments: {{list}}",
+    "unlockCloser_one": "Brings {{count}} experiment closer",
+    "unlockCloser_other": "Brings {{count}} experiments closer",
+    "weHaveIt": "We have it",
+    "unlockHave": "We have {{item}}"
   },
   "lessons": {
     "title": "Lessons",

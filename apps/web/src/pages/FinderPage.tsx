@@ -5,15 +5,18 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { EmptyState, PageHeader } from '@/components/ui/page'
-import { catalog, materialById, materialsFile, tr } from '@/content'
+import { catalog, lessons, materialById, materialsFile, tr } from '@/content'
 import { CameraView } from '@/features/camera/CameraView'
 import { useCamera } from '@/features/camera/useCamera'
 import { useDetector } from '@/features/detection/useDetector'
-import { buildInventory } from '@/features/finder/inventory'
+import { buildInventory, inventoryCounts } from '@/features/finder/inventory'
+import { finderCatalog } from '@/features/finder/lessonEntries'
+import { UnlockCard } from '@/features/finder/UnlockCard'
 import { MaterialPicker } from '@/features/finder/MaterialPicker'
-import { findExperiments, type Tier } from '@/features/finder/score'
+import { findExperiments, unlockSuggestions, type Tier } from '@/features/finder/score'
 import { useFinderStore } from '@/features/finder/store'
 import { SuggestionCard } from '@/features/finder/SuggestionCard'
+import { useAuth } from '@/lib/auth'
 import { maxSafetyFor, useSettings } from '@/lib/settings'
 
 const TIERS: { tier: Tier; key: string }[] = [
@@ -47,13 +50,26 @@ export function FinderPage() {
     [seen, added, removed],
   )
   const have = useMemo(() => new Set(inventory.keys()), [inventory])
+  const counts = useMemo(() => inventoryCounts(inventory), [inventory])
+  // In a class, experiments far outside the grade band are hidden (spec §4).
+  const inClass = !!useAuth((a) => a.classId)
+  const opts = useMemo(
+    () => ({
+      grade: grade ?? undefined,
+      strictGrade: inClass,
+      maxSafety: maxSafetyFor(teacherSupervision),
+    }),
+    [grade, inClass, teacherSupervision],
+  )
+  // Built-in catalog plus this device's custom lessons.
+  const allEntries = useMemo(() => finderCatalog(catalog, lessons), [])
   const suggestions = useMemo(
-    () =>
-      findExperiments(catalog, have, materialById, {
-        grade: grade ?? undefined,
-        maxSafety: maxSafetyFor(teacherSupervision),
-      }),
-    [have, grade, teacherSupervision],
+    () => findExperiments(allEntries, counts, materialById, opts),
+    [allEntries, counts, opts],
+  )
+  const unlocks = useMemo(
+    () => (inventory.size ? unlockSuggestions(allEntries, counts, materialById, opts) : []),
+    [allEntries, counts, opts, inventory.size],
   )
 
   // Each scan gets a token; Stop (or a newer scan) invalidates the older one.
@@ -174,6 +190,7 @@ export function FinderPage() {
         </div>
 
         <div className="space-y-8">
+          <UnlockCard unlocks={unlocks} onAdd={add} />
           {suggestions.length === 0 ? (
             <EmptyState
               icon={<PackageSearch className="size-10" />}

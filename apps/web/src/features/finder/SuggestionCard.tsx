@@ -1,76 +1,130 @@
 import { useTranslation } from 'react-i18next'
-import { AlertTriangle, CheckCircle2, Clock, Sparkles } from 'lucide-react'
+import {
+  AlertTriangle,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Clock,
+  GraduationCap,
+  Repeat2,
+  Sparkles,
+} from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button, ButtonLink } from '@/components/ui/button'
 import { Card, CardText, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { materialById, tr } from '@/content'
 import { useSettings } from '@/lib/settings'
-import type { Suggestion } from './score'
+import { cn } from '@/lib/utils'
+import type { Availability, Suggestion } from './score'
 
-/** One explainable suggestion (FR-133): what we have, substitutions, what's missing. */
-export function SuggestionCard({ s }: { s: Suggestion }) {
+const TIER_ICON = {
+  ready: <CheckCircle2 className="size-7 shrink-0 text-ok" aria-hidden />,
+  almost: <Clock className="size-7 shrink-0 text-warn" aria-hidden />,
+  virtual: <Sparkles className="size-7 shrink-0 text-sky-600 dark:text-sky-400" aria-hidden />,
+  hidden: null,
+}
+
+/**
+ * One explainable suggestion (FR-133): why it fits (grade, safety, time), what the group
+ * already has, what it substitutes, and what is still missing with a cheap fix.
+ */
+export function SuggestionCard({ s, reason }: { s: Suggestion; reason?: string }) {
   const { t } = useTranslation()
   const locale = useSettings((st) => st.locale)
   const name = (id?: string) => (id ? tr(materialById.get(id)?.name, locale) : '')
-  const have = s.required.filter((r) => r.how === 'have' || r.how === 'substitute').length
-  const subs = s.required.filter((r) => r.how === 'substitute')
+  const icon = (id: string) => materialById.get(id)?.icon
+  const haveCount = s.required.filter((r) => r.how === 'have' || r.how === 'substitute').length
+  const chip = (r: Availability) => {
+    if (r.how === 'have')
+      return (
+        <li key={r.materialId} className="flex items-center gap-1.5">
+          <Check className="size-4 shrink-0 text-ok" aria-hidden />
+          <span aria-hidden>{icon(r.materialId)}</span> {name(r.materialId)}
+          {r.need && r.need > 1 ? ` ×${r.need}` : ''}
+        </li>
+      )
+    if (r.how === 'substitute')
+      return (
+        <li key={r.materialId} className="flex items-center gap-1.5">
+          <Repeat2 className="size-4 shrink-0 text-accent-ink" aria-hidden />
+          {t('finder.uses', { item: name(r.via), role: name(r.materialId) })}
+        </li>
+      )
+    return null
+  }
 
   return (
     <Card className="flex flex-col gap-3">
       <div className="flex items-start justify-between gap-2">
-        <div>
+        <div className="min-w-0">
           <CardTitle>{tr(s.entry.title, locale)}</CardTitle>
           <CardText className="mt-1">{tr(s.entry.summary, locale)}</CardText>
         </div>
-        {s.tier === 'ready' ? (
-          <CheckCircle2 className="size-7 shrink-0 text-ok" aria-hidden />
-        ) : s.tier === 'virtual' ? (
-          <Sparkles className="size-7 shrink-0 text-sky-600" aria-hidden />
-        ) : (
-          <Clock className="size-7 shrink-0 text-warn" aria-hidden />
-        )}
+        {TIER_ICON[s.tier]}
       </div>
 
+      {reason && (
+        <p className="rounded-xl bg-sun-50 px-3 py-2 text-sm text-ink dark:bg-sun-950/40">
+          <Sparkles className="mr-1 inline size-4 text-sun-600" aria-hidden />
+          {reason}
+        </p>
+      )}
+
       <div className="flex flex-wrap gap-1.5">
-        <Badge tone="brand">{t('finder.grade', { grades: s.entry.grades.join(', ') })}</Badge>
+        <Badge tone={s.fit >= 1 ? 'ok' : 'brand'}>
+          <GraduationCap className="size-3" aria-hidden />
+          {t('finder.grade', { grades: s.entry.grades.join(', ') })}
+        </Badge>
         <Badge tone={s.entry.safety === 'S1' ? 'ok' : 'warn'}>
           {s.entry.safety === 'S2' && <AlertTriangle className="size-3" aria-hidden />}
           {t(s.entry.safety === 'S1' ? 'finder.safetyS1' : 'finder.safetyS2')}
         </Badge>
         <Badge>{t('lessons.minutes', { n: s.entry.durationMinutes })}</Badge>
+        {s.entry.hasLesson && <Badge tone="info">{t('finder.guided')}</Badge>}
       </div>
 
       <div>
         <p className="mb-1 text-sm font-semibold">
-          {t('finder.have', { have, total: s.required.length })}
+          {t('finder.have', { have: haveCount, total: s.required.length })}
         </p>
         <Progress
           value={s.coverage * 100}
-          label={t('finder.have', { have, total: s.required.length })}
+          label={t('finder.have', { have: haveCount, total: s.required.length })}
         />
       </div>
 
-      {subs.length > 0 && (
-        <ul className="space-y-0.5 text-sm text-ink-muted">
-          {subs.map((r) => (
-            <li key={r.materialId}>
-              ↔ {t('finder.uses', { item: name(r.via), role: name(r.materialId) })}
-            </li>
-          ))}
-        </ul>
+      {s.required.some((r) => r.how === 'have' || r.how === 'substitute') && (
+        <ul className="grid gap-1 text-sm text-ink-muted sm:grid-cols-2">{s.required.map(chip)}</ul>
       )}
 
       {s.missing.length > 0 && (
-        <div className="rounded-xl bg-amber-50 dark:bg-amber-950/40 p-3 text-sm">
-          <p className="font-bold text-amber-900 dark:text-amber-200">{t('finder.missing')}</p>
+        <div
+          className={cn(
+            'rounded-xl p-3 text-sm',
+            s.tier === 'virtual'
+              ? 'bg-sky-50 dark:bg-sky-950/40'
+              : 'bg-amber-50 dark:bg-amber-950/40',
+          )}
+        >
+          <p className="font-bold text-amber-900 dark:text-amber-200">
+            {s.tier === 'virtual' ? t('finder.missingVirtual') : t('finder.missing')}
+          </p>
           <ul className="mt-1 space-y-0.5">
             {s.missing.map((r) => (
               <li key={r.materialId}>
-                <span aria-hidden>{materialById.get(r.materialId)?.icon} </span>
+                <span aria-hidden>{icon(r.materialId)} </span>
                 <strong>{name(r.materialId)}</strong>
-                {r.suggestion && <> · {t('finder.useInstead', { item: name(r.suggestion) })}</>}
-                {r.how === 'virtual' && <> · {t('finder.canBeVirtual')}</>}
+                {r.how === 'partial' && (
+                  <> · {t('finder.partial', { have: r.count, need: r.need })}</>
+                )}
+                {r.how === 'substitute' && (
+                  <> · {t('finder.weakSubstitute', { item: name(r.via) })}</>
+                )}
+                {r.suggestion && r.how !== 'substitute' && (
+                  <> · {t('finder.useInstead', { item: name(r.suggestion) })}</>
+                )}
+                {(r.how === 'virtual' || r.how === 'partial') && <> · {t('finder.canBeVirtual')}</>}
               </li>
             ))}
           </ul>
@@ -80,8 +134,20 @@ export function SuggestionCard({ s }: { s: Suggestion }) {
       <p className="mt-auto text-xs text-ink-soft">{tr(s.entry.competency, locale)}</p>
 
       {s.entry.hasLesson ? (
-        <ButtonLink to={`/lessons/${s.entry.id}?tier=${s.tier}`} block>
-          {t('finder.start')}
+        <ButtonLink
+          to={`/lessons/${s.entry.id}?tier=${s.tier}`}
+          block
+          variant={s.tier === 'virtual' ? 'secondary' : 'primary'}
+        >
+          {s.tier === 'virtual' ? (
+            <>
+              <Sparkles className="size-4" aria-hidden /> {t('finder.tryVirtual')}
+            </>
+          ) : (
+            <>
+              {t('finder.start')} <ArrowRight className="size-4" aria-hidden />
+            </>
+          )}
         </ButtonLink>
       ) : (
         <Button block variant="ghost" disabled>

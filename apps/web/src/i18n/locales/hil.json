@@ -54,7 +54,19 @@
     "manual": "gindugang",
     "remove": "Kuhaa",
     "detectorLoading": "Ginakarga ang detector…",
-    "detectorError": "Problema sa detector: {{error}}"
+    "detectorError": "Problema sa detector: {{error}}",
+    "guided": "May giya nga leksyon",
+    "missingVirtual": "Wala sa lamesa (pun-on sang Virtual Mode)",
+    "partial": "may {{have}} sa {{need}}",
+    "weakSubstitute": "pwede ang {{item}}, pero basi lain ang resulta",
+    "tryVirtual": "Tilawi sa Virtual Mode",
+    "unlockTitle": "Isa pa ka kinahanglanon",
+    "unlockReady_one": "Mabuksan ang {{count}} ka eksperimento: {{list}}",
+    "unlockReady_other": "Mabuksan ang {{count}} ka eksperimento: {{list}}",
+    "unlockCloser_one": "Mas malapit na ang {{count}} ka eksperimento",
+    "unlockCloser_other": "Mas malapit na ang {{count}} ka eksperimento",
+    "weHaveIt": "Ara sa amon",
+    "unlockHave": "Ara sa amon ang {{item}}"
   },
   "lessons": {
     "title": "Mga Leksyon",
