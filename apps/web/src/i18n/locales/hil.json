@@ -147,7 +147,9 @@
     "error": "Indi makasabat si Sinag subong. Ari ang naka-save nga hint.",
     "suggest1": "Ano ang masunod namon nga himuon?",
     "suggest2": "Ngaa nagbag-o ang kolor?",
-    "suggest3": "Luwas bala ini?"
+    "suggest3": "Luwas bala ini?",
+    "reported": "Na-report",
+    "rateLimited": "Nagapahuway anay si Sinag. Ari ang ginhanda nga pahibalo."
   },
   "teacher": {
     "title": "Dashboard sang maestra",

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Bot, Flag, Mic, Send, Volume2, WifiOff } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -14,7 +14,11 @@ import { filterReply } from './safety'
 
 interface Message extends TutorTurn {
   offline?: boolean
+  reported?: boolean
 }
+
+/** A reply that takes longer than this falls back to the prepared hints. */
+export const TUTOR_TIMEOUT_MS = 30_000
 
 /** Pick the next prepared hint from the step (offline fallback, FR-55). */
 export function nextOfflineHint(step: Step, locale: Locale, issueId: string | undefined, used: number): string | null {
@@ -38,6 +42,7 @@ export function AiTeacherPanel({
   issueId,
   hintsUsed,
   onAsked,
+  onReport,
 }: {
   open: boolean
   onClose: () => void
@@ -47,6 +52,8 @@ export function AiTeacherPanel({
   issueId?: string
   hintsUsed: number
   onAsked: (question: string) => void
+  /** Flag an AI reply for the teacher (stored as an event and synced). */
+  onReport?: (text: string) => void
 }) {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
@@ -56,47 +63,94 @@ export function AiTeacherPanel({
   const [listening, setListening] = useState(false)
   const [offlineNote, setOfflineNote] = useState<string | null>(null)
   const stopRef = useRef<() => void>(() => undefined)
+  const abortRef = useRef<AbortController | null>(null)
+
+  // Closing the panel, changing step or leaving the page cancels the request.
+  useEffect(() => {
+    if (!open) abortRef.current?.abort()
+  }, [open])
+  useEffect(() => {
+    abortRef.current?.abort()
+    setMessages([])
+    setOfflineNote(null)
+  }, [step.id])
+  useEffect(
+    () => () => {
+      abortRef.current?.abort()
+      stopRef.current()
+    },
+    [],
+  )
 
   async function ask(question: string) {
     const q = question.trim()
     if (!q || busy) return
     setInput('')
     setBusy(true)
-    const history = messages.map(({ role, text }) => ({ role, text }))
+    const history = messages.filter((m) => !m.offline).map(({ role, text }) => ({ role, text }))
     setMessages((m) => [...m, { role: 'user', text: q }, { role: 'assistant', text: '' }])
     onAsked(q)
+    const ctrl = new AbortController()
+    abortRef.current = ctrl
+    let timedOut = false
+    const timer = window.setTimeout(() => {
+      timedOut = true
+      ctrl.abort()
+    }, TUTOR_TIMEOUT_MS)
+    const show = (text: string) =>
+      setMessages((m) => [...m.slice(0, -1), { role: 'assistant', text }])
     try {
       const payload = await buildPayload(q, history)
-      const full = await askTutor(payload, (chunk) =>
-        setMessages((m) => {
-          const copy = [...m]
-          const last = copy[copy.length - 1]
-          copy[copy.length - 1] = { ...last, text: last.text + chunk }
-          return copy
-        }),
-      )
-      const safe = filterReply(full, locale)
-      setMessages((m) => [...m.slice(0, -1), { role: 'assistant', text: safe.text }])
+      let raw = ''
+      // The safety filter runs on everything received so far, so unsafe text never shows.
+      const full = await askTutor(payload, (chunk) => show(filterReply((raw += chunk), locale).text), ctrl.signal)
+      show(filterReply(full, locale).text)
       setOfflineNote(null)
     } catch (e) {
-      const reason = e instanceof TutorUnavailableError ? e.reason : 'http'
+      if (ctrl.signal.aborted && !timedOut) return // closed or moved on: say nothing
+      const reason = timedOut ? 'timeout' : e instanceof TutorUnavailableError ? e.reason : 'http'
       setOfflineNote(
-        reason === 'not_configured' ? t('ai.notConfigured') : reason === 'offline' ? t('ai.offlineBadge') : t('ai.error'),
+        reason === 'not_configured'
+          ? t('ai.notConfigured')
+          : reason === 'offline'
+            ? t('ai.offlineBadge')
+            : reason === 'rate_limited'
+              ? t('ai.rateLimited')
+              : t('ai.error'),
       )
       const hint = nextOfflineHint(step, locale, issueId, hintsUsed) ?? t('ai.error')
       setMessages((m) => [...m.slice(0, -1), { role: 'assistant', text: hint, offline: true }])
     } finally {
+      window.clearTimeout(timer)
+      if (abortRef.current === ctrl) abortRef.current = null
       setBusy(false)
     }
   }
 
+  // Voice results arrive later; always call the newest `ask` (fresh history and busy flag).
+  const askRef = useRef(ask)
+  useEffect(() => {
+    askRef.current = ask
+  })
+
   function startListening() {
-    setListening(true)
-    stopRef.current = listen(
-      locale,
-      (text) => void ask(text),
-      () => setListening(false),
-    )
+    try {
+      stopRef.current = listen(
+        locale,
+        (text) => void askRef.current(text),
+        () => setListening(false),
+      )
+      setListening(true)
+    } catch {
+      setListening(false)
+    }
+  }
+
+  function report(i: number) {
+    const m = messages[i]
+    if (!m || m.reported) return
+    onReport?.(m.text)
+    setMessages((all) => all.map((x, j) => (j === i ? { ...x, reported: true } : x)))
   }
 
   return (
@@ -142,11 +196,13 @@ export function AiTeacherPanel({
                   </button>
                   {!m.offline && (
                     <button
-                      onClick={() => console.warn('[report] AI reply flagged', { step: step.id, text: m.text })}
-                      aria-label={t('ai.report')}
-                      className="text-slate-500"
+                      onClick={() => report(i)}
+                      aria-label={m.reported ? t('ai.reported') : t('ai.report')}
+                      disabled={m.reported}
+                      className={cn('flex items-center gap-1 text-slate-500', m.reported && 'text-ok')}
                     >
                       <Flag className="size-4" />
+                      {m.reported && <span className="text-xs font-semibold">{t('ai.reported')}</span>}
                     </button>
                   )}
                 </span>

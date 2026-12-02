@@ -300,6 +300,12 @@ export function usePlayer(sessionId: string) {
     [step, log, update],
   )
 
+  /** Student flagged an AI reply (PRIVACY §6): stored as an event so the teacher sees it. */
+  const reportAiReply = useCallback(
+    (text: string) => void log('ai_reported', { text: text.slice(0, 1000) }, step?.id),
+    [log, step],
+  )
+
   const canAdvance = useMemo(() => {
     if (!step) return false
     if (progress.completedSteps.includes(step.id)) return true
@@ -361,6 +367,7 @@ export function usePlayer(sessionId: string) {
       check,
       takeHint,
       recordAiHint,
+      reportAiReply,
       next,
       back,
     },

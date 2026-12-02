@@ -17,6 +17,7 @@ export type EventType =
   | 'observation_recorded'
   | 'reflection_answered'
   | 'session_completed'
+  | 'ai_reported'
 
 export interface LabEvent {
   /** Client-generated UUID (idempotent sync). */

@@ -147,7 +147,9 @@
     "error": "Sinag could not answer right now. Here is a saved hint instead.",
     "suggest1": "What should we do next?",
     "suggest2": "Why did the color change?",
-    "suggest3": "Is this safe?"
+    "suggest3": "Is this safe?",
+    "reported": "Reported",
+    "rateLimited": "Sinag is resting for a moment. Here is a prepared hint."
   },
   "teacher": {
     "title": "Teacher dashboard",

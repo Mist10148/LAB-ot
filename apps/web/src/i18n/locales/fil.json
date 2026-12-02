@@ -147,7 +147,9 @@
     "error": "Hindi makasagot si Sinag ngayon. Narito ang naka-save na hint.",
     "suggest1": "Ano ang susunod naming gagawin?",
     "suggest2": "Bakit nagbago ang kulay?",
-    "suggest3": "Ligtas ba ito?"
+    "suggest3": "Ligtas ba ito?",
+    "reported": "Naiulat",
+    "rateLimited": "Nagpapahinga muna si Sinag. Narito ang inihandang pahiwatig."
   },
   "teacher": {
     "title": "Dashboard ng guro",

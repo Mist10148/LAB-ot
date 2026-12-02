@@ -324,9 +324,18 @@ export function PlayerPage() {
         issueId={P.lastResult?.firstIssue?.id}
         hintsUsed={hintsUsed}
         onAsked={actions.recordAiHint}
+        onReport={actions.reportAiReply}
         buildPayload={async (question: string, history: TutorTurn[]) => {
           const image =
-            usesCamera && camera.videoRef.current ? await captureForTutor(camera.videoRef.current, detector.detections) : null
+            usesCamera && camera.videoRef.current
+              ? await captureForTutor(
+                  camera.videoRef.current,
+                  detector.detections,
+                  lesson.colorGuide && colorRegions.length
+                    ? [lesson.colorGuide.white, ...lesson.colorGuide.regions.filter((r) => colorRegions.includes(r.id))]
+                    : [],
+                )
+              : null
           return buildPayload({
             lesson,
             step,
