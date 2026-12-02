@@ -7,9 +7,42 @@ import type {
   SecondOpinion,
   SecondOpinionPayload,
 } from '../../../../../supabase/functions/ai-teacher/second-opinion.ts'
+import type { Pick, PickPayload } from '../../../../../supabase/functions/ai-teacher/pick.ts'
 import type { TutorPayload } from './context'
 
-export type { SecondOpinion }
+export type { Pick, SecondOpinion }
+
+/**
+ * Ask the AI which of the Finder's own suggestions to try first (EXPERIMENT-FINDER §6).
+ * Only ids that were sent come back; the rule-based Finder stays the source of truth.
+ */
+export async function askPicks(
+  payload: Omit<PickPayload, 'kind'>,
+  signal?: AbortSignal,
+): Promise<Pick[]> {
+  const url = functionsUrl('ai-teacher')
+  if (!url) throw new TutorUnavailableError('not_configured')
+  if (!navigator.onLine) throw new TutorUnavailableError('offline')
+  const token = await getAccessToken()
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      apikey: import.meta.env.VITE_SUPABASE_ANON_KEY ?? '',
+    },
+    body: JSON.stringify({ kind: 'pick', ...payload }),
+    signal,
+  })
+  if (res.status === 429) throw new TutorUnavailableError('rate_limited')
+  if (res.status === 401 || res.status === 403) throw new TutorUnavailableError('unauthorized')
+  if (!res.ok) throw new TutorUnavailableError('http', String(res.status))
+  const body = (await res.json()) as { picks?: unknown }
+  const sent = new Set(payload.candidates.map((c) => c.id))
+  return Array.isArray(body.picks)
+    ? (body.picks as Pick[]).filter((p) => typeof p?.id === 'string' && sent.has(p.id))
+    : []
+}
 
 export class TutorUnavailableError extends Error {
   constructor(reason: TutorFailure, detail?: string) {

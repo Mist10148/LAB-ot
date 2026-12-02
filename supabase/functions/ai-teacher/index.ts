@@ -22,6 +22,7 @@ import {
   type SecondOpinionPayload,
   validateSecondOpinion,
 } from './second-opinion.ts'
+import { buildPickPrompt, isPick, parsePicks, type PickPayload, validatePick } from './pick.ts'
 import type { LLMAdapter, TutorPayload } from './types.ts'
 
 const env = (k: string) => Deno.env.get(k) ?? undefined
@@ -95,6 +96,43 @@ Deno.serve(async (req) => {
         return json(429, { error: 'rate limited' })
       }
       return slot.id as string
+    }
+
+    // ---- Finder pick: which of the app's own suggestions to try first (JSON, not streamed)
+    if (isPick(body)) {
+      const pp = body as PickPayload
+      const bad = validatePick(pp)
+      if (bad) return json(400, { error: bad })
+      const model = env('LLM_MODEL')
+      if (!model) return json(500, { error: 'server not configured' })
+      const slotId = await reserve(model)
+      if (slotId instanceof Response) return slotId
+      let text = ''
+      try {
+        for await (const chunk of adapter.stream({
+          system: buildPickPrompt(pp),
+          messages: [{ role: 'user', text: 'Which should we try first?' }],
+          maxOutputTokens: 300,
+          model,
+          thinkingBudget: THINKING_BUDGET,
+          signal: req.signal,
+        }))
+          text += chunk
+      } catch (e) {
+        console.error('ai-teacher pick error', (e as Error).message)
+        return json(502, { error: 'provider_error' })
+      } finally {
+        await admin
+          .from('ai_usage')
+          .update({ tokens_out: Math.round(text.length / 4) })
+          .eq('id', slotId)
+      }
+      return json(200, {
+        picks: parsePicks(
+          text,
+          pp.candidates.map((c) => c.id),
+        ),
+      })
     }
 
     // ---- second opinion: one short JSON verdict, not streamed
