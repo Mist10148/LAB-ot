@@ -194,11 +194,13 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
   )
 
   useEffect(() => {
+    // Reset on (re)mount: StrictMode unmounts and remounts once in development.
     disposed.current = false
+    const loops = loopGen
     return () => {
       disposed.current = true
       runningRef.current = false
-      loopGen.current++
+      loops.current++ // a counter, not a DOM node: bumping the live value is intended
       teardown()
     }
   }, [teardown])
