@@ -1,8 +1,15 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { X } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 
-/** Bottom sheet / modal dialog. Closes on Escape and backdrop tap. */
+const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])'
+
+/**
+ * Bottom sheet on phones, centred dialog on larger screens. Traps focus while open,
+ * focuses the first control, returns focus on close, locks page scroll, and closes on
+ * Escape / backdrop tap when dismissable.
+ */
 export function Sheet({
   open,
   onClose,
@@ -18,27 +25,75 @@ export function Sheet({
   className?: string
   dismissable?: boolean
 }) {
+  const { t } = useTranslation()
+  const panelRef = useRef<HTMLDivElement>(null)
+  const titleId = useId()
+  const onCloseRef = useRef(onClose)
   useEffect(() => {
-    if (!open || !dismissable) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open, onClose, dismissable])
+    onCloseRef.current = onClose
+  })
+
+  useEffect(() => {
+    if (!open) return
+    const previous = document.activeElement as HTMLElement | null
+    const panel = panelRef.current
+    const first = panel?.querySelector<HTMLElement>(FOCUSABLE)
+    ;(first ?? panel)?.focus()
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && dismissable) {
+        e.preventDefault()
+        onCloseRef.current()
+        return
+      }
+      if (e.key !== 'Tab' || !panel) return
+      const items = [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.offsetParent !== null)
+      if (!items.length) {
+        e.preventDefault()
+        return
+      }
+      const firstEl = items[0]
+      const lastEl = items[items.length - 1]
+      if (e.shiftKey && document.activeElement === firstEl) {
+        e.preventDefault()
+        lastEl.focus()
+      } else if (!e.shiftKey && document.activeElement === lastEl) {
+        e.preventDefault()
+        firstEl.focus()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = overflow
+      previous?.focus?.()
+    }
+  }, [open, dismissable])
 
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="absolute inset-0 bg-slate-900/50" onClick={dismissable ? onClose : undefined} />
+    <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-6">
+      <div className="absolute inset-0 bg-slate-950/50 backdrop-blur-[2px]" onClick={dismissable ? onClose : undefined} />
       <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
         className={cn(
-          'relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 shadow-xl sm:rounded-3xl',
+          'relative z-10 max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl outline-none md:rounded-3xl',
           className,
         )}
       >
+        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-200 md:hidden" aria-hidden />
         <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 className="text-xl font-bold">{title}</h2>
+          <h2 id={titleId} className="text-xl font-bold">
+            {title}
+          </h2>
           {dismissable && (
-            <button onClick={onClose} aria-label="Close" className="rounded-full p-2 hover:bg-slate-100">
+            <button onClick={onClose} aria-label={t('common.close')} className="rounded-full p-2 hover:bg-slate-100">
               <X className="size-5" />
             </button>
           )}
