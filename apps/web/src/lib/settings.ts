@@ -40,7 +40,10 @@ export const useSettings = create<SettingsState>()(
       name: 'sinag-settings',
       storage: createJSONStorage(() => localStorage),
       onRehydrateStorage: () => (state) => {
-        if (state) void i18n.changeLanguage(state.locale)
+        if (state) {
+          void i18n.changeLanguage(state.locale)
+          document.documentElement.lang = state.locale
+        }
       },
     },
   ),
