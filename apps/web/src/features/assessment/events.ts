@@ -22,6 +22,7 @@ export type EventType =
   | 'challenge_fixed'
   | 'role_passed'
   | 'badge_earned'
+  | 'minigame_played'
 
 export interface LabEvent {
   /** Client-generated UUID (idempotent sync). */

@@ -37,6 +37,7 @@ export const POINTS: Partial<Record<LabEvent['type'], number>> = {
   step_completed: 2,
   session_completed: 25,
   challenge_fixed: 20,
+  minigame_played: 10,
 }
 
 /** Mastery levels: names follow the sun rising. Thresholds in Sinag points. */
@@ -115,7 +116,67 @@ export interface ProgressOptions {
   /** Leave one session out (to compute "before this lesson" on the summary). */
   excludeSessionId?: string
   getLesson?: (id: string) => Lesson | undefined
+  /**
+   * Only this group's progress (several groups can share a phone). Sessions match on
+   * the group name (and class, when both are known); bug hunts and mini-games carry the
+   * group name in their payload.
+   */
+  group?: { name: string; classId?: string | null }
 }
+
+/**
+ * The key that makes an event worth points only once. Repeating an action (tapping the
+ * same prediction, reading the same cup again, replaying a solved bug hunt) never adds
+ * points, so points measure good process, not clicking.
+ */
+export function pointsKey(e: LabEvent): string | null {
+  const p = e.payload
+  switch (e.type) {
+    case 'safety_ack':
+      return `${e.sessionId}|ack|${String(p.noteId)}`
+    case 'prediction_made':
+      return `${e.sessionId}|pred|${String(p.predictionId)}`
+    case 'observation_recorded':
+      return `${e.sessionId}|obs|${String(p.region)}`
+    case 'self_correction':
+      return `${e.sessionId}|fix|${String(p.stepId ?? e.stepId)}`
+    case 'reflection_answered':
+      return `${e.sessionId}|refl|${String(p.reflectionId)}`
+    case 'step_completed':
+      return `${e.sessionId}|step|${String(p.stepId ?? e.stepId)}`
+    case 'session_completed':
+      return `${e.sessionId}|done`
+    case 'challenge_fixed':
+      // A bug hunt counts once ever, however often it is replayed.
+      return `bug|${String(p.lessonId)}:${String(p.challengeId)}`
+    case 'minigame_played':
+      // Mini-challenges count once per game per day.
+      return `game|${String(p.game)}|${dayKey(e.clientTs)}`
+    default:
+      return null
+  }
+}
+
+const sameName = (a?: string | null, b?: string | null) =>
+  (a ?? '').trim().toLowerCase() === (b ?? '').trim().toLowerCase()
+
+/** Does a session belong to the group? */
+export function sessionInGroup(s: SessionRecord, group?: ProgressOptions['group']): boolean {
+  if (!group) return true
+  if (!sameName(s.groupName, group.name)) return false
+  return !group.classId || !s.classId || s.classId === group.classId
+}
+
+/** Does a session-less event (bug hunt, mini-game) belong to the group? */
+function looseEventInGroup(e: LabEvent, group?: ProgressOptions['group']): boolean {
+  if (!group) return true
+  const g = e.payload.group
+  // Events from before groups were recorded count for everyone on this device.
+  return typeof g !== 'string' || sameName(g, group.name)
+}
+
+export const isLooseEvent = (e: LabEvent) =>
+  e.sessionId.startsWith('challenge:') || e.sessionId.startsWith('game:')
 
 export function computeProgress(
   allSessions: readonly SessionRecord[],
@@ -123,16 +184,19 @@ export function computeProgress(
   opts: ProgressOptions = {},
 ): ChallengeProgress {
   const now = opts.now ?? Date.now()
-  const sessions = allSessions.filter((s) => !s.demo && s.id !== opts.excludeSessionId)
+  const sessions = allSessions.filter(
+    (s) => !s.demo && s.id !== opts.excludeSessionId && sessionInGroup(s, opts.group),
+  )
   const ids = new Set(sessions.map((s) => s.id))
-  // Bug-hunt events use a synthetic session id ("challenge:<lesson>:<id>") and always count.
+  // Bug hunts and mini-games use synthetic session ids ("challenge:…", "game:…").
   const events = allEvents.filter(
     (e) =>
       e.sessionId !== opts.excludeSessionId &&
-      (ids.has(e.sessionId) || e.sessionId.startsWith('challenge:')),
+      (ids.has(e.sessionId) || (isLooseEvent(e) && looseEventInGroup(e, opts.group))),
   )
 
   let points = 0
+  const counted = new Set<string>()
   const days = new Set<string>()
   const weekDays = new Set<string>()
   const ws = weekStart(now)
@@ -140,8 +204,12 @@ export function computeProgress(
   const fixedChallenges = new Set<string>()
   const reflectionsBySession = new Map<string, Set<string>>()
 
-  for (const e of events) {
-    points += POINTS[e.type] ?? 0
+  for (const e of [...events].sort((a, b) => a.clientTs - b.clientTs)) {
+    const key = pointsKey(e)
+    if (key && !counted.has(key)) {
+      counted.add(key)
+      points += POINTS[e.type] ?? 0
+    }
     const k = dayKey(e.clientTs)
     days.add(k)
     if (e.clientTs >= ws) weekDays.add(k)
@@ -160,21 +228,32 @@ export function computeProgress(
     }
   }
 
-  const counts: Record<SkillId, number> = {
-    safety: 0,
-    predictor: 0,
-    observer: 0,
-    fixer: fixedChallenges.size,
-    independent: 0,
-    explainer: 0,
+  // Medals count different lessons, not repeats of the same lesson.
+  const lessonsBySkill: Record<SkillId, Set<string>> = {
+    safety: new Set(),
+    predictor: new Set(),
+    observer: new Set(),
+    fixer: new Set(),
+    independent: new Set(),
+    explainer: new Set(),
   }
   const completedLessons = new Set<string>()
   for (const s of sessions) {
     if (s.status !== 'completed') continue
     completedLessons.add(s.lessonId)
-    for (const star of s.score?.stars ?? []) counts[STAR_SKILL[star]]++
+    for (const star of s.score?.stars ?? []) lessonsBySkill[STAR_SKILL[star]].add(s.lessonId)
     const wanted = opts.getLesson?.(s.lessonId)?.reflections.length ?? 1
-    if (wanted > 0 && (reflectionsBySession.get(s.id)?.size ?? 0) >= wanted) counts.explainer++
+    if (wanted > 0 && (reflectionsBySession.get(s.id)?.size ?? 0) >= wanted)
+      lessonsBySkill.explainer.add(s.lessonId)
+  }
+  const counts: Record<SkillId, number> = {
+    safety: lessonsBySkill.safety.size,
+    predictor: lessonsBySkill.predictor.size,
+    observer: lessonsBySkill.observer.size,
+    // The Fixer counts lessons fixed on their own plus different bug hunts solved.
+    fixer: lessonsBySkill.fixer.size + fixedChallenges.size,
+    independent: lessonsBySkill.independent.size,
+    explainer: lessonsBySkill.explainer.size,
   }
 
   const skills = Object.fromEntries(

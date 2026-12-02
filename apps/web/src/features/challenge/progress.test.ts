@@ -57,10 +57,10 @@ describe('computeProgress', () => {
     const p = computeProgress(
       [s],
       [
-        ev('s1', 'prediction_made'),
+        ev('s1', 'prediction_made', { predictionId: 'p1' }),
         ev('s1', 'safety_violation'),
         ev('s1', 'hint_used'),
-        ev('s1', 'safety_ack'),
+        ev('s1', 'safety_ack', { noteId: 'n1' }),
       ],
       { now: NOW },
     )
@@ -79,7 +79,11 @@ describe('computeProgress', () => {
 
   it('turns lesson stars into skill counts and tiers', () => {
     const p = computeProgress(
-      [session('a', ['safety', 'scientist']), session('b', ['safety']), session('c', ['safety'])],
+      [
+        session('a', ['safety', 'scientist']),
+        session('b', ['safety'], { lessonId: 'baking-soda-balloon' }),
+        session('c', ['safety'], { lessonId: 'solubility-rate' }),
+      ],
       [],
       { now: NOW },
     )
@@ -111,7 +115,48 @@ describe('computeProgress', () => {
       },
     )
     expect(p.skills.fixer.count).toBe(1)
-    expect(p.points).toBe(40)
+    // B-27: replaying a solved bug hunt gives no new points.
+    expect(p.points).toBe(20)
+  })
+
+  it('B-25: repeating the same action earns points once', () => {
+    const p = computeProgress(
+      [session('a', [], { status: 'in_progress' })],
+      [
+        ev('a', 'prediction_made', { predictionId: 'p1' }),
+        ev('a', 'prediction_made', { predictionId: 'p1' }),
+        ev('a', 'observation_recorded', { region: 'cupA', label: 'pink' }),
+        ev('a', 'observation_recorded', { region: 'cupA', label: 'pink' }),
+        ev('a', 'session_completed'),
+        ev('a', 'session_completed'),
+      ],
+      { now: NOW },
+    )
+    expect(p.points).toBe(10 + 5 + 25)
+  })
+
+  it('B-26: medals count different lessons, not repeats of one lesson', () => {
+    const p = computeProgress(
+      [session('a', ['safety']), session('b', ['safety']), session('c', ['safety'])],
+      [],
+      { now: NOW },
+    )
+    expect(p.skills.safety.count).toBe(1)
+  })
+
+  it('B-28: progress is per group on a shared phone', () => {
+    const mine = session('a', ['safety'])
+    const theirs = session('b', ['safety'], { groupName: 'Grupo 2', lessonId: 'other' })
+    const events = [
+      ev('a', 'safety_ack', { noteId: 'n' }),
+      ev('b', 'safety_ack', { noteId: 'n' }),
+      ev('challenge:x:y', 'challenge_fixed', { lessonId: 'x', challengeId: 'y', group: 'Grupo 2' }),
+      ev('game:safe-or-not', 'minigame_played', { game: 'safe-or-not', group: 'grupo 1' }),
+    ]
+    const p = computeProgress([mine, theirs], events, { now: NOW, group: { name: 'Grupo 1' } })
+    expect(p.points).toBe(5 + 10)
+    expect(p.skills.safety.count).toBe(1)
+    expect(p.fixedChallenges.size).toBe(0)
   })
 
   it('counts science days this week without any streak penalty', () => {
@@ -156,12 +201,15 @@ describe('computeProgress', () => {
 
 describe('diffProgress', () => {
   it('reports new tiers, colours, points and level-ups from one lesson', () => {
-    const sessions = [session('a', ['safety']), session('b', ['safety', 'sharp_eye'])]
+    const sessions = [
+      session('a', ['safety']),
+      session('b', ['safety', 'sharp_eye'], { lessonId: 'baking-soda-balloon' }),
+    ]
     const events = [
       ev('b', 'session_completed'),
-      ev('b', 'observation_recorded', { label: 'pink' }),
+      ev('b', 'observation_recorded', { region: 'cupA', label: 'pink' }),
     ]
-    for (let i = 0; i < 8; i++) events.push(ev('b', 'prediction_made'))
+    for (let i = 0; i < 8; i++) events.push(ev('b', 'prediction_made', { predictionId: `p${i}` }))
     const before = computeProgress(sessions, events, { now: NOW, excludeSessionId: 'b' })
     const after = computeProgress(sessions, events, { now: NOW })
     const gain = diffProgress(before, after)
