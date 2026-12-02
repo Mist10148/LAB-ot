@@ -8,6 +8,7 @@ import { Progress } from '@/components/ui/progress'
 import { materialById, materialsFile, tr } from '@/content'
 import type { Check } from '@/content/types'
 import { AiTeacherPanel } from '@/features/ai/AiTeacherPanel'
+import { SecondOpinion } from '@/features/ai/SecondOpinion'
 import { buildPayload, captureForTutor, type TutorTurn } from '@/features/ai/context'
 import { CameraView } from '@/features/camera/CameraView'
 import { grabFrame, useCamera } from '@/features/camera/useCamera'
@@ -373,6 +374,43 @@ export function PlayerPage() {
               onHint={() => actions.takeHint()}
             />
           )}
+          {flags.secondOpinion &&
+            usesCamera &&
+            lesson.colorGuide &&
+            P.lastResult &&
+            P.lastResult.status !== 'unsafe' &&
+            (() => {
+              // Advisory only, for the first low-confidence colour region (P4-12).
+              const guide = lesson.colorGuide
+              const region = guide.regions.find(
+                (r) => colorRegions.includes(r.id) && progress.colors[r.id]?.uncertain,
+              )
+              if (!region) return null
+              const nameOf = (label: string | null | undefined) =>
+                label ? (lesson.colorTable?.find((b) => b.label === label)?.name.en ?? label) : null
+              const expected = step.result?.regions?.[region.id]
+              return (
+                <SecondOpinion
+                  lessonId={lesson.id}
+                  lessonTitle={tr(lesson.title, 'en')}
+                  stepId={step.id}
+                  regionLabel={tr(region.label, locale)}
+                  reading={nameOf(progress.colors[region.id]?.label)}
+                  expected={expected ? [nameOf(expected) ?? expected] : []}
+                  language={
+                    assignment && assignment.aiLanguage !== 'auto' ? assignment.aiLanguage : locale
+                  }
+                  getImage={() =>
+                    camera.videoRef.current
+                      ? captureForTutor(camera.videoRef.current, detector.detections, [
+                          guide.white,
+                          region,
+                        ])
+                      : Promise.resolve(null)
+                  }
+                />
+              )
+            })()}
           {P.lastResult?.status === 'correct' && comparePred && (
             <PredictionCompare
               prediction={comparePred}
