@@ -1,0 +1,261 @@
+/**
+ * Classes, assignments, goals and class sessions in Supabase (P6-04, P6-05, P6-10, P7-11).
+ * Row mappers are pure (and tested); the calls return null/[] when Supabase is off.
+ * RLS decides what each caller sees: teachers their own classes, groups their class.
+ */
+import type { Mode } from '@/content/types'
+import type { LabEvent } from '@/features/assessment/events'
+import type { SessionRecord } from '@/lib/db'
+import type { HintLevel } from '@/lib/settings'
+import { supabase } from '@/lib/supabase'
+
+export interface ClassRow {
+  id: string
+  name: string
+  gradeLevel: number | null
+  joinCode: string
+  joinOpen: boolean
+}
+
+export type AiLanguage = 'en' | 'fil' | 'hil' | 'auto'
+
+export interface Assignment {
+  id: string
+  classId: string
+  lessonId: string
+  allowedModes: Mode[]
+  aiLanguage: AiLanguage
+  hintLevel: HintLevel
+  allowVoice: boolean
+  opensAt: string | null
+  closesAt: string | null
+}
+
+export type GoalMetric = 'safety_stars' | 'process_stars' | 'lessons_completed'
+
+export interface Goal {
+  id: string
+  classId: string
+  title: string
+  metric: GoalMetric
+  target: number
+  startsOn: string
+  endsOn: string | null
+}
+
+type Row = Record<string, unknown>
+const str = (v: unknown) => (typeof v === 'string' ? v : '')
+const strOrNull = (v: unknown) => (typeof v === 'string' ? v : null)
+const ms = (v: unknown) => (typeof v === 'string' ? Date.parse(v) : 0)
+
+export function classFromRow(r: Row): ClassRow {
+  return {
+    id: str(r.id),
+    name: str(r.name),
+    gradeLevel: typeof r.grade_level === 'number' ? r.grade_level : null,
+    joinCode: str(r.join_code),
+    joinOpen: r.join_open !== false,
+  }
+}
+
+export function assignmentFromRow(r: Row): Assignment {
+  return {
+    id: str(r.id),
+    classId: str(r.class_id),
+    lessonId: str(r.lesson_id),
+    allowedModes: (Array.isArray(r.allowed_modes)
+      ? r.allowed_modes
+      : ['full_kit', 'improvised', 'virtual']) as Mode[],
+    aiLanguage: (str(r.ai_language) || 'auto') as AiLanguage,
+    hintLevel: (str(r.hint_level) || 'balanced') as HintLevel,
+    allowVoice: r.allow_voice !== false,
+    opensAt: strOrNull(r.opens_at),
+    closesAt: strOrNull(r.closes_at),
+  }
+}
+
+export function goalFromRow(r: Row): Goal {
+  return {
+    id: str(r.id),
+    classId: str(r.class_id),
+    title: str(r.title),
+    metric: (str(r.metric) || 'process_stars') as GoalMetric,
+    target: typeof r.target === 'number' ? r.target : 1,
+    startsOn: str(r.starts_on),
+    endsOn: strOrNull(r.ends_on),
+  }
+}
+
+/** A server session row in the app's local shape (so dashboard aggregation is shared). */
+export function sessionFromRow(r: Row): SessionRecord {
+  return {
+    id: str(r.id),
+    lessonId: str(r.lesson_id),
+    mode: str(r.mode) as Mode,
+    groupName: str(r.group_name),
+    classCode: strOrNull(r.class_code),
+    classId: strOrNull(r.class_id),
+    assignmentId: strOrNull(r.assignment_id),
+    status: str(r.status) as SessionRecord['status'],
+    currentStepId: strOrNull(r.current_step_id),
+    flag: (strOrNull(r.flag) as SessionRecord['flag']) ?? null,
+    startedAt: ms(r.started_at),
+    updatedAt: ms(r.updated_at),
+    completedAt: r.completed_at ? ms(r.completed_at) : null,
+    state: null,
+    score: (r.score as SessionRecord['score']) ?? null,
+  }
+}
+
+export function eventFromRow(r: Row): LabEvent {
+  return {
+    id: str(r.id),
+    sessionId: str(r.session_id),
+    type: str(r.type) as LabEvent['type'],
+    stepId: strOrNull(r.step_id) ?? undefined,
+    payload: (r.payload as Record<string, unknown>) ?? {},
+    clientTs: ms(r.client_ts),
+  }
+}
+
+/** Is an assignment open right now? */
+export function isOpen(a: Pick<Assignment, 'opensAt' | 'closesAt'>, now = Date.now()): boolean {
+  if (a.opensAt && Date.parse(a.opensAt) > now) return false
+  if (a.closesAt && Date.parse(a.closesAt) < now) return false
+  return true
+}
+
+// ---------------------------------------------------------------- calls
+
+async function rows(q: PromiseLike<{ data: Row[] | null; error: unknown }>): Promise<Row[]> {
+  const { data, error } = await q
+  if (error) throw error
+  return data ?? []
+}
+
+export async function listClasses(): Promise<ClassRow[]> {
+  if (!supabase) return []
+  return (await rows(supabase.from('classes').select('*').order('created_at'))).map(classFromRow)
+}
+
+export async function createClass(name: string, grade: number | null): Promise<ClassRow> {
+  if (!supabase) throw new Error('offline')
+  const { data, error } = await supabase.rpc('create_class', { p_name: name, p_grade: grade })
+  if (error) throw error
+  return classFromRow(data as Row)
+}
+
+export async function setJoinOpen(classId: string, open: boolean): Promise<void> {
+  if (!supabase) return
+  const { error } = await supabase.from('classes').update({ join_open: open }).eq('id', classId)
+  if (error) throw error
+}
+
+/** Teachers pass a class id; groups omit it (RLS limits them to their class). */
+export async function listAssignments(classId?: string): Promise<Assignment[]> {
+  if (!supabase) return []
+  let q = supabase.from('assignments').select('*')
+  if (classId) q = q.eq('class_id', classId)
+  return (await rows(q)).map(assignmentFromRow)
+}
+
+export async function createAssignment(a: Omit<Assignment, 'id'>): Promise<Assignment> {
+  if (!supabase) throw new Error('offline')
+  const { data, error } = await supabase
+    .from('assignments')
+    .insert({
+      class_id: a.classId,
+      lesson_id: a.lessonId,
+      allowed_modes: a.allowedModes,
+      ai_language: a.aiLanguage,
+      hint_level: a.hintLevel,
+      allow_voice: a.allowVoice,
+      opens_at: a.opensAt,
+      closes_at: a.closesAt,
+    })
+    .select()
+    .single()
+  if (error) throw error
+  return assignmentFromRow(data as Row)
+}
+
+export async function deleteAssignment(id: string): Promise<void> {
+  if (!supabase) return
+  const { error } = await supabase.from('assignments').delete().eq('id', id)
+  if (error) throw error
+}
+
+export async function listGoals(classId?: string): Promise<Goal[]> {
+  if (!supabase) return []
+  let q = supabase.from('class_goals').select('*').order('created_at', { ascending: false })
+  if (classId) q = q.eq('class_id', classId)
+  return (await rows(q)).map(goalFromRow)
+}
+
+export async function createGoal(
+  g: Pick<Goal, 'classId' | 'title' | 'metric' | 'target'>,
+): Promise<Goal> {
+  if (!supabase) throw new Error('offline')
+  const { data, error } = await supabase
+    .from('class_goals')
+    .insert({ class_id: g.classId, title: g.title, metric: g.metric, target: g.target })
+    .select()
+    .single()
+  if (error) throw error
+  return goalFromRow(data as Row)
+}
+
+export async function goalProgress(goalId: string): Promise<number> {
+  if (!supabase) return 0
+  const { data, error } = await supabase.rpc('class_goal_progress', { p_goal: goalId })
+  if (error) throw error
+  return typeof data === 'number' ? data : 0
+}
+
+export async function fetchClassSessions(classId: string): Promise<SessionRecord[]> {
+  if (!supabase) return []
+  return (
+    await rows(
+      supabase
+        .from('sessions')
+        .select('*')
+        .eq('class_id', classId)
+        .order('updated_at', { ascending: false })
+        .limit(200),
+    )
+  ).map(sessionFromRow)
+}
+
+export async function fetchCheckEvents(sessionIds: string[]): Promise<LabEvent[]> {
+  if (!supabase || !sessionIds.length) return []
+  return (
+    await rows(
+      supabase
+        .from('events')
+        .select('*')
+        .eq('type', 'check_attempt')
+        .in('session_id', sessionIds.slice(0, 200)),
+    )
+  ).map(eventFromRow)
+}
+
+/** Live session changes for one class (needs `sessions` in the realtime publication). */
+export function subscribeClassSessions(
+  classId: string,
+  onChange: (s: SessionRecord) => void,
+): () => void {
+  const client = supabase
+  if (!client) return () => {}
+  const channel = client
+    .channel(`class-${classId}`)
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'sessions', filter: `class_id=eq.${classId}` },
+      (payload) => {
+        if (payload.new && typeof payload.new === 'object' && 'id' in payload.new)
+          onChange(sessionFromRow(payload.new as Row))
+      },
+    )
+    .subscribe()
+  return () => void client.removeChannel(channel)
+}
