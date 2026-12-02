@@ -1,6 +1,6 @@
 # Bug-Fix Log
 
-Every bug found in the December 2026 audit, what it did, and how it was fixed. IDs (`B-xx`) are used in the regression tests (search the test files for the ID). Severity: **High** affects correctness, safety or data integrity in a real classroom; **Medium** gives wrong feedback or a broken flow; **Low** is cosmetic or an edge case.
+Every bug found in the December 2026 audit, what it did, and how it was fixed. IDs (`B-xx` for code, `C-xx` for lesson content) are grouped by area, so numbers are not consecutive; code IDs are used in the regression tests (search the test files for the ID). Severity: **High** affects correctness, safety or data integrity in a real classroom; **Medium** gives wrong feedback or a broken flow; **Low** is cosmetic or an edge case.
 
 > Related: [PHASE-TASKS](PHASE-TASKS.md) · [TESTING-AND-EVALUATION](TESTING-AND-EVALUATION.md)
 
@@ -22,3 +22,47 @@ Every bug found in the December 2026 audit, what it did, and how it was fixed. I
 | B-12 | Low | Observe table | Predictions were found by the `pred-<label>` naming convention, so builder lessons showed none. | Mapped through the step's `result.regions` + `compareWith`. |
 | B-13 | Medium | Detector | A model load still in flight on unmount created a worker that was never terminated; frames sent before a reset leaked old boxes into the next step. | Disposed flag before creating the worker; results older than the last reset are dropped. |
 | B-14 | Medium | Finder | Stop during camera start-up left detection running; the detector started even when the camera was denied; a new scan brought back items the group removed. | Scan token; `camera.start()` reports success; a new scan clears earlier detections. |
+
+## 2. Content accuracy
+
+| ID | Sev. | Area | Symptom | Fix |
+|----|------|------|---------|-----|
+| C-01 | High | Red cabbage | Cups A and B accepted "violet", the colour of unreacted extract, so they passed with nothing added. | Acid cups accept only red / pink-red. |
+| C-02 | Medium | Red cabbage | Cup A got 10 drops of calamansi, cup B 1 teaspoon of vinegar: not a fair comparison, and 10 drops may only reach violet. | 1 teaspoon each. |
+| C-03 | Medium | Red cabbage | Baking soda (about pH 8.3) was expected to turn blue-green. | Expected result and explanation: blue. |
+| C-04 | Medium | Red cabbage | Cup E used dish liquid (about pH 7–9, barely changes colour) but expected green, and accepted yellow (pH 13+, bleach territory). | Laundry soap (about pH 10, blue-green); accepts blue to green only; kit guide and prep step updated. |
+| C-05 | Low | Red cabbage | pH bands overlapped at 7 ("6-7" and "7-9"). | Non-overlapping bands from common charts: 1-2, 3-4, 5-6, 7, 8, 9-10, 11-12, 13-14. |
+| C-06 | Low | Balloon | The competency text said physical changes are always reversible (breaking glass is not). | Rephrased around evidence of a new substance. |
+| C-07 | Low | Balloon | The observe step asks "warm or cold?" but nothing explained it. | Result and AI concepts: the bottle feels cool, the reaction takes in heat. |
+| C-08 | Low | Balloon | "A new gas is a sign of a chemical reaction" (boiling also makes bubbles). | "A new substance", contrasted with boiling. |
+| C-09 | Medium | Materials | Baking soda was a substitute for an effervescent tablet (alone it does not fizz in water), so an experiment was shown as Ready but would not work. | Removed. |
+| C-10 | High | Materials | Bare foil was a substitute for wire in the electromagnet (it shorts the cell, which gets hot). | Removed. |
+| C-11 | Low | Materials | An orange was labelled "Calamansi or lemon". | Renamed "Citrus (calamansi, lemon, orange)". |
+| C-12 | Medium | Catalog | The validator said catalog and lesson must agree but never checked; red cabbage required calamansi and soap in the lesson but not in the Finder. | Validator checks grades and required materials; both are optional (each cup can be filled virtually). |
+| B-15 | High | Safety | The detector has no bleach class, so the bleach check always relied on a self-report, even when a bottle was in view. | When the camera sees a lookalike (a bottle), the confirmation tells the group to read that bottle's label first. |
+
+## 3. Backend, sync and security
+
+| ID | Sev. | Area | Symptom | Fix |
+|----|------|------|---------|-----|
+| B-29 | High | `join_class` | The failed attempt was logged and then an exception rolled it back: the join-code guessing limit never fired. A new anonymous sign-in also reset the per-user count. | Wrong codes return null (no rollback); per-network limit added. |
+| B-30 | High | Scores | The score guard ran only on update: a group could insert a completed session with forged stars that counted toward the class goal. | Guard on insert too; `score_source`; star goals count only server/teacher scores. |
+| B-31 | High | Sync | One rejected row (deleted assignment, a class the group left, a shared device) failed the whole batch and dead-lettered everyone's rows. | Failed batches retried per session; FK errors retried without the assignment; only the joined class's rows are sent. |
+| B-32 | Medium | Sync | Every first visit created an anonymous account just to sync (rate limits per school IP). | Sync never signs in; only joined groups sync. |
+| B-33 | Medium | Realtime | Re-subscribing to the same class (StrictMode, switching back) threw inside an effect and crashed the dashboard. | Unique channel topic per subscription. |
+| B-34 | Medium | Auth | A failed token refresh (offline) showed a signed-in group as signed out. | Keep the current session on failure. |
+| B-35 | Medium | Dashboard | Events were capped at 1000 rows; switching class showed (and exported) the old class; live updates during the first fetch were lost; PostgREST errors showed "error". | Paged reads; state reset per class; merge; readable messages. |
+| B-36 | Medium | Classroom | After leaving a class, cached assignments still limited modes and set a stale assignment id. | Cache cleared when the token's class changes (trusted offline before auth loads); refresh on focus. |
+| B-37 | Medium | Teacher | Opening/closing joining and deleting an assignment failed silently; goal errors were swallowed. | Errors shown. |
+| B-38 | Low | Teacher | Raw English server errors in FIL/HIL; "Auto" used a theme key; language names and "G7" hard-coded. | Error codes mapped to translated messages; proper keys. |
+| B-39 | High | CSV | Group names starting with `=`, `+`, `-`, `@` ran as formulas in Excel/Sheets. | Escaped with a leading apostrophe; CR quoted. |
+| B-40 | Medium | Builder | Importing a lesson whose `custom-` id already existed overwrote it silently. | Renamed on import. |
+| B-41 | Medium | Print | Custom lessons never appeared on the print page (list built at import time); back/forward ignored. | Built on render; URL is the source of truth. |
+| B-42 | Medium | Teacher | The assignment form offered device-only custom lessons that students can't open. | Only bundled lessons. |
+| B-43 | Medium | Virtual | On AR-capable phones a tap in the 3D view "placed" the tray, so AR hit-testing never moved it; in AR the first tap placed and poured. `VITE_FEATURE_WEBXR` did nothing. | Placement only in an AR session, first tap only places; flag honoured. |
+| B-44 | Low | Voice | A second push-to-talk threw InvalidStateError. | Caught and reported as a normal end. |
+| B-45 | Medium | Deploy | A missing model file returned index.html with 200, which the service worker would cache as the model. | `/models`, `/ort`, `/assets` excluded from the SPA fallback; model cache accepts only 200. |
+| B-46 | Low | Security | The secret scan missed new-format Supabase secret keys (`sb_secret_…`). | Pattern added. |
+| B-47 | Low | Tests | The pgTAP file used an event type the database rejects, and inserted sessions without ids. | Fixed, plus four new assertions. |
+| B-48 | Low | Goals | Class-goal dates were compared in UTC (8 hours off). | Asia/Manila. |
+| B-49 | Medium | Docs | PHASE-TASKS ticked P6-11 (timeline), P7-14 (most-asked questions) and P7-15 (competency coverage), but they were not built. | Built (see the teacher dashboard). |
