@@ -146,6 +146,15 @@ flowchart LR
 - [ ] **P3-11** Offline hints panel keyed by failed rule (used before the AI is ready, and as the AI fallback). *Owner:* FE/CP · *Effort:* S
 - [ ] **P3-12** Step illustrations for the module (original artwork). *Owner:* DD · *Effort:* M
 
+### Experiment Finder
+
+- [ ] **P3-13** Material ontology `lessons/materials.json`: IDs, detector classes (COCO v0 + custom v1), roles, substitutes with quality, and the virtual flag. *Owner:* CP/CV · *Effort:* M
+- [ ] **P3-14** Experiment catalog `lessons/catalog.json`, covering all 16 entries from [EXPERIMENT-CATALOG](EXPERIMENT-CATALOG.md). *Owner:* CP · *Effort:* M · *Depends:* P3-13
+- [ ] **P3-15** Scoring module (availability, coverage, fit, tiers, explanation) with unit tests. *Owner:* FE · *Effort:* M · *Depends:* P3-13
+- [ ] **P3-16** Inventory builder: confirmed detections → material IDs, plus the manual checklist with overrides. *Owner:* FE · *Effort:* S · *Depends:* P2-08
+- [ ] **P3-17** Finder page with live scan, inventory chips, tiered suggestion cards, substitutes, and "Start lesson". *Owner:* FE/DD · *Effort:* M · *Depends:* P3-15, P3-16
+- [ ] **P3-18** Second full lesson: `lessons/baking-soda-balloon/lesson.json` (EN/FIL/HIL). *Owner:* CP · *Effort:* M
+
 **Exit criteria**
 
 - A group can complete the red-cabbage lesson with real materials in Improvised mode on the demo phone, **fully offline**.
@@ -250,6 +259,8 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 **Goal:** add the features that differentiate Sinag Lab most: Paper Mode with circuits, then light gamification and teacher authoring.
 
 ### 7A. Simple circuits module and Paper Mode
+
+> **Deferred.** Paper Mode is postponed until after the MVP and the Experiment Finder are stable. The circuit experiments remain in the Finder catalog.
 
 - [ ] **P7-01** Write `lessons/simple-circuits/lesson.json` from [the module doc](modules/simple-circuits.md) (EN/FIL/HIL). *Owner:* CP · *Effort:* M
 - [ ] **P7-02** Printable grid template with ArUco corner markers. *Owner:* DD · *Effort:* S
