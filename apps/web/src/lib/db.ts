@@ -3,7 +3,7 @@
  * queued in `outbox` for Supabase sync. Spec: docs/DATA-MODEL.md §6–7
  */
 import { Dexie, type EntityTable } from 'dexie'
-import type { Mode } from '@/content/types'
+import type { Lesson, Mode } from '@/content/types'
 import type { LabEvent } from '@/features/assessment/events'
 import type { ScoreResult } from '@/features/assessment/scoring'
 
@@ -46,12 +46,22 @@ export interface OutboxItem {
   nextAttemptAt?: number
 }
 
+/** A lesson made or imported with the lesson builder (P7-16). Local to this device. */
+export interface CustomLessonRecord {
+  id: string
+  lesson: Lesson
+  /** Bundled lesson it was duplicated from, if any. */
+  baseId: string | null
+  updatedAt: number
+}
+
 export const db = new Dexie('sinag-lab') as Dexie & {
   sessions: EntityTable<SessionRecord, 'id'>
   events: EntityTable<LabEvent, 'id'>
   outbox: EntityTable<OutboxItem, 'id'>
   /** Outbox rows that failed too many times; kept for manual retry, never lost. */
   deadletter: EntityTable<OutboxItem, 'id'>
+  lessons: EntityTable<CustomLessonRecord, 'id'>
 }
 
 db.version(1).stores({
@@ -63,6 +73,10 @@ db.version(1).stores({
 db.version(2).stores({
   outbox: 'id, table, createdAt',
   deadletter: 'id, table, createdAt',
+})
+
+db.version(3).stores({
+  lessons: 'id, updatedAt',
 })
 
 /** Save an event locally and queue it for sync, atomically. */

@@ -22,7 +22,20 @@ import type {
 
 export const materialsFile = materialsJson as unknown as MaterialsFile
 export const catalog = (catalogJson as unknown as CatalogFile).experiments
-export const lessons: Lesson[] = [redCabbage, bakingSodaBalloon] as unknown as Lesson[]
+const bundled = [redCabbage, bakingSodaBalloon] as unknown as Lesson[]
+/** Bundled lessons plus the teacher's custom lessons from this device (P7-16). */
+export const lessons: Lesson[] = [...bundled]
+
+export const isBundledLesson = (id: string) => bundled.some((l) => l.id === id)
+
+/**
+ * Replace the custom lessons in the registry (kept in place so every importer sees them).
+ * Bundled lessons always win on an id clash.
+ */
+export function registerCustomLessons(custom: readonly Lesson[]): void {
+  const extra = custom.filter((l) => !isBundledLesson(l.id))
+  lessons.splice(0, lessons.length, ...bundled, ...extra)
+}
 
 export const materialById: ReadonlyMap<string, Material> = new Map(
   materialsFile.materials.map((m) => [m.id, m]),
