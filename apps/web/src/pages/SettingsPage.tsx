@@ -1,0 +1,135 @@
+import { useTranslation } from 'react-i18next'
+import { Card } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { LOCALES } from '@/content/types'
+import { LANGUAGE_NAMES } from '@/i18n'
+import { useCapabilities } from '@/lib/capabilities'
+import { useSettings, type HintLevel } from '@/lib/settings'
+import { cn } from '@/lib/utils'
+
+const GRADES = [4, 5, 6, 7, 8, 9, 10]
+const HINTS: HintLevel[] = ['strict', 'balanced', 'supportive']
+
+function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <label className="block space-y-1.5">
+      <span className="text-sm font-bold">{label}</span>
+      {children}
+      {hint && <span className="block text-xs text-slate-500">{hint}</span>}
+    </label>
+  )
+}
+
+const input = 'min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-base focus:border-brand-600 focus:outline-none'
+
+export function SettingsPage() {
+  const { t } = useTranslation()
+  const s = useSettings()
+  const caps = useCapabilities()
+
+  return (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-extrabold">{t('settings.title')}</h1>
+      <Card className="space-y-4">
+        <Field label={t('settings.language')}>
+          <div className="grid grid-cols-3 gap-2">
+            {LOCALES.map((l) => (
+              <button
+                key={l}
+                onClick={() => s.setLocale(l)}
+                className={cn(
+                  'min-h-12 rounded-xl border-2 font-semibold',
+                  s.locale === l ? 'border-brand-700 bg-brand-50 text-brand-900' : 'border-slate-200',
+                )}
+              >
+                {LANGUAGE_NAMES[l]}
+              </button>
+            ))}
+          </div>
+        </Field>
+        <Field label={t('settings.group')} hint={t('settings.groupHint')}>
+          <input
+            className={input}
+            value={s.groupName}
+            maxLength={30}
+            placeholder="Grupo 3"
+            onChange={(e) => s.update({ groupName: e.target.value })}
+          />
+        </Field>
+        <Field label={t('settings.grade')}>
+          <select
+            className={input}
+            value={s.grade ?? ''}
+            onChange={(e) => s.update({ grade: e.target.value ? Number(e.target.value) : null })}
+          >
+            <option value="">—</option>
+            {GRADES.map((g) => (
+              <option key={g} value={g}>
+                {g}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label={t('settings.classCode')} hint={t('settings.classCodeHint')}>
+          <input
+            className={cn(input, 'uppercase tracking-widest')}
+            value={s.classCode}
+            maxLength={6}
+            placeholder="K7P2QX"
+            onChange={(e) => s.update({ classCode: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') })}
+          />
+        </Field>
+      </Card>
+
+      <Card className="space-y-4">
+        <label className="flex items-center gap-3">
+          <input
+            type="checkbox"
+            className="size-6 accent-brand-700"
+            checked={s.teacherSupervision}
+            onChange={(e) => s.update({ teacherSupervision: e.target.checked })}
+          />
+          <span className="font-semibold">{t('settings.teacherMode')}</span>
+        </label>
+        <Field label={t('settings.hintLevel')}>
+          <div className="grid grid-cols-3 gap-2">
+            {HINTS.map((h) => (
+              <button
+                key={h}
+                onClick={() => s.update({ hintLevel: h })}
+                className={cn(
+                  'min-h-12 rounded-xl border-2 text-sm font-semibold',
+                  s.hintLevel === h ? 'border-brand-700 bg-brand-50 text-brand-900' : 'border-slate-200',
+                )}
+              >
+                {t(`settings.hint_${h}`)}
+              </button>
+            ))}
+          </div>
+        </Field>
+      </Card>
+
+      <Card className="space-y-2">
+        <h2 className="font-bold">{t('settings.device')}</h2>
+        <div className="flex flex-wrap gap-2">
+          {(
+            [
+              ['Camera', caps.camera],
+              ['WebGPU', caps.webgpu],
+              ['WebXR AR', caps.webxrAR],
+              ['Voice input', caps.speechRecognition],
+              ['Read aloud', caps.speechSynthesis],
+            ] as const
+          ).map(([name, ok]) => (
+            <Badge key={name} tone={ok ? 'ok' : 'neutral'}>
+              {ok ? '✓' : '✗'} {name}
+            </Badge>
+          ))}
+        </div>
+        <button className="text-sm font-semibold text-brand-700 underline" onClick={() => s.update({ privacyAccepted: false })}>
+          {t('settings.privacy')}
+        </button>
+      </Card>
+    </div>
+  )
+}
