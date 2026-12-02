@@ -8,6 +8,8 @@ interface FinderState {
   remove: (id: string) => void
   toggle: (id: string, have: boolean) => void
   clear: () => void
+  /** A new scan trusts the camera again: forget items hidden in an earlier scan. */
+  clearRemoved: () => void
 }
 
 /** Manual inventory edits (persisted per device so the table can be re-scanned). */
@@ -25,6 +27,7 @@ export const useFinderStore = create<FinderState>()(
             : { added: s.added.filter((x) => x !== id), removed: [...new Set([...s.removed, id])] },
         ),
       clear: () => set({ added: [], removed: [] }),
+      clearRemoved: () => set({ removed: [] }),
     }),
     { name: 'sinag-finder', storage: createJSONStorage(() => localStorage) },
   ),

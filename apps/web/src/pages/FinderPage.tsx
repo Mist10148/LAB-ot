@@ -27,7 +27,7 @@ export function FinderPage() {
   const { locale, grade, teacherSupervision } = useSettings()
   const camera = useCamera()
   const detector = useDetector(camera.videoRef)
-  const { added, removed, toggle, remove, add, clear } = useFinderStore()
+  const { added, removed, toggle, remove, add, clear, clearRemoved } = useFinderStore()
   const [scanning, setScanning] = useState(false)
   // Keep detections that were confirmed at any time during this scan.
   const [seen, setSeen] = useState<Map<string, number>>(new Map())
@@ -57,6 +57,7 @@ export function FinderPage() {
 
   async function startScan() {
     setScanning(true)
+    clearRemoved()
     if (camera.status !== 'on') await camera.start()
     await detector.load()
     detector.start()
@@ -91,9 +92,9 @@ export function FinderPage() {
       </div>
       {scanning && (
         <p className="text-xs text-slate-500" aria-live="polite">
-          {detector.status === 'loading' && 'Loading detector…'}
+          {detector.status === 'loading' && t('finder.detectorLoading')}
           {detector.status === 'ready' && `${detector.backend?.toUpperCase()} · ${detector.ms} ms`}
-          {detector.status === 'error' && `Detector error: ${detector.error}`}
+          {detector.status === 'error' && t('finder.detectorError', { error: detector.error })}
         </p>
       )}
 
