@@ -7,7 +7,10 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      '@content': fileURLToPath(new URL('../../lessons', import.meta.url)),
+    },
   },
   optimizeDeps: {
     // onnxruntime-web loads its wasm/mjs files dynamically; pre-bundling breaks that.

@@ -1,0 +1,43 @@
+/**
+ * Content registry. Lessons, the experiment catalog and the material ontology are
+ * bundled at build time so they work fully offline.
+ */
+import materialsJson from '@content/materials.json'
+import catalogJson from '@content/catalog.json'
+import redCabbage from '@content/red-cabbage-ph/lesson.json'
+import bakingSodaBalloon from '@content/baking-soda-balloon/lesson.json'
+import type {
+  CatalogEntry,
+  CatalogFile,
+  Lesson,
+  Locale,
+  LStr,
+  Material,
+  MaterialsFile,
+  Step,
+} from './types'
+
+export const materialsFile = materialsJson as unknown as MaterialsFile
+export const catalog = (catalogJson as unknown as CatalogFile).experiments
+export const lessons: Lesson[] = [redCabbage, bakingSodaBalloon] as unknown as Lesson[]
+
+export const materialById: ReadonlyMap<string, Material> = new Map(
+  materialsFile.materials.map((m) => [m.id, m]),
+)
+
+export const catalogById: ReadonlyMap<string, CatalogEntry> = new Map(catalog.map((e) => [e.id, e]))
+
+export function getLesson(id: string): Lesson | undefined {
+  return lessons.find((l) => l.id === id)
+}
+
+/** Resolve a localized string with fallback to English. */
+export function tr(s: LStr | undefined, locale: Locale): string {
+  if (!s) return ''
+  return s[locale] ?? s.en
+}
+
+/** All steps of a lesson in order, with their stage. */
+export function flattenSteps(lesson: Lesson): (Step & { stage: Lesson['stages'][number]['stage'] })[] {
+  return lesson.stages.flatMap((s) => s.steps.map((step) => ({ ...step, stage: s.stage })))
+}
