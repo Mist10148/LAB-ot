@@ -1,0 +1,31 @@
+import { create } from 'zustand'
+import { createJSONStorage, persist } from 'zustand/middleware'
+
+interface FinderState {
+  added: string[]
+  removed: string[]
+  add: (id: string) => void
+  remove: (id: string) => void
+  toggle: (id: string, have: boolean) => void
+  clear: () => void
+}
+
+/** Manual inventory edits (persisted per device so the table can be re-scanned). */
+export const useFinderStore = create<FinderState>()(
+  persist(
+    (set) => ({
+      added: [],
+      removed: [],
+      add: (id) => set((s) => ({ added: [...new Set([...s.added, id])], removed: s.removed.filter((x) => x !== id) })),
+      remove: (id) => set((s) => ({ removed: [...new Set([...s.removed, id])], added: s.added.filter((x) => x !== id) })),
+      toggle: (id, have) =>
+        set((s) =>
+          have
+            ? { added: [...new Set([...s.added, id])], removed: s.removed.filter((x) => x !== id) }
+            : { added: s.added.filter((x) => x !== id), removed: [...new Set([...s.removed, id])] },
+        ),
+      clear: () => set({ added: [], removed: [] }),
+    }),
+    { name: 'sinag-finder', storage: createJSONStorage(() => localStorage) },
+  ),
+)
