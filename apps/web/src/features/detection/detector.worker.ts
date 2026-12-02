@@ -1,0 +1,77 @@
+/// <reference lib="webworker" />
+/**
+ * Detector Web Worker: runs the YOLO ONNX model with onnxruntime-web
+ * (WebGPU first, WASM fallback) so the UI thread never blocks. Spec: docs/COMPUTER-VISION.md §4
+ */
+import * as ort from 'onnxruntime-web/webgpu'
+import { decodeNms, decodeRaw, letterbox, rgbaToChw, type Detection } from './decode'
+
+export type WorkerIn =
+  | { type: 'init'; modelUrl: string; labels: string[]; size: number; wasmPaths: string; minScore?: number }
+  | { type: 'detect'; id: number; bitmap: ImageBitmap }
+
+export type WorkerOut =
+  | { type: 'ready'; backend: string }
+  | { type: 'error'; message: string }
+  | { type: 'result'; id: number; detections: Detection[]; ms: number; width: number; height: number }
+
+let session: ort.InferenceSession | null = null
+let labels: string[] = []
+let size = 320
+let minScore = 0.35
+let canvas: OffscreenCanvas | null = null
+
+const post = (msg: WorkerOut) => (self as DedicatedWorkerGlobalScope).postMessage(msg)
+
+async function init(msg: Extract<WorkerIn, { type: 'init' }>) {
+  labels = msg.labels
+  size = msg.size
+  minScore = msg.minScore ?? minScore
+  ort.env.wasm.wasmPaths = msg.wasmPaths
+  ort.env.wasm.numThreads = 1 // no COOP/COEP headers required
+  const tryCreate = async (eps: string[]) => ort.InferenceSession.create(msg.modelUrl, { executionProviders: eps })
+  let backend = 'webgpu'
+  try {
+    if (!('gpu' in navigator)) throw new Error('no webgpu')
+    session = await tryCreate(['webgpu'])
+  } catch {
+    backend = 'wasm'
+    session = await tryCreate(['wasm'])
+  }
+  canvas = new OffscreenCanvas(size, size)
+  post({ type: 'ready', backend })
+}
+
+async function detect(msg: Extract<WorkerIn, { type: 'detect' }>) {
+  if (!session || !canvas) return
+  const t0 = performance.now()
+  const { bitmap } = msg
+  const lb = letterbox(bitmap.width, bitmap.height, size)
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!
+  ctx.fillStyle = 'rgb(114,114,114)'
+  ctx.fillRect(0, 0, size, size)
+  ctx.drawImage(bitmap, lb.dx, lb.dy, lb.nw, lb.nh)
+  const width = bitmap.width
+  const height = bitmap.height
+  bitmap.close()
+  const pixels = ctx.getImageData(0, 0, size, size).data
+  const input = new ort.Tensor('float32', rgbaToChw(pixels, size), [1, 3, size, size])
+  const outputs = await session.run({ [session.inputNames[0]]: input })
+  const out = outputs[session.outputNames[0]]
+  const data = out.data as Float32Array
+  const dims = out.dims
+  const detections =
+    dims[2] === 6
+      ? decodeNms(data, dims[1], lb, labels, minScore)
+      : decodeRaw(data, dims[1] - 4, dims[2], lb, labels, minScore)
+  post({ type: 'result', id: msg.id, detections, ms: performance.now() - t0, width, height })
+}
+
+self.onmessage = async (e: MessageEvent<WorkerIn>) => {
+  try {
+    if (e.data.type === 'init') await init(e.data)
+    else if (e.data.type === 'detect') await detect(e.data)
+  } catch (err) {
+    post({ type: 'error', message: err instanceof Error ? err.message : String(err) })
+  }
+}
