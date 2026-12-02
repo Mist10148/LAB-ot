@@ -249,7 +249,16 @@
     "lessonNotFound": "Hindi namin makita ang araling ito.",
     "crashTitle": "May nagkamali",
     "crashBody": "Naka-save ang progreso sa device na ito. Subukang i-reload ang pahina.",
-    "reload": "I-reload"
+    "reload": "I-reload",
+    "network": "Walang koneksiyon. Tingnan ang internet at subukan ulit.",
+    "badLogin": "Mali ang email o password.",
+    "emailTaken": "May account na ang email na ito. Mag-sign in na lang.",
+    "weakPassword": "Gumamit ng mas mahabang password (hindi bababa sa 8 character).",
+    "confirmEmail": "Kumpirmahin muna ang email: tingnan ang inbox.",
+    "forbidden": "Wala kang access sa klaseng ito.",
+    "duplicate": "Mayroon na nito.",
+    "rateLimited": "Sobrang daming subok. Maghintay ng ilang minuto.",
+    "generic": "May nangyaring mali. Subukan ulit."
   },
   "common": {
     "close": "Isara"
@@ -375,7 +384,9 @@
     "target": "Target",
     "setGoal": "Itakda",
     "live": "Live",
-    "loadError": "Hindi ma-load ang datos ng klase. Ipinapakita ang device na ito lang."
+    "loadError": "Hindi ma-load ang datos ng klase. Ipinapakita ang device na ito lang.",
+    "aiLanguageAuto": "Kapareho ng app",
+    "grade": "Baitang {{n}}"
   },
   "kit": {
     "title": "Gabay sa kit",

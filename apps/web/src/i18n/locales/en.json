@@ -249,7 +249,16 @@
     "lessonNotFound": "We couldn't find this lesson.",
     "crashTitle": "Something went wrong",
     "crashBody": "Your progress is saved on this device. Try reloading the page.",
-    "reload": "Reload"
+    "reload": "Reload",
+    "network": "No connection. Check the internet and try again.",
+    "badLogin": "Wrong email or password.",
+    "emailTaken": "This email already has an account. Sign in instead.",
+    "weakPassword": "Use a longer password (at least 8 characters).",
+    "confirmEmail": "Confirm your email first: check your inbox.",
+    "forbidden": "You don't have access to this class.",
+    "duplicate": "That already exists.",
+    "rateLimited": "Too many tries. Wait a few minutes.",
+    "generic": "Something went wrong. Please try again."
   },
   "common": {
     "close": "Close"
@@ -375,7 +384,9 @@
     "target": "Target",
     "setGoal": "Set goal",
     "live": "Live",
-    "loadError": "Couldn't load class data. Showing this device only."
+    "loadError": "Couldn't load class data. Showing this device only.",
+    "aiLanguageAuto": "Same as the app",
+    "grade": "Grade {{n}}"
   },
   "kit": {
     "title": "Kit guide",

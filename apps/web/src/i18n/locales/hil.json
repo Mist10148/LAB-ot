@@ -249,7 +249,16 @@
     "lessonNotFound": "Wala namon makita ini nga leksyon.",
     "crashTitle": "May sala nga natabo",
     "crashBody": "Naka-save ang progreso sa sini nga device. Tilawi i-reload ang pahina.",
-    "reload": "I-reload"
+    "reload": "I-reload",
+    "network": "Wala sang koneksyon. Tan-awa ang internet kag tilawi liwat.",
+    "badLogin": "Sala ang email ukon password.",
+    "emailTaken": "May account na ini nga email. Mag-sign in na lang.",
+    "weakPassword": "Gamita ang mas malaba nga password (indi magnubo sa 8 ka character).",
+    "confirmEmail": "Kumpirmaha anay ang email: tan-awa ang inbox.",
+    "forbidden": "Wala ka sing access sa sini nga klase.",
+    "duplicate": "Ara na ina.",
+    "rateLimited": "Daku na ang tilaw. Maghulat sang pila ka minuto.",
+    "generic": "May nagsala. Tilawi liwat."
   },
   "common": {
     "close": "Isara"
@@ -375,7 +384,9 @@
     "target": "Target",
     "setGoal": "Itakda",
     "live": "Live",
-    "loadError": "Indi ma-load ang datos sang klase. Ginapakita ining device lang."
+    "loadError": "Indi ma-load ang datos sang klase. Ginapakita ining device lang.",
+    "aiLanguageAuto": "Pareho sa app",
+    "grade": "Grado {{n}}"
   },
   "kit": {
     "title": "Giya sa kit",

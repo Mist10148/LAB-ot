@@ -5,11 +5,13 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Segmented } from '@/components/ui/segmented'
-import { lessons, tr } from '@/content'
+import { isBundledLesson, lessons, tr } from '@/content'
 import type { Mode } from '@/content/types'
 import { signOut, teacherSignIn, teacherSignUp, useAuth } from '@/lib/auth'
 import { useSettings, type HintLevel } from '@/lib/settings'
 import { cn } from '@/lib/utils'
+import { LANGUAGE_NAMES } from '@/i18n'
+import { errorKey } from './errors'
 import {
   createAssignment,
   createClass,
@@ -30,12 +32,6 @@ import {
 const input =
   'min-h-12 w-full rounded-xl border border-line bg-surface px-3 text-base focus:border-brand-600 focus:outline-none'
 const MODES: Mode[] = ['full_kit', 'improvised', 'virtual']
-const errText = (e: unknown) =>
-  e instanceof Error
-    ? e.message
-    : typeof e === 'object' && e && 'message' in e
-      ? String(e.message)
-      : 'error'
 
 function AuthCard() {
   const { t } = useTranslation()
@@ -126,7 +122,9 @@ function AssignmentForm({
 }) {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
-  const [lessonId, setLessonId] = useState(lessons[0]?.id ?? '')
+  // Custom lessons exist only on this device, so students could not open them.
+  const assignable = lessons.filter((l) => isBundledLesson(l.id))
+  const [lessonId, setLessonId] = useState(assignable[0]?.id ?? '')
   const [modes, setModes] = useState<Mode[]>(MODES)
   const [hint, setHint] = useState<HintLevel>('balanced')
   const [lang, setLang] = useState<AiLanguage>('auto')
@@ -153,7 +151,7 @@ function AssignmentForm({
         }),
       )
     } catch (e2) {
-      setErr(errText(e2))
+      setErr(t(errorKey(e2)))
     } finally {
       setBusy(false)
     }
@@ -167,7 +165,7 @@ function AssignmentForm({
         onChange={(e) => setLessonId(e.target.value)}
         aria-label={t('teacherx.lesson')}
       >
-        {lessons.map((l) => (
+        {assignable.map((l) => (
           <option key={l.id} value={l.id}>
             {tr(l.title, locale)}
           </option>
@@ -214,10 +212,12 @@ function AssignmentForm({
             value={lang}
             onChange={(e) => setLang(e.target.value as AiLanguage)}
           >
-            <option value="auto">{t('settings.theme_system')}</option>
-            <option value="en">English</option>
-            <option value="fil">Filipino</option>
-            <option value="hil">Hiligaynon</option>
+            <option value="auto">{t('teacherx.aiLanguageAuto')}</option>
+            {(['en', 'fil', 'hil'] as const).map((l) => (
+              <option key={l} value={l}>
+                {LANGUAGE_NAMES[l]}
+              </option>
+            ))}
           </select>
         </label>
       </div>
@@ -245,6 +245,7 @@ function GoalPanel({ classId }: { classId: string }) {
   const [title, setTitle] = useState('')
   const [metric, setMetric] = useState<GoalMetric>('process_stars')
   const [target, setTarget] = useState(30)
+  const [goalErr, setGoalErr] = useState<string | null>(null)
 
   useEffect(() => {
     let off = false
@@ -263,13 +264,15 @@ function GoalPanel({ classId }: { classId: string }) {
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     if (!title.trim() || target < 1) return
+    setGoalErr(null)
     try {
       const g = await createGoal({ classId, title: title.trim(), metric, target })
       setGoal(g)
       setProgress(await goalProgress(g.id))
       setTitle('')
-    } catch {
-      // keep the form as is
+    } catch (e) {
+      // Keep the form as is and say why.
+      setGoalErr(t(errorKey(e)))
     }
   }
 
@@ -286,9 +289,9 @@ function GoalPanel({ classId }: { classId: string }) {
           </p>
         </div>
       )}
-      <form onSubmit={submit} className="grid gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
+      <form onSubmit={submit} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_6rem_auto]">
         <input
-          className={input}
+          className={cn(input, 'sm:col-span-3')}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder={t('challenge.classGoalTitle')}
@@ -317,6 +320,11 @@ function GoalPanel({ classId }: { classId: string }) {
         <Button type="submit" variant="outline">
           {t('teacherx.setGoal')}
         </Button>
+        {goalErr && (
+          <p role="alert" className="text-sm font-semibold text-danger sm:col-span-3">
+            {goalErr}
+          </p>
+        )}
       </form>
     </div>
   )
@@ -350,9 +358,9 @@ export function TeacherClassroom({
       setClasses(cs)
       if (cs.length && !cs.some((c) => c.id === classId)) onClassChange(cs[0].id)
     } catch (e) {
-      setErr(errText(e))
+      setErr(t(errorKey(e)))
     }
-  }, [classId, onClassChange])
+  }, [classId, onClassChange, t])
 
   useEffect(() => {
     if (role === 'teacher') void load()
@@ -380,14 +388,18 @@ export function TeacherClassroom({
       onClassChange(c.id)
       setNewName('')
     } catch (e2) {
-      setErr(errText(e2))
+      setErr(t(errorKey(e2)))
     }
   }
 
   async function toggleJoin() {
     if (!current) return
-    await setJoinOpen(current.id, !current.joinOpen)
-    setClasses((cs) => cs.map((c) => (c.id === current.id ? { ...c, joinOpen: !c.joinOpen } : c)))
+    try {
+      await setJoinOpen(current.id, !current.joinOpen)
+      setClasses((cs) => cs.map((c) => (c.id === current.id ? { ...c, joinOpen: !c.joinOpen } : c)))
+    } catch (e2) {
+      setErr(t(errorKey(e2)))
+    }
   }
 
   return (
@@ -409,7 +421,7 @@ export function TeacherClassroom({
             {classes.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
-                {c.gradeLevel ? ` · G${c.gradeLevel}` : ''}
+                {c.gradeLevel ? ` · ${t('teacherx.grade', { n: c.gradeLevel })}` : ''}
               </option>
             ))}
           </select>
@@ -486,9 +498,9 @@ export function TeacherClassroom({
                         variant="ghost"
                         aria-label={t('teacherx.remove')}
                         onClick={() =>
-                          void deleteAssignment(a.id).then(() =>
-                            setAssignments((as) => as.filter((x) => x.id !== a.id)),
-                          )
+                          void deleteAssignment(a.id)
+                            .then(() => setAssignments((as) => as.filter((x) => x.id !== a.id)))
+                            .catch((e2: unknown) => setErr(t(errorKey(e2))))
                         }
                       >
                         <Trash2 className="size-4" aria-hidden />
