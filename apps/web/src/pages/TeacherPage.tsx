@@ -2,18 +2,36 @@ import { useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Download, Database, Trash2 } from 'lucide-react'
+import {
+  CheckCircle2,
+  Database,
+  Download,
+  Hand,
+  ShieldAlert,
+  Star,
+  Trash2,
+  Users,
+  type LucideIcon,
+} from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardText } from '@/components/ui/card'
-import { getLesson, flattenSteps, tr } from '@/content'
+import { Card } from '@/components/ui/card'
+import { EmptyState, PageHeader } from '@/components/ui/page'
+import { Sheet } from '@/components/ui/sheet'
+import { flattenSteps, getLesson, lessons, tr } from '@/content'
 import type { LabEvent } from '@/features/assessment/events'
-import { classAverages, groupStatus, mostFailedChecks, type GroupStatus } from '@/features/dashboard/aggregate'
+import {
+  classAverages,
+  groupStatus,
+  mostFailedChecks,
+  type GroupStatus,
+} from '@/features/dashboard/aggregate'
 import { downloadText, sessionsToCsv } from '@/features/dashboard/csv'
 import { clearDemoData, loadDemoData } from '@/features/dashboard/demo'
 import { db, type SessionRecord } from '@/lib/db'
 import { isSupabaseConfigured } from '@/lib/supabase'
 import { useSettings } from '@/lib/settings'
+import { cn } from '@/lib/utils'
 
 const STATUS_TONE: Record<GroupStatus, 'ok' | 'warn' | 'danger' | 'info'> = {
   done: 'info',
@@ -28,9 +46,9 @@ const STATUS_KEY: Record<GroupStatus, string> = {
   safety: 'teacher.safety',
 }
 
+/** The student-facing failure text for a check id, searched across every lesson. */
 function checkLabel(checkId: string, locale: 'en' | 'fil' | 'hil'): string {
-  for (const id of ['red-cabbage-ph', 'baking-soda-balloon']) {
-    const lesson = getLesson(id)!
+  for (const lesson of lessons) {
     for (const step of flattenSteps(lesson)) {
       const c = step.checks.find((x) => x.id === checkId)
       if (c) return tr(c.fail, locale)
@@ -39,132 +57,261 @@ function checkLabel(checkId: string, locale: 'en' | 'fil' | 'hil'): string {
   return checkId
 }
 
+const STAT_TONES = {
+  brand: 'bg-brand-50 text-accent-ink dark:bg-brand-950/60',
+  ok: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300',
+  warn: 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300',
+  danger: 'bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300',
+}
+
+function Stat({
+  icon: Icon,
+  label,
+  value,
+  tone = 'brand',
+}: {
+  icon: LucideIcon
+  label: string
+  value: string | number
+  tone?: keyof typeof STAT_TONES
+}) {
+  return (
+    <Card className="flex items-center gap-3 p-4">
+      <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl', STAT_TONES[tone])}>
+        <Icon className="size-5" aria-hidden />
+      </span>
+      <div className="min-w-0">
+        <p className="truncate text-xs font-semibold text-ink-soft">{label}</p>
+        <p className="text-xl font-extrabold">{value}</p>
+      </div>
+    </Card>
+  )
+}
+
 /** Teacher dashboard (P6-10, P6-11). Local sessions + optional demo data. */
 export function TeacherPage() {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
-  const sessions = useLiveQuery(() => db.sessions.orderBy('updatedAt').reverse().toArray(), [], [] as SessionRecord[])
-  const events = useLiveQuery(() => db.events.where('type').equals('check_attempt').toArray(), [], [] as LabEvent[])
+  const sessions = useLiveQuery(
+    () => db.sessions.orderBy('updatedAt').reverse().toArray(),
+    [],
+    [] as SessionRecord[],
+  )
+  const events = useLiveQuery(
+    () => db.events.where('type').equals('check_attempt').toArray(),
+    [],
+    [] as LabEvent[],
+  )
   const [selected, setSelected] = useState<SessionRecord | null>(null)
 
   const averages = useMemo(
-    () => classAverages(sessions).map((a) => ({ name: t(`summary.criteria_${a.criterion}`), pct: a.pct })),
+    () =>
+      classAverages(sessions).map((a) => ({
+        name: t(`summary.criteria_${a.criterion}`),
+        pct: a.pct,
+      })),
     [sessions, t],
   )
   const mistakes = useMemo(() => mostFailedChecks(events), [events])
+  const statuses = useMemo(() => sessions.map(groupStatus), [sessions])
+  const scored = sessions.filter((s) => s.score)
+  const avgScore = scored.length
+    ? Math.round(scored.reduce((n, s) => n + (s.score?.total ?? 0), 0) / scored.length)
+    : null
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-extrabold">{t('teacher.title')}</h1>
-      {!isSupabaseConfigured && <CardText>{t('teacher.localNote')}</CardText>}
+    <div className="space-y-6">
+      <PageHeader
+        title={t('teacher.title')}
+        subtitle={!isSupabaseConfigured ? t('teacher.localNote') : undefined}
+        actions={
+          <>
+            <Button size="sm" variant="outline" onClick={() => void loadDemoData()}>
+              <Database className="size-4" />{' '}
+              <span className="hidden sm:inline">{t('teacher.demo')}</span>
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={!sessions.length}
+              onClick={() =>
+                downloadText(
+                  `sinag-scores-${new Date().toISOString().slice(0, 10)}.csv`,
+                  sessionsToCsv(sessions),
+                )
+              }
+            >
+              <Download className="size-4" />{' '}
+              <span className="hidden sm:inline">{t('teacher.export')}</span>
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => void clearDemoData()}
+              aria-label={t('teacher.clear')}
+            >
+              <Trash2 className="size-4" />
+            </Button>
+          </>
+        }
+      />
 
-      <div className="flex flex-wrap gap-2">
-        <Button size="sm" variant="outline" onClick={() => void loadDemoData()}>
-          <Database className="size-4" /> {t('teacher.demo')}
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={!sessions.length}
-          onClick={() => downloadText(`sinag-scores-${new Date().toISOString().slice(0, 10)}.csv`, sessionsToCsv(sessions))}
-        >
-          <Download className="size-4" /> {t('teacher.export')}
-        </Button>
-        <Button size="sm" variant="ghost" onClick={() => void clearDemoData()}>
-          <Trash2 className="size-4" /> {t('teacher.clear')}
-        </Button>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat icon={Users} label={t('teacher.groups')} value={sessions.length} />
+        <Stat
+          icon={CheckCircle2}
+          label={t('teacher.done')}
+          value={statuses.filter((x) => x === 'done').length}
+          tone="ok"
+        />
+        <Stat
+          icon={Hand}
+          label={t('teacher.stuck')}
+          value={statuses.filter((x) => x === 'stuck').length}
+          tone="warn"
+        />
+        <Stat
+          icon={ShieldAlert}
+          label={t('teacher.safety')}
+          value={statuses.filter((x) => x === 'safety').length}
+          tone="danger"
+        />
       </div>
 
-      <Card>
-        <h2 className="mb-2 font-bold">
-          {t('teacher.groups')} ({sessions.length})
-        </h2>
-        {sessions.length === 0 ? (
-          <p className="text-sm text-ink-soft">{t('teacher.noSessions')}</p>
-        ) : (
-          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {sessions.map((s) => {
-              const st = groupStatus(s)
-              const lesson = getLesson(s.lessonId)
-              const step = lesson && s.currentStepId ? flattenSteps(lesson).find((x) => x.id === s.currentStepId) : undefined
-              return (
-                <li key={s.id}>
-                  <button
-                    onClick={() => setSelected(s)}
-                    className="w-full rounded-xl border border-line p-3 text-left hover:border-brand-500"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold">{s.groupName}</span>
-                      <Badge tone={STATUS_TONE[st]}>{t(STATUS_KEY[st])}</Badge>
-                    </div>
-                    <p className="mt-1 text-xs text-ink-soft">
-                      {lesson ? tr(lesson.title, locale) : s.lessonId}
-                      {step && ` · ${tr(step.title, locale)}`}
-                    </p>
-                    {s.score && <p className="mt-1 text-sm font-semibold text-accent-ink">{Math.round(s.score.total)} / 100 · ⭐ {s.score.stars.length}</p>}
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </Card>
-
-      {sessions.some((s) => s.score) && (
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Card>
-          <h2 className="mb-2 font-bold">{t('teacher.average')}</h2>
-          <div className="h-56" role="img" aria-label={t('teacher.average')}>
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={averages} layout="vertical" margin={{ left: 24, right: 16 }}>
-                <XAxis type="number" dataKey="pct" domain={[0, 100]} tickFormatter={(v) => `${v}%`} />
-                <YAxis type="category" dataKey="name" width={110} tick={{ fontSize: 12 }} />
-                <Tooltip formatter={(v) => `${v}%`} />
-                <Bar dataKey="pct" fill="#0f766e" radius={[0, 6, 6, 0]} isAnimationActive={false} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+          <h2 className="mb-3 flex items-center gap-2 font-bold">
+            {t('teacher.groups')} <Badge>{sessions.length}</Badge>
+          </h2>
+          {sessions.length === 0 ? (
+            <EmptyState icon={<Users className="size-10" />} title={t('teacher.noSessions')} />
+          ) : (
+            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {sessions.map((s, i) => {
+                const st = statuses[i]
+                const lesson = getLesson(s.lessonId)
+                const step =
+                  lesson && s.currentStepId
+                    ? flattenSteps(lesson).find((x) => x.id === s.currentStepId)
+                    : undefined
+                return (
+                  <li key={s.id}>
+                    <button
+                      onClick={() => setSelected(s)}
+                      className={cn(
+                        'h-full w-full rounded-2xl border border-line bg-surface p-3 text-left transition hover:border-brand-500 hover:shadow-soft',
+                        st === 'safety' && 'border-red-300 dark:border-red-800',
+                      )}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="truncate font-bold">{s.groupName}</span>
+                        <Badge tone={STATUS_TONE[st]}>{t(STATUS_KEY[st])}</Badge>
+                      </div>
+                      <p className="mt-1 line-clamp-2 text-xs text-ink-soft">
+                        {lesson ? tr(lesson.title, locale) : s.lessonId}
+                        {step && ` · ${tr(step.title, locale)}`}
+                      </p>
+                      {s.score && (
+                        <p className="mt-2 flex items-center gap-1 text-sm font-semibold text-accent-ink">
+                          {Math.round(s.score.total)} / 100 ·
+                          <Star className="size-4 fill-sun-400 text-sun-400" aria-hidden />{' '}
+                          {s.score.stars.length}
+                        </p>
+                      )}
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
         </Card>
-      )}
 
-      {mistakes.length > 0 && (
-        <Card>
-          <h2 className="mb-2 font-bold">{t('teacher.mistakes')}</h2>
-          <ol className="list-decimal space-y-1 pl-5 text-sm">
-            {mistakes.map((m) => (
-              <li key={m.checkId}>
-                {checkLabel(m.checkId, locale)} <span className="text-ink-soft">×{m.count}</span>
-              </li>
-            ))}
-          </ol>
-        </Card>
-      )}
+        <div className="space-y-4">
+          {scored.length > 0 && (
+            <Card>
+              <div className="mb-2 flex items-baseline justify-between">
+                <h2 className="font-bold">{t('teacher.average')}</h2>
+                {avgScore != null && (
+                  <span className="text-2xl font-extrabold text-accent-ink">{avgScore}</span>
+                )}
+              </div>
+              <div className="h-56" role="img" aria-label={t('teacher.average')}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={averages} layout="vertical" margin={{ left: 8, right: 16 }}>
+                    <XAxis
+                      type="number"
+                      dataKey="pct"
+                      domain={[0, 100]}
+                      tickFormatter={(v) => `${v}%`}
+                      tick={{ fontSize: 11, fill: 'var(--ink-soft)' }}
+                      stroke="var(--line)"
+                    />
+                    <YAxis
+                      type="category"
+                      dataKey="name"
+                      width={100}
+                      tick={{ fontSize: 12, fill: 'var(--ink-muted)' }}
+                      stroke="var(--line)"
+                    />
+                    <Tooltip
+                      formatter={(v) => `${v}%`}
+                      cursor={{ fill: 'var(--surface-2)' }}
+                      contentStyle={{
+                        background: 'var(--surface)',
+                        border: '1px solid var(--line)',
+                        borderRadius: 12,
+                      }}
+                    />
+                    <Bar
+                      dataKey="pct"
+                      fill="var(--color-brand-500)"
+                      radius={[0, 8, 8, 0]}
+                      isAnimationActive={false}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </Card>
+          )}
 
-      {selected && (
-        <Card className="space-y-2">
-          <div className="flex items-center justify-between">
-            <h2 className="font-bold">{selected.groupName}</h2>
-            <button className="text-sm text-ink-soft underline" onClick={() => setSelected(null)}>
-              ✕
-            </button>
-          </div>
-          {selected.score ? (
-            <ul className="text-sm">
+          {mistakes.length > 0 && (
+            <Card>
+              <h2 className="mb-2 font-bold">{t('teacher.mistakes')}</h2>
+              <ol className="space-y-2 text-sm">
+                {mistakes.map((m, i) => (
+                  <li key={m.checkId} className="flex items-start gap-2">
+                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-surface-2 text-xs font-bold">
+                      {i + 1}
+                    </span>
+                    <span className="flex-1">{checkLabel(m.checkId, locale)}</span>
+                    <Badge tone="warn">×{m.count}</Badge>
+                  </li>
+                ))}
+              </ol>
+            </Card>
+          )}
+        </div>
+      </div>
+
+      <Sheet open={!!selected} onClose={() => setSelected(null)} title={selected?.groupName ?? ''}>
+        {selected &&
+          (selected.score ? (
+            <ul className="space-y-1 text-sm">
               {Object.entries(selected.score.criteria).map(([k, v]) => (
-                <li key={k} className="flex justify-between">
+                <li key={k} className="flex justify-between rounded-xl bg-surface-2 px-3 py-2">
                   <span>{t(`summary.criteria_${k}`)}</span>
                   <span className="font-semibold">{v}</span>
                 </li>
               ))}
-              <li className="mt-1 flex justify-between border-t pt-1 font-bold">
+              <li className="flex justify-between px-3 pt-2 font-bold">
                 <span>{t(`summary.level_${selected.score.level}`)}</span>
                 <span>{selected.score.total}</span>
               </li>
             </ul>
           ) : (
             <p className="text-sm text-ink-soft">{t(STATUS_KEY[groupStatus(selected)])}</p>
-          )}
-        </Card>
-      )}
+          ))}
+      </Sheet>
     </div>
   )
 }
