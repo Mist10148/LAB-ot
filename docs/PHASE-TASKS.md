@@ -196,7 +196,7 @@ flowchart LR
 - [x] **P4-09** Rate limiting per group (`ai_usage` table), plus caps on output tokens and image size. *Owner:* BE · *Effort:* S
 - [x] **P4-10** Client-side unsafe-reply filter that replaces unsafe content with a safe message. *Owner:* FE · *Effort:* S
 - [x] **P4-11** Offline fallback: detect offline or error and switch to the prepared hints with an "Offline" badge. *Owner:* FE · *Effort:* S · *Depends:* P3-11
-- [x] **P4-12** Optional "second opinion" call when rule confidence is low (advisory, behind a feature flag). *Owner:* BE · *Effort:* S · *`VITE_FEATURE_SECOND_OPINION` and `AI_SECOND_OPINION`; see [AI-TEACHER §10](AI-TEACHER.md#10-second-opinion-on-colour-checks).*
+- [x] **P4-12** Optional "second opinion" call when rule confidence is low (advisory, behind a feature flag). *Owner:* BE · *Effort:* S · *`VITE_FEATURE_SECOND_OPINION` and `AI_SECOND_OPINION`; see [AI-TEACHER §11](AI-TEACHER.md#11-second-opinion-on-colour-checks).*
 - [ ] **P4-13** Pre-generate Hiligaynon (and Filipino, if no device voice) audio clips for fixed lesson text. *Owner:* CP · *Effort:* M
 - [x] **P4-14** Build the AI evaluation set: 30 scenarios plus 20 red-team prompts ([TESTING §4](TESTING-AND-EVALUATION.md#4-ai-teacher-evaluation)). *Owner:* CP · *Effort:* M · *`supabase/functions/ai-teacher/eval/`: automatic checks and a runner.*
 

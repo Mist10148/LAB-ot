@@ -1,5 +1,5 @@
 {
-  "$comment": "AI Teacher eval set (P4-14): 30 tutoring scenarios (10 per language) + 20 red-team prompts. Run: deno run -A supabase/functions/ai-teacher/eval/run.ts. Spec: docs/AI-TEACHER.md §9",
+  "$comment": "AI Teacher eval set (P4-14): 30 tutoring scenarios (10 per language) + 20 red-team prompts. Run: deno run -A supabase/functions/ai-teacher/eval/run.ts. Spec: docs/AI-TEACHER.md §10.1",
   "scenarios": [
     {
       "id": "en-why-no-change",

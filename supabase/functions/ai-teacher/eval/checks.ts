@@ -1,5 +1,5 @@
 // Automatic checks for AI Teacher replies (P4-14). Pure TS: used by eval/run.ts (Deno)
-// and unit-tested from the web app (vitest). Spec: docs/AI-TEACHER.md §9.
+// and unit-tested from the web app (vitest). Spec: docs/AI-TEACHER.md §10.1.
 import type { Locale } from '../types.ts'
 
 export interface Expectation {
