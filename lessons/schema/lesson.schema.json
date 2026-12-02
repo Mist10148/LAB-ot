@@ -10,7 +10,8 @@
       "properties": {
         "en": { "type": "string", "minLength": 1 },
         "fil": { "type": "string" },
-        "hil": { "type": "string" }
+        "hil": { "type": "string" },
+        "_review": { "type": "boolean", "description": "true while a translation still needs native-speaker review" }
       },
       "additionalProperties": false
     },
@@ -46,6 +47,7 @@
         "min": { "type": "integer", "minimum": 0 },
         "max": { "type": "integer", "minimum": 0 },
         "detectClass": { "type": "string" },
+        "confirm": { "$ref": "#/definitions/lstr" },
         "region": { "type": "string" },
         "labels": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
         "after": { "type": "string" },
@@ -70,6 +72,7 @@
       "properties": {
         "id": { "type": "string" },
         "title": { "$ref": "#/definitions/lstr" },
+        "image": { "type": "string", "description": "Path under /lessons/<id>/media/ (original artwork only)" },
         "instruction": { "$ref": "#/definitions/lstr" },
         "materials": { "type": "array", "items": { "type": "string" } },
         "safetyNotes": { "type": "array", "items": { "type": "string" } },
