@@ -8,7 +8,30 @@ This document covers how Sinag Lab "sees": object detection for equipment and im
 
 ## 1. What the camera must recognize
 
-### 1.1 Detection classes (v1)
+### 1.0 Bootstrap model (v0): COCO-pretrained
+
+Before our custom dataset is ready, the app ships a **v0 detector**: YOLO11n pretrained on COCO, exported to ONNX at 320 px with NMS built in (`ml/export_bootstrap.py`). COCO already includes many household lab substitutes:
+
+| COCO class | Material ID (ontology) | Lab role |
+|------------|------------------------|----------|
+| `cup`, `wine glass` | `container_clear` | beaker |
+| `bottle` | `bottle` | flask / reagent bottle |
+| `bowl` | `bowl` | evaporating dish / basin |
+| `vase` | `container_clear` (quality 0.5) | container |
+| `spoon` | `spoon` | stirring rod / scoop |
+| `fork`, `knife` | `metal_utensil` | conductor test object |
+| `scissors` | `scissors` | cutting tool (S2) |
+| `orange`, `apple`, `banana` | `citrus` / `fruit` | acid source / fruit cell |
+| `broccoli`, `carrot` | `vegetable` | plant tissue |
+| `potted plant` | `potted_plant` | plant specimen |
+| `cell phone`, `clock` | `timer` | timer |
+| `book` | `book` | ramp / prop |
+
+Classes that COCO lacks (battery, wire, bulb, magnet, balloon, salt, sugar, baking soda, vinegar, cabbage, mirror) are added through the **manual checklist** until the v1 custom model is trained. The mapping lives in `lessons/materials.json` (`detectClasses`), so swapping in the v1 model only means updating that file.
+
+> License: Ultralytics YOLO weights are AGPL-3.0 (see [CREDITS](../CREDITS.md)).
+
+### 1.1 Detection classes (v1, custom-trained)
 
 Classes are kept **small and lesson-driven**. Each class maps to one or more lesson **roles**.
 

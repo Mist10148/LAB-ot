@@ -61,6 +61,7 @@ flowchart TB
 | Module | Responsibility | Runs where | Key tech |
 |--------|----------------|-----------|----------|
 | **App shell** | Routing, layout, theme, language switch, install prompt, online/offline indicator | Browser main thread | React, Vite, Tailwind, shadcn/ui, i18next |
+| **Experiment Finder** | Builds the materials inventory from detections and the checklist, then scores the catalog into Ready / Almost / Virtual tiers | Main thread | Pure TypeScript scoring over `materials.json` + `catalog.json` |
 | **Lesson engine** | Loads lesson JSON, manages stages and steps, holds the current state | Main thread | TypeScript state machine (Zustand store) |
 | **Camera module** | Opens the rear camera, provides frames, handles permissions | Main thread | `getUserMedia`, `<video>`, `<canvas>` |
 | **Detector** | Object detection on frames, multi-frame confirmation | **Web Worker** | ONNX Runtime Web (WebGPU → WASM) |
