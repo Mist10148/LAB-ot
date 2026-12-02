@@ -522,3 +522,121 @@ Priority uses MoSCoW: **M** = Must (needed for the hackathon MVP), **S** = Shoul
 | Later | Biology lessons (microscope-free cell models, plant transpiration); physics (pendulum, simple machines) using phone sensors |
 | Later | Teacher community lesson library; division-level reports; more languages (Cebuano, Waray, Ilocano) |
 | Research | On-device small language model for fully offline AI Teacher; Hiligaynon speech recognition |
+
+---
+
+## 12. Success metrics
+
+### 12.1 Product and technical metrics
+
+| Metric | Target | How measured |
+|--------|--------|--------------|
+| Detection mAP@0.5 (held-out test set) | ≥ 0.80 | Ultralytics validation on unseen photos ([TESTING](TESTING-AND-EVALUATION.md)) |
+| Recall for required lesson items | ≥ 0.85 | Per-class recall |
+| Step-verification accuracy | ≥ 90% agreement with a human judge | 30+ scripted correct/incorrect setups |
+| pH range accuracy with reference card | ≥ 85% | 5 known solutions × 3 lighting conditions |
+| Lesson completion rate (pilot groups) | ≥ 80% complete the lesson | Event logs |
+| Offline completion | 100% of steps offline | Airplane-mode test |
+| AI Teacher grounded answers | ≥ 80% of answers reference the actual setup correctly | Rubric rating of 30 sampled conversations |
+| AI Teacher Socratic compliance | ≥ 90% of first replies are guiding questions/hints, not direct answers | Same sample |
+
+### 12.2 Learning and classroom impact (pilot)
+
+| Metric | Target | How measured |
+|--------|--------|--------------|
+| Normalized learning gain *g* (Hake) | ≥ 0.3 ("medium") | Pre-test/post-test on the pH competency [R34] |
+| Effect size | Report Cohen's *d* | Same data |
+| Teacher-reported supervision load | Teacher reports being able to monitor all groups | Short teacher survey |
+| Student engagement | ≥ 4/5 average "I enjoyed / I understood" | 5-point Likert exit survey |
+
+### 12.3 Hackathon metrics (judging alignment)
+
+| Judging criterion (weight) | How Sinag Lab addresses it |
+|----------------------------|----------------------------|
+| Originality & Innovation (20%) | Checks *real* hands-on work; four modes from one lesson; real + virtual mixing; Paper Mode |
+| Functionality & UX (20%) | End-to-end flow from join to assessment; simple, consistent lesson structure; voice |
+| Technical Implementation (20%) | On-device YOLO via ONNX Runtime Web; color correction; rule engine; provider-agnostic AI adapter; offline sync |
+| Design & Presentation (20%) | Polished UI, live demo with real materials, clear pitch ([DEMO-SCRIPT](DEMO-SCRIPT.md)) |
+| Completeness & Polish (10%) | APK + web build; complete docs; tested on real devices |
+| Educational / Practical Impact (10%) | Aligned with DepEd competencies; built for under-resourced schools; pilot data |
+
+---
+
+## 13. Assumptions, constraints, and dependencies
+
+### 13.1 Assumptions
+
+- Each group has access to **at least one Android phone** with a working camera (teacher's or student's).
+- Teachers can direct device use for academic activities, consistent with DepEd Order No. 006, s. 2026 (verify exception wording) [R16][R17].
+- Many schools have intermittent internet. DICT reports most public schools are now connected, but quality varies [R32][R33].
+- Teachers are willing to prepare cabbage extract before class, or have students do it as homework with adult supervision.
+
+### 13.2 Constraints
+
+- Built by a 3–5 member team in a short hackathon window (see [PHASE-TASKS](PHASE-TASKS.md)).
+- Free tiers only during development (Supabase free, Gemini API free tier, Vercel/Netlify free).
+- WebXR immersive AR is available only on ARCore-supported Android devices with Chrome [R36]; iOS Safari does not support it [R37].
+- Browser speech recognition requires internet on Android and has no Hiligaynon support [R44].
+- Hackathon rules: assets must be properly licensed and credited; AI use must be disclosed ([CREDITS](../CREDITS.md)).
+
+### 13.3 Dependencies
+
+| Dependency | Used for | Fallback |
+|------------|----------|----------|
+| Supabase (Auth, Postgres, Edge Functions) | Accounts, data, AI proxy | Local-only mode (IndexedDB) for demo |
+| Gemini API (default) / Anthropic API (alternative) | AI Teacher | Switch provider via env; offline prepared hints |
+| Roboflow Universe datasets | Training data | Own photos + labelling |
+| ONNX Runtime Web | In-browser inference | WASM backend when WebGPU missing |
+| Web Speech API | Voice input/output | Typed chat; pre-generated audio clips |
+
+---
+
+## 14. Risks and mitigations
+
+| # | Risk | Likelihood | Impact | Mitigation |
+|---|------|-----------|--------|------------|
+| K1 | Detection too slow on low-end phones | Medium | High | 320 px input, quantized model, Web Worker, every-Nth-frame or tap-to-scan; benchmark on day one |
+| K2 | Low accuracy on improvised items (no public dataset) | High | High | Collect and label our own photos of local items; manual "I have this" confirmation; vision-AI second opinion |
+| K3 | Color reading unreliable under different lights | Medium | High | White reference card, white-patch correction, Lab color + ΔE matching, report **ranges** not exact pH |
+| K4 | WebXR not available on demo phone | Medium | Medium | Marker-mat AR fallback, then plain 3D view; test devices early |
+| K5 | Voice recognition fails (offline / Filipino) | Medium | Medium | Typed chat always available; test `fil-PH` on real devices |
+| K6 | No Hiligaynon TTS voice | High | Low | Show text; pre-generated clips for fixed lesson text |
+| K7 | AI Teacher gives answers away or hallucinates | Medium | Medium | System prompt with hint ladder; grounding in rule-check results; answer keys excluded from AI context; output length limits |
+| K8 | AI free-tier rate limits during demo | Medium | High | Per-group rate limit; cache demo answers; offline hints; switch provider by env |
+| K9 | Privacy concerns (minors on camera) | Medium | High | No faces sent; crop to work area; no student names; consent forms for pilot |
+| K10 | Scope too large for the timeline | High | High | Strict MVP cut-line; stretch items isolated behind feature flags |
+| K11 | Unsafe student behavior with materials | Low | High | Household-safe materials only; bleach excluded; teacher-only steps; blocking safety alerts |
+| K12 | APK (TWA) camera or verification issues | Low | Medium | Test early; also submit web build `.zip`; hosted URL |
+
+---
+
+## 15. Open questions
+
+| # | Question | Owner | Status |
+|---|----------|-------|--------|
+| Q1 | Which exact Gemini Flash model ID is current at build time, and its free-tier limits? | AI/Backend | Check provider docs at P0 |
+| Q2 | Does `fil-PH` speech recognition and TTS work on the team's test phones? | Frontend | Spike in P0 |
+| Q3 | Can we run a small pilot (with consent) before Demo Day, or only a simulated pilot? | Content/Pedagogy | Open |
+| Q4 | Do we need a Hiligaynon language reviewer for lesson text? | Content/Pedagogy | Recommended |
+| Q5 | Printed marker mat design: ArUco marker IDs and size | CV/ML | Decide in P5 |
+| Q6 | Exact MATATAG competency wording — confirm against the official DepEd curriculum guide | Content/Pedagogy | Open (verify) |
+
+---
+
+## 16. Release plan
+
+Delivery is organized into phases in [PHASE-TASKS.md](PHASE-TASKS.md):
+
+| Phase | Theme | Outcome |
+|-------|-------|---------|
+| P0 | Setup and technical spikes | Risks K1, K4, K5, K12 retired or mitigated |
+| P1 | App shell | Installable, offline, multilingual PWA skeleton |
+| P2 | Computer vision | Trained detector running in browser with AR labels |
+| P3 | Lesson engine + red-cabbage module | Complete experiment flow in Full Kit/Improvised modes |
+| P4 | AI Teacher | Context-aware chat and voice |
+| P5 | Virtual Mode and fill the gap | Mixed reality working |
+| P6 | Assessment and dashboard | Teacher sees process scores |
+| — | **MVP cut-line** | Everything above is required for Demo Day |
+| P7 | Stretch | Circuits + Paper Mode, Challenge Mode, lesson builder |
+| P8 | Quality | Accuracy evaluation, device tests, accessibility |
+| P9 | Release and submission | APK, web build, docs, poster, demo rehearsal |
