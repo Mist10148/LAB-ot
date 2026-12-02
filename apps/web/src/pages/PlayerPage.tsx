@@ -432,6 +432,7 @@ export function PlayerPage() {
               prediction={comparePred}
               chosen={progress.predictions[comparePred.id]}
               actualLabel={actualBand ? tr(actualBand.name, locale) : undefined}
+              actualId={actualBand?.label}
             />
           )}
         </div>

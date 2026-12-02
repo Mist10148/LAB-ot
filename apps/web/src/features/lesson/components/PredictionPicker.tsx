@@ -47,20 +47,51 @@ export function PredictionPicker({
   )
 }
 
+/** Indicator colour families: neighbouring bands a student would call "the same colour". */
+const FAMILY: Record<string, string> = {
+  red: 'pink',
+  red_pink: 'pink',
+  violet: 'purple',
+  purple: 'purple',
+  blue: 'blue',
+  blue_green: 'green',
+  green: 'green',
+  yellow: 'yellow',
+}
+
+/**
+ * Was the prediction right? It is right when it matches the expected answer, or when
+ * it matches what the group actually observed (real materials vary: a strong soap can
+ * read green where the lesson expects blue, and the student who saw that was right).
+ */
+export function predictionMatches(
+  prediction: Prediction,
+  chosen: string | undefined,
+  actualId?: string,
+): boolean {
+  if (!chosen) return false
+  if (chosen === prediction.answer) return true
+  if (!actualId || prediction.type !== 'color_choice') return false
+  return chosen === actualId || (!!FAMILY[chosen] && FAMILY[chosen] === FAMILY[actualId])
+}
+
 /** After the step: compare the prediction with what happened (FR-31). */
 export function PredictionCompare({
   prediction,
   chosen,
   actualLabel,
+  actualId,
 }: {
   prediction: Prediction
   chosen?: string
   actualLabel?: string
+  /** Colour band id actually observed, if any. */
+  actualId?: string
 }) {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
   const opt = prediction.options.find((o) => o.id === chosen)
-  const right = chosen === prediction.answer
+  const right = predictionMatches(prediction, chosen, actualId)
   return (
     <div
       className={cn(

@@ -33,7 +33,7 @@ export function ObservePanel({
           const r = guide.regions.find((g) => g.id === id)
           const c = progress.colors[id]
           const band = lesson.colorTable?.find((b) => b.label === c?.label)
-          const pred = lesson.predictions.find((p) => p.id === `pred-${tr(r?.label, 'en')}`)
+          const pred = lesson.predictions.find((p) => p.id === predictionForRegion(lesson, id))
           const chosen = pred?.options.find((o) => o.id === progress.predictions[pred.id])
           return (
             <tr key={id} className="border-t border-line">
@@ -63,4 +63,17 @@ export function ObservePanel({
       </tbody>
     </table>
   )
+}
+
+/**
+ * The prediction compared with a region's result: the step whose `result.regions`
+ * covers the region names it in `compareWith`. Falls back to the `pred-<label>`
+ * convention for older lessons.
+ */
+export function predictionForRegion(lesson: Lesson, regionId: string): string | undefined {
+  for (const st of lesson.stages)
+    for (const s of st.steps)
+      if (s.compareWith && s.result?.regions && regionId in s.result.regions) return s.compareWith
+  const label = lesson.colorGuide?.regions.find((g) => g.id === regionId)?.label
+  return label ? `pred-${tr(label, 'en')}` : undefined
 }
