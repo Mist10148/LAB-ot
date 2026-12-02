@@ -21,6 +21,7 @@ export async function getAccessToken(): Promise<string | null> {
   const { data } = await supabase.auth.getSession()
   if (data.session) return data.session.access_token
   const { data: anon, error } = await supabase.auth.signInAnonymously()
-  if (error) return key ?? null
-  return anon.session?.access_token ?? key ?? null
+  // Never fall back to the public anon key as a bearer: it only produces 401s and RLS denials.
+  if (error) return null
+  return anon.session?.access_token ?? null
 }
