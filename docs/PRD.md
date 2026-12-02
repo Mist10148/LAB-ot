@@ -253,3 +253,63 @@ flowchart TD
 3. **Monitor.** A live grid shows each group's status (on track, stuck, or safety flag) and its current step.
 4. **Intervene.** Tap a "stuck" group to see its last checks and its questions to the AI Teacher.
 5. **Review.** After class, check process scores, common mistakes, and competency coverage, then export a CSV.
+
+---
+
+## 8. Lab modes: one lesson, any school
+
+Every lesson is written once and runs in up to four modes. The mode decides **where the materials come from**. The steps, predictions, safety checks, AI Teacher, and assessment stay the same.
+
+| Mode | For schools that have… | What the camera does | Example (red-cabbage pH) |
+|------|------------------------|----------------------|--------------------------|
+| **Full Kit** | Standard lab equipment | Recognizes standard equipment (beakers, test tubes, droppers, flasks, circuit parts) and checks the setup | Beakers, test-tube rack, dropper |
+| **Improvised** | Little or no equipment | Recognizes **household substitutes** and labels them with the equipment they replace | Clear plastic cups as beakers, spoon as stirring rod, calamansi as the acid |
+| **Paper** | Only pen and paper | Reads a **drawn setup** (e.g. a circuit diagram) and turns it into a working simulation shown in AR over the paper | (Circuits module) A battery, switch, and bulb drawing that lights up when the circuit is closed |
+| **Virtual** | Nothing at all | Places the **whole experiment on the desk** in AR, or in a 3D view if AR is not supported | Virtual cups and liquids on the desk; the student "pours" by dragging |
+
+### 8.1 Mixed reality: "fill the gap"
+
+Students can **combine real and virtual materials** in one experiment.
+
+- When a required material is not detected, the app offers three choices:
+  1. **Use a substitute.** The app suggests household alternatives from the lesson's substitution list.
+  2. **Add a virtual one.** A 3D model of the material appears next to the real setup, anchored to the table (WebXR) or to a printed marker mat.
+  3. **Skip with explanation.** Allowed only for optional materials. The app shows the expected result as a short animation.
+- Virtual materials follow the **same rules** as real ones. Adding virtual baking soda solution to the real indicator shows the predicted color change, which comes from the lesson's result table.
+- The assessment records which materials were real and which were virtual. **Students are not penalized** for using virtual materials.
+
+### 8.2 Mode selection logic
+
+```mermaid
+flowchart LR
+    S[Start lesson] --> Q1{Teacher allowed modes}
+    Q1 --> Q2{Device supports camera?}
+    Q2 -->|No| VM[Virtual Mode - 3D view]
+    Q2 -->|Yes| Q3{Students choose}
+    Q3 --> FK[Full Kit]
+    Q3 --> IM[Improvised]
+    Q3 --> PM[Paper]
+    Q3 --> VR[Virtual]
+    VR --> Q4{WebXR immersive-ar available?}
+    Q4 -->|Yes| XR[AR on desk via hit-test]
+    Q4 -->|No| Q5{Printed marker mat?}
+    Q5 -->|Yes| MK[Marker-anchored AR]
+    Q5 -->|No| TD[Plain 3D view]
+```
+
+### 8.3 Why Paper Mode
+
+- Almost every school has pen and paper, so Paper Mode reaches students who have nothing else.
+- It is more hands-on than tapping a screen because students physically create the setup.
+- It teaches a real curriculum skill: **drawing and reading scientific diagrams**. MATATAG Grade 5 asks learners to "assemble *and draw* a simple circuit" [R11].
+- It reuses the same recognition, simulation, AI Teacher, and assessment, so it adds value without much extra complexity.
+
+### 8.4 Challenge Mode (light gamification)
+
+Challenge Mode is an optional layer on top of lessons. It is not a separate game.
+
+- **Teacher-made puzzles:** "Fix the broken setup" (the app shows a setup with one error) and "Complete the experiment with limited materials".
+- **Missions** that progress from simple to harder experiments.
+- **Stars for good process**: safe steps, correct predictions, and fixing your own mistakes. Stars are never given for speed.
+- **Class-wide goals** (e.g. "The class earns 100 safety stars this week") instead of individual leaderboards, so struggling students are not discouraged.
+- Rewards come from the assessment events (see [ASSESSMENT](ASSESSMENT.md)), so the game reinforces correct scientific procedure.
