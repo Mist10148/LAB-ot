@@ -5,6 +5,8 @@ import { SettingsPage } from '@/pages/SettingsPage'
 import { FinderPage } from '@/pages/FinderPage'
 import { LessonsPage } from '@/pages/LessonsPage'
 import { LessonStartPage } from '@/pages/LessonStartPage'
+import { PlayerPage } from '@/pages/PlayerPage'
+import { SummaryPage } from '@/pages/SummaryPage'
 
 export const router = createBrowserRouter([
   {
@@ -15,6 +17,8 @@ export const router = createBrowserRouter([
       { path: 'finder', element: <FinderPage /> },
       { path: 'lessons', element: <LessonsPage /> },
       { path: 'lessons/:lessonId', element: <LessonStartPage /> },
+      { path: 'play/:sessionId', element: <PlayerPage /> },
+      { path: 'summary/:sessionId', element: <SummaryPage /> },
       { path: 'settings', element: <SettingsPage /> },
     ],
   },
