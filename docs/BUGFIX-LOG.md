@@ -93,3 +93,16 @@ Every bug found in the December 2026 audit, what it did, and how it was fixed. I
 | B-55 | Low | Sorting | Rounding plus a bonus made the comparator inconsistent for near-ties. | Plain chain of comparisons ending with the id. |
 | B-56 | Medium | Custom lessons | Builder lessons never appeared in the Finder. | Entries built from the lesson. |
 | B-57 | Low | Docs | The Finder doc used fields (`roles`, `bottle_cut`) that the data does not have. | Updated. |
+
+## 6. Challenge Mode (gamification)
+
+| ID | Sev. | Area | Symptom | Fix |
+|----|------|------|---------|-----|
+| B-25 | Medium | Points | Points could be farmed: every tap on a prediction (10), every "Read colours" (5 per cup) and a double Finish (25) counted again. | Each action counts once (`pointsKey`); repeat taps on the same prediction are not logged. |
+| B-26 | Medium | Medals | Medals counted sessions: one lesson repeated five times gave Gold. | Medals count different lessons. |
+| B-27 | Medium | Bug hunts | Replaying a solved hunt gave +20 again and always showed "+20". | Points once per hunt; a replay says "Solved before: great practice". |
+| B-28 | Medium | Groups | All groups sharing a phone shared one progress (medals, points, quests). | Progress per group (name and class); bug hunts and games carry the group. |
+| B-58 | Low | Bug hunts | The last bug's explanation was never shown (the solved screen replaced it). | The solved screen recaps every fix. |
+| B-59 | Low | Bug hunts | Moving from one hunt to another kept the old state. | Fresh component state per route. |
+| B-60 | Low | Missions | Unit headings read "Missions 1". | "Unit 1" key in three languages. |
+| B-61 | Low | Docs | ASSESSMENT had a duplicate heading and said each fixed *bug* gives 20 points (the code counts hunts). | Fixed. |
