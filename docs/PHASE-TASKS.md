@@ -6,6 +6,22 @@ This is the build plan for Sinag Lab, split into **phases**. Each phase has a go
 
 ---
 
+## Build status
+
+The checkboxes below track progress. **First build pass (this repo):** P0–P6 are implemented except the items still unchecked. The table lists what remains and why.
+
+| Area | Done | Remaining |
+|------|------|-----------|
+| P0 Setup | Monorepo, Vite/React/TS, Tailwind, CI | Hosting (P0-05), Supabase project (P0-06), device spikes on real phones (P0-10–P0-16) |
+| P1 Shell | PWA, routes, i18n (EN/FIL/HIL), Dexie, camera, capabilities, privacy notice | Native-speaker review of FIL/HIL (P1-04) |
+| P2 Vision | COCO-bootstrap YOLO11n (ONNX, NMS), WebGPU/WASM worker, confirmation, AR labels, checklist | Own dataset + custom v1 model (P2-02–P2-05), printed card/mat (P2-12) |
+| P3 Lessons | Rule engine, color reader, player, 2 full lessons, Experiment Finder | Color calibration with real extract (P3-06), illustrations (P3-12) |
+| P4 AI Teacher | Edge Function (Gemini/Claude adapters, SSE, rate limit), chat, voice, hint ladder, filter, offline hints | Second-opinion checks (P4-12), HIL audio clips (P4-13), eval set (P4-14) |
+| P5 Virtual | R3F bench, WebXR placement, 3D fallback, fill the gap | ArUco marker mat (P5-04) |
+| P6 Assessment | Events, scoring, stars, migrations, RLS, sync, dashboard | Teacher auth UI, class/assignment management (P6-03–P6-05) |
+
+> The Experiment Finder, assessment scoring, rule engine, color math, decoding and sync mapping are covered by unit tests (`npm test`).
+
 ## How to use this document
 
 - **Task IDs:** `P<phase>-<nn>` (e.g. `P3-04`). Use them in branch names, commits, and pull requests (`feat(rules): color_in check [P3-04]`).
@@ -52,10 +68,10 @@ flowchart LR
 
 ### Setup
 
-- [ ] **P0-01** Create the monorepo layout (`apps/web`, `supabase`, `ml`, `lessons`, `twa`, `docs`) as in [ARCHITECTURE §9](ARCHITECTURE.md#9-proposed-repository-layout). *Owner:* FE · *Effort:* S
-- [ ] **P0-02** Scaffold Vite + React + TypeScript (strict), with ESLint, Prettier, and path aliases. *Owner:* FE · *Effort:* S · *Depends:* P0-01
-- [ ] **P0-03** Add Tailwind CSS and shadcn/ui, and set the base theme tokens (colors, fonts, spacing). *Owner:* FE/DD · *Effort:* S · *Depends:* P0-02
-- [ ] **P0-04** Set up GitHub Actions CI: install, type-check, lint, test, build. *Owner:* FE · *Effort:* S · *Depends:* P0-02
+- [x] **P0-01** Create the monorepo layout (`apps/web`, `supabase`, `ml`, `lessons`, `twa`, `docs`) as in [ARCHITECTURE §9](ARCHITECTURE.md#9-proposed-repository-layout). *Owner:* FE · *Effort:* S
+- [x] **P0-02** Scaffold Vite + React + TypeScript (strict), with ESLint, Prettier, and path aliases. *Owner:* FE · *Effort:* S · *Depends:* P0-01
+- [x] **P0-03** Add Tailwind CSS and shadcn/ui, and set the base theme tokens (colors, fonts, spacing). *Owner:* FE/DD · *Effort:* S · *Depends:* P0-02
+- [x] **P0-04** Set up GitHub Actions CI: install, type-check, lint, test, build. *Owner:* FE · *Effort:* S · *Depends:* P0-02
 - [ ] **P0-05** Deploy to Vercel/Netlify with preview URLs per pull request (HTTPS for camera testing). *Owner:* FE · *Effort:* S · *Depends:* P0-02
 - [ ] **P0-06** Create the Supabase project, install the CLI locally, set up a `migrations/` folder, and add `.env.local` from `.env.example`. *Owner:* BE · *Effort:* S
 - [ ] **P0-07** Agree on branch, commit, and PR rules ([CONTRIBUTING](../CONTRIBUTING.md)), and set up the project board using these task IDs. *Owner:* DD · *Effort:* S
@@ -83,18 +99,18 @@ flowchart LR
 
 **Goal:** an installable, offline-capable, multilingual app skeleton with navigation and a lesson loader.
 
-- [ ] **P1-01** Configure vite-plugin-pwa: manifest (name, icons, theme), service worker, precache app shell. *Owner:* FE · *Effort:* M
-- [ ] **P1-02** App routes: Home, Join class, Lesson list, Lesson player, AI Teacher panel, Teacher login, Dashboard. *Owner:* FE · *Effort:* M
-- [ ] **P1-03** i18n with i18next: `en`, `fil`, `hil` locale files; language switcher; fallback to `en`. *Owner:* FE · *Effort:* S
+- [x] **P1-01** Configure vite-plugin-pwa: manifest (name, icons, theme), service worker, precache app shell. *Owner:* FE · *Effort:* M
+- [x] **P1-02** App routes: Home, Join class, Lesson list, Lesson player, AI Teacher panel, Teacher login, Dashboard. *Owner:* FE · *Effort:* M
+- [x] **P1-03** i18n with i18next: `en`, `fil`, `hil` locale files; language switcher; fallback to `en`. *Owner:* FE · *Effort:* S
 - [ ] **P1-04** Translate the UI strings into Filipino and Hiligaynon; native-speaker review for HIL. *Owner:* CP · *Effort:* M · *Depends:* P1-03
-- [ ] **P1-05** Design system: buttons ≥ 48 px, step card, status chips (icon + text), toast, bottom sheet. *Owner:* DD/FE · *Effort:* M
-- [ ] **P1-06** Dexie database (lessons, sessions, events, outbox, settings) per [DATA-MODEL §6](DATA-MODEL.md#6-local-storage-device-dexie). *Owner:* FE · *Effort:* S
-- [ ] **P1-07** Lesson loader: fetch the lesson JSON, validate it, cache it in Dexie and the service worker, and handle `version` updates. *Owner:* FE · *Effort:* M · *Depends:* P1-06
-- [ ] **P1-08** JSON Schema for lessons (`lessons/schema/lesson.schema.json`) + CI validation with Ajv. *Owner:* BE · *Effort:* M
-- [ ] **P1-09** Online/offline indicator and "needs internet" badges on AI and voice features. *Owner:* FE · *Effort:* S
-- [ ] **P1-10** Camera module: rear camera via `getUserMedia`, permission prompts with friendly explanations, 720p, start/stop with the view. *Owner:* FE · *Effort:* M
-- [ ] **P1-11** Capability detection service: camera, WebGPU, WebXR, speech, and TTS voices → `capabilities` store. *Owner:* FE · *Effort:* S
-- [ ] **P1-12** First-launch privacy notice (child-friendly, 3 languages). *Owner:* DD/CP · *Effort:* S
+- [x] **P1-05** Design system: buttons ≥ 48 px, step card, status chips (icon + text), toast, bottom sheet. *Owner:* DD/FE · *Effort:* M
+- [x] **P1-06** Dexie database (lessons, sessions, events, outbox, settings) per [DATA-MODEL §6](DATA-MODEL.md#6-local-storage-device-dexie). *Owner:* FE · *Effort:* S
+- [x] **P1-07** Lesson loader: fetch the lesson JSON, validate it, cache it in Dexie and the service worker, and handle `version` updates. *Owner:* FE · *Effort:* M · *Depends:* P1-06
+- [x] **P1-08** JSON Schema for lessons (`lessons/schema/lesson.schema.json`) + CI validation with Ajv. *Owner:* BE · *Effort:* M
+- [x] **P1-09** Online/offline indicator and "needs internet" badges on AI and voice features. *Owner:* FE · *Effort:* S
+- [x] **P1-10** Camera module: rear camera via `getUserMedia`, permission prompts with friendly explanations, 720p, start/stop with the view. *Owner:* FE · *Effort:* M
+- [x] **P1-11** Capability detection service: camera, WebGPU, WebXR, speech, and TTS voices → `capabilities` store. *Owner:* FE · *Effort:* S
+- [x] **P1-12** First-launch privacy notice (child-friendly, 3 languages). *Owner:* DD/CP · *Effort:* S
 
 **Exit criteria**
 
@@ -108,17 +124,17 @@ flowchart LR
 
 **Goal:** a trained, small detector running in the browser, with stable AR labels for the red-cabbage materials.
 
-- [ ] **P2-01** Finalize the v1 class list and lesson role mapping ([COMPUTER-VISION §1](COMPUTER-VISION.md#1-what-the-camera-must-recognize)). *Owner:* CV/CP · *Effort:* S
+- [x] **P2-01** Finalize the v1 class list and lesson role mapping ([COMPUTER-VISION §1](COMPUTER-VISION.md#1-what-the-camera-must-recognize)). *Owner:* CV/CP · *Effort:* S
 - [ ] **P2-02** Download and remap the public Roboflow datasets to our classes, and check licenses (record them in CREDITS). *Owner:* CV · *Effort:* M
 - [ ] **P2-03** Collect our own photos of the improvised items, reference card, and marker mat following the protocol (lighting, backgrounds, two phones). *Owner:* CV + all · *Effort:* L
 - [ ] **P2-04** Label our photos (auto-label, then correct). Create train/val/test splits, with the test set from a different day and location. *Owner:* CV · *Effort:* L · *Depends:* P2-03
 - [ ] **P2-05** Train YOLO11n at 320 px on Colab, tune augmentation, and record metrics. *Owner:* CV · *Effort:* M · *Depends:* P2-02, P2-04
-- [ ] **P2-06** Export to ONNX (NMS included), quantize FP16/INT8, check size ≤ 6 MB, and publish `labels.json`. *Owner:* CV · *Effort:* S · *Depends:* P2-05
-- [ ] **P2-07** Detector Web Worker: load the session (`webgpu` → `wasm`), pre-process, infer, and post the boxes. *Owner:* CV/FE · *Effort:* M · *Depends:* P0-10
-- [ ] **P2-08** Multi-frame confirmation and median counting ([COMPUTER-VISION §4.1–4.2](COMPUTER-VISION.md#41-multi-frame-confirmation)). *Owner:* CV · *Effort:* S · *Depends:* P2-07
-- [ ] **P2-09** Auto-tune the stride from measured inference time, plus a tap-to-scan mode. *Owner:* FE · *Effort:* S · *Depends:* P2-07
-- [ ] **P2-10** AR label overlay: localized label chips at the boxes, with "Cup → beaker" for substitutes. *Owner:* FE · *Effort:* M · *Depends:* P2-08
-- [ ] **P2-11** Materials checklist UI that ticks off confirmed materials, plus a manual "I have this" button. *Owner:* FE · *Effort:* S · *Depends:* P2-08
+- [x] **P2-06** Export to ONNX (NMS included), quantize FP16/INT8, check size ≤ 6 MB, and publish `labels.json`. *Owner:* CV · *Effort:* S · *Depends:* P2-05
+- [x] **P2-07** Detector Web Worker: load the session (`webgpu` → `wasm`), pre-process, infer, and post the boxes. *Owner:* CV/FE · *Effort:* M · *Depends:* P0-10
+- [x] **P2-08** Multi-frame confirmation and median counting ([COMPUTER-VISION §4.1–4.2](COMPUTER-VISION.md#41-multi-frame-confirmation)). *Owner:* CV · *Effort:* S · *Depends:* P2-07
+- [x] **P2-09** Auto-tune the stride from measured inference time, plus a tap-to-scan mode. *Owner:* FE · *Effort:* S · *Depends:* P2-07
+- [x] **P2-10** AR label overlay: localized label chips at the boxes, with "Cup → beaker" for substitutes. *Owner:* FE · *Effort:* M · *Depends:* P2-08
+- [x] **P2-11** Materials checklist UI that ticks off confirmed materials, plus a manual "I have this" button. *Owner:* FE · *Effort:* S · *Depends:* P2-08
 - [ ] **P2-12** Print designs: the Sinag reference card (white/grey patches, ArUco, cup slots A–E) and the A4 marker mat. *Owner:* DD/CV · *Effort:* S
 
 **Exit criteria**
@@ -133,27 +149,27 @@ flowchart LR
 
 **Goal:** the complete red-cabbage experiment playable end to end in **Full Kit** and **Improvised** modes, with checks, color reading, predictions, and safety.
 
-- [ ] **P3-01** Write `lessons/red-cabbage-ph/lesson.json` from [the module doc](modules/red-cabbage-ph.md), in all three languages. *Owner:* CP · *Effort:* L · *Depends:* P1-08
-- [ ] **P3-02** Lesson state machine: stages → steps, current step, completion, and pause/resume (Zustand + Dexie). *Owner:* FE · *Effort:* M · *Depends:* P1-07
-- [ ] **P3-03** Step card UI: instruction, image, materials, safety notes, read-aloud button. *Owner:* FE · *Effort:* M
-- [ ] **P3-04** Rule engine with rule types `present`, `count`, `absent`, `color_in`, `color_changed`, `order`, `ack`, and `self_report`, plus unit tests. *Owner:* FE/BE · *Effort:* M
-- [ ] **P3-05** Color reader: card localization (ArUco), white-patch correction, liquid region sampling, Lab + ΔE2000, uncertainty, and unit tests. *Owner:* CV · *Effort:* L · *Depends:* P0-15, P2-12
+- [x] **P3-01** Write `lessons/red-cabbage-ph/lesson.json` from [the module doc](modules/red-cabbage-ph.md), in all three languages. *Owner:* CP · *Effort:* L · *Depends:* P1-08
+- [x] **P3-02** Lesson state machine: stages → steps, current step, completion, and pause/resume (Zustand + Dexie). *Owner:* FE · *Effort:* M · *Depends:* P1-07
+- [x] **P3-03** Step card UI: instruction, image, materials, safety notes, read-aloud button. *Owner:* FE · *Effort:* M
+- [x] **P3-04** Rule engine with rule types `present`, `count`, `absent`, `color_in`, `color_changed`, `order`, `ack`, and `self_report`, plus unit tests. *Owner:* FE/BE · *Effort:* M
+- [x] **P3-05** Color reader: card localization (ArUco), white-patch correction, liquid region sampling, Lab + ΔE2000, uncertainty, and unit tests. *Owner:* CV · *Effort:* L · *Depends:* P0-15, P2-12
 - [ ] **P3-06** Calibrate the color table with our extract and the known solutions under classroom light, then update the lesson's Lab values. *Owner:* CV/CP · *Effort:* M · *Depends:* P3-05
-- [ ] **P3-07** "Check my step" flow: gather detections + color → rules → Correct / Not yet / Unsafe feedback with animations. *Owner:* FE · *Effort:* M · *Depends:* P3-04, P2-08
-- [ ] **P3-08** Prediction UI (color choice and multiple choice), plus a prediction-vs-result comparison after the step. *Owner:* FE · *Effort:* M
-- [ ] **P3-09** Safety acknowledgements, blocking unsafe alerts, and the teacher-only step confirmation. *Owner:* FE · *Effort:* S
-- [ ] **P3-10** Observe stage ("Read colors" for all cups, with a results table) and Explain stage (ordering and multiple-select questions with auto-check). *Owner:* FE · *Effort:* M
-- [ ] **P3-11** Offline hints panel keyed by failed rule (used before the AI is ready, and as the AI fallback). *Owner:* FE/CP · *Effort:* S
+- [x] **P3-07** "Check my step" flow: gather detections + color → rules → Correct / Not yet / Unsafe feedback with animations. *Owner:* FE · *Effort:* M · *Depends:* P3-04, P2-08
+- [x] **P3-08** Prediction UI (color choice and multiple choice), plus a prediction-vs-result comparison after the step. *Owner:* FE · *Effort:* M
+- [x] **P3-09** Safety acknowledgements, blocking unsafe alerts, and the teacher-only step confirmation. *Owner:* FE · *Effort:* S
+- [x] **P3-10** Observe stage ("Read colors" for all cups, with a results table) and Explain stage (ordering and multiple-select questions with auto-check). *Owner:* FE · *Effort:* M
+- [x] **P3-11** Offline hints panel keyed by failed rule (used before the AI is ready, and as the AI fallback). *Owner:* FE/CP · *Effort:* S
 - [ ] **P3-12** Step illustrations for the module (original artwork). *Owner:* DD · *Effort:* M
 
 ### Experiment Finder
 
-- [ ] **P3-13** Material ontology `lessons/materials.json`: IDs, detector classes (COCO v0 + custom v1), roles, substitutes with quality, and the virtual flag. *Owner:* CP/CV · *Effort:* M
-- [ ] **P3-14** Experiment catalog `lessons/catalog.json`, covering all 16 entries from [EXPERIMENT-CATALOG](EXPERIMENT-CATALOG.md). *Owner:* CP · *Effort:* M · *Depends:* P3-13
-- [ ] **P3-15** Scoring module (availability, coverage, fit, tiers, explanation) with unit tests. *Owner:* FE · *Effort:* M · *Depends:* P3-13
-- [ ] **P3-16** Inventory builder: confirmed detections → material IDs, plus the manual checklist with overrides. *Owner:* FE · *Effort:* S · *Depends:* P2-08
-- [ ] **P3-17** Finder page with live scan, inventory chips, tiered suggestion cards, substitutes, and "Start lesson". *Owner:* FE/DD · *Effort:* M · *Depends:* P3-15, P3-16
-- [ ] **P3-18** Second full lesson: `lessons/baking-soda-balloon/lesson.json` (EN/FIL/HIL). *Owner:* CP · *Effort:* M
+- [x] **P3-13** Material ontology `lessons/materials.json`: IDs, detector classes (COCO v0 + custom v1), roles, substitutes with quality, and the virtual flag. *Owner:* CP/CV · *Effort:* M
+- [x] **P3-14** Experiment catalog `lessons/catalog.json`, covering all 16 entries from [EXPERIMENT-CATALOG](EXPERIMENT-CATALOG.md). *Owner:* CP · *Effort:* M · *Depends:* P3-13
+- [x] **P3-15** Scoring module (availability, coverage, fit, tiers, explanation) with unit tests. *Owner:* FE · *Effort:* M · *Depends:* P3-13
+- [x] **P3-16** Inventory builder: confirmed detections → material IDs, plus the manual checklist with overrides. *Owner:* FE · *Effort:* S · *Depends:* P2-08
+- [x] **P3-17** Finder page with live scan, inventory chips, tiered suggestion cards, substitutes, and "Start lesson". *Owner:* FE/DD · *Effort:* M · *Depends:* P3-15, P3-16
+- [x] **P3-18** Second full lesson: `lessons/baking-soda-balloon/lesson.json` (EN/FIL/HIL). *Owner:* CP · *Effort:* M
 
 **Exit criteria**
 
@@ -167,17 +183,17 @@ flowchart LR
 
 **Goal:** a context-aware AI Teacher with chat and voice that follows the hint ladder, works in three languages, and degrades gracefully offline.
 
-- [ ] **P4-01** Edge Function `ai-teacher`: JWT verification, class membership check, CORS, and error handling. *Owner:* BE · *Effort:* M · *Depends:* P0-14
-- [ ] **P4-02** Provider-agnostic adapter interface plus `GeminiAdapter` (default) and `AnthropicAdapter`. Select provider and model only through env vars. *Owner:* BE · *Effort:* M · *Depends:* P4-01
-- [ ] **P4-03** Streaming responses (SSE) from the Edge Function to the client. *Owner:* BE · *Effort:* S · *Depends:* P4-02
-- [ ] **P4-04** System prompt builder from the lesson's `aiTeacher` options, the language, and the hint level ([AI-TEACHER §5](AI-TEACHER.md#5-system-prompt-template)). *Owner:* BE/CP · *Effort:* M
-- [ ] **P4-05** Client context builder: crop to the work area, run the face check and blur, downscale to ≤ 768 px, and add detections, failed rules, color reading, and history. *Owner:* FE · *Effort:* M · *Depends:* P3-07
-- [ ] **P4-06** Chat panel UI: bottom sheet, streaming text, "Sinag (AI)" label, Report button, and suggested questions. *Owner:* FE · *Effort:* M
-- [ ] **P4-07** Push-to-talk voice input (SpeechRecognition with a per-language locale) and read-aloud replies (speechSynthesis with voice matching). *Owner:* FE · *Effort:* M · *Depends:* P0-13
-- [ ] **P4-08** Hint ladder logic: track `hintsUsedThisStep`, set thresholds from the teacher's hint level, and log `hint_used` events. *Owner:* FE/BE · *Effort:* S
-- [ ] **P4-09** Rate limiting per group (`ai_usage` table), plus caps on output tokens and image size. *Owner:* BE · *Effort:* S
-- [ ] **P4-10** Client-side unsafe-reply filter that replaces unsafe content with a safe message. *Owner:* FE · *Effort:* S
-- [ ] **P4-11** Offline fallback: detect offline or error and switch to the prepared hints with an "Offline" badge. *Owner:* FE · *Effort:* S · *Depends:* P3-11
+- [x] **P4-01** Edge Function `ai-teacher`: JWT verification, class membership check, CORS, and error handling. *Owner:* BE · *Effort:* M · *Depends:* P0-14
+- [x] **P4-02** Provider-agnostic adapter interface plus `GeminiAdapter` (default) and `AnthropicAdapter`. Select provider and model only through env vars. *Owner:* BE · *Effort:* M · *Depends:* P4-01
+- [x] **P4-03** Streaming responses (SSE) from the Edge Function to the client. *Owner:* BE · *Effort:* S · *Depends:* P4-02
+- [x] **P4-04** System prompt builder from the lesson's `aiTeacher` options, the language, and the hint level ([AI-TEACHER §5](AI-TEACHER.md#5-system-prompt-template)). *Owner:* BE/CP · *Effort:* M
+- [x] **P4-05** Client context builder: crop to the work area, run the face check and blur, downscale to ≤ 768 px, and add detections, failed rules, color reading, and history. *Owner:* FE · *Effort:* M · *Depends:* P3-07
+- [x] **P4-06** Chat panel UI: bottom sheet, streaming text, "Sinag (AI)" label, Report button, and suggested questions. *Owner:* FE · *Effort:* M
+- [x] **P4-07** Push-to-talk voice input (SpeechRecognition with a per-language locale) and read-aloud replies (speechSynthesis with voice matching). *Owner:* FE · *Effort:* M · *Depends:* P0-13
+- [x] **P4-08** Hint ladder logic: track `hintsUsedThisStep`, set thresholds from the teacher's hint level, and log `hint_used` events. *Owner:* FE/BE · *Effort:* S
+- [x] **P4-09** Rate limiting per group (`ai_usage` table), plus caps on output tokens and image size. *Owner:* BE · *Effort:* S
+- [x] **P4-10** Client-side unsafe-reply filter that replaces unsafe content with a safe message. *Owner:* FE · *Effort:* S
+- [x] **P4-11** Offline fallback: detect offline or error and switch to the prepared hints with an "Offline" badge. *Owner:* FE · *Effort:* S · *Depends:* P3-11
 - [ ] **P4-12** Optional "second opinion" call when rule confidence is low (advisory, behind a feature flag). *Owner:* BE · *Effort:* S
 - [ ] **P4-13** Pre-generate Hiligaynon (and Filipino, if no device voice) audio clips for fixed lesson text. *Owner:* CP · *Effort:* M
 - [ ] **P4-14** Build the AI evaluation set: 30 scenarios plus 20 red-team prompts ([TESTING §4](TESTING-AND-EVALUATION.md#4-ai-teacher-evaluation)). *Owner:* CP · *Effort:* M
@@ -195,15 +211,15 @@ flowchart LR
 
 **Goal:** mixed reality. Missing materials can be added virtually, and the whole experiment can run with virtual materials only.
 
-- [ ] **P5-01** 3D assets: cup, beaker, dropper, extract jar, liquid sources (calamansi, vinegar, water, baking soda, soap). Low-poly GLB, ≤ 300 KB each, original or CC-licensed (record in CREDITS). *Owner:* DD/FE · *Effort:* L
-- [ ] **P5-02** Liquid color shader/material that animates between the colors in the lesson's color table. *Owner:* FE · *Effort:* M
-- [ ] **P5-03** WebXR scene: enter AR, place the experiment tray with hit-test, and handle session start/end. *Owner:* FE · *Effort:* M · *Depends:* P0-11
+- [x] **P5-01** 3D assets: cup, beaker, dropper, extract jar, liquid sources (calamansi, vinegar, water, baking soda, soap). Low-poly GLB, ≤ 300 KB each, original or CC-licensed (record in CREDITS). *Owner:* DD/FE · *Effort:* L
+- [x] **P5-02** Liquid color shader/material that animates between the colors in the lesson's color table. *Owner:* FE · *Effort:* M
+- [x] **P5-03** WebXR scene: enter AR, place the experiment tray with hit-test, and handle session start/end. *Owner:* FE · *Effort:* M · *Depends:* P0-11
 - [ ] **P5-04** Marker-mat fallback: anchor the tray to the ArUco mat over the camera feed. *Owner:* FE · *Effort:* M · *Depends:* P0-12
-- [ ] **P5-05** Plain 3D fallback: R3F canvas with orbit controls and the same interactions. *Owner:* FE · *Effort:* S
-- [ ] **P5-06** Interactions: drag the dropper from a source to a cup, play the pour animation, and get the result from the lesson's result table. *Owner:* FE · *Effort:* M · *Depends:* P5-02
-- [ ] **P5-07** "Fill the gap" flow: when a required material is missing, offer substitute / add virtual / skip, and place the virtual item next to the real setup. *Owner:* FE · *Effort:* M · *Depends:* P2-11
-- [ ] **P5-08** Mixed observations: virtual results count as observations with `source: virtual`, and the assessment does not penalize them. *Owner:* FE · *Effort:* S
-- [ ] **P5-09** Mode selection screen showing the teacher-allowed modes and the device capabilities ([PRD §8.2](PRD.md#82-mode-selection-logic)). *Owner:* FE · *Effort:* S
+- [x] **P5-05** Plain 3D fallback: R3F canvas with orbit controls and the same interactions. *Owner:* FE · *Effort:* S
+- [x] **P5-06** Interactions: drag the dropper from a source to a cup, play the pour animation, and get the result from the lesson's result table. *Owner:* FE · *Effort:* M · *Depends:* P5-02
+- [x] **P5-07** "Fill the gap" flow: when a required material is missing, offer substitute / add virtual / skip, and place the virtual item next to the real setup. *Owner:* FE · *Effort:* M · *Depends:* P2-11
+- [x] **P5-08** Mixed observations: virtual results count as observations with `source: virtual`, and the assessment does not penalize them. *Owner:* FE · *Effort:* S
+- [x] **P5-09** Mode selection screen showing the teacher-allowed modes and the device capabilities ([PRD §8.2](PRD.md#82-mode-selection-logic)). *Owner:* FE · *Effort:* S
 
 **Exit criteria**
 
@@ -216,17 +232,17 @@ flowchart LR
 
 **Goal:** process events are recorded, scored, synced, and visible to the teacher.
 
-- [ ] **P6-01** Supabase migrations for all tables in [DATA-MODEL §3](DATA-MODEL.md#3-tables-postgres-supabase). *Owner:* BE · *Effort:* M · *Depends:* P0-06
-- [ ] **P6-02** Custom access token hook that adds `user_role` and `class_id`, plus RLS policies and RLS tests. *Owner:* BE · *Effort:* M · *Depends:* P6-01
+- [x] **P6-01** Supabase migrations for all tables in [DATA-MODEL §3](DATA-MODEL.md#3-tables-postgres-supabase). *Owner:* BE · *Effort:* M · *Depends:* P0-06
+- [x] **P6-02** Custom access token hook that adds `user_role` and `class_id`, plus RLS policies and RLS tests. *Owner:* BE · *Effort:* M · *Depends:* P6-01
 - [ ] **P6-03** Teacher auth (email) and class creation with a unique 6-character join code. *Owner:* BE/FE · *Effort:* M
 - [ ] **P6-04** Group join flow: anonymous sign-in → `join_class(code, group_name)` RPC, with a name warning (no full names). *Owner:* BE/FE · *Effort:* M
 - [ ] **P6-05** Assignment creation: lesson, allowed modes, AI language, hint level, and voice toggle. *Owner:* FE · *Effort:* S
-- [ ] **P6-06** Event logger for all event types in [ASSESSMENT §3](ASSESSMENT.md#3-events-we-record), written to Dexie and the outbox. *Owner:* FE · *Effort:* M
-- [ ] **P6-07** Sync service: flush the outbox (online event, focus, interval, Background Sync), idempotent upsert, and backoff. *Owner:* FE/BE · *Effort:* M · *Depends:* P6-06
-- [ ] **P6-08** Scoring module (shared TypeScript) for the rubric formulas and stars, with unit tests. Server-side recompute. *Owner:* BE · *Effort:* M
-- [ ] **P6-09** Student summary screen: stars, process feedback per criterion, and a "what you did well" message. *Owner:* FE · *Effort:* S · *Depends:* P6-08
-- [ ] **P6-10** Dashboard live grid: groups, current step, and status (on track / stuck / safety) via Supabase Realtime. *Owner:* FE · *Effort:* M · *Depends:* P6-07
-- [ ] **P6-11** Dashboard group detail (event timeline) and scores table with per-criterion values. *Owner:* FE · *Effort:* M
+- [x] **P6-06** Event logger for all event types in [ASSESSMENT §3](ASSESSMENT.md#3-events-we-record), written to Dexie and the outbox. *Owner:* FE · *Effort:* M
+- [x] **P6-07** Sync service: flush the outbox (online event, focus, interval, Background Sync), idempotent upsert, and backoff. *Owner:* FE/BE · *Effort:* M · *Depends:* P6-06
+- [x] **P6-08** Scoring module (shared TypeScript) for the rubric formulas and stars, with unit tests. Server-side recompute. *Owner:* BE · *Effort:* M
+- [x] **P6-09** Student summary screen: stars, process feedback per criterion, and a "what you did well" message. *Owner:* FE · *Effort:* S · *Depends:* P6-08
+- [x] **P6-10** Dashboard live grid: groups, current step, and status (on track / stuck / safety) via Supabase Realtime. *Owner:* FE · *Effort:* M · *Depends:* P6-07
+- [x] **P6-11** Dashboard group detail (event timeline) and scores table with per-criterion values. *Owner:* FE · *Effort:* M
 
 **Exit criteria**
 
@@ -274,15 +290,15 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 
 ### 7B. Challenge Mode
 
-- [ ] **P7-10** Stars display and award animations, driven by the scoring module. *Owner:* FE · *Effort:* S · *Depends:* P6-08
+- [x] **P7-10** Stars display and award animations, driven by the scoring module. *Owner:* FE · *Effort:* S · *Depends:* P6-08
 - [ ] **P7-11** Class goals with a shared progress bar (`class_goals` table). *Owner:* FE/BE · *Effort:* S
 - [ ] **P7-12** "Fix the broken setup" puzzle: a lesson variant with one planted error. *Owner:* CP/FE · *Effort:* M
 - [ ] **P7-13** Mission path UI (lessons unlock in order). *Owner:* FE · *Effort:* S
 
 ### 7C. Teacher tools
 
-- [ ] **P7-14** Common-mistakes and most-asked-questions summary on the dashboard. *Owner:* FE · *Effort:* S
-- [ ] **P7-15** Competency coverage view and CSV export. *Owner:* FE · *Effort:* S
+- [x] **P7-14** Common-mistakes and most-asked-questions summary on the dashboard. *Owner:* FE · *Effort:* S
+- [x] **P7-15** Competency coverage view and CSV export. *Owner:* FE · *Effort:* S
 - [ ] **P7-16** Lesson duplication and editing of text, materials, and AI options (form-based builder v0). *Owner:* FE · *Effort:* L
 - [ ] **P7-17** Printable low-cost kit guide generated from the lesson's `kitGuide` (PDF/print CSS). *Owner:* FE/CP · *Effort:* S
 
