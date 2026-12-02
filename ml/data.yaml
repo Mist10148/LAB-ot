@@ -1,0 +1,22 @@
+# Sinag Lab custom detector (v1) dataset definition.
+# Fill train/val/test with exported Roboflow folders (YOLO format).
+# Class order must match lessons/materials.json `detectClasses` for v1.
+path: ./datasets/sinag-v1
+train: train/images
+val: valid/images
+test: test/images
+
+names:
+  0: beaker
+  1: test_tube
+  2: dropper
+  3: flask
+  4: cup_clear
+  5: spoon
+  6: calamansi
+  7: bottle
+  8: baking_soda
+  9: cabbage
+  10: reference_card
+  11: marker_mat
+  12: bleach_bottle
