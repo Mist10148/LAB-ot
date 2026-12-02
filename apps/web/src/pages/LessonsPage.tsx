@@ -6,11 +6,18 @@ import { Badge } from '@/components/ui/badge'
 import { PageHeader } from '@/components/ui/page'
 import { lessons, materialById, tr } from '@/content'
 import { db } from '@/lib/db'
+import { useClassroom, assignmentFor } from '@/features/classroom/store'
 import { useSettings } from '@/lib/settings'
 
 export function LessonsPage() {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
+  const assignments = useClassroom((s) => s.assignments)
+  // Lessons the teacher assigned come first.
+  const ordered = [...lessons].sort(
+    (a, b) =>
+      Number(!!assignmentFor(assignments, b.id)) - Number(!!assignmentFor(assignments, a.id)),
+  )
   const done = useLiveQuery(
     async () =>
       new Set(
@@ -24,7 +31,7 @@ export function LessonsPage() {
     <div className="space-y-6">
       <PageHeader title={t('lessons.title')} subtitle={t('lessons.subtitle')} />
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {lessons.map((l) => {
+        {ordered.map((l) => {
           const icons = l.materials
             .slice(0, 5)
             .map((m) => materialById.get(m.materialIds[0])?.icon)
@@ -39,7 +46,12 @@ export function LessonsPage() {
                   <span className="text-2xl tracking-widest" aria-hidden>
                     {icons.join(' ')}
                   </span>
-                  {done?.has(l.id) && <Badge tone="sun">{t('lessons.done')}</Badge>}
+                  <span className="flex gap-1.5">
+                    {assignmentFor(assignments, l.id) && (
+                      <Badge tone="brand">{t('lessons.assigned')}</Badge>
+                    )}
+                    {done?.has(l.id) && <Badge tone="sun">{t('lessons.done')}</Badge>}
+                  </span>
                 </div>
                 <div className="flex flex-1 flex-col gap-3 p-5">
                   <h2 className="text-lg font-bold leading-tight">{tr(l.title, locale)}</h2>
