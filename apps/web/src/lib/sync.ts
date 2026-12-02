@@ -7,8 +7,9 @@
  * Spec: docs/DATA-MODEL.md §7
  */
 import type { LabEvent } from '@/features/assessment/events'
+import { useAuth } from './auth'
 import { db, type OutboxItem, type SessionRecord } from './db'
-import { getAccessToken, supabase } from './supabase'
+import { functionsUrl, supabase } from './supabase'
 
 export const MAX_ATTEMPTS = 8
 const BATCH = 100
@@ -83,17 +84,111 @@ export function deletableIds(
     .map((s) => s.id)
 }
 
+/** The session id an outbox row belongs to. */
+export function sessionIdOf(item: OutboxItem): string {
+  return item.table === 'sessions'
+    ? (item.payload as SessionRecord).id
+    : (item.payload as LabEvent).sessionId
+}
+
+/**
+ * Group rows by session so a failing session (bad foreign key, a class the group has
+ * left) can be retried and dead-lettered on its own without blocking the others.
+ */
+export function groupBySession(items: readonly OutboxItem[]): OutboxItem[][] {
+  const groups = new Map<string, OutboxItem[]>()
+  for (const it of items) {
+    const k = sessionIdOf(it)
+    groups.set(k, [...(groups.get(k) ?? []), it])
+  }
+  return [...groups.values()]
+}
+
+type Rows = ReturnType<typeof toRows>
+type UploadError = { code?: string; message?: string } | null
+
+async function upload({ sessions, events }: Rows): Promise<UploadError> {
+  if (!supabase) return { message: 'not configured' }
+  // Sessions first so events satisfy the foreign key.
+  if (sessions.length) {
+    const { error } = await supabase.from('sessions').upsert(sessions, { onConflict: 'id' })
+    if (error) return error
+  }
+  if (events.length) {
+    const { error } = await supabase
+      .from('events')
+      .upsert(events, { onConflict: 'id', ignoreDuplicates: true })
+    if (error) return error
+  }
+  return null
+}
+
+/** Upload one session's rows. A deleted assignment (FK 23503) is retried without it. */
+async function uploadSession(rows: Rows): Promise<UploadError> {
+  const error = await upload(rows)
+  if (error?.code === '23503' && rows.sessions.some((r) => r.assignment_id)) {
+    return upload({ ...rows, sessions: rows.sessions.map((r) => ({ ...r, assignment_id: null })) })
+  }
+  return error
+}
+
+async function markFailed(items: readonly OutboxItem[]) {
+  await db.transaction('rw', db.outbox, db.deadletter, async () => {
+    for (const i of items) {
+      const attempts = i.attempts + 1
+      if (attempts >= MAX_ATTEMPTS) {
+        await db.deadletter.put({ ...i, attempts })
+        await db.outbox.delete(i.id)
+      } else {
+        await db.outbox.update(i.id, { attempts, nextAttemptAt: Date.now() + backoffMs(attempts) })
+      }
+    }
+  })
+}
+
+async function markSent(items: readonly OutboxItem[]) {
+  await db.transaction('rw', db.outbox, async () => {
+    const current = await db.outbox.bulkGet(items.map((i) => i.id))
+    await db.outbox.bulkDelete(deletableIds(items, current))
+  })
+}
+
+/** Ask the server to recompute scores of sessions that just finished syncing (P6-08). */
+async function requestServerScores(sessionIds: string[], token: string) {
+  const url = functionsUrl('score-session')
+  if (!url || !sessionIds.length) return
+  try {
+    await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ sessionIds: sessionIds.slice(0, 50) }),
+    })
+  } catch {
+    // Best effort: the teacher dashboard asks again later.
+  }
+}
+
 let flushing = false
 
 export async function flushOutbox(): Promise<{ sent: number; failed: number }> {
   if (!supabase || flushing || !navigator.onLine) return { sent: 0, failed: 0 }
   flushing = true
   try {
-    if (!(await getAccessToken())) return { sent: 0, failed: 0 }
+    // Never create an account just to sync: only a group that joined a class has
+    // somewhere to send its work (RLS checks the class), and only rows of that class go.
+    const { data } = await supabase.auth.getSession()
+    const token = data.session?.access_token
+    const { role, classId } = useAuth.getState()
+    if (!token || role !== 'group' || !classId) return { sent: 0, failed: 0 }
+    const classOf = new Map(
+      (await db.sessions.toArray()).map((s) => [s.id, s.classId ?? null] as const),
+    )
+    const belongs = (i: OutboxItem) => classOf.get(sessionIdOf(i)) === classId
+
     const now = Date.now()
     const batch = await db.outbox
       .orderBy('createdAt')
-      .filter((i) => isSendable(i, now))
+      .filter((i) => isSendable(i, now) && belongs(i))
       .limit(BATCH)
       .toArray()
     if (!batch.length) return { sent: 0, failed: 0 }
@@ -110,39 +205,25 @@ export async function flushOutbox(): Promise<{ sent: number; failed: number }> {
     const extra = (await db.outbox.bulkGet(needed)).filter((x): x is OutboxItem => !!x)
     const ready = [...extra, ...batch]
 
-    const { sessions, events } = toRows(ready)
-    // Sessions first so events satisfy the foreign key.
-    const r1 = sessions.length
-      ? await supabase.from('sessions').upsert(sessions, { onConflict: 'id' })
-      : { error: null }
-    const r2 =
-      !r1.error && events.length
-        ? await supabase.from('events').upsert(events, { onConflict: 'id', ignoreDuplicates: true })
-        : { error: r1.error }
-
-    if (r1.error || r2.error) {
-      await db.transaction('rw', db.outbox, db.deadletter, async () => {
-        for (const i of ready) {
-          const attempts = i.attempts + 1
-          if (attempts >= MAX_ATTEMPTS) {
-            await db.deadletter.put({ ...i, attempts })
-            await db.outbox.delete(i.id)
-          } else {
-            await db.outbox.update(i.id, {
-              attempts,
-              nextAttemptAt: Date.now() + backoffMs(attempts),
-            })
-          }
-        }
-      })
-      return { sent: 0, failed: ready.length }
+    // Fast path: one request for everything. On failure, retry session by session.
+    const groups = (await upload(toRows(ready))) ? groupBySession(ready) : [ready]
+    let sent = 0
+    let failed = 0
+    const completed: string[] = []
+    for (const g of groups) {
+      const rows = toRows(g)
+      const error = groups.length === 1 && g === ready ? null : await uploadSession(rows)
+      if (error) {
+        await markFailed(g)
+        failed += g.length
+        continue
+      }
+      await markSent(g)
+      sent += g.length
+      for (const r of rows.sessions) if (r.status === 'completed') completed.push(r.id)
     }
-
-    await db.transaction('rw', db.outbox, async () => {
-      const current = await db.outbox.bulkGet(ready.map((i) => i.id))
-      await db.outbox.bulkDelete(deletableIds(ready, current))
-    })
-    return { sent: ready.length, failed: 0 }
+    void requestServerScores(completed, token)
+    return { sent, failed }
   } finally {
     flushing = false
   }

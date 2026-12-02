@@ -1,6 +1,14 @@
 import { makeEvent } from '@/features/assessment/events'
 import type { OutboxItem, SessionRecord } from './db'
-import { backoffMs, deletableIds, isSendable, MAX_ATTEMPTS, toRows } from './sync'
+import {
+  backoffMs,
+  deletableIds,
+  groupBySession,
+  isSendable,
+  MAX_ATTEMPTS,
+  sessionIdOf,
+  toRows,
+} from './sync'
 
 const session = (id: string, extra: Partial<SessionRecord> = {}): SessionRecord => ({
   id,
@@ -90,5 +98,24 @@ describe('outbox helpers', () => {
   it('ignores rows that are already gone', () => {
     const sent = [item('events', {}, 'e1')]
     expect(deletableIds(sent, [undefined])).toEqual([])
+  })
+})
+
+describe('groupBySession (B-31)', () => {
+  it('keeps each session with its own events so one bad session fails alone', () => {
+    const e1 = makeEvent('s1', 'step_completed', {})
+    const e2 = makeEvent('s2', 'step_completed', {})
+    const items = [
+      item('sessions', session('s1')),
+      item('events', e1),
+      item('sessions', session('s2')),
+      item('events', e2),
+    ]
+    const groups = groupBySession(items)
+    expect(groups).toHaveLength(2)
+    expect(groups.map((g) => g.map(sessionIdOf))).toEqual([
+      ['s1', 's1'],
+      ['s2', 's2'],
+    ])
   })
 })
