@@ -8,6 +8,7 @@ import { LevelCard } from '@/features/challenge/LevelCard'
 import { SKILLS } from '@/features/challenge/progress'
 import { useChallenge } from '@/features/challenge/useChallenge'
 import { ClassGoal, SkillCard } from '@/features/challenge/ui'
+import { ExtrasLinks } from '@/features/challenge/ExtrasLinks'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 
@@ -92,6 +93,7 @@ export function BadgesPage() {
             </p>
           </Card>
           <ClassGoal points={p.points} />
+          <ExtrasLinks />
         </aside>
       </div>
     </div>
