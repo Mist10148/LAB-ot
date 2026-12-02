@@ -166,6 +166,8 @@ export function usePlayer(sessionId: string) {
     (predictionId: string, optionId: string) => {
       // A prediction is locked once its step is done: no changing it after seeing the result.
       if (step && progressRef.current.completedSteps.includes(step.id)) return
+      // Tapping the option that is already chosen changes nothing (and logs nothing).
+      if (progressRef.current.predictions[predictionId] === optionId) return
       const pred = lesson?.predictions.find((p) => p.id === predictionId)
       log(
         'prediction_made',

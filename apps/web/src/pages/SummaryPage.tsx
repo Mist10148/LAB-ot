@@ -28,8 +28,16 @@ export function SummaryPage() {
   const { sessions, events, ready } = useChallengeData()
   const gain = useMemo(() => {
     if (!ready || !session || session.demo) return null
-    const before = computeProgress(sessions, events, { getLesson, excludeSessionId: session.id })
-    const after = computeProgress(sessions, events, { getLesson })
+    // Gains for the group that did this lesson (others may share the phone).
+    const group = session.groupName.trim()
+      ? { name: session.groupName, classId: session.classId }
+      : undefined
+    const before = computeProgress(sessions, events, {
+      getLesson,
+      group,
+      excludeSessionId: session.id,
+    })
+    const after = computeProgress(sessions, events, { getLesson, group })
     return diffProgress(before, after)
   }, [ready, session, sessions, events])
 

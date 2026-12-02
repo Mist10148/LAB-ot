@@ -2,7 +2,9 @@ import { useMemo } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { getLesson } from '@/content'
 import type { LabEvent } from '@/features/assessment/events'
+import { useAuth } from '@/lib/auth'
 import { db, type SessionRecord } from '@/lib/db'
+import { useSettings } from '@/lib/settings'
 import { computeProgress, type ChallengeProgress } from './progress'
 
 const EMPTY_S: SessionRecord[] = []
@@ -23,10 +25,18 @@ export function useChallengeData(): {
   }
 }
 
+/** The group this phone is set to (Settings), so groups sharing a phone stay separate. */
+export function useCurrentGroup(): { name: string; classId?: string | null } | undefined {
+  const name = useSettings((s) => s.groupName).trim()
+  const classId = useAuth((a) => a.classId)
+  return useMemo(() => (name ? { name, classId } : undefined), [name, classId])
+}
+
 export function useChallenge(): ChallengeProgress & { ready: boolean } {
   const { sessions, events, ready } = useChallengeData()
+  const group = useCurrentGroup()
   return useMemo(
-    () => ({ ...computeProgress(sessions, events, { getLesson }), ready }),
-    [sessions, events, ready],
+    () => ({ ...computeProgress(sessions, events, { getLesson, group }), ready }),
+    [sessions, events, ready, group],
   )
 }
