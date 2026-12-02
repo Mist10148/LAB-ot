@@ -13,7 +13,7 @@ export type WorkerIn =
 export type WorkerOut =
   | { type: 'ready'; backend: string }
   | { type: 'error'; message: string }
-  | { type: 'result'; id: number; detections: Detection[]; ms: number; width: number; height: number }
+  | { type: 'result'; id: number; detections: Detection[]; ms: number; width: number; height: number; failed?: boolean }
 
 let session: ort.InferenceSession | null = null
 let labels: string[] = []
@@ -74,10 +74,16 @@ async function detect(msg: Extract<WorkerIn, { type: 'detect' }>) {
 }
 
 self.onmessage = async (e: MessageEvent<WorkerIn>) => {
+  const msg = e.data
   try {
-    if (e.data.type === 'init') await init(e.data)
-    else if (e.data.type === 'detect') await detect(e.data)
+    if (msg.type === 'init') await init(msg)
+    else if (msg.type === 'detect') await detect(msg)
   } catch (err) {
-    post({ type: 'error', message: err instanceof Error ? err.message : String(err) })
+    if (msg.type === 'init') {
+      post({ type: 'error', message: err instanceof Error ? err.message : String(err) })
+    } else {
+      // One bad frame must not mark the whole detector as broken.
+      post({ type: 'result', id: msg.id, detections: [], ms: 0, width: 0, height: 0, failed: true })
+    }
   }
 }

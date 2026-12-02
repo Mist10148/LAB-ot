@@ -8,21 +8,43 @@ export const MODEL_URL: string =
 
 export type DetectorStatus = 'idle' | 'loading' | 'ready' | 'error'
 
+/** A detector result older than this is too stale to prove something is absent. */
+export const FRESH_MS = 3000
+
 interface LabelsFile {
   labels: string[]
   imgsz: number
 }
 
+/** What the rule engine needs to trust an "absent" check. */
+export interface DetectorHealth {
+  ready: boolean
+  fresh: boolean
+  labels: ReadonlySet<string>
+}
+
+export function sameCounts(a: ReadonlyMap<string, number>, b: ReadonlyMap<string, number>): boolean {
+  if (a.size !== b.size) return false
+  for (const [k, v] of a) if (b.get(k) !== v) return false
+  return true
+}
+
 /**
  * Runs detection on a <video> element. The interval auto-tunes to the measured
  * inference time (P2-09): slow phones run less often instead of freezing.
+ * State only changes when something visible changes, so pages don't re-render
+ * on every frame for nothing.
  */
 export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
   const workerRef = useRef<Worker | null>(null)
+  const loadRef = useRef<Promise<void> | null>(null)
   const confirmer = useRef(new FrameConfirmer())
+  const loopGen = useRef(0)
   const runningRef = useRef(false)
   const busyRef = useRef(false)
   const readyRef = useRef(false)
+  const lastResultAt = useRef(0)
+  const labelsRef = useRef<ReadonlySet<string>>(new Set())
   const seq = useRef(0)
   const [status, setStatus] = useState<DetectorStatus>('idle')
   const [backend, setBackend] = useState<string | null>(null)
@@ -33,46 +55,77 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
   const [error, setError] = useState<string | null>(null)
   const msRef = useRef(200)
 
-  const load = useCallback(async () => {
-    if (workerRef.current) return
-    setStatus('loading')
-    try {
-      const meta = (await (await fetch(MODEL_URL.replace(/\.onnx$/, '.labels.json'))).json()) as LabelsFile
-      const worker = new Worker(new URL('./detector.worker.ts', import.meta.url), { type: 'module' })
-      workerRef.current = worker
-      worker.onmessage = (e: MessageEvent<WorkerOut>) => {
-        const msg = e.data
-        if (msg.type === 'ready') {
-          readyRef.current = true
-          setBackend(msg.backend)
-          setStatus('ready')
-        } else if (msg.type === 'error') {
-          setError(msg.message)
-          setStatus('error')
-          busyRef.current = false
-        } else if (msg.type === 'result') {
-          busyRef.current = false
-          msRef.current = msg.ms
-          setMs(Math.round(msg.ms))
-          setDetections(msg.detections)
-          setFrameSize({ width: msg.width, height: msg.height })
-          confirmer.current.push(msg.detections)
-          setConfirmed(confirmer.current.confirmed())
-        }
-      }
-      const init: WorkerIn = {
-        type: 'init',
-        modelUrl: new URL(MODEL_URL, location.href).href,
-        labels: meta.labels,
-        size: meta.imgsz,
-        wasmPaths: new URL('/ort/', location.href).href,
-      }
-      worker.postMessage(init)
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
-      setStatus('error')
-    }
+  const teardown = useCallback(() => {
+    workerRef.current?.terminate()
+    workerRef.current = null
+    loadRef.current = null
+    readyRef.current = false
+    busyRef.current = false
   }, [])
+
+  const load = useCallback((): Promise<void> => {
+    // Share one in-flight load between quick repeated calls.
+    if (loadRef.current) return loadRef.current
+    const p = (async () => {
+      setStatus('loading')
+      setError(null)
+      try {
+        const res = await fetch(MODEL_URL.replace(/\.onnx$/, '.labels.json'))
+        if (!res.ok) throw new Error(`Model labels not found (${res.status})`)
+        const meta = (await res.json()) as LabelsFile
+        labelsRef.current = new Set(meta.labels)
+        const worker = new Worker(new URL('./detector.worker.ts', import.meta.url), { type: 'module' })
+        workerRef.current = worker
+        worker.onmessage = (e: MessageEvent<WorkerOut>) => {
+          if (workerRef.current !== worker) return
+          const msg = e.data
+          if (msg.type === 'ready') {
+            readyRef.current = true
+            setBackend(msg.backend)
+            setStatus('ready')
+          } else if (msg.type === 'error') {
+            setError(msg.message)
+            setStatus('error')
+            teardown() // allow load() to retry
+          } else if (msg.type === 'result') {
+            busyRef.current = false
+            if (msg.failed) return
+            lastResultAt.current = performance.now()
+            msRef.current = msg.ms
+            const rounded = Math.round(msg.ms / 10) * 10
+            setMs((prev) => (prev === rounded ? prev : rounded))
+            setDetections(msg.detections)
+            setFrameSize((prev) =>
+              prev.width === msg.width && prev.height === msg.height ? prev : { width: msg.width, height: msg.height },
+            )
+            confirmer.current.push(msg.detections)
+            const next = confirmer.current.confirmed()
+            setConfirmed((prev) => (sameCounts(prev, next) ? prev : next))
+          }
+        }
+        worker.onerror = (ev) => {
+          if (workerRef.current !== worker) return
+          setError(ev.message || 'Detector worker failed')
+          setStatus('error')
+          teardown()
+        }
+        const init: WorkerIn = {
+          type: 'init',
+          modelUrl: new URL(MODEL_URL, location.href).href,
+          labels: meta.labels,
+          size: meta.imgsz,
+          wasmPaths: new URL('/ort/', location.href).href,
+        }
+        worker.postMessage(init)
+      } catch (e) {
+        setError(e instanceof Error ? e.message : String(e))
+        setStatus('error')
+        teardown()
+      }
+    })()
+    loadRef.current = p
+    return p
+  }, [teardown])
 
   const detectOnce = useCallback(async () => {
     const video = videoRef.current
@@ -89,11 +142,20 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
     }
   }, [videoRef])
 
+  const reset = useCallback(() => {
+    confirmer.current.reset()
+    lastResultAt.current = 0
+    setConfirmed((prev) => (prev.size ? new Map() : prev))
+    setDetections((prev) => (prev.length ? [] : prev))
+  }, [])
+
   const start = useCallback(() => {
     if (runningRef.current) return
     runningRef.current = true
+    const gen = ++loopGen.current
     const loop = async () => {
-      if (!runningRef.current) return
+      // A stop() + start() pair gets a new generation; old loops exit.
+      if (!runningRef.current || gen !== loopGen.current) return
       if (!document.hidden) await detectOnce()
       // Auto-tune: wait about twice the last inference time (100 ms – 1 s).
       const wait = Math.min(1000, Math.max(100, msRef.current * 2))
@@ -104,22 +166,28 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
 
   const stop = useCallback(() => {
     runningRef.current = false
-  }, [])
+    loopGen.current++
+    reset()
+  }, [reset])
 
-  const reset = useCallback(() => {
-    confirmer.current.reset()
-    setConfirmed(new Map())
-    setDetections([])
-  }, [])
+  /** Snapshot for rule checks: is the detector trustworthy right now? */
+  const health = useCallback(
+    (): DetectorHealth => ({
+      ready: readyRef.current && runningRef.current,
+      fresh: lastResultAt.current > 0 && performance.now() - lastResultAt.current < FRESH_MS,
+      labels: labelsRef.current,
+    }),
+    [],
+  )
 
   useEffect(
     () => () => {
       runningRef.current = false
-      workerRef.current?.terminate()
-      workerRef.current = null
+      loopGen.current++
+      teardown()
     },
-    [],
+    [teardown],
   )
 
-  return { status, backend, detections, confirmed, frameSize, ms, error, load, start, stop, detectOnce, reset }
+  return { status, backend, detections, confirmed, frameSize, ms, error, load, start, stop, detectOnce, reset, health }
 }
