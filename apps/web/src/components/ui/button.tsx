@@ -7,10 +7,11 @@ type Size = 'sm' | 'md' | 'lg'
 
 const variants: Record<Variant, string> = {
   primary:
-    'bg-brand-700 text-white shadow-soft hover:bg-brand-600 active:bg-brand-800 dark:bg-brand-400 dark:text-brand-950 dark:hover:bg-brand-300',
-  secondary: 'bg-sun-300 text-slate-900 shadow-soft hover:bg-sun-400 active:bg-sun-500',
+    'bg-gradient-to-b from-brand-600 to-brand-700 text-white shadow-soft hover:from-brand-500 hover:to-brand-700 active:to-brand-800 dark:from-sun-300 dark:to-sun-400 dark:text-brand-950 dark:hover:from-sun-200',
+  secondary:
+    'bg-sun-300 text-brand-950 shadow-soft hover:bg-sun-400 active:bg-sun-500 dark:bg-sun-300',
   outline:
-    'border-2 border-brand-600 bg-surface text-accent-ink hover:bg-brand-50 dark:border-brand-400 dark:hover:bg-brand-950/60',
+    'border-2 border-line bg-surface text-ink hover:border-brand-400 hover:bg-brand-50 dark:hover:border-sun-400 dark:hover:bg-surface-2',
   ghost: 'text-ink-muted hover:bg-surface-2 hover:text-ink',
   danger: 'bg-danger text-white shadow-soft hover:opacity-90',
   success: 'bg-ok text-white shadow-soft hover:opacity-90',
@@ -34,7 +35,7 @@ export function buttonClasses(
 ) {
   return cn(
     'inline-flex select-none items-center justify-center gap-2 rounded-2xl font-semibold transition-[background-color,transform,box-shadow] duration-150 active:scale-[0.98]',
-    'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-400/50',
+    'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sun-400/60',
     'disabled:cursor-not-allowed disabled:opacity-50',
     variants[variant],
     sizes[size],

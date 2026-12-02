@@ -4,22 +4,31 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Sinag Lab design tokens.
- * Brand: deep teal (science, calm). Accent: "sinag" sun amber (warmth, rewards).
+ * Sinag Lab design tokens: "warm sunrise".
+ * Brand: sunrise coral (warm, energetic; white text passes AA on 700).
+ * Accent: "sinag" sun amber (highlights, rewards). Lagoon teal: science details.
+ * Neutrals are warm in light mode; dark mode is a deep indigo night with glowing amber.
  * Surfaces and text are semantic variables so light and dark themes swap in one place.
  */
 @theme {
-  --color-brand-50: #effcf9;
-  --color-brand-100: #c9f6ec;
-  --color-brand-200: #94ecda;
-  --color-brand-300: #57dbc4;
-  --color-brand-400: #26c1aa;
-  --color-brand-500: #0ea591;
-  --color-brand-600: #098577;
-  --color-brand-700: #0c6a60;
-  --color-brand-800: #0f554e;
-  --color-brand-900: #114742;
-  --color-brand-950: #032a28;
+  --color-brand-50: #fff5ef;
+  --color-brand-100: #ffe6d6;
+  --color-brand-200: #ffc9aa;
+  --color-brand-300: #ffa474;
+  --color-brand-400: #fb7c45;
+  --color-brand-500: #f2592a;
+  --color-brand-600: #dc431c;
+  --color-brand-700: #b53418;
+  --color-brand-800: #8f2d19;
+  --color-brand-900: #742819;
+  --color-brand-950: #3f110a;
+
+  --color-lagoon-50: #effcf9;
+  --color-lagoon-100: #c9f6ec;
+  --color-lagoon-300: #57dbc4;
+  --color-lagoon-500: #0ea591;
+  --color-lagoon-700: #0c6a60;
+  --color-lagoon-900: #114742;
 
   --color-sun-50: #fffaeb;
   --color-sun-100: #fff0c6;
@@ -42,8 +51,9 @@
   --radius-2xl: 1.25rem;
   --radius-3xl: 1.75rem;
 
-  --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px -4px rgb(15 23 42 / 0.08);
-  --shadow-lift: 0 2px 4px rgb(15 23 42 / 0.05), 0 12px 32px -8px rgb(15 23 42 / 0.16);
+  /* Warm-tinted, layered shadows (they read as light, not grey smudges). */
+  --shadow-soft: 0 1px 2px rgb(66 32 12 / 0.05), 0 6px 20px -6px rgb(66 32 12 / 0.1);
+  --shadow-lift: 0 2px 6px rgb(66 32 12 / 0.06), 0 18px 40px -12px rgb(66 32 12 / 0.22);
 
   --animate-pop: pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
   --animate-rise: rise 360ms ease-out both;
@@ -95,26 +105,28 @@
 :root {
   color-scheme: light;
   -webkit-tap-highlight-color: transparent;
-  --canvas: #f5f7f6;
+  --canvas: #fbf7f2;
   --surface: #ffffff;
-  --surface-2: #eef2f1;
-  --line: #dde4e2;
-  --ink: #0f1a19;
-  --ink-muted: #4b5b59;
-  --ink-soft: #5f6f6d; /* 4.7:1 on surface-2, AA for small text (P8-08) */
-  --accent-ink: #0c6a60;
+  --surface-2: #f6efe7;
+  --line: #ebe1d6;
+  --ink: #1f1510;
+  --ink-muted: #594a40;
+  --ink-soft: #6b5c52; /* 5.4:1 on surface-2, AA for small text (P8-08) */
+  --accent-ink: #b53418; /* 5.9:1 on white */
+  --glow: rgb(255 170 90 / 0.22);
 }
 
 .dark {
   color-scheme: dark;
-  --canvas: #0a1312;
-  --surface: #111d1c;
-  --surface-2: #182826;
-  --line: #243835;
-  --ink: #e8f1ef;
-  --ink-muted: #a6b8b5;
-  --ink-soft: #869a97; /* 5.2:1 on dark surface-2 */
-  --accent-ink: #57dbc4;
+  --canvas: #0c0e1d;
+  --surface: #141831;
+  --surface-2: #1b2040;
+  --line: #2a3059;
+  --ink: #eef0fb;
+  --ink-muted: #b4b9da;
+  --ink-soft: #9096c4; /* 5.3:1 on dark surface-2 */
+  --accent-ink: #ffb27a; /* glowing amber */
+  --glow: rgb(255 150 80 / 0.12);
 }
 
 html,
@@ -127,11 +139,21 @@ body {
   @apply bg-canvas text-ink antialiased;
   font-size: 16px;
   font-feature-settings: 'cv11', 'ss01';
+  /* A soft sunrise glow in the top corner, fixed behind the content. */
+  background-image: radial-gradient(1100px 520px at 100% -8%, var(--glow), transparent 70%);
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 /* One consistent, visible focus ring for keyboard users. */
 :focus-visible {
-  outline: 3px solid var(--color-brand-400);
+  outline: 3px solid var(--color-sun-400);
   outline-offset: 2px;
 }
 
@@ -142,16 +164,24 @@ body {
   padding-top: env(safe-area-inset-top);
 }
 
-/* Subtle sunlight wash used behind hero sections. */
+/* Sunrise gradient behind hero sections (white text stays AA on every stop). */
 @utility bg-sinag {
   background-image:
-    radial-gradient(120% 90% at 100% 0%, rgb(255 180 32 / 0.35) 0%, transparent 55%),
-    linear-gradient(
-      135deg,
-      var(--color-brand-700) 0%,
-      var(--color-brand-900) 60%,
-      var(--color-brand-950) 100%
-    );
+    radial-gradient(110% 90% at 100% 0%, rgb(255 196 92 / 0.5) 0%, transparent 55%),
+    linear-gradient(135deg, #4a1a0e 0%, var(--color-brand-800) 45%, #b8401b 100%);
+}
+/* At night the hero is a deep indigo sky with the sun just rising. */
+.dark .bg-sinag {
+  background-image:
+    radial-gradient(110% 90% at 100% 0%, rgb(255 150 70 / 0.42) 0%, transparent 55%),
+    linear-gradient(135deg, #12153a 0%, #2a1f5c 55%, #5a2752 100%);
+}
+
+/* Frosted surface for sticky bars and floating panels. */
+@utility glass {
+  background-color: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: saturate(1.4) blur(14px);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -176,7 +206,7 @@ body {
     --ink: #000;
     --ink-muted: #27272a;
     --ink-soft: #52525b;
-    --accent-ink: #0c6a60;
+    --accent-ink: #b53418;
   }
   body {
     background: white;
