@@ -1,0 +1,75 @@
+# Demo Day Script
+
+The pitch and live demo flow for Code 99 Demo Day: **10–15 minutes**, followed by **2 minutes of Q&A**. Each segment is mapped to the judging criteria.
+
+> Related: [PRD §12.3](PRD.md#123-hackathon-metrics-judging-alignment) · [HACKATHON-SUBMISSION](HACKATHON-SUBMISSION.md) · [modules/red-cabbage-ph.md](modules/red-cabbage-ph.md)
+
+---
+
+## 1. Roles on stage
+
+| Role | Does |
+|------|------|
+| **Narrator** | Speaks the story and the problem, and makes transitions |
+| **Student actors (2)** | Do the experiment at the demo table, holding the phone on a stand |
+| **Teacher actor** | Shows the dashboard on the laptop (projected) |
+| **Tech backup** | Watches the devices, switches to the backup phone or backup video if needed |
+
+The phone screen is mirrored to the projector (screen cast or USB mirroring). The laptop shows the dashboard.
+
+## 2. Timeline (target 13 minutes)
+
+| Time | Segment | What happens | Criteria hit |
+|------|---------|--------------|--------------|
+| 0:00–1:30 | **Hook and problem** | "Only 2,809 of 7,490 public high schools had a science lab." Show a photo of a classroom with no lab (original photo). One teacher, 45 students, 8 groups. | Impact |
+| 1:30–2:30 | **Solution in one sentence** | "Sinag Lab is an AI lab partner. Point your phone at your experiment, and it checks your real work, keeps you safe, and helps you think, in your own language." Show the four modes on one slide. | Originality |
+| 2:30–4:30 | **Live demo 1: Improvised Mode** | The students place cups on the reference card. AR labels appear ("Cup → beaker"). The materials checklist ticks off. Baking soda is "missing". | Functionality, Technical |
+| 4:30–5:30 | **Predict and safety** | Prediction for calamansi: the student picks pink-red. A safety card appears ("Never taste"). They acknowledge it. | Functionality, Impact |
+| 5:30–6:30 | **Check my step** | Add calamansi, then tap Check → color reading "pink-red, acidic, about pH 2–3" → prediction correct → Safety Star. | Technical |
+| 6:30–7:30 | **Mistake and self-correction** | Cup C has too little extract → **Not yet**. The student fixes it → Correct. A self-correction is logged. | Originality (process assessment) |
+| 7:30–8:30 | **Fill the gap** | The student taps "Add virtual baking soda". A virtual cup appears beside the real ones and turns blue-green. | Originality |
+| 8:30–9:45 | **AI Teacher** | The student asks by voice in Filipino: *"Bakit hindi nagbago ang kulay?"* The AI replies with a guiding question about the actual cup. Then a Hiligaynon chat exchange shown on screen. | Originality, Technical |
+| 9:45–10:30 | **Offline moment** | Turn on airplane mode → the next check still works, and the AI panel shows saved hints. | Technical, Impact |
+| 10:30–11:30 | **Teacher dashboard** | Live grid with Group 3 finished. Process scores by criterion, common mistakes, competency mapping. | Functionality, Impact |
+| 11:30–12:15 | **(Stretch) Paper Mode** | A drawn circuit is scanned and the bulb lights up in AR. *Skip if not built.* | Originality |
+| 12:15–13:00 | **Tech and impact close** | Architecture in one slide (on-device YOLO, color correction, rules first and AI second, provider-agnostic AI, offline sync). Pilot results (*g*), roadmap, and the closing line. | Technical, Impact, Presentation |
+
+**Closing line:** *"No lab? No problem. With Sinag Lab, every Filipino student can do real science safely, guided, and in their own language."*
+
+## 3. Pre-demo setup checklist
+
+- [ ] Demo phone charged; APK installed; app opened once online (models and lessons cached)
+- [ ] Backup phone set up the same way
+- [ ] Laptop: dashboard logged in, class created, group joined
+- [ ] Phone stand, good light at the demo table (bring a small LED lamp)
+- [ ] Materials: 5 labelled cups, extract (made that morning), calamansi, vinegar, water, soap solution; baking soda **left out** on purpose for the fill-the-gap moment
+- [ ] Printed reference card, marker mat, paper circuit (if Paper Mode is built)
+- [ ] Paper towels; small tray for spills
+- [ ] Screen mirroring tested with the venue projector
+- [ ] Mobile hotspot as a backup for venue Wi-Fi
+- [ ] **Backup video** of the full demo on the laptop and on a USB drive
+
+## 4. Fallback plan
+
+| Problem | Switch to |
+|---------|-----------|
+| Detection fails in venue light | Use the LED lamp; then "I have this" manual confirmation; mention multi-frame confirmation |
+| Color reading uncertain | Adjust the angle and light; then show a pre-recorded reading clip |
+| AI provider slow or down | Toggle to the alternative provider (env already set on a second function), or show offline hints and say so honestly |
+| Voice not recognized | Type the same question |
+| WebXR fails | Marker mat, then 3D view |
+| Phone crashes | Backup phone (already at the same step) |
+| Everything fails | Play the backup video and narrate live |
+
+## 5. Q&A preparation (likely questions)
+
+| Question | Key points for the answer |
+|----------|---------------------------|
+| How accurate is the detection? | Give the test-set mAP and recall on unseen photos; multi-frame confirmation; manual fallback; plans for more data |
+| What if the camera reads the color wrong? | White reference card, Lab/ΔE, ranges not exact pH, uncertainty prompt, color accuracy result |
+| Is the AI giving students answers? | Hint ladder, answer keys excluded, Socratic compliance result |
+| Privacy of children? | No faces sent, crop and blur, no names, aligned with DepEd's AI guidelines and the Data Privacy Act |
+| Cost to schools? | Free PWA, runs on existing phones, kit under ₱150 per class, AI only on demand |
+| Doesn't DepEd restrict phones in class? | It is a teacher-directed academic activity; one phone per group |
+| Did you use AI to code? | Yes, as an assistant (disclosed in CREDITS). The design and implementation are ours, and we can explain every module |
+| What's next? | More lessons, lesson builder, community library, offline small language model, division pilots |
