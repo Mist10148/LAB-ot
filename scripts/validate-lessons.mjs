@@ -125,6 +125,18 @@ for (const d of lessonDirs) {
   // Lesson and Finder catalog must agree on grade band and on whether a lesson exists.
   const entry = catalog.experiments.find((e) => e.id === lesson.id)
   if (entry && !entry.hasLesson) err(where, 'catalog entry says hasLesson: false')
+  if (entry) {
+    const same = (a, b) => a.length === b.length && a.every((x) => b.includes(x))
+    if (!same([...entry.grades].sort(), [...lesson.gradeLevels].sort()))
+      err(where, `grades ${lesson.gradeLevels} differ from the catalog (${entry.grades})`)
+    // The Finder's "required" list must be exactly the lesson's required materials.
+    const lessonRequired = lesson.materials.filter((m) => m.required).map((m) => m.materialIds[0])
+    if (!same([...new Set(lessonRequired)], [...new Set(entry.required)]))
+      err(
+        where,
+        `required materials [${lessonRequired}] differ from the catalog [${entry.required}]`,
+      )
+  }
 
   for (const step of steps) {
     const w = where + '#' + step.id

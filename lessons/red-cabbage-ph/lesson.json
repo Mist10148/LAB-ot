@@ -19,11 +19,11 @@
   "materials": [
     { "id": "container", "materialIds": ["container_clear"], "name": { "en": "Clear cups (A to E)", "fil": "Malinaw na baso (A hanggang E)", "hil": "Matin-aw nga baso (A tubtob E)" }, "quantity": 5, "required": true },
     { "id": "extract", "materialIds": ["red_cabbage"], "name": { "en": "Red cabbage extract", "fil": "Katas ng pulang repolyo", "hil": "Duga sang pula nga repolyo" }, "quantity": 1, "required": true },
-    { "id": "acid1", "materialIds": ["citrus"], "name": { "en": "Calamansi juice", "fil": "Katas ng kalamansi", "hil": "Duga sang lemonsito" }, "quantity": 1, "required": true },
+    { "id": "acid1", "materialIds": ["citrus"], "name": { "en": "Calamansi juice", "fil": "Katas ng kalamansi", "hil": "Duga sang lemonsito" }, "quantity": 1, "required": false },
     { "id": "acid2", "materialIds": ["vinegar"], "name": { "en": "Vinegar", "fil": "Suka", "hil": "Suka" }, "quantity": 1, "required": true },
     { "id": "neutral", "materialIds": ["water"], "name": { "en": "Clean water", "fil": "Malinis na tubig", "hil": "Limpyo nga tubig" }, "quantity": 1, "required": true },
     { "id": "base1", "materialIds": ["baking_soda"], "name": { "en": "Baking soda solution", "fil": "Tubig na may baking soda", "hil": "Tubig nga may baking soda" }, "quantity": 1, "required": true },
-    { "id": "base2", "materialIds": ["soap"], "name": { "en": "Laundry soap solution", "fil": "Tubig na may sabong panlaba", "hil": "Tubig nga may habon panglaba" }, "quantity": 1, "required": true },
+    { "id": "base2", "materialIds": ["soap"], "name": { "en": "Laundry soap solution", "fil": "Tubig na may sabong panlaba", "hil": "Tubig nga may habon panglaba" }, "quantity": 1, "required": false },
     { "id": "stirrer", "materialIds": ["spoon"], "name": { "en": "Spoon or dropper", "fil": "Kutsara o dropper", "hil": "Kutsara ukon dropper" }, "quantity": 1, "required": false },
     { "id": "card", "materialIds": ["reference_card"], "name": { "en": "White paper or reference card", "fil": "Puting papel o reference card", "hil": "Puti nga papel ukon reference card" }, "quantity": 1, "required": false }
   ],
