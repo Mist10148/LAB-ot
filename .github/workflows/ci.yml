@@ -23,10 +23,45 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lessons:validate
+      - name: Lesson validator is up to date with the schema
+        run: npm run lessons:validator && git diff --exit-code apps/web/src/content/validateLesson.gen.js
+      - run: npx prettier --check .
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - run: npm run check:secrets
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: apps/web/dist
+          retention-days: 3
+
+  e2e:
+    needs: web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: apps/web/dist
+      - run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+          retention-days: 7
 
   edge-functions:
     runs-on: ubuntu-latest
