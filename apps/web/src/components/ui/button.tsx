@@ -1,4 +1,5 @@
 import { forwardRef, type ButtonHTMLAttributes } from 'react'
+import { Link, type LinkProps } from 'react-router'
 import { cn } from '@/lib/utils'
 
 type Variant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'success'
@@ -19,31 +20,35 @@ const sizes: Record<Size, string> = {
   lg: 'min-h-14 px-6 text-lg',
 }
 
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface StyleProps {
   variant?: Variant
   size?: Size
   block?: boolean
 }
 
+export function buttonClasses({ variant = 'primary', size = 'md', block }: StyleProps, className?: string) {
+  return cn(
+    'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors',
+    'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/40',
+    'disabled:cursor-not-allowed disabled:opacity-50',
+    variants[variant],
+    sizes[size],
+    block && 'w-full',
+    className,
+  )
+}
+
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, StyleProps {}
+
 /** Large, high-contrast button. Touch targets are at least 40–56 px (NFR-15). */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { className, variant = 'primary', size = 'md', block, type = 'button', ...props },
+  { className, variant, size, block, type = 'button', ...props },
   ref,
 ) {
-  return (
-    <button
-      ref={ref}
-      type={type}
-      className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors',
-        'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/40',
-        'disabled:cursor-not-allowed disabled:opacity-50',
-        variants[variant],
-        sizes[size],
-        block && 'w-full',
-        className,
-      )}
-      {...props}
-    />
-  )
+  return <button ref={ref} type={type} className={buttonClasses({ variant, size, block }, className)} {...props} />
 })
+
+/** A link styled as a button (one focus stop, valid HTML: no <button> inside <a>). */
+export function ButtonLink({ className, variant, size, block, ...props }: LinkProps & StyleProps) {
+  return <Link className={buttonClasses({ variant, size, block }, className)} {...props} />
+}
