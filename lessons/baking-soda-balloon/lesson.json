@@ -1,0 +1,200 @@
+{
+  "$comment": "Baking soda + vinegar balloon lesson (gas production as evidence of a chemical reaction). FIL/HIL text is a first draft for native-speaker review.",
+  "id": "baking-soda-balloon",
+  "version": 1,
+  "title": { "en": "Baking Soda Balloon", "fil": "Lobo ng Baking Soda", "hil": "Lobo sang Baking Soda" },
+  "summary": {
+    "en": "Mix baking soda and vinegar in a bottle and use the gas to blow up a balloon.",
+    "fil": "Paghaluin ang baking soda at suka sa bote at gamitin ang gas para palakihin ang lobo.",
+    "hil": "Sagula ang baking soda kag suka sa bote kag gamiton ang gas para padakuon ang lobo."
+  },
+  "subject": "chemistry",
+  "gradeLevels": [6, 10],
+  "durationMinutes": 30,
+  "modes": ["full_kit", "improvised", "virtual"],
+  "competencies": [
+    { "framework": "MATATAG", "grade": 10, "quarter": 3, "code": null, "text": { "en": "Describe the indicators for a chemical reaction such as color change, formation of a precipitate, and release of gas (verify wording)" } },
+    { "framework": "MATATAG", "grade": 6, "quarter": 1, "code": null, "text": { "en": "Explain why physical changes are reversible and chemical changes are irreversible (verify wording)" } }
+  ],
+  "materials": [
+    { "id": "bottle", "materialIds": ["bottle"], "name": { "en": "Empty plastic bottle", "fil": "Walang lamang plastik na bote", "hil": "Wala sulod nga plastik nga bote" }, "quantity": 1, "required": true },
+    { "id": "soda", "materialIds": ["baking_soda"], "name": { "en": "Baking soda (2 teaspoons)", "fil": "Baking soda (2 kutsarita)", "hil": "Baking soda (2 ka kutsarita)" }, "quantity": 1, "required": true },
+    { "id": "vinegar", "materialIds": ["vinegar"], "name": { "en": "Vinegar (1/3 cup)", "fil": "Suka (1/3 tasa)", "hil": "Suka (1/3 tasa)" }, "quantity": 1, "required": true },
+    { "id": "balloon", "materialIds": ["balloon", "plastic_bag"], "name": { "en": "Balloon", "fil": "Lobo", "hil": "Lobo" }, "quantity": 1, "required": true },
+    { "id": "spoon", "materialIds": ["spoon"], "name": { "en": "Spoon", "fil": "Kutsara", "hil": "Kutsara" }, "quantity": 1, "required": true },
+    { "id": "funnel", "materialIds": ["funnel"], "name": { "en": "Funnel (or rolled paper)", "fil": "Embudo (o inirolyong papel)", "hil": "Embudo (ukon ginlukot nga papel)" }, "quantity": 1, "required": false }
+  ],
+  "predictions": [
+    {
+      "id": "pred-balloon",
+      "type": "choice",
+      "prompt": { "en": "What will happen to the balloon when the baking soda falls into the vinegar?", "fil": "Ano ang mangyayari sa lobo kapag nahulog ang baking soda sa suka?", "hil": "Ano ang matabo sa lobo kon mahulog ang baking soda sa suka?" },
+      "options": [
+        { "id": "inflate", "label": { "en": "It will blow up", "fil": "Lalaki ito", "hil": "Magadaku ini" } },
+        { "id": "nothing", "label": { "en": "Nothing will happen", "fil": "Walang mangyayari", "hil": "Wala sang matabo" } },
+        { "id": "shrink", "label": { "en": "It will shrink", "fil": "Liliit ito", "hil": "Magagamay ini" } }
+      ],
+      "answer": "inflate",
+      "explain": { "en": "Baking soda and vinegar react and make carbon dioxide gas. The gas fills the balloon.", "fil": "Nagre-react ang baking soda at suka at gumagawa ng carbon dioxide gas na pumupuno sa lobo.", "hil": "Nagareact ang baking soda kag suka kag nagahimo sang carbon dioxide gas nga nagapuno sa lobo." }
+    },
+    {
+      "id": "pred-cause",
+      "type": "choice",
+      "prompt": { "en": "What will fill the balloon?", "fil": "Ano ang pupuno sa lobo?", "hil": "Ano ang magpuno sa lobo?" },
+      "options": [
+        { "id": "gas", "label": { "en": "A new gas made by the reaction", "fil": "Bagong gas mula sa reaksiyon", "hil": "Bag-o nga gas halin sa reaksyon" } },
+        { "id": "liquid", "label": { "en": "Vinegar moving up", "fil": "Umaakyat na suka", "hil": "Nagasaka nga suka" } },
+        { "id": "air", "label": { "en": "Air from outside", "fil": "Hangin mula sa labas", "hil": "Hangin halin sa guwa" } }
+      ],
+      "answer": "gas",
+      "explain": { "en": "A gas that was not there before is a sign of a chemical reaction.", "fil": "Ang bagong gas ay palatandaan ng kemikal na reaksiyon.", "hil": "Ang bag-o nga gas isa ka tanda sang kemikal nga reaksyon." }
+    }
+  ],
+  "reflections": [
+    {
+      "id": "refl-evidence",
+      "type": "multi",
+      "prompt": { "en": "What showed you that a chemical reaction happened?", "fil": "Ano ang nagpakita na may kemikal na reaksiyon?", "hil": "Ano ang nagpakita nga may kemikal nga reaksyon?" },
+      "options": [
+        { "id": "bubbles", "label": { "en": "Bubbles / fizzing", "fil": "Mga bula", "hil": "Mga bula" } },
+        { "id": "balloon", "label": { "en": "The balloon filled with gas", "fil": "Napuno ng gas ang lobo", "hil": "Napuno sang gas ang lobo" } },
+        { "id": "color", "label": { "en": "The bottle changed color", "fil": "Nagbago ang kulay ng bote", "hil": "Nagbag-o ang kolor sang bote" } }
+      ],
+      "answer": ["bubbles", "balloon"]
+    },
+    {
+      "id": "refl-reverse",
+      "type": "short",
+      "prompt": { "en": "Can you turn the gas back into baking soda and vinegar? Why or why not?", "fil": "Maibabalik mo ba ang gas sa baking soda at suka? Bakit?", "hil": "Mabalik mo bala ang gas sa baking soda kag suka? Ngaa?" }
+    }
+  ],
+  "safety": {
+    "notes": {
+      "no-taste": { "text": { "en": "Never taste the mixture.", "fil": "Huwag tikman ang halo.", "hil": "Indi pagtilawan ang sagol." }, "icon": "🚫👅" },
+      "eyes": { "text": { "en": "Keep the bottle away from faces. Do not squeeze the balloon.", "fil": "Ilayo ang bote sa mukha. Huwag pisilin ang lobo.", "hil": "Ilayo ang bote sa nawong. Indi pagpislita ang lobo." }, "icon": "👀" },
+      "wipe-spills": { "text": { "en": "Wipe spills right away.", "fil": "Punasan agad ang natapon.", "hil": "Punasan dayon ang natuga." }, "icon": "🧻" }
+    },
+    "forbidden": ["bleach_bottle"]
+  },
+  "stages": [
+    {
+      "stage": "prepare",
+      "steps": [
+        {
+          "id": "prep-bottle",
+          "title": { "en": "Get the bottle ready", "fil": "Ihanda ang bote", "hil": "Ihanda ang bote" },
+          "instruction": { "en": "Place an empty, clean plastic bottle on the table where the camera can see it.", "fil": "Ilagay ang malinis at walang lamang bote sa mesa kung saan ito makikita ng camera.", "hil": "Ibutang ang limpyo kag wala sulod nga bote sa lamesa diin makita ini sang camera." },
+          "materials": ["bottle"],
+          "checks": [
+            { "id": "bottle-present", "type": "present", "material": "bottle", "fail": { "en": "I can't see the bottle. Put it in the middle of the camera view.", "fil": "Hindi ko makita ang bote. Ilagay ito sa gitna.", "hil": "Indi ko makita ang bote. Ibutang ini sa tunga." } },
+            { "id": "no-bleach", "type": "absent", "detectClass": "bleach_bottle", "severity": "unsafe", "fail": { "en": "Stop! Bleach is not allowed. Call your teacher.", "fil": "Tigil! Bawal ang bleach. Tawagin ang guro.", "hil": "Untat! Indi pwede ang bleach. Tawga ang maestra." } }
+          ],
+          "offlineHints": {
+            "bottle-present": {
+              "en": ["Is the bottle standing up and fully in the picture?", "Move the phone back a little and hold it steady."],
+              "fil": ["Nakatayo ba ang bote at buo sa larawan?", "Ilayo nang kaunti ang phone."],
+              "hil": ["Nagatindog bala ang bote kag bug-os sa litrato?", "Ilayo gamay ang phone."]
+            }
+          }
+        },
+        {
+          "id": "prep-balloon",
+          "title": { "en": "Fill the balloon with baking soda", "fil": "Lagyan ng baking soda ang lobo", "hil": "Butangi sang baking soda ang lobo" },
+          "instruction": { "en": "Use a spoon (and a funnel or rolled paper) to put 2 teaspoons of baking soda inside the balloon.", "fil": "Gamit ang kutsara (at embudo), maglagay ng 2 kutsaritang baking soda sa loob ng lobo.", "hil": "Gamit ang kutsara (kag embudo), magbutang sang 2 ka kutsarita nga baking soda sa sulod sang lobo." },
+          "materials": ["soda", "balloon", "spoon", "funnel"],
+          "safetyNotes": ["wipe-spills"],
+          "checks": [
+            { "id": "ack-spills", "type": "ack", "safetyNote": "wipe-spills", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala.", "hil": "Batuna anay ang pahanumdom." } },
+            { "id": "soda-in-balloon", "type": "self_report", "question": { "en": "The baking soda is inside the balloon.", "fil": "Nasa loob na ng lobo ang baking soda.", "hil": "Yara na sa sulod sang lobo ang baking soda." }, "fail": { "en": "Put the baking soda into the balloon first.", "fil": "Ilagay muna ang baking soda sa lobo.", "hil": "Ibutang anay ang baking soda sa lobo." } }
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "predict",
+      "steps": [
+        {
+          "id": "predict-all",
+          "title": { "en": "Make your predictions", "fil": "Gumawa ng hula", "hil": "Maghimo sang tagna" },
+          "instruction": { "en": "What do you think will happen?", "fil": "Ano sa tingin mo ang mangyayari?", "hil": "Ano sa imo panan-aw ang matabo?" },
+          "predictions": ["pred-balloon", "pred-cause"],
+          "checks": []
+        }
+      ]
+    },
+    {
+      "stage": "do",
+      "steps": [
+        {
+          "id": "do-vinegar",
+          "title": { "en": "Pour vinegar into the bottle", "fil": "Ibuhos ang suka sa bote", "hil": "Ibubo ang suka sa bote" },
+          "instruction": { "en": "Pour about 1/3 cup of vinegar into the bottle.", "fil": "Magbuhos ng mga 1/3 tasang suka sa bote.", "hil": "Magbubo sang mga 1/3 tasa nga suka sa bote." },
+          "materials": ["bottle", "vinegar"],
+          "safetyNotes": ["no-taste"],
+          "checks": [
+            { "id": "ack-no-taste", "type": "ack", "safetyNote": "no-taste", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala.", "hil": "Batuna anay ang pahanumdom." } },
+            { "id": "bottle-still-present", "type": "present", "material": "bottle", "fail": { "en": "Keep the bottle in view of the camera.", "fil": "Panatilihing kita ng camera ang bote.", "hil": "Ipabilin nga makita sang camera ang bote." } }
+          ]
+        },
+        {
+          "id": "do-attach",
+          "title": { "en": "Attach the balloon and lift it", "fil": "Ikabit ang lobo at itaas", "hil": "Ikabit ang lobo kag itaas" },
+          "instruction": { "en": "Stretch the balloon over the bottle mouth without spilling the soda. Then lift the balloon so the soda falls in.", "fil": "Iunat ang lobo sa bibig ng bote nang hindi natatapon ang soda. Saka itaas ang lobo para mahulog ang soda.", "hil": "Iunat ang lobo sa baba sang bote nga indi matuga ang soda. Dayon itaas ang lobo para mahulog ang soda." },
+          "materials": ["bottle", "balloon"],
+          "safetyNotes": ["eyes"],
+          "compareWith": "pred-balloon",
+          "checks": [
+            { "id": "ack-eyes", "type": "ack", "safetyNote": "eyes", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala.", "hil": "Batuna anay ang pahanumdom." } },
+            { "id": "after-vinegar", "type": "order", "after": "do-vinegar", "fail": { "en": "Pour the vinegar into the bottle first.", "fil": "Ibuhos muna ang suka sa bote.", "hil": "Ibubo anay ang suka sa bote." } },
+            { "id": "balloon-grew", "type": "self_report", "question": { "en": "The balloon is getting bigger.", "fil": "Lumalaki ang lobo.", "hil": "Nagadaku ang lobo." }, "fail": { "en": "Wait a few seconds and watch the balloon.", "fil": "Maghintay ng ilang segundo at panoorin ang lobo.", "hil": "Maghulat sang pila ka segundo kag tan-awa ang lobo." } }
+          ],
+          "result": { "text": { "en": "The mixture fizzes and the balloon fills with carbon dioxide gas.", "fil": "Bumubula ang halo at napupuno ng carbon dioxide ang lobo.", "hil": "Nagabula ang sagol kag napuno sang carbon dioxide ang lobo." } },
+          "offlineHints": {
+            "balloon-grew": {
+              "en": ["Is the balloon tight around the bottle mouth? Where could the gas escape?", "Hold the balloon neck firmly so no gas leaks out."],
+              "fil": ["Mahigpit ba ang lobo sa bibig ng bote? Saan puwedeng lumabas ang gas?", "Hawakan nang mahigpit ang leeg ng lobo."],
+              "hil": ["Hugot bala ang lobo sa baba sang bote? Diin pwede maggwa ang gas?", "Hawiri sing hugot ang liog sang lobo."]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "observe",
+      "steps": [
+        {
+          "id": "observe-balloon",
+          "title": { "en": "Observe", "fil": "Obserbahan", "hil": "Obserbaha" },
+          "instruction": { "en": "Describe what you see and hear: bubbles, fizzing, the balloon's size. Touch the bottle: is it warm or cold?", "fil": "Ilarawan ang nakikita at naririnig mo. Hawakan ang bote: mainit ba o malamig?", "hil": "Ilaragway ang nakita kag nabatian mo. Hikapa ang bote: mainit bala ukon matugnaw?" },
+          "checks": [
+            { "id": "observed", "type": "self_report", "question": { "en": "We saw bubbles and the balloon grew.", "fil": "Nakakita kami ng bula at lumaki ang lobo.", "hil": "Nakita namon ang bula kag nagdaku ang lobo." }, "fail": { "en": "Record what you observed.", "fil": "Itala ang obserbasyon.", "hil": "Isulat ang obserbasyon." } }
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "explain",
+      "steps": [
+        {
+          "id": "explain-all",
+          "title": { "en": "Explain your results", "fil": "Ipaliwanag ang resulta", "hil": "Ipaathag ang resulta" },
+          "instruction": { "en": "Answer the questions about what you found.", "fil": "Sagutin ang mga tanong.", "hil": "Sabta ang mga pamangkot." },
+          "reflections": ["refl-evidence", "refl-reverse"],
+          "checks": []
+        }
+      ]
+    }
+  ],
+  "aiTeacher": {
+    "defaultHintLevel": "balanced",
+    "allowVoice": true,
+    "topicSummary": "Acid-base reaction between baking soda and vinegar producing carbon dioxide gas as evidence of a chemical change",
+    "keyConcepts": ["chemical reaction", "gas", "carbon dioxide", "evidence of reaction", "acid", "base"],
+    "misconceptions": ["The balloon fills with air from outside", "The vinegar evaporates into the balloon", "Bubbles mean the mixture is boiling"]
+  },
+  "kitGuide": [
+    { "item": { "en": "Baking soda (small pack)" }, "estimatedCostPHP": 15 },
+    { "item": { "en": "Vinegar (small pack)" }, "estimatedCostPHP": 15 },
+    { "item": { "en": "Balloons (pack)" }, "estimatedCostPHP": 20 }
+  ]
+}
