@@ -58,6 +58,21 @@ export default defineConfig({
     exclude: ['onnxruntime-web'],
   },
   worker: { format: 'es' },
+  build: {
+    rollupOptions: {
+      output: {
+        // Long-lived vendor chunks: an app update does not re-download the framework (P8-07).
+        manualChunks(id: string) {
+          if (!id.includes('node_modules')) return undefined
+          if (/node_modules\/(react|react-dom|react-router|scheduler)\//.test(id)) return 'react'
+          if (/node_modules\/(framer-motion|motion-dom|motion-utils)\//.test(id)) return 'motion'
+          if (/node_modules\/(dexie|dexie-react-hooks)\//.test(id)) return 'dexie'
+          if (/node_modules\/(i18next|react-i18next)\//.test(id)) return 'i18n'
+          return undefined
+        },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     globals: true,
