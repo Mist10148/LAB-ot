@@ -1,0 +1,184 @@
+# Computer Vision Pipeline
+
+This document covers how Sinag Lab "sees": object detection for equipment and improvised substitutes, color reading for the pH experiment, Paper Mode diagram recognition, and how we measure accuracy.
+
+> Related: [TECH-STACK §2.5–2.6](TECH-STACK.md) · [ARCHITECTURE §4](ARCHITECTURE.md#4-detection-pipeline) · [TESTING-AND-EVALUATION](TESTING-AND-EVALUATION.md)
+
+---
+
+## 1. What the camera must recognize
+
+### 1.1 Detection classes (v1)
+
+Classes are kept **small and lesson-driven**. Each class maps to one or more lesson **roles**.
+
+| Class ID | Class | Example look | Lesson roles | Mode |
+|----------|-------|-------------|--------------|------|
+| 0 | `beaker` | Glass beaker | container | Full Kit |
+| 1 | `test_tube` | Test tube (in a rack or held) | container | Full Kit |
+| 2 | `dropper` | Glass/plastic dropper or pipette | transfer_tool | Full Kit |
+| 3 | `flask` | Erlenmeyer flask | container | Full Kit |
+| 4 | `cup_clear` | Clear plastic cup or glass | container | Improvised |
+| 5 | `spoon` | Teaspoon or plastic spoon | stirrer, measure | Improvised |
+| 6 | `calamansi` | Calamansi (whole or halved) | acid_source | Improvised |
+| 7 | `bottle` | Vinegar, soap, or soft-drink bottle | liquid_source | Both |
+| 8 | `baking_soda` | Baking soda pack or box | base_source | Both |
+| 9 | `cabbage` | Red cabbage (leaf or head) | indicator_source | Both |
+| 10 | `reference_card` | Printed Sinag Lab white card | calibration | Both |
+| 11 | `marker_mat` | Printed ArUco marker mat | anchor | Both |
+
+Stretch (circuits module): `battery_cell`, `bulb`, `led`, `wire`, `switch`, `foil`, `fruit_cell`.
+
+> **Note:** telling apart *what is inside* similar bottles (vinegar vs soap) is unreliable by shape alone. Lessons use **labelled cups** (letters A–E written on masking tape) and the student's confirmation. The camera checks presence, count, and color, not the brand of liquid.
+
+### 1.2 Why not detect everything?
+
+A small class list makes the model smaller and faster, makes it easier to collect enough examples per class, and improves accuracy. New lessons add classes in later model versions.
+
+---
+
+## 2. Data
+
+### 2.1 Sources
+
+| Source | Content | Use |
+|--------|---------|-----|
+| Roboflow Universe **chemlab** (27 classes) [R54] | Beakers, flasks, cylinders, test tubes, etc. | Full Kit classes |
+| Roboflow Universe **lab-glassware-augmented** [R55] | Lab glassware | Full Kit classes |
+| Roboflow Universe **LabAssist object-detection** [R56] | Beaker, burette, conical flask, funnel, goggles, pipette | Full Kit + goggles |
+| Roboflow Universe **first-data** [R57] | 13 glassware classes incl. reagent and wash bottles | Full Kit |
+| **Own photos** (required) | Cups, spoons, calamansi, local bottles, baking soda packs, cabbage, our reference card and marker mat | Improvised classes; domain match |
+
+> Always check each dataset's **license** before use, and record it in [CREDITS.md](../CREDITS.md). Public datasets **do not cover Filipino household substitutes**, so our own photos are essential.
+
+### 2.2 Own photo collection protocol
+
+- **Target:** ≥ 150 labelled instances per improvised class, and ≥ 50 local photos per Full Kit class to match real classroom conditions.
+- **Vary:** lighting (classroom fluorescent, window daylight, dim), backgrounds (wooden desk, armchair, tiled floor), angles (top-down, 45°), distance, partial occlusion, clutter, and phones (at least 2 different cameras).
+- **Include** "hard negatives": cups with other drinks, random bottles, hands.
+- **Hold out** 15% of photos, taken on a **different day / location**, as the test set. They are never used in training.
+
+### 2.3 Labelling
+
+- Use Roboflow annotate (or CVAT) with bounding boxes.
+- Speed it up with **auto-label then correct**, and always review by hand.
+- Merge the public datasets by **remapping their class names** to our class list. Drop unused classes.
+- Estimated effort: 4–8 person-hours for 150–300 new images.
+
+---
+
+## 3. Training and export
+
+```bash
+# Colab / local GPU
+pip install ultralytics
+yolo detect train data=data.yaml model=yolo11n.pt imgsz=320 epochs=100 batch=32 \
+     patience=20 hsv_h=0.015 hsv_s=0.6 hsv_v=0.4 degrees=10 mosaic=1.0
+
+# Validate on held-out test split
+yolo detect val data=data.yaml model=runs/detect/train/weights/best.pt split=test
+
+# Export for the browser
+yolo export model=runs/detect/train/weights/best.pt format=onnx imgsz=320 \
+     simplify=True opset=12 nms=True
+```
+
+- **Input size 320** keeps inference light on phones. If small objects (droppers, spoons) are missed, try 416.
+- **Quantization:** FP16 for WebGPU, INT8 for WASM (keep both if the size budget allows; pick at runtime).
+- **Model versioning:** `sinag-detector-v{N}-320.onnx` with a `labels.json` beside it. The service worker caches by file name.
+- **Size budget:** ≤ 6 MB (NFR-04).
+
+---
+
+## 4. In-browser inference
+
+1. The camera `<video>` provides frames. Every *N*th frame (default 3) is copied into an `ImageBitmap` and **transferred** to the detector Web Worker.
+2. The worker letterboxes to 320×320, normalizes to `[0,1]`, and builds a `Float32Array` tensor (NCHW).
+3. `InferenceSession.create(modelUrl, { executionProviders: ['webgpu', 'wasm'] })` loads once and is reused.
+4. Output → boxes, scores, classes (NMS already applied when exported with `nms=True`).
+5. Boxes are scaled back to video coordinates and posted to the main thread.
+
+### 4.1 Multi-frame confirmation
+
+A class becomes **confirmed** when it appears with confidence ≥ 0.5 in **≥ 3 of the last 5** processed frames. A confirmed class becomes **lost** after missing 5 frames in a row. This removes flicker in AR labels and false single-frame hits.
+
+### 4.2 Counting
+
+For count rules (e.g. "3 cups"), the app takes the **median count** across the window.
+
+### 4.3 Performance tactics
+
+- Run in a worker so the UI never freezes.
+- Pause detection when the tab is hidden or the camera view is not active.
+- Lower the stride on fast devices and raise it on slow ones (auto-tune from measured inference time).
+- **Tap-to-scan mode** for very slow devices.
+
+---
+
+## 5. Color reading (pH)
+
+### 5.1 Physical setup
+
+- A printed **Sinag Lab reference card** (A5) is placed behind the row of cups. It has a large **white patch**, a **grey patch**, an **ArUco marker** for locating it, and **slots** that show where cups A–E should stand.
+- Liquids are in **clear cups** with roughly the same depth of liquid.
+
+### 5.2 Algorithm
+
+1. **Locate the card.** Use its ArUco marker (js-aruco2) to find the card and get its corners, or fall back to the `reference_card` detection box.
+2. **Sample the white patch.** Take the median RGB over the patch → `(Rw, Gw, Bw)`.
+3. **White-patch correction.** For each pixel in a cup region: `R' = R × 255/Rw`, and the same for G and B (clamped).
+4. **Sample the liquid.** Take the central region of each cup slot (avoiding the rim and glare), trimmed mean of the pixels.
+5. **Convert** sRGB → CIELAB.
+6. **Classify.** Find the nearest reference color using **ΔE (CIEDE2000)** against the lesson's calibrated color table → label + pH range.
+7. **Confidence.** If the nearest ΔE is greater than a threshold, or the white patch is over- or under-exposed, return *uncertain* and ask the student to adjust the light or angle.
+
+### 5.3 Reference colors
+
+The lesson file stores Lab reference values for each color band (see [modules/red-cabbage-ph.md](modules/red-cabbage-ph.md)). We **calibrate** them by photographing our own extract with known solutions under classroom light. Results are reported as **ranges** (e.g. "acidic, about pH 2–3"), never as exact pH values, because natural indicator colors vary with extract strength [R23][R24].
+
+### 5.4 Camera settings
+
+- Where supported, lock white balance and exposure (`applyConstraints`) after the card is found.
+- Use the rear camera at 720p. Higher resolution is not needed.
+
+---
+
+## 6. Paper Mode (circuit diagrams) — stretch
+
+### 6.1 Pipeline
+
+```mermaid
+flowchart LR
+    A[Photo of drawing on grid template] --> B[Rectify page via corner markers]
+    B --> C[Vision LLM: return JSON netlist]
+    C --> D[Validate schema + sanity rules]
+    D --> E[Show editable diagram to student]
+    E -->|Student confirms / fixes| F[DC solver - Modified Nodal Analysis]
+    F --> G[AR overlay on paper: bulb lit, current arrows]
+```
+
+- **Why an LLM for netlists:** research systems detect components well but often fail to recover wire connections from hand drawings [R50]. Using a vision LLM with a strict JSON schema, plus **student confirmation**, is faster to build and more reliable for small school circuits.
+- **Grid template:** a printable sheet with dot-grid terminals and four ArUco corner markers. Drawing on the grid makes connections clear, and the markers let us correct the page's perspective and anchor the AR overlay.
+- **Netlist schema:**
+  ```json
+  { "components": [
+      { "id": "B1", "type": "battery", "value": 3.0, "a": "n1", "b": "n0" },
+      { "id": "S1", "type": "switch", "state": "closed", "a": "n1", "b": "n2" },
+      { "id": "L1", "type": "bulb", "resistance": 10, "a": "n2", "b": "n0" }
+  ] }
+  ```
+- **Solver:** a small Modified Nodal Analysis solver (resistors, ideal sources, switches; Gaussian elimination) in TypeScript [R51]. It detects **open circuits** (no current) and **short circuits** (near-zero resistance across a source).
+- **Offline fallback:** students build the netlist by tapping components on the grid (no AI needed).
+
+---
+
+## 7. Accuracy measures (summary)
+
+| Measure | Where |
+|---------|-------|
+| Multi-frame confirmation | Detection (§4.1) |
+| Rule-based step checking (deterministic) | Rule engine |
+| Vision-AI second opinion (advisory) | AI Teacher (FR-23) |
+| White reference card + Lab/ΔE | Color reading (§5) |
+| Student confirmation for low-confidence cases | UI |
+| Precision/recall on **unseen** images | Evaluation ([TESTING](TESTING-AND-EVALUATION.md)) |
