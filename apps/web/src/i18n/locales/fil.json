@@ -207,7 +207,14 @@
     "theme": "Itsura",
     "theme_system": "Auto",
     "theme_light": "Maliwanag",
-    "theme_dark": "Madilim"
+    "theme_dark": "Madilim",
+    "profile": "Profile ng grupo",
+    "teaching": "Guro at AI",
+    "sync": "Pag-sync",
+    "syncPending": "Naghihintay i-upload",
+    "syncFailed": "Hindi na-upload",
+    "syncHint": "Unang nai-save sa phone ang resulta at ina-upload kapag online.",
+    "syncRetry": "Subukang i-upload muli"
   },
   "privacy": {
     "title": "Bago tayo magsimula",

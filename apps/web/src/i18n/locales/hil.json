@@ -207,7 +207,14 @@
     "theme": "Itsura",
     "theme_system": "Auto",
     "theme_light": "Masanag",
-    "theme_dark": "Madulom"
+    "theme_dark": "Madulom",
+    "profile": "Profile sang grupo",
+    "teaching": "Manunudlo kag AI",
+    "sync": "Pag-sync",
+    "syncPending": "Nagahulat i-upload",
+    "syncFailed": "Indi na-upload",
+    "syncHint": "Una nga gina-save sa phone ang resulta kag gina-upload kon online.",
+    "syncRetry": "Tilawi liwat i-upload"
   },
   "privacy": {
     "title": "Antes kita mag-umpisa",

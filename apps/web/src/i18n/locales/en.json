@@ -207,7 +207,14 @@
     "theme": "Appearance",
     "theme_system": "Auto",
     "theme_light": "Light",
-    "theme_dark": "Dark"
+    "theme_dark": "Dark",
+    "profile": "Group profile",
+    "teaching": "Teacher & AI",
+    "sync": "Sync",
+    "syncPending": "Waiting to upload",
+    "syncFailed": "Could not upload",
+    "syncHint": "Results are saved on this phone first and upload when you are online.",
+    "syncRetry": "Try uploading again"
   },
   "privacy": {
     "title": "Before we start",
