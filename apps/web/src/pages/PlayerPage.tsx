@@ -27,6 +27,7 @@ import { usePlayer } from '@/features/lesson/usePlayer'
 import { cameraCanRuleOut, resolveMaterials } from '@/features/rules/engine'
 import { VirtualBench, type BenchCup } from '@/features/virtual/VirtualBench'
 import { useSettings } from '@/lib/settings'
+import { cn } from '@/lib/utils'
 
 const CAMERA_CHECKS: Check['type'][] = ['present', 'count', 'absent', 'color_in', 'color_changed']
 const EMPTY_CUP = 'rgb(226,232,240)'
@@ -48,11 +49,15 @@ export function PlayerPage() {
   const isVirtual = mode === 'virtual'
   const colorRegions = useMemo(() => {
     if (!step) return []
-    const fromChecks = step.checks.flatMap((c) => (c.type === 'color_in' || c.type === 'color_changed' ? [c.region] : []))
+    const fromChecks = step.checks.flatMap((c) =>
+      c.type === 'color_in' || c.type === 'color_changed' ? [c.region] : [],
+    )
     return [...new Set([...fromChecks, ...(step.observe ?? [])])]
   }, [step])
   const usesCamera =
-    !isVirtual && !!step && (step.checks.some((c) => CAMERA_CHECKS.includes(c.type)) || colorRegions.length > 0)
+    !isVirtual &&
+    !!step &&
+    (step.checks.some((c) => CAMERA_CHECKS.includes(c.type)) || colorRegions.length > 0)
 
   // Camera + detector follow the step.
   const { start: startCam, stop: stopCam } = camera
@@ -77,14 +82,18 @@ export function PlayerPage() {
   const resetDet = detector.reset
   useEffect(() => resetDet(), [step?.id, resetDet])
 
-  const inventory = useMemo(() => buildInventory(detector.confirmed, materialsFile.materials), [detector.confirmed])
+  const inventory = useMemo(
+    () => buildInventory(detector.confirmed, materialsFile.materials),
+    [detector.confirmed],
+  )
   const materialStates = useMemo(() => {
     if (!lesson) return {}
     const inv = new Map(inventory)
     for (const id of progress.manual) {
       const lm = lesson.materials.find((m) => m.id === id)
       const mid = lm?.materialIds[0]
-      if (mid && !inv.has(mid)) inv.set(mid, { materialId: mid, count: lm.quantity, source: 'manual' })
+      if (mid && !inv.has(mid))
+        inv.set(mid, { materialId: mid, count: lm.quantity, source: 'manual' })
     }
     return resolveMaterials(lesson, inv, materialById, new Set(progress.virtual))
   }, [lesson, inventory, progress.manual, progress.virtual])
@@ -106,7 +115,10 @@ export function PlayerPage() {
     )
     const readings = readRegions(frame, lesson.colorGuide.white, regions, lesson.colorTable)
     return Object.fromEntries(
-      Object.entries(readings).map(([k, r]) => [k, { label: r.label, uncertain: r.uncertain, phRange: r.phRange }]),
+      Object.entries(readings).map(([k, r]) => [
+        k,
+        { label: r.label, uncertain: r.uncertain, phRange: r.phRange },
+      ]),
     )
   }, [lesson, camera.videoRef, colorRegions, progress.colors])
 
@@ -125,7 +137,9 @@ export function PlayerPage() {
     if (src && label && !pourColor.has(src)) pourColor.set(src, label)
   }
   const stepMaterials = step.materials ?? []
-  const hasVirtualPart = stepMaterials.some((m) => progress.virtual.includes(m) && !NON_SOURCE.has(m))
+  const hasVirtualPart = stepMaterials.some(
+    (m) => progress.virtual.includes(m) && !NON_SOURCE.has(m),
+  )
   const showBench = isVirtual || (hasVirtualPart && (colorRegions.length > 0 || !lesson.colorGuide))
   const needsCheck = step.checks.length > 0
 
@@ -154,12 +168,19 @@ export function PlayerPage() {
       for (const c of step.checks) if (c.type === 'self_report') actions.setSelfReport(c.id, true)
       return
     }
-    const isExtract = lesson.materials.find((m) => m.id === sourceId)?.materialIds.includes('red_cabbage')
+    const isExtract = lesson.materials
+      .find((m) => m.id === sourceId)
+      ?.materialIds.includes('red_cabbage')
     if (isExtract) {
       const neutral = lesson.colorTable?.find((b) => b.class === 'neutral')
       if (neutral)
         actions.setColors(
-          Object.fromEntries(lesson.colorGuide.regions.map((r) => [r.id, { label: neutral.label, uncertain: false, phRange: neutral.phRange }])),
+          Object.fromEntries(
+            lesson.colorGuide.regions.map((r) => [
+              r.id,
+              { label: neutral.label, uncertain: false, phRange: neutral.phRange },
+            ]),
+          ),
           'virtual',
         )
       return
@@ -195,131 +216,195 @@ export function PlayerPage() {
       (s) =>
         s.bench?.inflates &&
         (progress.completedSteps.includes(s.id) ||
-          (s.id === step.id && s.checks.some((c) => c.type === 'self_report' && progress.selfReports.includes(c.id)))),
+          (s.id === step.id &&
+            s.checks.some((c) => c.type === 'self_report' && progress.selfReports.includes(c.id)))),
     )
-  const comparePred = step.compareWith ? lesson.predictions.find((p) => p.id === step.compareWith) : undefined
+  const comparePred = step.compareWith
+    ? lesson.predictions.find((p) => p.id === step.compareWith)
+    : undefined
   const compareRegion = step.result?.regions ? Object.keys(step.result.regions)[0] : undefined
-  const actualBand = lesson.colorTable?.find((b) => b.label === progress.colors[compareRegion ?? '']?.label)
+  const actualBand = lesson.colorTable?.find(
+    (b) => b.label === progress.colors[compareRegion ?? '']?.label,
+  )
+
+  const hasMedia = usesCamera || showBench
 
   return (
     <div className="space-y-4 pb-28">
-      <div className="flex items-center gap-3">
-        <Button variant="ghost" size="sm" onClick={() => navigate('/')} aria-label={t('player.leave')}>
+      <div className={cn('flex items-center gap-3', !hasMedia && 'mx-auto max-w-3xl')}>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => navigate('/')}
+          aria-label={t('player.leave')}
+        >
           <LogOut className="size-5" />
         </Button>
         <div className="flex-1">
           <p className="text-xs font-semibold text-ink-soft">
             {tr(lesson.title, locale)} · {t('player.step', { n: progress.stepIndex + 1, total })}
           </p>
-          <Progress value={((progress.stepIndex + 1) / total) * 100} label={t('player.step', { n: progress.stepIndex + 1, total })} />
+          <Progress
+            value={((progress.stepIndex + 1) / total) * 100}
+            label={t('player.step', { n: progress.stepIndex + 1, total })}
+          />
         </div>
       </div>
 
-      <StepCard step={step} stage={step.stage} />
+      <div
+        className={cn(
+          'space-y-4',
+          hasMedia
+            ? 'lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-6 lg:gap-y-4 lg:space-y-0'
+            : 'mx-auto max-w-3xl',
+        )}
+      >
+        <div className="space-y-4 lg:col-start-2">
+          <StepCard step={step} stage={step.stage} />
 
-      <SafetyNotes lesson={lesson} noteIds={step.safetyNotes ?? []} acknowledged={progress.acknowledged} onAck={actions.acknowledge} />
-
-      {!isVirtual && (
-        <MaterialsPanel
-          lesson={lesson}
-          materialIds={stepMaterials}
-          states={materialStates}
-          onHaveIt={actions.confirmManual}
-          onVirtual={actions.fillVirtual}
-        />
-      )}
-
-      {usesCamera && (
-        <>
-          <CameraView
-            videoRef={camera.videoRef}
-            status={camera.status}
-            onStart={() => void camera.start()}
-            detections={detector.detections}
-            frameSize={detector.frameSize}
-            overlay={
-              lesson.colorGuide && colorRegions.length > 0 ? (
-                <ColorGuideOverlay guide={lesson.colorGuide} table={lesson.colorTable ?? []} readings={progress.colors} highlight={colorRegions} />
-              ) : undefined
-            }
+          <SafetyNotes
+            lesson={lesson}
+            noteIds={step.safetyNotes ?? []}
+            acknowledged={progress.acknowledged}
+            onAck={actions.acknowledge}
           />
-          {lesson.colorGuide && colorRegions.length > 0 && <p className="text-sm text-ink-muted">{t('player.alignCups')}</p>}
-        </>
-      )}
 
-      {showBench && (
-        <VirtualBench
-          key={step.id}
-          cups={cups}
-          sources={sources}
-          balloon={!lesson.colorGuide ? { inflated: balloonInflated } : undefined}
-          onPour={onPour}
-        />
-      )}
-
-      {step.predictions?.map((id) => {
-        const pred = lesson.predictions.find((p) => p.id === id)
-        return pred ? (
-          <PredictionPicker
-            key={id}
-            prediction={pred}
-            value={progress.predictions[id]}
-            onChange={(o) => actions.predict(id, o)}
-            locked={progress.completedSteps.includes(step.id)}
-          />
-        ) : null
-      })}
-
-      <SelfReport
-        checks={step.checks}
-        confirmed={progress.selfReports}
-        onToggle={actions.setSelfReport}
-        canRuleOut={canRuleOut}
-      />
-
-      {step.observe && (
-        <div className="space-y-2">
-          <Button variant="secondary" block onClick={onReadColors}>
-            <ScanEye className="size-5" /> {t('player.readColors')}
-          </Button>
-          <ObservePanel lesson={lesson} regions={step.observe} progress={progress} />
+          {!isVirtual && (
+            <MaterialsPanel
+              lesson={lesson}
+              materialIds={stepMaterials}
+              states={materialStates}
+              onHaveIt={actions.confirmManual}
+              onVirtual={actions.fillVirtual}
+            />
+          )}
         </div>
-      )}
+        {hasMedia && (
+          <div className="space-y-3 lg:sticky lg:top-6 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start">
+            {usesCamera && (
+              <>
+                <CameraView
+                  videoRef={camera.videoRef}
+                  status={camera.status}
+                  onStart={() => void camera.start()}
+                  detections={detector.detections}
+                  frameSize={detector.frameSize}
+                  overlay={
+                    lesson.colorGuide && colorRegions.length > 0 ? (
+                      <ColorGuideOverlay
+                        guide={lesson.colorGuide}
+                        table={lesson.colorTable ?? []}
+                        readings={progress.colors}
+                        highlight={colorRegions}
+                      />
+                    ) : undefined
+                  }
+                />
+                {lesson.colorGuide && colorRegions.length > 0 && (
+                  <p className="text-sm text-ink-muted">{t('player.alignCups')}</p>
+                )}
+              </>
+            )}
 
-      {step.reflections && (
-        <ReflectionPanel
-          reflections={lesson.reflections.filter((r) => step.reflections!.includes(r.id))}
-          answers={progress.reflections}
-          onSubmit={actions.answerReflection}
-        />
-      )}
+            {showBench && (
+              <VirtualBench
+                key={step.id}
+                cups={cups}
+                sources={sources}
+                balloon={!lesson.colorGuide ? { inflated: balloonInflated } : undefined}
+                onPour={onPour}
+              />
+            )}
+          </div>
+        )}
+        <div className="space-y-4 lg:col-start-2">
+          {step.predictions?.map((id) => {
+            const pred = lesson.predictions.find((p) => p.id === id)
+            return pred ? (
+              <PredictionPicker
+                key={id}
+                prediction={pred}
+                value={progress.predictions[id]}
+                onChange={(o) => actions.predict(id, o)}
+                locked={progress.completedSteps.includes(step.id)}
+              />
+            ) : null
+          })}
 
-      {P.lastResult && (
-        <CheckFeedback step={step} result={P.lastResult} hintIndex={issueHints} onHint={() => actions.takeHint()} />
-      )}
-      {P.lastResult?.status === 'correct' && comparePred && (
-        <PredictionCompare
-          prediction={comparePred}
-          chosen={progress.predictions[comparePred.id]}
-          actualLabel={actualBand ? tr(actualBand.name, locale) : undefined}
-        />
-      )}
+          <SelfReport
+            checks={step.checks}
+            confirmed={progress.selfReports}
+            onToggle={actions.setSelfReport}
+            canRuleOut={canRuleOut}
+          />
+
+          {step.observe && (
+            <div className="space-y-2">
+              <Button variant="secondary" block onClick={onReadColors}>
+                <ScanEye className="size-5" /> {t('player.readColors')}
+              </Button>
+              <ObservePanel lesson={lesson} regions={step.observe} progress={progress} />
+            </div>
+          )}
+
+          {step.reflections && (
+            <ReflectionPanel
+              reflections={lesson.reflections.filter((r) => step.reflections!.includes(r.id))}
+              answers={progress.reflections}
+              onSubmit={actions.answerReflection}
+            />
+          )}
+
+          {P.lastResult && (
+            <CheckFeedback
+              step={step}
+              result={P.lastResult}
+              hintIndex={issueHints}
+              onHint={() => actions.takeHint()}
+            />
+          )}
+          {P.lastResult?.status === 'correct' && comparePred && (
+            <PredictionCompare
+              prediction={comparePred}
+              chosen={progress.predictions[comparePred.id]}
+              actualLabel={actualBand ? tr(actualBand.name, locale) : undefined}
+            />
+          )}
+        </div>
+      </div>
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 p-3 backdrop-blur">
-        <div className="mx-auto flex max-w-3xl items-center gap-2">
-          <Button variant="ghost" onClick={actions.back} disabled={progress.stepIndex === 0} aria-label={t('player.back')}>
+        <div
+          className={cn('mx-auto flex items-center gap-2', hasMedia ? 'max-w-6xl' : 'max-w-3xl')}
+        >
+          <Button
+            variant="ghost"
+            onClick={actions.back}
+            disabled={progress.stepIndex === 0}
+            aria-label={t('player.back')}
+          >
             <ArrowLeft className="size-5" />
           </Button>
           <Button variant="outline" onClick={() => setAiOpen(true)}>
-            <Bot className="size-5" /> <span className="hidden sm:inline">{t('player.askTeacher')}</span>
+            <Bot className="size-5" />{' '}
+            <span className="hidden sm:inline">{t('player.askTeacher')}</span>
           </Button>
-          {needsCheck && P.lastResult?.status !== 'correct' && !progress.completedSteps.includes(step.id) ? (
+          {needsCheck &&
+          P.lastResult?.status !== 'correct' &&
+          !progress.completedSteps.includes(step.id) ? (
             <Button className="flex-1" size="lg" onClick={() => void onCheck()} disabled={busy}>
               {busy ? t('player.checking') : t('player.check')}
             </Button>
           ) : (
-            <Button className="flex-1" size="lg" variant="success" onClick={() => void onNext()} disabled={!P.canAdvance}>
-              {progress.stepIndex + 1 >= total ? t('player.finish') : t('player.next')} <ArrowRight className="size-5" />
+            <Button
+              className="flex-1"
+              size="lg"
+              variant="success"
+              onClick={() => void onNext()}
+              disabled={!P.canAdvance}
+            >
+              {progress.stepIndex + 1 >= total ? t('player.finish') : t('player.next')}{' '}
+              <ArrowRight className="size-5" />
             </Button>
           )}
         </div>
@@ -341,7 +426,10 @@ export function PlayerPage() {
                   camera.videoRef.current,
                   detector.detections,
                   lesson.colorGuide && colorRegions.length
-                    ? [lesson.colorGuide.white, ...lesson.colorGuide.regions.filter((r) => colorRegions.includes(r.id))]
+                    ? [
+                        lesson.colorGuide.white,
+                        ...lesson.colorGuide.regions.filter((r) => colorRegions.includes(r.id)),
+                      ]
                     : [],
                 )
               : null
