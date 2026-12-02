@@ -31,6 +31,8 @@ Classes that COCO lacks (battery, wire, bulb, magnet, balloon, salt, sugar, baki
 
 > License: Ultralytics YOLO weights are AGPL-3.0 (see [CREDITS](../CREDITS.md)).
 
+**Status:** exported with `ml/export_bootstrap.py` and verified with `ml/verify_onnx.py`. The model is 10.6 MB (FP32), which is above the 6 MB budget (NFR-04), so quantization is a follow-up. It runs in the browser worker at about 37 ms per frame on a laptop GPU (WebGPU).
+
 ### 1.1 Detection classes (v1, custom-trained)
 
 Classes are kept **small and lesson-driven**. Each class maps to one or more lesson **roles**.
