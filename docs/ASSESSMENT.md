@@ -39,6 +39,12 @@ Sinag Lab assesses **how** students do an experiment, not only their final answe
 | `observation_recorded` | Color reading or note saved | `region`, `label`, `phRange` |
 | `reflection_answered` | Explain-stage question answered | `questionId`, `correct` / rubric level |
 | `session_completed` | Lesson finished | `durationSec` |
+| `challenge_started` | A bug hunt opens (Challenge Mode) | `challengeId` |
+| `challenge_fixed` | A planted bug is fixed | `challengeId`, `bugId`, `attempts` |
+| `role_passed` | The phone is passed to the next role | `role` |
+| `badge_earned` | A skill medal reaches a new tier | `skill`, `tier` |
+
+Challenge Mode events (the last four) stay **on the device**. They feed the group's own progress and are never queued for sync, so the teacher's process scores are not affected by them.
 
 All events are written locally first and synced later ([DATA-MODEL §7](DATA-MODEL.md#7-sync-protocol)).
 
@@ -100,9 +106,25 @@ The dashboard shows, for each competency, the share of groups at Satisfactory or
 | **Competencies** | Share of groups per performance level for each competency |
 | **Export** | CSV of all of the above |
 
-## 7. Stars and Challenge Mode
+## 7. Challenge Mode (gamification)
 
-Stars come from the same events. They are a **visible, positive layer** on top of the rubric.
+Challenge Mode is a light game layer on top of the rubric, behind `VITE_FEATURE_CHALLENGE_MODE` (on by default; off hides all of it). It rewards the **same process skills** the rubric measures and is computed from the same events (`features/challenge/progress.ts`, unit-tested).
+
+### 7.1 Design rules
+
+The rules follow self-determination theory: support **competence** (visible skill growth), **autonomy** (branching missions, optional bug hunts) and **relatedness** (group roles, one class goal) rather than control by rewards [R80]. Meta-analyses find small-to-medium positive effects of gamification on learning, largest when game elements support the learning activity itself [R73][R74].
+
+| Rule | Why |
+|------|-----|
+| Reward process, **never speed** or "first to finish" | Rewards tied to the target behaviour (predicting, observing, fixing) support learning; speed rewards push groups to skip the thinking [R73][R74] |
+| **No leaderboards**, no group-vs-group ranking | Public ranking lowers motivation for many students and harms the lowest-ranked groups [R76]; the class shares one cooperative goal instead [R78] |
+| Points are **never taken away**; no lives, no streak loss | Avoids loss aversion and guilt mechanics, which children's design codes ask services to avoid [R79] |
+| No currency, shop or random rewards | Keeps the focus on competence and avoids gambling-like loops [R75][R79] |
+| Mistakes are part of the game | The bug hunt and the Fixer medal value finding and correcting errors [R77] |
+| Group identity only | Groups use a team name; no personal names, no photos (see [PRIVACY-AND-SAFETY](PRIVACY-AND-SAFETY.md)) |
+| Local-first | Progress is computed on the device from local events and works offline |
+
+### 7.2 Stars (per lesson)
 
 | Star | Earned for |
 |------|-----------|
@@ -112,13 +134,53 @@ Stars come from the same events. They are a **visible, positive layer** on top o
 | ⭐ Fixer Star | At least one self-correction |
 | ⭐ Independent Star | Lesson finished using no level-2 hints |
 
-- Up to 5 stars per lesson. **No stars for speed.**
-- **Class goals** add up the stars from all groups (e.g. "100 Safety Stars this month"). Progress is shown as one shared bar.
-- **No individual or group public leaderboards.**
-- **"Fix the broken setup"** puzzles: the lesson loads a setup with one planted error (a missing material, the wrong order, or an unsafe item). Finding and fixing it earns a Fixer Star.
+Up to 5 stars per lesson, shown on the Summary screen. **No stars for speed.**
+
+### 7.3 Sinag points and levels
+
+Points come only from process events:
+
+| Event | Points |
+|-------|-------:|
+| `safety_ack` | 5 |
+| `prediction_made` | 10 |
+| `observation_recorded` | 5 |
+| `self_correction` | 15 |
+| `reflection_answered` | 10 |
+| `step_completed` | 2 |
+| `session_completed` | 25 |
+| `challenge_fixed` | 20 |
+
+Levels follow the sun rising: **Spark** (0) → **Glow** (100) → **Beam** (300) → **Ray** (600) → **Sunrise** (1000) → **Daylight** (1600). Points are private to the group's device.
+
+### 7.4 Skill medals
+
+Six medals, each with **Bronze** (1), **Silver** (3) and **Gold** (5) tiers, counted across lessons:
+
+| Medal | Counts |
+|-------|--------|
+| Safety | Lessons with the Safety Star |
+| Predictor | Lessons with the Scientist Star |
+| Observer | Lessons with the Sharp Eye Star |
+| Fixer | Lessons with the Fixer Star, plus fixed bug-hunt bugs |
+| Independent | Lessons with the Independent Star |
+| Explainer | Lessons with every reflection answered |
+
+### 7.5 Missions and bug hunts
+
+- **Mission path** (`lessons/missions.json`): units of nodes (lesson, bug hunt, or "coming soon"), each with a short story in EN/FIL/HIL. A node opens when the nodes in its `after` list are done. Some units branch, so groups choose what comes next.
+- **Bug hunt** ("fix the broken setup"): a lesson's `challenges[]` describes a scene with planted errors (for example the wrong liquid in a cup, a missing material, an unsafe item). The group taps an item, picks what is wrong, and gets a clue after two wrong tries. Each fixed bug gives 20 points and counts toward the Fixer medal. The format is in [LESSON-SPEC](LESSON-SPEC.md).
+
+### 7.6 Group play and the class goal
+
+- **Rotating roles** on a shared phone: Camera, Reader, Recorder and Safety Officer. A "Pass the phone to…" chip changes each step, so every member gets a turn. Roles are not scored.
+- **Science days** count the days with lab activity this week and in total. A week without lab work simply starts again at zero; nothing is lost.
+- **Indicator journal**: the colours the group has observed, collected as swatches. It only grows.
+- **Class goal (the lantern)**: one shared bar for the whole class. Offline, it shows the group's own contribution toward a default target; when the class is online and the teacher has set a goal (`class_goals`, `class_goal_progress()`), it shows the class total for that period. There is no per-group breakdown for students.
 
 ## 8. Fairness notes
+## 8. Fairness notes
 
-- Groups using **Virtual** or **Paper** mode are scored on the same criteria. Checks that cannot apply (e.g. real color reading) are taken out of the denominator.
+- Groups using **Virtual** or **Paper** mode are scored on the same criteria, and earn the same Challenge Mode points and medals. Checks that cannot apply (e.g. real color reading) are taken out of the denominator.
 - Manual confirmations ("I have this") are accepted for materials, and the teacher can see them.
 - Process scores belong to the **group**. Individual grading remains the teacher's decision.

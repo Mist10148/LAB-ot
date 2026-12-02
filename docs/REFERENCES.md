@@ -126,3 +126,16 @@ Notes:
 | R70 | Food ingredient substitution: a survey (arXiv:2501.01958), on recipe recommendation with missing ingredients | https://arxiv.org/html/2501.01958v1 |
 | R71 | DepEd MATATAG Curriculum page | https://www.deped.gov.ph/matatagcurriculumk147/ |
 | R72 | COCO dataset (class list used by the bootstrap detector) | https://cocodataset.org/ |
+
+## J. Motivation and gamification (Challenge Mode)
+
+| ID | Source | URL |
+|----|--------|-----|
+| R73 | Sailer, M., & Homner, L. (2020). The gamification of learning: a meta-analysis. *Educational Psychology Review*, 32, 77–112 | https://doi.org/10.1007/s10648-019-09498-w |
+| R74 | Bai, S., Hew, K. F., & Huang, B. (2020). Does gamification improve student learning outcome? Evidence from a meta-analysis and synthesis of qualitative data in educational contexts. *Educational Research Review*, 30, 100322 | https://doi.org/10.1016/j.edurev.2020.100322 |
+| R75 | Deci, E. L., Koestner, R., & Ryan, R. M. (1999). A meta-analytic review of experiments examining the effects of extrinsic rewards on intrinsic motivation. *Psychological Bulletin*, 125(6), 627–668 | https://doi.org/10.1037/0033-2909.125.6.627 |
+| R76 | Hanus, M. D., & Fox, J. (2015). Assessing the effects of gamification in the classroom: a longitudinal study on intrinsic motivation, social comparison, satisfaction, effort, and academic performance. *Computers & Education*, 80, 152–161 | https://doi.org/10.1016/j.compedu.2014.08.019 |
+| R77 | Sinha, T., & Kapur, M. (2021). When problem solving followed by instruction works: evidence for productive failure. *Review of Educational Research*, 91(5), 761–798 | https://doi.org/10.3102/00346543211019105 |
+| R78 | Johnson, D. W., & Johnson, R. T. (2009). An educational psychology success story: social interdependence theory and cooperative learning. *Educational Researcher*, 38(5), 365–379 | https://doi.org/10.3102/0013189X09339057 |
+| R79 | UK Information Commissioner's Office. Age appropriate design: a code of practice for online services (the Children's Code), including standard 13 on nudge techniques | https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/ |
+| R80 | Ryan, R. M., & Deci, E. L. (2000). Self-determination theory and the facilitation of intrinsic motivation, social development, and well-being. *American Psychologist*, 55(1), 68–78 | https://doi.org/10.1037/0003-066X.55.1.68 |
