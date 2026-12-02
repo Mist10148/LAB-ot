@@ -1,8 +1,7 @@
-import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { AlertTriangle, CheckCircle2, Clock, Sparkles } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Button, ButtonLink } from '@/components/ui/button'
 import { Card, CardText, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { materialById, tr } from '@/content'
@@ -18,7 +17,7 @@ export function SuggestionCard({ s }: { s: Suggestion }) {
   const subs = s.required.filter((r) => r.how === 'substitute')
 
   return (
-    <Card className="space-y-3">
+    <Card className="flex flex-col gap-3">
       <div className="flex items-start justify-between gap-2">
         <div>
           <CardTitle>{tr(s.entry.title, locale)}</CardTitle>
@@ -43,8 +42,13 @@ export function SuggestionCard({ s }: { s: Suggestion }) {
       </div>
 
       <div>
-        <p className="mb-1 text-sm font-semibold">{t('finder.have', { have, total: s.required.length })}</p>
-        <Progress value={s.coverage * 100} label={t('finder.have', { have, total: s.required.length })} />
+        <p className="mb-1 text-sm font-semibold">
+          {t('finder.have', { have, total: s.required.length })}
+        </p>
+        <Progress
+          value={s.coverage * 100}
+          label={t('finder.have', { have, total: s.required.length })}
+        />
       </div>
 
       {subs.length > 0 && (
@@ -59,7 +63,7 @@ export function SuggestionCard({ s }: { s: Suggestion }) {
 
       {s.missing.length > 0 && (
         <div className="rounded-xl bg-amber-50 dark:bg-amber-950/40 p-3 text-sm">
-          <p className="font-bold text-amber-900">{t('finder.missing')}</p>
+          <p className="font-bold text-amber-900 dark:text-amber-200">{t('finder.missing')}</p>
           <ul className="mt-1 space-y-0.5">
             {s.missing.map((r) => (
               <li key={r.materialId}>
@@ -73,12 +77,12 @@ export function SuggestionCard({ s }: { s: Suggestion }) {
         </div>
       )}
 
-      <p className="text-xs text-ink-soft">{tr(s.entry.competency, locale)}</p>
+      <p className="mt-auto text-xs text-ink-soft">{tr(s.entry.competency, locale)}</p>
 
       {s.entry.hasLesson ? (
-        <Link to={`/lessons/${s.entry.id}?tier=${s.tier}`} className="block">
-          <Button block>{t('finder.start')}</Button>
-        </Link>
+        <ButtonLink to={`/lessons/${s.entry.id}?tier=${s.tier}`} block>
+          {t('finder.start')}
+        </ButtonLink>
       ) : (
         <Button block variant="ghost" disabled>
           {t('finder.comingSoon')}

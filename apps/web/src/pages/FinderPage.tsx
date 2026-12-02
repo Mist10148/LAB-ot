@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ScanLine, Square, X } from 'lucide-react'
+import { PackageSearch, ScanLine, Square, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { EmptyState, PageHeader } from '@/components/ui/page'
 import { catalog, materialById, materialsFile, tr } from '@/content'
 import { CameraView } from '@/features/camera/CameraView'
 import { useCamera } from '@/features/camera/useCamera'
@@ -69,98 +70,122 @@ export function FinderPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-extrabold">{t('finder.title')}</h1>
+    <div className="space-y-6">
+      <PageHeader title={t('finder.title')} subtitle={t('home.findBody')} />
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="space-y-4 lg:sticky lg:top-24">
+          <CameraView
+            videoRef={camera.videoRef}
+            status={camera.status}
+            onStart={startScan}
+            detections={detector.detections}
+            frameSize={detector.frameSize}
+          />
+          <div className="flex items-center gap-2">
+            {scanning ? (
+              <Button variant="outline" onClick={stopScan} block>
+                <Square className="size-4" /> {t('finder.stopScan')}
+              </Button>
+            ) : (
+              <Button onClick={startScan} block>
+                <ScanLine className="size-5" /> {t('finder.scan')}
+              </Button>
+            )}
+          </div>
+          {scanning && (
+            <p className="text-xs text-ink-soft" aria-live="polite">
+              {detector.status === 'loading' && t('finder.detectorLoading')}
+              {detector.status === 'ready' &&
+                `${detector.backend?.toUpperCase()} · ${detector.ms} ms`}
+              {detector.status === 'error' && t('finder.detectorError', { error: detector.error })}
+            </p>
+          )}
 
-      <CameraView
-        videoRef={camera.videoRef}
-        status={camera.status}
-        onStart={startScan}
-        detections={detector.detections}
-        frameSize={detector.frameSize}
-      />
-      <div className="flex items-center gap-2">
-        {scanning ? (
-          <Button variant="outline" onClick={stopScan} block>
-            <Square className="size-4" /> {t('finder.stopScan')}
-          </Button>
-        ) : (
-          <Button onClick={startScan} block>
-            <ScanLine className="size-5" /> {t('finder.scan')}
-          </Button>
-        )}
-      </div>
-      {scanning && (
-        <p className="text-xs text-ink-soft" aria-live="polite">
-          {detector.status === 'loading' && t('finder.detectorLoading')}
-          {detector.status === 'ready' && `${detector.backend?.toUpperCase()} · ${detector.ms} ms`}
-          {detector.status === 'error' && t('finder.detectorError', { error: detector.error })}
-        </p>
-      )}
+          <Card className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="font-bold">{t('finder.inventory')}</h2>
+              {inventory.size > 0 && (
+                <button
+                  className="text-xs font-semibold text-ink-soft underline"
+                  onClick={() => {
+                    clear()
+                    setSeen(new Map())
+                    detector.reset()
+                  }}
+                >
+                  {t('teacher.clear')}
+                </button>
+              )}
+            </div>
+            {inventory.size === 0 ? (
+              <p className="text-sm text-ink-soft">{t('finder.inventoryEmpty')}</p>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {[...inventory.values()].map((item) => {
+                  const m = materialById.get(item.materialId)
+                  return (
+                    <Badge
+                      key={item.materialId}
+                      tone={item.source === 'detected' ? 'info' : 'brand'}
+                      className="py-1 text-sm"
+                    >
+                      {m?.icon} {tr(m?.name, locale)}
+                      {item.count > 1 && ` ×${item.count}`}
+                      <span className="text-[10px] font-normal opacity-70">
+                        {t(item.source === 'detected' ? 'finder.detected' : 'finder.manual')}
+                      </span>
+                      <button
+                        aria-label={t('finder.remove')}
+                        onClick={() => remove(item.materialId)}
+                        className="ml-0.5"
+                      >
+                        <X className="size-3.5" />
+                      </button>
+                    </Badge>
+                  )
+                })}
+              </div>
+            )}
+            <details>
+              <summary className="cursor-pointer py-2 text-sm font-bold text-accent-ink">
+                {t('finder.addItems')}
+              </summary>
+              <div className="pt-2">
+                <MaterialPicker
+                  have={have}
+                  onToggle={(id, on) => (on ? add(id) : toggle(id, false))}
+                />
+              </div>
+            </details>
+          </Card>
+        </div>
 
-      <Card className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="font-bold">{t('finder.inventory')}</h2>
-          {inventory.size > 0 && (
-            <button
-              className="text-xs font-semibold text-ink-soft underline"
-              onClick={() => {
-                clear()
-                setSeen(new Map())
-                detector.reset()
-              }}
-            >
-              {t('teacher.clear')}
-            </button>
+        <div className="space-y-8">
+          {suggestions.length === 0 ? (
+            <EmptyState
+              icon={<PackageSearch className="size-10" />}
+              title={t('finder.noResults')}
+            />
+          ) : (
+            TIERS.map(({ tier, key }) => {
+              const list = suggestions.filter((s) => s.tier === tier)
+              if (!list.length) return null
+              return (
+                <section key={tier} className="space-y-3">
+                  <h2 className="flex items-center gap-2 text-lg font-extrabold">
+                    {t(key)} <Badge>{list.length}</Badge>
+                  </h2>
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 2xl:grid-cols-2">
+                    {list.map((s) => (
+                      <SuggestionCard key={s.entry.id} s={s} />
+                    ))}
+                  </div>
+                </section>
+              )
+            })
           )}
         </div>
-        {inventory.size === 0 ? (
-          <p className="text-sm text-ink-soft">{t('finder.inventoryEmpty')}</p>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            {[...inventory.values()].map((item) => {
-              const m = materialById.get(item.materialId)
-              return (
-                <Badge key={item.materialId} tone={item.source === 'detected' ? 'info' : 'brand'} className="py-1 text-sm">
-                  {m?.icon} {tr(m?.name, locale)}
-                  {item.count > 1 && ` ×${item.count}`}
-                  <span className="text-[10px] font-normal opacity-70">
-                    {t(item.source === 'detected' ? 'finder.detected' : 'finder.manual')}
-                  </span>
-                  <button aria-label={t('finder.remove')} onClick={() => remove(item.materialId)} className="ml-0.5">
-                    <X className="size-3.5" />
-                  </button>
-                </Badge>
-              )
-            })}
-          </div>
-        )}
-        <details>
-          <summary className="cursor-pointer py-2 text-sm font-bold text-accent-ink">{t('finder.addItems')}</summary>
-          <div className="pt-2">
-            <MaterialPicker have={have} onToggle={(id, on) => (on ? add(id) : toggle(id, false))} />
-          </div>
-        </details>
-      </Card>
-
-      {suggestions.length === 0 ? (
-        <p className="text-center text-sm text-ink-soft">{t('finder.noResults')}</p>
-      ) : (
-        TIERS.map(({ tier, key }) => {
-          const list = suggestions.filter((s) => s.tier === tier)
-          if (!list.length) return null
-          return (
-            <section key={tier} className="space-y-3">
-              <h2 className="text-lg font-extrabold">
-                {t(key)} <span className="text-ink-soft">({list.length})</span>
-              </h2>
-              {list.map((s) => (
-                <SuggestionCard key={s.entry.id} s={s} />
-              ))}
-            </section>
-          )
-        })
-      )}
+      </div>
     </div>
   )
 }
