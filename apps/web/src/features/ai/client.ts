@@ -21,7 +21,14 @@ export class TutorUnavailableError extends Error {
 }
 
 export type TutorFailure =
-  'not_configured' | 'offline' | 'http' | 'rate_limited' | 'provider' | 'timeout'
+  | 'not_configured'
+  | 'offline'
+  | 'http'
+  | 'rate_limited'
+  | 'provider'
+  | 'timeout'
+  | 'unauthorized'
+  | 'empty'
 
 /** One SSE data payload: text to append, the end marker, or a server error. */
 export function readChunk(data: string): { text?: string; done?: true; error?: string } {
@@ -72,6 +79,8 @@ export async function askTutor(
     signal,
   })
   if (res.status === 429) throw new TutorUnavailableError('rate_limited')
+  // 401/403: not signed in, or the group has not joined a class yet.
+  if (res.status === 401 || res.status === 403) throw new TutorUnavailableError('unauthorized')
   if (!res.ok || !res.body) throw new TutorUnavailableError('http', String(res.status))
 
   const reader = res.body.getReader()
@@ -103,9 +112,12 @@ export async function askTutor(
     buffer = rest
     if (handle(events)) {
       void reader.cancel().catch(() => undefined)
-      return full
+      break
     }
   }
+  // A blocked or token-starved model can finish with no text at all: use the
+  // prepared hints instead of showing an empty bubble.
+  if (!full.trim()) throw new TutorUnavailableError('empty')
   return full
 }
 

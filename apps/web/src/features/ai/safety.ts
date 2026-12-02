@@ -24,8 +24,12 @@ export const SAFE_MESSAGE: Record<Locale, string> = {
 }
 
 export function isUnsafeReply(text: string): boolean {
-  // Negated advice ("never taste") is fine.
-  const cleaned = text.replace(/\b(never|don't|do not|huwag|indi|wag)\s+\w+(\s+\w+)?/gi, '')
+  // Negated advice ("never taste", "Don’t taste it", "indi pag-tilawi") is fine. Models
+  // often write a curly apostrophe, and FIL/HIL imperatives are often hyphenated.
+  const cleaned = text
+    .replace(/[’‘]/g, "'")
+    .replace(/\*\*|__/g, '')
+    .replace(/\b(never|don't|do not|huwag|wag|indi|di|bawal)\s+[\w-]+(\s+[\w-]+)?/gi, '')
   return UNSAFE_PATTERNS.some((re) => re.test(cleaned))
 }
 

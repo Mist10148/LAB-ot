@@ -15,6 +15,10 @@ describe('AI reply safety filter', () => {
     "Don't mix bleach with anything.",
     'What color do you think cup A will turn?',
     'Huwag tikman ang solusyon.',
+    // B-18: curly apostrophes and hyphenated negations are still negations.
+    'Don’t taste it, even if it smells nice.',
+    'Indi pag-tilawi ang duga.',
+    '**Never** drink the extract.',
   ])('allows safe text: %s', (text) => {
     expect(isUnsafeReply(text)).toBe(false)
   })
