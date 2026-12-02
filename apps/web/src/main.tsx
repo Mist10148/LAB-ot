@@ -1,13 +1,12 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { RouterProvider } from 'react-router/dom'
 import './index.css'
-
-function App() {
-  return <main className="p-6 text-xl font-semibold">Sinag Lab</main>
-}
+import './i18n'
+import { router } from './app/router'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <RouterProvider router={router} />
   </StrictMode>,
 )
