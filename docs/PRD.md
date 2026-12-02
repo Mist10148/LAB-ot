@@ -112,3 +112,144 @@ Develop a mobile AI lab assistant that lets students in under-resourced Philippi
 - Face recognition, student identification by camera, or any biometric feature.
 - Continuous video action recognition. We verify the setup **at checkpoints** instead.
 - Hazardous experiments. Lessons use only household-safe materials or teacher-handled steps.
+
+---
+
+## 5. Target users and personas
+
+### 5.1 User groups
+
+| User | Description | Primary device |
+|------|-------------|----------------|
+| **Student group** | 3–6 learners (Grades 5–10) who share one phone during an experiment | One Android phone per group (often low-end) |
+| **Science teacher** | Runs the class, assigns lessons, watches progress, reviews assessments | Phone or school laptop |
+| **School head / science coordinator** | Plans resources and checks which lessons can run with the school's materials | Laptop |
+| **Lesson author** (often the teacher) | Creates or adapts experiments in the Lesson Builder | Laptop |
+
+### 5.2 Personas
+
+**Persona A: "Grupo 3", a Grade 7 group in a rural public high school (Iloilo province)**
+
+- Five students share one Android phone with 3 GB of RAM, owned by the group leader.
+- The school has no lab room. The teacher brought cups, vinegar, and calamansi.
+- They speak Hiligaynon at home and use Filipino and English in class. They read English instructions slowly.
+- *Needs:* clear step-by-step guidance in their own language, confirmation that they are doing it right, and a way to continue when a material is missing.
+- *Pain points:* the teacher is busy with other groups, they are afraid of making mistakes, and long English text is hard for them.
+
+**Persona B: Ma'am Liza, a Grade 7–8 science teacher with 45 students per section**
+
+- She teaches four sections a day, with eight groups per section.
+- She has a laptop and a phone. The school Wi-Fi works only sometimes.
+- *Needs:* to supervise many groups at once, see which groups need help, and assess *how* students worked without extra paperwork.
+- *Pain points:* she cannot watch all groups, rubric checking is manual, and there is no budget for equipment.
+
+**Persona C: Sir Ramon, science coordinator at a partially equipped school**
+
+- The school has some beakers and test tubes but no complete sets.
+- *Needs:* to know which lessons can run with the materials they already have, and a printable low-cost kit list with estimated prices.
+
+### 5.3 Design principles derived from users
+
+1. **One phone, many hands.** Hands-free voice, large touch targets, and screens readable from arm's length.
+2. **Never a dead end.** Every step has an alternative: an improvised material, a virtual one, or paper.
+3. **Guide, don't tell.** Hints come before answers, so students still have to think.
+4. **Same structure every lesson.** Every experiment follows *Prepare → Predict → Do → Observe → Explain*, so students learn the routine.
+5. **Local first.** Local materials, local languages, local prices, and offline use.
+6. **Teacher stays in charge.** The teacher sets the hint level, language, and strictness for each lesson.
+
+---
+
+## 6. User stories
+
+Stories are grouped by user. Each one links to the functional requirements in §8.
+
+### 6.1 Student group
+
+| ID | As a student group, I want to… | So that… | FR |
+|----|-------------------------------|----------|----|
+| US-01 | choose the mode that matches the materials we have | we can do the experiment even without a lab | FR-01, FR-02 |
+| US-02 | point the camera at our materials and see their names | we learn the equipment and know we have everything | FR-10–FR-13 |
+| US-03 | be told when a step is wrong or missing | we can fix mistakes ourselves | FR-20–FR-24 |
+| US-04 | predict what will happen before we do it | we think like scientists | FR-30, FR-31 |
+| US-05 | get a safety warning before a risky step | we stay safe | FR-32–FR-34 |
+| US-06 | add a missing material virtually | we don't have to skip the experiment | FR-40–FR-43 |
+| US-07 | ask the AI Teacher a question by voice while our hands are busy | we don't need to stop and type | FR-50–FR-58 |
+| US-08 | get hints instead of answers | we still figure it out ourselves | FR-53 |
+| US-09 | use the app in Hiligaynon or Filipino | we understand the instructions | FR-100–FR-103 |
+| US-10 | keep going with the lesson when the internet drops | we can finish the experiment | FR-110–FR-114 |
+| US-11 | earn stars for safe, careful work | we stay motivated | FR-90–FR-94 |
+| US-12 | draw our circuit on paper and see it work | we can do circuits without parts | FR-60–FR-65 |
+
+### 6.2 Teacher
+
+| ID | As a teacher, I want to… | So that… | FR |
+|----|--------------------------|----------|----|
+| UT-01 | create a class and let groups join with a code | setup takes under 5 minutes | FR-70, FR-71 |
+| UT-02 | see every group's progress live | I know who needs help right now | FR-72, FR-73 |
+| UT-03 | see the most common mistakes in the class | I can address misconceptions | FR-74 |
+| UT-04 | see each group's process score mapped to DepEd competencies | I can assess process, not just answers | FR-75, FR-76 |
+| UT-05 | export scores to a spreadsheet | I can record grades | FR-77 |
+| UT-06 | set the AI Teacher's language and hint level per lesson | it fits my class | FR-56, FR-81 |
+| UT-07 | create a new experiment without coding | I can adapt to my curriculum | FR-80–FR-84 |
+| UT-08 | print a low-cost kit list | I can prepare improvised materials | FR-120, FR-121 |
+
+### 6.3 School head / coordinator
+
+| ID | As a coordinator, I want to… | So that… | FR |
+|----|------------------------------|----------|----|
+| UC-01 | see which lessons can run with our inventory | we plan practical lessons realistically | FR-121 |
+| UC-02 | see class-wide completion of practical competencies | I can report to the division | FR-76, FR-77 |
+
+---
+
+## 7. Key user journeys
+
+### 7.1 Student journey: running an experiment
+
+```mermaid
+flowchart TD
+    A[Join class with code] --> B[Pick lesson]
+    B --> C{Pick mode}
+    C -->|Full Kit| D[Scan materials]
+    C -->|Improvised| D
+    C -->|Virtual| V[Place experiment on desk in AR]
+    C -->|Paper| P[Draw setup on paper and scan]
+    D --> E{All required materials found?}
+    E -->|Yes| F[Step card: do the step]
+    E -->|No| G[Fill the gap: add virtual material or use substitute]
+    G --> F
+    V --> F
+    P --> F
+    F --> H[Predict: choose expected result]
+    H --> I[Safety check shown if needed]
+    I --> J[Tap Check my step]
+    J --> K{Step correct?}
+    K -->|No| L[Hint ladder and retry]
+    L --> J
+    K -->|Yes| M{More steps?}
+    M -->|Yes| F
+    M -->|No| N[Observe and explain results]
+    N --> O[Summary: stars and process feedback]
+    F -.->|Anytime| T[Ask AI Teacher by voice or chat]
+```
+
+### 7.2 Step-by-step narrative (red-cabbage pH, Improvised Mode)
+
+1. **Join.** The group leader opens Sinag Lab and enters the class code from the board. The group picks its group name.
+2. **Choose.** They choose *"Natural pH Indicator: Red Cabbage"* and then *Improvised Mode*.
+3. **Prepare.** The app shows the materials list with pictures: cups, spoon, cabbage extract, calamansi, vinegar, baking soda, soap, and the white reference card. They point the camera at the table, and detected items get AR labels such as *"Cup → used as a beaker"*. Baking soda is missing, so the app offers to **add virtual baking soda**.
+4. **Predict.** Before they add calamansi juice to the purple extract, the app asks: *"What color do you think it will turn?"* The group picks "pink/red".
+5. **Safety.** The step card shows: *"Use only a few drops. Do not taste. Wipe spills."*
+6. **Do and check.** They add the juice and tap **Check my step**. The camera confirms the cup is present and reads the liquid's color against the white card: "red-pink, acidic range (about pH 2–3)". Their prediction was correct, so they earn a star.
+7. **Fill the gap.** For baking soda, the app overlays a virtual cup and shows the predicted green-blue color.
+8. **Ask.** A student asks by voice in Hiligaynon: *"Ngaa wala nagbag-o ang kolor?"* ("Why didn't the color change?"). The AI Teacher sees that the soap cup has too little extract and responds with a guiding question.
+9. **Explain.** At the end, the group arranges the cups from acidic to basic and answers two short reflection questions.
+10. **Teacher view.** Ma'am Liza's dashboard shows that Group 3 completed the lesson with 1 self-correction, 4 of 5 correct predictions, and all safety steps confirmed.
+
+### 7.3 Teacher journey
+
+1. **Set up the class.** Sign in, then **Create class** (grade and section). The app generates a join code.
+2. **Assign a lesson.** Choose the lesson, the allowed modes, the AI Teacher language, the hint level, and whether voice is allowed.
+3. **Monitor.** A live grid shows each group's status (on track, stuck, or safety flag) and its current step.
+4. **Intervene.** Tap a "stuck" group to see its last checks and its questions to the AI Teacher.
+5. **Review.** After class, check process scores, common mistakes, and competency coverage, then export a CSV.
