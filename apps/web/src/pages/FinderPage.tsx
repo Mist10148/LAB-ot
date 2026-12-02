@@ -1,0 +1,165 @@
+import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { ScanLine, Square, X } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { catalog, materialById, materialsFile, tr } from '@/content'
+import { CameraView } from '@/features/camera/CameraView'
+import { useCamera } from '@/features/camera/useCamera'
+import { useDetector } from '@/features/detection/useDetector'
+import { buildInventory } from '@/features/finder/inventory'
+import { MaterialPicker } from '@/features/finder/MaterialPicker'
+import { findExperiments, type Tier } from '@/features/finder/score'
+import { useFinderStore } from '@/features/finder/store'
+import { SuggestionCard } from '@/features/finder/SuggestionCard'
+import { maxSafetyFor, useSettings } from '@/lib/settings'
+
+const TIERS: { tier: Tier; key: string }[] = [
+  { tier: 'ready', key: 'finder.tierReady' },
+  { tier: 'almost', key: 'finder.tierAlmost' },
+  { tier: 'virtual', key: 'finder.tierVirtual' },
+]
+
+/** Experiment Finder: "What can we do with what we have?" (FR-130–FR-135) */
+export function FinderPage() {
+  const { t } = useTranslation()
+  const { locale, grade, teacherSupervision } = useSettings()
+  const camera = useCamera()
+  const detector = useDetector(camera.videoRef)
+  const { added, removed, toggle, remove, add, clear } = useFinderStore()
+  const [scanning, setScanning] = useState(false)
+  // Keep detections that were confirmed at any time during this scan.
+  const [seen, setSeen] = useState<Map<string, number>>(new Map())
+
+  useEffect(() => {
+    if (!detector.confirmed.size) return
+    setSeen((prev) => {
+      const next = new Map(prev)
+      for (const [k, v] of detector.confirmed) next.set(k, Math.max(v, prev.get(k) ?? 0))
+      return next
+    })
+  }, [detector.confirmed])
+
+  const inventory = useMemo(
+    () => buildInventory(seen, materialsFile.materials, { added, removed }),
+    [seen, added, removed],
+  )
+  const have = useMemo(() => new Set(inventory.keys()), [inventory])
+  const suggestions = useMemo(
+    () =>
+      findExperiments(catalog, have, materialById, {
+        grade: grade ?? undefined,
+        maxSafety: maxSafetyFor(teacherSupervision),
+      }),
+    [have, grade, teacherSupervision],
+  )
+
+  async function startScan() {
+    setScanning(true)
+    if (camera.status !== 'on') await camera.start()
+    await detector.load()
+    detector.start()
+  }
+  function stopScan() {
+    setScanning(false)
+    detector.stop()
+    camera.stop()
+  }
+
+  return (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-extrabold">{t('finder.title')}</h1>
+
+      <CameraView
+        videoRef={camera.videoRef}
+        status={camera.status}
+        onStart={startScan}
+        detections={detector.detections}
+        frameSize={detector.frameSize}
+      />
+      <div className="flex items-center gap-2">
+        {scanning ? (
+          <Button variant="outline" onClick={stopScan} block>
+            <Square className="size-4" /> {t('finder.stopScan')}
+          </Button>
+        ) : (
+          <Button onClick={startScan} block>
+            <ScanLine className="size-5" /> {t('finder.scan')}
+          </Button>
+        )}
+      </div>
+      {scanning && (
+        <p className="text-xs text-slate-500" aria-live="polite">
+          {detector.status === 'loading' && 'Loading detector…'}
+          {detector.status === 'ready' && `${detector.backend?.toUpperCase()} · ${detector.ms} ms`}
+          {detector.status === 'error' && `Detector error: ${detector.error}`}
+        </p>
+      )}
+
+      <Card className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="font-bold">{t('finder.inventory')}</h2>
+          {inventory.size > 0 && (
+            <button
+              className="text-xs font-semibold text-slate-500 underline"
+              onClick={() => {
+                clear()
+                setSeen(new Map())
+                detector.reset()
+              }}
+            >
+              {t('teacher.clear')}
+            </button>
+          )}
+        </div>
+        {inventory.size === 0 ? (
+          <p className="text-sm text-slate-500">{t('finder.inventoryEmpty')}</p>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {[...inventory.values()].map((item) => {
+              const m = materialById.get(item.materialId)
+              return (
+                <Badge key={item.materialId} tone={item.source === 'detected' ? 'info' : 'brand'} className="py-1 text-sm">
+                  {m?.icon} {tr(m?.name, locale)}
+                  {item.count > 1 && ` ×${item.count}`}
+                  <span className="text-[10px] font-normal opacity-70">
+                    {t(item.source === 'detected' ? 'finder.detected' : 'finder.manual')}
+                  </span>
+                  <button aria-label={t('finder.remove')} onClick={() => remove(item.materialId)} className="ml-0.5">
+                    <X className="size-3.5" />
+                  </button>
+                </Badge>
+              )
+            })}
+          </div>
+        )}
+        <details>
+          <summary className="cursor-pointer py-2 text-sm font-bold text-brand-700">{t('finder.addItems')}</summary>
+          <div className="pt-2">
+            <MaterialPicker have={have} onToggle={(id, on) => (on ? add(id) : toggle(id, false))} />
+          </div>
+        </details>
+      </Card>
+
+      {suggestions.length === 0 ? (
+        <p className="text-center text-sm text-slate-500">{t('finder.noResults')}</p>
+      ) : (
+        TIERS.map(({ tier, key }) => {
+          const list = suggestions.filter((s) => s.tier === tier)
+          if (!list.length) return null
+          return (
+            <section key={tier} className="space-y-3">
+              <h2 className="text-lg font-extrabold">
+                {t(key)} <span className="text-slate-400">({list.length})</span>
+              </h2>
+              {list.map((s) => (
+                <SuggestionCard key={s.entry.id} s={s} />
+              ))}
+            </section>
+          )
+        })
+      )}
+    </div>
+  )
+}
