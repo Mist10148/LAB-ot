@@ -86,6 +86,12 @@ export function listen(
     error = e.error
   }
   rec.onend = () => onEnd(error)
-  rec.start()
+  try {
+    rec.start()
+  } catch (e) {
+    // InvalidStateError when a previous recognition is still running.
+    onEnd(e instanceof Error ? e.name : 'start-failed')
+    return () => undefined
+  }
   return () => rec.stop()
 }
