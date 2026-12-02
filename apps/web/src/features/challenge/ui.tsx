@@ -12,6 +12,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { Card } from '@/components/ui/card'
+import { useClassroom } from '@/features/classroom/store'
 import { Progress } from '@/components/ui/progress'
 import { cn } from '@/lib/utils'
 import type { SkillId, SkillProgress, Tier } from './progress'
@@ -133,18 +134,22 @@ export function SunBurst({ className }: { className?: string }) {
 
 export const CLASS_GOAL_DEFAULT = 1500
 
-/** Cooperative class goal: everyone's process points light one shared lantern (no ranking). */
+/**
+ * Cooperative class goal: everyone's progress lights one shared lantern (no ranking).
+ * Uses the teacher's goal once the group has joined a class; otherwise this phone's points.
+ */
 export function ClassGoal({
   points,
   target = CLASS_GOAL_DEFAULT,
-  local = true,
 }: {
   points: number
   target?: number
-  local?: boolean
 }) {
   const { t } = useTranslation()
-  const pct = Math.min(100, Math.round((points / target) * 100))
+  const goal = useClassroom((s) => s.goal)
+  const value = goal ? goal.progress : points
+  const max = goal ? goal.target : target
+  const pct = Math.min(100, Math.round((value / Math.max(1, max)) * 100))
   return (
     <Card className="relative overflow-hidden">
       <div className="flex items-center gap-4">
@@ -172,14 +177,16 @@ export function ClassGoal({
           <p className="text-xs font-bold uppercase tracking-wider text-accent-ink">
             {t('challenge.classGoal')}
           </p>
-          <p className="font-bold">{t('challenge.classGoalTitle')}</p>
+          <p className="font-bold">{goal ? goal.title : t('challenge.classGoalTitle')}</p>
           <p className="text-sm text-ink-muted">
-            {t('challenge.classGoalProgress', {
-              points: points.toLocaleString(),
-              target: target.toLocaleString(),
-            })}
+            {goal
+              ? `${goal.progress} / ${goal.target} · ${t(`teacherx.metric_${goal.metric}`)}`
+              : t('challenge.classGoalProgress', {
+                  points: points.toLocaleString(),
+                  target: target.toLocaleString(),
+                })}
           </p>
-          {local && (
+          {!goal && (
             <p className="mt-1 text-[11px] text-ink-soft">{t('challenge.classGoalLocal')}</p>
           )}
         </div>
