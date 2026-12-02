@@ -6,6 +6,7 @@ import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { OnlineBadge } from '@/components/OnlineBadge'
 import { PrivacyNotice } from '@/components/PrivacyNotice'
 import { useCapabilities } from '@/lib/capabilities'
+import { startSync } from '@/lib/sync'
 import { cn } from '@/lib/utils'
 
 const NAV = [
@@ -25,6 +26,7 @@ export function AppLayout() {
   useEffect(() => {
     void detect()
   }, [detect])
+  useEffect(() => startSync(), [])
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-3xl flex-col">
