@@ -204,7 +204,7 @@ When offline, the AI Teacher panel shows "Offline: showing saved hints" and walk
 | Gives away answers | Answer keys never in context; prompt rules; hint ladder thresholds; reply length cap |
 | Hallucinated observations | Detected objects and rule results passed as trusted facts; prompt says "if unsure, ask"; rules decide correctness, not the AI |
 | Unsafe advice | Safety section in system prompt; lesson's forbidden actions list; client-side keyword filter on replies (e.g. "taste", "bleach") that swaps in a safe message |
-| Off-topic / inappropriate | Scope rule; provider safety settings on; teacher can view chats |
+| Off-topic / inappropriate | Scope rule; provider safety settings on; teachers can see students' questions (logged in `hint_used` events) |
 | Privacy | Frames cropped to work area, downscaled; no names; no storage of images server-side |
 | Cost / abuse | Calls only on ask/check; rate limit per group; output token cap; image size cap |
 | Outage | Offline hints; switch provider via env |

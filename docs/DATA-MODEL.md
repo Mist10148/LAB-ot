@@ -226,4 +226,4 @@ db.version(1).stores({
 | Events, scores | End of school year, or until the teacher deletes the class |
 | Evidence photos (if used) | 30 days |
 | AI usage counters | 30 days |
-| AI conversation text | Not stored server-side; kept on the device for the session only |
+| AI conversation | The student's **question text** is stored in the `hint_used` event so teachers can spot misconceptions. Full AI replies stay on the device for the session only, and images are never stored |
