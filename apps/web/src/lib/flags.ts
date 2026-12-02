@@ -1,0 +1,16 @@
+/**
+ * Feature flags (PHASE-TASKS: stretch work ships behind flags so turning one off hides
+ * it cleanly). Values come from VITE_FEATURE_* at build time.
+ */
+const on = (v: string | undefined, fallback: boolean) => (v === undefined || v === '' ? fallback : v === 'true')
+
+export const flags = {
+  /** Missions, badges, Sinag points, class goals, bug hunts, roles (P7-10–13). */
+  challenge: on(import.meta.env.VITE_FEATURE_CHALLENGE_MODE, true),
+  /** Advisory AI second opinion on low-confidence checks (P4-12). */
+  secondOpinion: on(import.meta.env.VITE_FEATURE_SECOND_OPINION, false),
+  /** "Place on desk" WebXR AR in the virtual bench. */
+  webxr: on(import.meta.env.VITE_FEATURE_WEBXR, true),
+  /** Teacher lesson builder (P7-16). */
+  lessonBuilder: on(import.meta.env.VITE_FEATURE_LESSON_BUILDER, true),
+} as const

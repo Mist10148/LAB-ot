@@ -4,6 +4,7 @@ import type { Locale, SafetyLevel } from '@/content/types'
 import i18n from '@/i18n'
 
 export type HintLevel = 'strict' | 'balanced' | 'supportive'
+export type ThemePref = 'system' | 'light' | 'dark'
 
 interface SettingsState {
   locale: Locale
@@ -14,6 +15,7 @@ interface SettingsState {
   teacherSupervision: boolean
   hintLevel: HintLevel
   privacyAccepted: boolean
+  theme: ThemePref
   setLocale: (l: Locale) => void
   update: (patch: Partial<Omit<SettingsState, 'setLocale' | 'update'>>) => void
 }
@@ -29,6 +31,7 @@ export const useSettings = create<SettingsState>()(
       teacherSupervision: true,
       hintLevel: 'balanced',
       privacyAccepted: false,
+      theme: 'system',
       setLocale: (locale) => {
         void i18n.changeLanguage(locale)
         document.documentElement.lang = locale
