@@ -37,6 +37,7 @@ Sources and details: [docs/PRD.md §3](docs/PRD.md#3-problem) · [docs/REFERENCE
 
 ### Key features
 
+- **Experiment Finder.** Scan the table and Sinag Lab suggests experiments the group can do *with what it has*: ready now, almost (with cheap substitutes), or virtual only.
 - **Material recognition with AR labels**, using on-device YOLO through ONNX Runtime Web. It works offline, and students learn equipment names as they go.
 - **Step-by-step verification** of real work with "Check my step". Rule checks cover presence, count, color, order, and safety.
 - **Color reading with a white reference card** for the pH experiment. Results are reported as honest pH *ranges*.
@@ -151,6 +152,8 @@ Releases (APK, web build, and model) are published on the GitHub **Releases** pa
 | [Tech Stack](docs/TECH-STACK.md) | Technology choices, alternatives, and risks |
 | [AI Teacher](docs/AI-TEACHER.md) | Adapter, context, prompt, hint ladder, guardrails |
 | [Computer Vision](docs/COMPUTER-VISION.md) | Classes, datasets, training, color reading, Paper Mode |
+| [Experiment Finder](docs/EXPERIMENT-FINDER.md) | Suggests experiments from available materials |
+| [Experiment Catalog](docs/EXPERIMENT-CATALOG.md) | 16 safe, low-cost experiments |
 | [Lesson Specification](docs/LESSON-SPEC.md) | Lesson JSON format: materials, steps, rules |
 | [Data Model](docs/DATA-MODEL.md) | Database tables, RLS, offline sync |
 | [Assessment](docs/ASSESSMENT.md) | Process-based rubric, events, stars |

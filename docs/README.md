@@ -12,6 +12,8 @@ If you are new to the project, read the documents in the order below.
 | 2 | [ARCHITECTURE.md](ARCHITECTURE.md) | How do the parts fit together? How does data flow? | Developers |
 | 3 | [TECH-STACK.md](TECH-STACK.md) | Which tools and libraries do we use, and why? | Developers |
 | 4 | [PHASE-TASKS.md](PHASE-TASKS.md) | What do we build first? Who owns each task? | Everyone |
+| 4a | [EXPERIMENT-FINDER.md](EXPERIMENT-FINDER.md) | How the app suggests experiments from available materials | Everyone |
+| 4b | [EXPERIMENT-CATALOG.md](EXPERIMENT-CATALOG.md) | The 16 low-cost experiments the Finder can suggest | Content writers, teachers |
 | 5 | [LESSON-SPEC.md](LESSON-SPEC.md) | How is a lesson (experiment) described in data? | Developers, content writers |
 | 6 | [modules/red-cabbage-ph.md](modules/red-cabbage-ph.md) | The first full experiment module | Content writers, developers, teachers |
 | 7 | [modules/simple-circuits.md](modules/simple-circuits.md) | The second (stretch) module, including Paper Mode | Content writers, developers |
