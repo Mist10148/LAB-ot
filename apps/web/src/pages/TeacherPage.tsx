@@ -29,6 +29,8 @@ import {
 } from '@/features/dashboard/aggregate'
 import { downloadText, sessionsToCsv } from '@/features/dashboard/csv'
 import { clearDemoData, loadDemoData } from '@/features/dashboard/demo'
+import { GroupDetail } from '@/features/dashboard/GroupDetail'
+import { CoverageCard, QuestionsCard } from '@/features/dashboard/InsightCards'
 import { db, type SessionRecord } from '@/lib/db'
 import { isSupabaseConfigured } from '@/lib/supabase'
 import { useAuth } from '@/lib/auth'
@@ -102,7 +104,7 @@ export function TeacherPage() {
     [] as SessionRecord[],
   )
   const localEvents = useLiveQuery(
-    () => db.events.where('type').equals('check_attempt').toArray(),
+    () => db.events.where('type').anyOf('check_attempt', 'hint_used', 'safety_violation').toArray(),
     [],
     [] as LabEvent[],
   )
@@ -275,7 +277,7 @@ export function TeacherPage() {
                     <YAxis
                       type="category"
                       dataKey="name"
-                      width={100}
+                      width={140}
                       tick={{ fontSize: 12, fill: 'var(--ink-muted)' }}
                       stroke="var(--line)"
                     />
@@ -300,6 +302,9 @@ export function TeacherPage() {
             </Card>
           )}
 
+          <QuestionsCard events={events} />
+          <CoverageCard sessions={sessions} />
+
           {mistakes.length > 0 && (
             <Card>
               <h2 className="mb-2 font-bold">{t('teacher.mistakes')}</h2>
@@ -320,23 +325,14 @@ export function TeacherPage() {
       </div>
 
       <Sheet open={!!selected} onClose={() => setSelected(null)} title={selected?.groupName ?? ''}>
-        {selected &&
-          (selected.score ? (
-            <ul className="space-y-1 text-sm">
-              {Object.entries(selected.score.criteria).map(([k, v]) => (
-                <li key={k} className="flex justify-between rounded-xl bg-surface-2 px-3 py-2">
-                  <span>{t(`summary.criteria_${k}`)}</span>
-                  <span className="font-semibold">{v}</span>
-                </li>
-              ))}
-              <li className="flex justify-between px-3 pt-2 font-bold">
-                <span>{t(`summary.level_${selected.score.level}`)}</span>
-                <span>{selected.score.total}</span>
-              </li>
-            </ul>
-          ) : (
-            <p className="text-sm text-ink-soft">{t(STATUS_KEY[groupStatus(selected)])}</p>
-          ))}
+        {selected && (
+          <>
+            {!selected.score && (
+              <p className="mb-3 text-sm text-ink-soft">{t(STATUS_KEY[groupStatus(selected)])}</p>
+            )}
+            <GroupDetail session={selected} live={dash.live} />
+          </>
+        )}
       </Sheet>
     </div>
   )
