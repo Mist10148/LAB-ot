@@ -44,8 +44,11 @@ async function init(msg: Extract<WorkerIn, { type: 'init' }>) {
   minScore = msg.minScore ?? minScore
   ort.env.wasm.wasmPaths = msg.wasmPaths
   ort.env.wasm.numThreads = 1 // no COOP/COEP headers required
+  // ORT prints performance notes (e.g. shape ops placed on the CPU) as console errors;
+  // only real errors should reach the console.
+  ort.env.logLevel = 'error'
   const tryCreate = async (eps: string[]) =>
-    ort.InferenceSession.create(msg.modelUrl, { executionProviders: eps })
+    ort.InferenceSession.create(msg.modelUrl, { executionProviders: eps, logSeverityLevel: 3 })
   let backend = 'webgpu'
   try {
     if (!('gpu' in navigator)) throw new Error('no webgpu')
