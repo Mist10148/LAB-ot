@@ -69,9 +69,15 @@ export function scoreSession(lesson: Lesson, events: readonly LabEvent[]): Score
   )
   const of = (type: LabEvent['type']) => events.filter((e) => e.type === type)
 
-  // A. Safety
+  // A. Safety. Only notes the group is actually asked to acknowledge (an `ack` check)
+  // count: a note shown as information only must not silently cost points.
+  const gated = new Set(
+    steps.flatMap((s) => s.checks).flatMap((c) => (c.type === 'ack' ? [c.safetyNote] : [])),
+  )
   const requiredNotes = new Set(
-    steps.flatMap((s) => s.safetyNotes ?? []).filter((n) => !lesson.safety.notes[n]?.teacherOnly),
+    steps
+      .flatMap((s) => s.safetyNotes ?? [])
+      .filter((n) => gated.has(n) && !lesson.safety.notes[n]?.teacherOnly),
   )
   const acked = new Set(of('safety_ack').map((e) => String(e.payload.noteId)))
   const safetyAcked = [...requiredNotes].filter((n) => acked.has(n)).length

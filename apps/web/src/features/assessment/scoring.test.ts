@@ -41,8 +41,18 @@ describe('scoreSession', () => {
     )
     events.push(ev('safety_violation', { ruleId: 'no-bleach' }))
     const r = scoreSession(lesson, events)
-    expect(r.criteria.safety).toBeCloseTo(25 * (2 / 3) - 10, 1)
+    // Two notes are gated by an ack check (no-taste, no-bleach); one of them was skipped.
+    expect(r.criteria.safety).toBeCloseTo(25 * (1 / 2) - 10, 1)
     expect(r.stars).not.toContain('safety')
+  })
+
+  it('B-07: an information-only safety note (no ack check) never costs points', () => {
+    const events = perfectRun().filter(
+      (e) => !(e.type === 'safety_ack' && e.payload.noteId === 'wipe-spills'),
+    )
+    const r = scoreSession(lesson, events)
+    expect(r.criteria.safety).toBe(25)
+    expect(r.stars).toContain('safety')
   })
 
   it('reduces procedure for retries and rewards self-correction', () => {
