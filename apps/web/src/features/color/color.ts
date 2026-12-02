@@ -34,8 +34,13 @@ export function srgbToLab([r, g, b]: RGB): Lab {
   return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)]
 }
 
-/** CIEDE2000 color difference (Sharma, Wu & Dalal 2005). */
-export function ciede2000([L1, a1, b1]: Lab, [L2, a2, b2]: Lab): number {
+/**
+ * CIEDE2000 color difference (Sharma, Wu & Dalal 2005). `kL` is the lightness
+ * weighting factor: 1 for perceptibility, 2 for "acceptability" matching where
+ * lightness varies a lot (a dilute liquid in a clear cup is much lighter than the
+ * same hue in a reference chart).
+ */
+export function ciede2000([L1, a1, b1]: Lab, [L2, a2, b2]: Lab, kL = 1): number {
   const rad = Math.PI / 180
   const deg = 180 / Math.PI
   const C1 = Math.hypot(a1, b1)
@@ -79,7 +84,7 @@ export function ciede2000([L1, a1, b1]: Lab, [L2, a2, b2]: Lab): number {
   const SH = 1 + 0.015 * Cbp * T
   const RT = -Math.sin(2 * dTheta * rad) * RC
   return Math.sqrt(
-    (dLp / SL) ** 2 + (dCp / SC) ** 2 + (dHp / SH) ** 2 + RT * (dCp / SC) * (dHp / SH),
+    (dLp / (kL * SL)) ** 2 + (dCp / SC) ** 2 + (dHp / SH) ** 2 + RT * (dCp / SC) * (dHp / SH),
   )
 }
 
@@ -129,10 +134,22 @@ export interface ColorReading {
   deltaE: number
   uncertain: boolean
   rgb: RGB
-  reason?: 'white_too_dark' | 'white_too_bright' | 'too_far'
+  reason?: 'white_too_dark' | 'white_too_bright' | 'too_far' | 'too_pale'
 }
 
 export const MAX_DELTA_E = 25
+/** Lightness weight used when matching liquids to the colour table (see ciede2000). */
+export const LIQUID_KL = 2
+/**
+ * Below this CIELAB chroma a sample is effectively colourless (an empty cup, plain
+ * water, the white card). Its nearest band is meaningless, so it is never a match.
+ */
+export const MIN_CHROMA = 8
+
+export function chroma(rgb: RGB): number {
+  const [, a, b] = srgbToLab(rgb)
+  return Math.hypot(a, b)
+}
 
 /** Classify a (white-corrected) RGB color against the lesson's color table. */
 export function classifyColor(
@@ -144,20 +161,21 @@ export function classifyColor(
   let best: ColorBand | null = null
   let bestDE = Infinity
   for (const band of table) {
-    const de = ciede2000(lab, srgbToLab(band.rgb))
+    const de = ciede2000(lab, srgbToLab(band.rgb), LIQUID_KL)
     if (de < bestDE) {
       bestDE = de
       best = band
     }
   }
   const tooFar = bestDE > maxDeltaE
+  const tooPale = Math.hypot(lab[1], lab[2]) < MIN_CHROMA
   return {
     label: best?.label ?? null,
     phRange: best?.phRange,
     deltaE: bestDE,
-    uncertain: tooFar,
+    uncertain: tooFar || tooPale,
     rgb,
-    reason: tooFar ? 'too_far' : undefined,
+    reason: tooPale ? 'too_pale' : tooFar ? 'too_far' : undefined,
   }
 }
 

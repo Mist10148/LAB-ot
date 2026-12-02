@@ -74,6 +74,30 @@ describe('classifyColor', () => {
   it('is uncertain when nothing is close', () => {
     expect(classifyColor([250, 250, 20], table).uncertain).toBe(true)
   })
+  it('B-02: an empty cup, plain water or the white card is never a colour match', () => {
+    for (const rgb of [
+      [245, 245, 245],
+      [235, 238, 240],
+    ] as const) {
+      const r = classifyColor([...rgb], table)
+      expect(r.uncertain).toBe(true)
+      expect(r.reason).toBe('too_pale')
+    }
+  })
+  it('B-02: dilute (light) liquids still match by hue', () => {
+    expect(classifyColor([240, 170, 195], table)).toMatchObject({
+      label: 'red_pink',
+      uncertain: false,
+    })
+    expect(classifyColor([175, 160, 210], table)).toMatchObject({
+      label: 'purple',
+      uncertain: false,
+    })
+    expect(classifyColor([170, 210, 170], table)).toMatchObject({
+      label: 'green',
+      uncertain: false,
+    })
+  })
 })
 
 describe('sampling', () => {
