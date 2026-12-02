@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Download, Printer } from 'lucide-react'
@@ -9,14 +9,15 @@ import { lessons, tr } from '@/content'
 import { referenceMatSvg } from '@/features/print/referenceMat'
 import { useSettings } from '@/lib/settings'
 
-const withGuide = lessons.filter((l) => l.colorGuide)
-
 /** Printable colour reference mats (P2-12). */
 export function PrintPage() {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
   const [params, setParams] = useSearchParams()
-  const [id, setId] = useState(params.get('lesson') ?? withGuide[0]?.id ?? '')
+  // Read the registry on render: custom lessons load after this module is imported.
+  const withGuide = lessons.filter((l) => l.colorGuide)
+  // The URL is the source of truth, so back/forward and kit-guide links work.
+  const id = params.get('lesson') ?? withGuide[0]?.id ?? ''
   const lesson = withGuide.find((l) => l.id === id)
 
   const svg = useMemo(() => {
@@ -74,7 +75,6 @@ export function PrintPage() {
             className="min-h-12 rounded-xl border border-line bg-surface px-3"
             value={id}
             onChange={(e) => {
-              setId(e.target.value)
               setParams({ lesson: e.target.value }, { replace: true })
             }}
             aria-label={t('teacherx.lesson')}
