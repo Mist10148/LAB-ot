@@ -51,6 +51,11 @@ describe('lesson builder', () => {
     if (r.ok) expect(r.lesson.id).toBe('custom-red-cabbage-ph')
     expect(parseImport('{nope', new Set()).ok).toBe(false)
   })
+  it('B-40: importing a custom lesson whose id is already saved gets a new id', () => {
+    const copy = duplicateLesson(base, new Set())
+    const r = parseImport(exportJson(copy), new Set([copy.id]))
+    expect(r.ok && r.lesson.id).toBe(`${copy.id}-2`)
+  })
   it('sets and clears translations, keeping English', () => {
     expect(setText({ en: 'a', fil: 'b' }, 'fil', '')).toEqual({ en: 'a' })
     expect(setText({ en: 'a' }, 'hil', 'c')).toEqual({ en: 'a', hil: 'c' })

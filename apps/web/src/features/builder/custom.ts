@@ -75,7 +75,13 @@ export function parseImport(text: string, taken: ReadonlySet<string>): CheckResu
   }
   const r = checkLesson(data)
   if (!r.ok) return r
-  if (isBundledLesson(r.lesson.id) || !r.lesson.id.startsWith(CUSTOM_PREFIX))
+  // Also rename when the id is already saved here: importing must never silently
+  // overwrite a lesson the teacher already has.
+  if (
+    isBundledLesson(r.lesson.id) ||
+    !r.lesson.id.startsWith(CUSTOM_PREFIX) ||
+    taken.has(r.lesson.id)
+  )
     r.lesson.id = customId(r.lesson.id, taken)
   return r
 }
