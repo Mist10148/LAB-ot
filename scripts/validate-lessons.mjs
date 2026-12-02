@@ -150,6 +150,48 @@ for (const d of lessonDirs) {
       }
 }
 
+// ---- bug-hunt challenges (P7-12)
+const challengeIds = new Map()
+for (const id of lessonDirs) {
+  const lesson = read(join(dir, id, 'lesson.json'))
+  const ids = new Set()
+  for (const c of lesson.challenges ?? []) {
+    const w = id + '/lesson.json#challenge:' + c.id
+    if (ids.has(c.id)) err(w, 'duplicate challenge id')
+    ids.add(c.id)
+    const items = new Set(c.scene.map((s) => s.id))
+    if (items.size !== c.scene.length) err(w, 'duplicate scene item id')
+    const bugItems = new Set()
+    for (const b of c.bugs) {
+      if (!items.has(b.item)) err(w, 'bug ' + b.id + ' points at unknown scene item ' + b.item)
+      if (bugItems.has(b.item)) err(w, 'two bugs on scene item ' + b.item)
+      bugItems.add(b.item)
+      if (!b.options.some((o) => o.id === b.answer)) err(w, 'bug ' + b.id + ' answer is not one of its options')
+    }
+    if (bugItems.size >= items.size) err(w, 'needs at least one correct (distractor) scene item')
+  }
+  challengeIds.set(id, ids)
+}
+
+// ---- missions.json (P7-13)
+const missionsPath = join(dir, 'missions.json')
+if (existsSync(missionsPath)) {
+  const missions = read(missionsPath)
+  const nodeIds = new Set()
+  for (const u of missions.units) for (const n of u.nodes) {
+    const w = 'missions.json#' + n.id
+    if (nodeIds.has(n.id)) err(w, 'duplicate node id')
+    nodeIds.add(n.id)
+    if (n.kind === 'lesson' && !challengeIds.has(n.lessonId)) err(w, 'unknown lesson ' + n.lessonId)
+    if (n.kind === 'bughunt' && !challengeIds.get(n.lessonId)?.has(n.challengeId))
+      err(w, 'unknown challenge ' + n.lessonId + ':' + n.challengeId)
+    if (n.kind === 'soon' && !catalogIds.has(n.catalogId)) err(w, 'unknown catalog entry ' + n.catalogId)
+    if (!['lesson', 'bughunt', 'soon'].includes(n.kind)) err(w, 'unknown kind ' + n.kind)
+  }
+  for (const u of missions.units) for (const n of u.nodes)
+    for (const a of n.after ?? []) if (!nodeIds.has(a)) err('missions.json#' + n.id, 'after refers to unknown node ' + a)
+}
+
 if (warnings.length) console.warn('⚠ ' + warnings.length + ' warning(s):\n  - ' + warnings.join('\n  - '))
 if (errors.length) {
   console.error('✖ ' + errors.length + ' content error(s):\n  - ' + errors.join('\n  - '))
