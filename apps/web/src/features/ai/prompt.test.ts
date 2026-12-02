@@ -1,0 +1,61 @@
+// Tests for the Edge Function prompt builder (pure TS shared with supabase/functions).
+import { buildSystemPrompt, hintRung, validatePayload } from '../../../../../supabase/functions/ai-teacher/prompt.ts'
+import type { TutorPayload } from '../../../../../supabase/functions/ai-teacher/types.ts'
+
+const payload = (over: Partial<TutorPayload> = {}): TutorPayload => ({
+  lesson: {
+    title: 'Natural pH Indicator',
+    topicSummary: 'red cabbage indicator',
+    keyConcepts: ['acid', 'base'],
+    misconceptions: ['All acids are dangerous'],
+    safety: ['Never taste any solution.'],
+  },
+  lessonId: 'red-cabbage-ph',
+  lessonVersion: 1,
+  mode: 'improvised',
+  stepId: 'do-a',
+  stepTitle: 'Cup A: calamansi',
+  language: 'hil',
+  hintLevel: 'balanced',
+  question: 'Ngaa wala nagbag-o ang kolor?',
+  detectedObjects: [{ class: 'cup', count: 5 }],
+  virtualObjects: [],
+  failedRules: [{ ruleId: 'cupA-acidic', message: 'Cup A is not pink yet.' }],
+  colorReadings: { cupA: 'purple' },
+  hintsUsedThisStep: 0,
+  history: [],
+  ...over,
+})
+
+describe('hintRung', () => {
+  it('follows the balanced ladder', () => {
+    expect([0, 1, 2, 5].map((n) => hintRung(n, 'balanced'))).toEqual([0, 1, 2, 2])
+  })
+  it('strict waits longer; supportive starts at a hint', () => {
+    expect(hintRung(2, 'strict')).toBe(1)
+    expect(hintRung(0, 'supportive')).toBe(1)
+  })
+})
+
+describe('buildSystemPrompt', () => {
+  it('grounds the prompt in the actual setup and language', () => {
+    const s = buildSystemPrompt(payload())
+    expect(s).toContain('Hiligaynon')
+    expect(s).toContain('cup x5')
+    expect(s).toContain('Cup A is not pink yet.')
+    expect(s).toContain('cupA: purple')
+    expect(s).toContain('guiding question')
+    expect(s).toContain('Never taste any solution.')
+  })
+  it('moves to an explanation after two hints', () => {
+    expect(buildSystemPrompt(payload({ hintsUsedThisStep: 2 }))).toContain('Explain the science concept')
+  })
+})
+
+describe('validatePayload', () => {
+  it('accepts a valid payload and rejects bad ones', () => {
+    expect(validatePayload(payload())).toBeNull()
+    expect(validatePayload(payload({ question: '' }))).toMatch(/question/)
+    expect(validatePayload(payload({ language: 'xx' as never }))).toMatch(/language/)
+  })
+})
