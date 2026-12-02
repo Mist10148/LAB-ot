@@ -30,6 +30,9 @@ const BadgesPage = lazy(
 const BugHuntPage = lazy(
   lazyRetry(() => import('@/pages/BugHuntPage').then((m) => ({ default: m.BugHuntPage }))),
 )
+const BuilderPage = lazy(
+  lazyRetry(() => import('@/pages/BuilderPage').then((m) => ({ default: m.BuilderPage }))),
+)
 const TeacherPage = lazy(
   lazyRetry(() => import('@/pages/TeacherPage').then((m) => ({ default: m.TeacherPage }))),
 )
@@ -59,6 +62,7 @@ export const router = createBrowserRouter([
           ]
         : []),
       { path: 'teacher', element: page(<TeacherPage />) },
+      ...(flags.lessonBuilder ? [{ path: 'builder', element: page(<BuilderPage />) }] : []),
       { path: 'settings', element: <SettingsPage /> },
       { path: 'join', element: <JoinPage /> },
       { path: 'print', element: <PrintPage /> },
