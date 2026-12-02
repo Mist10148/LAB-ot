@@ -9,13 +9,31 @@ import { SettingsPage } from '@/pages/SettingsPage'
 import { LessonsPage } from '@/pages/LessonsPage'
 import { LessonStartPage } from '@/pages/LessonStartPage'
 import { SummaryPage } from '@/pages/SummaryPage'
+import { flags } from '@/lib/flags'
 
 // Heavy pages (camera/ONNX, three.js, charts) are code-split.
-const FinderPage = lazy(lazyRetry(() => import('@/pages/FinderPage').then((m) => ({ default: m.FinderPage }))))
-const PlayerPage = lazy(lazyRetry(() => import('@/pages/PlayerPage').then((m) => ({ default: m.PlayerPage }))))
-const TeacherPage = lazy(lazyRetry(() => import('@/pages/TeacherPage').then((m) => ({ default: m.TeacherPage }))))
+const FinderPage = lazy(
+  lazyRetry(() => import('@/pages/FinderPage').then((m) => ({ default: m.FinderPage }))),
+)
+const PlayerPage = lazy(
+  lazyRetry(() => import('@/pages/PlayerPage').then((m) => ({ default: m.PlayerPage }))),
+)
+const MissionsPage = lazy(
+  lazyRetry(() => import('@/pages/MissionsPage').then((m) => ({ default: m.MissionsPage }))),
+)
+const BadgesPage = lazy(
+  lazyRetry(() => import('@/pages/BadgesPage').then((m) => ({ default: m.BadgesPage }))),
+)
+const BugHuntPage = lazy(
+  lazyRetry(() => import('@/pages/BugHuntPage').then((m) => ({ default: m.BugHuntPage }))),
+)
+const TeacherPage = lazy(
+  lazyRetry(() => import('@/pages/TeacherPage').then((m) => ({ default: m.TeacherPage }))),
+)
 
-const page = (node: ReactNode) => <Suspense fallback={<p className="p-4 text-ink-soft">…</p>}>{node}</Suspense>
+const page = (node: ReactNode) => (
+  <Suspense fallback={<p className="p-4 text-ink-soft">…</p>}>{node}</Suspense>
+)
 
 export const router = createBrowserRouter([
   {
@@ -29,6 +47,13 @@ export const router = createBrowserRouter([
       { path: 'lessons/:lessonId', element: <LessonStartPage /> },
       { path: 'play/:sessionId', element: page(<PlayerPage />) },
       { path: 'summary/:sessionId', element: <SummaryPage /> },
+      ...(flags.challenge
+        ? [
+            { path: 'missions', element: page(<MissionsPage />) },
+            { path: 'badges', element: page(<BadgesPage />) },
+            { path: 'challenge/:lessonId/:challengeId', element: page(<BugHuntPage />) },
+          ]
+        : []),
       { path: 'teacher', element: page(<TeacherPage />) },
       { path: 'settings', element: <SettingsPage /> },
       { path: '*', element: <NotFoundCard /> },
