@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -10,7 +11,29 @@ import { cn } from '@/lib/utils'
 const GRADES = [4, 5, 6, 7, 8, 9, 10]
 const HINTS: HintLevel[] = ['strict', 'balanced', 'supportive']
 
-function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+/** A labelled form field. `group` is for button groups: a <label> would forward clicks to the first button. */
+function Field({
+  label,
+  hint,
+  group = false,
+  children,
+}: {
+  label: string
+  hint?: string
+  group?: boolean
+  children: React.ReactNode
+}) {
+  const id = useId()
+  if (group)
+    return (
+      <div role="group" aria-labelledby={id} className="block space-y-1.5">
+        <span id={id} className="block text-sm font-bold">
+          {label}
+        </span>
+        {children}
+        {hint && <span className="block text-xs text-slate-500">{hint}</span>}
+      </div>
+    )
   return (
     <label className="block space-y-1.5">
       <span className="text-sm font-bold">{label}</span>
@@ -31,12 +54,13 @@ export function SettingsPage() {
     <div className="space-y-4">
       <h1 className="text-2xl font-extrabold">{t('settings.title')}</h1>
       <Card className="space-y-4">
-        <Field label={t('settings.language')}>
+        <Field label={t('settings.language')} group>
           <div className="grid grid-cols-3 gap-2">
             {LOCALES.map((l) => (
               <button
                 key={l}
                 onClick={() => s.setLocale(l)}
+                aria-pressed={s.locale === l}
                 className={cn(
                   'min-h-12 rounded-xl border-2 font-semibold',
                   s.locale === l ? 'border-brand-700 bg-brand-50 text-brand-900' : 'border-slate-200',
@@ -91,12 +115,13 @@ export function SettingsPage() {
           />
           <span className="font-semibold">{t('settings.teacherMode')}</span>
         </label>
-        <Field label={t('settings.hintLevel')}>
+        <Field label={t('settings.hintLevel')} group>
           <div className="grid grid-cols-3 gap-2">
             {HINTS.map((h) => (
               <button
                 key={h}
                 onClick={() => s.update({ hintLevel: h })}
+                aria-pressed={s.hintLevel === h}
                 className={cn(
                   'min-h-12 rounded-xl border-2 text-sm font-semibold',
                   s.hintLevel === h ? 'border-brand-700 bg-brand-50 text-brand-900' : 'border-slate-200',
@@ -114,11 +139,11 @@ export function SettingsPage() {
         <div className="flex flex-wrap gap-2">
           {(
             [
-              ['Camera', caps.camera],
+              [t('settings.capCamera'), caps.camera],
               ['WebGPU', caps.webgpu],
-              ['WebXR AR', caps.webxrAR],
-              ['Voice input', caps.speechRecognition],
-              ['Read aloud', caps.speechSynthesis],
+              [t('settings.capAr'), caps.webxrAR],
+              [t('settings.capVoice'), caps.speechRecognition],
+              [t('settings.capTts'), caps.speechSynthesis],
             ] as const
           ).map(([name, ok]) => (
             <Badge key={name} tone={ok ? 'ok' : 'neutral'}>
