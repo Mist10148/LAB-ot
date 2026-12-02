@@ -37,18 +37,19 @@ Sources and details: [docs/PRD.md §3](docs/PRD.md#3-problem) · [docs/REFERENCE
 
 ### Key features
 
-- **Experiment Finder.** Scan the table and Sinag Lab suggests experiments the group can do *with what it has*: ready now, almost (with cheap substitutes), or virtual only.
+- **Experiment Finder.** Scan the table (or tick items by hand) and Sinag Lab suggests experiments the group can do *with what it has*, from a catalog of **26 safe household experiments**: ready now, almost (with cheap substitutes), or virtual only. It counts what you need (5 cups, not 1), explains every suggestion, names the **one item that would unlock the most experiments**, and can optionally ask the AI which to try first (only from the Finder's own list).
 - **Material recognition with AR labels**, using on-device YOLO through ONNX Runtime Web. It works offline, and students learn equipment names as they go.
 - **Step-by-step verification** of real work with "Check my step". Rule checks cover presence, count, color, order, and safety.
 - **Color reading with a white reference card** for the pH experiment. Results are reported as honest pH *ranges*.
 - **Predict before it happens:** students commit to a prediction, and safety warnings appear before risky steps.
-- **AI Teacher (voice and chat)** that sees the actual setup, asks guiding questions instead of giving answers, and replies in EN, FIL, or HIL. It falls back to prepared hints when offline.
+- **AI Teacher (voice and chat)** that sees the actual setup, asks guiding questions instead of giving answers, and replies in EN, FIL, or HIL in a short, **structured format** (a guiding question, a "Try this:" hint, or a bolded idea with bullets and a "Check:" question), rendered safely and read aloud cleanly. It falls back to prepared hints when offline.
 - **Process-based assessment** covering safety, procedure, predictions, observation, self-correction, and explanation, mapped to DepEd competencies.
 - **Teacher tools:** sign in, create a class with a join code, assign lessons (allowed modes, AI language, hint level, voice), set a class goal, and watch a live dashboard with common mistakes and exportable scores.
-- **Challenge Mode** (gamification built on learning research): Sinag points and sunrise levels, six skill medals (Bronze/Silver/Gold), a branching **mission path** with short local stories, **bug hunts** where groups fix a broken setup, rotating group roles, an indicator colour journal, and one shared **class lantern** goal. It rewards good process, never speed; no leaderboards, and nothing is ever taken away.
+- **Challenge Mode** (gamification built on self-determination theory): Sinag points (each good action counts once) and sunrise levels, six skill medals (Bronze/Silver/Gold), a branching **mission path** with short local stories, **bug hunts** where groups fix a broken setup, **weekly quests the group chooses**, two **mini-games** (*Safe or Not?* and *Colour Detective*), a **Lab Almanac** of collected materials in three languages, rotating group roles and one shared **class lantern** goal. It rewards good process, never speed; no leaderboards, no timers, and nothing is ever taken away.
 - **Lesson builder:** teachers copy a lesson, adapt its words and AI settings in EN/FIL/HIL, and export it as JSON.
 - **Printables:** a low-cost kit guide and an A4 colour reference mat generated from the lesson.
-- **Works on phone, tablet and desktop**, in light and dark themes.
+- **Works on phone, tablet and desktop**, with a warm "sunrise" light theme and an indigo-night dark theme.
+- **Six guided lessons:** red-cabbage pH indicator, baking soda balloon, dissolving sugar (fair test), separating mixtures, properties of magnets, and refraction.
 - **Built for Philippine classrooms:** one phone per group, offline-first, low-end Android, three languages, and a low-cost kit guide.
 
 ### First module: red-cabbage pH indicator
@@ -116,22 +117,24 @@ npm run dev          # http://localhost:5173
 |---------|--------------|
 | `npm run dev` | Dev server (copies onnxruntime-web binaries to `public/ort/` first) |
 | `npm test` | Unit, component and accessibility tests (Vitest) |
-| `npm run test:e2e` | Playwright journeys at phone, tablet and desktop size (after `npm run build`) |
+| `npm run test:e2e` | 33 Playwright journeys at phone, tablet and desktop size under the production CSP, incl. a fake-camera scan (after `npm run build`; locally add `PW_CHANNEL=msedge` or `chrome` to use an installed browser) |
 | `npm run lint` / `npm run typecheck` | ESLint / TypeScript |
 | `npm run lessons:validate` | Validate lessons, catalog, materials, challenges and missions |
 | `npm run lessons:validator` | Rebuild the runtime lesson validator after a schema change |
 | `npm run build` / `npm run preview` | Production PWA build / local preview |
 | `npm run check:secrets` | Scan the build for API keys and service-role tokens |
+| `npm run package` | Zip the build for submission: `release/SinagLab.zip` (set `TEAM_NAME` to rename) |
 
 The camera and WebXR need **HTTPS** or `localhost`. To test on a phone, deploy a preview (Vercel/Netlify) or use an HTTPS tunnel.
 
 ### Try it without materials
 
-1. **Find** → open "Add items the camera can't see" → tick *Clear cup*, *Red cabbage*, *Vinegar*, *Baking soda*, and *Clean water*. The red-cabbage lesson appears under **Ready now**.
+1. **Find** → open "Add items the camera can't see" → tick *Clear cup or glass*, *Red cabbage (extract)*, *Vinegar*, *Baking soda*, and *Clean water*. The red-cabbage lesson appears under **Ready now**, and **Get one more thing** shows which item unlocks more.
 2. Start it in **Virtual** mode, pick a liquid, and tap a 3D cup to "pour".
 3. **Teacher** → **Load demo data** to see the dashboard with eight sample groups.
 4. **Missions** → follow the path; after the lesson, the bug hunt "Lina's messy table" unlocks. **Badges** shows medals, the colour journal and science days.
-5. **Settings** → **Lesson builder** to copy and adapt a lesson.
+5. **Games** → play *Safe or Not?* or *Colour Detective*; **Missions** → choose this week's quests; **Almanac** shows the materials you have found.
+6. **Settings** → **Lesson builder** to copy and adapt a lesson.
 
 ### Connect the backend (optional)
 
@@ -141,6 +144,7 @@ supabase link --project-ref <project-ref>
 supabase db push                           # migrations in supabase/migrations
 supabase secrets set LLM_PROVIDER=gemini LLM_MODEL=gemini-3.8-flash GEMINI_API_KEY=<key>
 supabase functions deploy ai-teacher
+supabase functions deploy score-session    # server-side score recompute
 ```
 
 For the complete steps, including the auth hook and anonymous sign-ins, see [supabase/README.md](supabase/README.md).
@@ -189,6 +193,7 @@ Releases (APK, web build, and model) are published on the GitHub **Releases** pa
 | [Demo Script](docs/DEMO-SCRIPT.md) | Demo Day pitch flow and fallbacks |
 | [Hackathon Submission](docs/HACKATHON-SUBMISSION.md) | Deliverables checklist |
 | [Glossary](docs/GLOSSARY.md) | Terms in EN, FIL, and HIL |
+| [Bug-Fix Log](docs/BUGFIX-LOG.md) | Every bug found in the December 2026 audit and how it was fixed |
 | [References](docs/REFERENCES.md) | Sources |
 
 Start at the [documentation index](docs/README.md) for the recommended reading order.
@@ -200,12 +205,12 @@ Start at the [documentation index](docs/README.md) for the recommended reading o
 | Documentation and planning | ✅ Done |
 | P0–P1 Setup and app shell (PWA, responsive shell, themes, i18n, offline store, CI) | ✅ Done · hosting account pending |
 | P2 Computer vision (in-browser YOLO, AR labels; COCO bootstrap model) | ✅ Done · custom-trained and quantized model pending |
-| P3 Lesson engine, 2 lessons, **Experiment Finder** | ✅ Done · color calibration with real extract pending |
+| P3 Lesson engine, **6 lessons**, **Experiment Finder** (26 experiments) | ✅ Done · color calibration with real extract pending |
 | P4 AI Teacher (Edge Function, chat, voice, hint ladder, offline hints, second opinion, eval set) | ✅ Done · needs an API key to go live |
 | P5 Virtual Mode and fill the gap (R3F, WebXR) | ✅ Done · marker mat anchoring pending |
-| P6 Assessment, sync, teacher sign-in, classes, assignments, live dashboard | ✅ Done · server score recompute pending; needs a Supabase project |
-| P7 Stretch: Challenge Mode, lesson builder, kit guide | ✅ Done · Paper Mode deferred |
-| P8 Quality: bundle splitting, accessibility, e2e, security checks | 🟨 Partly done · device and field evaluations pending |
+| P6 Assessment, sync, server score recompute, teacher sign-in, classes, assignments, live dashboard | ✅ Done · needs a Supabase project |
+| P7 Stretch: Challenge Mode (quests, mini-games, almanac), lesson builder, kit guide | ✅ Done · Paper Mode deferred |
+| P8 Quality: code audit (~80 fixes, see [BUGFIX-LOG](docs/BUGFIX-LOG.md)), accessibility, e2e under CSP incl. fake camera, security checks | 🟨 Partly done · device and field evaluations pending |
 | P9 APK, release, submission | ⬜ Planned |
 
 Details: [docs/PHASE-TASKS.md](docs/PHASE-TASKS.md#build-status)
@@ -235,8 +240,8 @@ sinag-lab/
 │     ├─ features/print/     # reference mat generator
 │     ├─ features/dashboard/ # teacher aggregates, CSV, demo data
 │     └─ pages/              # routes
-├─ lessons/                  # materials, catalog, missions, lesson JSON + schema
-├─ supabase/                 # migrations, RLS tests, ai-teacher Edge Function + eval set
+├─ lessons/                  # materials, catalog, missions, mini-games, almanac, 6 lessons + schema
+├─ supabase/                 # migrations, RLS tests, ai-teacher + score-session Edge Functions, shared scoring
 ├─ ml/                       # detector export/training scripts
 ├─ scripts/                  # validation, asset sync, print export, secret scan
 └─ docs/                     # documentation (+ docs/print/)
