@@ -50,8 +50,36 @@
         "hil": "Masunod: ang merkado kag lababo. Paano nagatunaw, nagasagol kag nagabag-o ang mga butang?"
       },
       "nodes": [
-        { "id": "m-solubility", "kind": "soon", "catalogId": "solubility-rate", "after": ["m-balloon"] },
-        { "id": "m-mixtures", "kind": "soon", "catalogId": "separating-mixtures" },
+        {
+          "id": "m-solubility",
+          "kind": "lesson",
+          "lessonId": "solubility-rate",
+          "after": ["m-balloon"],
+          "story": { "en": "Aling Nena's halo-halo stall needs sweet syrup fast. How do you make sugar dissolve quicker?", "fil": "Kailangan ng halo-halo stand ni Aling Nena ng matamis na arnibal agad. Paano mapapabilis ang pagkatunaw ng asukal?", "hil": "Kinahanglan sang halo-halo stand ni Nanay Nena ang matam-is nga arnibal dayon. Paano mapadasig ang pagkatunaw sang kalamay?" }
+        },
+        {
+          "id": "m-solubility-bug",
+          "kind": "bughunt",
+          "lessonId": "solubility-rate",
+          "challengeId": "unfair-sugar-test",
+          "after": ["m-solubility"],
+          "story": { "en": "Ben says stirring makes no difference. Was his test fair?", "fil": "Sabi ni Ben, walang epekto ang paghalo. Patas ba ang test niya?", "hil": "Siling ni Ben, wala epekto ang pagkiwa. Patas bala ang test niya?" }
+        },
+        {
+          "id": "m-mixtures",
+          "kind": "lesson",
+          "lessonId": "separating-mixtures",
+          "after": ["m-solubility"],
+          "story": { "en": "A sack of sand got wet with salt water at the market. Can you get both the sand and the salt back?", "fil": "Nabasa ng tubig-alat ang isang sako ng buhangin sa palengke. Makukuha mo ba ulit ang buhangin at ang asin?", "hil": "Nabasa sang tubig-asin ang isa ka sako sang balas sa merkado. Makuha mo bala liwat ang balas kag ang asin?" }
+        },
+        {
+          "id": "m-mixtures-bug",
+          "kind": "bughunt",
+          "lessonId": "separating-mixtures",
+          "challengeId": "missing-salt",
+          "after": ["m-mixtures"],
+          "story": { "en": "Mika's dish has no salt crystals. Where did the salt go?", "fil": "Walang kristal ng asin ang plato ni Mika. Saan napunta ang asin?", "hil": "Wala sang kristal sang asin ang pinggan ni Mika. Diin nakadto ang asin?" }
+        },
         { "id": "m-states", "kind": "soon", "catalogId": "states-of-matter" }
       ]
     },
@@ -64,8 +92,37 @@
         "hil": "Kon madulom ang barangay, masarangan mo bala maghimo sang circuit kag baliko ang kasanag?"
       },
       "nodes": [
-        { "id": "m-circuits", "kind": "soon", "catalogId": "simple-circuits", "after": ["m-balloon"] },
-        { "id": "m-refraction", "kind": "soon", "catalogId": "refraction-water" },
+        {
+          "id": "m-magnets",
+          "kind": "lesson",
+          "lessonId": "magnet-properties",
+          "after": ["m-balloon"],
+          "story": { "en": "The fishermen dropped their hooks in the sand. Which things will a magnet pull out?", "fil": "Nahulog ng mga mangingisda ang kanilang kawil sa buhangin. Alin ang mahihila ng magnet?", "hil": "Nahulog sang mga mangingisda ang ila kawil sa balas. Diin ang mabutong sang magnet?" }
+        },
+        {
+          "id": "m-magnets-bug",
+          "kind": "bughunt",
+          "lessonId": "magnet-properties",
+          "challengeId": "magnet-mixup",
+          "after": ["m-magnets"],
+          "story": { "en": "Jun's magnet test gave strange results. Spot what went wrong.", "fil": "Kakaiba ang resulta ng magnet test ni Jun. Hanapin ang mali.", "hil": "Katingala ang resulta sang magnet test ni Jun. Pangitaa ang sala." }
+        },
+        {
+          "id": "m-refraction",
+          "kind": "lesson",
+          "lessonId": "refraction-water",
+          "after": ["m-magnets"],
+          "story": { "en": "Spear-fishers say a fish is never where it looks. Find out why with a pencil and a cup of water.", "fil": "Sabi ng mga mamamana ng isda, wala ang isda kung saan ito mukhang naroon. Alamin kung bakit gamit ang lapis at baso ng tubig.", "hil": "Siling sang mga manugpana sang isda, wala ang isda kon diin ini daw yara. Hibaluon kon ngaa gamit ang lapis kag baso sang tubig." }
+        },
+        {
+          "id": "m-refraction-bug",
+          "kind": "bughunt",
+          "lessonId": "refraction-water",
+          "challengeId": "straight-pencil",
+          "after": ["m-refraction"],
+          "story": { "en": "Ana says her pencil looks perfectly straight in water. What did she miss?", "fil": "Sabi ni Ana, tuwid na tuwid ang lapis niya sa tubig. Ano ang nakaligtaan niya?", "hil": "Siling ni Ana, tadlong gid ang lapis niya sa tubig. Ano ang nalipatan niya?" }
+        },
+        { "id": "m-circuits", "kind": "soon", "catalogId": "simple-circuits" },
         { "id": "m-mirror", "kind": "soon", "catalogId": "mirror-reflection" }
       ]
     }
