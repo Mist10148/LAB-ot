@@ -180,3 +180,9 @@ twa/app/build/
 # Supabase local
 supabase/.branches
 supabase/.temp
+
+# Python virtual environments
+.venv/
+ml/.venv/
+__pycache__/
+*.pyc
