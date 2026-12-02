@@ -14,6 +14,8 @@ import { LessonsPage } from '@/pages/LessonsPage'
 import { LessonStartPage } from '@/pages/LessonStartPage'
 import { MissionsPage } from '@/pages/MissionsPage'
 import { SettingsPage } from '@/pages/SettingsPage'
+import { AlmanacPage } from '@/pages/AlmanacPage'
+import { GamesPage } from '@/pages/GamesPage'
 
 const routes = [
   { path: '/', element: <HomePage /> },
@@ -25,6 +27,9 @@ const routes = [
   { path: '/settings', element: <SettingsPage /> },
   { path: '/join', element: <JoinPage /> },
   { path: '/builder', element: <BuilderPage /> },
+  { path: '/games', element: <GamesPage /> },
+  { path: '/games/:gameId', element: <GamesPage /> },
+  { path: '/almanac', element: <AlmanacPage /> },
 ]
 
 async function violations(path: string) {
@@ -48,6 +53,11 @@ describe('accessibility (axe)', () => {
     '/settings',
     '/join',
     '/builder',
+    '/games',
+    '/games/safe-or-not',
+    '/games/colour-detective',
+    '/almanac',
+    '/lessons/magnet-properties',
   ])('%s has no axe violations', async (path) => {
     expect(await violations(path)).toEqual([])
   })
