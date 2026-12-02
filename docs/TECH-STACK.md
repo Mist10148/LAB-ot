@@ -10,26 +10,27 @@ This document lists every major technology in Sinag Lab: what it does, why we ch
 
 | Layer | Choice | Purpose |
 |-------|--------|---------|
-| App framework | **React 18 + Vite + TypeScript** | Single-page app, fast dev server, type safety |
+| App framework | **React 19 + Vite + TypeScript** | Single-page app, fast dev server, type safety |
 | PWA | **vite-plugin-pwa (Workbox)** | Installable app, offline caching, service worker |
 | Android package | **Bubblewrap (Trusted Web Activity)** | Produces an `.apk` from the PWA for submission |
-| UI | **Tailwind CSS + shadcn/ui** | Consistent, accessible components |
+| UI | **Tailwind CSS v4** with semantic colour tokens (light and dark), a small in-house component kit in the shadcn/ui style, **lucide** icons, **Inter Variable** (self-hosted via Fontsource, works offline) | Consistent, accessible components on phone, tablet and desktop |
 | Animation | **Framer Motion** | Step transitions, feedback animations |
 | Charts | **Recharts** | Teacher dashboard charts |
 | State | **Zustand** | Lightweight app and lesson state |
 | i18n | **i18next + react-i18next** | English, Filipino, Hiligaynon |
 | Local storage | **Dexie (IndexedDB)** | Offline progress, outbox for sync |
 | 3D | **three.js via React Three Fiber + drei** | Virtual materials and scenes |
-| AR | **WebXR (@react-three/xr)**, **js-aruco2** marker mat | Place experiments on the desk; anchor virtual items |
+| AR | **WebXR (@react-three/xr)** with a plain 3D fallback | Place experiments on the desk; ArUco marker anchoring is planned (P5-04) |
 | Object detection | **YOLO (Ultralytics YOLO11n / YOLOv8n)** → **ONNX** → **ONNX Runtime Web** | On-device recognition of equipment and substitutes |
-| Color analysis | **Canvas pixel math** (white-patch correction, CIELAB, ΔE); **OpenCV.js** optional | pH color reading |
+| Color analysis | **Canvas pixel math** (white-patch correction, CIELAB, CIEDE2000) | pH color reading |
 | AI Teacher | **Provider-agnostic adapter**: **Gemini Flash** (default), **Claude** Haiku/Sonnet (alternative) | Vision + chat tutor |
 | Voice | **Web Speech API** (SpeechRecognition + speechSynthesis) | Push-to-talk and read-aloud |
 | Backend | **Supabase** (Postgres, Auth, RLS, Realtime, Edge Functions) | Data, auth, secure AI proxy |
 | Hosting | **Vercel** or **Netlify** | HTTPS hosting (needed for camera and WebXR) |
-| Testing | **Vitest**, **Testing Library**, **Playwright** | Unit, component, end-to-end tests |
+| Testing | **Vitest**, **Testing Library**, **axe-core**, **Playwright**, **pgTAP** | Unit, component, accessibility, end-to-end and RLS tests |
 | Code quality | **ESLint**, **Prettier**, **TypeScript strict** | Consistent code |
-| CI | **GitHub Actions** | Lint, type-check, test, schema validation, build |
+| CI | **GitHub Actions** | Content validation, Prettier, type-check, lint, unit tests, build, secret scan, Playwright e2e, Deno check of the Edge Function |
+| Lesson validation | **Ajv** (CI) and an Ajv **standalone** validator generated from the schema (runtime) | Validate lessons without `eval`, so the CSP stays strict |
 | ML training | **Python, Ultralytics, Roboflow, Google Colab (T4 GPU)** | Train and export the detector |
 
 ---
@@ -133,9 +134,18 @@ This document lists every major technology in Sinag Lab: what it does, why we ch
 | three / @react-three/fiber / drei / xr | 0.187 / 9.8 / 10.7 / 6.6 |
 | zustand / dexie / i18next | 5.1 / 4.4 / 27.2 |
 | @supabase/supabase-js | 2.120 |
+| framer-motion | 14.14 |
+| recharts | 3.11 |
+| lucide-react | 1.86 |
+| @fontsource-variable/inter | 5.3 |
 | vitest | 5.1 |
+| @playwright/test | 1.65 |
+| axe-core | 4.14 |
+| ajv | 8.20 (build time only) |
 
 Measured on the development laptop (Chrome, WebGPU): YOLO11n 320 px inference took **≈ 37 ms per frame** after a ~2.3 s warm-up. Phone measurements are still pending (P0-10).
+
+**Bundle (production build):** the first load is the app shell plus vendor chunks (`react` ≈ 96 kB, `motion` ≈ 47 kB, `dexie` ≈ 34 kB, `i18n` ≈ 18 kB, app ≈ 44 kB, all gzip). Heavy parts load on demand: the player (48 kB), the 3D bench with three.js and WebXR (≈ 1 MB, only when a step shows it), the dashboard charts, and the detector model and runtime (cached on first use). Only the onnxruntime-web binary that the WebGPU build loads is deployed (`ort-wasm-simd-threaded.asyncify.*`).
 
 ## 4. Version policy
 
