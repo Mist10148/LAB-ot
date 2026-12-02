@@ -1,0 +1,248 @@
+# Lesson Specification
+
+Every experiment in Sinag Lab is a **lesson file**: a versioned JSON document. A lesson defines materials, steps, rule checks, predictions, safety notes, hints, and curriculum links for **all modes and languages**. The app is a lesson *player*. Adding a new experiment means writing data, not code.
+
+> Related: [ARCHITECTURE](ARCHITECTURE.md) · [modules/red-cabbage-ph.md](modules/red-cabbage-ph.md) · [ASSESSMENT](ASSESSMENT.md) · PRD FR-01–FR-06, FR-80–FR-84
+
+---
+
+## 1. Lesson structure
+
+Every lesson follows the same five **stages**, so students learn one routine:
+
+| Stage | Purpose | Typical content |
+|-------|---------|-----------------|
+| **Prepare** | Gather and recognize materials | Material scan, fill the gap |
+| **Predict** | Commit to an expectation | Multiple choice or color pick |
+| **Do** | Perform steps with checks | Step cards, "Check my step", safety acknowledgements |
+| **Observe** | Record what happened | Color readings, comparison with prediction |
+| **Explain** | Make sense of results | Reflection questions, summary |
+
+## 2. File layout
+
+```
+lessons/
+├─ schema/lesson.schema.json        # JSON Schema (validated in CI)
+├─ red-cabbage-ph/
+│  ├─ lesson.json                   # the lesson
+│  ├─ media/                        # step illustrations (webp), 3D models (glb)
+│  └─ audio/{en,fil,hil}/           # optional pre-generated narration
+└─ simple-circuits/
+   └─ ...
+```
+
+## 3. Top-level fields
+
+```jsonc
+{
+  "id": "red-cabbage-ph",            // stable slug
+  "version": 1,                       // bump on any change
+  "title": { "en": "...", "fil": "...", "hil": "..." },
+  "subject": "chemistry",             // chemistry | physics | biology
+  "gradeLevels": [7, 10],
+  "durationMinutes": 45,
+  "competencies": [ /* §4 */ ],
+  "modes": ["full_kit", "improvised", "virtual"],   // supported modes
+  "materials": [ /* §5 */ ],
+  "colorTable": [ /* §8, optional */ ],
+  "stages": [ /* §6 */ ],
+  "safety": { /* §9 */ },
+  "aiTeacher": { /* §10 */ },
+  "kitGuide": [ /* §11 */ ]
+}
+```
+
+All user-facing text is a **localized string** object: `{ "en": "...", "fil": "...", "hil": "..." }`. When a language is missing, the player falls back to `en`.
+
+## 4. Competencies
+
+```json
+"competencies": [
+  {
+    "framework": "MATATAG",
+    "grade": 7,
+    "quarter": 1,
+    "text": "Identify solutions found at home and in school that react with an indicator (verify wording)",
+    "code": null
+  },
+  {
+    "framework": "K12-MELC",
+    "grade": 7,
+    "code": "S7MT-Ii-6",
+    "text": "Investigate properties of acidic and basic mixtures using natural indicators"
+  }
+]
+```
+
+## 5. Materials
+
+Each material describes **what role it plays** and how each mode provides it.
+
+```json
+{
+  "id": "container",
+  "name": { "en": "Container (beaker)", "fil": "Lalagyan (beaker)", "hil": "Sudlanan (beaker)" },
+  "quantity": 5,
+  "required": true,
+  "byMode": {
+    "full_kit":   { "detectClasses": ["beaker", "test_tube"] },
+    "improvised": { "detectClasses": ["cup_clear"], "label": { "en": "Cup → beaker" } },
+    "virtual":    { "model": "media/beaker.glb" }
+  },
+  "substitutes": [
+    { "en": "Clear plastic cup", "fil": "Malinaw na plastik na baso", "hil": "Matin-aw nga plastik nga baso" },
+    { "en": "Clear drinking glass" }
+  ],
+  "virtualFallback": "media/cup.glb",
+  "estimatedCostPHP": 10
+}
+```
+
+| Field | Meaning |
+|-------|---------|
+| `required` | If true, the lesson cannot proceed without it (real, substitute, or virtual) |
+| `byMode.*.detectClasses` | Detector classes that satisfy this material in that mode |
+| `substitutes` | Suggestions shown when the material is missing |
+| `virtualFallback` | 3D model used to **fill the gap** |
+| `estimatedCostPHP` | For the printable kit guide |
+
+## 6. Stages and steps
+
+```json
+{
+  "stage": "do",
+  "steps": [
+    {
+      "id": "add-acid",
+      "title": { "en": "Add calamansi juice to cup A" },
+      "instruction": { "en": "Squeeze 10 drops of calamansi juice into cup A. Swirl gently." },
+      "image": "media/add-acid.webp",
+      "materials": ["container", "acid_source", "indicator"],
+      "prediction": "predict-acid",
+      "safetyNotes": ["no-taste", "wipe-spills"],
+      "checks": [ /* §7 */ ],
+      "result": { "regions": { "cupA": "red_pink" } },
+      "offlineHints": { /* see AI-TEACHER §8 */ },
+      "teacherOnly": false,
+      "evidencePhoto": false
+    }
+  ]
+}
+```
+
+### 6.1 Predictions
+
+```json
+"predictions": [
+  {
+    "id": "predict-acid",
+    "type": "color_choice",
+    "prompt": { "en": "What color will cup A turn after adding calamansi?" },
+    "options": ["red_pink", "purple", "blue", "green", "yellow"],
+    "answer": "red_pink",
+    "explain": { "en": "Acids turn red-cabbage indicator pink to red." }
+  }
+]
+```
+
+> `answer` and `explain` are **never sent to the AI Teacher** (see [AI-TEACHER §4](AI-TEACHER.md#4-context-payload)).
+
+## 7. Rule checks
+
+Rules are small, declarative tests that the rule engine evaluates on **Check my step**.
+
+| Rule type | Parameters | Passes when |
+|-----------|-----------|-------------|
+| `present` | `material`, `minConfidence?` | Material is confirmed (detected, manually confirmed, or virtual) |
+| `count` | `material`, `min`, `max?` | Median detected count is in range |
+| `absent` | `detectClass` | A forbidden item is **not** present (e.g. bleach bottle) |
+| `color_in` | `region`, `labels[]` | Corrected color reading matches one of the labels |
+| `color_changed` | `region`, `from` | Color differs from the previous reading by ΔE > threshold |
+| `order` | `before`, `after` | Step `before` was completed before step `after` |
+| `ack` | `safetyNote` | Student acknowledged the safety note |
+| `self_report` | `question` | Student confirms (with optional photo) |
+
+```json
+"checks": [
+  { "id": "cupA-present", "type": "present", "material": "container",
+    "fail": { "en": "I can't see the cups. Move the phone back a little." } },
+  { "id": "cupA-color-acidic", "type": "color_in", "region": "cupA",
+    "labels": ["red_pink", "pink"],
+    "fail": { "en": "Cup A is not pink yet. Did you add enough juice?" } },
+  { "id": "no-bleach", "type": "absent", "detectClass": "bleach_bottle",
+    "severity": "unsafe",
+    "fail": { "en": "Stop! Bleach is not allowed. Call your teacher." } }
+]
+```
+
+**Evaluation order:** `severity: "unsafe"` rules first → all others. Result:
+
+- any unsafe rule fails → **Unsafe** (blocks the step)
+- any other rule fails → **Not yet** (shows the first failed message and offers a hint)
+- all rules pass → **Correct**
+
+## 8. Color table (for color-based lessons)
+
+```json
+"colorTable": [
+  { "label": "red",       "phRange": "1-2",   "lab": [45, 60, 25],  "name": { "en": "Red" } },
+  { "label": "red_pink",  "phRange": "2-4",   "lab": [55, 50, 5],   "name": { "en": "Pink-red" } },
+  { "label": "purple",    "phRange": "5-7",   "lab": [40, 30, -25], "name": { "en": "Purple" } }
+]
+```
+
+The Lab values above are **placeholders**. They are replaced by calibrated values measured from our own extract (see [COMPUTER-VISION §5.3](COMPUTER-VISION.md#53-reference-colors)).
+
+## 9. Safety
+
+```json
+"safety": {
+  "notes": {
+    "no-taste":    { "en": "Never taste or drink any solution.", "icon": "no-mouth" },
+    "wipe-spills": { "en": "Wipe spills right away.", "icon": "spill" },
+    "hot-water":   { "en": "Only the teacher handles hot water.", "icon": "hot", "teacherOnly": true }
+  },
+  "forbidden": [
+    { "detectClass": "bleach_bottle", "reason": { "en": "Bleach with acids releases toxic chlorine gas." } }
+  ],
+  "ppe": ["goggles_recommended"]
+}
+```
+
+## 10. AI Teacher options
+
+```json
+"aiTeacher": {
+  "defaultHintLevel": "balanced",
+  "allowVoice": true,
+  "topicSummary": "Natural acid-base indicator using anthocyanin from red cabbage",
+  "keyConcepts": ["acid", "base", "neutral", "indicator", "pH scale"],
+  "misconceptions": [
+    "All acids are dangerous",
+    "Color change means a new substance is always formed"
+  ]
+}
+```
+
+These options help the AI Teacher stay on topic. Teachers can override `defaultHintLevel` and `allowVoice` when assigning the lesson.
+
+## 11. Kit guide
+
+```json
+"kitGuide": [
+  { "item": { "en": "Red cabbage (1/4 head)" }, "estimatedCostPHP": 40, "where": { "en": "Market" } },
+  { "item": { "en": "Clear plastic cups (5)" }, "estimatedCostPHP": 25, "where": { "en": "Sari-sari store" } }
+]
+```
+
+Prices are **estimates** and should be updated per locality.
+
+## 12. Validation and authoring
+
+- `lessons/schema/lesson.schema.json` is the source of truth. CI validates every `lesson.json` against it with Ajv.
+- Additional lint rules:
+  - Every `checks[].fail` and every user-facing string has an `en` value.
+  - Every material in `materials` has `byMode` for every mode listed in `modes`.
+  - Every `prediction` referenced by a step exists.
+  - Every safety note referenced by a step exists.
+- **Lesson Builder (stretch):** a form-based editor that produces the same JSON. Teachers start by duplicating an existing lesson.
