@@ -1,0 +1,116 @@
+# References
+
+These are the sources for the facts, statistics, policies, science content, and technical decisions in the Sinag Lab documentation. The docs cite them as `[R#]`.
+
+Notes:
+- Entries marked **(secondary)** are news or third-party summaries. Check them against the official text before quoting them publicly.
+- URLs were accessed in late 2026. Some government pages may move.
+
+---
+
+## A. Problem context: Philippine science education
+
+| ID | Source | URL |
+|----|--------|-----|
+| R1 | Senate of the Philippines, press release (Sen. E. Angara), 10 Feb 2014. Cites a 2012 official report: 1,923 of 38,521 public elementary schools and 2,809 of 7,490 public high schools had science laboratories | https://legacy.senate.gov.ph/press_release/2014/0210_angara1.asp |
+| R2 | Newsbytes.PH (2014). "After solving classroom backlog, gov't told to focus on math, science educ" (secondary) | https://newsbytes.ph/2014/02/10/after-solving-classroom-backlog-govt-told-to-focus-on-math-science-educ-2/ |
+| R3 | The Philippine Star (2011). "Acute shortage of science labs in public schools seriously affects science education" (secondary) | https://www.philstar.com/other-sections/education-and-home/2011/06/30/700852/acute-shortage-science-labs-public-schools-seriously-affects-science-education |
+| R4 | Senate of the Philippines, press release (Sen. R. Recto), 15 Jul 2015, on unspent science and math equipment funds | https://legacy.senate.gov.ph/press_release/2015/0715_recto1.asp |
+| R5 | GMA News (2025). "DepEd: Classroom shortage still at 165,000" (secondary) | https://www.gmanetwork.com/news/topstories/nation/947396/deped-classroom-shortage-still-at-165-000/story |
+| R6 | The Philippine Star (2026). "DepEd still faces backlog of 166,000 classrooms" (secondary) | https://www.philstar.com/headlines/2026/07/25/2544543/deped-still-faces-backlog-166000-classrooms |
+| R7 | OECD (2023). PISA 2022 Results, Country Note: Philippines | https://www.oecd.org/en/publications/2023/11/pisa-2022-results-volume-i-and-ii-country-notes_2fca04b9/philippines_dbf92b65.html |
+| R8 | OECD (2026). PISA 2025 Results, Country Note: Philippines | https://www.oecd.org/en/publications/pisa-2025-results-volume-i-country-notes_2d4ff9ea-en/philippines_3699b9d5-en.html |
+| R9 | Philippine Daily Inquirer (2026). "PH improves rank in int'l education assessment" (secondary) | https://newsinfo.inquirer.net/2301813/ph-improves-rank-in-intl-education-assessment |
+| R10 | GMA News (2020). "Philippines lowest out of 58 countries in 4th grade math, science int'l study" (TIMSS 2019) (secondary) | https://www.gmanetwork.com/news/news/nation/767542/philippines-lowest-out-of-58-countries-in-4th-grade-math-science-int-l-study/story/ |
+
+## B. Curriculum
+
+| ID | Source | URL |
+|----|--------|-----|
+| R11 | DepEd (2023). MATATAG Curriculum: Science, Grades 3–10, Curriculum Guide. Unofficial copy used; **verify against the official DepEd release** | https://www.slideshare.net/slideshow/final-matatag-science-cg-2023-grades-3-10-pdf/270247552 |
+| R12 | DepEd Learning Resources portal: Grade 7 Science, competency S7MT-Ii-6 "Investigate properties of acidic and basic mixtures using natural indicators" | https://lrmds.deped.gov.ph/detail/17950 |
+| R13 | DepEd Memorandum No. 054, s. 2023: MATATAG curriculum implementation schedule | https://www.deped.gov.ph/wp-content/uploads/DM_s2023_054.pdf |
+
+## C. Policy, privacy, and language
+
+| ID | Source | URL |
+|----|--------|-----|
+| R14 | GMA News (2026). "DepEd issues AI guidelines for basic education, bans facial recognition tools" (DO 003, s. 2026) (secondary) | https://www.gmanetwork.com/news/topstories/nation/978018/deped-issues-ai-guidelines-for-basic-education-bans-facial-recognition-tools/story |
+| R15 | Manila Bulletin (2026). "AI is a tool, not a teacher: DepEd introduces guidelines on the use of AI in education" (secondary) | https://mb.com.ph/2026/02/28/ai-is-a-tool-not-a-teacher-deped-introduces-guidelines-on-the-use-of-ai-in-education |
+| R16 | Quipper Philippines (2026). "DepEd Order No. 006, s. 2026: how schools can comply without giving up digital learning" (secondary) | https://ph.quipper.com/post/deped-order-no-006-s-2026-how-schools-can-comply-without-giving-up-digital-learning |
+| R17 | GMA News (2026). "DepEd reiterates ban on students' gadget use during class hours" (secondary) | https://www.gmanetwork.com/news/topstories/nation/993318/deped-reiterates-ban-on-students-gadget-use-during-class-hours/story/ |
+| R18 | National Privacy Commission. Republic Act No. 10173, Data Privacy Act of 2012 | https://privacy.gov.ph/data-privacy-act/ |
+| R19 | National Privacy Commission (2024). Advisory: Guidelines on Child-Oriented Transparency | https://privacy.gov.ph/wp-content/uploads/2024/12/Advisory-2024.12.17-Guidelines-on-Child-Oriented-Transparency-w-SGD.pdf |
+| R20 | Republic Act No. 12027 (2024): discontinuing the mother tongue as the medium of instruction for Kindergarten to Grade 3 | https://lawphil.net/statutes/repacts/ra2024/ra_12027_2024.html |
+| R21 | DepEd (2025). Implementing Rules and Regulations of RA 12027 (DO 20, s. 2025) | https://www.deped.gov.ph/2025/05/28/implementing-rules-and-regulations-of-republic-act-no-12027-titled-an-act-discontinuing-the-use-of-the-mother-tongue-as-medium-of-instruction-from-kindergarten-to-grade-3-providing-for-its-optional/ |
+| R22 | Hiligaynon language overview (secondary) | https://en.wikipedia.org/wiki/Hiligaynon_language |
+
+## D. Science content
+
+| ID | Source | URL |
+|----|--------|-----|
+| R23 | Royal Horticultural Society. Red cabbage indicator colour chart | https://www.rhs.org.uk/getmedia/386dd481-7d8c-43c0-b64e-ff66bf02dbe9/Res-L-Red-Cabbage-Indicator-Colour-Chart.pdf |
+| R24 | Scientific American. "Cabbage Chemistry" (Bring Science Home) | https://www.scientificamerican.com/article/bring-science-home-cabbage-chemistry/ |
+| R25 | Frostburg State University, General Chemistry FAQ. Household acid-base indicators | https://antoine.frostburg.edu/chem/senese/101/acidbase/faq/household-indicators |
+| R26 | Study of the pH of commercial beverages, including calamansi drinks (KoreaMed Synapse) | https://synapse.koreamed.org/articles/1144482 |
+| R27 | UCLA Chemistry (Harding). Illustrated Glossary: pH (household examples) | https://www.chem.ucla.edu/~harding/IGOC/P/ph.html |
+| R28 | Washington State Department of Health. Dangers of mixing bleach with cleaners | https://doh.wa.gov/community-and-environment/contaminants/bleach-mixing-dangers |
+| R29 | Lemon battery overview (secondary) | https://en.wikipedia.org/wiki/Lemon_battery |
+| R30 | Australian National University, Science Engagement. "How to make a lemon battery" | https://science.anu.edu.au/engagement/science-lab-experiments-home-school/how-make-lemon-battery |
+
+## E. Devices and connectivity
+
+| ID | Source | URL |
+|----|--------|-----|
+| R31 | IDC (2025). Philippines smartphone market 2024 | https://www.idc.com/resource-center/press-releases/philippines-smartphone-market-sees-continued-growth-for-the-second-consecutive-year-in-2024-says-idc/ |
+| R32 | PTV News (2025). "DICT: 78% of public schools have internet connectivity" (secondary) | https://ptvnews.ph/dict-78-of-public-schools-have-internet-connectivity |
+| R33 | DZRH (2026). "96% of public schools nationwide now have free Wi-Fi: DICT" (secondary) | https://www.dzrh.com.ph/post/96percent-of-public-schools-nationwide-now-have-free-wi-fi-dict |
+
+## F. Evaluation and research ethics
+
+| ID | Source | URL |
+|----|--------|-----|
+| R34 | Hake, R. R. (1998). Interactive-engagement vs. traditional methods. *American Journal of Physics* 66, 64. Related preprint | https://arxiv.org/pdf/physics/0106087 |
+| R35 | DepEd Order No. 16, s. 2017: Research Management Guidelines | https://www.deped.gov.ph/?p=1433 |
+| R65 | On the limits of normalized gain and the use of effect sizes (preprint) | https://arxiv.org/pdf/2411.12938 |
+
+## G. Technology documentation
+
+| ID | Source | URL |
+|----|--------|-----|
+| R36 | Google ARCore. WebXR vs ARCore feature comparison | https://developers.google.com/ar/develop/webxr/arcore-comparison |
+| R37 | Apple Developer Forums. WebXR immersive-ar on iOS Safari | https://developer.apple.com/forums/thread/767133 |
+| R38 | pmndrs/xr documentation. Hit test tutorial | https://pmndrs.github.io/xr/docs/tutorials/hit-test |
+| R39 | Ultralytics Docs. ONNX export | https://docs.ultralytics.com/integrations/onnx/ |
+| R40 | Chrome for Developers. What's new in WebGPU (Chrome 121, Android) | https://developer.chrome.com/blog/new-in-webgpu-121 |
+| R41 | ONNX Runtime. Web tutorials | https://onnxruntime.ai/docs/tutorials/web/ |
+| R42 | Smartphone-based colorimetric pH reading with color correction (PMC) | https://pmc.ncbi.nlm.nih.gov/articles/PMC5539506 |
+| R43 | Color calibration for smartphone colorimetry (arXiv:1703.10217) | https://arxiv.org/pdf/1703.10217 |
+| R44 | Can I use: SpeechRecognition `processLocally` | https://caniuse.com/mdn-api_speechrecognition_processlocally |
+| R45 | Meta AI. MMS-TTS Hiligaynon model (`facebook/mms-tts-hil`), CC-BY-NC 4.0 | https://huggingface.co/facebook/mms-tts-hil |
+| R46 | js-aruco2 (ArUco marker detection in JavaScript) | https://github.com/damianofalcioni/js-aruco2 |
+| R47 | Supabase Docs. Custom claims and role-based access control | https://supabase.com/docs/guides/database/postgres/custom-claims-and-role-based-access-control-rbac |
+| R48 | Supabase Docs. Custom access token hook | https://supabase.com/docs/guides/auth/auth-hooks/custom-access-token-hook |
+| R49 | Supabase Docs. Edge Functions | https://supabase.com/docs/guides/functions |
+| R50 | Reddy & Panicker (2021). Hand-drawn electrical circuit recognition using object detection and node recognition (arXiv:2106.11559) | https://arxiv.org/abs/2106.11559 |
+| R51 | Modified nodal analysis (overview) | https://en.wikipedia.org/wiki/Modified_nodal_analysis |
+| R52 | Chrome for Developers. Trusted Web Activity quick start | https://developer.chrome.com/docs/android/trusted-web-activity/quick-start |
+| R53 | web.dev. Using a PWA in your Android app | https://web.dev/articles/using-a-pwa-in-your-android-app |
+| R60 | MDN Web Docs. Web Speech API | https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API |
+| R61 | Google AI for Developers. Gemini API documentation | https://ai.google.dev/gemini-api/docs |
+| R62 | Anthropic. Claude API documentation | https://docs.anthropic.com/ |
+| R63 | Dexie.js documentation | https://dexie.org/ |
+| R64 | vite-plugin-pwa documentation | https://vite-pwa-org.netlify.app/ |
+
+## H. Datasets
+
+| ID | Source | URL |
+|----|--------|-----|
+| R54 | Roboflow Universe: **chemlab** (lab equipment, 27 classes) | https://universe.roboflow.com/trupti-satpute/chemlab |
+| R55 | Roboflow Universe: **lab-glassware-augmented** | https://universe.roboflow.com/trupti-satpute/lab-glassware-augmented |
+| R56 | Roboflow Universe: **LabAssist object-detection** | https://universe.roboflow.com/labassist/object-detection-ypcrs |
+| R57 | Roboflow Universe: **first-data** (13 glassware classes) | https://universe.roboflow.com/cola-new-ver/first-data |
+| R58 | Roboflow Universe: **hand-drawn-circuits** (CC BY 4.0) | https://universe.roboflow.com/school-jl9q1/hand-drawn-circuits |
+| R59 | DFKI. CGHD: Circuit Graph Hand-Drawn dataset (Zenodo) | https://zenodo.org/records/15333233 |
+
+> Check each dataset's license on its page before training, and record it in [CREDITS.md](../CREDITS.md).
