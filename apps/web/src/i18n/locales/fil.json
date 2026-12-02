@@ -386,7 +386,9 @@
     "role_recorder": "Tagatala",
     "role_safety": "Bantay-kaligtasan",
     "roleHint": "Magpalitan para lahat ay magkaroon ng bawat gawain.",
-    "yourProgress": "Liwanag ng inyong grupo"
+    "yourProgress": "Liwanag ng inyong grupo",
+    "practiceAgain": "Nalutas na dati: magandang pagsasanay!",
+    "whatYouFixed": "Ang mga inayos mo"
   },
   "join": {
     "title": "Sumali sa klase",

@@ -386,7 +386,9 @@
     "role_recorder": "Manugsulat",
     "role_safety": "Manugbantay sang kaluwasan",
     "roleHint": "Magbululig-ilis para ang tanan makahimo sang kada obra.",
-    "yourProgress": "Kasanag sang inyo grupo"
+    "yourProgress": "Kasanag sang inyo grupo",
+    "practiceAgain": "Nasolbar na sang una: maayo nga pagbansay!",
+    "whatYouFixed": "Ang mga ginkay-o mo"
   },
   "join": {
     "title": "Mag-entra sa klase",

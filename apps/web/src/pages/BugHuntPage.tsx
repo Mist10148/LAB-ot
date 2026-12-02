@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer, useRef } from 'react'
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Bug, Check, ClipboardList, Lightbulb, Sparkles } from 'lucide-react'
@@ -12,6 +12,7 @@ import { getChallenge, tr } from '@/content'
 import { makeEvent } from '@/features/assessment/events'
 import { bugHuntReducer, currentClue, initialBugHunt, isSolved } from '@/features/challenge/bughunt'
 import { POINTS } from '@/features/challenge/progress'
+import { useChallenge } from '@/features/challenge/useChallenge'
 import { SunBurst } from '@/features/challenge/ui'
 import { db } from '@/lib/db'
 import { useSettings } from '@/lib/settings'
@@ -25,18 +26,39 @@ function logLocal(
   lessonId: string,
   challengeId: string,
   type: 'challenge_started' | 'challenge_fixed',
+  group: string,
   extra = {},
 ) {
-  void db.events.add(
-    makeEvent(`challenge:${lessonId}:${challengeId}`, type, { lessonId, challengeId, ...extra }),
+  // The group name keeps progress separate when several groups share one phone.
+  void db.events
+    .add(
+      makeEvent(`challenge:${lessonId}:${challengeId}`, type, {
+        lessonId,
+        challengeId,
+        group,
+        ...extra,
+      }),
+    )
+    .catch((err: unknown) => console.error('Sinag: could not save bug hunt', err))
+}
+
+/** Fix-the-broken-setup challenge (P7-12). A new hunt always starts from a fresh state. */
+export function BugHuntPage() {
+  const { lessonId = '', challengeId = '' } = useParams()
+  return (
+    <BugHunt key={`${lessonId}/${challengeId}`} lessonId={lessonId} challengeId={challengeId} />
   )
 }
 
-/** Fix-the-broken-setup challenge (P7-12). */
-export function BugHuntPage() {
-  const { lessonId = '', challengeId = '' } = useParams()
+function BugHunt({ lessonId, challengeId }: { lessonId: string; challengeId: string }) {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
+  const group = useSettings((s) => s.groupName)
+  const progress = useChallenge()
+  // Solved before this visit? Then a replay is practice: no new points (B-27).
+  const [solvedBefore, setSolvedBefore] = useState<boolean | null>(null)
+  if (solvedBefore === null && progress.ready)
+    setSolvedBefore(progress.fixedChallenges.has(`${lessonId}:${challengeId}`))
   const challenge = getChallenge(lessonId, challengeId)
   const reducer = useMemo(
     () => (challenge ? bugHuntReducer(challenge) : (s: typeof initialBugHunt) => s),
@@ -50,14 +72,14 @@ export function BugHuntPage() {
   useEffect(() => {
     if (!challenge || logged.current.started) return
     logged.current.started = true
-    logLocal(lessonId, challengeId, 'challenge_started')
-  }, [challenge, lessonId, challengeId])
+    logLocal(lessonId, challengeId, 'challenge_started', group)
+  }, [challenge, lessonId, challengeId, group])
 
   useEffect(() => {
     if (!solved || logged.current.fixed) return
     logged.current.fixed = true
-    logLocal(lessonId, challengeId, 'challenge_fixed', { bugs: challenge?.bugs.length })
-  }, [solved, lessonId, challengeId, challenge])
+    logLocal(lessonId, challengeId, 'challenge_fixed', group, { bugs: challenge?.bugs.length })
+  }, [solved, lessonId, challengeId, challenge, group])
 
   // On phones the fix options sit below the table: bring them into view.
   useEffect(() => {
@@ -85,10 +107,32 @@ export function BugHuntPage() {
             <h1 className="text-3xl font-extrabold">{t('challenge.solvedTitle')}</h1>
             <p className="text-white/85">{t('challenge.solvedBody')}</p>
             <Badge tone="sun" className="text-sm">
-              {t('challenge.gained', { n: POINTS.challenge_fixed })}
+              {solvedBefore
+                ? t('challenge.practiceAgain')
+                : t('challenge.gained', { n: POINTS.challenge_fixed })}
             </Badge>
           </div>
         </section>
+        {/* What each fix teaches, including the last one (it used to be skipped). */}
+        <Card className="space-y-3">
+          <h2 className="font-bold">{t('challenge.whatYouFixed')}</h2>
+          <ul className="space-y-3 text-sm">
+            {challenge.bugs.map((b) => {
+              const item = challenge.scene.find((x) => x.id === b.item)
+              return (
+                <li key={b.id} className="flex gap-3">
+                  <span aria-hidden className="text-2xl leading-none">
+                    {item?.icon}
+                  </span>
+                  <span>
+                    <span className="font-semibold">{tr(item?.label, locale)}: </span>
+                    {tr(b.why, locale)}
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
+        </Card>
         <ButtonLink to="/missions" size="lg" block>
           {t('challenge.backToMissions')}
         </ButtonLink>

@@ -386,7 +386,9 @@
     "role_recorder": "Recorder",
     "role_safety": "Safety officer",
     "roleHint": "Take turns so everyone gets each job.",
-    "yourProgress": "Your group's light"
+    "yourProgress": "Your group's light",
+    "practiceAgain": "Solved before: great practice!",
+    "whatYouFixed": "What you fixed"
   },
   "join": {
     "title": "Join your class",
