@@ -1,6 +1,14 @@
 import { makeEvent } from '@/features/assessment/events'
 import type { SessionRecord } from '@/lib/db'
-import { classAverages, groupStatus, mostFailedChecks } from './aggregate'
+import { getLesson } from '@/content'
+import {
+  classAverages,
+  competencyCoverage,
+  groupStatus,
+  mostAskedQuestions,
+  mostFailedChecks,
+  timeline,
+} from './aggregate'
 import { cell, sessionsToCsv } from './csv'
 import { buildDemoSession } from './demo'
 
@@ -62,5 +70,42 @@ describe('csv cell (B-39)', () => {
     expect(cell(-5)).toBe('-5')
     expect(cell('a\rb')).toBe('"a\rb"')
     expect(cell('Grupo 3')).toBe('Grupo 3')
+  })
+})
+
+describe('mostAskedQuestions (P7-14)', () => {
+  const ask = (q: string, source = 'ai') =>
+    makeEvent('s', 'hint_used', { level: 0, source, question: q })
+  it('groups small wording differences and ignores offline hints', () => {
+    const out = mostAskedQuestions([
+      ask('Why did cup A turn pink?'),
+      ask('why did cup A turn pink po'),
+      ask('Is soap a base?'),
+      ask('Why did cup A turn pink?', 'offline'),
+    ])
+    expect(out[0]).toMatchObject({ question: 'Why did cup A turn pink?', count: 2 })
+    expect(out).toHaveLength(2)
+  })
+})
+
+describe('competencyCoverage (P7-15)', () => {
+  it('counts started, completed and meeting groups per competency', () => {
+    const demo = Array.from(
+      { length: 4 },
+      (_, i) => buildDemoSession({ name: `G${i}`, skill: 0.9, complete: i < 3 }, i + 1).session,
+    )
+    const rows = competencyCoverage(demo, (id) => getLesson(id))
+    expect(rows.length).toBeGreaterThan(0)
+    expect(rows[0]).toMatchObject({ lessonId: 'red-cabbage-ph', started: 4, completed: 3 })
+    expect(rows[0].meeting).toBeLessThanOrEqual(3)
+  })
+})
+
+describe('timeline (P6-11)', () => {
+  it('keeps process events in time order and drops noise', () => {
+    const a = { ...makeEvent('s', 'step_completed', {}), clientTs: 2 }
+    const b = { ...makeEvent('s', 'session_started', {}), clientTs: 1 }
+    const c = { ...makeEvent('s', 'role_passed', {}), clientTs: 3 }
+    expect(timeline([a, b, c]).map((e) => e.type)).toEqual(['session_started', 'step_completed'])
   })
 })

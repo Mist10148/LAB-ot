@@ -31,6 +31,14 @@ function rng(seed: number) {
   return () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296
 }
 
+/** Typical student questions for the demo dashboard (most-asked questions, P7-14). */
+const DEMO_QUESTIONS = [
+  'Why did cup A turn pink?',
+  'Is soap an acid or a base?',
+  'Why did cup A turn pink?',
+  'Bakit hindi nagbago ang kulay ng tubig?',
+]
+
 export function buildDemoSession(
   p: Profile,
   seed: number,
@@ -70,7 +78,15 @@ export function buildDemoSession(
           ),
         )
       if (fails && rand() < 0.5)
-        events.push(ev('hint_used', { level: 1, source: 'offline' }, step.id))
+        events.push(
+          rand() < 0.6
+            ? ev(
+                'hint_used',
+                { level: 1, source: 'ai', question: DEMO_QUESTIONS[Math.floor(rand() * 4)] },
+                step.id,
+              )
+            : ev('hint_used', { level: 1, source: 'offline' }, step.id),
+        )
       else if (fails) events.push(ev('self_correction', { stepId: step.id }, step.id))
       events.push(ev('check_attempt', { result: 'correct', failedRules: [] }, step.id))
     }

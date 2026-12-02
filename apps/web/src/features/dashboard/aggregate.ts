@@ -3,6 +3,7 @@
  */
 import type { LabEvent } from '@/features/assessment/events'
 import { CRITERIA, type Criterion } from '@/features/assessment/scoring'
+import type { Lesson } from '@/content/types'
 import type { SessionRecord } from '@/lib/db'
 
 export type GroupStatus = 'done' | 'safety' | 'stuck' | 'on_track'
@@ -44,4 +45,103 @@ export function mostFailedChecks(
     .map(([checkId, count]) => ({ checkId, count }))
     .sort((a, b) => b.count - a.count || a.checkId.localeCompare(b.checkId))
     .slice(0, limit)
+}
+
+/** Normalise a question so small wording differences group together. */
+export function questionKey(q: string): string {
+  return q
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9ñ\s]/g, ' ')
+    .replace(/\b(po|ba|ho|please|pls|naman|bala)\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+/**
+ * Most-asked AI Teacher questions (P7-14): groups questions by a normalised key and
+ * keeps the first wording seen. Only text questions are stored (never images).
+ */
+export function mostAskedQuestions(
+  events: readonly LabEvent[],
+  limit = 5,
+): { question: string; count: number; stepId?: string }[] {
+  const groups = new Map<string, { question: string; count: number; stepId?: string }>()
+  for (const e of events) {
+    if (e.type !== 'hint_used' || e.payload.source !== 'ai') continue
+    const q = typeof e.payload.question === 'string' ? e.payload.question.trim() : ''
+    const key = questionKey(q)
+    if (!key) continue
+    const g = groups.get(key)
+    if (g) g.count++
+    else groups.set(key, { question: q.slice(0, 160), count: 1, stepId: e.stepId })
+  }
+  return [...groups.values()]
+    .sort((a, b) => b.count - a.count || a.question.localeCompare(b.question))
+    .slice(0, limit)
+}
+
+export interface CoverageRow {
+  lessonId: string
+  /** Competency text in the lesson (localise with tr()). */
+  competency: Lesson['competencies'][number]
+  started: number
+  completed: number
+  /** Completed sessions at Fairly Satisfactory (75) or above. */
+  meeting: number
+  avgTotal: number | null
+}
+
+/**
+ * Competency coverage (P7-15): for every competency of every lesson the class has
+ * worked on, how many groups started, completed and met the 75-point level.
+ */
+export function competencyCoverage(
+  sessions: readonly SessionRecord[],
+  lessonOf: (id: string) => Lesson | undefined,
+): CoverageRow[] {
+  const byLesson = new Map<string, SessionRecord[]>()
+  for (const s of sessions) byLesson.set(s.lessonId, [...(byLesson.get(s.lessonId) ?? []), s])
+  const rows: CoverageRow[] = []
+  for (const [lessonId, list] of byLesson) {
+    const lesson = lessonOf(lessonId)
+    if (!lesson) continue
+    const done = list.filter((s) => s.status === 'completed' && s.score)
+    const avg = done.length
+      ? Math.round(done.reduce((n, s) => n + (s.score?.total ?? 0), 0) / done.length)
+      : null
+    for (const competency of lesson.competencies)
+      rows.push({
+        lessonId,
+        competency,
+        started: list.length,
+        completed: done.length,
+        meeting: done.filter((s) => (s.score?.total ?? 0) >= 75).length,
+        avgTotal: avg,
+      })
+  }
+  return rows.sort((a, b) => b.started - a.started || a.lessonId.localeCompare(b.lessonId))
+}
+
+/** Event types worth showing in a group's timeline (P6-11), in display order of interest. */
+export const TIMELINE_TYPES: ReadonlySet<LabEvent['type']> = new Set([
+  'session_started',
+  'safety_ack',
+  'safety_violation',
+  'prediction_made',
+  'check_attempt',
+  'self_correction',
+  'hint_used',
+  'gap_filled',
+  'observation_recorded',
+  'reflection_answered',
+  'step_completed',
+  'session_completed',
+  'ai_reported',
+])
+
+/** A group's process events in time order, without the noisy ones. */
+export function timeline(events: readonly LabEvent[]): LabEvent[] {
+  return events.filter((e) => TIMELINE_TYPES.has(e.type)).sort((a, b) => a.clientTs - b.clientTs)
 }
