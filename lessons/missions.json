@@ -1,0 +1,73 @@
+{
+  "$comment": "Challenge Mode mission path (P7-13). Nodes unlock when any node in `after` is complete (default: the node before). Spec: docs/ASSESSMENT.md §7.4",
+  "units": [
+    {
+      "id": "kitchen-chemistry",
+      "title": { "en": "Kitchen Chemistry", "fil": "Kimika sa Kusina", "hil": "Kimika sa Kusina" },
+      "story": {
+        "en": "Barangay Sinag's science fair is coming. Mang Ramon's sari-sari store has everything you need. Use it to uncover the hidden chemistry in everyday things!",
+        "fil": "Malapit na ang science fair ng Barangay Sinag. Nasa sari-sari store ni Mang Ramon ang lahat ng kailangan mo. Tuklasin ang nakatagong kimika sa pang-araw-araw na bagay!",
+        "hil": "Malapit na ang science fair sang Barangay Sinag. Ara sa sari-sari store ni Mang Ramon ang tanan nga kinahanglan mo. Tukibon ang natago nga kimika sa adlaw-adlaw nga butang!"
+      },
+      "nodes": [
+        {
+          "id": "m-cabbage",
+          "kind": "lesson",
+          "lessonId": "red-cabbage-ph",
+          "story": { "en": "Is calamansi an acid? Make a colour-changing detective potion to find out.", "fil": "Asido ba ang kalamansi? Gumawa ng potion na nagbabago ng kulay para malaman.", "hil": "Asido bala ang limonsito? Maghimo sang potion nga nagabag-o kolor para mahibaluan." }
+        },
+        {
+          "id": "m-cabbage-bug",
+          "kind": "bughunt",
+          "lessonId": "red-cabbage-ph",
+          "challengeId": "messy-table",
+          "after": ["m-cabbage"],
+          "story": { "en": "Lina's colours look wrong. Be the lab inspector!", "fil": "Mali ang kulay ni Lina. Ikaw ang lab inspector!", "hil": "Sala ang kolor ni Lina. Ikaw ang lab inspector!" }
+        },
+        {
+          "id": "m-balloon",
+          "kind": "lesson",
+          "lessonId": "baking-soda-balloon",
+          "after": ["m-cabbage"],
+          "story": { "en": "Blow up a balloon without using your breath. What gas is hiding in the bottle?", "fil": "Palakihin ang lobo nang hindi hinihipan. Anong gas ang nakatago sa bote?", "hil": "Padakua ang lobo nga indi ginahuypan. Ano nga gas ang natago sa bote?" }
+        },
+        {
+          "id": "m-balloon-bug",
+          "kind": "bughunt",
+          "lessonId": "baking-soda-balloon",
+          "challengeId": "flat-balloon",
+          "after": ["m-balloon"],
+          "story": { "en": "Paolo's balloon stays flat. Find out why.", "fil": "Hindi lumalaki ang lobo ni Paolo. Alamin kung bakit.", "hil": "Indi nagadaku ang lobo ni Paolo. Hibaluon kon ngaa." }
+        }
+      ]
+    },
+    {
+      "id": "matter-everywhere",
+      "title": { "en": "Matter Everywhere", "fil": "Materya Kahit Saan", "hil": "Materya Bisan Diin" },
+      "story": {
+        "en": "Next stop: the market and the kitchen sink. How do things dissolve, mix and change?",
+        "fil": "Susunod: ang palengke at lababo. Paano natutunaw, naghahalo at nagbabago ang mga bagay?",
+        "hil": "Masunod: ang merkado kag lababo. Paano nagatunaw, nagasagol kag nagabag-o ang mga butang?"
+      },
+      "nodes": [
+        { "id": "m-solubility", "kind": "soon", "catalogId": "solubility-rate", "after": ["m-balloon"] },
+        { "id": "m-mixtures", "kind": "soon", "catalogId": "separating-mixtures" },
+        { "id": "m-states", "kind": "soon", "catalogId": "states-of-matter" }
+      ]
+    },
+    {
+      "id": "energy-light",
+      "title": { "en": "Energy & Light", "fil": "Enerhiya at Liwanag", "hil": "Enerhiya kag Kasanag" },
+      "story": {
+        "en": "When the lights go out in the barangay, can you build a circuit and bend light?",
+        "fil": "Kapag nawalan ng kuryente sa barangay, kaya mo bang gumawa ng circuit at baluktutin ang liwanag?",
+        "hil": "Kon madulom ang barangay, masarangan mo bala maghimo sang circuit kag baliko ang kasanag?"
+      },
+      "nodes": [
+        { "id": "m-circuits", "kind": "soon", "catalogId": "simple-circuits", "after": ["m-balloon"] },
+        { "id": "m-refraction", "kind": "soon", "catalogId": "refraction-water" },
+        { "id": "m-mirror", "kind": "soon", "catalogId": "mirror-reflection" }
+      ]
+    }
+  ]
+}
