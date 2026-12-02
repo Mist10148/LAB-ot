@@ -109,14 +109,15 @@ export function resolveMaterials(
   const out: Record<string, MaterialState> = {}
   for (const lm of lesson.materials) {
     let count = 0
-    let source: MaterialSource = 'none'
+    let anyDetected = false
     for (const id of lm.materialIds) {
       const item = inventory.get(id)
       if (item) {
         count += item.count
-        source = item.source === 'manual' && source !== 'detected' ? 'manual' : 'detected'
+        if (item.source === 'detected') anyDetected = true
       }
     }
+    let source: MaterialSource = count === 0 ? 'none' : anyDetected ? 'detected' : 'manual'
     if (count === 0) {
       for (const id of lm.materialIds) {
         const sub = materials.get(id)?.substitutes.find((s) => inventory.has(s.id))
