@@ -98,7 +98,7 @@
   --line: #dde4e2;
   --ink: #0f1a19;
   --ink-muted: #4b5b59;
-  --ink-soft: #7a8a88;
+  --ink-soft: #5f6f6d; /* 4.7:1 on surface-2, AA for small text (P8-08) */
   --accent-ink: #0c6a60;
 }
 
@@ -110,7 +110,7 @@
   --line: #243835;
   --ink: #e8f1ef;
   --ink-muted: #a6b8b5;
-  --ink-soft: #748885;
+  --ink-soft: #869a97; /* 5.2:1 on dark surface-2 */
   --accent-ink: #57dbc4;
 }
 
