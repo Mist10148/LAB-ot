@@ -1,13 +1,18 @@
+import { lazy, Suspense, type ReactNode } from 'react'
 import { createBrowserRouter } from 'react-router'
 import { AppLayout } from './AppLayout'
 import { HomePage } from '@/pages/HomePage'
 import { SettingsPage } from '@/pages/SettingsPage'
-import { FinderPage } from '@/pages/FinderPage'
 import { LessonsPage } from '@/pages/LessonsPage'
 import { LessonStartPage } from '@/pages/LessonStartPage'
-import { PlayerPage } from '@/pages/PlayerPage'
 import { SummaryPage } from '@/pages/SummaryPage'
-import { TeacherPage } from '@/pages/TeacherPage'
+
+// Heavy pages (camera/ONNX, three.js, charts) are code-split.
+const FinderPage = lazy(() => import('@/pages/FinderPage').then((m) => ({ default: m.FinderPage })))
+const PlayerPage = lazy(() => import('@/pages/PlayerPage').then((m) => ({ default: m.PlayerPage })))
+const TeacherPage = lazy(() => import('@/pages/TeacherPage').then((m) => ({ default: m.TeacherPage })))
+
+const page = (node: ReactNode) => <Suspense fallback={<p className="p-4 text-slate-500">…</p>}>{node}</Suspense>
 
 export const router = createBrowserRouter([
   {
@@ -15,12 +20,12 @@ export const router = createBrowserRouter([
     element: <AppLayout />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: 'finder', element: <FinderPage /> },
+      { path: 'finder', element: page(<FinderPage />) },
       { path: 'lessons', element: <LessonsPage /> },
       { path: 'lessons/:lessonId', element: <LessonStartPage /> },
-      { path: 'play/:sessionId', element: <PlayerPage /> },
+      { path: 'play/:sessionId', element: page(<PlayerPage />) },
       { path: 'summary/:sessionId', element: <SummaryPage /> },
-      { path: 'teacher', element: <TeacherPage /> },
+      { path: 'teacher', element: page(<TeacherPage />) },
       { path: 'settings', element: <SettingsPage /> },
     ],
   },
