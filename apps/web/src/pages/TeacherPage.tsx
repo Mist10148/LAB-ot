@@ -7,6 +7,7 @@ import {
   Database,
   Download,
   Hand,
+  Radio,
   ShieldAlert,
   Star,
   Trash2,
@@ -30,6 +31,9 @@ import { downloadText, sessionsToCsv } from '@/features/dashboard/csv'
 import { clearDemoData, loadDemoData } from '@/features/dashboard/demo'
 import { db, type SessionRecord } from '@/lib/db'
 import { isSupabaseConfigured } from '@/lib/supabase'
+import { useAuth } from '@/lib/auth'
+import { TeacherClassroom } from '@/features/classroom/TeacherClassroom'
+import { useClassDashboard } from '@/features/classroom/useClassDashboard'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 
@@ -92,16 +96,22 @@ function Stat({
 export function TeacherPage() {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
-  const sessions = useLiveQuery(
+  const localSessions = useLiveQuery(
     () => db.sessions.orderBy('updatedAt').reverse().toArray(),
     [],
     [] as SessionRecord[],
   )
-  const events = useLiveQuery(
+  const localEvents = useLiveQuery(
     () => db.events.where('type').equals('check_attempt').toArray(),
     [],
     [] as LabEvent[],
   )
+  // Signed-in teachers see their class from the server, live; otherwise this device (and demo data).
+  const role = useAuth((a) => a.role)
+  const [classId, setClassId] = useState<string | null>(null)
+  const dash = useClassDashboard(isSupabaseConfigured && role === 'teacher' ? classId : null)
+  const sessions = dash.live ? dash.sessions : localSessions
+  const events = dash.live ? dash.events : localEvents
   const [selected, setSelected] = useState<SessionRecord | null>(null)
 
   const averages = useMemo(
@@ -122,14 +132,25 @@ export function TeacherPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={t('teacher.title')}
-        subtitle={!isSupabaseConfigured ? t('teacher.localNote') : undefined}
+        title={
+          <span className="flex items-center gap-2">
+            {t('teacher.title')}
+            {dash.live && (
+              <Badge tone="ok" className="animate-pulse">
+                <Radio className="size-3.5" aria-hidden /> {t('teacherx.live')}
+              </Badge>
+            )}
+          </span>
+        }
+        subtitle={!dash.live ? t('teacher.localNote') : undefined}
         actions={
           <>
-            <Button size="sm" variant="outline" onClick={() => void loadDemoData()}>
-              <Database className="size-4" />{' '}
-              <span className="hidden sm:inline">{t('teacher.demo')}</span>
-            </Button>
+            {!dash.live && (
+              <Button size="sm" variant="outline" onClick={() => void loadDemoData()}>
+                <Database className="size-4" />{' '}
+                <span className="hidden sm:inline">{t('teacher.demo')}</span>
+              </Button>
+            )}
             <Button
               size="sm"
               variant="outline"
@@ -144,17 +165,22 @@ export function TeacherPage() {
               <Download className="size-4" />{' '}
               <span className="hidden sm:inline">{t('teacher.export')}</span>
             </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => void clearDemoData()}
-              aria-label={t('teacher.clear')}
-            >
-              <Trash2 className="size-4" />
-            </Button>
+            {!dash.live && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => void clearDemoData()}
+                aria-label={t('teacher.clear')}
+              >
+                <Trash2 className="size-4" />
+              </Button>
+            )}
           </>
         }
       />
+
+      {isSupabaseConfigured && <TeacherClassroom classId={classId} onClassChange={setClassId} />}
+      {dash.error && <p className="text-sm text-ink-muted">{t('teacherx.loadError')}</p>}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat icon={Users} label={t('teacher.groups')} value={sessions.length} />
