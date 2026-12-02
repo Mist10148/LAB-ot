@@ -77,7 +77,13 @@ export function startAuth(): () => void {
 /** Re-issue the JWT so new claims (teacher role, class id) apply. */
 async function refresh(): Promise<void> {
   if (!supabase) return
-  const { data } = await supabase.auth.refreshSession()
+  const { data, error } = await supabase.auth.refreshSession()
+  // Offline or a network blip: keep the current session instead of showing "signed out".
+  if (error || !data.session) {
+    const { data: current } = await supabase.auth.getSession()
+    if (current.session) useAuth.setState(stateFromSession(current.session))
+    return
+  }
   useAuth.setState(stateFromSession(data.session))
 }
 
