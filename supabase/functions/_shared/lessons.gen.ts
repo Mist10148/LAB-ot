@@ -79,7 +79,8 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
             ],
             "safetyNotes": [
               "eyes"
-            ]
+            ],
+            "compareWith": "pred-balloon"
           }
         ]
       },
@@ -109,10 +110,12 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
     "predictions": [
       {
         "id": "pred-balloon",
+        "type": "choice",
         "answer": "inflate"
       },
       {
         "id": "pred-cause",
+        "type": "choice",
         "answer": "gas"
       }
     ],
@@ -195,7 +198,8 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
             ],
             "safetyNotes": [
               "no-mouth"
-            ]
+            ],
+            "compareWith": "pred-metals"
           },
           {
             "id": "do-through",
@@ -206,7 +210,8 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
               {
                 "type": "self_report"
               }
-            ]
+            ],
+            "compareWith": "pred-through"
           },
           {
             "id": "do-poles",
@@ -224,7 +229,8 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
             ],
             "safetyNotes": [
               "pinch"
-            ]
+            ],
+            "compareWith": "pred-poles"
           }
         ]
       },
@@ -254,14 +260,17 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
     "predictions": [
       {
         "id": "pred-metals",
+        "type": "choice",
         "answer": "some"
       },
       {
         "id": "pred-through",
+        "type": "choice",
         "answer": "still-pulls"
       },
       {
         "id": "pred-poles",
+        "type": "choice",
         "answer": "ends"
       }
     ],
@@ -359,7 +368,13 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
             ],
             "safetyNotes": [
               "no-taste"
-            ]
+            ],
+            "compareWith": "pred-A",
+            "result": {
+              "regions": {
+                "cupA": "red_pink"
+              }
+            }
           },
           {
             "id": "do-b",
@@ -370,7 +385,13 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
             ],
             "safetyNotes": [
               "no-taste"
-            ]
+            ],
+            "compareWith": "pred-B",
+            "result": {
+              "regions": {
+                "cupB": "red_pink"
+              }
+            }
           },
           {
             "id": "do-c",
@@ -378,7 +399,13 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
               {
                 "type": "color_in"
               }
-            ]
+            ],
+            "compareWith": "pred-C",
+            "result": {
+              "regions": {
+                "cupC": "purple"
+              }
+            }
           },
           {
             "id": "do-d",
@@ -389,18 +416,35 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
             ],
             "safetyNotes": [
               "wipe-spills"
-            ]
+            ],
+            "compareWith": "pred-D",
+            "result": {
+              "regions": {
+                "cupD": "blue"
+              }
+            }
           },
           {
             "id": "do-e",
             "checks": [
               {
+                "type": "ack",
+                "safetyNote": "eyes"
+              },
+              {
                 "type": "color_in"
               }
             ],
             "safetyNotes": [
+              "eyes",
               "wipe-spills"
-            ]
+            ],
+            "compareWith": "pred-E",
+            "result": {
+              "regions": {
+                "cupE": "blue_green"
+              }
+            }
           }
         ]
       },
@@ -425,7 +469,10 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
         "steps": [
           {
             "id": "explain-all",
-            "checks": []
+            "checks": [],
+            "safetyNotes": [
+              "wash-hands"
+            ]
           }
         ]
       }
@@ -433,22 +480,27 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
     "predictions": [
       {
         "id": "pred-A",
+        "type": "color_choice",
         "answer": "red_pink"
       },
       {
         "id": "pred-B",
+        "type": "color_choice",
         "answer": "red_pink"
       },
       {
         "id": "pred-C",
+        "type": "color_choice",
         "answer": "purple"
       },
       {
         "id": "pred-D",
+        "type": "color_choice",
         "answer": "blue"
       },
       {
         "id": "pred-E",
+        "type": "color_choice",
         "answer": "green"
       }
     ],
@@ -481,7 +533,9 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
         "hot-water": {
           "teacherOnly": true
         },
-        "no-bleach": {}
+        "no-bleach": {},
+        "eyes": {},
+        "wash-hands": {}
       }
     }
   },
@@ -540,7 +594,8 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
               {
                 "type": "self_report"
               }
-            ]
+            ],
+            "compareWith": "pred-pencil"
           },
           {
             "id": "do-pencil-angles",
@@ -569,7 +624,8 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
             ],
             "safetyNotes": [
               "wipe-spills"
-            ]
+            ],
+            "compareWith": "pred-coin"
           }
         ]
       },
@@ -606,10 +662,12 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
     "predictions": [
       {
         "id": "pred-pencil",
+        "type": "choice",
         "answer": "broken"
       },
       {
         "id": "pred-coin",
+        "type": "choice",
         "answer": "appears"
       }
     ],
@@ -720,7 +778,8 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
             ],
             "safetyNotes": [
               "eyes"
-            ]
+            ],
+            "compareWith": "pred-sand"
           },
           {
             "id": "do-evaporate",
@@ -743,7 +802,8 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
             "safetyNotes": [
               "no-flame",
               "wash-hands"
-            ]
+            ],
+            "compareWith": "pred-evap"
           }
         ]
       },
@@ -756,7 +816,8 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
               {
                 "type": "self_report"
               }
-            ]
+            ],
+            "compareWith": "pred-salt"
           }
         ]
       },
@@ -773,14 +834,17 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
     "predictions": [
       {
         "id": "pred-sand",
+        "type": "choice",
         "answer": "cloth"
       },
       {
         "id": "pred-salt",
+        "type": "choice",
         "answer": "water"
       },
       {
         "id": "pred-evap",
+        "type": "choice",
         "answer": "crystals"
       }
     ],
@@ -887,7 +951,8 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
             ],
             "safetyNotes": [
               "no-taste"
-            ]
+            ],
+            "compareWith": "pred-stir"
           },
           {
             "id": "do-warm",
@@ -905,7 +970,8 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
             ],
             "safetyNotes": [
               "warm-water"
-            ]
+            ],
+            "compareWith": "pred-warm"
           }
         ]
       },
@@ -935,14 +1001,17 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
     "predictions": [
       {
         "id": "pred-stir",
+        "type": "choice",
         "answer": "stirred"
       },
       {
         "id": "pred-warm",
+        "type": "choice",
         "answer": "warm"
       },
       {
         "id": "pred-where",
+        "type": "choice",
         "answer": "mixed"
       }
     ],

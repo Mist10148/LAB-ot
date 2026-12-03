@@ -294,7 +294,9 @@
     "category_substance": "Sangkap",
     "category_indicator": "Indicator",
     "category_electric": "Piyesang elektrikal",
-    "category_living": "Halaman at pagkain"
+    "category_living": "Halaman at pagkain",
+    "category_material": "Papel at tela",
+    "category_food": "Pagkain"
   },
   "errors": {
     "notFoundTitle": "Hindi makita ang pahina",

@@ -15,10 +15,13 @@ export interface ScoringLesson {
       checks: { type: string; safetyNote?: string }[]
       safetyNotes?: string[]
       observe?: string[]
+      /** The prediction this step's result is compared with, and the regions it fills. */
+      compareWith?: string
+      result?: { regions?: Record<string, string> }
     }[]
   }[]
   /** `answer`/`accept` are the answer key; without them the event's own `correct` is used. */
-  predictions: { id: string; answer?: string; accept?: string[] }[]
+  predictions: { id: string; type?: string; answer?: string; accept?: string[] }[]
   reflections: { id: string; type: string; answer?: string[] }[]
   safety: { notes: Record<string, { teacherOnly?: boolean } | undefined> }
 }
@@ -81,14 +84,39 @@ export function levelFor(total: number): Level {
   return 'did_not_meet'
 }
 
-/** True when a prediction choice matches the lesson's answer key (the answer or an accepted alternative). */
+/** Indicator colour families: neighbouring bands a student would call "the same colour". */
+export const COLOR_FAMILY: Record<string, string> = {
+  red: 'pink',
+  red_pink: 'pink',
+  violet: 'purple',
+  purple: 'purple',
+  blue: 'blue',
+  blue_green: 'green',
+  green: 'green',
+  yellow: 'yellow',
+}
+
+/**
+ * Was a prediction right? It is when the choice is the answer (or an accepted
+ * alternative), or, for colour predictions, when it is the colour family the group
+ * actually observed: real materials vary (a strong soap reads green where the lesson
+ * expects blue-green), and the student who predicted what really happened was right.
+ * Returns null when the lesson has no answer key. The app's feedback and the score
+ * (on the device and on the server) all use this one rule.
+ */
 export function predictionCorrect(
-  pred: { answer?: string; accept?: string[] } | undefined,
+  pred: { type?: string; answer?: string; accept?: string[] } | undefined,
   choice: unknown,
+  observed?: string | null,
 ): boolean | null {
   if (!pred?.answer) return null
   if (typeof choice !== 'string') return false
-  return choice === pred.answer || (pred.accept ?? []).includes(choice)
+  if (choice === pred.answer || (pred.accept ?? []).includes(choice)) return true
+  if (!observed || pred.type !== 'color_choice') return false
+  return (
+    choice === observed ||
+    (!!COLOR_FAMILY[choice] && COLOR_FAMILY[choice] === COLOR_FAMILY[observed])
+  )
 }
 
 /** True when a reflection answer matches the lesson's answer key; null when there is none to check. */
@@ -188,6 +216,18 @@ export function scoreSession(lesson: ScoringLesson, input: readonly ScoringEvent
   for (const e of of('step_completed'))
     if (e.stepId && !stepDoneAt.has(e.stepId)) stepDoneAt.set(e.stepId, e.clientTs)
   const predById = new Map(lesson.predictions.map((p) => [p.id, p]))
+  // What the group observed in the region each prediction is compared with.
+  const lastObserved = new Map<string, string>()
+  for (const e of of('observation_recorded'))
+    if (typeof e.payload.region === 'string' && typeof e.payload.label === 'string')
+      lastObserved.set(e.payload.region, e.payload.label)
+  const observedFor = new Map<string, string>()
+  for (const s of steps)
+    if (s.compareWith)
+      for (const region of Object.keys(s.result?.regions ?? {})) {
+        const seen = lastObserved.get(region)
+        if (seen) observedFor.set(s.compareWith, seen)
+      }
   const made = new Map<string, boolean>()
   for (const e of of('prediction_made')) {
     const id = String(e.payload.predictionId)
@@ -195,7 +235,7 @@ export function scoreSession(lesson: ScoringLesson, input: readonly ScoringEvent
     const doneAt = e.stepId ? stepDoneAt.get(e.stepId) : undefined
     if (doneAt !== undefined && e.clientTs > doneAt) continue
     // Correctness comes from the answer key, never from what the device claims.
-    const keyed = predictionCorrect(predById.get(id), e.payload.choice)
+    const keyed = predictionCorrect(predById.get(id), e.payload.choice, observedFor.get(id))
     made.set(id, keyed ?? Boolean(e.payload.correct))
   }
   const correct = [...made.values()].filter(Boolean).length

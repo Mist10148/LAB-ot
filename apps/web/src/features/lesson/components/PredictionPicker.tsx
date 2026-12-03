@@ -3,6 +3,7 @@ import { tr } from '@/content'
 import type { Prediction } from '@/content/types'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
+import { predictionCorrect } from '@/features/assessment/scoring'
 
 /** Prediction input (FR-30). Color choices show a swatch. */
 export function PredictionPicker({
@@ -47,32 +48,16 @@ export function PredictionPicker({
   )
 }
 
-/** Indicator colour families: neighbouring bands a student would call "the same colour". */
-const FAMILY: Record<string, string> = {
-  red: 'pink',
-  red_pink: 'pink',
-  violet: 'purple',
-  purple: 'purple',
-  blue: 'blue',
-  blue_green: 'green',
-  green: 'green',
-  yellow: 'yellow',
-}
-
 /**
- * Was the prediction right? It is right when it matches the expected answer, or when
- * it matches what the group actually observed (real materials vary: a strong soap can
- * read green where the lesson expects blue, and the student who saw that was right).
+ * Was the prediction right? The answer key, or the colour family the group actually
+ * observed. Shared with scoring, so the feedback never disagrees with the score.
  */
 export function predictionMatches(
   prediction: Prediction,
   chosen: string | undefined,
   actualId?: string,
 ): boolean {
-  if (!chosen) return false
-  if (chosen === prediction.answer) return true
-  if (!actualId || prediction.type !== 'color_choice') return false
-  return chosen === actualId || (!!FAMILY[chosen] && FAMILY[chosen] === FAMILY[actualId])
+  return predictionCorrect(prediction, chosen, actualId) === true
 }
 
 /** After the step: compare the prediction with what happened (FR-31). */

@@ -59,7 +59,7 @@ export function buildDemoSession(
   const events: LabEvent[] = [ev('session_started', { mode: 'improvised' })]
   const steps = lesson.stages.flatMap((s) => s.steps)
   const limit = p.complete ? steps.length : Math.max(3, Math.floor(steps.length * p.skill * 0.8))
-  for (const note of ['no-taste', 'wipe-spills', 'no-bleach'])
+  for (const note of Object.keys(lesson.safety.notes))
     if (rand() < p.skill + 0.2) events.push(ev('safety_ack', { noteId: note }))
   for (const pr of lesson.predictions)
     if (rand() < p.skill + 0.15) events.push(predictionEvent(ev, pr, rand() < p.skill))

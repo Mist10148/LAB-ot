@@ -27,11 +27,14 @@ for (const name of readdirSync(dir).sort()) {
         ),
         ...(s.safetyNotes?.length ? { safetyNotes: s.safetyNotes } : {}),
         ...(s.observe?.length ? { observe: s.observe } : {}),
+        ...(s.compareWith ? { compareWith: s.compareWith } : {}),
+        ...(s.compareWith && s.result?.regions ? { result: { regions: s.result.regions } } : {}),
       })),
     })),
     // Answer keys let the server recompute correctness instead of trusting the device.
     predictions: l.predictions.map((p) => ({
       id: p.id,
+      type: p.type,
       ...(typeof p.answer === 'string' ? { answer: p.answer } : {}),
       ...(p.accept?.length ? { accept: p.accept } : {}),
     })),

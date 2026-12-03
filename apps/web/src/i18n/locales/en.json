@@ -294,7 +294,9 @@
     "category_substance": "Substances",
     "category_indicator": "Indicators",
     "category_electric": "Electric parts",
-    "category_living": "Plants and food"
+    "category_living": "Plants and food",
+    "category_material": "Paper and cloth",
+    "category_food": "Food"
   },
   "errors": {
     "notFoundTitle": "Page not found",

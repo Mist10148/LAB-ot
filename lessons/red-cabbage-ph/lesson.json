@@ -107,7 +107,7 @@
         { "id": "red_pink", "label": { "en": "Pink-red", "fil": "Rosas-pula" }, "color": "#d74682" },
         { "id": "purple", "label": { "en": "Stays purple", "fil": "Ube pa rin" }, "color": "#64378c" },
         { "id": "blue", "label": { "en": "Blue", "fil": "Asul" }, "color": "#374ba5" },
-        { "id": "green", "label": { "en": "Green", "fil": "Berde" }, "color": "#469146" }
+        { "id": "green", "label": { "en": "Blue-green / green", "fil": "Asul-berde / berde" }, "color": "#3c8c6e" }
       ],
       "answer": "green",
       "explain": { "en": "Laundry soap is a stronger base than baking soda (about pH 10), so it turns the indicator blue-green to green. Mild dish liquid is nearly neutral and may only turn it blue.", "fil": "Mas malakas na base ang sabong panlaba kaysa baking soda (mga pH 10), kaya nagiging asul-berde o berde ang indicator. Halos neutral ang dishwashing liquid kaya baka asul lang." }
@@ -151,7 +151,9 @@
       "no-taste": { "text": { "en": "Never taste or drink any solution.", "fil": "Huwag tikman o inumin ang anumang solusyon." }, "icon": "🚫👅" },
       "wipe-spills": { "text": { "en": "Wipe spills right away.", "fil": "Punasan agad ang natapon." }, "icon": "🧻" },
       "hot-water": { "text": { "en": "Only the teacher handles hot water.", "fil": "Ang guro lang ang hahawak ng mainit na tubig." }, "icon": "♨️", "teacherOnly": true },
-      "no-bleach": { "text": { "en": "Never use bleach or other cleaners in this lesson.", "fil": "Huwag gumamit ng bleach o ibang panlinis." }, "icon": "⛔" }
+      "no-bleach": { "text": { "en": "Never use bleach or other cleaners in this lesson.", "fil": "Huwag gumamit ng bleach o ibang panlinis." }, "icon": "⛔" },
+      "eyes": { "text": { "en": "Keep soap solution away from your eyes. If it splashes, rinse with plenty of clean water and tell your teacher.", "fil": "Ilayo sa mata ang tubig na may sabon. Kapag tumalsik, banlawan ng maraming malinis na tubig at sabihan ang guro." }, "icon": "👀" },
+      "wash-hands": { "text": { "en": "Wash your hands with soap and water when you finish.", "fil": "Maghugas ng kamay gamit ang sabon at tubig pagkatapos." }, "icon": "🧼" }
     },
     "forbidden": ["bleach_bottle"]
   },
@@ -308,9 +310,10 @@
           "title": { "en": "Cup E: soap", "fil": "Cup E: sabon" },
           "instruction": { "en": "Add 1 teaspoon of laundry soap solution to cup E. Swirl gently.", "fil": "Maglagay ng 1 kutsaritang tubig na may sabong panlaba sa Cup E. Haluin nang dahan-dahan." },
           "materials": ["container", "base2"],
-          "safetyNotes": ["wipe-spills"],
+          "safetyNotes": ["eyes", "wipe-spills"],
           "compareWith": "pred-E",
           "checks": [
+            { "id": "ack-eyes", "type": "ack", "safetyNote": "eyes", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala." } },
             { "id": "cupE-basic", "type": "color_in", "region": "cupE", "labels": ["blue", "blue_green", "green"], "fail": { "en": "Cup E is not green or blue yet. Add a bit more soap solution.", "fil": "Hindi pa berde o asul ang Cup E. Dagdagan ng sabon." } }
           ],
           "result": { "regions": { "cupE": "blue_green" } },
@@ -346,6 +349,7 @@
           "title": { "en": "Explain your results", "fil": "Ipaliwanag ang resulta" },
           "instruction": { "en": "Answer the questions about what you found.", "fil": "Sagutin ang mga tanong." },
           "reflections": ["refl-acids", "refl-bases", "refl-water"],
+          "safetyNotes": ["wash-hands"],
           "checks": []
         }
       ]

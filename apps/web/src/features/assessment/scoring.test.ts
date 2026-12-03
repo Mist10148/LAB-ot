@@ -10,8 +10,7 @@ const ev = (type: EventType, payload: Record<string, unknown> = {}, stepId?: str
 function perfectRun(): LabEvent[] {
   const steps = lesson.stages.flatMap((s) => s.steps)
   const events: LabEvent[] = [ev('session_started')]
-  for (const n of ['no-taste', 'wipe-spills', 'no-bleach'])
-    events.push(ev('safety_ack', { noteId: n }))
+  for (const n of Object.keys(lesson.safety.notes)) events.push(ev('safety_ack', { noteId: n }))
   for (const p of lesson.predictions)
     events.push(ev('prediction_made', { predictionId: p.id, choice: p.answer, correct: true }))
   for (const s of steps) {
@@ -66,8 +65,8 @@ describe('scoreSession', () => {
       lesson,
       beforeEnd(events, ev('safety_violation', { ruleId: 'no-bleach' })),
     )
-    // Two notes are gated by an ack check (no-taste, no-bleach); one of them was skipped.
-    expect(r.criteria.safety).toBeCloseTo(25 * (1 / 2) - 10, 1)
+    // Three notes are gated by an ack check (no-taste, no-bleach, eyes); one was skipped.
+    expect(r.criteria.safety).toBeCloseTo(25 * (2 / 3) - 10, 1)
     expect(r.stars).not.toContain('safety')
   })
 
@@ -176,6 +175,23 @@ describe('scoreSession', () => {
         : e,
     )
     expect(scoreSession(custom, events).stats.predictionsCorrect).toBe(lesson.predictions.length)
+  })
+
+  it('credits a colour prediction that matches what the group observed (same family)', () => {
+    const events = perfectRun().map((e) =>
+      e.type === 'prediction_made' && e.payload.predictionId === 'pred-D'
+        ? { ...e, payload: { ...e.payload, choice: 'green' } }
+        : e.type === 'observation_recorded' && e.payload.region === 'cupD'
+          ? { ...e, payload: { ...e.payload, label: 'blue_green' } }
+          : e,
+    )
+    expect(scoreSession(lesson, events).stats.predictionsCorrect).toBe(lesson.predictions.length)
+    const unseen = events.filter(
+      (e) => !(e.type === 'observation_recorded' && e.payload.region === 'cupD'),
+    )
+    expect(scoreSession(lesson, unseen).stats.predictionsCorrect).toBe(
+      lesson.predictions.length - 1,
+    )
   })
 
   it('counts a self-correction once per step, and only when the attempts show it', () => {
