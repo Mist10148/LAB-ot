@@ -1,4 +1,7 @@
 /// <reference types="vitest/config" />
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
@@ -14,7 +17,24 @@ const productionHeaders: Record<string, string> = Object.fromEntries(
   (vercel.headers.find((h) => h.source === '/(.*)')?.headers ?? []).map((h) => [h.key, h.value]),
 )
 
+/**
+ * Versioned asset URLs (the service worker caches /ort/ and /models/ "cache first"):
+ * the onnxruntime-web version names the runtime folder (scripts/sync-assets.mjs), and a
+ * content hash of the bundled model is added as ?v=, so a retrained model or an upgraded
+ * runtime is fetched fresh instead of served from an old cache entry.
+ */
+const ortEntry = createRequire(import.meta.url).resolve('onnxruntime-web')
+const ORT_VERSION: string = JSON.parse(
+  readFileSync(ortEntry.slice(0, ortEntry.lastIndexOf('dist')) + 'package.json', 'utf8'),
+).version
+const MODEL_FILE = new URL('./public/models/sinag-detector-v0-coco-320.onnx', import.meta.url)
+const MODEL_HASH = createHash('sha256').update(readFileSync(MODEL_FILE)).digest('hex').slice(0, 8)
+
 export default defineConfig({
+  define: {
+    __ORT_VERSION__: JSON.stringify(ORT_VERSION),
+    __MODEL_HASH__: JSON.stringify(MODEL_HASH),
+  },
   preview: { headers: productionHeaders },
   plugins: [
     react(),
@@ -65,7 +85,8 @@ export default defineConfig({
             handler: 'CacheFirst',
             options: {
               cacheName: 'sinag-models',
-              expiration: { maxEntries: 30 },
+              // URLs are versioned, so old runtimes and models age out of the cache.
+              expiration: { maxEntries: 8, maxAgeSeconds: 60 * 60 * 24 * 60 },
               // Never cache an error page or an SPA fallback as the model.
               cacheableResponse: { statuses: [200] },
             },

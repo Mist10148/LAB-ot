@@ -3,8 +3,10 @@ import { FrameConfirmer } from './confirm'
 import type { Detection } from './decode'
 import type { WorkerIn, WorkerOut } from './detector.worker'
 
+/** The bundled model carries its content hash, so a new model is never served from an old cache. */
 export const MODEL_URL: string =
-  import.meta.env.VITE_DETECTOR_MODEL_URL ?? '/models/sinag-detector-v0-coco-320.onnx'
+  import.meta.env.VITE_DETECTOR_MODEL_URL ??
+  `/models/sinag-detector-v0-coco-320.onnx?v=${__MODEL_HASH__}`
 
 export type DetectorStatus = 'idle' | 'loading' | 'ready' | 'error'
 
@@ -77,7 +79,8 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
       setStatus('loading')
       setError(null)
       try {
-        const res = await fetch(MODEL_URL.replace(/\.onnx$/, '.labels.json'))
+        // Same name and version query as the model: x.onnx?v=h -> x.labels.json?v=h
+        const res = await fetch(MODEL_URL.replace(/\.onnx(\?.*)?$/, '.labels.json$1'))
         if (!res.ok) throw new Error(`Model labels not found (${res.status})`)
         const meta = (await res.json()) as LabelsFile
         labelsRef.current = new Set(meta.labels)
@@ -126,7 +129,7 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
           modelUrl: new URL(MODEL_URL, location.href).href,
           labels: meta.labels,
           size: meta.imgsz,
-          wasmPaths: new URL('/ort/', location.href).href,
+          wasmPaths: new URL(`/ort/${__ORT_VERSION__}/`, location.href).href,
         }
         worker.postMessage(init)
       } catch (e) {
