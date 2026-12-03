@@ -49,6 +49,36 @@ export interface MaterialsFile {
   forbidden: ForbiddenItem[]
 }
 
+// ---------- Hazards (lessons/hazards.json) ----------
+
+/** A household chemical that is never part of an experiment. */
+export interface Hazard {
+  id: string
+  icon: string
+  name: LStr
+  /** Words that name it in text (AI reply filter). */
+  aliases: string[]
+  why: LStr
+}
+
+/** Two things that must never be mixed. `a`/`b` are hazard or material ids, or `category:<cat>`. */
+export interface HazardPair {
+  id: string
+  a: string
+  b: string
+  produces: LStr
+  why: LStr
+  /** Reference id in docs/REFERENCES.md. */
+  source: string
+}
+
+export interface HazardsFile {
+  version: number
+  hazards: Hazard[]
+  pairs: HazardPair[]
+  neverInLibrary: LStr[]
+}
+
 // ---------- Experiment catalog (lessons/catalog.json) ----------
 
 export interface CatalogEntry {

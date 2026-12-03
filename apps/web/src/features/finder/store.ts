@@ -10,6 +10,9 @@ interface FinderState {
   clear: () => void
   /** A new scan trusts the camera again: forget items hidden in an earlier scan. */
   clearRemoved: () => void
+  /** Hazardous products the group said are near the work area (lessons/hazards.json ids). */
+  nearby: string[]
+  toggleNearby: (id: string) => void
   /** Material id -> first time the group had it on the table (Lab Almanac). */
   seen: Record<string, number>
   markSeen: (ids: readonly string[]) => void
@@ -39,6 +42,11 @@ export const useFinderStore = create<FinderState>()(
         ),
       clear: () => set({ added: [], removed: [] }),
       clearRemoved: () => set({ removed: [] }),
+      nearby: [],
+      toggleNearby: (id) =>
+        set((s) => ({
+          nearby: s.nearby.includes(id) ? s.nearby.filter((x) => x !== id) : [...s.nearby, id],
+        })),
       seen: {},
       markSeen: (ids) =>
         set((s) => {

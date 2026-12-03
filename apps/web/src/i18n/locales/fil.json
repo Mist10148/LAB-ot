@@ -73,7 +73,14 @@
     "picking": "Pumipili si Sinag…",
     "pickHint": "Pumipili si Sinag mula sa listahan sa ibaba at sinasabi kung bakit.",
     "pickOffline": "Kailangan ng internet. Gumagana offline ang listahan sa ibaba.",
-    "pickNone": "Hindi nakapili si Sinag ngayon. Magsimula sa kahit anong Handa na."
+    "pickNone": "Hindi nakapili si Sinag ngayon. Magsimula sa kahit anong Handa na.",
+    "safetyTitle": "Pagsusuri sa kaligtasan: may panlinis ba sa malapit?",
+    "safetyBody": "Pindutin ang alinman dito na nasa mesa o malapit. Hindi kailanman ginagamit ang mga ito sa eksperimento.",
+    "safetyClear": "Mabuti: walang mapanganib na produkto sa malapit. Panatilihin itong ganito habang nagtatrabaho.",
+    "safetyMoveAway": "Ilayo ito sa lugar ng eksperimento bago magsimula.",
+    "safetyNeverMix": "Huwag kailanman paghaluin ang {{a}} at {{b}}: gumagawa ito ng {{gas}}.",
+    "safetyNeverList": "Hindi kailanman bahagi ng anumang eksperimento sa Sinag Lab",
+    "safetyAlertTitle": "Tigil: itabi muna ang mga ito"
   },
   "lessons": {
     "title": "Mga Aralin",

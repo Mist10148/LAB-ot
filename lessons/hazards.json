@@ -1,0 +1,120 @@
+{
+  "$comment": "Household chemicals that are never part of an experiment, and the combinations that must never be mixed (Safety-First Improvisation, docs/PRIVACY-AND-SAFETY.md §4). A pair names two hazards or materials; 'category:acid' means every material in that category. Sources: docs/REFERENCES.md §K (R84–R88).",
+  "version": 1,
+  "hazards": [
+    {
+      "id": "bleach",
+      "icon": "🧴",
+      "name": { "en": "Bleach (Zonrox, Clorox)", "fil": "Bleach (Zonrox, Clorox)" },
+      "aliases": ["bleach", "zonrox", "clorox", "chlorine bleach", "sodium hypochlorite"],
+      "why": { "en": "Bleach burns skin and eyes, and it makes toxic gas with acids, ammonia or alcohol.", "fil": "Nakapapaso ang bleach sa balat at mata, at gumagawa ito ng nakalalasong gas kapag nahalo sa asido, ammonia o alkohol." }
+    },
+    {
+      "id": "ammonia_cleaner",
+      "icon": "🧽",
+      "name": { "en": "Ammonia glass or floor cleaner", "fil": "Panlinis na may ammonia (salamin o sahig)" },
+      "aliases": ["ammonia", "glass cleaner", "window cleaner"],
+      "why": { "en": "Ammonia fumes irritate the lungs and react dangerously with bleach.", "fil": "Nakaiirita sa baga ang usok ng ammonia at mapanganib itong humalo sa bleach." }
+    },
+    {
+      "id": "muriatic_acid",
+      "icon": "☠️",
+      "name": { "en": "Muriatic acid or toilet bowl cleaner", "fil": "Muriatic acid o panlinis ng inidoro" },
+      "aliases": ["muriatic", "hydrochloric acid", "toilet bowl cleaner", "toilet cleaner"],
+      "why": { "en": "A strong acid: it burns skin and eyes and gives off choking fumes.", "fil": "Malakas na asido: nakapapaso sa balat at mata at naglalabas ng nakasasakal na usok." }
+    },
+    {
+      "id": "drain_cleaner",
+      "icon": "🚫",
+      "name": { "en": "Drain or oven cleaner (lye)", "fil": "Panlinis ng baradong lababo o oven (lye)" },
+      "aliases": ["drain cleaner", "oven cleaner", "lye", "caustic soda", "sodium hydroxide", "sosa"],
+      "why": { "en": "A strong base: it burns skin and eyes, and it can boil and spatter when mixed.", "fil": "Malakas na base: nakapapaso sa balat at mata, at puwedeng kumulo at tumalsik kapag hinalo." }
+    },
+    {
+      "id": "rubbing_alcohol",
+      "icon": "🔥",
+      "name": { "en": "Rubbing alcohol", "fil": "Alkohol (rubbing alcohol)" },
+      "aliases": ["rubbing alcohol", "isopropyl", "ethyl alcohol", "alcohol"],
+      "why": { "en": "Alcohol catches fire easily and reacts with bleach.", "fil": "Madaling magliyab ang alkohol at humahalo ito nang mapanganib sa bleach." }
+    },
+    {
+      "id": "hydrogen_peroxide",
+      "icon": "🫧",
+      "name": { "en": "Hydrogen peroxide", "fil": "Hydrogen peroxide (agua oxinada)" },
+      "aliases": ["hydrogen peroxide", "peroxide", "agua oxinada"],
+      "why": { "en": "Safe on its own as a weak first-aid solution, but it forms a corrosive acid with vinegar.", "fil": "Ligtas kung mag-isa bilang mahinang panlinis ng sugat, pero nagiging nakaaagnas na asido kapag hinalo sa suka." }
+    }
+  ],
+  "pairs": [
+    {
+      "id": "bleach-acid",
+      "a": "bleach",
+      "b": "category:acid",
+      "produces": { "en": "chlorine gas", "fil": "chlorine gas" },
+      "why": { "en": "Bleach mixed with vinegar, calamansi or any acid releases chlorine gas, which burns the eyes, nose and lungs.", "fil": "Kapag nahalo ang bleach sa suka, kalamansi o anumang asido, naglalabas ito ng chlorine gas na nakapapaso sa mata, ilong at baga." },
+      "source": "R84"
+    },
+    {
+      "id": "bleach-muriatic",
+      "a": "bleach",
+      "b": "muriatic_acid",
+      "produces": { "en": "chlorine gas", "fil": "chlorine gas" },
+      "why": { "en": "Toilet bowl cleaners are acids: with bleach they release chlorine gas quickly.", "fil": "Asido ang panlinis ng inidoro: kapag nahalo sa bleach, mabilis itong naglalabas ng chlorine gas." },
+      "source": "R85"
+    },
+    {
+      "id": "bleach-ammonia",
+      "a": "bleach",
+      "b": "ammonia_cleaner",
+      "produces": { "en": "chloramine gas", "fil": "chloramine gas" },
+      "why": { "en": "Bleach and ammonia make chloramine gas, which causes coughing, chest pain and breathing problems.", "fil": "Gumagawa ng chloramine gas ang bleach at ammonia na nagdudulot ng ubo, sakit ng dibdib at hirap sa paghinga." },
+      "source": "R84"
+    },
+    {
+      "id": "bleach-alcohol",
+      "a": "bleach",
+      "b": "rubbing_alcohol",
+      "produces": { "en": "chloroform and other toxic chemicals", "fil": "chloroform at iba pang nakalalasong kemikal" },
+      "why": { "en": "Bleach and rubbing alcohol react to make chloroform, which can make you dizzy or faint.", "fil": "Nagre-react ang bleach at alkohol at gumagawa ng chloroform na puwedeng magpahilo o magpahimatay." },
+      "source": "R86"
+    },
+    {
+      "id": "peroxide-vinegar",
+      "a": "hydrogen_peroxide",
+      "b": "vinegar",
+      "produces": { "en": "peracetic acid", "fil": "peracetic acid" },
+      "why": { "en": "Peroxide and vinegar form peracetic acid, which can burn skin, eyes and lungs. Use them one at a time, never mixed.", "fil": "Nagiging peracetic acid ang peroxide at suka na nakapapaso sa balat, mata at baga. Gamitin nang isa-isa, huwag paghaluin." },
+      "source": "R86"
+    },
+    {
+      "id": "drain-acid",
+      "a": "drain_cleaner",
+      "b": "category:acid",
+      "produces": { "en": "violent heat and spattering", "fil": "matinding init at pagtalsik" },
+      "why": { "en": "A strong base and an acid react hard: the mixture can boil and spatter burning liquid.", "fil": "Malakas ang reaksiyon ng malakas na base at asido: puwedeng kumulo at tumalsik ang nakapapasong likido." },
+      "source": "R85"
+    },
+    {
+      "id": "drain-muriatic",
+      "a": "drain_cleaner",
+      "b": "muriatic_acid",
+      "produces": { "en": "violent heat and spattering", "fil": "matinding init at pagtalsik" },
+      "why": { "en": "Two strong cleaners react violently and can spatter burning liquid.", "fil": "Marahas ang reaksiyon ng dalawang malakas na panlinis at puwedeng tumalsik ang nakapapasong likido." },
+      "source": "R85"
+    },
+    {
+      "id": "drain-bleach",
+      "a": "drain_cleaner",
+      "b": "bleach",
+      "produces": { "en": "heat and toxic fumes", "fil": "init at nakalalasong usok" },
+      "why": { "en": "Never mix two cleaning products: drain cleaners and bleach can react and release harmful fumes.", "fil": "Huwag paghaluin ang dalawang panlinis: puwedeng mag-react ang panlinis ng lababo at bleach at maglabas ng mapanganib na usok." },
+      "source": "R87"
+    }
+  ],
+  "neverInLibrary": [
+    { "en": "Open flames, candles or stoves handled by students", "fil": "Apoy, kandila o kalan na hawak ng mag-aaral" },
+    { "en": "Wall sockets or mains electricity (only small batteries)", "fil": "Saksakan o kuryente sa bahay (maliliit na baterya lang)" },
+    { "en": "Strong acids, strong bases and other cleaning chemicals", "fil": "Malalakas na asido, base at iba pang panlinis na kemikal" },
+    { "en": "Tasting or smelling any mixture directly", "fil": "Pagtikim o direktang pag-amoy sa anumang halo" }
+  ]
+}

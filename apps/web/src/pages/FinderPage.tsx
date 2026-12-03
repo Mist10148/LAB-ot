@@ -17,6 +17,7 @@ import type { Pick } from '@/features/ai/client'
 import { MaterialPicker } from '@/features/finder/MaterialPicker'
 import { findExperiments, unlockSuggestions, type Tier } from '@/features/finder/score'
 import { useFinderStore } from '@/features/finder/store'
+import { SafetyCheckCard } from '@/features/finder/SafetyCheckCard'
 import { SuggestionCard } from '@/features/finder/SuggestionCard'
 import { useAuth } from '@/lib/auth'
 import { maxSafetyFor, useSettings } from '@/lib/settings'
@@ -200,6 +201,7 @@ export function FinderPage() {
               </div>
             </details>
           </Card>
+          <SafetyCheckCard inventoryIds={[...inventory.keys()]} />
         </div>
 
         <div className="space-y-8">

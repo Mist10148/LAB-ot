@@ -13,6 +13,7 @@ import refractionWater from '@content/refraction-water/lesson.json'
 import missionsJson from '@content/missions.json'
 import miniGamesJson from '@content/minigames.json'
 import almanacJson from '@content/almanac.json'
+import hazardsJson from '@content/hazards.json'
 import type {
   AlmanacFile,
   MiniGamesFile,
@@ -20,6 +21,7 @@ import type {
   Challenge,
   MissionsFile,
   CatalogFile,
+  HazardsFile,
   Lesson,
   Locale,
   LStr,
@@ -68,6 +70,7 @@ export const missions = missionsJson as unknown as MissionsFile
 /** Challenge Mode mini-games and Lab Almanac facts. */
 export const miniGames = miniGamesJson as unknown as MiniGamesFile
 export const almanac = almanacJson as unknown as AlmanacFile
+export const hazardsFile = hazardsJson as unknown as HazardsFile
 
 export function getChallenge(lessonId: string, challengeId: string): Challenge | undefined {
   return getLesson(lessonId)?.challenges?.find((c) => c.id === challengeId)

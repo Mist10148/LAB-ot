@@ -311,6 +311,34 @@ if (existsSync(almanacPath)) {
   }
 }
 
+// ---- hazards.json (Safety-First Improvisation: dangerous combinations)
+const hazardsPath = join(dir, 'hazards.json')
+if (existsSync(hazardsPath)) {
+  const hz = read(hazardsPath)
+  const ids = new Set()
+  for (const h of hz.hazards ?? []) {
+    const w = 'hazards.json#' + h.id
+    if (ids.has(h.id)) err(w, 'duplicate id')
+    ids.add(h.id)
+    if (materialIds.has(h.id)) err(w, 'a hazard must never also be a library material')
+    if (!bilingual(h.name) || !bilingual(h.why)) err(w, 'name and why need en and fil')
+    if (!Array.isArray(h.aliases) || !h.aliases.length) err(w, 'aliases required')
+  }
+  const categories = new Set(read(join(dir, 'materials.json')).materials.map((m) => m.category))
+  for (const p of hz.pairs ?? []) {
+    const w = 'hazards.json#pair/' + p.id
+    for (const side of [p.a, p.b]) {
+      const ok = side.startsWith('category:')
+        ? categories.has(side.slice('category:'.length))
+        : ids.has(side) || materialIds.has(side)
+      if (!ok) err(w, 'unknown side ' + side)
+    }
+    if (!ids.has(p.a) && !ids.has(p.b)) err(w, 'at least one side must be a hazard')
+    if (!bilingual(p.produces) || !bilingual(p.why)) err(w, 'produces and why need en and fil')
+    if (!/^R\d+$/.test(p.source ?? '')) err(w, 'source must be a reference id like R84')
+  }
+}
+
 if (warnings.length)
   console.warn('⚠ ' + warnings.length + ' warning(s):\n  - ' + warnings.join('\n  - '))
 if (errors.length) {

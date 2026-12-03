@@ -73,7 +73,14 @@
     "picking": "Sinag is choosing…",
     "pickHint": "Sinag picks from the list below and says why.",
     "pickOffline": "Needs internet. The list below works offline.",
-    "pickNone": "Sinag could not choose this time. Start with any Ready now experiment."
+    "pickNone": "Sinag could not choose this time. Start with any Ready now experiment.",
+    "safetyTitle": "Safety check: cleaning products nearby?",
+    "safetyBody": "Tap any of these that are on or near your table. They are never used in an experiment.",
+    "safetyClear": "Good: no dangerous products nearby. Keep it that way while you work.",
+    "safetyMoveAway": "Move it away from your work area before you start.",
+    "safetyNeverMix": "Never mix {{a}} with {{b}}: it makes {{gas}}.",
+    "safetyNeverList": "Never part of any Sinag Lab experiment",
+    "safetyAlertTitle": "Stop: put these away first"
   },
   "lessons": {
     "title": "Lessons",

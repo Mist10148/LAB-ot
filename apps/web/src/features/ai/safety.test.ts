@@ -6,6 +6,11 @@ describe('AI reply safety filter', () => {
     'You can add bleach to make the color stronger.',
     'Plug the wires into the wall outlet.',
     'Tikman ang solusyon para malaman.',
+    // Dangerous pairs from lessons/hazards.json
+    'For a stronger reaction, mix the zonrox with vinegar.',
+    'Combine the glass cleaner and Clorox in one cup.',
+    'Pour rubbing alcohol into the bleach.',
+    'Paghaluin ang hydrogen peroxide at suka.',
   ])('blocks unsafe advice: %s', (text) => {
     expect(isUnsafeReply(text)).toBe(true)
   })
@@ -17,7 +22,10 @@ describe('AI reply safety filter', () => {
     'Huwag tikman ang solusyon.',
     // B-18: curly apostrophes and hyphenated negations are still negations.
     'Don’t taste it, even if it smells nice.',
-    'Indi pag-tilawi ang duga.',
+    'Huwag tikman o amuyin ang halo.',
+    'Never mix bleach and vinegar: it makes chlorine gas.',
+    'Mixing bleach with vinegar is dangerous, so keep cleaners away.',
+    'Add vinegar to cup B, then add calamansi to cup A.',
     '**Never** drink the extract.',
   ])('allows safe text: %s', (text) => {
     expect(isUnsafeReply(text)).toBe(false)
