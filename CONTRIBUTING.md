@@ -74,7 +74,7 @@ Guidelines:
    - [ ] Linked task ID(s)
    - [ ] Tests added or updated, and `npm test` passes
    - [ ] `npm run lint` and `npm run typecheck` pass
-   - [ ] UI strings added to **all three** locale files (`en`, `fil`, `hil`)
+   - [ ] UI strings added to **both** locale files (`en`, `fil`)
    - [ ] Tested on a real phone if it touches camera, AR, voice, or performance
    - [ ] Docs updated if behavior, schema, or architecture changed
    - [ ] New third-party assets added to [CREDITS.md](CREDITS.md)
@@ -95,7 +95,7 @@ Guidelines:
 ## 7. Lesson content
 
 - Lesson files live in `lessons/<lesson-id>/lesson.json` and must pass schema validation (`npm run lessons:validate`).
-- Every user-facing string needs `en`, `fil`, and `hil`. Mark machine-drafted translations with `"_review": true` until a native speaker checks them.
+- Author every user-facing string in English (`en`) and Filipino (`fil`). The schema requires English; missing Filipino lesson text falls back to English. Mark machine-drafted translations with `"_review": true` until a native speaker checks them.
 - Safety notes are mandatory for any step that involves liquids, heat, sharp objects, or electricity.
 
 ## 8. Machine learning assets
