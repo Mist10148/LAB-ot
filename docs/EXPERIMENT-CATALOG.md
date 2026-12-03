@@ -1,6 +1,6 @@
 # Experiment Catalog
 
-This is the list of experiments the [Experiment Finder](EXPERIMENT-FINDER.md) can suggest: **26 experiments, 6 of them with a full guided lesson** (red cabbage, baking soda balloon, solubility, separating mixtures, magnets, refraction). Every experiment uses **safe, cheap, household materials** and supports a Grade 4–10 science competency.
+This is the list of experiments the [Experiment Finder](EXPERIMENT-FINDER.md) can suggest: **26 experiments, 7 of them with a full guided lesson** (red cabbage, baking soda balloon, solubility, separating mixtures, magnets, refraction, simple circuits). Every experiment uses **safe, cheap, household materials** and supports a Grade 4–10 science competency.
 
 The machine-readable version lives in [`lessons/catalog.json`](../lessons/catalog.json). The material IDs are defined in [`lessons/materials.json`](../lessons/materials.json).
 
@@ -10,7 +10,7 @@ The machine-readable version lives in [`lessons/catalog.json`](../lessons/catalo
 |-------|---------|
 | **S1** | The group can do it on its own once the teacher has started the activity |
 | **S2** | Needs adult or teacher supervision (hot water, sharp tools, a wire that heats up) |
-| **S3** | **Never included** (bleach, strong acids or bases, open flames handled by students, mains electricity) |
+| **S3** | **Never included** (bleach, strong acids or bases, open flames handled by students, mains electricity). The dangerous pairs the app warns about are in [`lessons/hazards.json`](../lessons/hazards.json) |
 
 ## Status
 
@@ -31,7 +31,7 @@ Competency wording is quoted from the MATATAG Science Curriculum Guide (2023) [R
 | 6 | `reaction-rate-temperature` | Does temperature change reaction speed? | clear containers, effervescent tablet, water | warm water, timer | S1 | 10 | G10 Q3: explain the factors affecting the rates of chemical reactions | Catalog |
 | 7 | `states-of-matter` | Melting, evaporation, condensation | clear containers, ice, water | bowl | S1 | 5–7 | G5 Q1: describe how changes in temperature cause matter to change in state | Catalog |
 | 8 | `measuring-volume` | Measuring liquid volume | measuring cup, water, clear containers | bottle | S1 | 5 | G5 Q1: use measuring cylinders or beakers to measure volume in mL and L | Catalog |
-| 9 | `simple-circuits` | Build a simple circuit | battery, wire, bulb or LED | switch, tape | S1 | 5 | G5 Q3: assemble and draw a simple circuit using batteries, wires, switch, and bulb | Catalog (Paper Mode deferred) |
+| 9 | `simple-circuits` | Build a simple circuit | battery, wire, bulb or LED | switch, tape | S1 | 5 | G5 Q3: assemble and draw a simple circuit using batteries, wires, switch, and bulb | **Lesson** (circuit board in Virtual Mode) |
 | 10 | `conductors-insulators` | Which materials conduct electricity? | battery, wire, bulb or LED, spoon, coins, pencil | paper clips | S1 | 5 | G5 Q3: design and construct a simple circuit to identify what materials conduct electricity | Catalog |
 | 11 | `electromagnet` | Make an electromagnet | iron nail, wire, battery, paper clips | tape | S2 (wire heats up) | 5 | G5 Q3: make a simple electromagnet and observe its properties | Catalog |
 | 12 | `magnet-properties` | What do magnets attract? | magnet, paper clips, coins, spoon | — | S1 | 4–6 | G4 Q3: identify the properties of magnets | **Lesson** |

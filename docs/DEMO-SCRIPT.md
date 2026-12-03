@@ -21,9 +21,10 @@ The phone screen is mirrored to the projector (screen cast or USB mirroring). Th
 
 | Time | Segment | What happens | Criteria hit |
 |------|---------|--------------|--------------|
-| 0:00–1:30 | **Hook and problem** | "Only 2,809 of 7,490 public high schools had a science lab." Show a photo of a classroom with no lab (original photo). One teacher, 45 students, 8 groups. | Impact |
-| 1:30–2:30 | **Solution in one sentence** | "Sinag Lab is an AI lab partner. Point your phone at your experiment, and it checks your real work, keeps you safe, and helps you think, in your own language." Show the three modes (Improvised, Mixed Reality, Virtual) on one slide. | Originality |
-| 2:30–4:30 | **Live demo 1: Improvised Mode** | The students place cups on the reference card. AR labels appear ("Cup → beaker"). The materials checklist ticks off. Baking soda is "missing". | Functionality, Technical |
+| 0:00–1:15 | **Hook and problem** | "In PISA 2022 our students scored 356 in science; only 23% reached basic proficiency." Then the resource gap: many schools lack labs (PNU 2026 brief), 70% of buildings need major repair (EDCOM 2), and over half of science teachers have no training in the subject. One teacher, 45 students, 8 groups. | Impact |
+| 1:15–2:00 | **Solution in one sentence** | "Sinag Lab starts from what students already have. Scan your materials, and it suggests safe experiments, checks your real work, and helps you think." Show the three modes (Improvised, Mixed Reality, Virtual) on one slide. | Originality |
+| 2:00–3:00 | **Live demo 1: Experiment Finder and safety check** | The students sweep the camera over the table: cups, a spoon, a bottle; they tick vinegar, calamansi and red cabbage. The Finder lists *Red cabbage pH* as **Ready now** and the balloon as **Almost** (with a substitute). A bleach bottle sits on the next table: they tick it in the safety check and the app warns that bleach + vinegar makes chlorine gas. | Originality, Impact |
+| 3:00–4:30 | **Live demo 2: Improvised Mode** | They start the lesson. The students place cups on the reference card. AR labels appear ("Cup → beaker"). The materials checklist ticks off. Baking soda is "missing". | Functionality, Technical |
 | 4:30–5:30 | **Predict and safety** | Prediction for calamansi: the student picks pink-red. A safety card appears ("Never taste"). They acknowledge it. | Functionality, Impact |
 | 5:30–6:30 | **Check my step** | Add calamansi, then tap Check → color reading "pink-red, acidic, about pH 2–3" → the prediction is compared with the result. (Stars come at the end: predicting before acting earns the Scientist Star, safe work the Safety Star.) | Technical |
 | 6:30–7:30 | **Mistake and self-correction** | Cup C has too little extract → **Not yet**. The student fixes it → Correct. A self-correction is logged. | Originality (process assessment) |
@@ -31,10 +32,10 @@ The phone screen is mirrored to the projector (screen cast or USB mirroring). Th
 | 8:30–9:45 | **AI Lab Guide** | The student asks by voice in Filipino: *"Bakit hindi nagbago ang kulay?"* The AI replies with a guiding question about the actual cup. Then a short Taglish chat exchange shown on screen. | Originality, Technical |
 | 9:45–10:30 | **Offline moment** | Turn on airplane mode → the next check still works, and the AI panel shows saved hints. | Technical, Impact |
 | 10:30–11:30 | **Teacher dashboard** | Live grid with Group 3 finished. Process scores by criterion, common mistakes, competency mapping. | Functionality, Impact |
-| 11:30–12:15 | **Challenge Mode** | The Summary shows the stars and the points gained. Open **Missions**: the path unlocked a bug hunt. In "Lina's messy table" the group finds the wrong liquid in a cup and fixes it (+20, Fixer medal). Show **Badges** (medals, indicator journal, science days) and the class lantern filling. Point out: no leaderboard, nothing is ever taken away. | Originality, Design |
+| 11:30–12:15 | **Challenge Mode** | The Summary shows the stars and the points gained. Open **Missions**: the path unlocked a bug hunt. In "Lina's messy table" the group finds the wrong liquid in a cup and fixes it (+20, Fixer medal). Flash this week's **Limited Kit Challenge** (spot the hazard in the kit) and one **Never Mix** card. Show **Badges** and the class lantern filling. Point out: no leaderboard, nothing is ever taken away. | Originality, Design |
 | 12:15–13:00 | **Tech and impact close** | Architecture in one slide (on-device YOLO, color correction, rules first and AI second, provider-agnostic AI, offline sync). Pilot results (*g*), roadmap, and the closing line. | Technical, Impact, Presentation |
 
-**Closing line:** *"No lab? No problem. With Sinag Lab, every Filipino student can do real science safely, guided, and in their own language."*
+**Closing line:** *"No lab? No problem. With Sinag Lab, every Filipino student can do real science with what they have: safely, guided, and in Filipino or English."*
 
 ## 3. Pre-demo setup checklist
 
@@ -43,6 +44,7 @@ The phone screen is mirrored to the projector (screen cast or USB mirroring). Th
 - [ ] Laptop: dashboard logged in, class created, group joined
 - [ ] Phone stand, good light at the demo table (bring a small LED lamp)
 - [ ] Materials: 5 labelled cups, extract (made that morning), calamansi, vinegar, water, soap solution; baking soda **left out** on purpose for the fill-the-gap moment
+- [ ] A **closed, empty** bleach bottle on a side table for the safety-check moment (never opened; never on the demo table)
 - [ ] Printed reference mat (from `/print` or `docs/print/red-cabbage-ph-reference-mat.svg`, at 100% scale) and the kit guide (`/lessons/red-cabbage-ph/kit`)
 - [ ] Challenge Mode ready: the demo group has finished the red-cabbage lesson once, so the bug hunt is unlocked
 - [ ] Paper towels; small tray for spills
@@ -73,4 +75,6 @@ The phone screen is mirrored to the projector (screen cast or USB mirroring). Th
 | Cost to schools? | Free PWA, runs on existing phones, kit under ₱150 per class, AI only on demand |
 | Doesn't DepEd restrict phones in class? | It is a teacher-directed academic activity; one phone per group |
 | Did you use AI to code? | Yes, as an assistant (disclosed in CREDITS). The design and implementation are ours, and we can explain every module |
-| What's next? | More lessons, lesson builder, community library, offline small language model, division pilots |
+| How do you know a suggested experiment is safe? | The Finder only suggests from a curated, safety-reviewed catalog, never from free-form AI; the hazard list cites health-agency guidance; S2 experiments need a teacher |
+| Does the AI replace the teacher? | No. It handles routine questions during group work; the teacher stays in charge of the lesson and the final assessment |
+| What's next? | More improvised lessons, Paper Mode, a detector trained on local items, community library, offline small language model, division pilots |

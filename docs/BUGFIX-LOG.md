@@ -1,6 +1,6 @@
 # Bug-Fix Log
 
-Every bug found in the December 2026 audit, what it did, and how it was fixed. IDs (`B-xx` for code, `C-xx` for lesson content) are grouped by area, so numbers are not consecutive; code IDs are used in the regression tests (search the test files for the ID). Severity: **High** affects correctness, safety or data integrity in a real classroom; **Medium** gives wrong feedback or a broken flow; **Low** is cosmetic or an edge case.
+Every bug found in the December 2026 audits (§1–6 first audit, §7 second audit), what it did, and how it was fixed. IDs (`B-xx` for code, `C-xx` for lesson content) are grouped by area, so numbers are not consecutive; code IDs are used in the regression tests (search the test files for the ID). Severity: **High** affects correctness, safety or data integrity in a real classroom; **Medium** gives wrong feedback or a broken flow; **Low** is cosmetic or an edge case.
 
 > Related: [PHASE-TASKS](PHASE-TASKS.md) · [TESTING-AND-EVALUATION](TESTING-AND-EVALUATION.md)
 
@@ -106,3 +106,62 @@ Every bug found in the December 2026 audit, what it did, and how it was fixed. I
 | B-59 | Low | Bug hunts | Moving from one hunt to another kept the old state. | Fresh component state per route. |
 | B-60 | Low | Missions | Unit headings read "Missions 1". | "Unit 1" key in every language. |
 | B-61 | Low | Docs | ASSESSMENT had a duplicate heading and said each fixed *bug* gives 20 points (the code counts hunts). | Fixed. |
+
+## 7. Second audit (revision 2, 3 December 2026)
+
+A second pass over the whole app while reframing it for the revised proposal. Every fix below has a regression test unless marked *(data)*.
+
+### 7.1 Scoring and data integrity
+
+| ID | Sev. | Area | Symptom | Fix |
+|----|------|------|---------|-----|
+| B-62 | High | Scoring | IndexedDB returns a session's events in id order, not time order, so "first attempt", self-corrections and "prediction before the step" depended on random UUIDs. | `scoreSession` sorts by device time (`session_completed` last on ties). |
+| B-63 | High | Scoring | Prediction and reflection correctness came from the client's `payload.correct`, so a tampered event could claim full marks. | Correctness is recomputed from the lesson's answer key on the client and the server. |
+| B-64 | Medium | Scoring | A claimed `self_correction` counted even without a failed check before it, and several could count for one step. | Only steps whose events show a failed check followed by a pass count, once each. |
+| B-65 | Medium | Scoring | Events written after `session_completed` still changed the score. | Events after the first completion are ignored. |
+| B-66 | High | Database | A group could keep inserting events into a session the server had already scored. | RLS denies inserts once `score_source` is `server` or `teacher` (migration `20261207…`). |
+| B-67 | Medium | Class goal | `class_goal_progress` counted completed lessons from client-scored sessions, so a forged session could fill the lantern. | Only server- or teacher-scored sessions count. |
+| B-68 | Medium | Edge Function | `score-session` read at most 1000 events (the PostgREST page), so long sessions were scored on part of their log. | Events are read page by page. |
+| B-69 | Low | Sync | The server score was requested while some of the session's rows were still in the outbox. | Requested only for completed sessions with no pending rows. |
+| B-70 | Low | Summary | The summary rounded the total differently from the teacher view. | Both show one decimal from the same total. |
+
+### 7.2 AI Lab Guide
+
+| ID | Sev. | Area | Symptom | Fix |
+|----|------|------|---------|-----|
+| B-71 | Medium | Hints | The logged hint level was guessed from the number of questions, not the rung the reply used: strict mode charged a level-2 penalty for a rung-1 hint. | The real rung is logged. |
+| B-72 | Medium | Edge Function | A client could claim three hints to get the stronger (costlier) model on every question. | Escalation only when the group's recent `ai_usage` backs the claim, capped per hour (`LLM_ESCALATIONS_PER_GROUP_PER_HOUR`). |
+| B-73 | High | Rate limit | The join-code rate limit trusted the first `X-Forwarded-For` hop, which the client can write. | `cf-connecting-ip`, then `x-real-ip`, then the last hop (migration `20261208…`). |
+| B-74 | Low | Second opinion | After the 20 s timeout the button stayed on "Asking…". | A timeout flag shows the error. |
+| B-75 | Low | Voice | Read-aloud and the microphone kept going after the panel closed. | Stopped on close and unmount. |
+| B-76 | Low | Accessibility | Screen readers announced every streamed chunk; push-to-talk needed a held pointer. | One `aria-live` announcement per finished reply; the mic toggles with Enter or Space. |
+
+### 7.3 Colour reading
+
+| ID | Sev. | Area | Symptom | Fix |
+|----|------|------|---------|-----|
+| B-77 | High | Observations | An *uncertain* reading was logged as an observation and completed observe steps: an empty cup read as "pH 9–10" earned full marks. | Uncertain readings are not logged, do not pass, and show "? camera unsure". |
+| B-78 | Medium | White card | A tinted card or coloured light, or a card clipped in one channel, was used as white; gains were unbounded. | `white_tinted` / `white_clipped` with a message; gains capped at 2.5. |
+| B-79 | Medium | Classification | Pale water could read as "violet, acidic" (the misconception the lesson warns about) because violet and purple are very close. | Readings within 3 ΔE of two neighbouring bands show both, with the merged pH range. |
+| B-80 | Low | Print | The reference mat's title and grey patches sat inside the strip the camera samples as white. | Moved outside the white strip. |
+
+### 7.4 Content, app and Challenge Mode
+
+| ID | Sev. | Area | Symptom | Fix |
+|----|------|------|---------|-----|
+| C-13 | Medium | Red cabbage | Prediction feedback and the score used different rules: "You were right" could appear for a prediction the score marked wrong. | One shared `predictionCorrect` (answer key or the observed colour family). |
+| C-14 | Medium | Red cabbage | The soap prediction's answer key and Virtual Mode expect blue-green, but the option was labelled plain "Green". | Option relabelled "Blue-green / green". *(data)* |
+| C-15 | Low | Colour Detective | Tomato juice (pH about 4) was in the neutral purple family. | Pink/red acid family. *(data)* |
+| C-16 | Medium | Safety | The red-cabbage lesson had no eye-splash note at the soap step and no wash-hands note, though the module doc listed both. | Both added; the eye note must be acknowledged. *(data)* |
+| C-17 | Medium | Sources | Hazard pairs cited R84, which is a DepEd activity sheet, not a safety source. | Each pair cites its health-agency source (R85–R87). *(data)* |
+| B-81 | Low | Material picker | The "material" and "food" categories showed raw i18n keys. | Headings added; a test covers every category. |
+| B-82 | Medium | Offline | ONNX Runtime files and the model were cached under fixed URLs, so an update could pair a new app with old runtime or weights. | Versioned `/ort/<version>/` and `?v=<model hash>`; cache entries expire. |
+| B-83 | Medium | Accessibility | Virtual pouring needed a drag. | "Pour into Cup X" buttons. |
+| B-84 | Medium | Challenge Mode | The lesson summary ignored the weekly quest bonus, so its "level up" disagreed with the level card. | Shared `withQuestBonus` on both sides. |
+| B-85 | Medium | Quests | Choosing a quest that was already finished paid out at once. | Only work after the moment it was chosen counts. |
+| B-86 | Low | Quests | The self-fix quest keyed self-corrections differently from points. | Same key (`payload.stepId ?? stepId`). |
+| B-87 | Low | Class lantern | Offline the lantern counted points against a star target. | One unit (stars) everywhere. |
+| B-88 | Low | Database | `minigame_played` was missing from `events_type_check`; `role_passed`, `prediction_result` and `badge_earned` were never used. | Check updated (migration `20261209…`); unused types removed. |
+| B-89 | Low | Language | After Hiligaynon was removed, the almanac still said "three languages" and lesson comments said "FIL/HIL". | Updated. |
+| B-90 | Medium | Accessibility | On phones the teacher dashboard's "Load demo data" and "Export CSV" buttons hid their text (`hidden sm:inline`) and had no `aria-label`, so screen readers announced unnamed buttons. jsdom's axe check could not see it (no Tailwind CSS there); found while scripting the README screenshots. | `aria-label` and `title` on both. |
+| B-91 | Low | Tests | The camera journey timed out on the phone viewport under parallel load (the detector warm-up), so the e2e suite failed intermittently. | 60 s budget for that journey; new journeys scope pressed-state buttons to `main` so the EN/FIL switch is never toggled. |

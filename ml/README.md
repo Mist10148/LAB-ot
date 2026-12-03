@@ -18,7 +18,7 @@ ml/.venv/Scripts/python ml/verify_onnx.py        # prints detections for a sampl
 ```
 
 - YOLO11n pretrained on COCO, 320 px input, NMS embedded. Output is `[1, 300, 6]`: `x1, y1, x2, y2, score, class`.
-- Size is about 10.6 MB (FP32). This is above the 6 MB budget, and quantization is tracked as a follow-up.
+- Size is about 10.6 MB (FP32). This is above the 6 MB budget; see the quantization trial below for why it stays FP32 for now.
 
 ## INT8 quantization trial (P2-06, 3 Dec 2026)
 

@@ -88,7 +88,30 @@ The game layer follows children's design guidance [R79] and the rules in [ASSESS
 6. **Goggles are recommended** where available (splash risk).
 7. **Phones stay away from liquids.** Use a stand or have one member hold the phone, and keep it out of the splash zone.
 
-The app enforces rules 1–4 with **safety acknowledgements**, **teacher-only steps**, and **blocking rules** (e.g. a bleach bottle is detected). See [LESSON-SPEC §9](LESSON-SPEC.md#9-safety).
+The app enforces rules 1–4 with **safety acknowledgements**, **teacher-only steps**, and **blocking rules** (e.g. the group must confirm no bleach is present; a detected bleach bottle blocks the step once the custom model has that class). See [LESSON-SPEC §9](LESSON-SPEC.md#9-safety).
+
+### 4.1 Dangerous combinations (Safety-First Improvisation)
+
+Improvised experiments happen where cleaning products are often close by, so the app knows which household products must never be mixed. The data lives in [`lessons/hazards.json`](../lessons/hazards.json), is checked by `npm run lessons:validate`, and every pair cites a health-agency source:
+
+| Never mix | Makes | Source |
+|-----------|-------|--------|
+| Bleach + vinegar, calamansi or any acid | Chlorine gas | [R85] |
+| Bleach + toilet bowl cleaner (muriatic acid) | Chlorine gas | [R85] |
+| Bleach + ammonia glass or floor cleaner | Chloramine gas | [R85] |
+| Bleach + rubbing alcohol | Chloroform and other toxic chemicals | [R87] |
+| Hydrogen peroxide + vinegar | Peracetic acid | [R87] |
+| Drain cleaner (lye) + any acid, or + muriatic acid | Violent heat and spattering | [R86] |
+| Drain cleaner + bleach | Heat and toxic fumes | [R85] |
+
+Where it is used:
+
+- **Experiment Finder safety check.** The group marks the products nearby; the app lists every dangerous pair with what it makes and why, and reminds them that these products are never part of an experiment.
+- **Camera.** A bleach bottle (or a bottle that might be one) must be confirmed absent before steps that use acids.
+- **AI Lab Guide filter.** A reply that tells students to mix both sides of a dangerous pair in one sentence is replaced with a safe message (negations such as "never mix…" are allowed).
+- **Challenge Mode.** The *Never Mix* game and the weekly kit's "spot the hazard" question teach the same pairs, alongside safe pairs from the experiments so students learn the difference.
+
+The list also names what is **never in the library**: open flames or stoves handled by students, wall sockets or mains electricity, strong acids, bases and cleaning chemicals, and tasting or directly smelling any mixture. If someone is exposed, follow the school's first-aid procedure and call the local poison control or emergency hotline.
 
 ## 5. Security
 

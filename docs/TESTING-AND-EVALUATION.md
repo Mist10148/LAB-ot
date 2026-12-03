@@ -12,10 +12,10 @@ This document explains how we make sure Sinag Lab **works** (software tests), **
 |-------|------|----------------|------|
 | Static | TypeScript strict, ESLint, Prettier (`prettier --check`) | Types, code style | Every commit (CI) |
 | Schema | Ajv + custom lint (`npm run lessons:validate`) | Every `lesson.json`, the catalog, materials, challenges and missions; the generated runtime validator matches the schema | Every commit (CI) |
-| Unit | Vitest | Rule engine, color math (white-patch, Lab, ΔE), scoring, Experiment Finder, sync outbox, Challenge Mode (points, medals, missions, bug hunts), classroom mappers, auth helpers, lesson builder, reference mat, AI prompt / second opinion / eval checks | Every commit (CI) |
+| Unit | Vitest (332 tests in 45 files) | Rule engine, color math (white-patch, tinted card, Lab, ΔE, violet/purple ambiguity), scoring (event order, forged events, self-correction), Experiment Finder and hazard check, sync outbox, Challenge Mode (points, medals, missions, bug hunts, quests, Never Mix, Limited Kit), circuit solver and board, classroom mappers, auth helpers, lesson builder, reference mat, AI prompt / second opinion / eval checks | Every commit (CI) |
 | Component | Vitest + Testing Library | Page smoke tests, step components, chat panel | Every commit (CI) |
 | Accessibility | axe-core in Vitest (nine pages); colour contrast in Playwright | Labels, roles, heading order, names; WCAG AA contrast in light theme | Every commit (CI) |
-| End-to-end | Playwright (`npm run test:e2e`) on phone (Pixel 7), tablet (Galaxy Tab S4) and desktop (1440×900) | First-launch notice, Home / Missions / Badges, starting a virtual lesson, bug hunt, teacher demo dashboard, lessons / settings / kit guide / print / join; no horizontal scroll, no console errors | Every push (CI, after the build) |
+| End-to-end | Playwright (`npm run test:e2e`) on phone (Pixel 7), tablet (Galaxy Tab S4) and desktop (1440×900) | 45 journeys (15 per viewport): first-launch notice, Home / Missions / Badges, starting a virtual lesson, bug hunt, teacher demo dashboard, lessons / settings / kit guide / print / join, Finder with hand-ticked materials, Safe or Not?, Almanac and Colour Detective, the fake-camera scan, the Finder's bleach + vinegar warning, Never Mix, the Limited Kit Challenge, and the circuit board lighting the bulb; no horizontal scroll, no console errors | Every push (CI, after the build) |
 | Database | pgTAP (`supabase/tests/rls.test.sql`, run with `supabase test db`) | RLS: a group cannot read or write another class's data or become a teacher; a teacher sees only their own classes | Before release (needs a local Supabase stack) |
 | Security | `npm run check:secrets` | No API keys, private keys or service-role JWTs in the production build | Every commit (CI) |
 | Device | Manual checklist | Real phones: camera, detection FPS, AR, voice, offline | Each phase end |
@@ -27,7 +27,8 @@ This document explains how we make sure Sinag Lab **works** (software tests), **
 - **Rule engine:** an unsafe rule failing always gives `Unsafe`, even if other rules pass. Count uses the median. `order` rules use the completion timestamps.
 - **Color:** white-patch correction maps a known grey patch to neutral. ΔE nearest match returns the expected label for synthetic colors. Over-exposed cards return `uncertain`.
 - **Scoring:** each formula in [ASSESSMENT §4.1](ASSESSMENT.md#41-scoring-formulas-default) matches hand-computed examples, including clamping.
-- **Solver:** a series circuit gives the correct current; an open switch gives zero current; a short circuit is detected.
+- **Solver:** one cell and one bulb give I = V / (R + r), with the cell's internal resistance; two bulbs in series share the current and are dimmer, while two in parallel each stay nearly as bright as one; two cells in series double the voltage; an open switch stops the current; a coin closes the loop and a plastic spoon does not; a wire across the cell is a short; loose parts never break the solver.
+- **Safety:** bleach is flagged with any acid material; each hazard pair is listed once; the safe library materials alone raise nothing; every pair side in `hazards.json` is a known hazard, material or category; the AI reply filter blocks advice to mix a dangerous pair.
 - **Sync:** the same event sent twice gives one row (idempotent). The outbox survives a reload.
 
 - **Challenge Mode:** points never go down, tiers change at 1/3/5, science days count distinct days per week, bug-hunt clues appear after two wrong tries, and a mission opens when any node in `after` is done.
@@ -35,7 +36,7 @@ This document explains how we make sure Sinag Lab **works** (software tests), **
 
 ### 1.2 Fake camera for automated tests
 
-*Planned (P8-06).* Playwright can launch Chromium with `--use-fake-device-for-media-stream --use-file-for-fake-video-capture=fixtures/cabbage-setup.y4m` so end-to-end tests can run the camera flow with recorded video. Until a recording exists, the e2e run covers Virtual mode, and the camera pipeline is covered by unit tests (decoding, confirmation, colour reading, rules).
+`e2e/camera.e2e.ts` launches Chromium with `--use-fake-device-for-media-stream`, so the Finder's scan starts the camera and the ONNX detector on a synthetic stream, and Stop releases them. A recorded classroom video (`--use-file-for-fake-video-capture=fixtures/cabbage-setup.y4m`) would let the test check real detections; until one exists, detection quality is covered by the unit tests (decoding, confirmation, colour reading, rules) and the ML scripts.
 
 ### 1.3 Running the tests
 

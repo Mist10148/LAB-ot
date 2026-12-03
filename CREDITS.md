@@ -101,8 +101,8 @@ The hackathon rules allow AI-generated code as a development aid, but the projec
 | Area | AI use | Human role |
 |------|--------|------------|
 | **Product feature** | Sinag Lab's AI Lab Guide calls a third-party large language model (Gemini by default, Claude as an alternative) at runtime | Prompts, guardrails, hint ladder, and evaluation designed and tested by the team |
-| **Documentation** | An AI assistant helped draft and structure parts of the documentation, based on the team's project proposal and research | All content was reviewed, edited, and approved by the team |
-| **Code** | An AI coding assistant (Claude) was used during development, including a code audit, bug fixes, new features, tests and four lesson drafts (December 2026, listed in docs/BUGFIX-LOG.md and the git history) | All code is reviewed, understood, and tested by team members, who can explain it during judging |
+| **Documentation** | An AI assistant helped draft and structure parts of the documentation, based on the team's project proposal (including its second revision) and research; it also searched for and summarised the sources in docs/REFERENCES.md, which the team checks before quoting | All content was reviewed, edited, and approved by the team |
+| **Code** | An AI coding assistant (Claude) was used during development, including two code audits, bug fixes, new features (the dangerous-combination checker, Limited Kit Challenge, Never Mix, the circuits solver and board), tests, and five lesson drafts including simple circuits (December 2026, listed in docs/BUGFIX-LOG.md and the git history) | All code is reviewed, understood, and tested by team members, who can explain it during judging |
 | **Translations** | AI produced first drafts of Filipino text (UI, lessons, mini-games, almanac), marked as drafts in the files | Native speakers review the final lesson text |
 | **Promotional poster** | **No AI-generated assets** (as required by the poster rules) | Created entirely by the team |
 | **In-app images and 3D assets** | None planned. Any AI-generated asset will be listed above | — |

@@ -61,7 +61,7 @@ By the end of the lesson, students should be able to:
 | `reference_card` | Printed Sinag Lab card | Printed card (or plain white bond paper) | — | 1 | 2 (print) |
 | `labels` | Marker + masking tape | Marker + masking tape | — | — | 10 |
 
-> **Not allowed:** bleach, toilet/drain cleaners, muriatic acid, or any product labelled "corrosive" or "poison". The app has a **blocking safety rule** if a bleach bottle is detected.
+> **Not allowed:** bleach, toilet/drain cleaners, muriatic acid, or any product labelled "corrosive" or "poison". The app has a **blocking safety rule**: the group must confirm no bleach is on the table, and the step is blocked if a bleach bottle is detected (once the custom model has that class; the v0 model warns on any bottle that might be one).
 
 ## 6. Preparation (before class — teacher)
 

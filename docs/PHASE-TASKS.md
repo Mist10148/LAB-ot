@@ -8,21 +8,21 @@ This is the build plan for Sinag Lab, split into **phases**. Each phase has a go
 
 ## Build status
 
-The checkboxes below track progress. A box is ticked only when the task meets its acceptance note; where the build took a different route or is only partly done, the task says so in *italics*. Status as of 2026-12-03 (after the December audit; every fix is listed in [BUGFIX-LOG](BUGFIX-LOG.md)):
+The checkboxes below track progress. A box is ticked only when the task meets its acceptance note; where the build took a different route or is only partly done, the task says so in *italics*. Status as of 2026-12-03 (after both December audits and the revision-2 update; every fix is listed in [BUGFIX-LOG](BUGFIX-LOG.md)):
 
 | Area | Done | Remaining (and why) |
 |------|------|-----------|
 | P0 Setup | Monorepo, Vite/React/TS, Tailwind, CI (typecheck, lint, Prettier, unit, build, secret scan, e2e, Deno check), Vercel/Netlify config, PR/issue templates | Hosting account and preview URLs (P0-05), Supabase project (P0-06), project board (P0-07), device spikes on real phones (P0-10–P0-16) |
-| P1 Shell | PWA, routes, responsive shell (phone / tablet / desktop), light and dark themes, i18n (EN/FIL/HIL), Dexie v3, camera, capabilities, privacy notice | Native-speaker review of FIL/HIL (P1-04) |
-| P2 Vision | COCO-bootstrap YOLO11n (ONNX, NMS), WebGPU/WASM worker, confirmation, AR labels, checklist, printable reference mat | Quantized model ≤ 6 MB (P2-06), own dataset and custom v1 model (P2-02–P2-05) |
-| P3 Lessons | Rule engine, colour reader (fixed guide regions, hue-weighted matching), player, **6 full lessons**, Experiment Finder (26 experiments, quantities, unlock suggestions, optional AI pick), original step illustrations | ArUco card localization (P3-05), colour calibration with real extract (P3-06) |
-| P4 AI Lab Guide | Edge Function (membership check, Gemini/Claude adapters, SSE, rate limit), structured per-rung replies with a safe renderer, chat, voice, hint ladder, filter, offline hints, second opinion (flag), Finder pick, eval set with format checks | HIL audio clips (P4-13) |
-| P5 Virtual | R3F bench (lazy-loaded, procedural models), WebXR placement, 3D fallback, fill the gap | ArUco marker-mat anchoring (P5-04); drag-to-pour (tap source, tap cup today) |
+| P1 Shell | PWA, routes, responsive shell (phone / tablet / desktop), light and dark themes, i18n (EN/FIL), Dexie v3, camera, capabilities, privacy notice | Native-speaker review of FIL (P1-04) |
+| P2 Vision | COCO-bootstrap YOLO11n (ONNX, NMS), WebGPU/WASM worker, confirmation, AR labels, checklist, printable reference mat, versioned runtime and model cache | Model ≤ 6 MB (P2-06: INT8 dynamic tried, 75% slower, so FP32 kept until a calibration set exists), own dataset and custom v1 model (P2-02–P2-05) |
+| P3 Lessons | Rule engine, colour reader (fixed guide regions, hue-weighted matching, tinted-card and ambiguity guards), player, **7 full lessons**, Experiment Finder (26 experiments, quantities, unlock suggestions, optional AI pick) with a **dangerous-combination safety check** (`lessons/hazards.json`), original step illustrations | ArUco card localization (P3-05), colour calibration with real extract (P3-06) |
+| P4 AI Lab Guide | Edge Function (membership check, Gemini/Claude adapters, SSE, rate limit, escalation guard), structured per-rung replies with a safe renderer, chat, voice, hint ladder, filter (incl. dangerous pairs), offline hints, second opinion (flag), Finder pick, eval set with format checks | Live test with a real API key |
+| P5 Virtual | R3F bench (lazy-loaded, procedural models), WebXR placement, 3D fallback, fill the gap, "Pour into Cup X" buttons, circuit board for the circuits lesson | ArUco marker-mat anchoring (P5-04) |
 | P6 Assessment | Events, scoring, stars, migrations, RLS and pgTAP tests, sync with per-session isolation, teacher sign-in, classes, join codes, assignments, live dashboard (Realtime), group timeline, server-side score recompute (`score-session`) | The Supabase flows need a real project to run end to end |
-| P7 Stretch | Challenge Mode (once-only points, per-lesson medals, missions with 6 lessons and 6 bug hunts, weekly quests, mini-games, Lab Almanac, roles, class goal), lesson builder v0, kit guide, most-asked questions, competency coverage | Paper Mode and circuits (7A, deferred) |
+| P7 Stretch | **Simple circuits** (lesson, DC solver, circuit board), Challenge Mode (once-only points, seven medals incl. Safety Steward, missions with 7 lessons and 7 bug hunts, weekly quests counted from acceptance, Limited Kit Challenge, three mini-games incl. Never Mix, Lab Almanac, roles, class lantern), lesson builder v0, kit guide, most-asked questions, competency coverage | Paper Mode (future enhancement: P7-02–05, P7-07), circuit detector classes (P7-09) |
 | P8 Quality | Bundle splitting, axe and contrast checks, Playwright e2e at three viewports under the production CSP (incl. a fake-camera scan), secret scan, RLS tests, CSP, code audit and bug fixes | Field evaluations (P8-01–P8-05, P8-09), Lighthouse on a phone |
 
-> Unit tests (`npm test`, 275 tests) cover the Experiment Finder, scoring, rules, colour math, decoding, sync, Challenge Mode (points, quests, almanac, games), classroom and dashboard aggregates, auth helpers, the lesson builder, the AI prompt, renderer, pick and eval checks, and page accessibility. `npm run test:e2e` runs 33 browser journeys (11 per viewport) under the production CSP.
+> Unit tests (`npm test`, 332 tests in 45 files) cover the Experiment Finder and its hazard check, scoring (event order, forged events, self-correction), rules, colour math (tinted card, ambiguity), decoding, sync, Challenge Mode (points, quests, almanac, games, Never Mix, Limited Kit over 30 weeks), the circuit solver and board, classroom and dashboard aggregates, auth helpers, the lesson builder, the AI prompt, renderer, pick and eval checks, and page accessibility. `npm run test:e2e` runs 45 browser journeys (15 per viewport: phone, tablet, desktop) under the production CSP.
 
 ## How to use this document
 
@@ -104,7 +104,7 @@ flowchart LR
 - [x] **P1-01** Configure vite-plugin-pwa: manifest (name, icons, theme), service worker, precache app shell. *Owner:* FE · *Effort:* M
 - [x] **P1-02** App routes: Home, Join class, Lesson list, Lesson player, AI Lab Guide panel, Teacher login, Dashboard. *Owner:* FE · *Effort:* M
 - [x] **P1-03** i18n with i18next: `en`, `fil`, `hil` locale files; language switcher; fallback to `en`. *Owner:* FE · *Effort:* S
-- [ ] **P1-04** Translate the UI strings into Filipino and Hiligaynon; native-speaker review for HIL. *Owner:* CP · *Effort:* M · *Depends:* P1-03
+- [ ] **P1-04** Translate the UI strings into Filipino; native-speaker review. *FIL drafts are in place and await review.* *Owner:* CP · *Effort:* M · *Depends:* P1-03
 - [x] **P1-05** Design system: buttons ≥ 48 px, step card, status chips (icon + text), toast, bottom sheet. *Owner:* DD/FE · *Effort:* M
 - [x] **P1-06** Dexie database (lessons, sessions, events, outbox, settings) per [DATA-MODEL §6](DATA-MODEL.md#6-local-storage-device-dexie). *Owner:* FE · *Effort:* S · *Settings live in localStorage (small, synchronous); custom lessons in the Dexie `lessons` store (v3).*
 - [x] **P1-07** Lesson loader: fetch the lesson JSON, validate it, cache it in Dexie and the service worker, and handle `version` updates. *Owner:* FE · *Effort:* M · *Depends:* P1-06 · *Different route: built-in lessons are validated in CI and bundled into the precached app (updates arrive with the service worker); custom lessons are validated at runtime and kept in Dexie.*
@@ -117,7 +117,7 @@ flowchart LR
 **Exit criteria**
 
 - The app installs from the browser, reopens offline, and shows the cached lesson list.
-- Language can be switched among EN/FIL/HIL with no missing strings.
+- Language can be switched between EN and FIL with no missing strings.
 - The camera view opens on all test phones. Capabilities are detected and logged.
 
 ---
@@ -131,7 +131,7 @@ flowchart LR
 - [ ] **P2-03** Collect our own photos of the improvised items, reference card, and marker mat following the protocol (lighting, backgrounds, two phones). *Owner:* CV + all · *Effort:* L
 - [ ] **P2-04** Label our photos (auto-label, then correct). Create train/val/test splits, with the test set from a different day and location. *Owner:* CV · *Effort:* L · *Depends:* P2-03
 - [ ] **P2-05** Train YOLO11n at 320 px on Colab, tune augmentation, and record metrics. *Owner:* CV · *Effort:* M · *Depends:* P2-02, P2-04
-- [ ] **P2-06** Export to ONNX (NMS included), quantize FP16/INT8, check size ≤ 6 MB, and publish `labels.json`. *Owner:* CV · *Effort:* S · *Depends:* P2-05 · *Partly done: the v0 ONNX export with NMS and `labels.json` ship; the model is FP32 (10.6 MB) until quantization is checked for accuracy.*
+- [ ] **P2-06** Export to ONNX (NMS included), quantize FP16/INT8, check size ≤ 6 MB, and publish `labels.json`. *Owner:* CV · *Effort:* S · *Depends:* P2-05 · *Partly done: the v0 ONNX export with NMS and `labels.json` ship. INT8 dynamic quantization was tried (2.97 MB, 95.1% agreement) but is about 75% slower per frame, so the model stays FP32 (10.6 MB) until static quantization with a real calibration set (see [ml/README](../ml/README.md)).*
 - [x] **P2-07** Detector Web Worker: load the session (`webgpu` → `wasm`), pre-process, infer, and post the boxes. *Owner:* CV/FE · *Effort:* M · *Depends:* P0-10
 - [x] **P2-08** Multi-frame confirmation and median counting ([COMPUTER-VISION §4.1–4.2](COMPUTER-VISION.md#41-multi-frame-confirmation)). *Owner:* CV · *Effort:* S · *Depends:* P2-07
 - [x] **P2-09** Auto-tune the stride from measured inference time, plus a tap-to-scan mode. *Owner:* FE · *Effort:* S · *Depends:* P2-07
@@ -149,7 +149,7 @@ flowchart LR
 
 ## Phase 3: Lesson engine and red-cabbage module
 
-**Goal:** the complete red-cabbage experiment playable end to end in **Full Kit** and **Improvised** modes, with checks, color reading, predictions, and safety.
+**Goal:** the complete red-cabbage experiment playable end to end in **Improvised** mode (standard equipment recognized too), with checks, color reading, predictions, and safety.
 
 - [x] **P3-01** Write `lessons/red-cabbage-ph/lesson.json` from [the module doc](modules/red-cabbage-ph.md), in all three languages. *Owner:* CP · *Effort:* L · *Depends:* P1-08
 - [x] **P3-02** Lesson state machine: stages → steps, current step, completion, and pause/resume (Zustand + Dexie). *Owner:* FE · *Effort:* M · *Depends:* P1-07
@@ -171,7 +171,7 @@ flowchart LR
 - [x] **P3-15** Scoring module (availability, coverage, fit, tiers, explanation) with unit tests. *Owner:* FE · *Effort:* M · *Depends:* P3-13
 - [x] **P3-16** Inventory builder: confirmed detections → material IDs, plus the manual checklist with overrides. *Owner:* FE · *Effort:* S · *Depends:* P2-08
 - [x] **P3-17** Finder page with live scan, inventory chips, tiered suggestion cards, substitutes, and "Start lesson". *Owner:* FE/DD · *Effort:* M · *Depends:* P3-15, P3-16
-- [x] **P3-18** Second full lesson: `lessons/baking-soda-balloon/lesson.json` (EN/FIL/HIL). *Owner:* CP · *Effort:* M · *Plus four more: solubility, separating mixtures, magnets, refraction.*
+- [x] **P3-18** Second full lesson: `lessons/baking-soda-balloon/lesson.json` (EN/FIL). *Owner:* CP · *Effort:* M · *Plus four more: solubility, separating mixtures, magnets, refraction.*
 
 **Exit criteria**
 
@@ -197,12 +197,12 @@ flowchart LR
 - [x] **P4-10** Client-side unsafe-reply filter that replaces unsafe content with a safe message. *Owner:* FE · *Effort:* S
 - [x] **P4-11** Offline fallback: detect offline or error and switch to the prepared hints with an "Offline" badge. *Owner:* FE · *Effort:* S · *Depends:* P3-11
 - [x] **P4-12** Optional "second opinion" call when rule confidence is low (advisory, behind a feature flag). *Owner:* BE · *Effort:* S · *`VITE_FEATURE_SECOND_OPINION` and `AI_SECOND_OPINION`; see [AI-LAB-GUIDE §11](AI-LAB-GUIDE.md#11-second-opinion-on-colour-checks).*
-- [ ] **P4-13** Pre-generate Hiligaynon (and Filipino, if no device voice) audio clips for fixed lesson text. *Owner:* CP · *Effort:* M
+- [ ] ~~**P4-13** Pre-generate audio clips for a regional language with no device voice.~~ *Dropped in revision 2 (Filipino and English only; on-screen text where no voice exists).* *Owner:* CP · *Effort:* M
 - [x] **P4-14** Build the AI evaluation set: 30 scenarios plus 20 red-team prompts ([TESTING §4](TESTING-AND-EVALUATION.md#4-ai-lab-guide-evaluation)). *Owner:* CP · *Effort:* M · *`supabase/functions/ai-teacher/eval/`: automatic checks and a runner.*
 
 **Exit criteria**
 
-- A student can ask by voice (EN/FIL) or by chat (EN/FIL/HIL) and get a reply that mentions their actual setup.
+- A student can ask by voice (EN/FIL) or by chat (EN/FIL) and get a reply that mentions their actual setup.
 - The first reply on a step is a guiding question, and answers to predictions are never given.
 - The provider can be switched between Gemini and Claude by changing env vars only.
 - With airplane mode on, prepared hints appear instead.
@@ -260,11 +260,11 @@ Everything **above this line (P0–P6)** is required for Demo Day. Everything be
 
 If time runs short:
 
-- **Cut stretch work in this order:** P7 lesson builder first, then Challenge Mode puzzles, then circuit detection for Full Kit/Improvised, and Paper Mode last.
+- **Cut stretch work in this order:** P7 lesson builder first, then Challenge Mode puzzles, then circuit detection for Improvised Mode, and Paper Mode last.
 - **Simplify (don't remove) inside the MVP:**
   - dashboard group detail (P6-11) → a simple list
   - AI second opinion (P4-12) → off
-  - HIL audio clips (P4-13) → text only
+  - Audio clips for languages without a device voice (P4-13, dropped) → text only
 
 **Never cut:** safety checks, offline lesson completion, the AI Lab Guide fallback, P8 device testing, or P9 submission tasks.
 
@@ -274,21 +274,21 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 
 ## Phase 7: Stretch features
 
-**Goal:** add the features that differentiate Sinag Lab most: Paper Mode with circuits, then light gamification and teacher authoring. The Challenge Mode design is in [ASSESSMENT §7](ASSESSMENT.md#7-challenge-mode-gamification).
+**Goal:** add the features that differentiate Sinag Lab most: the circuits module, light gamification and teacher authoring. Paper Mode is a future enhancement (revision 2). The Challenge Mode design is in [ASSESSMENT §7](ASSESSMENT.md#7-challenge-mode-gamification).
 
-### 7A. Simple circuits module and Paper Mode
+### 7A. Simple circuits module (Paper Mode: future enhancement)
 
-> **Deferred.** Paper Mode is postponed until after the MVP and the Experiment Finder are stable. The circuit experiments remain in the Finder catalog.
+> **Circuits built, Paper Mode deferred.** The lesson, the solver and the tap-to-build board ship. Paper Mode (P7-02–P7-05, P7-07) is a future enhancement in revision 2.
 
-- [ ] **P7-01** Write `lessons/simple-circuits/lesson.json` from [the module doc](modules/simple-circuits.md) (EN/FIL/HIL). *Owner:* CP · *Effort:* M
+- [x] **P7-01** Write `lessons/simple-circuits/lesson.json` from [the module doc](modules/simple-circuits.md) (EN/FIL). *Owner:* CP · *Effort:* M · *Improvised (self-report) and Virtual (circuit board) modes; goals closed, open, test, series checked by the solver; bug hunt "Why won't Mia's bulb light?"; mission node unlocked.*
 - [ ] **P7-02** Printable grid template with ArUco corner markers. *Owner:* DD · *Effort:* S
 - [ ] **P7-03** Page rectification from the corner markers (homography) and cropping. *Owner:* CV · *Effort:* M
 - [ ] **P7-04** Netlist extraction: send the rectified image to the vision LLM with a strict JSON schema, then validate the response. *Owner:* BE · *Effort:* M · *Depends:* P4-02
 - [ ] **P7-05** Editable circuit diagram that lets the student correct component types and connections. *Owner:* FE · *Effort:* M
-- [ ] **P7-06** MNA DC solver (resistors, sources, switches, simplified LED) with open/short detection, plus unit tests. *Owner:* BE/FE · *Effort:* M
+- [x] **P7-06** MNA DC solver (resistors, sources, switches, simplified LED) with open/short detection, plus unit tests. *Owner:* BE/FE · *Effort:* M · *`features/circuits/mna.ts`: cells with internal resistance, bulbs by power, coins and plastic as test materials, series/parallel detection; no LED model yet (bulbs only).*
 - [ ] **P7-07** AR overlay on the paper: bulb glow, current arrows, and an open-switch indicator. *Owner:* FE · *Effort:* M · *Depends:* P7-03
-- [ ] **P7-08** Offline netlist builder (tap components on a digital grid). *Owner:* FE · *Effort:* S
-- [ ] **P7-09** Circuit detector classes (`battery_cell`, `bulb`, `led`, `wire`, `switch`, `foil`, `fruit_cell`) for Full Kit/Improvised, if time allows. *Owner:* CV · *Effort:* L
+- [x] **P7-08** Offline netlist builder (tap components on a digital grid). *Owner:* FE · *Effort:* S · *`CircuitBuilder`: keyboard-accessible gaps, bulb glow, current highlight, short warning.*
+- [ ] **P7-09** Circuit detector classes (`battery_cell`, `bulb`, `led`, `wire`, `switch`, `foil`, `fruit_cell`) for Improvised Mode, if time allows. *Needs the own dataset (P2-02).* *Owner:* CV · *Effort:* L
 
 ### 7B. Challenge Mode
 
@@ -296,6 +296,9 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 - [x] **P7-11** Class goals with a shared progress bar (`class_goals` table). *Owner:* FE/BE · *Effort:* S · *Local lantern goal offline; `class_goal_progress()` RPC and the teacher goal form online.*
 - [x] **P7-12** "Fix the broken setup" puzzle: a lesson variant with one planted error. *Owner:* CP/FE · *Effort:* M · *Bug hunts in each lesson's `challenges[]`.*
 - [x] **P7-13** Mission path UI (lessons unlock in order). *Owner:* FE · *Effort:* S · *`lessons/missions.json`: a branching path with "coming soon" nodes.*
+- [x] **P7-18** Limited Kit Challenge: a weekly kit dealt from the Finder (find the experiment, spot the hazard, pick a substitute). *Owner:* FE/CP · *Effort:* M · *`features/challenge/kit.ts`, `/kit`; answers checked against the Finder over 30 weeks in tests.*
+- [x] **P7-19** Never Mix mini-game and Safety Steward medal from `lessons/hazards.json`. *Owner:* FE/CP · *Effort:* S
+- [x] **P7-20** Fair quests and one-unit lantern: quests count work after acceptance; the summary includes the quest bonus. *Owner:* FE · *Effort:* S
 
 ### 7C. Teacher tools
 
@@ -306,7 +309,7 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 
 **Exit criteria**
 
-- (7A) A hand-drawn battery-switch-bulb circuit is recognized, confirmed, and lights up in AR. A drawn short circuit is flagged.
+- (7A) A battery-switch-bulb circuit built on the board lights up, and a short circuit is flagged. (Hand-drawn recognition belongs to the future Paper Mode.)
 - (7B/7C) Each delivered feature works behind its flag, and disabling the flag hides it cleanly.
 
 ---
@@ -342,10 +345,10 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 - [ ] **P9-02** Build the signed APK with Bubblewrap, serve `assetlinks.json`, and test the install on two phones. *Owner:* FE · *Effort:* M · *Depends:* P0-16
 - [ ] **P9-03** Package the web build (`dist/`) as a `.zip`, plus the APK, named per the rules (`TeamName.zip`). *Owner:* FE · *Effort:* S · *Partly done: `TEAM_NAME=… npm run package` writes `release/<TeamName>.zip`; the APK is left.*
 - [ ] **P9-04** Create a GitHub Release with the APK, the web zip, the ONNX model, and release notes. *Owner:* FE · *Effort:* S
-- [ ] **P9-05** Finalize the README (setup, features, screenshots, demo GIF, links) and update the docs with the actual results. *Owner:* DD · *Effort:* M
-- [ ] **P9-06** Complete [CREDITS](../CREDITS.md): every dataset, library, model, font, icon, and 3D asset, plus the AI-use disclosure. *Owner:* DD · *Effort:* S
+- [x] **P9-05** Finalize the README (setup, features, screenshots, demo GIF, links) and update the docs with the actual results. *Owner:* DD · *Effort:* M · *README reframed for revision 2 with screenshots in `docs/img/`; the demo GIF waits for the recorded demo.*
+- [x] **P9-06** Complete [CREDITS](../CREDITS.md): every dataset, library, model, font, icon, and 3D asset, plus the AI-use disclosure. *Owner:* DD · *Effort:* S
 - [ ] **P9-07** Promotional poster (1080×1920 px minimum, 9:16, **no AI-generated art**, no brand logos), named `TeamName_Poster.png`. *Owner:* DD · *Effort:* L
-- [ ] **P9-08** Project description and tech stack PDF for Milestone 1 (`TeamName_ProjectDescription.pdf`), drawn from the PRD and TECH-STACK. *Owner:* DD · *Effort:* S
+- [x] **P9-08** Project description and tech stack PDF for Milestone 1 (`TeamName_ProjectDescription.pdf`), drawn from the PRD and TECH-STACK. *Owner:* DD · *Effort:* S · *Content in [PROJECT-DESCRIPTION](PROJECT-DESCRIPTION.md), ready to export to PDF with the team name.*
 - [ ] **P9-09** Repo link file (`TeamName_RepoLink.pdf`) and team logo (`TeamName_Logo`). *Owner:* DD · *Effort:* S
 - [ ] **P9-10** Pilot or simulated pilot: pre-test, lesson, post-test, then compute *g* and *d* ([TESTING §6](TESTING-AND-EVALUATION.md#6-learning-impact-pilot-pre-test--post-test)). *Owner:* CP · *Effort:* M
 - [ ] **P9-11** Pitch deck and [demo script](DEMO-SCRIPT.md) rehearsal, three or more full runs with timing (10–15 min + Q&A). *Owner:* DD + all · *Effort:* M
