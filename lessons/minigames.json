@@ -1,5 +1,5 @@
 {
-  "$comment": "Challenge Mode mini-games (ASSESSMENT §7.7). Short, offline, no timers. FIL/HIL text is a first draft for native-speaker review. Colour Detective answers are red-cabbage indicator colour families (pink = acid, purple = neutral, blue = weak base, green = stronger base) from common charts; real colours vary with brand and amount.",
+  "$comment": "Challenge Mode mini-games (ASSESSMENT §7.7). Short, offline, no timers. FIL text is a first draft for native-speaker review. Colour Detective answers are red-cabbage indicator colour families (pink = acid, purple = neutral, blue = weak base, green = stronger base) from common charts; real colours vary with brand and amount.",
   "version": 1,
   "safeOrNot": [
     { "id": "goggles", "icon": "🥽", "safe": true,

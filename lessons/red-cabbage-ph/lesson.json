@@ -1,5 +1,5 @@
 {
-  "$comment": "Red cabbage pH indicator lesson. See docs/modules/red-cabbage-ph.md. FIL/HIL text is a first draft for native-speaker review. Color rgb values are placeholders to be calibrated with our own extract (P3-06).",
+  "$comment": "Red cabbage pH indicator lesson. See docs/modules/red-cabbage-ph.md. FIL text is a first draft for native-speaker review. Color rgb values are placeholders to be calibrated with our own extract (P3-06).",
   "id": "red-cabbage-ph",
   "version": 2,
   "title": { "en": "Natural pH Indicator: Red Cabbage", "fil": "Natural na pH Indicator: Pulang Repolyo" },

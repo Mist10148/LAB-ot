@@ -1,5 +1,5 @@
 {
-  "$comment": "Lab Almanac facts (Challenge Mode collection, ASSESSMENT §7.8): one short fact per material the group finds. Materials without a fact show their role and category only. FIL/HIL text is a first draft for native-speaker review.",
+  "$comment": "Lab Almanac facts (Challenge Mode collection, ASSESSMENT §7.8): one short fact per material the group finds. Materials without a fact show their role and category only. FIL text is a first draft for native-speaker review.",
   "version": 1,
   "facts": {
     "container_clear": { "en": "Scientists use clear containers so they can see colour changes, bubbles and layers.", "fil": "Malinaw na lalagyan ang gamit ng siyentipiko para makita ang pagbabago ng kulay, bula at patong." },
