@@ -7,6 +7,7 @@ import type { WorkerIn, WorkerOut } from './detector.worker'
 export const MODEL_URL: string =
   import.meta.env.VITE_DETECTOR_MODEL_URL ??
   `/models/sinag-detector-v0-coco-320.onnx?v=${__MODEL_HASH__}`
+const LAB_MODEL_URL = `/models/sinag-detector-lab-320.onnx?v=${__LAB_MODEL_HASH__}`
 
 export type DetectorStatus = 'idle' | 'loading' | 'ready' | 'error'
 
@@ -80,10 +81,15 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
       setError(null)
       try {
         // Same name and version query as the model: x.onnx?v=h -> x.labels.json?v=h
-        const res = await fetch(MODEL_URL.replace(/\.onnx(\?.*)?$/, '.labels.json$1'))
-        if (!res.ok) throw new Error(`Model labels not found (${res.status})`)
-        const meta = (await res.json()) as LabelsFile
-        labelsRef.current = new Set(meta.labels)
+        // A custom model override remains a single model, with its own label file.
+        const urls = import.meta.env.VITE_DETECTOR_MODEL_URL ? [MODEL_URL] : [MODEL_URL, LAB_MODEL_URL]
+        const models = await Promise.all(urls.map(async (url) => {
+          const res = await fetch(url.replace(/\.onnx(\?.*)?$/, '.labels.json$1'))
+          if (!res.ok) throw new Error(`Model labels not found (${res.status})`)
+          const meta = (await res.json()) as LabelsFile
+          return { modelUrl: new URL(url, location.href).href, labels: meta.labels, size: meta.imgsz }
+        }))
+        labelsRef.current = new Set(models.flatMap((model) => model.labels))
         if (disposed.current) return
         const worker = new Worker(new URL('./detector.worker.ts', import.meta.url), {
           type: 'module',
@@ -126,9 +132,7 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
         }
         const init: WorkerIn = {
           type: 'init',
-          modelUrl: new URL(MODEL_URL, location.href).href,
-          labels: meta.labels,
-          size: meta.imgsz,
+          models,
           wasmPaths: new URL(`/ort/${__ORT_VERSION__}/`, location.href).href,
         }
         worker.postMessage(init)

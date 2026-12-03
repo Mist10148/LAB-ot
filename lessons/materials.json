@@ -7,7 +7,7 @@
       "name": { "en": "Clear cup or glass", "fil": "Malinaw na baso" },
       "category": "container",
       "icon": "🥤",
-      "detectClasses": ["cup", "wine glass", "beaker", "cup_clear"],
+      "detectClasses": ["cup", "wine glass", "beaker", "cup_clear", "lab_beaker"],
       "roleLabel": { "en": "beaker", "fil": "beaker" },
       "substitutes": [
         { "id": "bottle", "quality": 0.8 },
@@ -43,7 +43,7 @@
       "name": { "en": "Measuring cup", "fil": "Panukat na tasa" },
       "category": "container",
       "icon": "🧪",
-      "detectClasses": ["measuring_cup", "graduated_cylinder"],
+      "detectClasses": ["measuring_cup", "graduated_cylinder", "lab_measuring_cylinder"],
       "roleLabel": { "en": "graduated cylinder", "fil": "graduated cylinder" },
       "substitutes": [{ "id": "container_clear", "quality": 0.5 }],
       "virtual": true,
@@ -54,7 +54,7 @@
       "name": { "en": "Funnel", "fil": "Embudo" },
       "category": "tool",
       "icon": "🔻",
-      "detectClasses": ["funnel"],
+      "detectClasses": ["funnel", "lab_funnel"],
       "substitutes": [{ "id": "bottle", "quality": 0.8 }],
       "virtual": true,
       "estimatedCostPHP": 15
