@@ -16,7 +16,7 @@ If you are new to the project, read the documents in the order below.
 | 4b | [EXPERIMENT-CATALOG.md](EXPERIMENT-CATALOG.md) | The 26 low-cost experiments the Finder can suggest | Content writers, teachers |
 | 5 | [LESSON-SPEC.md](LESSON-SPEC.md) | How is a lesson (experiment) described in data? | Developers, content writers |
 | 6 | [modules/red-cabbage-ph.md](modules/red-cabbage-ph.md) | The first full experiment module | Content writers, developers, teachers |
-| 7 | [modules/simple-circuits.md](modules/simple-circuits.md) | A planned (stretch) module, including Paper Mode, which is deferred; the six built lessons are listed in [EXPERIMENT-CATALOG](EXPERIMENT-CATALOG.md) | Content writers, developers |
+| 7 | [modules/simple-circuits.md](modules/simple-circuits.md) | The simple-circuits module (built, with a DC solver and circuit board) and the future Paper Mode; all seven built lessons are listed in [EXPERIMENT-CATALOG](EXPERIMENT-CATALOG.md) | Content writers, developers |
 | 8 | [COMPUTER-VISION.md](COMPUTER-VISION.md) | How the camera recognizes materials and reads colors | CV/ML developers |
 | 9 | [AI-LAB-GUIDE.md](AI-LAB-GUIDE.md) | How the AI Lab Guide works, what it sees, and its guardrails | AI/backend developers, content writers |
 | 10 | [ASSESSMENT.md](ASSESSMENT.md) | How student process is recorded and scored | Developers, teachers |
@@ -25,6 +25,7 @@ If you are new to the project, read the documents in the order below.
 | 13 | [TESTING-AND-EVALUATION.md](TESTING-AND-EVALUATION.md) | How we test the app, measure accuracy and learning impact | Developers, researchers |
 | 14 | [DEMO-SCRIPT.md](DEMO-SCRIPT.md) | The Demo Day pitch flow | Presenters |
 | 15 | [HACKATHON-SUBMISSION.md](HACKATHON-SUBMISSION.md) | Deliverables checklist and deadlines | Team lead, documenter |
+| 15a | [PROJECT-DESCRIPTION.md](PROJECT-DESCRIPTION.md) | Milestone 1: project description and tech stack, ready to export as PDF | Judges, team lead |
 | 16 | [GLOSSARY.md](GLOSSARY.md) | Terms and abbreviations | Everyone |
 | 17 | [REFERENCES.md](REFERENCES.md) | Sources for facts, statistics, and technical decisions | Everyone |
 
