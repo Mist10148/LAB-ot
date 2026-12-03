@@ -71,6 +71,16 @@ Also built: **simple electric circuits** with real cells and foil (Improvised) o
 
 **Future enhancement: Paper Mode**, where a drawn setup becomes an AR simulation over the paper.
 
+### Screenshots
+
+| Home | Finder safety check | Never Mix |
+|:---:|:---:|:---:|
+| <img src="docs/img/home.png" width="220" alt="Home screen: What can we do with what we have?"> | <img src="docs/img/finder-safety.png" width="220" alt="Experiment Finder warning that bleach and vinegar make chlorine gas"> | <img src="docs/img/never-mix.png" width="220" alt="Never Mix mini-game explaining a safe pair"> |
+| **Limited Kit Challenge** | **Mission path** | **Teacher dashboard** |
+| <img src="docs/img/kit-challenge.png" width="220" alt="Weekly Limited Kit Challenge with its household kit"> | <img src="docs/img/missions.png" width="220" alt="Branching mission path of lessons"> | <img src="docs/img/teacher.png" width="220" alt="Teacher dashboard with demo group scores"> |
+
+Captured from the production build at phone size with `node apps/web/scripts/screenshots.mjs`.
+
 ## How it works
 
 ```mermaid
@@ -206,7 +216,8 @@ Releases (APK, web build, and model) are published on the GitHub **Releases** pa
 | [Demo Script](docs/DEMO-SCRIPT.md) | Demo Day pitch flow and fallbacks |
 | [Hackathon Submission](docs/HACKATHON-SUBMISSION.md) | Deliverables checklist |
 | [Glossary](docs/GLOSSARY.md) | Terms in English and Filipino |
-| [Bug-Fix Log](docs/BUGFIX-LOG.md) | Every bug found in the December 2026 audit and how it was fixed |
+| [Project Description](docs/PROJECT-DESCRIPTION.md) | Milestone 1: project description and tech stack (export to PDF) |
+| [Bug-Fix Log](docs/BUGFIX-LOG.md) | Every bug found in the December 2026 audits and how it was fixed |
 | [References](docs/REFERENCES.md) | Sources |
 
 Start at the [documentation index](docs/README.md) for the recommended reading order.
