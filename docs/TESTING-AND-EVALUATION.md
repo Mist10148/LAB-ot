@@ -12,7 +12,7 @@ This document explains how we make sure Sinag Lab **works** (software tests), **
 |-------|------|----------------|------|
 | Static | TypeScript strict, ESLint, Prettier (`prettier --check`) | Types, code style | Every commit (CI) |
 | Schema | Ajv + custom lint (`npm run lessons:validate`) | Every `lesson.json`, the catalog, materials, challenges and missions; the generated runtime validator matches the schema | Every commit (CI) |
-| Unit | Vitest (332 tests in 45 files) | Rule engine, color math (white-patch, tinted card, Lab, ΔE, violet/purple ambiguity), scoring (event order, forged events, self-correction), Experiment Finder and hazard check, sync outbox, Challenge Mode (points, medals, missions, bug hunts, quests, Never Mix, Limited Kit), circuit solver and board, classroom mappers, auth helpers, lesson builder, reference mat, AI prompt / second opinion / eval checks | Every commit (CI) |
+| Unit | Vitest (334 tests in 46 files at last local run) | Rule engine, color math (white-patch, tinted card, Lab, ΔE, violet/purple ambiguity), scoring (event order, forged events, self-correction), Experiment Finder and hazard check, sync outbox, Challenge Mode (points, medals, missions, bug hunts, quests, Never Mix, Limited Kit), circuit solver and board, classroom mappers, auth helpers, lesson builder, reference mat, AI prompt / second opinion / eval checks, and detector result merging | Every commit (CI) |
 | Component | Vitest + Testing Library | Page smoke tests, step components, chat panel | Every commit (CI) |
 | Accessibility | axe-core in Vitest (nine pages); colour contrast in Playwright | Labels, roles, heading order, names; WCAG AA contrast in light theme | Every commit (CI) |
 | End-to-end | Playwright (`npm run test:e2e`) on phone (Pixel 7), tablet (Galaxy Tab S4) and desktop (1440×900) | 45 journeys (15 per viewport): first-launch notice, Home / Missions / Badges, starting a virtual lesson, bug hunt, teacher demo dashboard, lessons / settings / kit guide / print / join, Finder with hand-ticked materials, Safe or Not?, Almanac and Colour Detective, the fake-camera scan, the Finder's bleach + vinegar warning, Never Mix, the Limited Kit Challenge, and the circuit board lighting the bulb; no horizontal scroll, no console errors | Every push (CI, after the build) |
@@ -36,7 +36,7 @@ This document explains how we make sure Sinag Lab **works** (software tests), **
 
 ### 1.2 Fake camera for automated tests
 
-`e2e/camera.e2e.ts` launches Chromium with `--use-fake-device-for-media-stream`, so the Finder's scan starts the camera and the ONNX detector on a synthetic stream, and Stop releases them. A recorded classroom video (`--use-file-for-fake-video-capture=fixtures/cabbage-setup.y4m`) would let the test check real detections; until one exists, detection quality is covered by the unit tests (decoding, confirmation, colour reading, rules) and the ML scripts.
+`e2e/camera.e2e.ts` launches Chromium with `--use-fake-device-for-media-stream`, so the Finder's scan starts the camera and the ONNX detectors on a synthetic stream, and Stop releases them. A second test feeds a held-out ChemEq25 beaker photo through a simulated camera, checks the beaker label, and checks the Finder inventory. It passed on the phone, tablet and desktop browser profiles. This single still image is not a live classroom accuracy test; a recorded classroom video and field testing remain needed.
 
 ### 1.3 Running the tests
 
@@ -60,6 +60,21 @@ deno run -A supabase/functions/ai-teacher/eval/run.ts   # AI eval (validates onl
 | TWA APK | Installed on a mid-range Android phone | Opens full-screen; camera permission; offline |
 
 **Per device, record:** model load time, average inference time (ms) for WebGPU and WASM, FPS at stride 1/3, memory warnings, AR support level reached, `fil-PH` speech recognition (yes/no), and TTS voice availability.
+
+### 2.1 TECNO KJ8 detector comparison — 4 December 2026
+
+The integrated 25-class equipment model was tested alongside the original COCO household model on a physical TECNO KJ8 running Android 14 and Chrome 158, using WebGPU. The production build was served from the development computer to the phone over USB (`adb reverse`). A held-out ChemEq25 beaker photo was supplied as a simulated camera stream. The phone displayed the beaker label with both models enabled. This exercised the app and detector on phone hardware, but did **not** exercise the physical camera, live lighting, or other equipment.
+
+Two short runs per configuration were performed in opposite orders. The reported frame times are medians of repeated samples of the app's displayed detector time (rounded to 10 ms), not measured camera FPS. Time to ready is measured from tapping Scan until the detector reported ready. USB and local caching mean these load times are not representative of a first download on a school network.
+
+| Configuration | Median displayed time per processed frame | Time until ready |
+|--------------|-------------------------------------------|------------------|
+| Household model only | 250 ms in both runs | 6.0 s and 3.1 s |
+| Household + lab models | 420 ms and 430 ms | 7.5 s and 6.4 s |
+
+In this small test, the second model added approximately 170–180 ms per processed frame (about 68–72% over the baseline). The two-model frame time exceeds the project's 150 ms mid-range WebGPU target, though this one device and still-image test do not establish general performance. The lab ONNX file adds 10,592,142 bytes to the initial download and is cached after first use.
+
+**Next:** test the physical camera with real beakers and other equipment at multiple angles and lighting conditions; measure recognition, false positives, frame cadence, responsiveness, memory and battery/heat on this and a lower-end phone. Test offline after caching and on both WebGPU and WASM. Investigate reducing model size or running the equipment detector less frequently, and compare again before changing the default.
 
 ## 3. Computer vision evaluation
 
