@@ -3,8 +3,8 @@
  * Spec: docs/LESSON-SPEC.md and docs/EXPERIMENT-FINDER.md
  */
 
-export type Locale = 'en' | 'fil' | 'hil'
-export const LOCALES: Locale[] = ['en', 'fil', 'hil']
+export type Locale = 'en' | 'fil'
+export const LOCALES: Locale[] = ['en', 'fil']
 
 /** Localized string. `en` is required; other languages fall back to `en`. */
 export type LStr = { en: string } & Partial<Record<Exclude<Locale, 'en'>, string>>

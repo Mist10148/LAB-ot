@@ -4,7 +4,7 @@ import { LANGUAGE_NAMES } from '@/i18n'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 
-const SHORT: Record<Locale, string> = { en: 'EN', fil: 'FIL', hil: 'HIL' }
+const SHORT: Record<Locale, string> = { en: 'EN', fil: 'FIL' }
 
 export function LanguageSwitcher({ className }: { className?: string }) {
   const locale = useSettings((s) => s.locale)

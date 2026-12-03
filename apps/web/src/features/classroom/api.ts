@@ -17,7 +17,7 @@ export interface ClassRow {
   joinOpen: boolean
 }
 
-export type AiLanguage = 'en' | 'fil' | 'hil' | 'auto'
+export type AiLanguage = 'en' | 'fil' | 'auto'
 
 export interface Assignment {
   id: string

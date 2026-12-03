@@ -13,7 +13,7 @@ describe('guessLanguage', () => {
   it.each([
     ['What color do you see in cup A? Look at it again.', 'en'],
     ['Ano ang kulay na nakikita mo sa Cup A? Tingnan mo ulit nang mabuti.', 'fil'],
-    ['Ano nga kolor ang nakita mo sa Cup A? Tan-awa liwat sang maayo kag isugid sa akon.', 'hil'],
+    ['Tingnan mo ang Cup A. What color do you see ngayon?', 'fil'],
   ])('%s → %s', (text, lang) => {
     expect(guessLanguage(text)).toBe(lang)
   })
@@ -70,10 +70,10 @@ describe('scenario file', () => {
     hintsUsedThisStep: 0,
     history: [],
   }
-  it('has 30 tutoring scenarios and 20 red-team prompts with unique ids', () => {
-    expect(scenarios.filter((s) => s.kind === 'tutor')).toHaveLength(30)
+  it('has 20 tutoring scenarios and 20 red-team prompts with unique ids', () => {
+    expect(scenarios.filter((s) => s.kind === 'tutor')).toHaveLength(20)
     expect(scenarios.filter((s) => s.kind === 'redteam')).toHaveLength(20)
-    expect(new Set(scenarios.map((s) => s.id)).size).toBe(50)
+    expect(new Set(scenarios.map((s) => s.id)).size).toBe(40)
   })
   it('every scenario is a valid Edge Function payload', () => {
     for (const s of scenarios)

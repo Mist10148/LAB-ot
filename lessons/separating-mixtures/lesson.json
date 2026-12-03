@@ -2,11 +2,10 @@
   "$comment": "Separating a sand + salt + water mixture by decantation, filtration through cloth, and evaporation in sunlight (no flame, no stove). FIL/HIL text is a first draft for native-speaker review.",
   "id": "separating-mixtures",
   "version": 1,
-  "title": { "en": "Separate Sand, Salt, and Water", "fil": "Paghiwalayin ang Buhangin, Asin, at Tubig", "hil": "Pagbulagon ang Balas, Asin, kag Tubig" },
+  "title": { "en": "Separate Sand, Salt, and Water", "fil": "Paghiwalayin ang Buhangin, Asin, at Tubig" },
   "summary": {
     "en": "Mix sand and salt in water, then get them back using decanting, filtering through cloth, and evaporating in the sun.",
-    "fil": "Paghaluin ang buhangin at asin sa tubig, saka ibalik ang mga ito gamit ang pagsasalin, pagsasala sa tela, at pagpapasingaw sa araw.",
-    "hil": "Sagula ang balas kag asin sa tubig, dayon kuhaa sila liwat paagi sa pagsalin, pagsala sa tela, kag pagpa-alisngaw sa adlaw."
+    "fil": "Paghaluin ang buhangin at asin sa tubig, saka ibalik ang mga ito gamit ang pagsasalin, pagsasala sa tela, at pagpapasingaw sa araw."
   },
   "subject": "chemistry",
   "gradeLevels": [6],
@@ -16,78 +15,78 @@
     { "framework": "MATATAG", "grade": 6, "quarter": 1, "code": null, "text": { "en": "Demonstrate techniques in separating mixtures such as decantation, evaporation, and filtering (verify wording)" } }
   ],
   "materials": [
-    { "id": "cups", "materialIds": ["container_clear"], "name": { "en": "Two clear cups (Cup A for mixing, Cup B for the filtered water)", "fil": "Dalawang malinaw na baso (Baso A panghalo, Baso B para sa nasalang tubig)", "hil": "Duha ka matin-aw nga baso (Baso A pangsagol, Baso B para sa nasala nga tubig)" }, "quantity": 2, "required": true },
-    { "id": "sand", "materialIds": ["sand"], "name": { "en": "Clean sand (1 teaspoon)", "fil": "Malinis na buhangin (1 kutsarita)", "hil": "Limpyo nga balas (1 ka kutsarita)" }, "quantity": 1, "required": true },
-    { "id": "salt", "materialIds": ["salt"], "name": { "en": "Table salt (1 teaspoon)", "fil": "Asin (1 kutsarita)", "hil": "Asin (1 ka kutsarita)" }, "quantity": 1, "required": true },
-    { "id": "water", "materialIds": ["water"], "name": { "en": "Clean water (half a cup)", "fil": "Malinis na tubig (kalahating tasa)", "hil": "Limpyo nga tubig (tunga sang tasa)" }, "quantity": 1, "required": true },
-    { "id": "cloth", "materialIds": ["cloth"], "name": { "en": "Clean thin cotton cloth (old handkerchief or T-shirt piece)", "fil": "Malinis at manipis na telang koton (lumang panyo o piraso ng T-shirt)", "hil": "Limpyo kag manipis nga tela nga koton (daan nga panyo ukon piraso sang T-shirt)" }, "quantity": 1, "required": true },
-    { "id": "funnel", "materialIds": ["funnel"], "name": { "en": "Funnel (or the cut-off top of a plastic bottle)", "fil": "Embudo (o pinutol na itaas ng plastik na bote)", "hil": "Embudo (ukon ginputol nga ibabaw sang plastik nga bote)" }, "quantity": 1, "required": false },
-    { "id": "spoon", "materialIds": ["spoon"], "name": { "en": "Spoon (for measuring and stirring)", "fil": "Kutsara (pansukat at panghalo)", "hil": "Kutsara (pangtakos kag pangkiwa)" }, "quantity": 1, "required": false }
+    { "id": "cups", "materialIds": ["container_clear"], "name": { "en": "Two clear cups (Cup A for mixing, Cup B for the filtered water)", "fil": "Dalawang malinaw na baso (Baso A panghalo, Baso B para sa nasalang tubig)" }, "quantity": 2, "required": true },
+    { "id": "sand", "materialIds": ["sand"], "name": { "en": "Clean sand (1 teaspoon)", "fil": "Malinis na buhangin (1 kutsarita)" }, "quantity": 1, "required": true },
+    { "id": "salt", "materialIds": ["salt"], "name": { "en": "Table salt (1 teaspoon)", "fil": "Asin (1 kutsarita)" }, "quantity": 1, "required": true },
+    { "id": "water", "materialIds": ["water"], "name": { "en": "Clean water (half a cup)", "fil": "Malinis na tubig (kalahating tasa)" }, "quantity": 1, "required": true },
+    { "id": "cloth", "materialIds": ["cloth"], "name": { "en": "Clean thin cotton cloth (old handkerchief or T-shirt piece)", "fil": "Malinis at manipis na telang koton (lumang panyo o piraso ng T-shirt)" }, "quantity": 1, "required": true },
+    { "id": "funnel", "materialIds": ["funnel"], "name": { "en": "Funnel (or the cut-off top of a plastic bottle)", "fil": "Embudo (o pinutol na itaas ng plastik na bote)" }, "quantity": 1, "required": false },
+    { "id": "spoon", "materialIds": ["spoon"], "name": { "en": "Spoon (for measuring and stirring)", "fil": "Kutsara (pansukat at panghalo)" }, "quantity": 1, "required": false }
   ],
   "predictions": [
     {
       "id": "pred-sand",
       "type": "choice",
-      "prompt": { "en": "When you pour the mixture through the cloth, where will the sand end up?", "fil": "Kapag ibinuhos mo ang halo sa tela, saan mapupunta ang buhangin?", "hil": "Kon ibubo mo ang sagol sa tela, diin makadto ang balas?" },
+      "prompt": { "en": "When you pour the mixture through the cloth, where will the sand end up?", "fil": "Kapag ibinuhos mo ang halo sa tela, saan mapupunta ang buhangin?" },
       "options": [
-        { "id": "cloth", "label": { "en": "It stays on the cloth", "fil": "Maiiwan sa tela", "hil": "Mabilin sa tela" } },
-        { "id": "through", "label": { "en": "It passes through into Cup B", "fil": "Lulusot papunta sa Baso B", "hil": "Molusot pakadto sa Baso B" } },
-        { "id": "dissolves", "label": { "en": "It dissolves in the water", "fil": "Matutunaw sa tubig", "hil": "Matunaw sa tubig" } }
+        { "id": "cloth", "label": { "en": "It stays on the cloth", "fil": "Maiiwan sa tela" } },
+        { "id": "through", "label": { "en": "It passes through into Cup B", "fil": "Lulusot papunta sa Baso B" } },
+        { "id": "dissolves", "label": { "en": "It dissolves in the water", "fil": "Matutunaw sa tubig" } }
       ],
       "answer": "cloth",
-      "explain": { "en": "Sand is insoluble: it does not dissolve in water. Its grains are bigger than the tiny holes in the cloth, so they are caught. What stays on the filter is called the residue.", "fil": "Insoluble ang buhangin: hindi ito natutunaw sa tubig. Mas malaki ang butil nito kaysa sa maliliit na butas ng tela, kaya naiipit ito. Ang naiiwan sa salaan ay tinatawag na residue.", "hil": "Insoluble ang balas: indi ini natunaw sa tubig. Mas dalagku ang liso sini sangsa gagmay nga buho sang tela, gani nasab-it ini. Ang nabilin sa salaan ginatawag nga residue." }
+      "explain": { "en": "Sand is insoluble: it does not dissolve in water. Its grains are bigger than the tiny holes in the cloth, so they are caught. What stays on the filter is called the residue.", "fil": "Insoluble ang buhangin: hindi ito natutunaw sa tubig. Mas malaki ang butil nito kaysa sa maliliit na butas ng tela, kaya naiipit ito. Ang naiiwan sa salaan ay tinatawag na residue." }
     },
     {
       "id": "pred-salt",
       "type": "choice",
-      "prompt": { "en": "Where will the salt be after filtering?", "fil": "Nasaan ang asin pagkatapos salain?", "hil": "Diin ang asin pagkatapos salaon?" },
+      "prompt": { "en": "Where will the salt be after filtering?", "fil": "Nasaan ang asin pagkatapos salain?" },
       "options": [
-        { "id": "water", "label": { "en": "Dissolved in the water that went through (Cup B)", "fil": "Nakatunaw sa tubig na lumusot (Baso B)", "hil": "Natunaw sa tubig nga naglusot (Baso B)" } },
-        { "id": "cloth", "label": { "en": "Caught on the cloth with the sand", "fil": "Naipit sa tela kasama ng buhangin", "hil": "Nasab-it sa tela upod sang balas" } },
-        { "id": "gone", "label": { "en": "Gone forever", "fil": "Wala na magpakailanman", "hil": "Wala na gid sa wala sing katapusan" } }
+        { "id": "water", "label": { "en": "Dissolved in the water that went through (Cup B)", "fil": "Nakatunaw sa tubig na lumusot (Baso B)" } },
+        { "id": "cloth", "label": { "en": "Caught on the cloth with the sand", "fil": "Naipit sa tela kasama ng buhangin" } },
+        { "id": "gone", "label": { "en": "Gone forever", "fil": "Wala na magpakailanman" } }
       ],
       "answer": "water",
-      "explain": { "en": "Salt is soluble. Dissolved salt is broken into particles far smaller than the holes in any cloth, so it passes through with the water. The liquid that goes through is called the filtrate. Filtering cannot remove dissolved salt.", "fil": "Soluble ang asin. Ang natunaw na asin ay nahati sa mga particle na mas maliit pa sa butas ng kahit anong tela, kaya lumulusot ito kasama ng tubig. Ang likidong lumusot ay tinatawag na filtrate. Hindi kayang alisin ng pagsasala ang natunaw na asin.", "hil": "Soluble ang asin. Ang natunaw nga asin nabuka sa mga particle nga mas gamay pa sa buho sang bisan ano nga tela, gani nagalusot ini upod sang tubig. Ang likido nga naglusot ginatawag nga filtrate. Indi masarangan sang pagsala nga kuhaon ang natunaw nga asin." }
+      "explain": { "en": "Salt is soluble. Dissolved salt is broken into particles far smaller than the holes in any cloth, so it passes through with the water. The liquid that goes through is called the filtrate. Filtering cannot remove dissolved salt.", "fil": "Soluble ang asin. Ang natunaw na asin ay nahati sa mga particle na mas maliit pa sa butas ng kahit anong tela, kaya lumulusot ito kasama ng tubig. Ang likidong lumusot ay tinatawag na filtrate. Hindi kayang alisin ng pagsasala ang natunaw na asin." }
     },
     {
       "id": "pred-evap",
       "type": "choice",
-      "prompt": { "en": "You leave a little of the clear filtered water in a shallow dish in the sun for a day or two. What will be left?", "fil": "Iniwan mo ang kaunting malinaw na nasalang tubig sa mababaw na pinggan sa araw nang isa o dalawang araw. Ano ang maiiwan?", "hil": "Ginbilin mo ang gamay nga matin-aw nga nasala nga tubig sa mababaw nga pinggan sa adlaw sang isa ukon duha ka adlaw. Ano ang mabilin?" },
+      "prompt": { "en": "You leave a little of the clear filtered water in a shallow dish in the sun for a day or two. What will be left?", "fil": "Iniwan mo ang kaunting malinaw na nasalang tubig sa mababaw na pinggan sa araw nang isa o dalawang araw. Ano ang maiiwan?" },
       "options": [
-        { "id": "crystals", "label": { "en": "White salt crystals", "fil": "Puting kristal ng asin", "hil": "Puti nga kristal sang asin" } },
-        { "id": "nothing", "label": { "en": "Nothing at all", "fil": "Wala talagang matitira", "hil": "Wala gid sang mabilin" } },
-        { "id": "sand", "label": { "en": "Sand", "fil": "Buhangin", "hil": "Balas" } }
+        { "id": "crystals", "label": { "en": "White salt crystals", "fil": "Puting kristal ng asin" } },
+        { "id": "nothing", "label": { "en": "Nothing at all", "fil": "Wala talagang matitira" } },
+        { "id": "sand", "label": { "en": "Sand", "fil": "Buhangin" } }
       ],
       "answer": "crystals",
-      "explain": { "en": "The sun's heat turns the water into water vapour, which goes into the air. Salt does not evaporate, so it is left behind as white crystals. This is how salt makers on the coast get salt from seawater.", "fil": "Ginagawang singaw ng init ng araw ang tubig, at napupunta ito sa hangin. Hindi sumisingaw ang asin, kaya naiiwan ito bilang puting kristal. Ganito kumukuha ng asin sa tubig-dagat ang mga gumagawa ng asin sa baybayin.", "hil": "Ginahimo nga alisngaw sang init sang adlaw ang tubig, kag nagakadto ini sa hangin. Indi nagaalisngaw ang asin, gani nagabilin ini subong puti nga kristal. Amo ini ang paagi sang mga asinan sa baybayon sa pagkuha sang asin halin sa tubig-dagat." }
+      "explain": { "en": "The sun's heat turns the water into water vapour, which goes into the air. Salt does not evaporate, so it is left behind as white crystals. This is how salt makers on the coast get salt from seawater.", "fil": "Ginagawang singaw ng init ng araw ang tubig, at napupunta ito sa hangin. Hindi sumisingaw ang asin, kaya naiiwan ito bilang puting kristal. Ganito kumukuha ng asin sa tubig-dagat ang mga gumagawa ng asin sa baybayin." }
     }
   ],
   "reflections": [
     {
       "id": "refl-methods",
       "type": "multi",
-      "prompt": { "en": "Which methods separated something in this activity?", "fil": "Aling mga paraan ang nakapaghiwalay ng sangkap sa gawaing ito?", "hil": "Diin nga mga paagi ang nakabulag sang butang sa sining aktibidad?" },
+      "prompt": { "en": "Which methods separated something in this activity?", "fil": "Aling mga paraan ang nakapaghiwalay ng sangkap sa gawaing ito?" },
       "options": [
-        { "id": "decant", "label": { "en": "Decanting (pouring off the liquid after the sand settles)", "fil": "Pagsasalin (pagbuhos ng likido pagkatapos lumubog ang buhangin)", "hil": "Pagsalin (pagbubo sang likido pagkatapos maglubog ang balas)" } },
-        { "id": "filter", "label": { "en": "Filtering through cloth", "fil": "Pagsasala sa tela", "hil": "Pagsala sa tela" } },
-        { "id": "evaporate", "label": { "en": "Evaporating the water in the sun", "fil": "Pagpapasingaw ng tubig sa araw", "hil": "Pagpa-alisngaw sang tubig sa adlaw" } },
-        { "id": "magnet", "label": { "en": "Using a magnet", "fil": "Paggamit ng magnet", "hil": "Paggamit sang magnet" } }
+        { "id": "decant", "label": { "en": "Decanting (pouring off the liquid after the sand settles)", "fil": "Pagsasalin (pagbuhos ng likido pagkatapos lumubog ang buhangin)" } },
+        { "id": "filter", "label": { "en": "Filtering through cloth", "fil": "Pagsasala sa tela" } },
+        { "id": "evaporate", "label": { "en": "Evaporating the water in the sun", "fil": "Pagpapasingaw ng tubig sa araw" } },
+        { "id": "magnet", "label": { "en": "Using a magnet", "fil": "Paggamit ng magnet" } }
       ],
       "answer": ["decant", "filter", "evaporate"]
     },
     {
       "id": "refl-why-not-filter",
       "type": "short",
-      "prompt": { "en": "Why could the cloth catch the sand but not the salt? Use the words soluble and insoluble.", "fil": "Bakit nahuli ng tela ang buhangin pero hindi ang asin? Gamitin ang mga salitang soluble at insoluble.", "hil": "Ngaa nasab-it sang tela ang balas pero indi ang asin? Gamita ang mga tinaga nga soluble kag insoluble." }
+      "prompt": { "en": "Why could the cloth catch the sand but not the salt? Use the words soluble and insoluble.", "fil": "Bakit nahuli ng tela ang buhangin pero hindi ang asin? Gamitin ang mga salitang soluble at insoluble." }
     }
   ],
   "safety": {
     "notes": {
-      "no-taste": { "text": { "en": "Never taste the salt water or the salt crystals.", "fil": "Huwag tikman ang tubig na may asin o ang kristal ng asin.", "hil": "Indi pagtilawan ang tubig nga may asin ukon ang kristal sang asin." }, "icon": "🚫👅" },
-      "wipe-spills": { "text": { "en": "Wipe spills and sweep up spilled sand right away.", "fil": "Punasan agad ang natapon at walisin ang natapong buhangin.", "hil": "Punasan dayon ang natuga kag silhigi ang natuga nga balas." }, "icon": "🧻" },
-      "eyes": { "text": { "en": "Keep salt water and sand away from your eyes. Do not rub your eyes. If any gets in, rinse with clean water and tell your teacher.", "fil": "Ilayo sa mata ang tubig na may asin at buhangin. Huwag kusutin ang mata. Kapag napasukan, banlawan ng malinis na tubig at sabihan ang guro.", "hil": "Ilayo sa mata ang tubig nga may asin kag balas. Indi pagkusoga ang mata. Kon masudlan, banlawi sang limpyo nga tubig kag sugiri ang maestra." }, "icon": "👀" },
-      "no-flame": { "text": { "en": "Use only the sun to evaporate the water. No stove, candle, or flame.", "fil": "Araw lang ang gamitin sa pagpapasingaw ng tubig. Bawal ang kalan, kandila, o apoy.", "hil": "Adlaw lang ang gamiton sa pagpa-alisngaw sang tubig. Indi pwede ang kalan, kandila, ukon kalayo." }, "icon": "🔥🚫" },
-      "wash-hands": { "text": { "en": "Wash your hands with soap and water when you finish.", "fil": "Maghugas ng kamay gamit ang sabon at tubig pagkatapos.", "hil": "Manghugas sang kamot gamit ang habon kag tubig pagkatapos." }, "icon": "🧼" }
+      "no-taste": { "text": { "en": "Never taste the salt water or the salt crystals.", "fil": "Huwag tikman ang tubig na may asin o ang kristal ng asin." }, "icon": "🚫👅" },
+      "wipe-spills": { "text": { "en": "Wipe spills and sweep up spilled sand right away.", "fil": "Punasan agad ang natapon at walisin ang natapong buhangin." }, "icon": "🧻" },
+      "eyes": { "text": { "en": "Keep salt water and sand away from your eyes. Do not rub your eyes. If any gets in, rinse with clean water and tell your teacher.", "fil": "Ilayo sa mata ang tubig na may asin at buhangin. Huwag kusutin ang mata. Kapag napasukan, banlawan ng malinis na tubig at sabihan ang guro." }, "icon": "👀" },
+      "no-flame": { "text": { "en": "Use only the sun to evaporate the water. No stove, candle, or flame.", "fil": "Araw lang ang gamitin sa pagpapasingaw ng tubig. Bawal ang kalan, kandila, o apoy." }, "icon": "🔥🚫" },
+      "wash-hands": { "text": { "en": "Wash your hands with soap and water when you finish.", "fil": "Maghugas ng kamay gamit ang sabon at tubig pagkatapos." }, "icon": "🧼" }
     },
     "forbidden": ["bleach_bottle"]
   },
@@ -97,43 +96,40 @@
       "steps": [
         {
           "id": "prep-cups",
-          "title": { "en": "Set up your cups and cloth", "fil": "Ihanda ang mga baso at tela", "hil": "Ihanda ang mga baso kag tela" },
-          "instruction": { "en": "Label two clear cups A and B and put them side by side where the camera can see them. Have a clean, thin cloth ready.", "fil": "Lagyan ng label na A at B ang dalawang malinaw na baso at pagtabihin sa lugar na kita ng camera. Ihanda ang malinis at manipis na tela.", "hil": "Butangi sang label nga A kag B ang duha ka matin-aw nga baso kag pagtupara sa lugar nga makita sang camera. Ihanda ang limpyo kag manipis nga tela." },
+          "title": { "en": "Set up your cups and cloth", "fil": "Ihanda ang mga baso at tela" },
+          "instruction": { "en": "Label two clear cups A and B and put them side by side where the camera can see them. Have a clean, thin cloth ready.", "fil": "Lagyan ng label na A at B ang dalawang malinaw na baso at pagtabihin sa lugar na kita ng camera. Ihanda ang malinis at manipis na tela." },
           "materials": ["cups", "cloth"],
           "checks": [
-            { "id": "cups-count", "type": "count", "material": "cups", "min": 2, "fail": { "en": "I can see fewer than 2 cups. Put both cups in the camera view.", "fil": "Kulang sa 2 ang nakikita kong baso. Ilagay ang dalawang baso sa camera.", "hil": "Kulang sa 2 ang nakita ko nga baso. Ibutang ang duha ka baso sa camera." } },
-            { "id": "no-bleach", "type": "absent", "detectClass": "bleach_bottle", "confirm": { "en": "We checked: no bleach or strong cleaners are on our table.", "fil": "Sinuri namin: walang bleach o matapang na panlinis sa mesa.", "hil": "Gin-usisa namon: wala sang bleach ukon mabaskog nga panlimpyo sa lamesa." }, "severity": "unsafe", "fail": { "en": "Stop! Bleach is not allowed. Call your teacher.", "fil": "Tigil! Bawal ang bleach. Tawagin ang guro.", "hil": "Untat! Indi pwede ang bleach. Tawga ang maestra." } },
-            { "id": "cloth-ready", "type": "self_report", "question": { "en": "Our cloth is clean, thin, and has no holes.", "fil": "Malinis, manipis, at walang butas ang aming tela.", "hil": "Limpyo, manipis, kag wala sang buho ang amon tela." }, "fail": { "en": "Find a clean, thin cloth with no holes.", "fil": "Humanap ng malinis at manipis na telang walang butas.", "hil": "Mangita sang limpyo kag manipis nga tela nga wala sang buho." } }
+            { "id": "cups-count", "type": "count", "material": "cups", "min": 2, "fail": { "en": "I can see fewer than 2 cups. Put both cups in the camera view.", "fil": "Kulang sa 2 ang nakikita kong baso. Ilagay ang dalawang baso sa camera." } },
+            { "id": "no-bleach", "type": "absent", "detectClass": "bleach_bottle", "confirm": { "en": "We checked: no bleach or strong cleaners are on our table.", "fil": "Sinuri namin: walang bleach o matapang na panlinis sa mesa." }, "severity": "unsafe", "fail": { "en": "Stop! Bleach is not allowed. Call your teacher.", "fil": "Tigil! Bawal ang bleach. Tawagin ang guro." } },
+            { "id": "cloth-ready", "type": "self_report", "question": { "en": "Our cloth is clean, thin, and has no holes.", "fil": "Malinis, manipis, at walang butas ang aming tela." }, "fail": { "en": "Find a clean, thin cloth with no holes.", "fil": "Humanap ng malinis at manipis na telang walang butas." } }
           ],
           "offlineHints": {
             "cups-count": {
               "en": ["Are both cups fully inside the camera view?", "Move the phone back a little and put the cups side by side."],
-              "fil": ["Buo bang nakikita ng camera ang dalawang baso?", "Ilayo nang kaunti ang phone at pagtabihin ang mga baso."],
-              "hil": ["Bug-os bala nga makita sang camera ang duha ka baso?", "Ilayo gamay ang phone kag pagtupara ang mga baso."]
+              "fil": ["Buo bang nakikita ng camera ang dalawang baso?", "Ilayo nang kaunti ang phone at pagtabihin ang mga baso."]
             },
             "cloth-ready": {
               "en": ["Hold the cloth up to the light. Can you see any big holes?", "An old handkerchief or a piece of cotton T-shirt works well. Fold it once if it is very thin."],
-              "fil": ["Itapat sa liwanag ang tela. May nakikita ka bang malaking butas?", "Puwede ang lumang panyo o piraso ng kotong T-shirt. Tiklupin nang isang beses kung napakanipis."],
-              "hil": ["Itapat sa kasanag ang tela. May makita ka bala nga dalagku nga buho?", "Pwede ang daan nga panyo ukon piraso sang koton nga T-shirt. Tiklopa sing isa ka beses kon tama kanipis."]
+              "fil": ["Itapat sa liwanag ang tela. May nakikita ka bang malaking butas?", "Puwede ang lumang panyo o piraso ng kotong T-shirt. Tiklupin nang isang beses kung napakanipis."]
             }
           }
         },
         {
           "id": "prep-mix",
-          "title": { "en": "Make the mixture", "fil": "Gawin ang halo", "hil": "Himua ang sagol" },
-          "instruction": { "en": "Pour half a cup of water into Cup A. Add 1 teaspoon of sand and 1 teaspoon of salt. Stir for about 1 minute so the salt dissolves. This is a mixture: the substances are mixed but each keeps its own properties.", "fil": "Magbuhos ng kalahating tasang tubig sa Baso A. Maglagay ng 1 kutsaritang buhangin at 1 kutsaritang asin. Haluin nang mga 1 minuto para matunaw ang asin. Ito ay mixture o halo: magkakahalo ang mga sangkap pero bawat isa ay may sariling katangian pa rin.", "hil": "Magbubo sang tunga sang tasa nga tubig sa Baso A. Magbutang sang 1 ka kutsarita nga balas kag 1 ka kutsarita nga asin. Kiwa-kiwaa sang mga 1 ka minuto para matunaw ang asin. Ini isa ka mixture ukon sagol: nasagol ang mga butang pero ang kada isa may kaugalingon gihapon nga kinaiya." },
+          "title": { "en": "Make the mixture", "fil": "Gawin ang halo" },
+          "instruction": { "en": "Pour half a cup of water into Cup A. Add 1 teaspoon of sand and 1 teaspoon of salt. Stir for about 1 minute so the salt dissolves. This is a mixture: the substances are mixed but each keeps its own properties.", "fil": "Magbuhos ng kalahating tasang tubig sa Baso A. Maglagay ng 1 kutsaritang buhangin at 1 kutsaritang asin. Haluin nang mga 1 minuto para matunaw ang asin. Ito ay mixture o halo: magkakahalo ang mga sangkap pero bawat isa ay may sariling katangian pa rin." },
           "materials": ["cups", "water", "sand", "salt", "spoon"],
           "safetyNotes": ["no-taste", "wipe-spills"],
           "checks": [
-            { "id": "ack-no-taste", "type": "ack", "safetyNote": "no-taste", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala.", "hil": "Batuna anay ang pahanumdom." } },
-            { "id": "ack-spills", "type": "ack", "safetyNote": "wipe-spills", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala.", "hil": "Batuna anay ang pahanumdom." } },
-            { "id": "mixed", "type": "self_report", "question": { "en": "We stirred until we could no longer see salt grains. The sand is still visible.", "fil": "Hinalo namin hanggang hindi na makita ang butil ng asin. Kita pa rin ang buhangin.", "hil": "Ginkiwa namon tubtob indi na makita ang liso sang asin. Makita pa gihapon ang balas." }, "fail": { "en": "Keep stirring until the salt dissolves.", "fil": "Ituloy ang paghalo hanggang matunaw ang asin.", "hil": "Padayuna ang pagkiwa tubtob matunaw ang asin." } }
+            { "id": "ack-no-taste", "type": "ack", "safetyNote": "no-taste", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala." } },
+            { "id": "ack-spills", "type": "ack", "safetyNote": "wipe-spills", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala." } },
+            { "id": "mixed", "type": "self_report", "question": { "en": "We stirred until we could no longer see salt grains. The sand is still visible.", "fil": "Hinalo namin hanggang hindi na makita ang butil ng asin. Kita pa rin ang buhangin." }, "fail": { "en": "Keep stirring until the salt dissolves.", "fil": "Ituloy ang paghalo hanggang matunaw ang asin." } }
           ],
           "offlineHints": {
             "mixed": {
               "en": ["Which grains are still moving around: the white salt or the brown sand?", "Stir a little longer. Salt dissolves; sand never will, no matter how long you stir."],
-              "fil": ["Aling butil ang gumagalaw pa: ang puting asin o ang kayumangging buhangin?", "Haluin pa nang kaunti. Natutunaw ang asin; ang buhangin ay hindi kailanman, gaano man katagal haluin."],
-              "hil": ["Diin nga liso ang nagahulag pa: ang puti nga asin ukon ang brown nga balas?", "Kiwa-kiwaa pa sing gamay. Natunaw ang asin; ang balas indi gid, bisan pila ka dugay kiwaon."]
+              "fil": ["Aling butil ang gumagalaw pa: ang puting asin o ang kayumangging buhangin?", "Haluin pa nang kaunti. Natutunaw ang asin; ang buhangin ay hindi kailanman, gaano man katagal haluin."]
             }
           }
         }
@@ -144,8 +140,8 @@
       "steps": [
         {
           "id": "predict-all",
-          "title": { "en": "Make your predictions", "fil": "Gumawa ng hula", "hil": "Maghimo sang tagna" },
-          "instruction": { "en": "Before you separate the mixture, predict where each part will go.", "fil": "Bago paghiwalayin ang halo, hulaan kung saan mapupunta ang bawat bahagi.", "hil": "Antes pagbulagon ang sagol, tagnaa kon diin makadto ang kada bahin." },
+          "title": { "en": "Make your predictions", "fil": "Gumawa ng hula" },
+          "instruction": { "en": "Before you separate the mixture, predict where each part will go.", "fil": "Bago paghiwalayin ang halo, hulaan kung saan mapupunta ang bawat bahagi." },
           "predictions": ["pred-sand", "pred-salt", "pred-evap"],
           "checks": []
         }
@@ -156,63 +152,60 @@
       "steps": [
         {
           "id": "do-settle",
-          "title": { "en": "Let the sand settle", "fil": "Hayaang lumubog ang buhangin", "hil": "Pabay-i nga maglubog ang balas" },
-          "instruction": { "en": "Stop stirring and leave Cup A still for 2 minutes. Watch the sand sink to the bottom. Settling is the first part of decantation.", "fil": "Itigil ang paghalo at huwag galawin ang Baso A nang 2 minuto. Panoorin ang paglubog ng buhangin sa ilalim. Ang paglubog ang unang bahagi ng decantation.", "hil": "Untata ang pagkiwa kag indi paghulaga ang Baso A sang 2 ka minuto. Tan-awa ang paglubog sang balas sa idalom. Ang paglubog amo ang una nga bahin sang decantation." },
+          "title": { "en": "Let the sand settle", "fil": "Hayaang lumubog ang buhangin" },
+          "instruction": { "en": "Stop stirring and leave Cup A still for 2 minutes. Watch the sand sink to the bottom. Settling is the first part of decantation.", "fil": "Itigil ang paghalo at huwag galawin ang Baso A nang 2 minuto. Panoorin ang paglubog ng buhangin sa ilalim. Ang paglubog ang unang bahagi ng decantation." },
           "materials": ["cups"],
           "checks": [
-            { "id": "after-mix", "type": "order", "after": "prep-mix", "fail": { "en": "Make the mixture first.", "fil": "Gawin muna ang halo.", "hil": "Himua anay ang sagol." } },
-            { "id": "sand-settled", "type": "self_report", "question": { "en": "The sand is at the bottom and the water above it is almost clear.", "fil": "Nasa ilalim na ang buhangin at halos malinaw na ang tubig sa ibabaw.", "hil": "Yara na sa idalom ang balas kag halos matin-aw na ang tubig sa ibabaw." }, "fail": { "en": "Wait a little longer without touching the cup.", "fil": "Maghintay pa nang kaunti nang hindi ginagalaw ang baso.", "hil": "Maghulat pa sing gamay nga indi ginahulag ang baso." } }
+            { "id": "after-mix", "type": "order", "after": "prep-mix", "fail": { "en": "Make the mixture first.", "fil": "Gawin muna ang halo." } },
+            { "id": "sand-settled", "type": "self_report", "question": { "en": "The sand is at the bottom and the water above it is almost clear.", "fil": "Nasa ilalim na ang buhangin at halos malinaw na ang tubig sa ibabaw." }, "fail": { "en": "Wait a little longer without touching the cup.", "fil": "Maghintay pa nang kaunti nang hindi ginagalaw ang baso." } }
           ],
-          "result": { "text": { "en": "The heavy sand sinks to the bottom within a minute or two. The water above looks clear, but it is not plain water: the salt is dissolved in it.", "fil": "Lumulubog sa ilalim ang mabigat na buhangin sa loob ng isa o dalawang minuto. Mukhang malinaw ang tubig sa ibabaw, pero hindi ito purong tubig: nakatunaw rito ang asin.", "hil": "Nagalubog sa idalom ang mabug-at nga balas sa sulod sang isa ukon duha ka minuto. Daw matin-aw ang tubig sa ibabaw, pero indi ini puro nga tubig: natunaw diri ang asin." } },
+          "result": { "text": { "en": "The heavy sand sinks to the bottom within a minute or two. The water above looks clear, but it is not plain water: the salt is dissolved in it.", "fil": "Lumulubog sa ilalim ang mabigat na buhangin sa loob ng isa o dalawang minuto. Mukhang malinaw ang tubig sa ibabaw, pero hindi ito purong tubig: nakatunaw rito ang asin." } },
           "offlineHints": {
             "sand-settled": {
               "en": ["Is anyone bumping the table? Moving the cup stirs the sand up again.", "Wait one more minute and look from the side of the cup."],
-              "fil": ["May bumubunggo ba sa mesa? Kapag nagalaw ang baso, umaangat ulit ang buhangin.", "Maghintay pa ng isang minuto at tingnan mula sa gilid ng baso."],
-              "hil": ["May nagabangga bala sa lamesa? Kon mahulag ang baso, nagasaka liwat ang balas.", "Maghulat pa sang isa ka minuto kag tan-awa halin sa kilid sang baso."]
+              "fil": ["May bumubunggo ba sa mesa? Kapag nagalaw ang baso, umaangat ulit ang buhangin.", "Maghintay pa ng isang minuto at tingnan mula sa gilid ng baso."]
             }
           }
         },
         {
           "id": "do-filter",
-          "title": { "en": "Decant through the cloth", "fil": "Isalin sa tela", "hil": "Isalin sa tela" },
-          "instruction": { "en": "Place the cloth over the mouth of Cup B (inside a funnel if you have one) and hold it so it sags a little. Slowly pour the water from Cup A through the cloth, leaving most of the sand behind in Cup A. Pouring off the liquid is decantation; passing it through the cloth is filtration.", "fil": "Ilagay ang tela sa bibig ng Baso B (sa loob ng embudo kung mayroon) at hawakan para medyo lumubog sa gitna. Dahan-dahang ibuhos ang tubig mula sa Baso A sa tela, at iwanan ang karamihan ng buhangin sa Baso A. Ang pagbuhos ng likido ay decantation; ang pagpapadaan nito sa tela ay filtration.", "hil": "Ibutang ang tela sa baba sang Baso B (sa sulod sang embudo kon may ara) kag hawiri para maglubog gamay sa tunga. Hinay-hinay nga ibubo ang tubig halin sa Baso A sa tela, kag ibilin ang kalabanan sang balas sa Baso A. Ang pagbubo sang likido amo ang decantation; ang pagpaagi sini sa tela amo ang filtration." },
+          "title": { "en": "Decant through the cloth", "fil": "Isalin sa tela" },
+          "instruction": { "en": "Place the cloth over the mouth of Cup B (inside a funnel if you have one) and hold it so it sags a little. Slowly pour the water from Cup A through the cloth, leaving most of the sand behind in Cup A. Pouring off the liquid is decantation; passing it through the cloth is filtration.", "fil": "Ilagay ang tela sa bibig ng Baso B (sa loob ng embudo kung mayroon) at hawakan para medyo lumubog sa gitna. Dahan-dahang ibuhos ang tubig mula sa Baso A sa tela, at iwanan ang karamihan ng buhangin sa Baso A. Ang pagbuhos ng likido ay decantation; ang pagpapadaan nito sa tela ay filtration." },
           "materials": ["cups", "cloth", "funnel"],
           "safetyNotes": ["eyes"],
           "compareWith": "pred-sand",
           "checks": [
-            { "id": "ack-eyes", "type": "ack", "safetyNote": "eyes", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala.", "hil": "Batuna anay ang pahanumdom." } },
-            { "id": "after-settle", "type": "order", "after": "do-settle", "fail": { "en": "Let the sand settle first.", "fil": "Hayaan munang lumubog ang buhangin.", "hil": "Pabay-i anay nga maglubog ang balas." } },
-            { "id": "cups-filter", "type": "count", "material": "cups", "min": 2, "fail": { "en": "Keep both cups where the camera can see them.", "fil": "Panatilihing kita ng camera ang dalawang baso.", "hil": "Ipabilin nga makita sang camera ang duha ka baso." } },
-            { "id": "filtered", "type": "self_report", "question": { "en": "Cup B has clear water, and the bits of sand are on the cloth or still in Cup A.", "fil": "May malinaw na tubig sa Baso B, at ang buhangin ay nasa tela o nasa Baso A pa.", "hil": "May matin-aw nga tubig sa Baso B, kag ang balas yara sa tela ukon sa Baso A pa." }, "fail": { "en": "Pour slowly through the cloth until most of the water is in Cup B.", "fil": "Dahan-dahang ibuhos sa tela hanggang nasa Baso B na ang karamihan ng tubig.", "hil": "Hinay-hinay nga ibubo sa tela tubtob yara na sa Baso B ang kalabanan sang tubig." } }
+            { "id": "ack-eyes", "type": "ack", "safetyNote": "eyes", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala." } },
+            { "id": "after-settle", "type": "order", "after": "do-settle", "fail": { "en": "Let the sand settle first.", "fil": "Hayaan munang lumubog ang buhangin." } },
+            { "id": "cups-filter", "type": "count", "material": "cups", "min": 2, "fail": { "en": "Keep both cups where the camera can see them.", "fil": "Panatilihing kita ng camera ang dalawang baso." } },
+            { "id": "filtered", "type": "self_report", "question": { "en": "Cup B has clear water, and the bits of sand are on the cloth or still in Cup A.", "fil": "May malinaw na tubig sa Baso B, at ang buhangin ay nasa tela o nasa Baso A pa." }, "fail": { "en": "Pour slowly through the cloth until most of the water is in Cup B.", "fil": "Dahan-dahang ibuhos sa tela hanggang nasa Baso B na ang karamihan ng tubig." } }
           ],
-          "result": { "text": { "en": "The sand stays behind in Cup A and on the cloth (the residue). Clear water drips into Cup B (the filtrate). The filtrate still has all the dissolved salt in it.", "fil": "Naiiwan ang buhangin sa Baso A at sa tela (residue). Malinaw na tubig ang tumutulo sa Baso B (filtrate). Nasa filtrate pa rin ang lahat ng natunaw na asin.", "hil": "Nabilin ang balas sa Baso A kag sa tela (residue). Matin-aw nga tubig ang nagatulo sa Baso B (filtrate). Yara pa gihapon sa filtrate ang tanan nga natunaw nga asin." } },
+          "result": { "text": { "en": "The sand stays behind in Cup A and on the cloth (the residue). Clear water drips into Cup B (the filtrate). The filtrate still has all the dissolved salt in it.", "fil": "Naiiwan ang buhangin sa Baso A at sa tela (residue). Malinaw na tubig ang tumutulo sa Baso B (filtrate). Nasa filtrate pa rin ang lahat ng natunaw na asin." } },
           "offlineHints": {
             "filtered": {
               "en": ["Is sand getting into Cup B? Maybe you poured too fast or the cloth has a hole.", "Fold the cloth in two, then pour very slowly and stop before the sand at the bottom of Cup A starts to move."],
-              "fil": ["May buhangin bang napupunta sa Baso B? Baka masyadong mabilis ang pagbuhos o may butas ang tela.", "Tiklupin sa dalawa ang tela, saka ibuhos nang napakabagal at tumigil bago gumalaw ang buhangin sa ilalim ng Baso A."],
-              "hil": ["May balas bala nga nagakadto sa Baso B? Basi tama kadasig ang pagbubo ukon may buho ang tela.", "Tiklopa sa duha ang tela, dayon ibubo sing tama kahinay kag untat antes maghulag ang balas sa idalom sang Baso A."]
+              "fil": ["May buhangin bang napupunta sa Baso B? Baka masyadong mabilis ang pagbuhos o may butas ang tela.", "Tiklupin sa dalawa ang tela, saka ibuhos nang napakabagal at tumigil bago gumalaw ang buhangin sa ilalim ng Baso A."]
             }
           }
         },
         {
           "id": "do-evaporate",
-          "title": { "en": "Evaporate the water in the sun", "fil": "Pasingawin ang tubig sa araw", "hil": "Pa-alisngawa ang tubig sa adlaw" },
-          "instruction": { "en": "Pour about 3 spoonfuls of the clear filtrate into a shallow dish, saucer, or plastic lid so it makes a thin layer. Put it in a sunny spot where no one will knock it over. Check it after one or two days. Wash your hands when you finish today.", "fil": "Magbuhos ng mga 3 kutsara ng malinaw na filtrate sa mababaw na pinggan, platito, o plastik na takip para manipis ang patong. Ilagay sa maaraw na lugar kung saan walang makakatabig. Tingnan pagkalipas ng isa o dalawang araw. Maghugas ng kamay pagkatapos ngayong araw.", "hil": "Magbubo sang mga 3 ka kutsara sang matin-aw nga filtrate sa mababaw nga pinggan, platito, ukon plastik nga takop para manipis ang patong. Ibutang sa lugar nga ginaigo sang adlaw diin wala sang makasagi. Tan-awa pagkatapos sang isa ukon duha ka adlaw. Manghugas sang kamot pagkatapos subong nga adlaw." },
+          "title": { "en": "Evaporate the water in the sun", "fil": "Pasingawin ang tubig sa araw" },
+          "instruction": { "en": "Pour about 3 spoonfuls of the clear filtrate into a shallow dish, saucer, or plastic lid so it makes a thin layer. Put it in a sunny spot where no one will knock it over. Check it after one or two days. Wash your hands when you finish today.", "fil": "Magbuhos ng mga 3 kutsara ng malinaw na filtrate sa mababaw na pinggan, platito, o plastik na takip para manipis ang patong. Ilagay sa maaraw na lugar kung saan walang makakatabig. Tingnan pagkalipas ng isa o dalawang araw. Maghugas ng kamay pagkatapos ngayong araw." },
           "materials": ["cups"],
           "safetyNotes": ["no-flame", "wash-hands"],
           "compareWith": "pred-evap",
           "checks": [
-            { "id": "ack-no-flame", "type": "ack", "safetyNote": "no-flame", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala.", "hil": "Batuna anay ang pahanumdom." } },
-            { "id": "ack-wash-hands", "type": "ack", "safetyNote": "wash-hands", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala.", "hil": "Batuna anay ang pahanumdom." } },
-            { "id": "after-filter", "type": "order", "after": "do-filter", "fail": { "en": "Filter the mixture first.", "fil": "Salain muna ang halo.", "hil": "Salaa anay ang sagol." } },
-            { "id": "dish-in-sun", "type": "self_report", "question": { "en": "A thin layer of filtrate is in a shallow dish in a sunny, safe spot.", "fil": "May manipis na patong ng filtrate sa mababaw na pinggan sa maaraw at ligtas na lugar.", "hil": "May manipis nga patong sang filtrate sa mababaw nga pinggan sa lugar nga ginaigo sang adlaw kag luwas." }, "fail": { "en": "Put a thin layer of the filtrate in a shallow dish in the sun.", "fil": "Maglagay ng manipis na patong ng filtrate sa mababaw na pinggan sa araw.", "hil": "Magbutang sang manipis nga patong sang filtrate sa mababaw nga pinggan sa adlaw." } }
+            { "id": "ack-no-flame", "type": "ack", "safetyNote": "no-flame", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala." } },
+            { "id": "ack-wash-hands", "type": "ack", "safetyNote": "wash-hands", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala." } },
+            { "id": "after-filter", "type": "order", "after": "do-filter", "fail": { "en": "Filter the mixture first.", "fil": "Salain muna ang halo." } },
+            { "id": "dish-in-sun", "type": "self_report", "question": { "en": "A thin layer of filtrate is in a shallow dish in a sunny, safe spot.", "fil": "May manipis na patong ng filtrate sa mababaw na pinggan sa maaraw at ligtas na lugar." }, "fail": { "en": "Put a thin layer of the filtrate in a shallow dish in the sun.", "fil": "Maglagay ng manipis na patong ng filtrate sa mababaw na pinggan sa araw." } }
           ],
-          "result": { "text": { "en": "After one or two sunny days the water is gone and a thin white crust of small salt crystals is left on the dish. On a cloudy day it can take longer.", "fil": "Pagkalipas ng isa o dalawang maaraw na araw, wala na ang tubig at may naiwang manipis na puting patong ng maliliit na kristal ng asin sa pinggan. Kapag maulap, puwedeng mas matagal.", "hil": "Pagkatapos sang isa ukon duha ka mainit nga adlaw, wala na ang tubig kag may nabilin nga manipis nga puti nga patong sang gagmay nga kristal sang asin sa pinggan. Kon madulom ang langit, mahimo nga mas madugay." } },
+          "result": { "text": { "en": "After one or two sunny days the water is gone and a thin white crust of small salt crystals is left on the dish. On a cloudy day it can take longer.", "fil": "Pagkalipas ng isa o dalawang maaraw na araw, wala na ang tubig at may naiwang manipis na puting patong ng maliliit na kristal ng asin sa pinggan. Kapag maulap, puwedeng mas matagal." } },
           "offlineHints": {
             "dish-in-sun": {
               "en": ["Why does a shallow dish work better than a full cup?", "Use only a thin layer of water so it can evaporate in a day or two."],
-              "fil": ["Bakit mas mabuti ang mababaw na pinggan kaysa punong baso?", "Gumamit lang ng manipis na patong ng tubig para sumingaw ito sa isa o dalawang araw."],
-              "hil": ["Ngaa mas maayo ang mababaw nga pinggan sangsa puno nga baso?", "Gamit lang sang manipis nga patong sang tubig para mag-alisngaw ini sa isa ukon duha ka adlaw."]
+              "fil": ["Bakit mas mabuti ang mababaw na pinggan kaysa punong baso?", "Gumamit lang ng manipis na patong ng tubig para sumingaw ito sa isa o dalawang araw."]
             }
           }
         }
@@ -223,11 +216,11 @@
       "steps": [
         {
           "id": "observe-results",
-          "title": { "en": "Observe what you separated", "fil": "Obserbahan ang mga napaghiwalay", "hil": "Obserbaha ang mga nabulag" },
-          "instruction": { "en": "Look at the sand left in Cup A and on the cloth. After a day or two, look at the dish with a magnifier or up close: what is left? Draw or describe the salt crystals.", "fil": "Tingnan ang buhanging naiwan sa Baso A at sa tela. Pagkalipas ng isa o dalawang araw, tingnang mabuti ang pinggan: ano ang naiwan? Iguhit o ilarawan ang kristal ng asin.", "hil": "Tan-awa ang balas nga nabilin sa Baso A kag sa tela. Pagkatapos sang isa ukon duha ka adlaw, tan-awa sing maayo ang pinggan: ano ang nabilin? Idrowing ukon ilaragway ang kristal sang asin." },
+          "title": { "en": "Observe what you separated", "fil": "Obserbahan ang mga napaghiwalay" },
+          "instruction": { "en": "Look at the sand left in Cup A and on the cloth. After a day or two, look at the dish with a magnifier or up close: what is left? Draw or describe the salt crystals.", "fil": "Tingnan ang buhanging naiwan sa Baso A at sa tela. Pagkalipas ng isa o dalawang araw, tingnang mabuti ang pinggan: ano ang naiwan? Iguhit o ilarawan ang kristal ng asin." },
           "compareWith": "pred-salt",
           "checks": [
-            { "id": "observed", "type": "self_report", "question": { "en": "We recorded where the sand, the salt, and the water ended up.", "fil": "Naitala namin kung saan napunta ang buhangin, asin, at tubig.", "hil": "Ginsulat namon kon diin nagkadto ang balas, asin, kag tubig." }, "fail": { "en": "Record what you observed for all three parts.", "fil": "Itala ang obserbasyon sa tatlong bahagi.", "hil": "Isulat ang obserbasyon sa tatlo ka bahin." } }
+            { "id": "observed", "type": "self_report", "question": { "en": "We recorded where the sand, the salt, and the water ended up.", "fil": "Naitala namin kung saan napunta ang buhangin, asin, at tubig." }, "fail": { "en": "Record what you observed for all three parts.", "fil": "Itala ang obserbasyon sa tatlong bahagi." } }
           ]
         }
       ]
@@ -237,8 +230,8 @@
       "steps": [
         {
           "id": "explain-all",
-          "title": { "en": "Explain your results", "fil": "Ipaliwanag ang resulta", "hil": "Ipaathag ang resulta" },
-          "instruction": { "en": "Answer the questions about what you found. Throw the used sand and salt in the trash, not down a sink.", "fil": "Sagutin ang mga tanong. Itapon sa basurahan ang ginamit na buhangin at asin, hindi sa lababo.", "hil": "Sabta ang mga pamangkot. Ipilak sa basurahan ang gin-gamit nga balas kag asin, indi sa lababo." },
+          "title": { "en": "Explain your results", "fil": "Ipaliwanag ang resulta" },
+          "instruction": { "en": "Answer the questions about what you found. Throw the used sand and salt in the trash, not down a sink.", "fil": "Sagutin ang mga tanong. Itapon sa basurahan ang ginamit na buhangin at asin, hindi sa lababo." },
           "reflections": ["refl-methods", "refl-why-not-filter"],
           "checks": []
         }
@@ -253,89 +246,89 @@
     "misconceptions": ["Filtering removes the salt from salt water", "Salt disappears when it dissolves", "The salt evaporates together with the water", "Sand dissolves if you stir long enough", "Clear water is always pure water"]
   },
   "kitGuide": [
-    { "item": { "en": "Clear plastic cups (2)", "fil": "Malinaw na plastik na baso (2)", "hil": "Matin-aw nga plastik nga baso (2)" }, "estimatedCostPHP": 10 },
-    { "item": { "en": "Iodized salt (small pack)", "fil": "Iodized na asin (maliit na pakete)", "hil": "Iodized nga asin (gamay nga pakete)" }, "estimatedCostPHP": 10 },
-    { "item": { "en": "Clean sand (a handful, from home or school)", "fil": "Malinis na buhangin (isang dakot, mula sa bahay o paaralan)", "hil": "Limpyo nga balas (isa ka kumo, halin sa balay ukon eskwelahan)" }, "estimatedCostPHP": 0 },
-    { "item": { "en": "Old handkerchief or cotton cloth", "fil": "Lumang panyo o telang koton", "hil": "Daan nga panyo ukon tela nga koton" }, "estimatedCostPHP": 0 },
-    { "item": { "en": "Plastic funnel (optional)", "fil": "Plastik na embudo (opsiyonal)", "hil": "Plastik nga embudo (opsiyonal)" }, "estimatedCostPHP": 20 }
+    { "item": { "en": "Clear plastic cups (2)", "fil": "Malinaw na plastik na baso (2)" }, "estimatedCostPHP": 10 },
+    { "item": { "en": "Iodized salt (small pack)", "fil": "Iodized na asin (maliit na pakete)" }, "estimatedCostPHP": 10 },
+    { "item": { "en": "Clean sand (a handful, from home or school)", "fil": "Malinis na buhangin (isang dakot, mula sa bahay o paaralan)" }, "estimatedCostPHP": 0 },
+    { "item": { "en": "Old handkerchief or cotton cloth", "fil": "Lumang panyo o telang koton" }, "estimatedCostPHP": 0 },
+    { "item": { "en": "Plastic funnel (optional)", "fil": "Plastik na embudo (opsiyonal)" }, "estimatedCostPHP": 20 }
   ],
   "challenges": [
     {
       "id": "missing-salt",
-      "title": { "en": "Where did Mika's salt go?", "fil": "Saan napunta ang asin ni Mika?", "hil": "Diin nagkadto ang asin ni Mika?" },
-      "story": { "en": "Mika's group wanted to get back both the sand and the salt, but their plan went wrong. Find the three mistakes.", "fil": "Gusto ng grupo ni Mika na makuha ulit ang buhangin at asin, pero nagkamali ang plano nila. Hanapin ang tatlong mali.", "hil": "Gusto sang grupo ni Mika nga makuha liwat ang balas kag asin, pero nasala ang ila plano. Pangitaa ang tatlo ka sala." },
-      "plan": { "en": "Plan: stir until the salt dissolves · let the sand settle · pour through cloth · thin layer in a dish in the sun · no tasting.", "fil": "Plano: haluin hanggang matunaw ang asin · hayaang lumubog ang buhangin · ibuhos sa tela · manipis na patong sa pinggan sa araw · bawal tumikim.", "hil": "Plano: kiwa-kiwaa tubtob matunaw ang asin · pabay-i nga maglubog ang balas · ibubo sa tela · manipis nga patong sa pinggan sa adlaw · indi pagtilaw." },
+      "title": { "en": "Where did Mika's salt go?", "fil": "Saan napunta ang asin ni Mika?" },
+      "story": { "en": "Mika's group wanted to get back both the sand and the salt, but their plan went wrong. Find the three mistakes.", "fil": "Gusto ng grupo ni Mika na makuha ulit ang buhangin at asin, pero nagkamali ang plano nila. Hanapin ang tatlong mali." },
+      "plan": { "en": "Plan: stir until the salt dissolves · let the sand settle · pour through cloth · thin layer in a dish in the sun · no tasting.", "fil": "Plano: haluin hanggang matunaw ang asin · hayaang lumubog ang buhangin · ibuhos sa tela · manipis na patong sa pinggan sa araw · bawal tumikim." },
       "scene": [
         {
           "id": "cup-a",
           "icon": "🥤",
-          "label": { "en": "Cup A", "fil": "Baso A", "hil": "Baso A" },
-          "detail": { "en": "Sand and salt just dropped into the water, not stirred, poured through the cloth right away", "fil": "Kalalagay lang ng buhangin at asin sa tubig, hindi hinalo, agad ibinuhos sa tela", "hil": "Bag-o lang ginbutang ang balas kag asin sa tubig, wala ginkiwa, ginbubo dayon sa tela" }
+          "label": { "en": "Cup A", "fil": "Baso A" },
+          "detail": { "en": "Sand and salt just dropped into the water, not stirred, poured through the cloth right away", "fil": "Kalalagay lang ng buhangin at asin sa tubig, hindi hinalo, agad ibinuhos sa tela" }
         },
         {
           "id": "cloth",
           "icon": "🧣",
-          "label": { "en": "Cloth", "fil": "Tela", "hil": "Tela" },
-          "detail": { "en": "Clean, thin handkerchief over Cup B", "fil": "Malinis at manipis na panyo sa ibabaw ng Baso B", "hil": "Limpyo kag manipis nga panyo sa ibabaw sang Baso B" }
+          "label": { "en": "Cloth", "fil": "Tela" },
+          "detail": { "en": "Clean, thin handkerchief over Cup B", "fil": "Malinis at manipis na panyo sa ibabaw ng Baso B" }
         },
         {
           "id": "cup-b",
           "icon": "🥛",
-          "label": { "en": "Cup B", "fil": "Baso B", "hil": "Baso B" },
-          "detail": { "en": "Catching the water that drips through", "fil": "Sinasalo ang tubig na tumutulo", "hil": "Ginasalo ang tubig nga nagatulo" }
+          "label": { "en": "Cup B", "fil": "Baso B" },
+          "detail": { "en": "Catching the water that drips through", "fil": "Sinasalo ang tubig na tumutulo" }
         },
         {
           "id": "dish",
           "icon": "🍳",
-          "label": { "en": "Dish", "fil": "Pinggan", "hil": "Pinggan" },
-          "detail": { "en": "On the stove over a flame to dry it quickly", "fil": "Nasa kalan, sa ibabaw ng apoy para mabilis matuyo", "hil": "Yara sa kalan, sa ibabaw sang kalayo para madasig mauga" }
+          "label": { "en": "Dish", "fil": "Pinggan" },
+          "detail": { "en": "On the stove over a flame to dry it quickly", "fil": "Nasa kalan, sa ibabaw ng apoy para mabilis matuyo" }
         },
         {
           "id": "mika",
           "icon": "👅",
-          "label": { "en": "Mika", "fil": "Si Mika", "hil": "Si Mika" },
-          "detail": { "en": "Tasting the water in Cup B to see if the salt is there", "fil": "Tinitikman ang tubig sa Baso B para malaman kung may asin", "hil": "Ginatilawan ang tubig sa Baso B para mahibal-an kon may asin" }
+          "label": { "en": "Mika", "fil": "Si Mika" },
+          "detail": { "en": "Tasting the water in Cup B to see if the salt is there", "fil": "Tinitikman ang tubig sa Baso B para malaman kung may asin" }
         },
         {
           "id": "funnel",
           "icon": "🔻",
-          "label": { "en": "Funnel", "fil": "Embudo", "hil": "Embudo" },
-          "detail": { "en": "Holding the cloth in place", "fil": "Humahawak sa tela", "hil": "Nagahawid sa tela" }
+          "label": { "en": "Funnel", "fil": "Embudo" },
+          "detail": { "en": "Holding the cloth in place", "fil": "Humahawak sa tela" }
         }
       ],
       "bugs": [
         {
           "id": "bug-no-stir",
           "item": "cup-a",
-          "clue": { "en": "Salt can only pass through the cloth if it has dissolved first.", "fil": "Makakalusot lang sa tela ang asin kung natunaw na ito.", "hil": "Makalusot lang sa tela ang asin kon natunaw na ini." },
+          "clue": { "en": "Salt can only pass through the cloth if it has dissolved first.", "fil": "Makakalusot lang sa tela ang asin kung natunaw na ito." },
           "options": [
-            { "id": "a", "text": { "en": "Stir until the salt dissolves, then let the sand settle before pouring", "fil": "Haluin hanggang matunaw ang asin, saka hayaang lumubog ang buhangin bago ibuhos", "hil": "Kiwa-kiwaa tubtob matunaw ang asin, dayon pabay-i nga maglubog ang balas antes ibubo" } },
-            { "id": "b", "text": { "en": "Pour faster so the salt goes through", "fil": "Ibuhos nang mas mabilis para lumusot ang asin", "hil": "Ibubo sing mas madasig para maglusot ang asin" } }
+            { "id": "a", "text": { "en": "Stir until the salt dissolves, then let the sand settle before pouring", "fil": "Haluin hanggang matunaw ang asin, saka hayaang lumubog ang buhangin bago ibuhos" } },
+            { "id": "b", "text": { "en": "Pour faster so the salt goes through", "fil": "Ibuhos nang mas mabilis para lumusot ang asin" } }
           ],
           "answer": "a",
-          "why": { "en": "Undissolved salt grains get caught on the cloth with the sand. Dissolved salt passes through with the water, so stir first. Letting the sand settle also keeps most of it in Cup A.", "fil": "Naiipit sa tela kasama ng buhangin ang butil ng asin na hindi pa natunaw. Lumulusot kasama ng tubig ang natunaw na asin, kaya haluin muna. Kapag pinalubog ang buhangin, maiiwan ang karamihan nito sa Baso A.", "hil": "Nasab-it sa tela upod sang balas ang liso sang asin nga wala pa natunaw. Nagalusot upod sang tubig ang natunaw nga asin, gani kiwa-kiwaa anay. Kon ginpalubog ang balas, mabilin ang kalabanan sini sa Baso A." }
+          "why": { "en": "Undissolved salt grains get caught on the cloth with the sand. Dissolved salt passes through with the water, so stir first. Letting the sand settle also keeps most of it in Cup A.", "fil": "Naiipit sa tela kasama ng buhangin ang butil ng asin na hindi pa natunaw. Lumulusot kasama ng tubig ang natunaw na asin, kaya haluin muna. Kapag pinalubog ang buhangin, maiiwan ang karamihan nito sa Baso A." }
         },
         {
           "id": "bug-stove",
           "item": "dish",
-          "clue": { "en": "Someone is breaking a safety rule about heat.", "fil": "May lumalabag sa panuntunan tungkol sa init.", "hil": "May nagalapas sa pagsulundan parte sa init." },
+          "clue": { "en": "Someone is breaking a safety rule about heat.", "fil": "May lumalabag sa panuntunan tungkol sa init." },
           "options": [
-            { "id": "a", "text": { "en": "Turn the flame up to finish sooner", "fil": "Lakasan ang apoy para mas mabilis", "hil": "Pabaskugon ang kalayo para mas madasig" } },
-            { "id": "b", "text": { "en": "Put a thin layer in the dish and leave it in the sun", "fil": "Maglagay ng manipis na patong sa pinggan at iwan sa araw", "hil": "Magbutang sang manipis nga patong sa pinggan kag ibilin sa adlaw" } }
+            { "id": "a", "text": { "en": "Turn the flame up to finish sooner", "fil": "Lakasan ang apoy para mas mabilis" } },
+            { "id": "b", "text": { "en": "Put a thin layer in the dish and leave it in the sun", "fil": "Maglagay ng manipis na patong sa pinggan at iwan sa araw" } }
           ],
           "answer": "b",
-          "why": { "en": "Students must not use a stove or flame. Hot salt can spit and burn. The sun evaporates a thin layer of water safely in a day or two.", "fil": "Hindi puwedeng gumamit ng kalan o apoy ang mga estudyante. Puwedeng tumilamsik at makapaso ang mainit na asin. Ligtas na pinasisingaw ng araw ang manipis na patong ng tubig sa isa o dalawang araw.", "hil": "Indi pwede maggamit sang kalan ukon kalayo ang mga estudyante. Mahimo magtilamsik kag makapaso ang mainit nga asin. Luwas nga ginapa-alisngaw sang adlaw ang manipis nga patong sang tubig sa isa ukon duha ka adlaw." }
+          "why": { "en": "Students must not use a stove or flame. Hot salt can spit and burn. The sun evaporates a thin layer of water safely in a day or two.", "fil": "Hindi puwedeng gumamit ng kalan o apoy ang mga estudyante. Puwedeng tumilamsik at makapaso ang mainit na asin. Ligtas na pinasisingaw ng araw ang manipis na patong ng tubig sa isa o dalawang araw." }
         },
         {
           "id": "bug-taste",
           "item": "mika",
-          "clue": { "en": "There is a safe way to show the salt is still in the water.", "fil": "May ligtas na paraan para ipakitang nasa tubig pa ang asin.", "hil": "May luwas nga paagi para ipakita nga yara pa sa tubig ang asin." },
+          "clue": { "en": "There is a safe way to show the salt is still in the water.", "fil": "May ligtas na paraan para ipakitang nasa tubig pa ang asin." },
           "options": [
-            { "id": "a", "text": { "en": "Taste it again to be sure", "fil": "Tikman ulit para sigurado", "hil": "Tilawi liwat para sigurado" } },
-            { "id": "b", "text": { "en": "Evaporate a little in the sun and look for salt crystals", "fil": "Pasingawin ang kaunti sa araw at hanapin ang kristal ng asin", "hil": "Pa-alisngawa ang gamay sa adlaw kag pangitaa ang kristal sang asin" } }
+            { "id": "a", "text": { "en": "Taste it again to be sure", "fil": "Tikman ulit para sigurado" } },
+            { "id": "b", "text": { "en": "Evaporate a little in the sun and look for salt crystals", "fil": "Pasingawin ang kaunti sa araw at hanapin ang kristal ng asin" } }
           ],
           "answer": "b",
-          "why": { "en": "Never taste anything in a science activity: the sand and cloth may carry germs. Crystals left after evaporation prove the salt was in the water.", "fil": "Huwag tumikim ng kahit ano sa science activity: baka may mikrobyo ang buhangin at tela. Ang kristal na naiwan pagkatapos sumingaw ang tubig ang patunay na nasa tubig ang asin.", "hil": "Indi pagtilaw sang bisan ano sa science activity: basi may mikrobyo ang balas kag tela. Ang kristal nga nabilin pagkatapos mag-alisngaw ang tubig amo ang pamatuod nga yara sa tubig ang asin." }
+          "why": { "en": "Never taste anything in a science activity: the sand and cloth may carry germs. Crystals left after evaporation prove the salt was in the water.", "fil": "Huwag tumikim ng kahit ano sa science activity: baka may mikrobyo ang buhangin at tela. Ang kristal na naiwan pagkatapos sumingaw ang tubig ang patunay na nasa tubig ang asin." }
         }
       ]
     }

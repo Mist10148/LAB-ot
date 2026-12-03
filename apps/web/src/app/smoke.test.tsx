@@ -40,12 +40,13 @@ describe('page smoke tests', () => {
 
   it('switching language translates the UI', () => {
     renderAt('/lessons')
-    useSettings.getState().setLocale('hil')
-    return screen.findByText('Mga Leksyon')
+    useSettings.getState().setLocale('fil')
+    return screen.findByText('Mga Aralin')
   })
 
   it('settings renders language options', () => {
     renderAt('/settings')
-    expect(screen.getAllByText('Hiligaynon').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Filipino').length).toBeGreaterThan(0)
+    expect(screen.queryByText('Hiligaynon')).toBeNull()
   })
 })

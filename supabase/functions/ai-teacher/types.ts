@@ -1,7 +1,18 @@
 // Shared types for the ai-teacher Edge Function. Kept free of Deno APIs so the
 // prompt builder can be unit-tested from the web app (vitest).
 
-export type Locale = 'en' | 'fil' | 'hil'
+export type Locale = 'en' | 'fil'
+export const LOCALES: readonly Locale[] = ['en', 'fil']
+
+/**
+ * Hiligaynon was removed; an older installed app may still send 'hil'. Answer it in
+ * Filipino instead of rejecting the request.
+ */
+export function normalizeLanguage<T extends { language?: unknown }>(body: T): T {
+  if (body && typeof body === 'object' && body.language === 'hil')
+    return { ...body, language: 'fil' }
+  return body
+}
 export type HintLevel = 'strict' | 'balanced' | 'supportive'
 
 export interface TutorTurn {

@@ -22,9 +22,9 @@ const payload = (over: Partial<TutorPayload> = {}): TutorPayload => ({
   mode: 'improvised',
   stepId: 'do-a',
   stepTitle: 'Cup A: calamansi',
-  language: 'hil',
+  language: 'fil',
   hintLevel: 'balanced',
-  question: 'Ngaa wala nagbag-o ang kolor?',
+  question: 'Bakit hindi nagbago ang kulay?',
   detectedObjects: [{ class: 'cup', count: 5 }],
   virtualObjects: [],
   failedRules: [{ ruleId: 'cupA-acidic', message: 'Cup A is not pink yet.' }],
@@ -47,7 +47,7 @@ describe('hintRung', () => {
 describe('buildSystemPrompt', () => {
   it('grounds the prompt in the actual setup and language', () => {
     const s = buildSystemPrompt(payload())
-    expect(s).toContain('Hiligaynon')
+    expect(s).toContain('Filipino')
     expect(s).toContain('cup x5')
     expect(s).toContain('Cup A is not pink yet.')
     expect(s).toContain('cupA: purple')

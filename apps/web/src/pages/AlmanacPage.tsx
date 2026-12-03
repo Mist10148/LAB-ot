@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/ui/page'
 import { Progress } from '@/components/ui/progress'
 import { Segmented } from '@/components/ui/segmented'
 import { almanac, materialsFile, tr } from '@/content'
+import type { Locale } from '@/content/types'
 import type { Material } from '@/content/types'
 import { useChallenge } from '@/features/challenge/useChallenge'
 import { useSettings } from '@/lib/settings'
@@ -17,7 +18,7 @@ type Filter = 'all' | 'found' | 'missing'
 
 /**
  * Lab Almanac (ASSESSMENT §7.8): a collection of the materials the group has found,
- * each with its name in English, Filipino and Hiligaynon, its lab role and a fact.
+ * each with its name in English and Filipino, its lab role and a fact.
  */
 export function AlmanacPage() {
   const { t } = useTranslation()
@@ -71,15 +72,7 @@ export function AlmanacPage() {
   )
 }
 
-function AlmanacCard({
-  m,
-  found,
-  locale,
-}: {
-  m: Material
-  found: boolean
-  locale: 'en' | 'fil' | 'hil'
-}) {
+function AlmanacCard({ m, found, locale }: { m: Material; found: boolean; locale: Locale }) {
   const { t } = useTranslation()
   const fact = almanac.facts[m.id]
   if (!found)
@@ -105,9 +98,9 @@ function AlmanacCard({
         </span>
         <div className="min-w-0">
           <p className="font-bold leading-tight">{tr(m.name, locale)}</p>
-          {/* The same word in all three languages: vocabulary as you collect. */}
+          {/* The same word in the other language: vocabulary as you collect. */}
           <p className="text-xs text-ink-muted">
-            {(['en', 'fil', 'hil'] as const)
+            {(['en', 'fil'] as const)
               .filter((l) => l !== locale)
               .map((l) => `${l.toUpperCase()}: ${tr(m.name, l)}`)
               .join(' · ')}

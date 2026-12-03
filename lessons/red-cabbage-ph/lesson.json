@@ -2,11 +2,10 @@
   "$comment": "Red cabbage pH indicator lesson. See docs/modules/red-cabbage-ph.md. FIL/HIL text is a first draft for native-speaker review. Color rgb values are placeholders to be calibrated with our own extract (P3-06).",
   "id": "red-cabbage-ph",
   "version": 2,
-  "title": { "en": "Natural pH Indicator: Red Cabbage", "fil": "Natural na pH Indicator: Pulang Repolyo", "hil": "Natural nga pH Indicator: Pula nga Repolyo" },
+  "title": { "en": "Natural pH Indicator: Red Cabbage", "fil": "Natural na pH Indicator: Pulang Repolyo" },
   "summary": {
     "en": "Use red cabbage extract to find out which household liquids are acids and which are bases.",
-    "fil": "Gamitin ang katas ng pulang repolyo para malaman kung aling likido sa bahay ang asido at alin ang base.",
-    "hil": "Gamita ang duga sang pula nga repolyo para mahibal-an kon diin nga likido sa balay ang asido kag diin ang base."
+    "fil": "Gamitin ang katas ng pulang repolyo para malaman kung aling likido sa bahay ang asido at alin ang base."
   },
   "subject": "chemistry",
   "gradeLevels": [7, 10],
@@ -17,25 +16,25 @@
     { "framework": "K12-MELC", "grade": 7, "code": "S7MT-Ii-6", "text": { "en": "Investigate properties of acidic and basic mixtures using natural indicators" } }
   ],
   "materials": [
-    { "id": "container", "materialIds": ["container_clear"], "name": { "en": "Clear cups (A to E)", "fil": "Malinaw na baso (A hanggang E)", "hil": "Matin-aw nga baso (A tubtob E)" }, "quantity": 5, "required": true },
-    { "id": "extract", "materialIds": ["red_cabbage"], "name": { "en": "Red cabbage extract", "fil": "Katas ng pulang repolyo", "hil": "Duga sang pula nga repolyo" }, "quantity": 1, "required": true },
-    { "id": "acid1", "materialIds": ["citrus"], "name": { "en": "Calamansi juice", "fil": "Katas ng kalamansi", "hil": "Duga sang lemonsito" }, "quantity": 1, "required": false },
-    { "id": "acid2", "materialIds": ["vinegar"], "name": { "en": "Vinegar", "fil": "Suka", "hil": "Suka" }, "quantity": 1, "required": true },
-    { "id": "neutral", "materialIds": ["water"], "name": { "en": "Clean water", "fil": "Malinis na tubig", "hil": "Limpyo nga tubig" }, "quantity": 1, "required": true },
-    { "id": "base1", "materialIds": ["baking_soda"], "name": { "en": "Baking soda solution", "fil": "Tubig na may baking soda", "hil": "Tubig nga may baking soda" }, "quantity": 1, "required": true },
-    { "id": "base2", "materialIds": ["soap"], "name": { "en": "Laundry soap solution", "fil": "Tubig na may sabong panlaba", "hil": "Tubig nga may habon panglaba" }, "quantity": 1, "required": false },
-    { "id": "stirrer", "materialIds": ["spoon"], "name": { "en": "Spoon or dropper", "fil": "Kutsara o dropper", "hil": "Kutsara ukon dropper" }, "quantity": 1, "required": false },
-    { "id": "card", "materialIds": ["reference_card"], "name": { "en": "White paper or reference card", "fil": "Puting papel o reference card", "hil": "Puti nga papel ukon reference card" }, "quantity": 1, "required": false }
+    { "id": "container", "materialIds": ["container_clear"], "name": { "en": "Clear cups (A to E)", "fil": "Malinaw na baso (A hanggang E)" }, "quantity": 5, "required": true },
+    { "id": "extract", "materialIds": ["red_cabbage"], "name": { "en": "Red cabbage extract", "fil": "Katas ng pulang repolyo" }, "quantity": 1, "required": true },
+    { "id": "acid1", "materialIds": ["citrus"], "name": { "en": "Calamansi juice", "fil": "Katas ng kalamansi" }, "quantity": 1, "required": false },
+    { "id": "acid2", "materialIds": ["vinegar"], "name": { "en": "Vinegar", "fil": "Suka" }, "quantity": 1, "required": true },
+    { "id": "neutral", "materialIds": ["water"], "name": { "en": "Clean water", "fil": "Malinis na tubig" }, "quantity": 1, "required": true },
+    { "id": "base1", "materialIds": ["baking_soda"], "name": { "en": "Baking soda solution", "fil": "Tubig na may baking soda" }, "quantity": 1, "required": true },
+    { "id": "base2", "materialIds": ["soap"], "name": { "en": "Laundry soap solution", "fil": "Tubig na may sabong panlaba" }, "quantity": 1, "required": false },
+    { "id": "stirrer", "materialIds": ["spoon"], "name": { "en": "Spoon or dropper", "fil": "Kutsara o dropper" }, "quantity": 1, "required": false },
+    { "id": "card", "materialIds": ["reference_card"], "name": { "en": "White paper or reference card", "fil": "Puting papel o reference card" }, "quantity": 1, "required": false }
   ],
   "colorTable": [
-    { "label": "red", "name": { "en": "Red", "fil": "Pula", "hil": "Pula" }, "phRange": "1-2", "rgb": [190, 30, 60], "class": "acidic" },
-    { "label": "red_pink", "name": { "en": "Pink-red", "fil": "Rosas-pula", "hil": "Rosas-pula" }, "phRange": "3-4", "rgb": [215, 70, 130], "class": "acidic" },
-    { "label": "violet", "name": { "en": "Violet", "fil": "Lila", "hil": "Lila" }, "phRange": "5-6", "rgb": [140, 60, 150], "class": "acidic" },
-    { "label": "purple", "name": { "en": "Purple", "fil": "Ube", "hil": "Ube" }, "phRange": "7", "rgb": [100, 55, 140], "class": "neutral" },
-    { "label": "blue", "name": { "en": "Blue", "fil": "Asul", "hil": "Asul" }, "phRange": "8", "rgb": [55, 75, 165], "class": "basic" },
-    { "label": "blue_green", "name": { "en": "Blue-green", "fil": "Asul-berde", "hil": "Asul-berde" }, "phRange": "9-10", "rgb": [40, 125, 140], "class": "basic" },
-    { "label": "green", "name": { "en": "Green", "fil": "Berde", "hil": "Berde" }, "phRange": "11-12", "rgb": [70, 145, 70], "class": "basic" },
-    { "label": "yellow", "name": { "en": "Yellow", "fil": "Dilaw", "hil": "Dalag" }, "phRange": "13-14", "rgb": [205, 195, 70], "class": "basic" }
+    { "label": "red", "name": { "en": "Red", "fil": "Pula" }, "phRange": "1-2", "rgb": [190, 30, 60], "class": "acidic" },
+    { "label": "red_pink", "name": { "en": "Pink-red", "fil": "Rosas-pula" }, "phRange": "3-4", "rgb": [215, 70, 130], "class": "acidic" },
+    { "label": "violet", "name": { "en": "Violet", "fil": "Lila" }, "phRange": "5-6", "rgb": [140, 60, 150], "class": "acidic" },
+    { "label": "purple", "name": { "en": "Purple", "fil": "Ube" }, "phRange": "7", "rgb": [100, 55, 140], "class": "neutral" },
+    { "label": "blue", "name": { "en": "Blue", "fil": "Asul" }, "phRange": "8", "rgb": [55, 75, 165], "class": "basic" },
+    { "label": "blue_green", "name": { "en": "Blue-green", "fil": "Asul-berde" }, "phRange": "9-10", "rgb": [40, 125, 140], "class": "basic" },
+    { "label": "green", "name": { "en": "Green", "fil": "Berde" }, "phRange": "11-12", "rgb": [70, 145, 70], "class": "basic" },
+    { "label": "yellow", "name": { "en": "Yellow", "fil": "Dilaw" }, "phRange": "13-14", "rgb": [205, 195, 70], "class": "basic" }
   ],
   "colorGuide": {
     "white": { "x": 0.1, "y": 0.08, "w": 0.8, "h": 0.14 },
@@ -51,108 +50,108 @@
     {
       "id": "pred-A",
       "type": "color_choice",
-      "prompt": { "en": "Cup A gets calamansi juice. What color will it turn?", "fil": "Lalagyan ng katas ng kalamansi ang Cup A. Anong kulay ang lalabas?", "hil": "Butangan sang duga sang lemonsito ang Cup A. Ano nga kolor ang magguwa?" },
+      "prompt": { "en": "Cup A gets calamansi juice. What color will it turn?", "fil": "Lalagyan ng katas ng kalamansi ang Cup A. Anong kulay ang lalabas?" },
       "options": [
-        { "id": "red_pink", "label": { "en": "Pink-red", "fil": "Rosas-pula", "hil": "Rosas-pula" }, "color": "#d74682" },
-        { "id": "purple", "label": { "en": "Stays purple", "fil": "Ube pa rin", "hil": "Ube gihapon" }, "color": "#64378c" },
-        { "id": "blue", "label": { "en": "Blue", "fil": "Asul", "hil": "Asul" }, "color": "#374ba5" },
-        { "id": "green", "label": { "en": "Green", "fil": "Berde", "hil": "Berde" }, "color": "#469146" }
+        { "id": "red_pink", "label": { "en": "Pink-red", "fil": "Rosas-pula" }, "color": "#d74682" },
+        { "id": "purple", "label": { "en": "Stays purple", "fil": "Ube pa rin" }, "color": "#64378c" },
+        { "id": "blue", "label": { "en": "Blue", "fil": "Asul" }, "color": "#374ba5" },
+        { "id": "green", "label": { "en": "Green", "fil": "Berde" }, "color": "#469146" }
       ],
       "answer": "red_pink",
-      "explain": { "en": "Calamansi juice is an acid. Acids turn red cabbage indicator pink to red.", "fil": "Asido ang katas ng kalamansi. Ginagawang rosas o pula ng asido ang indicator.", "hil": "Asido ang duga sang lemonsito. Ginahimo sang asido nga rosas ukon pula ang indicator." }
+      "explain": { "en": "Calamansi juice is an acid. Acids turn red cabbage indicator pink to red.", "fil": "Asido ang katas ng kalamansi. Ginagawang rosas o pula ng asido ang indicator." }
     },
     {
       "id": "pred-B",
       "type": "color_choice",
-      "prompt": { "en": "Cup B gets vinegar. What color will it turn?", "fil": "Lalagyan ng suka ang Cup B. Anong kulay ang lalabas?", "hil": "Butangan sang suka ang Cup B. Ano nga kolor ang magguwa?" },
+      "prompt": { "en": "Cup B gets vinegar. What color will it turn?", "fil": "Lalagyan ng suka ang Cup B. Anong kulay ang lalabas?" },
       "options": [
-        { "id": "red_pink", "label": { "en": "Pink-red", "fil": "Rosas-pula", "hil": "Rosas-pula" }, "color": "#d74682" },
-        { "id": "purple", "label": { "en": "Stays purple", "fil": "Ube pa rin", "hil": "Ube gihapon" }, "color": "#64378c" },
-        { "id": "blue", "label": { "en": "Blue", "fil": "Asul", "hil": "Asul" }, "color": "#374ba5" },
-        { "id": "green", "label": { "en": "Green", "fil": "Berde", "hil": "Berde" }, "color": "#469146" }
+        { "id": "red_pink", "label": { "en": "Pink-red", "fil": "Rosas-pula" }, "color": "#d74682" },
+        { "id": "purple", "label": { "en": "Stays purple", "fil": "Ube pa rin" }, "color": "#64378c" },
+        { "id": "blue", "label": { "en": "Blue", "fil": "Asul" }, "color": "#374ba5" },
+        { "id": "green", "label": { "en": "Green", "fil": "Berde" }, "color": "#469146" }
       ],
       "answer": "red_pink",
-      "explain": { "en": "Vinegar is an acid too, so it also turns the indicator pink-red.", "fil": "Asido rin ang suka kaya nagiging rosas-pula rin ang indicator.", "hil": "Asido man ang suka gani nangin rosas-pula man ang indicator." }
+      "explain": { "en": "Vinegar is an acid too, so it also turns the indicator pink-red.", "fil": "Asido rin ang suka kaya nagiging rosas-pula rin ang indicator." }
     },
     {
       "id": "pred-C",
       "type": "color_choice",
-      "prompt": { "en": "Cup C gets clean water. What color will it be?", "fil": "Lalagyan ng malinis na tubig ang Cup C. Anong kulay ito?", "hil": "Butangan sang limpyo nga tubig ang Cup C. Ano nga kolor ini?" },
+      "prompt": { "en": "Cup C gets clean water. What color will it be?", "fil": "Lalagyan ng malinis na tubig ang Cup C. Anong kulay ito?" },
       "options": [
-        { "id": "red_pink", "label": { "en": "Pink-red", "fil": "Rosas-pula", "hil": "Rosas-pula" }, "color": "#d74682" },
-        { "id": "purple", "label": { "en": "Stays purple", "fil": "Ube pa rin", "hil": "Ube gihapon" }, "color": "#64378c" },
-        { "id": "blue", "label": { "en": "Blue", "fil": "Asul", "hil": "Asul" }, "color": "#374ba5" },
-        { "id": "green", "label": { "en": "Green", "fil": "Berde", "hil": "Berde" }, "color": "#469146" }
+        { "id": "red_pink", "label": { "en": "Pink-red", "fil": "Rosas-pula" }, "color": "#d74682" },
+        { "id": "purple", "label": { "en": "Stays purple", "fil": "Ube pa rin" }, "color": "#64378c" },
+        { "id": "blue", "label": { "en": "Blue", "fil": "Asul" }, "color": "#374ba5" },
+        { "id": "green", "label": { "en": "Green", "fil": "Berde" }, "color": "#469146" }
       ],
       "answer": "purple",
-      "explain": { "en": "Water is neutral, so the indicator stays purple.", "fil": "Neutral ang tubig kaya nananatiling ube ang indicator.", "hil": "Neutral ang tubig gani nagapabilin nga ube ang indicator." }
+      "explain": { "en": "Water is neutral, so the indicator stays purple.", "fil": "Neutral ang tubig kaya nananatiling ube ang indicator." }
     },
     {
       "id": "pred-D",
       "type": "color_choice",
-      "prompt": { "en": "Cup D gets baking soda solution. What color will it turn?", "fil": "Lalagyan ng baking soda ang Cup D. Anong kulay ang lalabas?", "hil": "Butangan sang baking soda ang Cup D. Ano nga kolor ang magguwa?" },
+      "prompt": { "en": "Cup D gets baking soda solution. What color will it turn?", "fil": "Lalagyan ng baking soda ang Cup D. Anong kulay ang lalabas?" },
       "options": [
-        { "id": "red_pink", "label": { "en": "Pink-red", "fil": "Rosas-pula", "hil": "Rosas-pula" }, "color": "#d74682" },
-        { "id": "purple", "label": { "en": "Stays purple", "fil": "Ube pa rin", "hil": "Ube gihapon" }, "color": "#64378c" },
-        { "id": "blue", "label": { "en": "Blue / blue-green", "fil": "Asul / asul-berde", "hil": "Asul / asul-berde" }, "color": "#287d8c" },
-        { "id": "green", "label": { "en": "Green", "fil": "Berde", "hil": "Berde" }, "color": "#469146" }
+        { "id": "red_pink", "label": { "en": "Pink-red", "fil": "Rosas-pula" }, "color": "#d74682" },
+        { "id": "purple", "label": { "en": "Stays purple", "fil": "Ube pa rin" }, "color": "#64378c" },
+        { "id": "blue", "label": { "en": "Blue / blue-green", "fil": "Asul / asul-berde" }, "color": "#287d8c" },
+        { "id": "green", "label": { "en": "Green", "fil": "Berde" }, "color": "#469146" }
       ],
       "answer": "blue",
-      "explain": { "en": "Baking soda is a weak base (about pH 8). Weak bases turn the indicator blue.", "fil": "Mahinang base ang baking soda (mga pH 8). Ginagawang asul ng mahinang base ang indicator.", "hil": "Maluya nga base ang baking soda (mga pH 8). Ginahimo nga asul sang maluya nga base ang indicator." }
+      "explain": { "en": "Baking soda is a weak base (about pH 8). Weak bases turn the indicator blue.", "fil": "Mahinang base ang baking soda (mga pH 8). Ginagawang asul ng mahinang base ang indicator." }
     },
     {
       "id": "pred-E",
       "type": "color_choice",
-      "prompt": { "en": "Cup E gets laundry soap solution. What color will it turn?", "fil": "Lalagyan ng sabon ang Cup E. Anong kulay ang lalabas?", "hil": "Butangan sang habon ang Cup E. Ano nga kolor ang magguwa?" },
+      "prompt": { "en": "Cup E gets laundry soap solution. What color will it turn?", "fil": "Lalagyan ng sabon ang Cup E. Anong kulay ang lalabas?" },
       "options": [
-        { "id": "red_pink", "label": { "en": "Pink-red", "fil": "Rosas-pula", "hil": "Rosas-pula" }, "color": "#d74682" },
-        { "id": "purple", "label": { "en": "Stays purple", "fil": "Ube pa rin", "hil": "Ube gihapon" }, "color": "#64378c" },
-        { "id": "blue", "label": { "en": "Blue", "fil": "Asul", "hil": "Asul" }, "color": "#374ba5" },
-        { "id": "green", "label": { "en": "Green", "fil": "Berde", "hil": "Berde" }, "color": "#469146" }
+        { "id": "red_pink", "label": { "en": "Pink-red", "fil": "Rosas-pula" }, "color": "#d74682" },
+        { "id": "purple", "label": { "en": "Stays purple", "fil": "Ube pa rin" }, "color": "#64378c" },
+        { "id": "blue", "label": { "en": "Blue", "fil": "Asul" }, "color": "#374ba5" },
+        { "id": "green", "label": { "en": "Green", "fil": "Berde" }, "color": "#469146" }
       ],
       "answer": "green",
-      "explain": { "en": "Laundry soap is a stronger base than baking soda (about pH 10), so it turns the indicator blue-green to green. Mild dish liquid is nearly neutral and may only turn it blue.", "fil": "Mas malakas na base ang sabong panlaba kaysa baking soda (mga pH 10), kaya nagiging asul-berde o berde ang indicator. Halos neutral ang dishwashing liquid kaya baka asul lang.", "hil": "Mas makusog nga base ang habon panglaba sangsa baking soda (mga pH 10), gani nangin asul-berde ukon berde ang indicator. Halos neutral ang dishwashing liquid gani basi asul lang." }
+      "explain": { "en": "Laundry soap is a stronger base than baking soda (about pH 10), so it turns the indicator blue-green to green. Mild dish liquid is nearly neutral and may only turn it blue.", "fil": "Mas malakas na base ang sabong panlaba kaysa baking soda (mga pH 10), kaya nagiging asul-berde o berde ang indicator. Halos neutral ang dishwashing liquid kaya baka asul lang." }
     }
   ],
   "reflections": [
     {
       "id": "refl-acids",
       "type": "multi",
-      "prompt": { "en": "Which liquids are acids?", "fil": "Alin ang mga asido?", "hil": "Diin ang mga asido?" },
+      "prompt": { "en": "Which liquids are acids?", "fil": "Alin ang mga asido?" },
       "options": [
-        { "id": "A", "label": { "en": "A: Calamansi", "fil": "A: Kalamansi", "hil": "A: Lemonsito" } },
-        { "id": "B", "label": { "en": "B: Vinegar", "fil": "B: Suka", "hil": "B: Suka" } },
-        { "id": "C", "label": { "en": "C: Water", "fil": "C: Tubig", "hil": "C: Tubig" } },
-        { "id": "D", "label": { "en": "D: Baking soda", "fil": "D: Baking soda", "hil": "D: Baking soda" } },
-        { "id": "E", "label": { "en": "E: Soap", "fil": "E: Sabon", "hil": "E: Habon" } }
+        { "id": "A", "label": { "en": "A: Calamansi", "fil": "A: Kalamansi" } },
+        { "id": "B", "label": { "en": "B: Vinegar", "fil": "B: Suka" } },
+        { "id": "C", "label": { "en": "C: Water", "fil": "C: Tubig" } },
+        { "id": "D", "label": { "en": "D: Baking soda", "fil": "D: Baking soda" } },
+        { "id": "E", "label": { "en": "E: Soap", "fil": "E: Sabon" } }
       ],
       "answer": ["A", "B"]
     },
     {
       "id": "refl-bases",
       "type": "multi",
-      "prompt": { "en": "Which liquids are bases?", "fil": "Alin ang mga base?", "hil": "Diin ang mga base?" },
+      "prompt": { "en": "Which liquids are bases?", "fil": "Alin ang mga base?" },
       "options": [
-        { "id": "A", "label": { "en": "A: Calamansi", "fil": "A: Kalamansi", "hil": "A: Lemonsito" } },
-        { "id": "B", "label": { "en": "B: Vinegar", "fil": "B: Suka", "hil": "B: Suka" } },
-        { "id": "C", "label": { "en": "C: Water", "fil": "C: Tubig", "hil": "C: Tubig" } },
-        { "id": "D", "label": { "en": "D: Baking soda", "fil": "D: Baking soda", "hil": "D: Baking soda" } },
-        { "id": "E", "label": { "en": "E: Soap", "fil": "E: Sabon", "hil": "E: Habon" } }
+        { "id": "A", "label": { "en": "A: Calamansi", "fil": "A: Kalamansi" } },
+        { "id": "B", "label": { "en": "B: Vinegar", "fil": "B: Suka" } },
+        { "id": "C", "label": { "en": "C: Water", "fil": "C: Tubig" } },
+        { "id": "D", "label": { "en": "D: Baking soda", "fil": "D: Baking soda" } },
+        { "id": "E", "label": { "en": "E: Soap", "fil": "E: Sabon" } }
       ],
       "answer": ["D", "E"]
     },
     {
       "id": "refl-water",
       "type": "short",
-      "prompt": { "en": "Why do you think water did not change the color?", "fil": "Sa tingin mo, bakit hindi binago ng tubig ang kulay?", "hil": "Sa imo panan-aw, ngaa wala ginbag-o sang tubig ang kolor?" }
+      "prompt": { "en": "Why do you think water did not change the color?", "fil": "Sa tingin mo, bakit hindi binago ng tubig ang kulay?" }
     }
   ],
   "safety": {
     "notes": {
-      "no-taste": { "text": { "en": "Never taste or drink any solution.", "fil": "Huwag tikman o inumin ang anumang solusyon.", "hil": "Indi pagtilawan ukon pag-inumon ang bisan ano nga solusyon." }, "icon": "🚫👅" },
-      "wipe-spills": { "text": { "en": "Wipe spills right away.", "fil": "Punasan agad ang natapon.", "hil": "Punasan dayon ang natuga." }, "icon": "🧻" },
-      "hot-water": { "text": { "en": "Only the teacher handles hot water.", "fil": "Ang guro lang ang hahawak ng mainit na tubig.", "hil": "Ang maestra lang ang maghawid sang mainit nga tubig." }, "icon": "♨️", "teacherOnly": true },
-      "no-bleach": { "text": { "en": "Never use bleach or other cleaners in this lesson.", "fil": "Huwag gumamit ng bleach o ibang panlinis.", "hil": "Indi paggamit sang bleach ukon iban nga panlimpyo." }, "icon": "⛔" }
+      "no-taste": { "text": { "en": "Never taste or drink any solution.", "fil": "Huwag tikman o inumin ang anumang solusyon." }, "icon": "🚫👅" },
+      "wipe-spills": { "text": { "en": "Wipe spills right away.", "fil": "Punasan agad ang natapon." }, "icon": "🧻" },
+      "hot-water": { "text": { "en": "Only the teacher handles hot water.", "fil": "Ang guro lang ang hahawak ng mainit na tubig." }, "icon": "♨️", "teacherOnly": true },
+      "no-bleach": { "text": { "en": "Never use bleach or other cleaners in this lesson.", "fil": "Huwag gumamit ng bleach o ibang panlinis." }, "icon": "⛔" }
     },
     "forbidden": ["bleach_bottle"]
   },
@@ -162,60 +161,55 @@
       "steps": [
         {
           "id": "prep-cups",
-          "title": { "en": "Set up five cups", "fil": "Ihanda ang limang baso", "hil": "Ihanda ang lima ka baso" },
+          "title": { "en": "Set up five cups", "fil": "Ihanda ang limang baso" },
           "instruction": {
             "en": "Label five clear cups A, B, C, D, E. Line them up in front of a white paper or card.",
-            "fil": "Lagyan ng label ang limang malinaw na baso: A, B, C, D, E. Ihanay ang mga ito sa harap ng puting papel.",
-            "hil": "Butangi sang label ang lima ka matin-aw nga baso: A, B, C, D, E. Ihanay ini sa atubangan sang puti nga papel."
+            "fil": "Lagyan ng label ang limang malinaw na baso: A, B, C, D, E. Ihanay ang mga ito sa harap ng puting papel."
           },
           "materials": ["container", "card"],
           "checks": [
-            { "id": "cups-count", "type": "count", "material": "container", "min": 5, "fail": { "en": "I can see fewer than 5 cups. Move the phone back so all cups are in view.", "fil": "Kulang sa 5 ang nakikita kong baso. Ilayo nang kaunti ang phone.", "hil": "Kulang sa 5 ang nakita ko nga baso. Ilayo gamay ang phone." } }
+            { "id": "cups-count", "type": "count", "material": "container", "min": 5, "fail": { "en": "I can see fewer than 5 cups. Move the phone back so all cups are in view.", "fil": "Kulang sa 5 ang nakikita kong baso. Ilayo nang kaunti ang phone." } }
           ],
           "offlineHints": {
             "cups-count": {
               "en": ["Are all five cups inside the camera view?", "Hold the phone higher and keep the cups in one row."],
-              "fil": ["Nasa loob ba ng camera ang limang baso?", "Itaas ang phone at ihanay ang mga baso."],
-              "hil": ["Yara bala sa sulod sang camera ang lima ka baso?", "Itaas ang phone kag ihanay ang mga baso."]
+              "fil": ["Nasa loob ba ng camera ang limang baso?", "Itaas ang phone at ihanay ang mga baso."]
             }
           }
         },
         {
           "id": "prep-extract",
-          "title": { "en": "Add the indicator", "fil": "Ilagay ang indicator", "hil": "Ibutang ang indicator" },
+          "title": { "en": "Add the indicator", "fil": "Ilagay ang indicator" },
           "instruction": {
             "en": "Pour the same amount of red cabbage extract (about 3 tablespoons) into each cup.",
-            "fil": "Maglagay ng parehong dami ng katas ng repolyo (mga 3 kutsara) sa bawat baso.",
-            "hil": "Magbutang sang pareho nga kadamuon sang duga sang repolyo (mga 3 ka kutsara) sa kada baso."
+            "fil": "Maglagay ng parehong dami ng katas ng repolyo (mga 3 kutsara) sa bawat baso."
           },
           "materials": ["container", "extract"],
           "safetyNotes": ["no-taste", "hot-water"],
           "checks": [
-            { "id": "ack-no-taste", "type": "ack", "safetyNote": "no-taste", "fail": { "en": "Please read and accept the safety reminder first.", "fil": "Basahin at tanggapin muna ang paalala.", "hil": "Basaha kag batuna anay ang pahanumdom." } },
-            { "id": "extract-purple", "type": "color_in", "region": "cupC", "labels": ["purple", "violet", "blue"], "fail": { "en": "Cup C does not look purple yet. Add more extract.", "fil": "Hindi pa ube ang Cup C. Magdagdag ng katas.", "hil": "Indi pa ube ang Cup C. Dugangi sang duga." } }
+            { "id": "ack-no-taste", "type": "ack", "safetyNote": "no-taste", "fail": { "en": "Please read and accept the safety reminder first.", "fil": "Basahin at tanggapin muna ang paalala." } },
+            { "id": "extract-purple", "type": "color_in", "region": "cupC", "labels": ["purple", "violet", "blue"], "fail": { "en": "Cup C does not look purple yet. Add more extract.", "fil": "Hindi pa ube ang Cup C. Magdagdag ng katas." } }
           ],
           "offlineHints": {
             "extract-purple": {
               "en": ["Is there enough extract in each cup?", "Make sure the cups are lined up with the boxes on the screen."],
-              "fil": ["Sapat ba ang katas sa bawat baso?", "Siguraduhing nakahanay ang mga baso sa mga kahon sa screen."],
-              "hil": ["Igo bala ang duga sa kada baso?", "Siguraduha nga nakahanay ang mga baso sa mga kahon sa screen."]
+              "fil": ["Sapat ba ang katas sa bawat baso?", "Siguraduhing nakahanay ang mga baso sa mga kahon sa screen."]
             }
           }
         },
         {
           "id": "prep-liquids",
-          "title": { "en": "Gather the test liquids", "fil": "Ihanda ang mga likido", "hil": "Ihanda ang mga likido" },
+          "title": { "en": "Gather the test liquids", "fil": "Ihanda ang mga likido" },
           "instruction": {
             "en": "Get calamansi juice, vinegar, water, baking soda solution (1 teaspoon in half a cup of water), and laundry soap solution (a pinch of powder or a rub of bar soap in half a cup of water). Missing one? Use a virtual one.",
-            "fil": "Kunin ang katas ng kalamansi, suka, tubig, baking soda, at sabon. Kulang? Gumamit ng virtual.",
-            "hil": "Kuhaa ang duga sang lemonsito, suka, tubig, baking soda, kag habon. Kulang? Gamit sang virtual."
+            "fil": "Kunin ang katas ng kalamansi, suka, tubig, baking soda, at sabon. Kulang? Gumamit ng virtual."
           },
           "materials": ["acid1", "acid2", "neutral", "base1", "base2"],
           "safetyNotes": ["no-bleach"],
           "checks": [
-            { "id": "no-bleach", "type": "absent", "detectClass": "bleach_bottle", "confirm": { "en": "We checked: no bleach or strong cleaners are on our table.", "fil": "Sinuri namin: walang bleach o matapang na panlinis sa mesa.", "hil": "Gin-usisa namon: wala sang bleach ukon mabaskog nga panlimpyo sa lamesa." }, "severity": "unsafe", "fail": { "en": "Stop! Bleach is not allowed. Call your teacher.", "fil": "Tigil! Bawal ang bleach. Tawagin ang guro.", "hil": "Untat! Indi pwede ang bleach. Tawga ang maestra." } },
-            { "id": "ack-no-bleach", "type": "ack", "safetyNote": "no-bleach", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala.", "hil": "Batuna anay ang pahanumdom." } },
-            { "id": "have-liquids", "type": "self_report", "question": { "en": "We have all five liquids (real or virtual).", "fil": "Kumpleto ang limang likido (totoo o virtual).", "hil": "Kumpleto ang lima ka likido (matuod ukon virtual)." }, "fail": { "en": "Gather all five liquids, or add virtual ones.", "fil": "Kumpletuhin ang limang likido o gumamit ng virtual.", "hil": "Kumpletoha ang lima ka likido ukon gamit sang virtual." } }
+            { "id": "no-bleach", "type": "absent", "detectClass": "bleach_bottle", "confirm": { "en": "We checked: no bleach or strong cleaners are on our table.", "fil": "Sinuri namin: walang bleach o matapang na panlinis sa mesa." }, "severity": "unsafe", "fail": { "en": "Stop! Bleach is not allowed. Call your teacher.", "fil": "Tigil! Bawal ang bleach. Tawagin ang guro." } },
+            { "id": "ack-no-bleach", "type": "ack", "safetyNote": "no-bleach", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala." } },
+            { "id": "have-liquids", "type": "self_report", "question": { "en": "We have all five liquids (real or virtual).", "fil": "Kumpleto ang limang likido (totoo o virtual)." }, "fail": { "en": "Gather all five liquids, or add virtual ones.", "fil": "Kumpletuhin ang limang likido o gumamit ng virtual." } }
           ]
         }
       ]
@@ -225,11 +219,10 @@
       "steps": [
         {
           "id": "predict-all",
-          "title": { "en": "Make your predictions", "fil": "Gumawa ng hula", "hil": "Maghimo sang tagna" },
+          "title": { "en": "Make your predictions", "fil": "Gumawa ng hula" },
           "instruction": {
             "en": "Before adding anything, predict the color of each cup.",
-            "fil": "Bago maglagay ng kahit ano, hulaan ang kulay ng bawat baso.",
-            "hil": "Antes magbutang sang bisan ano, tagnaa ang kolor sang kada baso."
+            "fil": "Bago maglagay ng kahit ano, hulaan ang kulay ng bawat baso."
           },
           "predictions": ["pred-A", "pred-B", "pred-C", "pred-D", "pred-E"],
           "checks": []
@@ -241,95 +234,90 @@
       "steps": [
         {
           "id": "do-a",
-          "title": { "en": "Cup A: calamansi", "fil": "Cup A: kalamansi", "hil": "Cup A: lemonsito" },
-          "instruction": { "en": "Add 1 teaspoon of calamansi juice (about 2 squeezed calamansi) to cup A. Swirl gently.", "fil": "Maglagay ng 1 kutsaritang katas ng kalamansi (mga 2 pinigang kalamansi) sa Cup A. Haluin nang dahan-dahan.", "hil": "Magbutang sang 1 ka kutsarita nga duga sang lemonsito (mga 2 ka ginpuga nga lemonsito) sa Cup A. Kiwa-kiwaa sing hinay." },
+          "title": { "en": "Cup A: calamansi", "fil": "Cup A: kalamansi" },
+          "instruction": { "en": "Add 1 teaspoon of calamansi juice (about 2 squeezed calamansi) to cup A. Swirl gently.", "fil": "Maglagay ng 1 kutsaritang katas ng kalamansi (mga 2 pinigang kalamansi) sa Cup A. Haluin nang dahan-dahan." },
           "materials": ["container", "acid1"],
           "safetyNotes": ["no-taste"],
           "compareWith": "pred-A",
           "checks": [
-            { "id": "cupA-acidic", "type": "color_in", "region": "cupA", "labels": ["red", "red_pink"], "fail": { "en": "Cup A is not pink yet. Did you add enough juice?", "fil": "Hindi pa rosas ang Cup A. Sapat ba ang kalamansi?", "hil": "Indi pa rosas ang Cup A. Igo bala ang lemonsito?" } }
+            { "id": "cupA-acidic", "type": "color_in", "region": "cupA", "labels": ["red", "red_pink"], "fail": { "en": "Cup A is not pink yet. Did you add enough juice?", "fil": "Hindi pa rosas ang Cup A. Sapat ba ang kalamansi?" } }
           ],
           "result": { "regions": { "cupA": "red_pink" } },
           "offlineHints": {
             "cupA-acidic": {
               "en": ["Look at cup A. What color did you expect after adding calamansi?", "Try adding 5 more drops and swirl gently."],
-              "fil": ["Tingnan ang Cup A. Anong kulay ang inaasahan mo?", "Magdagdag ng 5 pang patak at haluin nang dahan-dahan."],
-              "hil": ["Tan-awa ang Cup A. Ano nga kolor ang ginpaabot mo?", "Butangi pa sang 5 ka tulo kag kiwa-kiwaa sing hinay."]
+              "fil": ["Tingnan ang Cup A. Anong kulay ang inaasahan mo?", "Magdagdag ng 5 pang patak at haluin nang dahan-dahan."]
             }
           }
         },
         {
           "id": "do-b",
-          "title": { "en": "Cup B: vinegar", "fil": "Cup B: suka", "hil": "Cup B: suka" },
-          "instruction": { "en": "Add 1 teaspoon of vinegar to cup B. Swirl gently.", "fil": "Maglagay ng 1 kutsarita ng suka sa Cup B. Haluin.", "hil": "Magbutang sang 1 ka kutsarita nga suka sa Cup B. Kiwa-kiwaa." },
+          "title": { "en": "Cup B: vinegar", "fil": "Cup B: suka" },
+          "instruction": { "en": "Add 1 teaspoon of vinegar to cup B. Swirl gently.", "fil": "Maglagay ng 1 kutsarita ng suka sa Cup B. Haluin." },
           "materials": ["container", "acid2"],
           "safetyNotes": ["no-taste"],
           "compareWith": "pred-B",
           "checks": [
-            { "id": "cupB-acidic", "type": "color_in", "region": "cupB", "labels": ["red", "red_pink"], "fail": { "en": "Cup B is not pink yet. Add a little more vinegar.", "fil": "Hindi pa rosas ang Cup B. Dagdagan ng suka.", "hil": "Indi pa rosas ang Cup B. Dugangi sang suka." } }
+            { "id": "cupB-acidic", "type": "color_in", "region": "cupB", "labels": ["red", "red_pink"], "fail": { "en": "Cup B is not pink yet. Add a little more vinegar.", "fil": "Hindi pa rosas ang Cup B. Dagdagan ng suka." } }
           ],
           "result": { "regions": { "cupB": "red_pink" } },
           "offlineHints": {
             "cupB-acidic": {
               "en": ["Is cup B similar to cup A now? Why might that be?", "Add a little more vinegar and swirl."],
-              "fil": ["Kahawig na ba ng Cup A ang Cup B? Bakit kaya?", "Magdagdag ng kaunting suka at haluin."],
-              "hil": ["Pareho na bala sa Cup A ang Cup B? Ngaa bala?", "Dugangi sang gamay nga suka kag kiwa-kiwaa."]
+              "fil": ["Kahawig na ba ng Cup A ang Cup B? Bakit kaya?", "Magdagdag ng kaunting suka at haluin."]
             }
           }
         },
         {
           "id": "do-c",
-          "title": { "en": "Cup C: water", "fil": "Cup C: tubig", "hil": "Cup C: tubig" },
-          "instruction": { "en": "Add 1 teaspoon of clean water to cup C. Swirl gently.", "fil": "Maglagay ng 1 kutsaritang tubig sa Cup C.", "hil": "Magbutang sang 1 ka kutsarita nga tubig sa Cup C." },
+          "title": { "en": "Cup C: water", "fil": "Cup C: tubig" },
+          "instruction": { "en": "Add 1 teaspoon of clean water to cup C. Swirl gently.", "fil": "Maglagay ng 1 kutsaritang tubig sa Cup C." },
           "materials": ["container", "neutral"],
           "compareWith": "pred-C",
           "checks": [
-            { "id": "cupC-neutral", "type": "color_in", "region": "cupC", "labels": ["purple", "violet", "blue"], "fail": { "en": "Cup C changed color. Was the water clean? Was the cup clean?", "fil": "Nagbago ang kulay ng Cup C. Malinis ba ang tubig at baso?", "hil": "Nagbag-o ang kolor sang Cup C. Limpyo bala ang tubig kag baso?" } }
+            { "id": "cupC-neutral", "type": "color_in", "region": "cupC", "labels": ["purple", "violet", "blue"], "fail": { "en": "Cup C changed color. Was the water clean? Was the cup clean?", "fil": "Nagbago ang kulay ng Cup C. Malinis ba ang tubig at baso?" } }
           ],
           "result": { "regions": { "cupC": "purple" } },
           "offlineHints": {
             "cupC-neutral": {
               "en": ["Was the spoon washed before you used it for water?", "Use a clean spoon and fresh extract for cup C."],
-              "fil": ["Hinugasan ba ang kutsara bago gamitin?", "Gumamit ng malinis na kutsara at bagong katas."],
-              "hil": ["Ginhugasan bala ang kutsara antes gamiton?", "Gamit sang limpyo nga kutsara kag bag-o nga duga."]
+              "fil": ["Hinugasan ba ang kutsara bago gamitin?", "Gumamit ng malinis na kutsara at bagong katas."]
             }
           }
         },
         {
           "id": "do-d",
-          "title": { "en": "Cup D: baking soda", "fil": "Cup D: baking soda", "hil": "Cup D: baking soda" },
-          "instruction": { "en": "Add 1 teaspoon of baking soda solution to cup D. Swirl gently.", "fil": "Maglagay ng 1 kutsaritang baking soda solution sa Cup D.", "hil": "Magbutang sang 1 ka kutsarita nga baking soda solution sa Cup D." },
+          "title": { "en": "Cup D: baking soda", "fil": "Cup D: baking soda" },
+          "instruction": { "en": "Add 1 teaspoon of baking soda solution to cup D. Swirl gently.", "fil": "Maglagay ng 1 kutsaritang baking soda solution sa Cup D." },
           "materials": ["container", "base1"],
           "safetyNotes": ["wipe-spills"],
           "compareWith": "pred-D",
           "checks": [
-            { "id": "cupD-basic", "type": "color_in", "region": "cupD", "labels": ["blue", "blue_green", "green"], "fail": { "en": "Cup D is not blue yet. Stir so the baking soda dissolves.", "fil": "Hindi pa asul ang Cup D. Haluin para matunaw ang baking soda.", "hil": "Indi pa asul ang Cup D. Kiwa-kiwaa para matunaw ang baking soda." } }
+            { "id": "cupD-basic", "type": "color_in", "region": "cupD", "labels": ["blue", "blue_green", "green"], "fail": { "en": "Cup D is not blue yet. Stir so the baking soda dissolves.", "fil": "Hindi pa asul ang Cup D. Haluin para matunaw ang baking soda." } }
           ],
           "result": { "regions": { "cupD": "blue" } },
           "offlineHints": {
             "cupD-basic": {
               "en": ["Did the baking soda dissolve completely?", "Stir for 10 seconds, then check again."],
-              "fil": ["Natunaw ba nang buo ang baking soda?", "Haluin nang 10 segundo at subukan muli."],
-              "hil": ["Natunaw bala sing bug-os ang baking soda?", "Kiwa-kiwaa sang 10 segundos kag tilawan liwat."]
+              "fil": ["Natunaw ba nang buo ang baking soda?", "Haluin nang 10 segundo at subukan muli."]
             }
           }
         },
         {
           "id": "do-e",
-          "title": { "en": "Cup E: soap", "fil": "Cup E: sabon", "hil": "Cup E: habon" },
-          "instruction": { "en": "Add 1 teaspoon of laundry soap solution to cup E. Swirl gently.", "fil": "Maglagay ng 1 kutsaritang tubig na may sabong panlaba sa Cup E. Haluin nang dahan-dahan.", "hil": "Magbutang sang 1 ka kutsarita nga tubig nga may habon panglaba sa Cup E. Kiwa-kiwaa sing hinay." },
+          "title": { "en": "Cup E: soap", "fil": "Cup E: sabon" },
+          "instruction": { "en": "Add 1 teaspoon of laundry soap solution to cup E. Swirl gently.", "fil": "Maglagay ng 1 kutsaritang tubig na may sabong panlaba sa Cup E. Haluin nang dahan-dahan." },
           "materials": ["container", "base2"],
           "safetyNotes": ["wipe-spills"],
           "compareWith": "pred-E",
           "checks": [
-            { "id": "cupE-basic", "type": "color_in", "region": "cupE", "labels": ["blue", "blue_green", "green"], "fail": { "en": "Cup E is not green or blue yet. Add a bit more soap solution.", "fil": "Hindi pa berde o asul ang Cup E. Dagdagan ng sabon.", "hil": "Indi pa berde ukon asul ang Cup E. Dugangi sang habon." } }
+            { "id": "cupE-basic", "type": "color_in", "region": "cupE", "labels": ["blue", "blue_green", "green"], "fail": { "en": "Cup E is not green or blue yet. Add a bit more soap solution.", "fil": "Hindi pa berde o asul ang Cup E. Dagdagan ng sabon." } }
           ],
           "result": { "regions": { "cupE": "blue_green" } },
           "offlineHints": {
             "cupE-basic": {
               "en": ["How is soap different from baking soda?", "Add a few more drops of soap solution and swirl."],
-              "fil": ["Paano naiiba ang sabon sa baking soda?", "Magdagdag ng ilang patak ng sabon at haluin."],
-              "hil": ["Paano naiiba ang habon sa baking soda?", "Dugangi sang pila ka tulo sang habon kag kiwa-kiwaa."]
+              "fil": ["Paano naiiba ang sabon sa baking soda?", "Magdagdag ng ilang patak ng sabon at haluin."]
             }
           }
         }
@@ -340,11 +328,10 @@
       "steps": [
         {
           "id": "observe-all",
-          "title": { "en": "Read all the colors", "fil": "Basahin ang lahat ng kulay", "hil": "Basaha ang tanan nga kolor" },
+          "title": { "en": "Read all the colors", "fil": "Basahin ang lahat ng kulay" },
           "instruction": {
             "en": "Hold the phone steady over all five cups and tap Read colors. Compare with your predictions.",
-            "fil": "Hawakan nang matatag ang phone sa limang baso at pindutin ang Basahin ang kulay.",
-            "hil": "Hawiri sing malig-on ang phone sa lima ka baso kag pinduta ang Basaha ang kolor."
+            "fil": "Hawakan nang matatag ang phone sa limang baso at pindutin ang Basahin ang kulay."
           },
           "observe": ["cupA", "cupB", "cupC", "cupD", "cupE"],
           "checks": []
@@ -356,8 +343,8 @@
       "steps": [
         {
           "id": "explain-all",
-          "title": { "en": "Explain your results", "fil": "Ipaliwanag ang resulta", "hil": "Ipaathag ang resulta" },
-          "instruction": { "en": "Answer the questions about what you found.", "fil": "Sagutin ang mga tanong.", "hil": "Sabta ang mga pamangkot." },
+          "title": { "en": "Explain your results", "fil": "Ipaliwanag ang resulta" },
+          "instruction": { "en": "Answer the questions about what you found.", "fil": "Sagutin ang mga tanong." },
           "reflections": ["refl-acids", "refl-bases", "refl-water"],
           "checks": []
         }
@@ -377,92 +364,92 @@
     { "item": { "en": "Calamansi (3-4 pieces)" }, "estimatedCostPHP": 20 },
     { "item": { "en": "Vinegar (small pack)" }, "estimatedCostPHP": 15 },
     { "item": { "en": "Baking soda (small pack)" }, "estimatedCostPHP": 15 },
-    { "item": { "en": "Laundry soap (bar or powder sachet)", "fil": "Sabong panlaba (bareta o sachet)", "hil": "Habon panglaba (bareta ukon sachet)" }, "estimatedCostPHP": 10 }
+    { "item": { "en": "Laundry soap (bar or powder sachet)", "fil": "Sabong panlaba (bareta o sachet)" }, "estimatedCostPHP": 10 }
   ],
   "challenges": [
     {
       "id": "messy-table",
-      "title": {"en": "Fix Lina's indicator table", "fil": "Ayusin ang mesa ni Lina", "hil": "Kay-uha ang lamesa ni Lina"},
-      "story": {"en": "Lina's group set up their cabbage test, but their colours look strange. Three things on the table are wrong. Can you find and fix them?", "fil": "Inihanda ng grupo ni Lina ang cabbage test, pero kakaiba ang mga kulay. Tatlong bagay sa mesa ang mali. Kaya mo bang hanapin at ayusin?", "hil": "Gin-preparar sang grupo ni Lina ang cabbage test, pero katingala ang mga kolor. Tatlo ka butang sa lamesa ang sala. Masarangan mo bala pangitaon kag kay-uhon?"},
-      "plan": {"en": "Plan: A calamansi · B vinegar · C water · D baking soda · E soap — all on white paper.", "fil": "Plano: A kalamansi · B suka · C tubig · D baking soda · E sabon — lahat sa puting papel.", "hil": "Plano: A limonsito · B suka · C tubig · D baking soda · E habon — tanan sa puti nga papel."},
+      "title": {"en": "Fix Lina's indicator table", "fil": "Ayusin ang mesa ni Lina"},
+      "story": {"en": "Lina's group set up their cabbage test, but their colours look strange. Three things on the table are wrong. Can you find and fix them?", "fil": "Inihanda ng grupo ni Lina ang cabbage test, pero kakaiba ang mga kulay. Tatlong bagay sa mesa ang mali. Kaya mo bang hanapin at ayusin?"},
+      "plan": {"en": "Plan: A calamansi · B vinegar · C water · D baking soda · E soap — all on white paper.", "fil": "Plano: A kalamansi · B suka · C tubig · D baking soda · E sabon — lahat sa puting papel."},
       "scene": [
         {
           "id": "cup-a",
           "icon": "🍋",
-          "label": {"en": "Cup A", "fil": "Baso A", "hil": "Baso A"},
-          "detail": {"en": "Calamansi juice + extract", "fil": "Katas ng kalamansi + extract", "hil": "Duga sang limonsito + extract"}
+          "label": {"en": "Cup A", "fil": "Baso A"},
+          "detail": {"en": "Calamansi juice + extract", "fil": "Katas ng kalamansi + extract"}
         },
         {
           "id": "cup-b",
           "icon": "🍶",
-          "label": {"en": "Cup B", "fil": "Baso B", "hil": "Baso B"},
-          "detail": {"en": "Vinegar + extract", "fil": "Suka + extract", "hil": "Suka + extract"}
+          "label": {"en": "Cup B", "fil": "Baso B"},
+          "detail": {"en": "Vinegar + extract", "fil": "Suka + extract"}
         },
         {
           "id": "cup-c",
           "icon": "🥤",
-          "label": {"en": "Cup C", "fil": "Baso C", "hil": "Baso C"},
-          "detail": {"en": "Soap water + extract", "fil": "Tubig na may sabon + extract", "hil": "Tubig nga may habon + extract"}
+          "label": {"en": "Cup C", "fil": "Baso C"},
+          "detail": {"en": "Soap water + extract", "fil": "Tubig na may sabon + extract"}
         },
         {
           "id": "cup-d",
           "icon": "🧂",
-          "label": {"en": "Cup D", "fil": "Baso D", "hil": "Baso D"},
-          "detail": {"en": "Baking soda water + extract", "fil": "Tubig na may baking soda + extract", "hil": "Tubig nga may baking soda + extract"}
+          "label": {"en": "Cup D", "fil": "Baso D"},
+          "detail": {"en": "Baking soda water + extract", "fil": "Tubig na may baking soda + extract"}
         },
         {
           "id": "bleach",
           "icon": "🧴",
-          "label": {"en": "Bleach bottle", "fil": "Bote ng bleach", "hil": "Bote sang bleach"},
-          "detail": {"en": "Open, next to the cups", "fil": "Bukas, katabi ng mga baso", "hil": "Bukas, sa tupad sang mga baso"}
+          "label": {"en": "Bleach bottle", "fil": "Bote ng bleach"},
+          "detail": {"en": "Open, next to the cups", "fil": "Bukas, katabi ng mga baso"}
         },
         {
           "id": "mat",
           "icon": "🟫",
-          "label": {"en": "Table cover", "fil": "Takip ng mesa", "hil": "Tabon sang lamesa"},
-          "detail": {"en": "Dark brown cloth behind the cups", "fil": "Madilim na kayumangging tela sa likod ng baso", "hil": "Madulom nga brown nga tela sa likod sang baso"}
+          "label": {"en": "Table cover", "fil": "Takip ng mesa"},
+          "detail": {"en": "Dark brown cloth behind the cups", "fil": "Madilim na kayumangging tela sa likod ng baso"}
         },
         {
           "id": "spoon",
           "icon": "🥄",
-          "label": {"en": "Spoon", "fil": "Kutsara", "hil": "Kutsara"},
-          "detail": {"en": "Rinsed between cups", "fil": "Hinuhugasan bawat baso", "hil": "Ginahugasan kada baso"}
+          "label": {"en": "Spoon", "fil": "Kutsara"},
+          "detail": {"en": "Rinsed between cups", "fil": "Hinuhugasan bawat baso"}
         }
       ],
       "bugs": [
         {
           "id": "bug-bleach",
           "item": "bleach",
-          "clue": {"en": "Look for something that should never be on a student's table.", "fil": "Hanapin ang bagay na hindi dapat nasa mesa ng estudyante.", "hil": "Pangitaa ang butang nga indi dapat sa lamesa sang estudyante."},
+          "clue": {"en": "Look for something that should never be on a student's table.", "fil": "Hanapin ang bagay na hindi dapat nasa mesa ng estudyante."},
           "options": [
-            {"id": "a", "text": {"en": "Pour a little into Cup E to test it", "fil": "Ibuhos nang kaunti sa Baso E para subukan", "hil": "Ibubo sang diutay sa Baso E para tilawan"}},
-            {"id": "b", "text": {"en": "Close it and give it to the teacher, far from the table", "fil": "Isara at ibigay sa guro, malayo sa mesa", "hil": "Takpi kag ihatag sa manunudlo, malayo sa lamesa"}},
-            {"id": "c", "text": {"en": "Smell it to check what it is", "fil": "Amuyin para malaman kung ano", "hil": "Simhuta para mahibaluan kon ano"}}
+            {"id": "a", "text": {"en": "Pour a little into Cup E to test it", "fil": "Ibuhos nang kaunti sa Baso E para subukan"}},
+            {"id": "b", "text": {"en": "Close it and give it to the teacher, far from the table", "fil": "Isara at ibigay sa guro, malayo sa mesa"}},
+            {"id": "c", "text": {"en": "Smell it to check what it is", "fil": "Amuyin para malaman kung ano"}}
           ],
           "answer": "b",
-          "why": {"en": "Bleach and strong cleaners are not used in this lesson. Never smell or mix them.", "fil": "Hindi ginagamit ang bleach at matapang na panlinis sa araling ito. Huwag amuyin o ihalo.", "hil": "Wala ginagamit ang bleach kag mabaskog nga panglimpyo sa sining leksyon. Indi pag-simhuta ukon isagol."}
+          "why": {"en": "Bleach and strong cleaners are not used in this lesson. Never smell or mix them.", "fil": "Hindi ginagamit ang bleach at matapang na panlinis sa araling ito. Huwag amuyin o ihalo."}
         },
         {
           "id": "bug-cup-c",
           "item": "cup-c",
-          "clue": {"en": "Compare each cup with the plan.", "fil": "Ihambing ang bawat baso sa plano.", "hil": "Ikumpara ang kada baso sa plano."},
+          "clue": {"en": "Compare each cup with the plan.", "fil": "Ihambing ang bawat baso sa plano."},
           "options": [
-            {"id": "a", "text": {"en": "Keep it; soap and water are almost the same", "fil": "Hayaan; halos pareho ang sabon at tubig", "hil": "Pabay-i; halos pareho ang habon kag tubig"}},
-            {"id": "b", "text": {"en": "Swap it for plain water so Cup C is the neutral control", "fil": "Palitan ng tubig lang para ang Baso C ang neutral na kontrol", "hil": "Ilisan sang tubig lang para ang Baso C ang neutral nga kontrol"}}
+            {"id": "a", "text": {"en": "Keep it; soap and water are almost the same", "fil": "Hayaan; halos pareho ang sabon at tubig"}},
+            {"id": "b", "text": {"en": "Swap it for plain water so Cup C is the neutral control", "fil": "Palitan ng tubig lang para ang Baso C ang neutral na kontrol"}}
           ],
           "answer": "b",
-          "why": {"en": "Plain water is the control: it shows the extract's own colour, so you can compare the others with it.", "fil": "Ang tubig ang kontrol: ipinapakita nito ang sariling kulay ng extract para maihambing ang iba.", "hil": "Ang tubig ang kontrol: ginapakita sini ang kaugalingon nga kolor sang extract para makumpara ang iban."}
+          "why": {"en": "Plain water is the control: it shows the extract's own colour, so you can compare the others with it.", "fil": "Ang tubig ang kontrol: ipinapakita nito ang sariling kulay ng extract para maihambing ang iba."}
         },
         {
           "id": "bug-mat",
           "item": "mat",
-          "clue": {"en": "Colours are hard to read on some backgrounds.", "fil": "Mahirap basahin ang kulay sa ilang background.", "hil": "Budlay basahon ang kolor sa pila ka background."},
+          "clue": {"en": "Colours are hard to read on some backgrounds.", "fil": "Mahirap basahin ang kulay sa ilang background."},
           "options": [
-            {"id": "a", "text": {"en": "Put a white paper or card behind the cups", "fil": "Maglagay ng puting papel o card sa likod ng baso", "hil": "Magbutang sang puti nga papel ukon card sa likod sang baso"}},
-            {"id": "b", "text": {"en": "Turn off the lights", "fil": "Patayin ang ilaw", "hil": "Patya ang suga"}}
+            {"id": "a", "text": {"en": "Put a white paper or card behind the cups", "fil": "Maglagay ng puting papel o card sa likod ng baso"}},
+            {"id": "b", "text": {"en": "Turn off the lights", "fil": "Patayin ang ilaw"}}
           ],
           "answer": "a",
-          "why": {"en": "A white background lets your eyes (and the camera) see the true colour.", "fil": "Sa puting background, nakikita ng mata (at camera) ang tunay na kulay.", "hil": "Sa puti nga background, makita sang mata (kag camera) ang matuod nga kolor."}
+          "why": {"en": "A white background lets your eyes (and the camera) see the true colour.", "fil": "Sa puting background, nakikita ng mata (at camera) ang tunay na kulay."}
         }
       ]
     }

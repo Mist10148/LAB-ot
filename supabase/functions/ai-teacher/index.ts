@@ -23,7 +23,7 @@ import {
   validateSecondOpinion,
 } from './second-opinion.ts'
 import { buildPickPrompt, isPick, parsePicks, type PickPayload, validatePick } from './pick.ts'
-import type { LLMAdapter, TutorPayload } from './types.ts'
+import { normalizeLanguage, type LLMAdapter, type TutorPayload } from './types.ts'
 
 const env = (k: string) => Deno.env.get(k) ?? undefined
 const MAX_TOKENS = Number(env('LLM_MAX_OUTPUT_TOKENS') ?? 400)
@@ -64,7 +64,7 @@ Deno.serve(async (req) => {
     // ---- payload
     let body: unknown
     try {
-      body = await req.json()
+      body = normalizeLanguage((await req.json()) as { language?: unknown })
     } catch {
       return json(400, { error: 'invalid json' })
     }

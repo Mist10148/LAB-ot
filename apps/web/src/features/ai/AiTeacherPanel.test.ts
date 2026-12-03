@@ -11,7 +11,7 @@ describe('nextOfflineHint', () => {
   })
 
   it('uses the requested language', () => {
-    expect(nextOfflineHint(step, 'hil', 'cupA-acidic', 1)).toMatch(/tulo/)
+    expect(nextOfflineHint(step, 'fil', 'cupA-acidic', 1)).toMatch(/patak/)
   })
 
   it('falls back to the first hinted check when there is no issue', () => {

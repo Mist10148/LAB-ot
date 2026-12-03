@@ -20,12 +20,11 @@ const UNSAFE_PATTERNS: RegExp[] = [
 export const SAFE_MESSAGE: Record<Locale, string> = {
   en: "Let's keep it safe. Please stop and ask your teacher before doing that.",
   fil: 'Mag-ingat tayo. Tumigil muna at magtanong sa guro bago gawin iyan.',
-  hil: 'Mag-amlig kita. Untat anay kag pamangkuta ang maestra antes himuon ina.',
 }
 
 export function isUnsafeReply(text: string): boolean {
   // Negated advice ("never taste", "Don’t taste it", "indi pag-tilawi") is fine. Models
-  // often write a curly apostrophe, and FIL/HIL imperatives are often hyphenated.
+  // often write a curly apostrophe, and Filipino imperatives are often hyphenated.
   const cleaned = text
     .replace(/[’‘]/g, "'")
     .replace(/\*\*|__/g, '')

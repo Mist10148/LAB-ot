@@ -58,7 +58,6 @@
       "properties": {
         "en": { "type": "string", "minLength": 1 },
         "fil": { "type": "string" },
-        "hil": { "type": "string" },
         "_review": { "type": "boolean", "description": "true while a translation still needs native-speaker review" }
       },
       "additionalProperties": false
@@ -143,8 +142,7 @@
             "required": ["en"],
             "properties": {
               "en": { "type": "array", "items": { "type": "string" } },
-              "fil": { "type": "array", "items": { "type": "string" } },
-              "hil": { "type": "array", "items": { "type": "string" } }
+              "fil": { "type": "array", "items": { "type": "string" } }
             }
           }
         },

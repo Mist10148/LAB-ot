@@ -1,6 +1,6 @@
 /**
  * Map server and auth errors to i18n keys so teachers never see raw English
- * PostgREST or GoTrue text in a Filipino or Hiligaynon UI.
+ * PostgREST or GoTrue text in a Filipino UI.
  */
 export function errorKey(e: unknown): string {
   const code =

@@ -58,7 +58,7 @@ describe('lesson builder', () => {
   })
   it('sets and clears translations, keeping English', () => {
     expect(setText({ en: 'a', fil: 'b' }, 'fil', '')).toEqual({ en: 'a' })
-    expect(setText({ en: 'a' }, 'hil', 'c')).toEqual({ en: 'a', hil: 'c' })
+    expect(setText({ en: 'a' }, 'fil', 'c')).toEqual({ en: 'a', fil: 'c' })
     expect(setText({ en: 'a' }, 'en', '')).toEqual({ en: '' })
   })
   it('saves custom lessons into the registry and removes them', async () => {

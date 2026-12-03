@@ -53,7 +53,7 @@ const STATUS_KEY: Record<GroupStatus, string> = {
 }
 
 /** The student-facing failure text for a check id, searched across every lesson. */
-function checkLabel(checkId: string, locale: 'en' | 'fil' | 'hil'): string {
+function checkLabel(checkId: string, locale: 'en' | 'fil'): string {
   for (const lesson of lessons) {
     for (const step of flattenSteps(lesson)) {
       const c = step.checks.find((x) => x.id === checkId)

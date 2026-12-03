@@ -26,7 +26,6 @@ const field =
 const LOCALES: readonly { value: Locale; label: string }[] = [
   { value: 'en', label: 'EN' },
   { value: 'fil', label: 'FIL' },
-  { value: 'hil', label: 'HIL' },
 ]
 const HINTS = ['strict', 'balanced', 'supportive'] as const
 

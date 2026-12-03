@@ -267,7 +267,7 @@ if (existsSync(missionsPath)) {
 }
 
 // ---- minigames.json and almanac.json (Challenge Mode, ASSESSMENT §7.7–7.8)
-const trilingual = (o) => !!(o?.en && o?.fil && o?.hil)
+const bilingual = (o) => !!(o?.en && o?.fil)
 const gamesPath = join(dir, 'minigames.json')
 if (existsSync(gamesPath)) {
   const games = read(gamesPath)
@@ -277,7 +277,7 @@ if (existsSync(gamesPath)) {
     if (seen.has(c.id)) err(w, 'duplicate id')
     seen.add(c.id)
     if (typeof c.safe !== 'boolean') err(w, 'safe must be true or false')
-    if (!trilingual(c.text) || !trilingual(c.why)) err(w, 'text and why need en, fil and hil')
+    if (!bilingual(c.text) || !bilingual(c.why)) err(w, 'text and why need en and fil')
   }
   const cd = games.colourDetective
   if (cd) {
@@ -290,12 +290,12 @@ if (existsSync(gamesPath)) {
     for (const f of cd.families ?? []) {
       families.add(f.id)
       if (!bands.has(f.band)) err('minigames.json#family/' + f.id, 'unknown colour band ' + f.band)
-      if (!trilingual(f.label)) err('minigames.json#family/' + f.id, 'label needs en, fil and hil')
+      if (!bilingual(f.label)) err('minigames.json#family/' + f.id, 'label needs en and fil')
     }
     for (const l of cd.liquids ?? []) {
       const w = 'minigames.json#liquid/' + l.id
       if (!families.has(l.answer)) err(w, 'answer is not a family: ' + l.answer)
-      if (!trilingual(l.name) || !trilingual(l.why)) err(w, 'name and why need en, fil and hil')
+      if (!bilingual(l.name) || !bilingual(l.why)) err(w, 'name and why need en and fil')
     }
   }
 }
@@ -303,7 +303,7 @@ const almanacPath = join(dir, 'almanac.json')
 if (existsSync(almanacPath)) {
   for (const [id, fact] of Object.entries(read(almanacPath).facts ?? {})) {
     if (!materialIds.has(id)) err('almanac.json#' + id, 'not a material')
-    if (!trilingual(fact)) err('almanac.json#' + id, 'fact needs en, fil and hil')
+    if (!bilingual(fact)) err('almanac.json#' + id, 'fact needs en and fil')
   }
 }
 

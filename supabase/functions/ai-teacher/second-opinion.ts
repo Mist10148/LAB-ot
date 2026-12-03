@@ -5,7 +5,7 @@
 // is advisory: it is shown as a note and never changes a rule result, and it is never
 // asked to judge safety.
 import { clean, LANGUAGE_NAME, LIMITS } from './prompt.ts'
-import type { Locale } from './types.ts'
+import { LOCALES, type Locale } from './types.ts'
 
 export interface SecondOpinionPayload {
   kind: 'second_opinion'
@@ -47,7 +47,7 @@ export function validateSecondOpinion(p: Partial<SecondOpinionPayload>): string 
     return 'invalid confidence'
   if (!Array.isArray(p.expected) || !p.expected.every((x) => typeof x === 'string'))
     return 'invalid expected'
-  if (!p.language || !['en', 'fil', 'hil'].includes(p.language)) return 'invalid language'
+  if (!p.language || !LOCALES.includes(p.language)) return 'invalid language'
   if (!p.image || typeof p.image.base64 !== 'string' || p.image.mimeType !== 'image/jpeg')
     return 'image required'
   if (!p.image.base64 || p.image.base64.length > LIMITS.imageBase64) return 'invalid image size'

@@ -20,7 +20,7 @@ describe('content registry', () => {
 
   it('falls back to English for missing translations', () => {
     expect(tr({ en: 'Cup', fil: 'Baso' }, 'fil')).toBe('Baso')
-    expect(tr({ en: 'Cup' }, 'hil')).toBe('Cup')
+    expect(tr({ en: 'Cup' }, 'fil')).toBe('Cup')
   })
 
   it('flattens steps in stage order', () => {

@@ -2,11 +2,10 @@
   "$comment": "Solubility rate lesson: a fair test of what makes sugar dissolve faster (stirring, then optionally warm water and grain size). Dissolving is a physical change; taste is never used as evidence. FIL/HIL text is a first draft for native-speaker review.",
   "id": "solubility-rate",
   "version": 1,
-  "title": { "en": "What Makes Sugar Dissolve Faster?", "fil": "Ano ang Nagpapabilis sa Pagtunaw ng Asukal?", "hil": "Ano ang Nagapadasig sa Pagtunaw sang Kalamay?" },
+  "title": { "en": "What Makes Sugar Dissolve Faster?", "fil": "Ano ang Nagpapabilis sa Pagtunaw ng Asukal?" },
   "summary": {
     "en": "Run a fair test with two cups of water to find out how stirring and warm water change how fast sugar dissolves.",
-    "fil": "Gumawa ng patas na pagsubok gamit ang dalawang baso ng tubig para malaman kung paano binabago ng paghalo at maligamgam na tubig ang bilis ng pagtunaw ng asukal.",
-    "hil": "Maghimo sang patas nga pagtilaw gamit ang duha ka baso sang tubig para mahibal-an kon paano ginabag-o sang pagkiwa kag mainit-init nga tubig ang kadasig sang pagtunaw sang kalamay."
+    "fil": "Gumawa ng patas na pagsubok gamit ang dalawang baso ng tubig para malaman kung paano binabago ng paghalo at maligamgam na tubig ang bilis ng pagtunaw ng asukal."
   },
   "subject": "chemistry",
   "gradeLevels": [7],
@@ -16,87 +15,87 @@
     { "framework": "MATATAG", "grade": 7, "quarter": 1, "code": null, "text": { "en": "Demonstrate how different factors affect the solubility of a solute in a given solvent (verify wording)" } }
   ],
   "materials": [
-    { "id": "cups", "materialIds": ["container_clear"], "name": { "en": "Two clear cups of the same size (Cup A and Cup B)", "fil": "Dalawang malinaw na baso na magkasinlaki (Baso A at Baso B)", "hil": "Duha ka matin-aw nga baso nga pareho kadaku (Baso A kag Baso B)" }, "quantity": 2, "required": true },
-    { "id": "sugar", "materialIds": ["sugar"], "name": { "en": "White sugar (2 level teaspoons)", "fil": "Puting asukal (2 patag na kutsarita)", "hil": "Puti nga kalamay (2 ka patag nga kutsarita)" }, "quantity": 1, "required": true },
-    { "id": "water", "materialIds": ["water"], "name": { "en": "Room-temperature water (1 cup)", "fil": "Tubig na hindi mainit o malamig (1 tasa)", "hil": "Tubig nga indi mainit ukon matugnaw (1 tasa)" }, "quantity": 1, "required": true },
-    { "id": "spoon", "materialIds": ["spoon"], "name": { "en": "Teaspoon (for measuring and stirring)", "fil": "Kutsarita (pansukat at panghalo)", "hil": "Kutsarita (pangtakos kag pangkiwa)" }, "quantity": 1, "required": true },
-    { "id": "warm", "materialIds": ["warm_water"], "name": { "en": "Warm water from the tap or a thermos (teacher pours, never boiling)", "fil": "Maligamgam na tubig mula sa gripo o thermos (guro ang magbubuhos, hindi kumukulo)", "hil": "Mainit-init nga tubig halin sa gripo ukon thermos (maestra ang magbubo, indi nagabukal)" }, "quantity": 1, "required": false },
-    { "id": "timer", "materialIds": ["timer"], "name": { "en": "Timer or phone clock", "fil": "Timer o orasan ng phone", "hil": "Timer ukon orasan sang phone" }, "quantity": 1, "required": false }
+    { "id": "cups", "materialIds": ["container_clear"], "name": { "en": "Two clear cups of the same size (Cup A and Cup B)", "fil": "Dalawang malinaw na baso na magkasinlaki (Baso A at Baso B)" }, "quantity": 2, "required": true },
+    { "id": "sugar", "materialIds": ["sugar"], "name": { "en": "White sugar (2 level teaspoons)", "fil": "Puting asukal (2 patag na kutsarita)" }, "quantity": 1, "required": true },
+    { "id": "water", "materialIds": ["water"], "name": { "en": "Room-temperature water (1 cup)", "fil": "Tubig na hindi mainit o malamig (1 tasa)" }, "quantity": 1, "required": true },
+    { "id": "spoon", "materialIds": ["spoon"], "name": { "en": "Teaspoon (for measuring and stirring)", "fil": "Kutsarita (pansukat at panghalo)" }, "quantity": 1, "required": true },
+    { "id": "warm", "materialIds": ["warm_water"], "name": { "en": "Warm water from the tap or a thermos (teacher pours, never boiling)", "fil": "Maligamgam na tubig mula sa gripo o thermos (guro ang magbubuhos, hindi kumukulo)" }, "quantity": 1, "required": false },
+    { "id": "timer", "materialIds": ["timer"], "name": { "en": "Timer or phone clock", "fil": "Timer o orasan ng phone" }, "quantity": 1, "required": false }
   ],
   "predictions": [
     {
       "id": "pred-stir",
       "type": "choice",
-      "prompt": { "en": "Both cups get the same water and the same sugar. We stir Cup A but not Cup B. Which sugar will dissolve first?", "fil": "Parehong tubig at parehong asukal ang dalawang baso. Hahaluin ang Baso A pero hindi ang Baso B. Aling asukal ang unang matutunaw?", "hil": "Pareho nga tubig kag pareho nga kalamay ang duha ka baso. Kiwa-kiwaon ang Baso A pero indi ang Baso B. Diin nga kalamay ang una nga matunaw?" },
+      "prompt": { "en": "Both cups get the same water and the same sugar. We stir Cup A but not Cup B. Which sugar will dissolve first?", "fil": "Parehong tubig at parehong asukal ang dalawang baso. Hahaluin ang Baso A pero hindi ang Baso B. Aling asukal ang unang matutunaw?" },
       "options": [
-        { "id": "stirred", "label": { "en": "Cup A (stirred)", "fil": "Baso A (hinalo)", "hil": "Baso A (ginkiwa)" } },
-        { "id": "still", "label": { "en": "Cup B (not stirred)", "fil": "Baso B (hindi hinalo)", "hil": "Baso B (wala ginkiwa)" } },
-        { "id": "same", "label": { "en": "Both at the same time", "fil": "Sabay ang dalawa", "hil": "Dungan ang duha" } }
+        { "id": "stirred", "label": { "en": "Cup A (stirred)", "fil": "Baso A (hinalo)" } },
+        { "id": "still", "label": { "en": "Cup B (not stirred)", "fil": "Baso B (hindi hinalo)" } },
+        { "id": "same", "label": { "en": "Both at the same time", "fil": "Sabay ang dalawa" } }
       ],
       "answer": "stirred",
-      "explain": { "en": "Stirring keeps bringing fresh water to the sugar grains and carries the dissolved sugar away, so the grains break apart faster. Without stirring, the water right around the grains fills up with sugar and dissolving slows down.", "fil": "Sa paghalo, laging may bagong tubig na dumidikit sa butil ng asukal at naililipat ang natunaw na asukal, kaya mas mabilis matunaw. Kapag hindi hinalo, napupuno ng asukal ang tubig sa paligid ng butil kaya bumabagal ang pagtunaw.", "hil": "Sa pagkiwa, pirme may bag-o nga tubig nga nagatupong sa liso sang kalamay kag ginadala palayo ang natunaw nga kalamay, gani mas madasig matunaw. Kon indi ginkiwa, napuno sang kalamay ang tubig sa palibot sang liso gani nagahinay ang pagtunaw." }
+      "explain": { "en": "Stirring keeps bringing fresh water to the sugar grains and carries the dissolved sugar away, so the grains break apart faster. Without stirring, the water right around the grains fills up with sugar and dissolving slows down.", "fil": "Sa paghalo, laging may bagong tubig na dumidikit sa butil ng asukal at naililipat ang natunaw na asukal, kaya mas mabilis matunaw. Kapag hindi hinalo, napupuno ng asukal ang tubig sa paligid ng butil kaya bumabagal ang pagtunaw." }
     },
     {
       "id": "pred-warm",
       "type": "choice",
-      "prompt": { "en": "If we stir sugar the same way in warm water and in room-temperature water, which will dissolve faster?", "fil": "Kung pareho ang paghalo ng asukal sa maligamgam na tubig at sa tubig na hindi mainit, alin ang mas mabilis matunaw?", "hil": "Kon pareho ang pagkiwa sang kalamay sa mainit-init nga tubig kag sa tubig nga indi mainit, diin ang mas madasig matunaw?" },
+      "prompt": { "en": "If we stir sugar the same way in warm water and in room-temperature water, which will dissolve faster?", "fil": "Kung pareho ang paghalo ng asukal sa maligamgam na tubig at sa tubig na hindi mainit, alin ang mas mabilis matunaw?" },
       "options": [
-        { "id": "warm", "label": { "en": "Warm water", "fil": "Maligamgam na tubig", "hil": "Mainit-init nga tubig" } },
-        { "id": "room", "label": { "en": "Room-temperature water", "fil": "Tubig na hindi mainit", "hil": "Tubig nga indi mainit" } },
-        { "id": "same", "label": { "en": "No difference", "fil": "Walang pagkakaiba", "hil": "Wala sang kinalain" } }
+        { "id": "warm", "label": { "en": "Warm water", "fil": "Maligamgam na tubig" } },
+        { "id": "room", "label": { "en": "Room-temperature water", "fil": "Tubig na hindi mainit" } },
+        { "id": "same", "label": { "en": "No difference", "fil": "Walang pagkakaiba" } }
       ],
       "answer": "warm",
-      "explain": { "en": "In warm water the water particles move faster, so they bump into the sugar grains more often and pull them apart sooner. Warm water can also hold more dissolved sugar before it is saturated.", "fil": "Sa maligamgam na tubig, mas mabilis gumalaw ang mga particle ng tubig kaya mas madalas nilang nababangga at nahihiwalay ang butil ng asukal. Mas marami ring asukal ang kayang tunawin ng maligamgam na tubig bago ito maging saturated.", "hil": "Sa mainit-init nga tubig, mas madasig maghulag ang mga particle sang tubig gani mas masunson nila nga nabanggaan kag ginabulag ang liso sang kalamay. Mas madamo man nga kalamay ang masarangan tunawon sang mainit-init nga tubig antes ini mangin saturated." }
+      "explain": { "en": "In warm water the water particles move faster, so they bump into the sugar grains more often and pull them apart sooner. Warm water can also hold more dissolved sugar before it is saturated.", "fil": "Sa maligamgam na tubig, mas mabilis gumalaw ang mga particle ng tubig kaya mas madalas nilang nababangga at nahihiwalay ang butil ng asukal. Mas marami ring asukal ang kayang tunawin ng maligamgam na tubig bago ito maging saturated." }
     },
     {
       "id": "pred-where",
       "type": "choice",
-      "prompt": { "en": "When the sugar can no longer be seen, where is it?", "fil": "Kapag hindi na makita ang asukal, nasaan na ito?", "hil": "Kon indi na makita ang kalamay, diin na ini?" },
+      "prompt": { "en": "When the sugar can no longer be seen, where is it?", "fil": "Kapag hindi na makita ang asukal, nasaan na ito?" },
       "options": [
-        { "id": "mixed", "label": { "en": "Still in the water, broken into tiny pieces too small to see", "fil": "Nasa tubig pa rin, nahati sa napakaliliit na piraso na hindi makita", "hil": "Yara pa sa tubig, nabuka sa tama kagagmay nga piraso nga indi makita" } },
-        { "id": "gone", "label": { "en": "It was destroyed and is gone", "fil": "Nasira na at wala na", "hil": "Naguba na kag wala na" } },
-        { "id": "water", "label": { "en": "It turned into water", "fil": "Naging tubig ito", "hil": "Nangin tubig ini" } }
+        { "id": "mixed", "label": { "en": "Still in the water, broken into tiny pieces too small to see", "fil": "Nasa tubig pa rin, nahati sa napakaliliit na piraso na hindi makita" } },
+        { "id": "gone", "label": { "en": "It was destroyed and is gone", "fil": "Nasira na at wala na" } },
+        { "id": "water", "label": { "en": "It turned into water", "fil": "Naging tubig ito" } }
       ],
       "answer": "mixed",
-      "explain": { "en": "Dissolving is a physical change. The sugar (the solute) spreads evenly through the water (the solvent) to make a clear solution. If you let the water evaporate, sugar crystals are left behind, so the sugar was there all along.", "fil": "Ang pagtunaw ay pisikal na pagbabago. Kumakalat nang pantay ang asukal (solute) sa tubig (solvent) at nabubuo ang malinaw na solution. Kapag pinasingaw ang tubig, may maiiwang kristal ng asukal, kaya nandoon pa rin ang asukal.", "hil": "Ang pagtunaw isa ka pisikal nga pagbag-o. Nagalapta sing patas ang kalamay (solute) sa tubig (solvent) kag nangin matin-aw nga solution. Kon pabay-an nga mag-alisngaw ang tubig, may mabilin nga kristal sang kalamay, gani yara gihapon ang kalamay." }
+      "explain": { "en": "Dissolving is a physical change. The sugar (the solute) spreads evenly through the water (the solvent) to make a clear solution. If you let the water evaporate, sugar crystals are left behind, so the sugar was there all along.", "fil": "Ang pagtunaw ay pisikal na pagbabago. Kumakalat nang pantay ang asukal (solute) sa tubig (solvent) at nabubuo ang malinaw na solution. Kapag pinasingaw ang tubig, may maiiwang kristal ng asukal, kaya nandoon pa rin ang asukal." }
     }
   ],
   "reflections": [
     {
       "id": "refl-fair",
       "type": "multi",
-      "prompt": { "en": "To make our stirring test fair, what did we keep the SAME in both cups?", "fil": "Para maging patas ang pagsubok sa paghalo, ano ang PAREHO sa dalawang baso?", "hil": "Para mangin patas ang pagtilaw sa pagkiwa, ano ang PAREHO sa duha ka baso?" },
+      "prompt": { "en": "To make our stirring test fair, what did we keep the SAME in both cups?", "fil": "Para maging patas ang pagsubok sa paghalo, ano ang PAREHO sa dalawang baso?" },
       "options": [
-        { "id": "sugar", "label": { "en": "The amount of sugar", "fil": "Ang dami ng asukal", "hil": "Ang kadamuon sang kalamay" } },
-        { "id": "water", "label": { "en": "The amount of water", "fil": "Ang dami ng tubig", "hil": "Ang kadamuon sang tubig" } },
-        { "id": "temp", "label": { "en": "The temperature of the water", "fil": "Ang init o lamig ng tubig", "hil": "Ang init ukon tugnaw sang tubig" } },
-        { "id": "stirring", "label": { "en": "Whether we stirred", "fil": "Kung hinalo o hindi", "hil": "Kon ginkiwa ukon wala" } }
+        { "id": "sugar", "label": { "en": "The amount of sugar", "fil": "Ang dami ng asukal" } },
+        { "id": "water", "label": { "en": "The amount of water", "fil": "Ang dami ng tubig" } },
+        { "id": "temp", "label": { "en": "The temperature of the water", "fil": "Ang init o lamig ng tubig" } },
+        { "id": "stirring", "label": { "en": "Whether we stirred", "fil": "Kung hinalo o hindi" } }
       ],
       "answer": ["sugar", "water", "temp"]
     },
     {
       "id": "refl-factors",
       "type": "multi",
-      "prompt": { "en": "Which of these make sugar dissolve faster?", "fil": "Alin sa mga ito ang nagpapabilis sa pagtunaw ng asukal?", "hil": "Diin sa sini ang nagapadasig sa pagtunaw sang kalamay?" },
+      "prompt": { "en": "Which of these make sugar dissolve faster?", "fil": "Alin sa mga ito ang nagpapabilis sa pagtunaw ng asukal?" },
       "options": [
-        { "id": "stir", "label": { "en": "Stirring", "fil": "Paghalo", "hil": "Pagkiwa" } },
-        { "id": "warm", "label": { "en": "Using warmer water", "fil": "Paggamit ng mas mainit na tubig", "hil": "Paggamit sang mas mainit nga tubig" } },
-        { "id": "fine", "label": { "en": "Using finer (crushed) grains", "fil": "Paggamit ng mas pinong (dinurog) na butil", "hil": "Paggamit sang mas pino (gindugmok) nga liso" } },
-        { "id": "more", "label": { "en": "Adding more sugar", "fil": "Pagdagdag ng mas maraming asukal", "hil": "Pagdugang sang mas madamo nga kalamay" } }
+        { "id": "stir", "label": { "en": "Stirring", "fil": "Paghalo" } },
+        { "id": "warm", "label": { "en": "Using warmer water", "fil": "Paggamit ng mas mainit na tubig" } },
+        { "id": "fine", "label": { "en": "Using finer (crushed) grains", "fil": "Paggamit ng mas pinong (dinurog) na butil" } },
+        { "id": "more", "label": { "en": "Adding more sugar", "fil": "Pagdagdag ng mas maraming asukal" } }
       ],
       "answer": ["stir", "warm", "fine"]
     },
     {
       "id": "refl-saturated",
       "type": "short",
-      "prompt": { "en": "If you keep adding sugar to Cup A and stirring, at some point grains stay at the bottom no matter how long you stir. What is this solution called, and why does it happen?", "fil": "Kung patuloy kang magdadagdag ng asukal sa Baso A at hahaluin, darating ang oras na may maiiwang butil sa ilalim kahit gaano katagal haluin. Ano ang tawag sa solution na ito, at bakit ito nangyayari?", "hil": "Kon padayon ka nga magdugang sang kalamay sa Baso A kag magkiwa, may tion nga may mabilin nga liso sa idalom bisan pila ka dugay mo kiwaon. Ano ang tawag sa sini nga solution, kag ngaa ini natabo?" }
+      "prompt": { "en": "If you keep adding sugar to Cup A and stirring, at some point grains stay at the bottom no matter how long you stir. What is this solution called, and why does it happen?", "fil": "Kung patuloy kang magdadagdag ng asukal sa Baso A at hahaluin, darating ang oras na may maiiwang butil sa ilalim kahit gaano katagal haluin. Ano ang tawag sa solution na ito, at bakit ito nangyayari?" }
     }
   ],
   "safety": {
     "notes": {
-      "no-taste": { "text": { "en": "Never taste or drink anything in a science activity, even sugar water.", "fil": "Huwag tikman o inumin ang kahit ano sa science activity, kahit tubig na may asukal.", "hil": "Indi pagtilawan ukon pag-inumon ang bisan ano sa science activity, bisan tubig nga may kalamay." }, "icon": "🚫👅" },
-      "wipe-spills": { "text": { "en": "Wipe spills right away. Sugar water makes the table sticky and attracts ants.", "fil": "Punasan agad ang natapon. Nagiging malagkit ang mesa at dinadayo ng langgam ang tubig na may asukal.", "hil": "Punasan dayon ang natuga. Nagapilit ang lamesa kag ginadayo sang subay ang tubig nga may kalamay." }, "icon": "🧻" },
-      "warm-water": { "text": { "en": "Only the teacher pours the warm water. Use warm tap or thermos water that is comfortable to touch, never boiling water.", "fil": "Ang guro lang ang magbubuhos ng maligamgam na tubig. Gumamit ng maligamgam na tubig mula sa gripo o thermos na kayang hawakan, hindi kumukulong tubig.", "hil": "Ang maestra lang ang magbubo sang mainit-init nga tubig. Gamita ang mainit-init nga tubig halin sa gripo ukon thermos nga masarangan hikapon, indi nagabukal nga tubig." }, "icon": "♨️", "teacherOnly": true }
+      "no-taste": { "text": { "en": "Never taste or drink anything in a science activity, even sugar water.", "fil": "Huwag tikman o inumin ang kahit ano sa science activity, kahit tubig na may asukal." }, "icon": "🚫👅" },
+      "wipe-spills": { "text": { "en": "Wipe spills right away. Sugar water makes the table sticky and attracts ants.", "fil": "Punasan agad ang natapon. Nagiging malagkit ang mesa at dinadayo ng langgam ang tubig na may asukal." }, "icon": "🧻" },
+      "warm-water": { "text": { "en": "Only the teacher pours the warm water. Use warm tap or thermos water that is comfortable to touch, never boiling water.", "fil": "Ang guro lang ang magbubuhos ng maligamgam na tubig. Gumamit ng maligamgam na tubig mula sa gripo o thermos na kayang hawakan, hindi kumukulong tubig." }, "icon": "♨️", "teacherOnly": true }
     },
     "forbidden": ["bleach_bottle"]
   },
@@ -106,45 +105,42 @@
       "steps": [
         {
           "id": "prep-cups",
-          "title": { "en": "Set up two cups", "fil": "Ihanda ang dalawang baso", "hil": "Ihanda ang duha ka baso" },
-          "instruction": { "en": "Label two clear cups of the same size A and B. Pour the same amount of room-temperature water (about half a cup) into each. Water is the solvent: the liquid that does the dissolving.", "fil": "Lagyan ng label na A at B ang dalawang malinaw na basong magkasinlaki. Magbuhos ng parehong dami ng tubig (mga kalahating tasa) sa bawat isa. Ang tubig ang solvent: ang likidong tumutunaw.", "hil": "Butangi sang label nga A kag B ang duha ka matin-aw nga baso nga pareho kadaku. Magbubo sang pareho nga kadamuon sang tubig (mga tunga sang tasa) sa kada isa. Ang tubig ang solvent: ang likido nga nagatunaw." },
+          "title": { "en": "Set up two cups", "fil": "Ihanda ang dalawang baso" },
+          "instruction": { "en": "Label two clear cups of the same size A and B. Pour the same amount of room-temperature water (about half a cup) into each. Water is the solvent: the liquid that does the dissolving.", "fil": "Lagyan ng label na A at B ang dalawang malinaw na basong magkasinlaki. Magbuhos ng parehong dami ng tubig (mga kalahating tasa) sa bawat isa. Ang tubig ang solvent: ang likidong tumutunaw." },
           "materials": ["cups", "water"],
           "safetyNotes": ["wipe-spills"],
           "checks": [
-            { "id": "cups-count", "type": "count", "material": "cups", "min": 2, "fail": { "en": "I can see fewer than 2 cups. Put both cups in the camera view.", "fil": "Kulang sa 2 ang nakikita kong baso. Ilagay ang dalawang baso sa camera.", "hil": "Kulang sa 2 ang nakita ko nga baso. Ibutang ang duha ka baso sa camera." } },
-            { "id": "no-bleach", "type": "absent", "detectClass": "bleach_bottle", "confirm": { "en": "We checked: no bleach or strong cleaners are on our table.", "fil": "Sinuri namin: walang bleach o matapang na panlinis sa mesa.", "hil": "Gin-usisa namon: wala sang bleach ukon mabaskog nga panlimpyo sa lamesa." }, "severity": "unsafe", "fail": { "en": "Stop! Bleach is not allowed. Call your teacher.", "fil": "Tigil! Bawal ang bleach. Tawagin ang guro.", "hil": "Untat! Indi pwede ang bleach. Tawga ang maestra." } },
-            { "id": "ack-spills", "type": "ack", "safetyNote": "wipe-spills", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala.", "hil": "Batuna anay ang pahanumdom." } },
-            { "id": "same-water", "type": "self_report", "question": { "en": "Both cups have the same amount of water.", "fil": "Pareho ang dami ng tubig sa dalawang baso.", "hil": "Pareho ang kadamuon sang tubig sa duha ka baso." }, "fail": { "en": "Make the water levels the same first. A fair test changes only one thing.", "fil": "Gawin munang pareho ang taas ng tubig. Isang bagay lang ang binabago sa patas na pagsubok.", "hil": "Himua anay nga pareho ang taas sang tubig. Isa lang ka butang ang ginabag-o sa patas nga pagtilaw." } }
+            { "id": "cups-count", "type": "count", "material": "cups", "min": 2, "fail": { "en": "I can see fewer than 2 cups. Put both cups in the camera view.", "fil": "Kulang sa 2 ang nakikita kong baso. Ilagay ang dalawang baso sa camera." } },
+            { "id": "no-bleach", "type": "absent", "detectClass": "bleach_bottle", "confirm": { "en": "We checked: no bleach or strong cleaners are on our table.", "fil": "Sinuri namin: walang bleach o matapang na panlinis sa mesa." }, "severity": "unsafe", "fail": { "en": "Stop! Bleach is not allowed. Call your teacher.", "fil": "Tigil! Bawal ang bleach. Tawagin ang guro." } },
+            { "id": "ack-spills", "type": "ack", "safetyNote": "wipe-spills", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala." } },
+            { "id": "same-water", "type": "self_report", "question": { "en": "Both cups have the same amount of water.", "fil": "Pareho ang dami ng tubig sa dalawang baso." }, "fail": { "en": "Make the water levels the same first. A fair test changes only one thing.", "fil": "Gawin munang pareho ang taas ng tubig. Isang bagay lang ang binabago sa patas na pagsubok." } }
           ],
           "offlineHints": {
             "cups-count": {
               "en": ["Are both cups fully inside the camera view?", "Move the phone back a little and put the cups side by side."],
-              "fil": ["Buo bang nakikita ng camera ang dalawang baso?", "Ilayo nang kaunti ang phone at pagtabihin ang mga baso."],
-              "hil": ["Bug-os bala nga makita sang camera ang duha ka baso?", "Ilayo gamay ang phone kag pagtupara ang mga baso."]
+              "fil": ["Buo bang nakikita ng camera ang dalawang baso?", "Ilayo nang kaunti ang phone at pagtabihin ang mga baso."]
             },
             "same-water": {
               "en": ["Put the cups side by side. Is the water at the same height?", "Pour a little from the fuller cup into the other until the levels match."],
-              "fil": ["Pagtabihin ang mga baso. Pareho ba ang taas ng tubig?", "Magbuhos nang kaunti mula sa mas punong baso papunta sa isa hanggang magkapantay."],
-              "hil": ["Pagtupara ang mga baso. Pareho bala ang taas sang tubig?", "Magbubo sang gamay halin sa mas puno nga baso pakadto sa isa tubtob magpareho."]
+              "fil": ["Pagtabihin ang mga baso. Pareho ba ang taas ng tubig?", "Magbuhos nang kaunti mula sa mas punong baso papunta sa isa hanggang magkapantay."]
             }
           }
         },
         {
           "id": "prep-sugar",
-          "title": { "en": "Measure the sugar", "fil": "Sukatin ang asukal", "hil": "Takson ang kalamay" },
-          "instruction": { "en": "Measure two level teaspoons of sugar and keep them ready on a clean paper, one for each cup. Sugar is the solute: the substance that gets dissolved. Do not add it yet.", "fil": "Sumukat ng dalawang patag na kutsaritang asukal at ilagay sa malinis na papel, isa para sa bawat baso. Ang asukal ang solute: ang sangkap na natutunaw. Huwag munang ilagay.", "hil": "Magtakos sang duha ka patag nga kutsarita nga kalamay kag ibutang sa limpyo nga papel, isa para sa kada baso. Ang kalamay ang solute: ang butang nga ginatunaw. Indi anay pagbutangi." },
+          "title": { "en": "Measure the sugar", "fil": "Sukatin ang asukal" },
+          "instruction": { "en": "Measure two level teaspoons of sugar and keep them ready on a clean paper, one for each cup. Sugar is the solute: the substance that gets dissolved. Do not add it yet.", "fil": "Sumukat ng dalawang patag na kutsaritang asukal at ilagay sa malinis na papel, isa para sa bawat baso. Ang asukal ang solute: ang sangkap na natutunaw. Huwag munang ilagay." },
           "materials": ["sugar", "spoon"],
           "safetyNotes": ["no-taste"],
           "checks": [
-            { "id": "ack-no-taste", "type": "ack", "safetyNote": "no-taste", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala.", "hil": "Batuna anay ang pahanumdom." } },
-            { "id": "spoon-present", "type": "present", "material": "spoon", "fail": { "en": "I can't see the spoon. Put it next to the cups.", "fil": "Hindi ko makita ang kutsara. Ilagay ito sa tabi ng mga baso.", "hil": "Indi ko makita ang kutsara. Ibutang ini sa tupad sang mga baso." } },
-            { "id": "sugar-measured", "type": "self_report", "question": { "en": "We have two equal, level teaspoons of sugar ready.", "fil": "Handa na ang dalawang magkaparehong patag na kutsaritang asukal.", "hil": "Handa na ang duha ka pareho nga patag nga kutsarita nga kalamay." }, "fail": { "en": "Measure the same amount of sugar for each cup first.", "fil": "Sukatin muna ang parehong dami ng asukal para sa bawat baso.", "hil": "Takson anay ang pareho nga kadamuon sang kalamay para sa kada baso." } }
+            { "id": "ack-no-taste", "type": "ack", "safetyNote": "no-taste", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala." } },
+            { "id": "spoon-present", "type": "present", "material": "spoon", "fail": { "en": "I can't see the spoon. Put it next to the cups.", "fil": "Hindi ko makita ang kutsara. Ilagay ito sa tabi ng mga baso." } },
+            { "id": "sugar-measured", "type": "self_report", "question": { "en": "We have two equal, level teaspoons of sugar ready.", "fil": "Handa na ang dalawang magkaparehong patag na kutsaritang asukal." }, "fail": { "en": "Measure the same amount of sugar for each cup first.", "fil": "Sukatin muna ang parehong dami ng asukal para sa bawat baso." } }
           ],
           "offlineHints": {
             "sugar-measured": {
               "en": ["Is each spoonful heaped or flat? Why does it matter?", "Scrape the top of each spoonful flat with a clean finger or paper so both are equal."],
-              "fil": ["Bunton ba o patag ang bawat kutsara? Bakit ito mahalaga?", "Patagin ang ibabaw ng bawat kutsara gamit ang malinis na papel para magkapareho."],
-              "hil": ["Bunton bala ukon patag ang kada kutsara? Ngaa importante ini?", "Patagon ang ibabaw sang kada kutsara gamit ang limpyo nga papel para magpareho."]
+              "fil": ["Bunton ba o patag ang bawat kutsara? Bakit ito mahalaga?", "Patagin ang ibabaw ng bawat kutsara gamit ang malinis na papel para magkapareho."]
             }
           }
         }
@@ -155,8 +151,8 @@
       "steps": [
         {
           "id": "predict-all",
-          "title": { "en": "Make your predictions", "fil": "Gumawa ng hula", "hil": "Maghimo sang tagna" },
-          "instruction": { "en": "Before you start, predict what will happen.", "fil": "Bago magsimula, hulaan kung ano ang mangyayari.", "hil": "Antes magsugod, tagnaa kon ano ang matabo." },
+          "title": { "en": "Make your predictions", "fil": "Gumawa ng hula" },
+          "instruction": { "en": "Before you start, predict what will happen.", "fil": "Bago magsimula, hulaan kung ano ang mangyayari." },
           "predictions": ["pred-stir", "pred-warm", "pred-where"],
           "checks": []
         }
@@ -167,44 +163,42 @@
       "steps": [
         {
           "id": "do-stir",
-          "title": { "en": "Stir Cup A, leave Cup B still", "fil": "Haluin ang Baso A, huwag galawin ang Baso B", "hil": "Kiwa-kiwaa ang Baso A, indi paghulaga ang Baso B" },
-          "instruction": { "en": "Add one teaspoon of sugar to each cup at the same time and start the timer. Stir Cup A steadily. Do not touch Cup B. Stop the timer when no grains are left in Cup A, then keep watching Cup B for 5 more minutes.", "fil": "Ilagay nang sabay ang isang kutsaritang asukal sa bawat baso at simulan ang timer. Haluin nang tuloy-tuloy ang Baso A. Huwag galawin ang Baso B. Itigil ang timer kapag wala nang butil sa Baso A, saka bantayan pa ang Baso B nang 5 minuto.", "hil": "Ibutang sing dungan ang isa ka kutsarita nga kalamay sa kada baso kag sugdi ang timer. Kiwa-kiwaa sing padayon ang Baso A. Indi paghulaga ang Baso B. Untata ang timer kon wala na sang liso sa Baso A, dayon tan-awa pa ang Baso B sang 5 ka minuto." },
+          "title": { "en": "Stir Cup A, leave Cup B still", "fil": "Haluin ang Baso A, huwag galawin ang Baso B" },
+          "instruction": { "en": "Add one teaspoon of sugar to each cup at the same time and start the timer. Stir Cup A steadily. Do not touch Cup B. Stop the timer when no grains are left in Cup A, then keep watching Cup B for 5 more minutes.", "fil": "Ilagay nang sabay ang isang kutsaritang asukal sa bawat baso at simulan ang timer. Haluin nang tuloy-tuloy ang Baso A. Huwag galawin ang Baso B. Itigil ang timer kapag wala nang butil sa Baso A, saka bantayan pa ang Baso B nang 5 minuto." },
           "materials": ["cups", "sugar", "spoon", "timer"],
           "safetyNotes": ["no-taste"],
           "compareWith": "pred-stir",
           "checks": [
-            { "id": "ack-no-taste-stir", "type": "ack", "safetyNote": "no-taste", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala.", "hil": "Batuna anay ang pahanumdom." } },
-            { "id": "after-sugar", "type": "order", "after": "prep-sugar", "fail": { "en": "Measure the sugar first.", "fil": "Sukatin muna ang asukal.", "hil": "Takson anay ang kalamay." } },
-            { "id": "spoon-stirring", "type": "present", "material": "spoon", "fail": { "en": "Keep the spoon and cups where the camera can see them.", "fil": "Panatilihing kita ng camera ang kutsara at mga baso.", "hil": "Ipabilin nga makita sang camera ang kutsara kag mga baso." } },
-            { "id": "a-dissolved", "type": "self_report", "question": { "en": "Cup A looks clear with no grains left, and we wrote down the time.", "fil": "Malinaw na ang Baso A at wala nang butil, at naisulat namin ang oras.", "hil": "Matin-aw na ang Baso A kag wala na sang liso, kag ginsulat namon ang oras." }, "fail": { "en": "Keep stirring Cup A until no grains are left.", "fil": "Ituloy ang paghalo sa Baso A hanggang wala nang butil.", "hil": "Padayuna ang pagkiwa sa Baso A tubtob wala na sang liso." } }
+            { "id": "ack-no-taste-stir", "type": "ack", "safetyNote": "no-taste", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala." } },
+            { "id": "after-sugar", "type": "order", "after": "prep-sugar", "fail": { "en": "Measure the sugar first.", "fil": "Sukatin muna ang asukal." } },
+            { "id": "spoon-stirring", "type": "present", "material": "spoon", "fail": { "en": "Keep the spoon and cups where the camera can see them.", "fil": "Panatilihing kita ng camera ang kutsara at mga baso." } },
+            { "id": "a-dissolved", "type": "self_report", "question": { "en": "Cup A looks clear with no grains left, and we wrote down the time.", "fil": "Malinaw na ang Baso A at wala nang butil, at naisulat namin ang oras." }, "fail": { "en": "Keep stirring Cup A until no grains are left.", "fil": "Ituloy ang paghalo sa Baso A hanggang wala nang butil." } }
           ],
-          "result": { "text": { "en": "The stirred sugar in Cup A dissolves in about a minute and the water turns clear. In Cup B the sugar sinks and sits at the bottom; after 5 minutes many grains are usually still there, and a thick, wavy layer of sugar water may show near the bottom.", "fil": "Natutunaw ang hinalong asukal sa Baso A sa mga isang minuto at lumilinaw ang tubig. Sa Baso B, lumulubog at nananatili sa ilalim ang asukal; pagkalipas ng 5 minuto, madalas may mga butil pa, at may makapal at kulot-kulot na patong ng tubig na may asukal sa ilalim.", "hil": "Natunaw ang ginkiwa nga kalamay sa Baso A sa mga isa ka minuto kag nagatin-aw ang tubig. Sa Baso B, nagalubog kag nagapabilin sa idalom ang kalamay; pagligad sang 5 ka minuto, masami may mga liso pa, kag may madamol kag kulot-kulot nga patong sang tubig nga may kalamay sa idalom." } },
+          "result": { "text": { "en": "The stirred sugar in Cup A dissolves in about a minute and the water turns clear. In Cup B the sugar sinks and sits at the bottom; after 5 minutes many grains are usually still there, and a thick, wavy layer of sugar water may show near the bottom.", "fil": "Natutunaw ang hinalong asukal sa Baso A sa mga isang minuto at lumilinaw ang tubig. Sa Baso B, lumulubog at nananatili sa ilalim ang asukal; pagkalipas ng 5 minuto, madalas may mga butil pa, at may makapal at kulot-kulot na patong ng tubig na may asukal sa ilalim." } },
           "offlineHints": {
             "a-dissolved": {
               "en": ["Hold Cup A up to the light. Can you still see shiny grains at the bottom?", "Stir in circles that reach the bottom of the cup, not just the top."],
-              "fil": ["Itapat sa liwanag ang Baso A. May makikita ka pa bang makinang na butil sa ilalim?", "Haluin nang paikot hanggang sa ilalim ng baso, hindi lang sa ibabaw."],
-              "hil": ["Itapat sa kasanag ang Baso A. May makita ka pa bala nga nagapigsi nga liso sa idalom?", "Kiwa-kiwaa sing palibot tubtob sa idalom sang baso, indi lang sa ibabaw."]
+              "fil": ["Itapat sa liwanag ang Baso A. May makikita ka pa bang makinang na butil sa ilalim?", "Haluin nang paikot hanggang sa ilalim ng baso, hindi lang sa ibabaw."]
             }
           }
         },
         {
           "id": "do-warm",
-          "title": { "en": "Try warm water (optional)", "fil": "Subukan ang maligamgam na tubig (opsiyonal)", "hil": "Tilawan ang mainit-init nga tubig (opsiyonal)" },
-          "instruction": { "en": "If you have warm water: empty and rinse Cup A. Your teacher pours the same amount of warm (not boiling) water into it. Add one level teaspoon of sugar, start the timer, and stir the same way as before. Compare the time with your first Cup A. No warm water? Skip this step and talk about what you think would happen.", "fil": "Kung may maligamgam na tubig: ibuhos at banlawan ang Baso A. Ang guro ang magbubuhos ng parehong dami ng maligamgam (hindi kumukulo) na tubig. Maglagay ng isang patag na kutsaritang asukal, simulan ang timer, at haluin gaya ng dati. Ihambing ang oras sa unang Baso A. Walang maligamgam na tubig? Laktawan ito at pag-usapan kung ano sa tingin ninyo ang mangyayari.", "hil": "Kon may mainit-init nga tubig: ubusa kag banlawi ang Baso A. Ang maestra ang magbubo sang pareho nga kadamuon sang mainit-init (indi nagabukal) nga tubig. Magbutang sang isa ka patag nga kutsarita nga kalamay, sugdi ang timer, kag kiwa-kiwaa pareho sang una. Ikumpara ang oras sa una nga Baso A. Wala sang mainit-init nga tubig? Laktawi ini kag istoryahan kon ano sa inyo panan-aw ang matabo." },
+          "title": { "en": "Try warm water (optional)", "fil": "Subukan ang maligamgam na tubig (opsiyonal)" },
+          "instruction": { "en": "If you have warm water: empty and rinse Cup A. Your teacher pours the same amount of warm (not boiling) water into it. Add one level teaspoon of sugar, start the timer, and stir the same way as before. Compare the time with your first Cup A. No warm water? Skip this step and talk about what you think would happen.", "fil": "Kung may maligamgam na tubig: ibuhos at banlawan ang Baso A. Ang guro ang magbubuhos ng parehong dami ng maligamgam (hindi kumukulo) na tubig. Maglagay ng isang patag na kutsaritang asukal, simulan ang timer, at haluin gaya ng dati. Ihambing ang oras sa unang Baso A. Walang maligamgam na tubig? Laktawan ito at pag-usapan kung ano sa tingin ninyo ang mangyayari." },
           "materials": ["cups", "warm", "sugar", "spoon", "timer"],
           "safetyNotes": ["warm-water"],
           "compareWith": "pred-warm",
           "checks": [
-            { "id": "ack-warm-water", "type": "ack", "safetyNote": "warm-water", "fail": { "en": "Your teacher must confirm the warm-water reminder first.", "fil": "Kailangang kumpirmahin muna ng guro ang paalala sa maligamgam na tubig.", "hil": "Kinahanglan anay kumpirmahon sang maestra ang pahanumdom sa mainit-init nga tubig." } },
-            { "id": "after-stir", "type": "order", "after": "do-stir", "fail": { "en": "Finish the stirring test first.", "fil": "Tapusin muna ang pagsubok sa paghalo.", "hil": "Tapusa anay ang pagtilaw sa pagkiwa." } },
-            { "id": "warm-compared", "type": "self_report", "question": { "en": "We compared the warm-water time with the room-temperature time (or discussed it if we had no warm water).", "fil": "Inihambing namin ang oras sa maligamgam at sa hindi mainit na tubig (o pinag-usapan kung walang maligamgam na tubig).", "hil": "Ginkumpara namon ang oras sa mainit-init kag sa indi mainit nga tubig (ukon gin-istoryahan kon wala sang mainit-init nga tubig)." }, "fail": { "en": "Write down both times and compare them.", "fil": "Isulat ang dalawang oras at ihambing.", "hil": "Isulat ang duha ka oras kag ikumpara." } }
+            { "id": "ack-warm-water", "type": "ack", "safetyNote": "warm-water", "fail": { "en": "Your teacher must confirm the warm-water reminder first.", "fil": "Kailangang kumpirmahin muna ng guro ang paalala sa maligamgam na tubig." } },
+            { "id": "after-stir", "type": "order", "after": "do-stir", "fail": { "en": "Finish the stirring test first.", "fil": "Tapusin muna ang pagsubok sa paghalo." } },
+            { "id": "warm-compared", "type": "self_report", "question": { "en": "We compared the warm-water time with the room-temperature time (or discussed it if we had no warm water).", "fil": "Inihambing namin ang oras sa maligamgam at sa hindi mainit na tubig (o pinag-usapan kung walang maligamgam na tubig)." }, "fail": { "en": "Write down both times and compare them.", "fil": "Isulat ang dalawang oras at ihambing." } }
           ],
-          "result": { "text": { "en": "With the same stirring, the sugar dissolves faster in warm water than in room-temperature water, often in about half the time.", "fil": "Sa parehong paghalo, mas mabilis matunaw ang asukal sa maligamgam na tubig kaysa sa hindi mainit na tubig, madalas sa mga kalahati ng oras.", "hil": "Sa pareho nga pagkiwa, mas madasig matunaw ang kalamay sa mainit-init nga tubig sangsa sa indi mainit nga tubig, masami sa mga katunga sang oras." } },
+          "result": { "text": { "en": "With the same stirring, the sugar dissolves faster in warm water than in room-temperature water, often in about half the time.", "fil": "Sa parehong paghalo, mas mabilis matunaw ang asukal sa maligamgam na tubig kaysa sa hindi mainit na tubig, madalas sa mga kalahati ng oras." } },
           "offlineHints": {
             "warm-compared": {
               "en": ["Did you stir the same way and use the same amount of sugar both times?", "Look at your two times. Which number is smaller? That one dissolved faster."],
-              "fil": ["Pareho ba ang paghalo at dami ng asukal sa dalawang beses?", "Tingnan ang dalawang oras. Alin ang mas maliit? Iyon ang mas mabilis natunaw."],
-              "hil": ["Pareho bala ang pagkiwa kag kadamuon sang kalamay sa duha ka beses?", "Tan-awa ang duha ka oras. Diin ang mas gamay? Amo ina ang mas madasig natunaw."]
+              "fil": ["Pareho ba ang paghalo at dami ng asukal sa dalawang beses?", "Tingnan ang dalawang oras. Alin ang mas maliit? Iyon ang mas mabilis natunaw."]
             }
           }
         }
@@ -215,11 +209,11 @@
       "steps": [
         {
           "id": "observe-cups",
-          "title": { "en": "Observe and record", "fil": "Obserbahan at itala", "hil": "Obserbaha kag isulat" },
-          "instruction": { "en": "Look closely at both cups against the light. Which one is clear? Where are the grains in Cup B? Write down your times. The clear liquid in Cup A is a solution: the sugar is still there, spread out in particles too small to see. Think about one more factor: crushed or fine sugar dissolves faster than big grains, because more of its surface touches the water.", "fil": "Tingnang mabuti ang dalawang baso laban sa liwanag. Alin ang malinaw? Nasaan ang mga butil sa Baso B? Isulat ang inyong mga oras. Ang malinaw na likido sa Baso A ay solution: nandoon pa rin ang asukal, nakakalat sa mga particle na napakaliit para makita. Isipin ang isa pang salik: mas mabilis matunaw ang dinurog o pinong asukal kaysa malalaking butil, dahil mas maraming bahagi nito ang dumidikit sa tubig.", "hil": "Tan-awa sing maayo ang duha ka baso batok sa kasanag. Diin ang matin-aw? Diin ang mga liso sa Baso B? Isulat ang inyo mga oras. Ang matin-aw nga likido sa Baso A isa ka solution: yara gihapon ang kalamay, nagalapta sa mga particle nga tama kagagmay para makita. Hunahunaa ang isa pa ka butang: mas madasig matunaw ang gindugmok ukon pino nga kalamay sangsa dalagku nga liso, kay mas madamo nga bahin sini ang nagatupong sa tubig." },
+          "title": { "en": "Observe and record", "fil": "Obserbahan at itala" },
+          "instruction": { "en": "Look closely at both cups against the light. Which one is clear? Where are the grains in Cup B? Write down your times. The clear liquid in Cup A is a solution: the sugar is still there, spread out in particles too small to see. Think about one more factor: crushed or fine sugar dissolves faster than big grains, because more of its surface touches the water.", "fil": "Tingnang mabuti ang dalawang baso laban sa liwanag. Alin ang malinaw? Nasaan ang mga butil sa Baso B? Isulat ang inyong mga oras. Ang malinaw na likido sa Baso A ay solution: nandoon pa rin ang asukal, nakakalat sa mga particle na napakaliit para makita. Isipin ang isa pang salik: mas mabilis matunaw ang dinurog o pinong asukal kaysa malalaking butil, dahil mas maraming bahagi nito ang dumidikit sa tubig." },
           "materials": ["cups"],
           "checks": [
-            { "id": "observed", "type": "self_report", "question": { "en": "We recorded which cup dissolved first and how long it took.", "fil": "Naitala namin kung aling baso ang unang natunaw at gaano katagal.", "hil": "Ginsulat namon kon diin nga baso ang una natunaw kag pila ka dugay." }, "fail": { "en": "Record what you observed and your times.", "fil": "Itala ang obserbasyon at mga oras.", "hil": "Isulat ang obserbasyon kag mga oras." } }
+            { "id": "observed", "type": "self_report", "question": { "en": "We recorded which cup dissolved first and how long it took.", "fil": "Naitala namin kung aling baso ang unang natunaw at gaano katagal." }, "fail": { "en": "Record what you observed and your times.", "fil": "Itala ang obserbasyon at mga oras." } }
           ]
         }
       ]
@@ -229,8 +223,8 @@
       "steps": [
         {
           "id": "explain-all",
-          "title": { "en": "Explain your results", "fil": "Ipaliwanag ang resulta", "hil": "Ipaathag ang resulta" },
-          "instruction": { "en": "Answer the questions about what you found. Then pour the sugar water down the sink and wash the cups and spoon.", "fil": "Sagutin ang mga tanong. Pagkatapos, ibuhos sa lababo ang tubig na may asukal at hugasan ang mga baso at kutsara.", "hil": "Sabta ang mga pamangkot. Pagkatapos, ibubo sa lababo ang tubig nga may kalamay kag hugasi ang mga baso kag kutsara." },
+          "title": { "en": "Explain your results", "fil": "Ipaliwanag ang resulta" },
+          "instruction": { "en": "Answer the questions about what you found. Then pour the sugar water down the sink and wash the cups and spoon.", "fil": "Sagutin ang mga tanong. Pagkatapos, ibuhos sa lababo ang tubig na may asukal at hugasan ang mga baso at kutsara." },
           "reflections": ["refl-fair", "refl-factors", "refl-saturated"],
           "checks": []
         }
@@ -245,88 +239,88 @@
     "misconceptions": ["Sugar disappears or is destroyed when it dissolves", "Dissolved sugar turns into water", "Stirring adds more sugar to the water", "Dissolving and melting are the same thing", "You can keep dissolving more and more sugar in the same water forever"]
   },
   "kitGuide": [
-    { "item": { "en": "White sugar (small pack, 1/4 kg)", "fil": "Puting asukal (maliit na pakete, 1/4 kilo)", "hil": "Puti nga kalamay (gamay nga pakete, 1/4 kilo)" }, "estimatedCostPHP": 25 },
-    { "item": { "en": "Clear plastic cups (2)", "fil": "Malinaw na plastik na baso (2)", "hil": "Matin-aw nga plastik nga baso (2)" }, "estimatedCostPHP": 10 },
-    { "item": { "en": "Teaspoon (from home)", "fil": "Kutsarita (mula sa bahay)", "hil": "Kutsarita (halin sa balay)" }, "estimatedCostPHP": 0 },
-    { "item": { "en": "Warm water in a thermos (optional, from the canteen or home)", "fil": "Maligamgam na tubig sa thermos (opsiyonal, mula sa kantina o bahay)", "hil": "Mainit-init nga tubig sa thermos (opsiyonal, halin sa kantina ukon balay)" }, "estimatedCostPHP": 0 }
+    { "item": { "en": "White sugar (small pack, 1/4 kg)", "fil": "Puting asukal (maliit na pakete, 1/4 kilo)" }, "estimatedCostPHP": 25 },
+    { "item": { "en": "Clear plastic cups (2)", "fil": "Malinaw na plastik na baso (2)" }, "estimatedCostPHP": 10 },
+    { "item": { "en": "Teaspoon (from home)", "fil": "Kutsarita (mula sa bahay)" }, "estimatedCostPHP": 0 },
+    { "item": { "en": "Warm water in a thermos (optional, from the canteen or home)", "fil": "Maligamgam na tubig sa thermos (opsiyonal, mula sa kantina o bahay)" }, "estimatedCostPHP": 0 }
   ],
   "challenges": [
     {
       "id": "unfair-sugar-test",
-      "title": { "en": "Is Ben's sugar test fair?", "fil": "Patas ba ang pagsubok ni Ben sa asukal?", "hil": "Patas bala ang pagtilaw ni Ben sa kalamay?" },
-      "story": { "en": "Ben's group says stirring makes no difference, because their stirred cup took longer! Find the three mistakes in their setup.", "fil": "Sabi ng grupo ni Ben, walang epekto ang paghalo, dahil mas natagalan pa ang hinalong baso nila! Hanapin ang tatlong mali sa kanilang setup.", "hil": "Siling sang grupo ni Ben, wala sang epekto ang pagkiwa, kay mas nagdugay pa gani ang ginkiwa nila nga baso! Pangitaa ang tatlo ka sala sa ila setup." },
-      "plan": { "en": "Plan: same cups · same water · 1 level teaspoon of sugar in each · stir only Cup A · teacher handles warm water · no tasting.", "fil": "Plano: parehong baso · parehong tubig · 1 patag na kutsaritang asukal sa bawat isa · haluin lang ang Baso A · guro ang hahawak ng maligamgam na tubig · bawal tumikim.", "hil": "Plano: pareho nga baso · pareho nga tubig · 1 ka patag nga kutsarita nga kalamay sa kada isa · kiwa-kiwaa lang ang Baso A · maestra ang maghawid sang mainit-init nga tubig · indi pagtilaw." },
+      "title": { "en": "Is Ben's sugar test fair?", "fil": "Patas ba ang pagsubok ni Ben sa asukal?" },
+      "story": { "en": "Ben's group says stirring makes no difference, because their stirred cup took longer! Find the three mistakes in their setup.", "fil": "Sabi ng grupo ni Ben, walang epekto ang paghalo, dahil mas natagalan pa ang hinalong baso nila! Hanapin ang tatlong mali sa kanilang setup." },
+      "plan": { "en": "Plan: same cups · same water · 1 level teaspoon of sugar in each · stir only Cup A · teacher handles warm water · no tasting.", "fil": "Plano: parehong baso · parehong tubig · 1 patag na kutsaritang asukal sa bawat isa · haluin lang ang Baso A · guro ang hahawak ng maligamgam na tubig · bawal tumikim." },
       "scene": [
         {
           "id": "cup-a",
           "icon": "🥤",
-          "label": { "en": "Cup A", "fil": "Baso A", "hil": "Baso A" },
-          "detail": { "en": "Half a cup of water, 3 heaped teaspoons of sugar, stirred", "fil": "Kalahating tasang tubig, 3 buntong kutsaritang asukal, hinalo", "hil": "Tunga sang tasa nga tubig, 3 ka bunton nga kutsarita nga kalamay, ginkiwa" }
+          "label": { "en": "Cup A", "fil": "Baso A" },
+          "detail": { "en": "Half a cup of water, 3 heaped teaspoons of sugar, stirred", "fil": "Kalahating tasang tubig, 3 buntong kutsaritang asukal, hinalo" }
         },
         {
           "id": "cup-b",
           "icon": "🥛",
-          "label": { "en": "Cup B", "fil": "Baso B", "hil": "Baso B" },
-          "detail": { "en": "Half a cup of water, 1 level teaspoon of sugar, not stirred", "fil": "Kalahating tasang tubig, 1 patag na kutsaritang asukal, hindi hinalo", "hil": "Tunga sang tasa nga tubig, 1 ka patag nga kutsarita nga kalamay, wala ginkiwa" }
+          "label": { "en": "Cup B", "fil": "Baso B" },
+          "detail": { "en": "Half a cup of water, 1 level teaspoon of sugar, not stirred", "fil": "Kalahating tasang tubig, 1 patag na kutsaritang asukal, hindi hinalo" }
         },
         {
           "id": "spoon",
           "icon": "🥄",
-          "label": { "en": "Spoon", "fil": "Kutsara", "hil": "Kutsara" },
-          "detail": { "en": "Used to measure and stir", "fil": "Pansukat at panghalo", "hil": "Pangtakos kag pangkiwa" }
+          "label": { "en": "Spoon", "fil": "Kutsara" },
+          "detail": { "en": "Used to measure and stir", "fil": "Pansukat at panghalo" }
         },
         {
           "id": "timer",
           "icon": "⏱️",
-          "label": { "en": "Timer", "fil": "Timer", "hil": "Timer" },
-          "detail": { "en": "Started when the sugar went in", "fil": "Sinimulan nang ilagay ang asukal", "hil": "Ginsugdan sang ginbutang ang kalamay" }
+          "label": { "en": "Timer", "fil": "Timer" },
+          "detail": { "en": "Started when the sugar went in", "fil": "Sinimulan nang ilagay ang asukal" }
         },
         {
           "id": "kettle",
           "icon": "♨️",
-          "label": { "en": "Kettle", "fil": "Takure", "hil": "Takure" },
-          "detail": { "en": "Boiling water, Ben is about to pour it himself", "fil": "Kumukulong tubig, si Ben mismo ang magbubuhos", "hil": "Nagabukal nga tubig, si Ben mismo ang magbubo" }
+          "label": { "en": "Kettle", "fil": "Takure" },
+          "detail": { "en": "Boiling water, Ben is about to pour it himself", "fil": "Kumukulong tubig, si Ben mismo ang magbubuhos" }
         },
         {
           "id": "ben",
           "icon": "👅",
-          "label": { "en": "Ben", "fil": "Si Ben", "hil": "Si Ben" },
-          "detail": { "en": "Tasting Cup B to check if the sugar dissolved", "fil": "Tinitikman ang Baso B para malaman kung natunaw na ang asukal", "hil": "Ginatilawan ang Baso B para mahibal-an kon natunaw na ang kalamay" }
+          "label": { "en": "Ben", "fil": "Si Ben" },
+          "detail": { "en": "Tasting Cup B to check if the sugar dissolved", "fil": "Tinitikman ang Baso B para malaman kung natunaw na ang asukal" }
         }
       ],
       "bugs": [
         {
           "id": "bug-amount",
           "item": "cup-a",
-          "clue": { "en": "Compare the two cups. Is only ONE thing different?", "fil": "Ihambing ang dalawang baso. ISANG bagay lang ba ang magkaiba?", "hil": "Ikumpara ang duha ka baso. ISA lang bala ka butang ang lain?" },
+          "clue": { "en": "Compare the two cups. Is only ONE thing different?", "fil": "Ihambing ang dalawang baso. ISANG bagay lang ba ang magkaiba?" },
           "options": [
-            { "id": "a", "text": { "en": "Use 1 level teaspoon of sugar in Cup A too", "fil": "Gumamit din ng 1 patag na kutsaritang asukal sa Baso A", "hil": "Gamit man sang 1 ka patag nga kutsarita nga kalamay sa Baso A" } },
-            { "id": "b", "text": { "en": "Add 3 heaped teaspoons to Cup B too, and stir it", "fil": "Maglagay rin ng 3 buntong kutsarita sa Baso B at haluin ito", "hil": "Magbutang man sang 3 ka bunton nga kutsarita sa Baso B kag kiwa-kiwaa ini" } }
+            { "id": "a", "text": { "en": "Use 1 level teaspoon of sugar in Cup A too", "fil": "Gumamit din ng 1 patag na kutsaritang asukal sa Baso A" } },
+            { "id": "b", "text": { "en": "Add 3 heaped teaspoons to Cup B too, and stir it", "fil": "Maglagay rin ng 3 buntong kutsarita sa Baso B at haluin ito" } }
           ],
           "answer": "a",
-          "why": { "en": "In a fair test only one thing changes (here, stirring). More sugar takes longer to dissolve, so Cup A had an unfair extra job.", "fil": "Sa patas na pagsubok, isang bagay lang ang binabago (dito, ang paghalo). Mas matagal matunaw ang mas maraming asukal, kaya hindi patas ang Baso A.", "hil": "Sa patas nga pagtilaw, isa lang ka butang ang ginabag-o (diri, ang pagkiwa). Mas madugay matunaw ang mas madamo nga kalamay, gani indi patas ang Baso A." }
+          "why": { "en": "In a fair test only one thing changes (here, stirring). More sugar takes longer to dissolve, so Cup A had an unfair extra job.", "fil": "Sa patas na pagsubok, isang bagay lang ang binabago (dito, ang paghalo). Mas matagal matunaw ang mas maraming asukal, kaya hindi patas ang Baso A." }
         },
         {
           "id": "bug-boiling",
           "item": "kettle",
-          "clue": { "en": "Someone is breaking a safety rule about hot water.", "fil": "May lumalabag sa panuntunan tungkol sa mainit na tubig.", "hil": "May nagalapas sa pagsulundan parte sa mainit nga tubig." },
+          "clue": { "en": "Someone is breaking a safety rule about hot water.", "fil": "May lumalabag sa panuntunan tungkol sa mainit na tubig." },
           "options": [
-            { "id": "a", "text": { "en": "Pour quickly so it does not cool down", "fil": "Ibuhos nang mabilis para hindi lumamig", "hil": "Ibubo sing madasig para indi magtugnaw" } },
-            { "id": "b", "text": { "en": "Let the teacher pour warm tap or thermos water, never boiling", "fil": "Hayaang ang guro ang magbuhos ng maligamgam na tubig mula sa gripo o thermos, hindi kumukulo", "hil": "Pabay-i nga ang maestra ang magbubo sang mainit-init nga tubig halin sa gripo ukon thermos, indi nagabukal" } }
+            { "id": "a", "text": { "en": "Pour quickly so it does not cool down", "fil": "Ibuhos nang mabilis para hindi lumamig" } },
+            { "id": "b", "text": { "en": "Let the teacher pour warm tap or thermos water, never boiling", "fil": "Hayaang ang guro ang magbuhos ng maligamgam na tubig mula sa gripo o thermos, hindi kumukulo" } }
           ],
           "answer": "b",
-          "why": { "en": "Boiling water can burn skin badly, and plastic cups can soften or tip over. Warm water is enough to show the effect.", "fil": "Puwedeng makapaso nang malala ang kumukulong tubig, at puwedeng lumambot o tumumba ang plastik na baso. Sapat na ang maligamgam na tubig.", "hil": "Mahimo makapaso sing grabe ang nagabukal nga tubig, kag mahimo magdabdab ukon matumba ang plastik nga baso. Igo na ang mainit-init nga tubig." }
+          "why": { "en": "Boiling water can burn skin badly, and plastic cups can soften or tip over. Warm water is enough to show the effect.", "fil": "Puwedeng makapaso nang malala ang kumukulong tubig, at puwedeng lumambot o tumumba ang plastik na baso. Sapat na ang maligamgam na tubig." }
         },
         {
           "id": "bug-taste",
           "item": "ben",
-          "clue": { "en": "There is a safer way to check if sugar dissolved.", "fil": "May mas ligtas na paraan para malaman kung natunaw ang asukal.", "hil": "May mas luwas nga paagi para mahibal-an kon natunaw ang kalamay." },
+          "clue": { "en": "There is a safer way to check if sugar dissolved.", "fil": "May mas ligtas na paraan para malaman kung natunaw ang asukal." },
           "options": [
-            { "id": "a", "text": { "en": "Hold the cup up to the light and look for grains", "fil": "Itapat sa liwanag ang baso at hanapin ang mga butil", "hil": "Itapat sa kasanag ang baso kag pangitaa ang mga liso" } },
-            { "id": "b", "text": { "en": "Taste both cups to compare", "fil": "Tikman ang dalawang baso para ihambing", "hil": "Tilawi ang duha ka baso para ikumpara" } }
+            { "id": "a", "text": { "en": "Hold the cup up to the light and look for grains", "fil": "Itapat sa liwanag ang baso at hanapin ang mga butil" } },
+            { "id": "b", "text": { "en": "Taste both cups to compare", "fil": "Tikman ang dalawang baso para ihambing" } }
           ],
           "answer": "a",
-          "why": { "en": "Never taste anything in a science activity: cups and spoons may not be clean. We use our eyes: no grains and clear water means the sugar has dissolved.", "fil": "Huwag tumikim ng kahit ano sa science activity: baka hindi malinis ang baso at kutsara. Gamitin ang mata: walang butil at malinaw na tubig ay nangangahulugang natunaw na ang asukal.", "hil": "Indi pagtilaw sang bisan ano sa science activity: basi indi limpyo ang baso kag kutsara. Gamita ang mata: wala sang liso kag matin-aw nga tubig nagakahulugan nga natunaw na ang kalamay." }
+          "why": { "en": "Never taste anything in a science activity: cups and spoons may not be clean. We use our eyes: no grains and clear water means the sugar has dissolved.", "fil": "Huwag tumikim ng kahit ano sa science activity: baka hindi malinis ang baso at kutsara. Gamitin ang mata: walang butil at malinaw na tubig ay nangangahulugang natunaw na ang asukal." }
         }
       ]
     }

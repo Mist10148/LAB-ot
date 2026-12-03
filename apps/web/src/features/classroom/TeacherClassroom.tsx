@@ -213,7 +213,7 @@ function AssignmentForm({
             onChange={(e) => setLang(e.target.value as AiLanguage)}
           >
             <option value="auto">{t('teacherx.aiLanguageAuto')}</option>
-            {(['en', 'fil', 'hil'] as const).map((l) => (
+            {(['en', 'fil'] as const).map((l) => (
               <option key={l} value={l}>
                 {LANGUAGE_NAMES[l]}
               </option>

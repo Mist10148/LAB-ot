@@ -1,11 +1,10 @@
 // System prompt + hint ladder for the AI Teacher. Spec: docs/AI-TEACHER.md §5–6
 // Pure TypeScript (no Deno APIs) so the web app's vitest suite can test it.
-import type { HintLevel, Locale, TutorPayload, TutorTurn } from './types.ts'
+import { LOCALES, type HintLevel, type Locale, type TutorPayload, type TutorTurn } from './types.ts'
 
 export const LANGUAGE_NAME: Record<Locale, string> = {
   en: 'English',
   fil: 'Filipino (Tagalog)',
-  hil: 'Hiligaynon (Ilonggo)',
 }
 
 export const LIMITS = {
@@ -129,7 +128,7 @@ export function validatePayload(p: Partial<TutorPayload>): string | null {
   if (!p || typeof p !== 'object') return 'invalid body'
   if (!p.question || typeof p.question !== 'string') return 'question required'
   if (p.question.length > LIMITS.question) return 'question too long'
-  if (!p.language || !['en', 'fil', 'hil'].includes(p.language)) return 'invalid language'
+  if (!p.language || !LOCALES.includes(p.language)) return 'invalid language'
   if (!p.hintLevel || !['strict', 'balanced', 'supportive'].includes(p.hintLevel))
     return 'invalid hintLevel'
   if (

@@ -1,6 +1,6 @@
 /**
  * Lab Almanac (ASSESSMENT §7.8): every material a group has really used or scanned
- * becomes a card with its name in English, Filipino and Hiligaynon, its lab role and a
+ * becomes a card with its name in English and Filipino, its lab role and a
  * fact. Collecting links the game to the Finder and builds science vocabulary.
  */
 import type { Lesson } from '@/content/types'

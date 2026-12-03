@@ -34,9 +34,9 @@ describe('buildPayload', () => {
       lesson,
       step,
       mode: 'improvised',
-      language: 'hil',
+      language: 'fil',
       hintLevel: 'balanced',
-      question: 'Ngaa wala nagbag-o ang kolor?',
+      question: 'Bakit hindi nagbago ang kulay?',
       confirmed: new Map([
         ['cup', 5],
         ['person', 2],

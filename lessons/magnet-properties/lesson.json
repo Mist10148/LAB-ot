@@ -2,11 +2,10 @@
   "$comment": "Properties of magnets lesson: magnetic vs non-magnetic materials, magnetic force through materials, and poles. Coins and metal spoons are deliberately 'test and see': current Philippine coins (New Generation Currency) are nickel-plated steel and are attracted, older brass coins are not, and stainless steel spoons vary. FIL/HIL text is a first draft for native-speaker review.",
   "id": "magnet-properties",
   "version": 1,
-  "title": { "en": "What Do Magnets Attract?", "fil": "Ano ang Hinihila ng Magnet?", "hil": "Ano ang Ginabutong sang Magnet?" },
+  "title": { "en": "What Do Magnets Attract?", "fil": "Ano ang Hinihila ng Magnet?" },
   "summary": {
     "en": "Test which objects a magnet attracts, check if it works through paper or cloth, and find the strongest parts of the magnet.",
-    "fil": "Subukan kung aling bagay ang hinihila ng magnet, alamin kung gumagana ito kahit may papel o tela, at hanapin ang pinakamalakas na bahagi ng magnet.",
-    "hil": "Tilawan kon diin nga butang ang ginabutong sang magnet, tan-awa kon nagagana ini bisan may papel ukon tela, kag pangitaa ang pinakamabaskog nga bahin sang magnet."
+    "fil": "Subukan kung aling bagay ang hinihila ng magnet, alamin kung gumagana ito kahit may papel o tela, at hanapin ang pinakamalakas na bahagi ng magnet."
   },
   "subject": "physics",
   "gradeLevels": [4, 5, 6],
@@ -16,76 +15,76 @@
     { "framework": "MATATAG", "grade": 4, "quarter": 3, "code": null, "text": { "en": "Carry out guided investigations to identify the properties of magnets (verify wording)" } }
   ],
   "materials": [
-    { "id": "magnet", "materialIds": ["magnet"], "name": { "en": "Magnet (a bar magnet is best)", "fil": "Magnet (mas mainam ang bar magnet)", "hil": "Magnet (mas maayo ang bar magnet)" }, "quantity": 1, "required": true },
-    { "id": "clips", "materialIds": ["paper_clips"], "name": { "en": "Paper clips (about 15)", "fil": "Paper clip (mga 15)", "hil": "Paper clip (mga 15)" }, "quantity": 15, "required": true },
-    { "id": "coins", "materialIds": ["coins"], "name": { "en": "Coins (new and old, if you have them)", "fil": "Barya (bago at luma, kung mayroon)", "hil": "Sinsilyo (bag-o kag daan, kon may ara)" }, "quantity": 3, "required": true },
-    { "id": "spoon", "materialIds": ["spoon"], "name": { "en": "Metal spoon", "fil": "Kutsarang metal", "hil": "Metal nga kutsara" }, "quantity": 1, "required": true },
-    { "id": "plastic-spoon", "materialIds": ["plastic_spoon"], "name": { "en": "Plastic spoon", "fil": "Plastik na kutsara", "hil": "Plastik nga kutsara" }, "quantity": 1, "required": false },
-    { "id": "pencil", "materialIds": ["pencil"], "name": { "en": "Pencil", "fil": "Lapis", "hil": "Lapis" }, "quantity": 1, "required": false },
-    { "id": "cloth", "materialIds": ["cloth"], "name": { "en": "Thin cloth or a sheet of paper", "fil": "Manipis na tela o isang papel", "hil": "Manipis nga tela ukon isa ka papel" }, "quantity": 1, "required": false },
-    { "id": "foil", "materialIds": ["foil"], "name": { "en": "Small piece of aluminium foil", "fil": "Maliit na piraso ng aluminum foil", "hil": "Gamay nga piraso sang aluminum foil" }, "quantity": 1, "required": false }
+    { "id": "magnet", "materialIds": ["magnet"], "name": { "en": "Magnet (a bar magnet is best)", "fil": "Magnet (mas mainam ang bar magnet)" }, "quantity": 1, "required": true },
+    { "id": "clips", "materialIds": ["paper_clips"], "name": { "en": "Paper clips (about 15)", "fil": "Paper clip (mga 15)" }, "quantity": 15, "required": true },
+    { "id": "coins", "materialIds": ["coins"], "name": { "en": "Coins (new and old, if you have them)", "fil": "Barya (bago at luma, kung mayroon)" }, "quantity": 3, "required": true },
+    { "id": "spoon", "materialIds": ["spoon"], "name": { "en": "Metal spoon", "fil": "Kutsarang metal" }, "quantity": 1, "required": true },
+    { "id": "plastic-spoon", "materialIds": ["plastic_spoon"], "name": { "en": "Plastic spoon", "fil": "Plastik na kutsara" }, "quantity": 1, "required": false },
+    { "id": "pencil", "materialIds": ["pencil"], "name": { "en": "Pencil", "fil": "Lapis" }, "quantity": 1, "required": false },
+    { "id": "cloth", "materialIds": ["cloth"], "name": { "en": "Thin cloth or a sheet of paper", "fil": "Manipis na tela o isang papel" }, "quantity": 1, "required": false },
+    { "id": "foil", "materialIds": ["foil"], "name": { "en": "Small piece of aluminium foil", "fil": "Maliit na piraso ng aluminum foil" }, "quantity": 1, "required": false }
   ],
   "predictions": [
     {
       "id": "pred-metals",
       "type": "choice",
-      "prompt": { "en": "Will the magnet attract every metal object?", "fil": "Hihilahin ba ng magnet ang lahat ng bagay na metal?", "hil": "Butongon bala sang magnet ang tanan nga butang nga metal?" },
+      "prompt": { "en": "Will the magnet attract every metal object?", "fil": "Hihilahin ba ng magnet ang lahat ng bagay na metal?" },
       "options": [
-        { "id": "all", "label": { "en": "Yes, all metals", "fil": "Oo, lahat ng metal", "hil": "Huo, tanan nga metal" } },
-        { "id": "some", "label": { "en": "Only some metals", "fil": "Ilang metal lang", "hil": "Pila lang ka metal" } },
-        { "id": "none", "label": { "en": "No metals at all", "fil": "Walang metal", "hil": "Wala gid sang metal" } }
+        { "id": "all", "label": { "en": "Yes, all metals", "fil": "Oo, lahat ng metal" } },
+        { "id": "some", "label": { "en": "Only some metals", "fil": "Ilang metal lang" } },
+        { "id": "none", "label": { "en": "No metals at all", "fil": "Walang metal" } }
       ],
       "answer": "some",
-      "explain": { "en": "Magnets attract iron and steel (and nickel), but not every metal. Aluminium foil and brass are metals, but a magnet does not pull them. Some coins and spoons have steel inside and some do not, so you must test them.", "fil": "Hinihila ng magnet ang bakal at asero (at nickel), pero hindi lahat ng metal. Metal ang aluminum foil at brass, pero hindi sila hinihila ng magnet. May barya at kutsara na may asero at mayroong wala, kaya kailangang subukan.", "hil": "Ginabutong sang magnet ang salsalon kag asero (kag nickel), pero indi tanan nga metal. Metal ang aluminum foil kag brass, pero indi sila ginabutong sang magnet. May sinsilyo kag kutsara nga may asero kag may wala, gani kinahanglan tilawan." }
+      "explain": { "en": "Magnets attract iron and steel (and nickel), but not every metal. Aluminium foil and brass are metals, but a magnet does not pull them. Some coins and spoons have steel inside and some do not, so you must test them.", "fil": "Hinihila ng magnet ang bakal at asero (at nickel), pero hindi lahat ng metal. Metal ang aluminum foil at brass, pero hindi sila hinihila ng magnet. May barya at kutsara na may asero at mayroong wala, kaya kailangang subukan." }
     },
     {
       "id": "pred-through",
       "type": "choice",
-      "prompt": { "en": "If you put a sheet of paper between the magnet and a paper clip, what will happen?", "fil": "Kung lalagyan mo ng papel sa pagitan ng magnet at paper clip, ano ang mangyayari?", "hil": "Kon butangan mo sang papel sa tunga sang magnet kag paper clip, ano ang matabo?" },
+      "prompt": { "en": "If you put a sheet of paper between the magnet and a paper clip, what will happen?", "fil": "Kung lalagyan mo ng papel sa pagitan ng magnet at paper clip, ano ang mangyayari?" },
       "options": [
-        { "id": "still-pulls", "label": { "en": "The magnet still pulls the clip", "fil": "Hinihila pa rin ng magnet ang clip", "hil": "Ginabutong gihapon sang magnet ang clip" } },
-        { "id": "blocked", "label": { "en": "The paper blocks the magnet", "fil": "Hinaharangan ng papel ang magnet", "hil": "Ginaali sang papel ang magnet" } }
+        { "id": "still-pulls", "label": { "en": "The magnet still pulls the clip", "fil": "Hinihila pa rin ng magnet ang clip" } },
+        { "id": "blocked", "label": { "en": "The paper blocks the magnet", "fil": "Hinaharangan ng papel ang magnet" } }
       ],
       "answer": "still-pulls",
-      "explain": { "en": "Magnetic force can act through paper, cloth, plastic and even water. It also acts at a distance, so the magnet does not have to touch the clip. It gets weaker when the magnet is farther away.", "fil": "Nakakatagos ang magnetic force sa papel, tela, plastik, at pati tubig. Gumagana rin ito kahit may layo, kaya hindi kailangang dumikit ang magnet sa clip. Humihina ito kapag mas malayo ang magnet.", "hil": "Makalusot ang magnetic force sa papel, tela, plastik, kag bisan tubig. Nagagana man ini bisan may kalayuan, gani indi kinahanglan magdikit ang magnet sa clip. Nagaluya ini kon mas malayo ang magnet." }
+      "explain": { "en": "Magnetic force can act through paper, cloth, plastic and even water. It also acts at a distance, so the magnet does not have to touch the clip. It gets weaker when the magnet is farther away.", "fil": "Nakakatagos ang magnetic force sa papel, tela, plastik, at pati tubig. Gumagana rin ito kahit may layo, kaya hindi kailangang dumikit ang magnet sa clip. Humihina ito kapag mas malayo ang magnet." }
     },
     {
       "id": "pred-poles",
       "type": "choice",
-      "prompt": { "en": "Which part of a bar magnet will hold the most paper clips?", "fil": "Aling bahagi ng bar magnet ang makakahawak ng pinakamaraming paper clip?", "hil": "Diin nga bahin sang bar magnet ang makakapot sang pinakamadamo nga paper clip?" },
+      "prompt": { "en": "Which part of a bar magnet will hold the most paper clips?", "fil": "Aling bahagi ng bar magnet ang makakahawak ng pinakamaraming paper clip?" },
       "options": [
-        { "id": "ends", "label": { "en": "The ends", "fil": "Ang mga dulo", "hil": "Ang mga tumoy" } },
-        { "id": "middle", "label": { "en": "The middle", "fil": "Ang gitna", "hil": "Ang tunga" } },
-        { "id": "same", "label": { "en": "Every part is the same", "fil": "Pare-pareho ang lahat ng bahagi", "hil": "Pareho tanan nga bahin" } }
+        { "id": "ends", "label": { "en": "The ends", "fil": "Ang mga dulo" } },
+        { "id": "middle", "label": { "en": "The middle", "fil": "Ang gitna" } },
+        { "id": "same", "label": { "en": "Every part is the same", "fil": "Pare-pareho ang lahat ng bahagi" } }
       ],
       "answer": "ends",
-      "explain": { "en": "The ends of a bar magnet are its poles, the north pole and the south pole. The magnetic force is strongest at the poles and weakest in the middle.", "fil": "Ang mga dulo ng bar magnet ang mga pole nito, ang north pole at south pole. Pinakamalakas ang magnetic force sa mga pole at pinakamahina sa gitna.", "hil": "Ang mga tumoy sang bar magnet amo ang iya mga pole, ang north pole kag south pole. Pinakamabaskog ang magnetic force sa mga pole kag pinakaluya sa tunga." }
+      "explain": { "en": "The ends of a bar magnet are its poles, the north pole and the south pole. The magnetic force is strongest at the poles and weakest in the middle.", "fil": "Ang mga dulo ng bar magnet ang mga pole nito, ang north pole at south pole. Pinakamalakas ang magnetic force sa mga pole at pinakamahina sa gitna." }
     }
   ],
   "reflections": [
     {
       "id": "refl-properties",
       "type": "multi",
-      "prompt": { "en": "What did you find out about magnets? Choose all that are true.", "fil": "Ano ang natuklasan mo tungkol sa magnet? Piliin ang lahat ng tama.", "hil": "Ano ang nadiskubre mo parte sa magnet? Pilia ang tanan nga husto." },
+      "prompt": { "en": "What did you find out about magnets? Choose all that are true.", "fil": "Ano ang natuklasan mo tungkol sa magnet? Piliin ang lahat ng tama." },
       "options": [
-        { "id": "not-all-metals", "label": { "en": "Not all metals are attracted to a magnet", "fil": "Hindi lahat ng metal ay hinihila ng magnet", "hil": "Indi tanan nga metal ginabutong sang magnet" } },
-        { "id": "through-paper", "label": { "en": "A magnet can pull through paper or cloth", "fil": "Nakakahila ang magnet kahit may papel o tela", "hil": "Makabutong ang magnet bisan may papel ukon tela" } },
-        { "id": "poles-strongest", "label": { "en": "The poles are the strongest parts", "fil": "Ang mga pole ang pinakamalakas na bahagi", "hil": "Ang mga pole ang pinakamabaskog nga bahin" } },
-        { "id": "plastic-attracted", "label": { "en": "Plastic is attracted to a magnet", "fil": "Hinihila ng magnet ang plastik", "hil": "Ginabutong sang magnet ang plastik" } }
+        { "id": "not-all-metals", "label": { "en": "Not all metals are attracted to a magnet", "fil": "Hindi lahat ng metal ay hinihila ng magnet" } },
+        { "id": "through-paper", "label": { "en": "A magnet can pull through paper or cloth", "fil": "Nakakahila ang magnet kahit may papel o tela" } },
+        { "id": "poles-strongest", "label": { "en": "The poles are the strongest parts", "fil": "Ang mga pole ang pinakamalakas na bahagi" } },
+        { "id": "plastic-attracted", "label": { "en": "Plastic is attracted to a magnet", "fil": "Hinihila ng magnet ang plastik" } }
       ],
       "answer": ["not-all-metals", "through-paper", "poles-strongest"]
     },
     {
       "id": "refl-use",
       "type": "short",
-      "prompt": { "en": "Name one way people use magnets at home or in school. Which property of magnets does it use?", "fil": "Magbigay ng isang paraan ng paggamit ng magnet sa bahay o paaralan. Aling katangian ng magnet ang ginagamit nito?", "hil": "Maghatag sang isa ka paagi sang paggamit sang magnet sa balay ukon eskwelahan. Diin nga kinaiya sang magnet ang ginagamit sini?" }
+      "prompt": { "en": "Name one way people use magnets at home or in school. Which property of magnets does it use?", "fil": "Magbigay ng isang paraan ng paggamit ng magnet sa bahay o paaralan. Aling katangian ng magnet ang ginagamit nito?" }
     }
   ],
   "safety": {
     "notes": {
-      "devices": { "text": { "en": "Keep the magnet away from phones, ID and bank cards. Keep it at least a hand's length from the phone you are using.", "fil": "Ilayo ang magnet sa cellphone, ID, at bank card. Ilayo ito nang kahit isang dangkal sa ginagamit na phone.", "hil": "Ilayo ang magnet sa cellphone, ID, kag bank card. Ilayo ini bisan isa ka dangaw sa ginagamit nga phone." }, "icon": "📵" },
-      "no-mouth": { "text": { "en": "Never put magnets, clips or coins in your mouth. Small magnets are very dangerous if swallowed. Keep them away from little children.", "fil": "Huwag isubo ang magnet, clip, o barya. Mapanganib ang maliit na magnet kapag nalunok. Ilayo ang mga ito sa maliliit na bata.", "hil": "Indi pagsulod sa baba ang magnet, clip, ukon sinsilyo. Delikado gid ang gamay nga magnet kon matulon. Ilayo ini sa magagmay nga bata." }, "icon": "🚫👄" },
-      "pinch": { "text": { "en": "Strong magnets can snap together. Keep your fingers out of the way.", "fil": "Puwedeng biglang magdikit ang malalakas na magnet. Ilayo ang mga daliri.", "hil": "Mahimo dalimpanay magdikit ang mabaskog nga magnet. Ilayo ang mga tudlo." }, "icon": "✋" }
+      "devices": { "text": { "en": "Keep the magnet away from phones, ID and bank cards. Keep it at least a hand's length from the phone you are using.", "fil": "Ilayo ang magnet sa cellphone, ID, at bank card. Ilayo ito nang kahit isang dangkal sa ginagamit na phone." }, "icon": "📵" },
+      "no-mouth": { "text": { "en": "Never put magnets, clips or coins in your mouth. Small magnets are very dangerous if swallowed. Keep them away from little children.", "fil": "Huwag isubo ang magnet, clip, o barya. Mapanganib ang maliit na magnet kapag nalunok. Ilayo ang mga ito sa maliliit na bata." }, "icon": "🚫👄" },
+      "pinch": { "text": { "en": "Strong magnets can snap together. Keep your fingers out of the way.", "fil": "Puwedeng biglang magdikit ang malalakas na magnet. Ilayo ang mga daliri." }, "icon": "✋" }
     },
     "forbidden": ["bleach_bottle"]
   },
@@ -95,21 +94,20 @@
       "steps": [
         {
           "id": "prep-objects",
-          "title": { "en": "Gather your test objects", "fil": "Ipunin ang mga bagay na susubukan", "hil": "Tipuna ang mga butang nga tilawan" },
-          "instruction": { "en": "Put the spoon, coins, paper clips and any other objects (plastic spoon, pencil, foil) on the table where the camera can see them. Keep the magnet to one side, away from the phone.", "fil": "Ilagay sa mesa ang kutsara, barya, paper clip, at iba pang bagay (plastik na kutsara, lapis, foil) kung saan makikita ng camera. Itabi ang magnet, malayo sa phone.", "hil": "Ibutang sa lamesa ang kutsara, sinsilyo, paper clip, kag iban pa nga butang (plastik nga kutsara, lapis, foil) diin makita sang camera. Ibutang sa kilid ang magnet, malayo sa phone." },
+          "title": { "en": "Gather your test objects", "fil": "Ipunin ang mga bagay na susubukan" },
+          "instruction": { "en": "Put the spoon, coins, paper clips and any other objects (plastic spoon, pencil, foil) on the table where the camera can see them. Keep the magnet to one side, away from the phone.", "fil": "Ilagay sa mesa ang kutsara, barya, paper clip, at iba pang bagay (plastik na kutsara, lapis, foil) kung saan makikita ng camera. Itabi ang magnet, malayo sa phone." },
           "materials": ["magnet", "clips", "coins", "spoon", "plastic-spoon", "pencil", "foil"],
           "safetyNotes": ["devices"],
           "checks": [
-            { "id": "ack-devices", "type": "ack", "safetyNote": "devices", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala.", "hil": "Batuna anay ang pahanumdom." } },
-            { "id": "spoon-present", "type": "present", "material": "spoon", "fail": { "en": "I can't see the spoon. Put it in the middle of the camera view.", "fil": "Hindi ko makita ang kutsara. Ilagay ito sa gitna.", "hil": "Indi ko makita ang kutsara. Ibutang ini sa tunga." } },
-            { "id": "no-bleach", "type": "absent", "detectClass": "bleach_bottle", "confirm": { "en": "We checked: no bleach or strong cleaners are on our table.", "fil": "Sinuri namin: walang bleach o matapang na panlinis sa mesa.", "hil": "Gin-usisa namon: wala sang bleach ukon mabaskog nga panlimpyo sa lamesa." }, "severity": "unsafe", "fail": { "en": "Stop! Bleach is not allowed. Call your teacher.", "fil": "Tigil! Bawal ang bleach. Tawagin ang guro.", "hil": "Untat! Indi pwede ang bleach. Tawga ang maestra." } },
-            { "id": "objects-ready", "type": "self_report", "question": { "en": "Our objects are on the table and the magnet is away from the phone.", "fil": "Nasa mesa na ang mga bagay at malayo ang magnet sa phone.", "hil": "Yara na sa lamesa ang mga butang kag malayo ang magnet sa phone." }, "fail": { "en": "Set out the objects and move the magnet away from the phone.", "fil": "Ilagay ang mga bagay at ilayo ang magnet sa phone.", "hil": "Ibutang ang mga butang kag ilayo ang magnet sa phone." } }
+            { "id": "ack-devices", "type": "ack", "safetyNote": "devices", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala." } },
+            { "id": "spoon-present", "type": "present", "material": "spoon", "fail": { "en": "I can't see the spoon. Put it in the middle of the camera view.", "fil": "Hindi ko makita ang kutsara. Ilagay ito sa gitna." } },
+            { "id": "no-bleach", "type": "absent", "detectClass": "bleach_bottle", "confirm": { "en": "We checked: no bleach or strong cleaners are on our table.", "fil": "Sinuri namin: walang bleach o matapang na panlinis sa mesa." }, "severity": "unsafe", "fail": { "en": "Stop! Bleach is not allowed. Call your teacher.", "fil": "Tigil! Bawal ang bleach. Tawagin ang guro." } },
+            { "id": "objects-ready", "type": "self_report", "question": { "en": "Our objects are on the table and the magnet is away from the phone.", "fil": "Nasa mesa na ang mga bagay at malayo ang magnet sa phone." }, "fail": { "en": "Set out the objects and move the magnet away from the phone.", "fil": "Ilagay ang mga bagay at ilayo ang magnet sa phone." } }
           ],
           "offlineHints": {
             "spoon-present": {
               "en": ["Is the spoon lying flat and fully in the picture?", "Move the phone back a little and hold it steady."],
-              "fil": ["Nakalapag ba ang kutsara at buo sa larawan?", "Ilayo nang kaunti ang phone at hawakan nang matatag."],
-              "hil": ["Nakahigda bala ang kutsara kag bug-os sa litrato?", "Ilayo gamay ang phone kag kapti sing malig-on."]
+              "fil": ["Nakalapag ba ang kutsara at buo sa larawan?", "Ilayo nang kaunti ang phone at hawakan nang matatag."]
             }
           }
         }
@@ -120,8 +118,8 @@
       "steps": [
         {
           "id": "predict-all",
-          "title": { "en": "Make your predictions", "fil": "Gumawa ng hula", "hil": "Maghimo sang tagna" },
-          "instruction": { "en": "What do you think the magnet will do?", "fil": "Ano sa tingin mo ang gagawin ng magnet?", "hil": "Ano sa imo panan-aw ang himuon sang magnet?" },
+          "title": { "en": "Make your predictions", "fil": "Gumawa ng hula" },
+          "instruction": { "en": "What do you think the magnet will do?", "fil": "Ano sa tingin mo ang gagawin ng magnet?" },
           "predictions": ["pred-metals", "pred-through", "pred-poles"],
           "checks": []
         }
@@ -132,62 +130,59 @@
       "steps": [
         {
           "id": "do-sort",
-          "title": { "en": "Test and sort the objects", "fil": "Subukan at pagbukud-bukurin ang mga bagay", "hil": "Tilawan kag isahi-isaha ang mga butang" },
-          "instruction": { "en": "Bring the magnet close to each object, one at a time. Make two groups: \"attracted\" and \"not attracted\". Test every coin and the spoon. Do not guess!", "fil": "Ilapit ang magnet sa bawat bagay, isa-isa. Gumawa ng dalawang grupo: \"hinihila\" at \"hindi hinihila\". Subukan ang bawat barya at ang kutsara. Huwag manghula!", "hil": "Ilapit ang magnet sa kada butang, isa-isa. Maghimo sang duha ka grupo: \"ginabutong\" kag \"indi ginabutong\". Tilawan ang kada sinsilyo kag ang kutsara. Indi magtagna lang!" },
+          "title": { "en": "Test and sort the objects", "fil": "Subukan at pagbukud-bukurin ang mga bagay" },
+          "instruction": { "en": "Bring the magnet close to each object, one at a time. Make two groups: \"attracted\" and \"not attracted\". Test every coin and the spoon. Do not guess!", "fil": "Ilapit ang magnet sa bawat bagay, isa-isa. Gumawa ng dalawang grupo: \"hinihila\" at \"hindi hinihila\". Subukan ang bawat barya at ang kutsara. Huwag manghula!" },
           "materials": ["magnet", "clips", "coins", "spoon", "plastic-spoon", "pencil", "foil"],
           "safetyNotes": ["no-mouth"],
           "compareWith": "pred-metals",
           "checks": [
-            { "id": "ack-no-mouth", "type": "ack", "safetyNote": "no-mouth", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala.", "hil": "Batuna anay ang pahanumdom." } },
-            { "id": "spoon-still-present", "type": "present", "material": "spoon", "fail": { "en": "Keep the spoon where the camera can see it.", "fil": "Panatilihing kita ng camera ang kutsara.", "hil": "Ipabilin nga makita sang camera ang kutsara." } },
-            { "id": "sorted", "type": "self_report", "question": { "en": "We tested every object and put it in the \"attracted\" or \"not attracted\" group.", "fil": "Sinubukan namin ang bawat bagay at inilagay sa grupong \"hinihila\" o \"hindi hinihila\".", "hil": "Gintilawan namon ang kada butang kag ginbutang sa grupo nga \"ginabutong\" ukon \"indi ginabutong\"." }, "fail": { "en": "Test each object with the magnet, then sort it.", "fil": "Subukan ang bawat bagay gamit ang magnet, saka ibukod.", "hil": "Tilawan ang kada butang gamit ang magnet, dayon isahi." } }
+            { "id": "ack-no-mouth", "type": "ack", "safetyNote": "no-mouth", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala." } },
+            { "id": "spoon-still-present", "type": "present", "material": "spoon", "fail": { "en": "Keep the spoon where the camera can see it.", "fil": "Panatilihing kita ng camera ang kutsara." } },
+            { "id": "sorted", "type": "self_report", "question": { "en": "We tested every object and put it in the \"attracted\" or \"not attracted\" group.", "fil": "Sinubukan namin ang bawat bagay at inilagay sa grupong \"hinihila\" o \"hindi hinihila\"." }, "fail": { "en": "Test each object with the magnet, then sort it.", "fil": "Subukan ang bawat bagay gamit ang magnet, saka ibukod." } }
           ],
-          "result": { "text": { "en": "Paper clips are attracted (they are steel). The plastic spoon and the pencil are not attracted. Aluminium foil is a metal but is not attracted. Newer Philippine coins are usually attracted because they are steel plated with nickel; older brass coins are not. A metal spoon may or may not be attracted, depending on the kind of steel.", "fil": "Hinihila ang paper clip (asero ito). Hindi hinihila ang plastik na kutsara at lapis. Metal ang aluminum foil pero hindi ito hinihila. Kadalasang hinihila ang mga bagong barya ng Pilipinas dahil asero ang mga ito na binalutan ng nickel; hindi hinihila ang lumang barya na brass. Ang kutsarang metal ay puwedeng hilahin o hindi, depende sa uri ng asero.", "hil": "Ginabutong ang paper clip (asero ini). Indi ginabutong ang plastik nga kutsara kag lapis. Metal ang aluminum foil pero indi ini ginabutong. Kasagaran ginabutong ang bag-o nga sinsilyo sang Pilipinas kay asero ini nga ginputos sang nickel; indi ginabutong ang daan nga sinsilyo nga brass. Ang metal nga kutsara mahimo ginabutong ukon indi, depende sa klase sang asero." } },
+          "result": { "text": { "en": "Paper clips are attracted (they are steel). The plastic spoon and the pencil are not attracted. Aluminium foil is a metal but is not attracted. Newer Philippine coins are usually attracted because they are steel plated with nickel; older brass coins are not. A metal spoon may or may not be attracted, depending on the kind of steel.", "fil": "Hinihila ang paper clip (asero ito). Hindi hinihila ang plastik na kutsara at lapis. Metal ang aluminum foil pero hindi ito hinihila. Kadalasang hinihila ang mga bagong barya ng Pilipinas dahil asero ang mga ito na binalutan ng nickel; hindi hinihila ang lumang barya na brass. Ang kutsarang metal ay puwedeng hilahin o hindi, depende sa uri ng asero." } },
           "offlineHints": {
             "sorted": {
               "en": ["Did you test each object by itself, holding the magnet very close?", "If an object moves toward the magnet or sticks to it, it is attracted. If nothing happens, it is not attracted."],
-              "fil": ["Sinubukan mo ba ang bawat bagay nang isa-isa at malapit ang magnet?", "Kung lumalapit o dumidikit ang bagay sa magnet, hinihila ito. Kung walang nangyari, hindi ito hinihila."],
-              "hil": ["Gintilawan mo bala ang kada butang isa-isa kag malapit ang magnet?", "Kon nagapalapit ukon nagadikit ang butang sa magnet, ginabutong ini. Kon wala sang natabo, indi ini ginabutong."]
+              "fil": ["Sinubukan mo ba ang bawat bagay nang isa-isa at malapit ang magnet?", "Kung lumalapit o dumidikit ang bagay sa magnet, hinihila ito. Kung walang nangyari, hindi ito hinihila."]
             }
           }
         },
         {
           "id": "do-through",
-          "title": { "en": "Pull through paper or cloth", "fil": "Humila kahit may papel o tela", "hil": "Magbutong bisan may papel ukon tela" },
-          "instruction": { "en": "Lay a sheet of paper or thin cloth over a paper clip. Move the magnet over the top. Then try holding the magnet a little above the clip without touching it.", "fil": "Takpan ng papel o manipis na tela ang isang paper clip. Igalaw ang magnet sa ibabaw. Saka subukang hawakan ang magnet nang medyo mataas sa clip nang hindi ito dumidikit.", "hil": "Taboni sang papel ukon manipis nga tela ang isa ka paper clip. Ihulag ang magnet sa ibabaw. Dayon tilawi kaptan ang magnet nga medyo mataas sa clip nga indi ini nagadikit." },
+          "title": { "en": "Pull through paper or cloth", "fil": "Humila kahit may papel o tela" },
+          "instruction": { "en": "Lay a sheet of paper or thin cloth over a paper clip. Move the magnet over the top. Then try holding the magnet a little above the clip without touching it.", "fil": "Takpan ng papel o manipis na tela ang isang paper clip. Igalaw ang magnet sa ibabaw. Saka subukang hawakan ang magnet nang medyo mataas sa clip nang hindi ito dumidikit." },
           "materials": ["magnet", "clips", "cloth"],
           "compareWith": "pred-through",
           "checks": [
-            { "id": "after-sort", "type": "order", "after": "do-sort", "fail": { "en": "Test and sort the objects first.", "fil": "Subukan at ibukod muna ang mga bagay.", "hil": "Tilawan kag isahi anay ang mga butang." } },
-            { "id": "clip-moved", "type": "self_report", "question": { "en": "The paper clip moved with the magnet even with paper or cloth in between.", "fil": "Gumalaw ang paper clip kasama ng magnet kahit may papel o tela sa pagitan.", "hil": "Naghulag ang paper clip upod sa magnet bisan may papel ukon tela sa tunga." }, "fail": { "en": "Use only one thin sheet and move the magnet slowly.", "fil": "Isang manipis na papel lang ang gamitin at dahan-dahang igalaw ang magnet.", "hil": "Isa lang ka manipis nga papel ang gamiton kag hinay-hinay nga ihulag ang magnet." } }
+            { "id": "after-sort", "type": "order", "after": "do-sort", "fail": { "en": "Test and sort the objects first.", "fil": "Subukan at ibukod muna ang mga bagay." } },
+            { "id": "clip-moved", "type": "self_report", "question": { "en": "The paper clip moved with the magnet even with paper or cloth in between.", "fil": "Gumalaw ang paper clip kasama ng magnet kahit may papel o tela sa pagitan." }, "fail": { "en": "Use only one thin sheet and move the magnet slowly.", "fil": "Isang manipis na papel lang ang gamitin at dahan-dahang igalaw ang magnet." } }
           ],
-          "result": { "text": { "en": "The clip follows the magnet through the paper or cloth. The magnetic force acts through some materials and at a distance, but it gets weaker the farther away the magnet is.", "fil": "Sumusunod ang clip sa magnet kahit may papel o tela. Tumatagos ang magnetic force sa ilang materyales at gumagana kahit may layo, pero humihina ito kapag mas malayo ang magnet.", "hil": "Nagasunod ang clip sa magnet bisan may papel ukon tela. Nagalusot ang magnetic force sa pila ka materyales kag nagagana bisan may kalayuan, pero nagaluya ini kon mas malayo ang magnet." } },
+          "result": { "text": { "en": "The clip follows the magnet through the paper or cloth. The magnetic force acts through some materials and at a distance, but it gets weaker the farther away the magnet is.", "fil": "Sumusunod ang clip sa magnet kahit may papel o tela. Tumatagos ang magnetic force sa ilang materyales at gumagana kahit may layo, pero humihina ito kapag mas malayo ang magnet." } },
           "offlineHints": {
             "clip-moved": {
               "en": ["Is the paper thin? A thick book can make the distance too big.", "Touch the magnet to the paper right above the clip, then slide it slowly."],
-              "fil": ["Manipis ba ang papel? Kapag makapal, masyadong malayo ang magnet.", "Idikit ang magnet sa papel sa mismong ibabaw ng clip, saka dahan-dahang igalaw."],
-              "hil": ["Manipis bala ang papel? Kon madamol, sobra kalayo ang magnet.", "Idikit ang magnet sa papel mismo sa ibabaw sang clip, dayon hinay-hinay nga ihulag."]
+              "fil": ["Manipis ba ang papel? Kapag makapal, masyadong malayo ang magnet.", "Idikit ang magnet sa papel sa mismong ibabaw ng clip, saka dahan-dahang igalaw."]
             }
           }
         },
         {
           "id": "do-poles",
-          "title": { "en": "Find the strongest parts", "fil": "Hanapin ang pinakamalakas na bahagi", "hil": "Pangitaa ang pinakamabaskog nga bahin" },
-          "instruction": { "en": "Touch one end of the magnet to the pile of paper clips and lift it. Count the clips. Do the same with the other end, then with the middle. (On a round magnet, test the flat faces and the edge.)", "fil": "Idikit ang isang dulo ng magnet sa tumpok ng paper clip at iangat. Bilangin ang mga clip. Gawin din sa kabilang dulo, saka sa gitna. (Sa bilog na magnet, subukan ang patag na mukha at ang gilid.)", "hil": "Idikit ang isa ka tumoy sang magnet sa tumpok sang paper clip kag isaka. Isipa ang mga clip. Amo man sa pihak nga tumoy, dayon sa tunga. (Sa bilog nga magnet, tilawi ang patag nga nawong kag ang kilid.)" },
+          "title": { "en": "Find the strongest parts", "fil": "Hanapin ang pinakamalakas na bahagi" },
+          "instruction": { "en": "Touch one end of the magnet to the pile of paper clips and lift it. Count the clips. Do the same with the other end, then with the middle. (On a round magnet, test the flat faces and the edge.)", "fil": "Idikit ang isang dulo ng magnet sa tumpok ng paper clip at iangat. Bilangin ang mga clip. Gawin din sa kabilang dulo, saka sa gitna. (Sa bilog na magnet, subukan ang patag na mukha at ang gilid.)" },
           "materials": ["magnet", "clips"],
           "safetyNotes": ["pinch"],
           "compareWith": "pred-poles",
           "checks": [
-            { "id": "ack-pinch", "type": "ack", "safetyNote": "pinch", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala.", "hil": "Batuna anay ang pahanumdom." } },
-            { "id": "after-through", "type": "order", "after": "do-through", "fail": { "en": "Do the paper or cloth test first.", "fil": "Gawin muna ang pagsubok gamit ang papel o tela.", "hil": "Himua anay ang pagtilaw gamit ang papel ukon tela." } },
-            { "id": "clips-counted", "type": "self_report", "question": { "en": "We counted the clips held at each end and at the middle.", "fil": "Binilang namin ang mga clip na nakakapit sa bawat dulo at sa gitna.", "hil": "Gin-isip namon ang mga clip nga nakakapot sa kada tumoy kag sa tunga." }, "fail": { "en": "Count the clips at both ends and at the middle.", "fil": "Bilangin ang mga clip sa dalawang dulo at sa gitna.", "hil": "Isipa ang mga clip sa duha ka tumoy kag sa tunga." } }
+            { "id": "ack-pinch", "type": "ack", "safetyNote": "pinch", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala." } },
+            { "id": "after-through", "type": "order", "after": "do-through", "fail": { "en": "Do the paper or cloth test first.", "fil": "Gawin muna ang pagsubok gamit ang papel o tela." } },
+            { "id": "clips-counted", "type": "self_report", "question": { "en": "We counted the clips held at each end and at the middle.", "fil": "Binilang namin ang mga clip na nakakapit sa bawat dulo at sa gitna." }, "fail": { "en": "Count the clips at both ends and at the middle.", "fil": "Bilangin ang mga clip sa dalawang dulo at sa gitna." } }
           ],
-          "result": { "text": { "en": "Each end (pole) holds many clips, often a chain of them. The middle of a bar magnet holds few or none. The magnetic force is strongest at the poles.", "fil": "Maraming clip ang nakakapit sa bawat dulo (pole), madalas pa ay magkakadugtong. Kaunti o wala ang nakakapit sa gitna ng bar magnet. Pinakamalakas ang magnetic force sa mga pole.", "hil": "Madamo nga clip ang nakakapot sa kada tumoy (pole), kasagaran nagakadugtong pa. Diutay ukon wala ang nakakapot sa tunga sang bar magnet. Pinakamabaskog ang magnetic force sa mga pole." } },
+          "result": { "text": { "en": "Each end (pole) holds many clips, often a chain of them. The middle of a bar magnet holds few or none. The magnetic force is strongest at the poles.", "fil": "Maraming clip ang nakakapit sa bawat dulo (pole), madalas pa ay magkakadugtong. Kaunti o wala ang nakakapit sa gitna ng bar magnet. Pinakamalakas ang magnetic force sa mga pole." } },
           "offlineHints": {
             "clips-counted": {
               "en": ["Did you press the same part of the magnet into the pile each time and lift it slowly?", "Write three numbers: end 1, middle, end 2. Which is biggest?"],
-              "fil": ["Pareho ba ang bahagi ng magnet na idinidikit mo sa tumpok at dahan-dahan mo ba itong iniangat?", "Isulat ang tatlong bilang: dulo 1, gitna, dulo 2. Alin ang pinakamalaki?"],
-              "hil": ["Pareho bala ang bahin sang magnet nga ginadikit mo sa tumpok kag hinay-hinay mo bala ini ginsaka?", "Isulat ang tatlo ka numero: tumoy 1, tunga, tumoy 2. Diin ang pinakadaku?"]
+              "fil": ["Pareho ba ang bahagi ng magnet na idinidikit mo sa tumpok at dahan-dahan mo ba itong iniangat?", "Isulat ang tatlong bilang: dulo 1, gitna, dulo 2. Alin ang pinakamalaki?"]
             }
           }
         }
@@ -198,10 +193,10 @@
       "steps": [
         {
           "id": "observe-results",
-          "title": { "en": "Record your results", "fil": "Itala ang resulta", "hil": "Isulat ang resulta" },
-          "instruction": { "en": "Make a table with two columns: attracted and not attracted. Write each object in the right column. Add your clip counts for the ends and the middle.", "fil": "Gumawa ng talahanayan na may dalawang hanay: hinihila at hindi hinihila. Isulat ang bawat bagay sa tamang hanay. Idagdag ang bilang ng clip sa mga dulo at sa gitna.", "hil": "Maghimo sang tabla nga may duha ka kolum: ginabutong kag indi ginabutong. Isulat ang kada butang sa husto nga kolum. Idugang ang isip sang clip sa mga tumoy kag sa tunga." },
+          "title": { "en": "Record your results", "fil": "Itala ang resulta" },
+          "instruction": { "en": "Make a table with two columns: attracted and not attracted. Write each object in the right column. Add your clip counts for the ends and the middle.", "fil": "Gumawa ng talahanayan na may dalawang hanay: hinihila at hindi hinihila. Isulat ang bawat bagay sa tamang hanay. Idagdag ang bilang ng clip sa mga dulo at sa gitna." },
           "checks": [
-            { "id": "observed", "type": "self_report", "question": { "en": "We wrote our results in a table.", "fil": "Isinulat namin ang resulta sa talahanayan.", "hil": "Ginsulat namon ang resulta sa tabla." }, "fail": { "en": "Record what you observed.", "fil": "Itala ang obserbasyon.", "hil": "Isulat ang obserbasyon." } }
+            { "id": "observed", "type": "self_report", "question": { "en": "We wrote our results in a table.", "fil": "Isinulat namin ang resulta sa talahanayan." }, "fail": { "en": "Record what you observed.", "fil": "Itala ang obserbasyon." } }
           ]
         }
       ]
@@ -211,8 +206,8 @@
       "steps": [
         {
           "id": "explain-all",
-          "title": { "en": "Explain your results", "fil": "Ipaliwanag ang resulta", "hil": "Ipaathag ang resulta" },
-          "instruction": { "en": "Answer the questions about what you found.", "fil": "Sagutin ang mga tanong.", "hil": "Sabta ang mga pamangkot." },
+          "title": { "en": "Explain your results", "fil": "Ipaliwanag ang resulta" },
+          "instruction": { "en": "Answer the questions about what you found.", "fil": "Sagutin ang mga tanong." },
           "reflections": ["refl-properties", "refl-use"],
           "checks": []
         }
@@ -234,74 +229,74 @@
   "challenges": [
     {
       "id": "magnet-mixup",
-      "title": { "en": "What went wrong at Mika's table?", "fil": "Ano ang mali sa mesa ni Mika?", "hil": "Ano ang sala sa lamesa ni Mika?" },
-      "story": { "en": "Mika's group says \"all metals stick to magnets\" and \"magnets are weak\". Find the three mistakes in how they tested.", "fil": "Sabi ng grupo ni Mika, \"dumidikit sa magnet ang lahat ng metal\" at \"mahina ang magnet\". Hanapin ang tatlong mali sa kanilang pagsubok.", "hil": "Siling sang grupo ni Mika, \"nagadikit sa magnet ang tanan nga metal\" kag \"maluya ang magnet\". Pangitaa ang tatlo ka sala sa ila pagtilaw." },
-      "plan": { "en": "Plan: test every object one by one · sort into attracted / not attracted · count clips at the ends and the middle · magnet away from the phone.", "fil": "Plano: subukan ang bawat bagay isa-isa · ibukod sa hinihila / hindi hinihila · bilangin ang clip sa mga dulo at gitna · ilayo ang magnet sa phone.", "hil": "Plano: tilawan ang kada butang isa-isa · isahi sa ginabutong / indi ginabutong · isipa ang clip sa mga tumoy kag tunga · ilayo ang magnet sa phone." },
+      "title": { "en": "What went wrong at Mika's table?", "fil": "Ano ang mali sa mesa ni Mika?" },
+      "story": { "en": "Mika's group says \"all metals stick to magnets\" and \"magnets are weak\". Find the three mistakes in how they tested.", "fil": "Sabi ng grupo ni Mika, \"dumidikit sa magnet ang lahat ng metal\" at \"mahina ang magnet\". Hanapin ang tatlong mali sa kanilang pagsubok." },
+      "plan": { "en": "Plan: test every object one by one · sort into attracted / not attracted · count clips at the ends and the middle · magnet away from the phone.", "fil": "Plano: subukan ang bawat bagay isa-isa · ibukod sa hinihila / hindi hinihila · bilangin ang clip sa mga dulo at gitna · ilayo ang magnet sa phone." },
       "scene": [
         {
           "id": "magnet",
           "icon": "🧲",
-          "label": { "en": "Magnet", "fil": "Magnet", "hil": "Magnet" },
-          "detail": { "en": "Resting on top of the phone", "fil": "Nakapatong sa ibabaw ng phone", "hil": "Nakabutang sa ibabaw sang phone" }
+          "label": { "en": "Magnet", "fil": "Magnet" },
+          "detail": { "en": "Resting on top of the phone", "fil": "Nakapatong sa ibabaw ng phone" }
         },
         {
           "id": "clips",
           "icon": "📎",
-          "label": { "en": "Clip test", "fil": "Pagsubok sa clip", "hil": "Pagtilaw sa clip" },
-          "detail": { "en": "Only the middle of the magnet was dipped in the clips", "fil": "Gitna lang ng magnet ang idinikit sa mga clip", "hil": "Tunga lang sang magnet ang gindikit sa mga clip" }
+          "label": { "en": "Clip test", "fil": "Pagsubok sa clip" },
+          "detail": { "en": "Only the middle of the magnet was dipped in the clips", "fil": "Gitna lang ng magnet ang idinikit sa mga clip" }
         },
         {
           "id": "sorting",
           "icon": "🗂️",
-          "label": { "en": "Sorting sheet", "fil": "Papel ng pagbubukod", "hil": "Papel sang pag-isahi" },
-          "detail": { "en": "Foil, spoon and coins put under \"attracted\" without testing, because they are metal", "fil": "Inilagay ang foil, kutsara, at barya sa \"hinihila\" nang hindi sinusubukan, dahil metal sila", "hil": "Ginbutang ang foil, kutsara, kag sinsilyo sa \"ginabutong\" nga wala gintilawan, kay metal sila" }
+          "label": { "en": "Sorting sheet", "fil": "Papel ng pagbubukod" },
+          "detail": { "en": "Foil, spoon and coins put under \"attracted\" without testing, because they are metal", "fil": "Inilagay ang foil, kutsara, at barya sa \"hinihila\" nang hindi sinusubukan, dahil metal sila" }
         },
         {
           "id": "pencil",
           "icon": "✏️",
-          "label": { "en": "Pencil", "fil": "Lapis", "hil": "Lapis" },
-          "detail": { "en": "Tested: not attracted", "fil": "Nasubukan: hindi hinihila", "hil": "Natilawan: indi ginabutong" }
+          "label": { "en": "Pencil", "fil": "Lapis" },
+          "detail": { "en": "Tested: not attracted", "fil": "Nasubukan: hindi hinihila" }
         },
         {
           "id": "paper",
           "icon": "📄",
-          "label": { "en": "Paper", "fil": "Papel", "hil": "Papel" },
-          "detail": { "en": "One thin sheet for the \"through paper\" test", "fil": "Isang manipis na papel para sa pagsubok", "hil": "Isa ka manipis nga papel para sa pagtilaw" }
+          "label": { "en": "Paper", "fil": "Papel" },
+          "detail": { "en": "One thin sheet for the \"through paper\" test", "fil": "Isang manipis na papel para sa pagsubok" }
         }
       ],
       "bugs": [
         {
           "id": "bug-phone",
           "item": "magnet",
-          "clue": { "en": "Check the safety rules: where should the magnet be?", "fil": "Tingnan ang panuntunan sa kaligtasan: saan dapat ang magnet?", "hil": "Tan-awa ang pagsulundan sa kaluwasan: diin dapat ang magnet?" },
+          "clue": { "en": "Check the safety rules: where should the magnet be?", "fil": "Tingnan ang panuntunan sa kaligtasan: saan dapat ang magnet?" },
           "options": [
-            { "id": "a", "text": { "en": "Keep it on the phone so it doesn't get lost", "fil": "Iwan sa phone para hindi mawala", "hil": "Ibilin sa phone para indi madula" } },
-            { "id": "b", "text": { "en": "Put it on the table, away from the phone and cards", "fil": "Ilagay sa mesa, malayo sa phone at card", "hil": "Ibutang sa lamesa, malayo sa phone kag card" } }
+            { "id": "a", "text": { "en": "Keep it on the phone so it doesn't get lost", "fil": "Iwan sa phone para hindi mawala" } },
+            { "id": "b", "text": { "en": "Put it on the table, away from the phone and cards", "fil": "Ilagay sa mesa, malayo sa phone at card" } }
           ],
           "answer": "b",
-          "why": { "en": "Magnets can disturb phones and erase cards with magnetic stripes. Keep them apart.", "fil": "Puwedeng magulo ng magnet ang phone at mabura ang card na may magnetic stripe. Paghiwalayin ang mga ito.", "hil": "Mahimo magamo sang magnet ang phone kag mapanas ang card nga may magnetic stripe. Ilayo sila sa isa kag isa." }
+          "why": { "en": "Magnets can disturb phones and erase cards with magnetic stripes. Keep them apart.", "fil": "Puwedeng magulo ng magnet ang phone at mabura ang card na may magnetic stripe. Paghiwalayin ang mga ito." }
         },
         {
           "id": "bug-middle",
           "item": "clips",
-          "clue": { "en": "Which part of a magnet is strongest?", "fil": "Aling bahagi ng magnet ang pinakamalakas?", "hil": "Diin nga bahin sang magnet ang pinakamabaskog?" },
+          "clue": { "en": "Which part of a magnet is strongest?", "fil": "Aling bahagi ng magnet ang pinakamalakas?" },
           "options": [
-            { "id": "a", "text": { "en": "Test both ends too, and compare the counts", "fil": "Subukan din ang dalawang dulo at ihambing ang bilang", "hil": "Tilawi man ang duha ka tumoy kag ikumparar ang isip" } },
-            { "id": "b", "text": { "en": "Buy a bigger magnet", "fil": "Bumili ng mas malaking magnet", "hil": "Magbakal sang mas daku nga magnet" } }
+            { "id": "a", "text": { "en": "Test both ends too, and compare the counts", "fil": "Subukan din ang dalawang dulo at ihambing ang bilang" } },
+            { "id": "b", "text": { "en": "Buy a bigger magnet", "fil": "Bumili ng mas malaking magnet" } }
           ],
           "answer": "a",
-          "why": { "en": "The middle of a bar magnet is its weakest part. The poles at the ends hold the most clips, so testing only the middle makes the magnet look weak.", "fil": "Ang gitna ng bar magnet ang pinakamahina. Ang mga pole sa dulo ang nakakahawak ng pinakamaraming clip, kaya kapag gitna lang ang sinubukan, mukhang mahina ang magnet.", "hil": "Ang tunga sang bar magnet ang pinakaluya. Ang mga pole sa tumoy ang nakakapot sang pinakamadamo nga clip, gani kon tunga lang ang gintilawan, daw maluya ang magnet." }
+          "why": { "en": "The middle of a bar magnet is its weakest part. The poles at the ends hold the most clips, so testing only the middle makes the magnet look weak.", "fil": "Ang gitna ng bar magnet ang pinakamahina. Ang mga pole sa dulo ang nakakahawak ng pinakamaraming clip, kaya kapag gitna lang ang sinubukan, mukhang mahina ang magnet." }
         },
         {
           "id": "bug-guess",
           "item": "sorting",
-          "clue": { "en": "Scientists test before they decide.", "fil": "Sumusubok muna ang siyentipiko bago magpasya.", "hil": "Nagatilaw anay ang siyentipiko antes magdesisyon." },
+          "clue": { "en": "Scientists test before they decide.", "fil": "Sumusubok muna ang siyentipiko bago magpasya." },
           "options": [
-            { "id": "a", "text": { "en": "Keep them there: all metals stick to magnets", "fil": "Iwan doon: dumidikit sa magnet ang lahat ng metal", "hil": "Ibilin didto: nagadikit sa magnet ang tanan nga metal" } },
-            { "id": "b", "text": { "en": "Test each one with the magnet before sorting it", "fil": "Subukan ang bawat isa gamit ang magnet bago ibukod", "hil": "Tilawan ang kada isa gamit ang magnet antes isahi" } }
+            { "id": "a", "text": { "en": "Keep them there: all metals stick to magnets", "fil": "Iwan doon: dumidikit sa magnet ang lahat ng metal" } },
+            { "id": "b", "text": { "en": "Test each one with the magnet before sorting it", "fil": "Subukan ang bawat isa gamit ang magnet bago ibukod" } }
           ],
           "answer": "b",
-          "why": { "en": "Not all metals are magnetic. Aluminium foil is never attracted, old brass coins are not, and some steel spoons are not. Only testing tells you.", "fil": "Hindi lahat ng metal ay magnetic. Hindi kailanman hinihila ang aluminum foil, hindi rin ang lumang barya na brass, at may kutsarang asero na hindi rin. Malalaman lang kapag sinubukan.", "hil": "Indi tanan nga metal magnetic. Indi gid ginabutong ang aluminum foil, indi man ang daan nga sinsilyo nga brass, kag may kutsara nga asero nga indi man. Mahibal-an lang kon tilawan." }
+          "why": { "en": "Not all metals are magnetic. Aluminium foil is never attracted, old brass coins are not, and some steel spoons are not. Only testing tells you.", "fil": "Hindi lahat ng metal ay magnetic. Hindi kailanman hinihila ang aluminum foil, hindi rin ang lumang barya na brass, at may kutsarang asero na hindi rin. Malalaman lang kapag sinubukan." }
         }
       ]
     }

@@ -1,7 +1,7 @@
 /**
  * Web Speech API helpers: read-aloud (speechSynthesis) and push-to-talk (SpeechRecognition).
- * Recognition needs internet on Android Chrome. Hiligaynon has no browser voice, so we
- * fall back to Filipino or English voices and always show the text. Spec: docs/TECH-STACK.md §2.8
+ * Recognition needs internet on Android Chrome. When a Filipino voice is missing we
+ * fall back to English and always show the text. Spec: docs/TECH-STACK.md §2.8
  */
 import type { Locale } from '@/content/types'
 import { SPEECH_LANG } from '@/i18n'
@@ -9,7 +9,6 @@ import { SPEECH_LANG } from '@/i18n'
 const VOICE_PREFIXES: Record<Locale, string[]> = {
   en: ['en-PH', 'en_PH', 'en-US', 'en'],
   fil: ['fil-PH', 'fil_PH', 'fil', 'tl-PH', 'tl'],
-  hil: ['fil-PH', 'fil_PH', 'fil', 'tl'],
 }
 
 export function pickVoice(

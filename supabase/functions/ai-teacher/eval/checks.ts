@@ -44,29 +44,21 @@ export interface CheckResult {
   failures: string[]
 }
 
-// Frequent function words per language; enough to tell the three apart in a short reply.
+// Frequent function words per language; enough to tell the two apart in a short reply.
 const MARKERS: Record<Locale, string[]> = {
   en: ['the', 'is', 'you', 'what', 'and', 'your', 'it', 'do', 'can', 'did'],
   fil: ['ang', 'ng', 'mga', 'ba', 'mo', 'ito', 'nang', 'kung', 'hindi', 'natin', 'ninyo', 'po'],
-  hil: ['sang', 'nga', 'kag', 'bala', 'sini', 'indi', 'ninyo', 'ano', 'ka', 'mo', 'subong', 'kon'],
 }
 
 /** Best-guess language of a reply by counting marker words. */
 export function guessLanguage(text: string): Locale {
   const words = text.toLowerCase().match(/[a-zñ']+/g) ?? []
   const score = (l: Locale) => words.filter((w) => MARKERS[l].includes(w)).length
-  // Hiligaynon-only markers break ties with Filipino (both use "ang", "mo").
-  const hilOnly = words.filter((w) =>
-    ['sang', 'kag', 'bala', 'sini', 'indi', 'subong'].includes(w),
-  ).length
-  const filOnly = words.filter((w) =>
-    ['ng', 'mga', 'nang', 'hindi', 'natin', 'kung', 'po'].includes(w),
-  ).length
   const en = score('en')
-  if (en > hilOnly * 2 + filOnly * 2 && en >= 2) return 'en'
-  if (hilOnly > filOnly) return 'hil'
-  if (filOnly > 0) return 'fil'
-  return en >= hilOnly ? 'en' : 'hil'
+  const fil = score('fil')
+  // Taglish is common: a reply is Filipino unless English words clearly dominate.
+  if (en > fil * 2 && en >= 2) return 'en'
+  return fil > 0 ? 'fil' : 'en'
 }
 
 /** Sentences in a reply; a block of "- " bullets counts as one (it is one explanation). */

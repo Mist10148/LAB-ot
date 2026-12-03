@@ -2,11 +2,10 @@
   "$comment": "Refraction of light lesson: the 'broken' pencil in water and the appearing coin (apparent depth). Light changes speed and direction as it passes between water and air; the pencil is not really bent. FIL/HIL text is a first draft for native-speaker review.",
   "id": "refraction-water",
   "version": 1,
-  "title": { "en": "The Bent Pencil in Water", "fil": "Ang Baluktot na Lapis sa Tubig", "hil": "Ang Baliko nga Lapis sa Tubig" },
+  "title": { "en": "The Bent Pencil in Water", "fil": "Ang Baluktot na Lapis sa Tubig" },
   "summary": {
     "en": "Put a pencil in a cup of water and make a hidden coin appear, then explain both with the refraction of light.",
-    "fil": "Maglagay ng lapis sa baso ng tubig at palitawin ang nakatagong barya, saka ipaliwanag ang dalawa gamit ang repraksiyon ng liwanag.",
-    "hil": "Magbutang sang lapis sa baso sang tubig kag papagwaa ang natago nga sinsilyo, dayon ipaathag ang duha gamit ang repraksyon sang kasanag."
+    "fil": "Maglagay ng lapis sa baso ng tubig at palitawin ang nakatagong barya, saka ipaliwanag ang dalawa gamit ang repraksiyon ng liwanag."
   },
   "subject": "physics",
   "gradeLevels": [8],
@@ -16,63 +15,63 @@
     { "framework": "MATATAG", "grade": 8, "quarter": 4, "code": null, "text": { "en": "Describe the refraction of light using transparent materials (verify wording)" } }
   ],
   "materials": [
-    { "id": "cup", "materialIds": ["container_clear"], "name": { "en": "Clear glass or plastic cup", "fil": "Malinaw na baso o plastik na baso", "hil": "Matin-aw nga baso ukon plastik nga baso" }, "quantity": 1, "required": true },
-    { "id": "water", "materialIds": ["water"], "name": { "en": "Water", "fil": "Tubig", "hil": "Tubig" }, "quantity": 1, "required": true },
-    { "id": "pencil", "materialIds": ["pencil"], "name": { "en": "Pencil", "fil": "Lapis", "hil": "Lapis" }, "quantity": 1, "required": true },
-    { "id": "coin", "materialIds": ["coins"], "name": { "en": "Coin", "fil": "Barya", "hil": "Sinsilyo" }, "quantity": 1, "required": false },
-    { "id": "bowl", "materialIds": ["bowl"], "name": { "en": "Mug or bowl you can't see through (or the cup wrapped in paper)", "fil": "Tasa o mangkok na hindi malinaw (o ang baso na binalot ng papel)", "hil": "Tasa ukon yahong nga indi matin-aw (ukon ang baso nga ginputos sang papel)" }, "quantity": 1, "required": false },
-    { "id": "flashlight", "materialIds": ["flashlight"], "name": { "en": "Flashlight (or phone light)", "fil": "Flashlight (o ilaw ng phone)", "hil": "Flashlight (ukon suga sang phone)" }, "quantity": 1, "required": false }
+    { "id": "cup", "materialIds": ["container_clear"], "name": { "en": "Clear glass or plastic cup", "fil": "Malinaw na baso o plastik na baso" }, "quantity": 1, "required": true },
+    { "id": "water", "materialIds": ["water"], "name": { "en": "Water", "fil": "Tubig" }, "quantity": 1, "required": true },
+    { "id": "pencil", "materialIds": ["pencil"], "name": { "en": "Pencil", "fil": "Lapis" }, "quantity": 1, "required": true },
+    { "id": "coin", "materialIds": ["coins"], "name": { "en": "Coin", "fil": "Barya" }, "quantity": 1, "required": false },
+    { "id": "bowl", "materialIds": ["bowl"], "name": { "en": "Mug or bowl you can't see through (or the cup wrapped in paper)", "fil": "Tasa o mangkok na hindi malinaw (o ang baso na binalot ng papel)" }, "quantity": 1, "required": false },
+    { "id": "flashlight", "materialIds": ["flashlight"], "name": { "en": "Flashlight (or phone light)", "fil": "Flashlight (o ilaw ng phone)" }, "quantity": 1, "required": false }
   ],
   "predictions": [
     {
       "id": "pred-pencil",
       "type": "choice",
-      "prompt": { "en": "You put a pencil at a slant in a cup half full of water. Looking from the side, how will the pencil look?", "fil": "Inilagay mo nang pahilig ang lapis sa basong kalahati ang tubig. Kapag tiningnan mula sa gilid, ano ang itsura ng lapis?", "hil": "Ginbutang mo nga pahilig ang lapis sa baso nga katunga ang tubig. Kon tan-awon halin sa kilid, ano ang itsura sang lapis?" },
+      "prompt": { "en": "You put a pencil at a slant in a cup half full of water. Looking from the side, how will the pencil look?", "fil": "Inilagay mo nang pahilig ang lapis sa basong kalahati ang tubig. Kapag tiningnan mula sa gilid, ano ang itsura ng lapis?" },
       "options": [
-        { "id": "straight", "label": { "en": "Straight, like in air", "fil": "Tuwid, gaya sa hangin", "hil": "Tadlong, pareho sa hangin" } },
-        { "id": "broken", "label": { "en": "Bent or broken at the water surface", "fil": "Baluktot o putol sa ibabaw ng tubig", "hil": "Baliko ukon utod sa ibabaw sang tubig" } },
-        { "id": "vanish", "label": { "en": "The part under water disappears", "fil": "Mawawala ang bahaging nasa ilalim ng tubig", "hil": "Madula ang bahin nga yara sa idalom sang tubig" } }
+        { "id": "straight", "label": { "en": "Straight, like in air", "fil": "Tuwid, gaya sa hangin" } },
+        { "id": "broken", "label": { "en": "Bent or broken at the water surface", "fil": "Baluktot o putol sa ibabaw ng tubig" } },
+        { "id": "vanish", "label": { "en": "The part under water disappears", "fil": "Mawawala ang bahaging nasa ilalim ng tubig" } }
       ],
       "answer": "broken",
-      "explain": { "en": "Light from the part under water changes direction when it leaves the water and enters the air. Your eyes see that part in a different place, so the pencil looks broken at the surface. The pencil itself stays straight.", "fil": "Nagbabago ng direksiyon ang liwanag mula sa bahaging nasa tubig paglabas nito sa tubig papunta sa hangin. Nakikita ng mata ang bahaging iyon sa ibang lugar, kaya mukhang putol ang lapis sa ibabaw ng tubig. Tuwid pa rin talaga ang lapis.", "hil": "Nagabaylo sang direksyon ang kasanag halin sa bahin nga yara sa tubig pag-guwa sini sa tubig pakadto sa hangin. Makita sang mata ang amo nga bahin sa iban nga lugar, gani daw utod ang lapis sa ibabaw sang tubig. Tadlong gihapon gid ang lapis." }
+      "explain": { "en": "Light from the part under water changes direction when it leaves the water and enters the air. Your eyes see that part in a different place, so the pencil looks broken at the surface. The pencil itself stays straight.", "fil": "Nagbabago ng direksiyon ang liwanag mula sa bahaging nasa tubig paglabas nito sa tubig papunta sa hangin. Nakikita ng mata ang bahaging iyon sa ibang lugar, kaya mukhang putol ang lapis sa ibabaw ng tubig. Tuwid pa rin talaga ang lapis." }
     },
     {
       "id": "pred-coin",
       "type": "choice",
-      "prompt": { "en": "A coin in an empty mug is just hidden behind the rim. You keep your head still while a partner slowly pours in water. What will you see?", "fil": "Ang barya sa walang lamang tasa ay natatago lang sa likod ng gilid. Hindi mo gagalawin ang ulo habang dahan-dahang nagbubuhos ng tubig ang kapareha. Ano ang makikita mo?", "hil": "Ang sinsilyo sa wala sulod nga tasa natago lang sa likod sang ngilit. Indi mo paghulagon ang ulo samtang hinay-hinay nga nagabubo sang tubig ang kaupod. Ano ang makita mo?" },
+      "prompt": { "en": "A coin in an empty mug is just hidden behind the rim. You keep your head still while a partner slowly pours in water. What will you see?", "fil": "Ang barya sa walang lamang tasa ay natatago lang sa likod ng gilid. Hindi mo gagalawin ang ulo habang dahan-dahang nagbubuhos ng tubig ang kapareha. Ano ang makikita mo?" },
       "options": [
-        { "id": "appears", "label": { "en": "The coin comes into view", "fil": "Lilitaw ang barya", "hil": "Magapakita ang sinsilyo" } },
-        { "id": "hidden", "label": { "en": "The coin stays hidden", "fil": "Mananatiling nakatago ang barya", "hil": "Magapabilin nga natago ang sinsilyo" } },
-        { "id": "floats", "label": { "en": "The coin floats up to the top", "fil": "Lulutang ang barya pataas", "hil": "Magalutaw ang sinsilyo pataas" } }
+        { "id": "appears", "label": { "en": "The coin comes into view", "fil": "Lilitaw ang barya" } },
+        { "id": "hidden", "label": { "en": "The coin stays hidden", "fil": "Mananatiling nakatago ang barya" } },
+        { "id": "floats", "label": { "en": "The coin floats up to the top", "fil": "Lulutang ang barya pataas" } }
       ],
       "answer": "appears",
-      "explain": { "en": "The coin does not move. Light from the coin bends at the water surface toward your eye, so the coin looks higher (shallower) than it really is. This is called apparent depth.", "fil": "Hindi gumagalaw ang barya. Bumabaluktot ang liwanag mula sa barya sa ibabaw ng tubig papunta sa mata mo, kaya mukhang mas mataas (mas mababaw) ang barya kaysa sa totoo. Tinatawag itong apparent depth.", "hil": "Indi naghulag ang sinsilyo. Nagabaliko ang kasanag halin sa sinsilyo sa ibabaw sang tubig pakadto sa imo mata, gani daw mas mataas (mas mabaw) ang sinsilyo sang sa matuod. Ginatawag ini nga apparent depth." }
+      "explain": { "en": "The coin does not move. Light from the coin bends at the water surface toward your eye, so the coin looks higher (shallower) than it really is. This is called apparent depth.", "fil": "Hindi gumagalaw ang barya. Bumabaluktot ang liwanag mula sa barya sa ibabaw ng tubig papunta sa mata mo, kaya mukhang mas mataas (mas mababaw) ang barya kaysa sa totoo. Tinatawag itong apparent depth." }
     }
   ],
   "reflections": [
     {
       "id": "refl-refraction",
       "type": "multi",
-      "prompt": { "en": "Which statements about what you saw are true? Choose all that apply.", "fil": "Alin sa mga pahayag tungkol sa nakita mo ang tama? Piliin ang lahat ng angkop.", "hil": "Diin sa mga pahayag parte sa nakita mo ang husto? Pilia ang tanan nga nagakaangay." },
+      "prompt": { "en": "Which statements about what you saw are true? Choose all that apply.", "fil": "Alin sa mga pahayag tungkol sa nakita mo ang tama? Piliin ang lahat ng angkop." },
       "options": [
-        { "id": "changes-direction", "label": { "en": "Light changes direction when it passes between water and air", "fil": "Nagbabago ng direksiyon ang liwanag kapag dumaan ito sa pagitan ng tubig at hangin", "hil": "Nagabaylo sang direksyon ang kasanag kon magligad ini sa tunga sang tubig kag hangin" } },
-        { "id": "changes-speed", "label": { "en": "Light travels slower in water than in air", "fil": "Mas mabagal ang liwanag sa tubig kaysa sa hangin", "hil": "Mas mahinay ang kasanag sa tubig sang sa hangin" } },
-        { "id": "pencil-bends", "label": { "en": "The water really bends the pencil", "fil": "Talagang binabaluktot ng tubig ang lapis", "hil": "Matuod nga ginabaliko sang tubig ang lapis" } },
-        { "id": "looks-shallower", "label": { "en": "Things under water look closer to the surface than they really are", "fil": "Mukhang mas malapit sa ibabaw ang mga bagay sa ilalim ng tubig kaysa sa totoo", "hil": "Daw mas malapit sa ibabaw ang mga butang sa idalom sang tubig sang sa matuod" } }
+        { "id": "changes-direction", "label": { "en": "Light changes direction when it passes between water and air", "fil": "Nagbabago ng direksiyon ang liwanag kapag dumaan ito sa pagitan ng tubig at hangin" } },
+        { "id": "changes-speed", "label": { "en": "Light travels slower in water than in air", "fil": "Mas mabagal ang liwanag sa tubig kaysa sa hangin" } },
+        { "id": "pencil-bends", "label": { "en": "The water really bends the pencil", "fil": "Talagang binabaluktot ng tubig ang lapis" } },
+        { "id": "looks-shallower", "label": { "en": "Things under water look closer to the surface than they really are", "fil": "Mukhang mas malapit sa ibabaw ang mga bagay sa ilalim ng tubig kaysa sa totoo" } }
       ],
       "answer": ["changes-direction", "changes-speed", "looks-shallower"]
     },
     {
       "id": "refl-fishing",
       "type": "short",
-      "prompt": { "en": "A fisher tries to spear a fish he sees in a clear river. Should he aim exactly where the fish appears, or a little deeper? Explain using refraction.", "fil": "Sinusubukang sibatin ng mangingisda ang isdang nakikita niya sa malinaw na ilog. Dapat ba niyang tutukan kung saan mismo makikita ang isda, o medyo mas malalim? Ipaliwanag gamit ang repraksiyon.", "hil": "Ginatilawan sang mangingisda nga bangkawon ang isda nga nakita niya sa matin-aw nga suba. Dapat bala niya punteryahan kon diin mismo makita ang isda, ukon medyo mas madalom? Ipaathag gamit ang repraksyon." }
+      "prompt": { "en": "A fisher tries to spear a fish he sees in a clear river. Should he aim exactly where the fish appears, or a little deeper? Explain using refraction.", "fil": "Sinusubukang sibatin ng mangingisda ang isdang nakikita niya sa malinaw na ilog. Dapat ba niyang tutukan kung saan mismo makikita ang isda, o medyo mas malalim? Ipaliwanag gamit ang repraksiyon." }
     }
   ],
   "safety": {
     "notes": {
-      "wipe-spills": { "text": { "en": "Keep water away from the phone and wipe spills right away.", "fil": "Ilayo ang tubig sa phone at punasan agad ang natapon.", "hil": "Ilayo ang tubig sa phone kag punasan dayon ang natuga." }, "icon": "🧻" },
-      "glass": { "text": { "en": "If you use a glass cup, keep it in the middle of the table so it does not fall and break.", "fil": "Kung babasagin ang baso, ilagay ito sa gitna ng mesa para hindi mahulog at mabasag.", "hil": "Kon bildo ang baso, ibutang ini sa tunga sang lamesa para indi mahulog kag mabuka." }, "icon": "🥛" },
-      "no-eyes": { "text": { "en": "Never shine a flashlight into anyone's eyes.", "fil": "Huwag kailanman itutok ang flashlight sa mata ng kahit sino.", "hil": "Indi gid pagtutok ang flashlight sa mata sang bisan sin-o." }, "icon": "🔦" }
+      "wipe-spills": { "text": { "en": "Keep water away from the phone and wipe spills right away.", "fil": "Ilayo ang tubig sa phone at punasan agad ang natapon." }, "icon": "🧻" },
+      "glass": { "text": { "en": "If you use a glass cup, keep it in the middle of the table so it does not fall and break.", "fil": "Kung babasagin ang baso, ilagay ito sa gitna ng mesa para hindi mahulog at mabasag." }, "icon": "🥛" },
+      "no-eyes": { "text": { "en": "Never shine a flashlight into anyone's eyes.", "fil": "Huwag kailanman itutok ang flashlight sa mata ng kahit sino." }, "icon": "🔦" }
     },
     "forbidden": ["bleach_bottle"]
   },
@@ -82,22 +81,21 @@
       "steps": [
         {
           "id": "prep-cup",
-          "title": { "en": "Fill the cup halfway", "fil": "Punuin ang baso hanggang kalahati", "hil": "Punua ang baso tubtob katunga" },
-          "instruction": { "en": "Place the clear cup in the middle of the table where the camera can see it. Fill it about halfway with water.", "fil": "Ilagay ang malinaw na baso sa gitna ng mesa kung saan ito makikita ng camera. Lagyan ito ng tubig hanggang mga kalahati.", "hil": "Ibutang ang matin-aw nga baso sa tunga sang lamesa diin makita ini sang camera. Butangi ini sang tubig tubtob mga katunga." },
+          "title": { "en": "Fill the cup halfway", "fil": "Punuin ang baso hanggang kalahati" },
+          "instruction": { "en": "Place the clear cup in the middle of the table where the camera can see it. Fill it about halfway with water.", "fil": "Ilagay ang malinaw na baso sa gitna ng mesa kung saan ito makikita ng camera. Lagyan ito ng tubig hanggang mga kalahati." },
           "materials": ["cup", "water"],
           "safetyNotes": ["wipe-spills", "glass"],
           "checks": [
-            { "id": "ack-spills", "type": "ack", "safetyNote": "wipe-spills", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala.", "hil": "Batuna anay ang pahanumdom." } },
-            { "id": "ack-glass", "type": "ack", "safetyNote": "glass", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala.", "hil": "Batuna anay ang pahanumdom." } },
-            { "id": "cup-present", "type": "present", "material": "cup", "fail": { "en": "I can't see the cup. Put it in the middle of the camera view.", "fil": "Hindi ko makita ang baso. Ilagay ito sa gitna.", "hil": "Indi ko makita ang baso. Ibutang ini sa tunga." } },
-            { "id": "no-bleach", "type": "absent", "detectClass": "bleach_bottle", "confirm": { "en": "We checked: no bleach or strong cleaners are on our table.", "fil": "Sinuri namin: walang bleach o matapang na panlinis sa mesa.", "hil": "Gin-usisa namon: wala sang bleach ukon mabaskog nga panlimpyo sa lamesa." }, "severity": "unsafe", "fail": { "en": "Stop! Bleach is not allowed. Call your teacher.", "fil": "Tigil! Bawal ang bleach. Tawagin ang guro.", "hil": "Untat! Indi pwede ang bleach. Tawga ang maestra." } },
-            { "id": "half-full", "type": "self_report", "question": { "en": "The cup is about half full of water.", "fil": "Mga kalahati ng tubig ang laman ng baso.", "hil": "Mga katunga sang tubig ang sulod sang baso." }, "fail": { "en": "Add or pour out water until the cup is about half full.", "fil": "Dagdagan o bawasan ang tubig hanggang mga kalahati ang baso.", "hil": "Dugangi ukon buhini ang tubig tubtob mga katunga ang baso." } }
+            { "id": "ack-spills", "type": "ack", "safetyNote": "wipe-spills", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala." } },
+            { "id": "ack-glass", "type": "ack", "safetyNote": "glass", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala." } },
+            { "id": "cup-present", "type": "present", "material": "cup", "fail": { "en": "I can't see the cup. Put it in the middle of the camera view.", "fil": "Hindi ko makita ang baso. Ilagay ito sa gitna." } },
+            { "id": "no-bleach", "type": "absent", "detectClass": "bleach_bottle", "confirm": { "en": "We checked: no bleach or strong cleaners are on our table.", "fil": "Sinuri namin: walang bleach o matapang na panlinis sa mesa." }, "severity": "unsafe", "fail": { "en": "Stop! Bleach is not allowed. Call your teacher.", "fil": "Tigil! Bawal ang bleach. Tawagin ang guro." } },
+            { "id": "half-full", "type": "self_report", "question": { "en": "The cup is about half full of water.", "fil": "Mga kalahati ng tubig ang laman ng baso." }, "fail": { "en": "Add or pour out water until the cup is about half full.", "fil": "Dagdagan o bawasan ang tubig hanggang mga kalahati ang baso." } }
           ],
           "offlineHints": {
             "cup-present": {
               "en": ["Is the whole cup in the picture, from the bottom to the rim?", "Move the phone back a little and hold it steady. A plain background helps."],
-              "fil": ["Buo ba ang baso sa larawan, mula ilalim hanggang gilid?", "Ilayo nang kaunti ang phone at hawakan nang matatag. Makakatulong ang simpleng likuran."],
-              "hil": ["Bug-os bala ang baso sa litrato, halin sa idalom tubtob sa ngilit?", "Ilayo gamay ang phone kag kapti sing malig-on. Makabulig ang simple nga likod."]
+              "fil": ["Buo ba ang baso sa larawan, mula ilalim hanggang gilid?", "Ilayo nang kaunti ang phone at hawakan nang matatag. Makakatulong ang simpleng likuran."]
             }
           }
         }
@@ -108,8 +106,8 @@
       "steps": [
         {
           "id": "predict-all",
-          "title": { "en": "Make your predictions", "fil": "Gumawa ng hula", "hil": "Maghimo sang tagna" },
-          "instruction": { "en": "What do you think you will see?", "fil": "Ano sa tingin mo ang makikita mo?", "hil": "Ano sa imo panan-aw ang makita mo?" },
+          "title": { "en": "Make your predictions", "fil": "Gumawa ng hula" },
+          "instruction": { "en": "What do you think you will see?", "fil": "Ano sa tingin mo ang makikita mo?" },
           "predictions": ["pred-pencil", "pred-coin"],
           "checks": []
         }
@@ -120,52 +118,50 @@
       "steps": [
         {
           "id": "do-pencil",
-          "title": { "en": "Look at the pencil from the side", "fil": "Tingnan ang lapis mula sa gilid", "hil": "Tan-awa ang lapis halin sa kilid" },
-          "instruction": { "en": "Lean the pencil at a slant inside the cup. Bend down so your eyes are level with the water surface and look through the side of the cup.", "fil": "Isandal nang pahilig ang lapis sa loob ng baso. Yumuko para kapantay ng mata mo ang ibabaw ng tubig at tumingin sa gilid ng baso.", "hil": "Isandig nga pahilig ang lapis sa sulod sang baso. Magduko para kapantay sang imo mata ang ibabaw sang tubig kag magtan-aw sa kilid sang baso." },
+          "title": { "en": "Look at the pencil from the side", "fil": "Tingnan ang lapis mula sa gilid" },
+          "instruction": { "en": "Lean the pencil at a slant inside the cup. Bend down so your eyes are level with the water surface and look through the side of the cup.", "fil": "Isandal nang pahilig ang lapis sa loob ng baso. Yumuko para kapantay ng mata mo ang ibabaw ng tubig at tumingin sa gilid ng baso." },
           "materials": ["cup", "water", "pencil"],
           "compareWith": "pred-pencil",
           "checks": [
-            { "id": "cup-still-present", "type": "present", "material": "cup", "fail": { "en": "Keep the cup in view of the camera.", "fil": "Panatilihing kita ng camera ang baso.", "hil": "Ipabilin nga makita sang camera ang baso." } },
-            { "id": "pencil-looks-broken", "type": "self_report", "question": { "en": "From the side, the pencil looks bent or broken at the water surface.", "fil": "Mula sa gilid, mukhang baluktot o putol ang lapis sa ibabaw ng tubig.", "hil": "Halin sa kilid, daw baliko ukon utod ang lapis sa ibabaw sang tubig." }, "fail": { "en": "Look again from the side, with your eyes at the water level.", "fil": "Tumingin ulit mula sa gilid, kapantay ng tubig ang mata.", "hil": "Magtan-aw liwat halin sa kilid, kapantay sang tubig ang mata." } }
+            { "id": "cup-still-present", "type": "present", "material": "cup", "fail": { "en": "Keep the cup in view of the camera.", "fil": "Panatilihing kita ng camera ang baso." } },
+            { "id": "pencil-looks-broken", "type": "self_report", "question": { "en": "From the side, the pencil looks bent or broken at the water surface.", "fil": "Mula sa gilid, mukhang baluktot o putol ang lapis sa ibabaw ng tubig." }, "fail": { "en": "Look again from the side, with your eyes at the water level.", "fil": "Tumingin ulit mula sa gilid, kapantay ng tubig ang mata." } }
           ],
-          "result": { "text": { "en": "The pencil looks broken or shifted where it enters the water, and the part under water may look thicker. Pull it out: it is perfectly straight. Light from the underwater part changes direction at the water surface (and the curved cup wall) before reaching your eyes.", "fil": "Mukhang putol o lumipat ang lapis kung saan ito pumapasok sa tubig, at puwedeng mukhang mas makapal ang bahaging nasa ilalim ng tubig. Hugutin ito: tuwid na tuwid ito. Nagbabago ng direksiyon ang liwanag mula sa bahaging nasa tubig sa ibabaw ng tubig (at sa kurbadong gilid ng baso) bago makarating sa mata.", "hil": "Daw utod ukon nagsaylo ang lapis diin ini nagasulod sa tubig, kag mahimo daw mas madamol ang bahin nga yara sa idalom sang tubig. Kuhaa ini: tadlong gid ini. Nagabaylo sang direksyon ang kasanag halin sa bahin nga yara sa tubig sa ibabaw sang tubig (kag sa kurbado nga kilid sang baso) antes makaabot sa mata." } },
+          "result": { "text": { "en": "The pencil looks broken or shifted where it enters the water, and the part under water may look thicker. Pull it out: it is perfectly straight. Light from the underwater part changes direction at the water surface (and the curved cup wall) before reaching your eyes.", "fil": "Mukhang putol o lumipat ang lapis kung saan ito pumapasok sa tubig, at puwedeng mukhang mas makapal ang bahaging nasa ilalim ng tubig. Hugutin ito: tuwid na tuwid ito. Nagbabago ng direksiyon ang liwanag mula sa bahaging nasa tubig sa ibabaw ng tubig (at sa kurbadong gilid ng baso) bago makarating sa mata." } },
           "offlineHints": {
             "pencil-looks-broken": {
               "en": ["Is the pencil leaning at a slant, not standing straight up?", "Crouch down until the water surface looks like a thin line, then look at where the pencil crosses it."],
-              "fil": ["Nakapahilig ba ang lapis, hindi nakatayo nang tuwid?", "Yumuko hanggang ang ibabaw ng tubig ay mukhang manipis na linya, saka tingnan kung saan ito tinatawid ng lapis."],
-              "hil": ["Nakapahilig bala ang lapis, indi nagatindog nga tadlong?", "Magduko tubtob ang ibabaw sang tubig daw manipis nga linya, dayon tan-awa kon diin ini ginatabok sang lapis."]
+              "fil": ["Nakapahilig ba ang lapis, hindi nakatayo nang tuwid?", "Yumuko hanggang ang ibabaw ng tubig ay mukhang manipis na linya, saka tingnan kung saan ito tinatawid ng lapis."]
             }
           }
         },
         {
           "id": "do-pencil-angles",
-          "title": { "en": "Change your viewpoint", "fil": "Baguhin ang tinitingnang anggulo", "hil": "Bayluhan ang anggulo sang pagtan-aw" },
-          "instruction": { "en": "Now look at the pencil from above, then slowly move your head down to the side again. Notice how the 'break' changes as you move.", "fil": "Ngayon tingnan ang lapis mula sa itaas, saka dahan-dahang ibaba ang ulo pabalik sa gilid. Pansinin kung paano nagbabago ang 'putol' habang gumagalaw ka.", "hil": "Subong tan-awa ang lapis halin sa ibabaw, dayon hinay-hinay nga ipanaog ang ulo pabalik sa kilid. Talupangda kon paano nagabaylo ang 'utod' samtang nagahulag ka." },
+          "title": { "en": "Change your viewpoint", "fil": "Baguhin ang tinitingnang anggulo" },
+          "instruction": { "en": "Now look at the pencil from above, then slowly move your head down to the side again. Notice how the 'break' changes as you move.", "fil": "Ngayon tingnan ang lapis mula sa itaas, saka dahan-dahang ibaba ang ulo pabalik sa gilid. Pansinin kung paano nagbabago ang 'putol' habang gumagalaw ka." },
           "materials": ["cup", "pencil"],
           "checks": [
-            { "id": "after-pencil", "type": "order", "after": "do-pencil", "fail": { "en": "Look at the pencil from the side first.", "fil": "Tingnan muna ang lapis mula sa gilid.", "hil": "Tan-awa anay ang lapis halin sa kilid." } },
-            { "id": "angles-compared", "type": "self_report", "question": { "en": "The pencil looked different from above and from the side.", "fil": "Iba ang itsura ng lapis mula sa itaas at mula sa gilid.", "hil": "Iba ang itsura sang lapis halin sa ibabaw kag halin sa kilid." }, "fail": { "en": "Compare the view from above and from the side.", "fil": "Ihambing ang tanaw mula sa itaas at mula sa gilid.", "hil": "Ikumparar ang tan-aw halin sa ibabaw kag halin sa kilid." } }
+            { "id": "after-pencil", "type": "order", "after": "do-pencil", "fail": { "en": "Look at the pencil from the side first.", "fil": "Tingnan muna ang lapis mula sa gilid." } },
+            { "id": "angles-compared", "type": "self_report", "question": { "en": "The pencil looked different from above and from the side.", "fil": "Iba ang itsura ng lapis mula sa itaas at mula sa gilid." }, "fail": { "en": "Compare the view from above and from the side.", "fil": "Ihambing ang tanaw mula sa itaas at mula sa gilid." } }
           ],
-          "result": { "text": { "en": "From above, the underwater part looks bent upward, closer to the surface. From the side at water level, the pencil looks broken. The effect depends on the angle at which light leaves the water, so it changes as you move. The pencil never changes.", "fil": "Mula sa itaas, mukhang nakabaluktot pataas ang bahaging nasa tubig, mas malapit sa ibabaw. Mula sa gilid na kapantay ng tubig, mukhang putol ang lapis. Nakadepende ang epekto sa anggulo ng liwanag paglabas sa tubig, kaya nagbabago ito habang gumagalaw ka. Hindi nagbabago ang lapis.", "hil": "Halin sa ibabaw, daw nakabaliko pataas ang bahin nga yara sa tubig, mas malapit sa ibabaw. Halin sa kilid nga kapantay sang tubig, daw utod ang lapis. Nagadepende ang epekto sa anggulo sang kasanag pag-guwa sa tubig, gani nagabaylo ini samtang nagahulag ka. Indi nagabaylo ang lapis." } }
+          "result": { "text": { "en": "From above, the underwater part looks bent upward, closer to the surface. From the side at water level, the pencil looks broken. The effect depends on the angle at which light leaves the water, so it changes as you move. The pencil never changes.", "fil": "Mula sa itaas, mukhang nakabaluktot pataas ang bahaging nasa tubig, mas malapit sa ibabaw. Mula sa gilid na kapantay ng tubig, mukhang putol ang lapis. Nakadepende ang epekto sa anggulo ng liwanag paglabas sa tubig, kaya nagbabago ito habang gumagalaw ka. Hindi nagbabago ang lapis." } }
         },
         {
           "id": "do-coin",
-          "title": { "en": "Make the coin appear", "fil": "Palitawin ang barya", "hil": "Papagwaa ang sinsilyo" },
-          "instruction": { "en": "Put a coin at the bottom of an empty mug or bowl you can't see through. Move your head back until the rim just hides the coin, and keep still. A partner slowly pours water down the side so the coin does not move.", "fil": "Maglagay ng barya sa ilalim ng walang lamang tasa o mangkok na hindi malinaw. Umatras hanggang matakpan lang ng gilid ang barya, at huwag gumalaw. Dahan-dahang magbuhos ng tubig ang kapareha sa gilid para hindi gumalaw ang barya.", "hil": "Magbutang sang sinsilyo sa idalom sang wala sulod nga tasa ukon yahong nga indi matin-aw. Mag-atras tubtob matabunan lang sang ngilit ang sinsilyo, kag indi maghulag. Hinay-hinay nga magbubo sang tubig ang kaupod sa kilid para indi maghulag ang sinsilyo." },
+          "title": { "en": "Make the coin appear", "fil": "Palitawin ang barya" },
+          "instruction": { "en": "Put a coin at the bottom of an empty mug or bowl you can't see through. Move your head back until the rim just hides the coin, and keep still. A partner slowly pours water down the side so the coin does not move.", "fil": "Maglagay ng barya sa ilalim ng walang lamang tasa o mangkok na hindi malinaw. Umatras hanggang matakpan lang ng gilid ang barya, at huwag gumalaw. Dahan-dahang magbuhos ng tubig ang kapareha sa gilid para hindi gumalaw ang barya." },
           "materials": ["coin", "bowl", "water"],
           "safetyNotes": ["wipe-spills"],
           "compareWith": "pred-coin",
           "checks": [
-            { "id": "ack-spills-coin", "type": "ack", "safetyNote": "wipe-spills", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala.", "hil": "Batuna anay ang pahanumdom." } },
-            { "id": "after-angles", "type": "order", "after": "do-pencil-angles", "fail": { "en": "Finish the pencil steps first.", "fil": "Tapusin muna ang mga hakbang sa lapis.", "hil": "Tapusa anay ang mga hakbang sa lapis." } },
-            { "id": "coin-appeared", "type": "self_report", "question": { "en": "The coin came into view when the water was added, even though my head did not move.", "fil": "Lumitaw ang barya nang lagyan ng tubig, kahit hindi gumalaw ang ulo ko.", "hil": "Nagpakita ang sinsilyo sang ginbutangan sang tubig, bisan wala naghulag ang akon ulo." }, "fail": { "en": "Start again: hide the coin just behind the rim and keep your head still.", "fil": "Ulitin: itago ang barya sa likod lang ng gilid at huwag igalaw ang ulo.", "hil": "Liwata: itago ang sinsilyo sa likod lang sang ngilit kag indi paghulaga ang ulo." } }
+            { "id": "ack-spills-coin", "type": "ack", "safetyNote": "wipe-spills", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala." } },
+            { "id": "after-angles", "type": "order", "after": "do-pencil-angles", "fail": { "en": "Finish the pencil steps first.", "fil": "Tapusin muna ang mga hakbang sa lapis." } },
+            { "id": "coin-appeared", "type": "self_report", "question": { "en": "The coin came into view when the water was added, even though my head did not move.", "fil": "Lumitaw ang barya nang lagyan ng tubig, kahit hindi gumalaw ang ulo ko." }, "fail": { "en": "Start again: hide the coin just behind the rim and keep your head still.", "fil": "Ulitin: itago ang barya sa likod lang ng gilid at huwag igalaw ang ulo." } }
           ],
-          "result": { "text": { "en": "As the water rises, the coin appears without moving. Light from the coin bends away from the normal as it leaves the water, so it can pass over the rim to your eye. Your brain traces the light back in a straight line, so the coin looks higher than it really is (apparent depth).", "fil": "Habang tumataas ang tubig, lumilitaw ang barya kahit hindi ito gumagalaw. Bumabaluktot palayo sa normal ang liwanag mula sa barya paglabas sa tubig, kaya nakakalampas ito sa gilid papunta sa mata. Sinusundan ng utak ang liwanag pabalik nang tuwid, kaya mukhang mas mataas ang barya kaysa sa totoo (apparent depth).", "hil": "Samtang nagataas ang tubig, nagapakita ang sinsilyo bisan indi ini nagahulag. Nagabaliko palayo sa normal ang kasanag halin sa sinsilyo pag-guwa sa tubig, gani makalampas ini sa ngilit pakadto sa mata. Ginasunod sang utok ang kasanag pabalik nga tadlong, gani daw mas mataas ang sinsilyo sang sa matuod (apparent depth)." } },
+          "result": { "text": { "en": "As the water rises, the coin appears without moving. Light from the coin bends away from the normal as it leaves the water, so it can pass over the rim to your eye. Your brain traces the light back in a straight line, so the coin looks higher than it really is (apparent depth).", "fil": "Habang tumataas ang tubig, lumilitaw ang barya kahit hindi ito gumagalaw. Bumabaluktot palayo sa normal ang liwanag mula sa barya paglabas sa tubig, kaya nakakalampas ito sa gilid papunta sa mata. Sinusundan ng utak ang liwanag pabalik nang tuwid, kaya mukhang mas mataas ang barya kaysa sa totoo (apparent depth)." } },
           "offlineHints": {
             "coin-appeared": {
               "en": ["Did your head move? Rest your chin on your hands so you stay in the same spot.", "Move back only until the coin is just hidden. If you are too far back, add more water."],
-              "fil": ["Gumalaw ba ang ulo mo? Ipatong ang baba sa mga kamay para hindi ka gumalaw.", "Umatras lang hanggang matakpan ang barya. Kung masyadong malayo ka, dagdagan ang tubig."],
-              "hil": ["Naghulag bala ang imo ulo? Ipatong ang imo suwang sa mga kamot para indi ka maghulag.", "Mag-atras lang tubtob matabunan ang sinsilyo. Kon sobra kalayo ka, dugangi ang tubig."]
+              "fil": ["Gumalaw ba ang ulo mo? Ipatong ang baba sa mga kamay para hindi ka gumalaw.", "Umatras lang hanggang matakpan ang barya. Kung masyadong malayo ka, dagdagan ang tubig."]
             }
           }
         }
@@ -176,19 +172,18 @@
       "steps": [
         {
           "id": "observe-light",
-          "title": { "en": "Draw what the light does", "fil": "Iguhit ang ginagawa ng liwanag", "hil": "Idrowing ang ginahimo sang kasanag" },
-          "instruction": { "en": "Draw the cup, the water surface and the coin. Draw a dashed line straight up and down where the light ray crosses the surface: this is the normal. Draw the ray from the coin to your eye, bending at the surface. Extra: in a dim room, shine a flashlight at a slant onto the water and watch where the spot of light lands.", "fil": "Iguhit ang baso, ang ibabaw ng tubig, at ang barya. Gumuhit ng putol-putol na linyang patayo kung saan tumatawid ang sinag sa ibabaw: ito ang normal. Iguhit ang sinag mula sa barya papunta sa mata, na bumabaluktot sa ibabaw. Dagdag: sa medyo madilim na kuwarto, itutok nang pahilig ang flashlight sa tubig at tingnan kung saan tumatama ang liwanag.", "hil": "Idrowing ang baso, ang ibabaw sang tubig, kag ang sinsilyo. Magdrowing sang putol-putol nga linya nga patindog diin ginatabok sang silak ang ibabaw: amo ini ang normal. Idrowing ang silak halin sa sinsilyo pakadto sa mata, nga nagabaliko sa ibabaw. Dugang: sa medyo madulom nga kwarto, itutok nga pahilig ang flashlight sa tubig kag tan-awa kon diin nagaigo ang kasanag." },
+          "title": { "en": "Draw what the light does", "fil": "Iguhit ang ginagawa ng liwanag" },
+          "instruction": { "en": "Draw the cup, the water surface and the coin. Draw a dashed line straight up and down where the light ray crosses the surface: this is the normal. Draw the ray from the coin to your eye, bending at the surface. Extra: in a dim room, shine a flashlight at a slant onto the water and watch where the spot of light lands.", "fil": "Iguhit ang baso, ang ibabaw ng tubig, at ang barya. Gumuhit ng putol-putol na linyang patayo kung saan tumatawid ang sinag sa ibabaw: ito ang normal. Iguhit ang sinag mula sa barya papunta sa mata, na bumabaluktot sa ibabaw. Dagdag: sa medyo madilim na kuwarto, itutok nang pahilig ang flashlight sa tubig at tingnan kung saan tumatama ang liwanag." },
           "materials": ["flashlight"],
           "safetyNotes": ["no-eyes"],
           "checks": [
-            { "id": "ack-no-eyes", "type": "ack", "safetyNote": "no-eyes", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala.", "hil": "Batuna anay ang pahanumdom." } },
-            { "id": "observed", "type": "self_report", "question": { "en": "We drew the light ray bending at the water surface, with the normal.", "fil": "Iginuhit namin ang sinag na bumabaluktot sa ibabaw ng tubig, kasama ang normal.", "hil": "Gindrowing namon ang silak nga nagabaliko sa ibabaw sang tubig, upod ang normal." }, "fail": { "en": "Draw the light ray and the normal.", "fil": "Iguhit ang sinag at ang normal.", "hil": "Idrowing ang silak kag ang normal." } }
+            { "id": "ack-no-eyes", "type": "ack", "safetyNote": "no-eyes", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala." } },
+            { "id": "observed", "type": "self_report", "question": { "en": "We drew the light ray bending at the water surface, with the normal.", "fil": "Iginuhit namin ang sinag na bumabaluktot sa ibabaw ng tubig, kasama ang normal." }, "fail": { "en": "Draw the light ray and the normal.", "fil": "Iguhit ang sinag at ang normal." } }
           ],
           "offlineHints": {
             "observed": {
               "en": ["The normal is an imaginary line at a right angle (90°) to the water surface.", "Going from water into air, light speeds up and bends away from the normal."],
-              "fil": ["Ang normal ay isang guni-guning linya na nakatayo nang 90° sa ibabaw ng tubig.", "Mula tubig papuntang hangin, bumibilis ang liwanag at bumabaluktot palayo sa normal."],
-              "hil": ["Ang normal isa ka imahinasyon nga linya nga nakatindog sang 90° sa ibabaw sang tubig.", "Halin tubig pakadto hangin, nagadasig ang kasanag kag nagabaliko palayo sa normal."]
+              "fil": ["Ang normal ay isang guni-guning linya na nakatayo nang 90° sa ibabaw ng tubig.", "Mula tubig papuntang hangin, bumibilis ang liwanag at bumabaluktot palayo sa normal."]
             }
           }
         }
@@ -199,8 +194,8 @@
       "steps": [
         {
           "id": "explain-all",
-          "title": { "en": "Explain your results", "fil": "Ipaliwanag ang resulta", "hil": "Ipaathag ang resulta" },
-          "instruction": { "en": "Answer the questions about what you found.", "fil": "Sagutin ang mga tanong.", "hil": "Sabta ang mga pamangkot." },
+          "title": { "en": "Explain your results", "fil": "Ipaliwanag ang resulta" },
+          "instruction": { "en": "Answer the questions about what you found.", "fil": "Sagutin ang mga tanong." },
           "reflections": ["refl-refraction", "refl-fishing"],
           "checks": []
         }
@@ -222,74 +217,74 @@
   "challenges": [
     {
       "id": "straight-pencil",
-      "title": { "en": "Why can't Jun see the broken pencil?", "fil": "Bakit hindi makita ni Jun ang putol na lapis?", "hil": "Ngaa indi makita ni Jun ang utod nga lapis?" },
-      "story": { "en": "Jun's group says the pencil looks normal and the trick is fake. Find the three mistakes in their setup.", "fil": "Sabi ng grupo ni Jun, normal ang itsura ng lapis at peke ang trick. Hanapin ang tatlong mali sa kanilang setup.", "hil": "Siling sang grupo ni Jun, normal ang itsura sang lapis kag peke ang trick. Pangitaa ang tatlo ka sala sa ila setup." },
-      "plan": { "en": "Plan: clear cup half full of water · pencil at a slant · eyes level with the water, looking from the side · light never in anyone's eyes.", "fil": "Plano: malinaw na baso na kalahati ang tubig · lapis na pahilig · mata kapantay ng tubig, tumitingin mula sa gilid · hindi kailanman itutok ang ilaw sa mata.", "hil": "Plano: matin-aw nga baso nga katunga ang tubig · lapis nga pahilig · mata kapantay sang tubig, nagatan-aw halin sa kilid · indi gid pagtutok ang suga sa mata." },
+      "title": { "en": "Why can't Jun see the broken pencil?", "fil": "Bakit hindi makita ni Jun ang putol na lapis?" },
+      "story": { "en": "Jun's group says the pencil looks normal and the trick is fake. Find the three mistakes in their setup.", "fil": "Sabi ng grupo ni Jun, normal ang itsura ng lapis at peke ang trick. Hanapin ang tatlong mali sa kanilang setup." },
+      "plan": { "en": "Plan: clear cup half full of water · pencil at a slant · eyes level with the water, looking from the side · light never in anyone's eyes.", "fil": "Plano: malinaw na baso na kalahati ang tubig · lapis na pahilig · mata kapantay ng tubig, tumitingin mula sa gilid · hindi kailanman itutok ang ilaw sa mata." },
       "scene": [
         {
           "id": "cup",
           "icon": "🥛",
-          "label": { "en": "Cup", "fil": "Baso", "hil": "Baso" },
-          "detail": { "en": "Only a few drops of water at the bottom", "fil": "Ilang patak lang ng tubig sa ilalim", "hil": "Pila lang ka tulo sang tubig sa idalom" }
+          "label": { "en": "Cup", "fil": "Baso" },
+          "detail": { "en": "Only a few drops of water at the bottom", "fil": "Ilang patak lang ng tubig sa ilalim" }
         },
         {
           "id": "pencil",
           "icon": "✏️",
-          "label": { "en": "Pencil", "fil": "Lapis", "hil": "Lapis" },
-          "detail": { "en": "Leaning at a slant against the cup", "fil": "Nakasandal nang pahilig sa baso", "hil": "Nakasandig nga pahilig sa baso" }
+          "label": { "en": "Pencil", "fil": "Lapis" },
+          "detail": { "en": "Leaning at a slant against the cup", "fil": "Nakasandal nang pahilig sa baso" }
         },
         {
           "id": "eyes",
           "icon": "👀",
-          "label": { "en": "Jun", "fil": "Si Jun", "hil": "Si Jun" },
-          "detail": { "en": "Looking straight down into the cup from the top", "fil": "Nakatingin nang diretso pababa sa baso mula sa itaas", "hil": "Nagatan-aw nga diretso paidalom sa baso halin sa ibabaw" }
+          "label": { "en": "Jun", "fil": "Si Jun" },
+          "detail": { "en": "Looking straight down into the cup from the top", "fil": "Nakatingin nang diretso pababa sa baso mula sa itaas" }
         },
         {
           "id": "flashlight",
           "icon": "🔦",
-          "label": { "en": "Flashlight", "fil": "Flashlight", "hil": "Flashlight" },
-          "detail": { "en": "Pointed at a classmate's face to 'help her see'", "fil": "Nakatutok sa mukha ng kaklase para 'makakita siya'", "hil": "Nakatutok sa nawong sang klasmeyt para 'makakita siya'" }
+          "label": { "en": "Flashlight", "fil": "Flashlight" },
+          "detail": { "en": "Pointed at a classmate's face to 'help her see'", "fil": "Nakatutok sa mukha ng kaklase para 'makakita siya'" }
         },
         {
           "id": "towel",
           "icon": "🧻",
-          "label": { "en": "Towel", "fil": "Pamunas", "hil": "Pamunas" },
-          "detail": { "en": "Ready next to the cup for spills", "fil": "Nakahanda sa tabi ng baso para sa natapon", "hil": "Handa sa tupad sang baso para sa matuga" }
+          "label": { "en": "Towel", "fil": "Pamunas" },
+          "detail": { "en": "Ready next to the cup for spills", "fil": "Nakahanda sa tabi ng baso para sa natapon" }
         }
       ],
       "bugs": [
         {
           "id": "bug-water",
           "item": "cup",
-          "clue": { "en": "The pencil has to cross a water surface you can see.", "fil": "Kailangang tumawid ang lapis sa ibabaw ng tubig na nakikita mo.", "hil": "Kinahanglan magtabok ang lapis sa ibabaw sang tubig nga makita mo." },
+          "clue": { "en": "The pencil has to cross a water surface you can see.", "fil": "Kailangang tumawid ang lapis sa ibabaw ng tubig na nakikita mo." },
           "options": [
-            { "id": "a", "text": { "en": "Fill the cup about halfway with water", "fil": "Punuin ang baso ng tubig hanggang mga kalahati", "hil": "Punua ang baso sang tubig tubtob mga katunga" } },
-            { "id": "b", "text": { "en": "Use an empty cup instead", "fil": "Gumamit na lang ng walang lamang baso", "hil": "Maggamit na lang sang wala sulod nga baso" } }
+            { "id": "a", "text": { "en": "Fill the cup about halfway with water", "fil": "Punuin ang baso ng tubig hanggang mga kalahati" } },
+            { "id": "b", "text": { "en": "Use an empty cup instead", "fil": "Gumamit na lang ng walang lamang baso" } }
           ],
           "answer": "a",
-          "why": { "en": "Refraction happens where light passes between water and air. With the surface halfway up, part of the pencil is in each medium and the 'break' is easy to see.", "fil": "Nangyayari ang repraksiyon kung saan dumadaan ang liwanag sa pagitan ng tubig at hangin. Kapag nasa kalahati ang ibabaw ng tubig, nasa tig-isang medium ang bahagi ng lapis at madaling makita ang 'putol'.", "hil": "Nagakatabo ang repraksyon diin nagaligad ang kasanag sa tunga sang tubig kag hangin. Kon yara sa katunga ang ibabaw sang tubig, ang bahin sang lapis yara sa tagsa ka medium kag madali makita ang 'utod'." }
+          "why": { "en": "Refraction happens where light passes between water and air. With the surface halfway up, part of the pencil is in each medium and the 'break' is easy to see.", "fil": "Nangyayari ang repraksiyon kung saan dumadaan ang liwanag sa pagitan ng tubig at hangin. Kapag nasa kalahati ang ibabaw ng tubig, nasa tig-isang medium ang bahagi ng lapis at madaling makita ang 'putol'." }
         },
         {
           "id": "bug-view",
           "item": "eyes",
-          "clue": { "en": "Check the plan: where should Jun's eyes be?", "fil": "Tingnan ang plano: saan dapat ang mata ni Jun?", "hil": "Tan-awa ang plano: diin dapat ang mata ni Jun?" },
+          "clue": { "en": "Check the plan: where should Jun's eyes be?", "fil": "Tingnan ang plano: saan dapat ang mata ni Jun?" },
           "options": [
-            { "id": "a", "text": { "en": "Get even closer above the cup", "fil": "Lumapit pa sa itaas ng baso", "hil": "Magpalapit pa sa ibabaw sang baso" } },
-            { "id": "b", "text": { "en": "Crouch down and look from the side, eyes level with the water", "fil": "Yumuko at tumingin mula sa gilid, kapantay ng tubig ang mata", "hil": "Magduko kag magtan-aw halin sa kilid, kapantay sang tubig ang mata" } }
+            { "id": "a", "text": { "en": "Get even closer above the cup", "fil": "Lumapit pa sa itaas ng baso" } },
+            { "id": "b", "text": { "en": "Crouch down and look from the side, eyes level with the water", "fil": "Yumuko at tumingin mula sa gilid, kapantay ng tubig ang mata" } }
           ],
           "answer": "b",
-          "why": { "en": "From the side at water level you see the pencil above and below the surface at the same time, so the break is clear. Straight from the top, the bend is small and hard to notice.", "fil": "Mula sa gilid na kapantay ng tubig, sabay mong nakikita ang lapis sa itaas at ilalim ng tubig, kaya malinaw ang putol. Mula mismo sa itaas, maliit ang baluktot at mahirap mapansin.", "hil": "Halin sa kilid nga kapantay sang tubig, dungan mo nga makita ang lapis sa ibabaw kag idalom sang tubig, gani klaro ang utod. Halin mismo sa ibabaw, gamay ang baliko kag budlay matalupangdan." }
+          "why": { "en": "From the side at water level you see the pencil above and below the surface at the same time, so the break is clear. Straight from the top, the bend is small and hard to notice.", "fil": "Mula sa gilid na kapantay ng tubig, sabay mong nakikita ang lapis sa itaas at ilalim ng tubig, kaya malinaw ang putol. Mula mismo sa itaas, maliit ang baluktot at mahirap mapansin." }
         },
         {
           "id": "bug-light",
           "item": "flashlight",
-          "clue": { "en": "Someone is not following a safety rule.", "fil": "May hindi sumusunod sa panuntunan sa kaligtasan.", "hil": "May wala nagasunod sa pagsulundan sa kaluwasan." },
+          "clue": { "en": "Someone is not following a safety rule.", "fil": "May hindi sumusunod sa panuntunan sa kaligtasan." },
           "options": [
-            { "id": "a", "text": { "en": "Point the flashlight at the cup or the table, never at a face", "fil": "Itutok ang flashlight sa baso o mesa, hindi kailanman sa mukha", "hil": "Itutok ang flashlight sa baso ukon lamesa, indi gid sa nawong" } },
-            { "id": "b", "text": { "en": "Use a brighter flashlight", "fil": "Gumamit ng mas maliwanag na flashlight", "hil": "Maggamit sang mas masanag nga flashlight" } }
+            { "id": "a", "text": { "en": "Point the flashlight at the cup or the table, never at a face", "fil": "Itutok ang flashlight sa baso o mesa, hindi kailanman sa mukha" } },
+            { "id": "b", "text": { "en": "Use a brighter flashlight", "fil": "Gumamit ng mas maliwanag na flashlight" } }
           ],
           "answer": "a",
-          "why": { "en": "Bright light in the eyes can hurt them and blinds you for a moment. Light the object you want to see, not the person.", "fil": "Puwedeng makasakit sa mata ang maliwanag na ilaw at pansamantalang makabulag. Ilawan ang bagay na gustong makita, hindi ang tao.", "hil": "Mahimo makasakit sa mata ang masanag nga suga kag makabulag sa malip-ot nga tion. Sugai ang butang nga gusto makita, indi ang tawo." }
+          "why": { "en": "Bright light in the eyes can hurt them and blinds you for a moment. Light the object you want to see, not the person.", "fil": "Puwedeng makasakit sa mata ang maliwanag na ilaw at pansamantalang makabulag. Ilawan ang bagay na gustong makita, hindi ang tao." }
         }
       ]
     }

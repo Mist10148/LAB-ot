@@ -42,6 +42,13 @@ export const useSettings = create<SettingsState>()(
     {
       name: 'sinag-settings',
       storage: createJSONStorage(() => localStorage),
+      // v1 removed Hiligaynon: a saved 'hil' choice becomes Filipino.
+      version: 1,
+      migrate: (persisted) => {
+        const s = (persisted ?? {}) as Partial<SettingsState> & { locale?: string }
+        if (s.locale !== 'en' && s.locale !== 'fil') s.locale = s.locale === 'hil' ? 'fil' : 'en'
+        return s as SettingsState
+      },
       onRehydrateStorage: () => (state) => {
         if (state) {
           void i18n.changeLanguage(state.locale)

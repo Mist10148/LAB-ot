@@ -5,7 +5,7 @@
 // (ready / almost / virtual) and the model may only choose among those ids. It never
 // invents experiments, materials or steps; anything else in the reply is dropped.
 import { clean, LANGUAGE_NAME } from './prompt.ts'
-import type { Locale } from './types.ts'
+import { LOCALES, type Locale } from './types.ts'
 
 export const PICK_LIMITS = { candidates: 12, inventory: 40, picks: 3, reasonChars: 180 } as const
 
@@ -42,7 +42,7 @@ const strings = (x: unknown, max: number) =>
 
 export function validatePick(p: Partial<PickPayload>): string | null {
   if (!p || typeof p !== 'object' || p.kind !== 'pick') return 'invalid body'
-  if (!p.language || !['en', 'fil', 'hil'].includes(p.language)) return 'invalid language'
+  if (!p.language || !LOCALES.includes(p.language)) return 'invalid language'
   if (p.grade !== null && !(typeof p.grade === 'number' && p.grade >= 1 && p.grade <= 12))
     return 'invalid grade'
   if (!strings(p.inventory, PICK_LIMITS.inventory)) return 'invalid inventory'
