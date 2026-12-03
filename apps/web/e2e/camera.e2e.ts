@@ -60,7 +60,9 @@ test('recognizes a held-out lab beaker through the camera', async ({ page }) => 
   }, image)
   await open(page, '/finder')
   await page.getByRole('button', { name: 'Scan table' }).click()
-  await expect(page.locator('span').filter({ hasText: /^🥤\s*beaker$/ })).toBeVisible({ timeout: 45_000 })
+  await expect(page.locator('span').filter({ hasText: /^🥤\s*beaker$/ })).toBeVisible({
+    timeout: 45_000,
+  })
   await expect(page.getByText(/Clear cup or glass.*seen/)).toBeVisible({ timeout: 30_000 })
   await page.getByRole('button', { name: 'Stop scanning' }).click()
 })

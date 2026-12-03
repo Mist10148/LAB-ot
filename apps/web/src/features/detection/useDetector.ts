@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { FrameConfirmer } from './confirm'
 import type { Detection } from './decode'
 import type { WorkerIn, WorkerOut } from './detector.worker'
+import { mergeDetections } from './merge'
+import { LabHistory } from './labSampling'
 
 /** The bundled model carries its content hash, so a new model is never served from an old cache. */
 export const MODEL_URL: string =
@@ -45,6 +47,8 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
   const workerRef = useRef<Worker | null>(null)
   const loadRef = useRef<Promise<void> | null>(null)
   const confirmer = useRef(new FrameConfirmer())
+  const labHistory = useRef(new LabHistory())
+  const labLabels = useRef<ReadonlySet<string>>(new Set())
   const loopGen = useRef(0)
   const runningRef = useRef(false)
   const busyRef = useRef(false)
@@ -82,14 +86,23 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
       try {
         // Same name and version query as the model: x.onnx?v=h -> x.labels.json?v=h
         // A custom model override remains a single model, with its own label file.
-        const urls = import.meta.env.VITE_DETECTOR_MODEL_URL ? [MODEL_URL] : [MODEL_URL, LAB_MODEL_URL]
-        const models = await Promise.all(urls.map(async (url) => {
-          const res = await fetch(url.replace(/\.onnx(\?.*)?$/, '.labels.json$1'))
-          if (!res.ok) throw new Error(`Model labels not found (${res.status})`)
-          const meta = (await res.json()) as LabelsFile
-          return { modelUrl: new URL(url, location.href).href, labels: meta.labels, size: meta.imgsz }
-        }))
+        const urls = import.meta.env.VITE_DETECTOR_MODEL_URL
+          ? [MODEL_URL]
+          : [MODEL_URL, LAB_MODEL_URL]
+        const models = await Promise.all(
+          urls.map(async (url) => {
+            const res = await fetch(url.replace(/\.onnx(\?.*)?$/, '.labels.json$1'))
+            if (!res.ok) throw new Error(`Model labels not found (${res.status})`)
+            const meta = (await res.json()) as LabelsFile
+            return {
+              modelUrl: new URL(url, location.href).href,
+              labels: meta.labels,
+              size: meta.imgsz,
+            }
+          }),
+        )
         labelsRef.current = new Set(models.flatMap((model) => model.labels))
+        labLabels.current = new Set(models[1]?.labels ?? [])
         if (disposed.current) return
         const worker = new Worker(new URL('./detector.worker.ts', import.meta.url), {
           type: 'module',
@@ -109,18 +122,24 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
           } else if (msg.type === 'result') {
             busyRef.current = false
             if (msg.failed || msg.id <= resetAt.current) return
-            lastResultAt.current = performance.now()
+            const now = performance.now()
+            lastResultAt.current = now
+            labHistory.current.update(msg.labDetections, now, FRESH_MS)
+            const merged = mergeDetections([...msg.detections, ...labHistory.current.current()])
             msRef.current = msg.ms
             const rounded = Math.round(msg.ms / 10) * 10
             setMs((prev) => (prev === rounded ? prev : rounded))
-            setDetections(msg.detections)
+            setDetections(merged)
             setFrameSize((prev) =>
               prev.width === msg.width && prev.height === msg.height
                 ? prev
                 : { width: msg.width, height: msg.height },
             )
-            confirmer.current.push(msg.detections)
-            const next = confirmer.current.confirmed()
+            confirmer.current.push(merged.filter((d) => !labLabels.current.has(d.label)))
+            const next = new Map([
+              ...confirmer.current.confirmed(),
+              ...labHistory.current.confirmed(),
+            ])
             setConfirmed((prev) => (sameCounts(prev, next) ? prev : next))
           }
         }
@@ -164,6 +183,7 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
   const reset = useCallback(() => {
     resetAt.current = seq.current
     confirmer.current.reset()
+    labHistory.current.reset()
     lastResultAt.current = 0
     setConfirmed((prev) => (prev.size ? new Map() : prev))
     setDetections((prev) => (prev.length ? [] : prev))
@@ -195,7 +215,9 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
     (): DetectorHealth => ({
       ready: readyRef.current && runningRef.current,
       fresh: lastResultAt.current > 0 && performance.now() - lastResultAt.current < FRESH_MS,
-      labels: labelsRef.current,
+      labels: labHistory.current.fresh(performance.now(), FRESH_MS)
+        ? labelsRef.current
+        : new Set([...labelsRef.current].filter((label) => !labLabels.current.has(label))),
     }),
     [],
   )

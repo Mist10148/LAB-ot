@@ -5,7 +5,7 @@
  */
 import * as ort from 'onnxruntime-web/webgpu'
 import { decodeNms, decodeRaw, letterbox, rgbaToChw, type Detection } from './decode'
-import { mergeDetections } from './merge'
+import { shouldRunLab } from './labSampling'
 
 export type WorkerIn =
   | {
@@ -23,6 +23,8 @@ export type WorkerOut =
       type: 'result'
       id: number
       detections: Detection[]
+      /** Present only when the equipment model actually ran on this frame. */
+      labDetections?: Detection[]
       ms: number
       width: number
       height: number
@@ -85,18 +87,29 @@ async function detect(msg: Extract<WorkerIn, { type: 'detect' }>) {
   bitmap.close()
   const pixels = ctx.getImageData(0, 0, size, size).data
   const input = new ort.Tensor('float32', rgbaToChw(pixels, size), [1, 3, size, size])
-  const detections: Detection[] = []
-  for (const { session, labels } of sessions) {
+  const results: Detection[][] = []
+  // Run the equipment model on every third frame, starting with the first.
+  const runLab = sessions.length > 1 && shouldRunLab(msg.id)
+  for (const { session, labels } of sessions.slice(0, runLab ? 2 : 1)) {
     const outputs = await session.run({ [session.inputNames[0]]: input })
     const out = outputs[session.outputNames[0]]
     const data = out.data as Float32Array
     const dims = out.dims
-    detections.push(...(dims[2] === 6
-      ? decodeNms(data, dims[1], lb, labels, minScore)
-      : decodeRaw(data, dims[1] - 4, dims[2], lb, labels, minScore)))
+    results.push(
+      dims[2] === 6
+        ? decodeNms(data, dims[1], lb, labels, minScore)
+        : decodeRaw(data, dims[1] - 4, dims[2], lb, labels, minScore),
+    )
   }
-  const merged = mergeDetections(detections)
-  post({ type: 'result', id: msg.id, detections: merged, ms: performance.now() - t0, width, height })
+  post({
+    type: 'result',
+    id: msg.id,
+    detections: results[0],
+    labDetections: runLab ? results[1] : undefined,
+    ms: performance.now() - t0,
+    width,
+    height,
+  })
 }
 
 self.onmessage = async (e: MessageEvent<WorkerIn>) => {

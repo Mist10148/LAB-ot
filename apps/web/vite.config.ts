@@ -30,7 +30,10 @@ const ORT_VERSION: string = JSON.parse(
 const MODEL_FILE = new URL('./public/models/sinag-detector-v0-coco-320.onnx', import.meta.url)
 const MODEL_HASH = createHash('sha256').update(readFileSync(MODEL_FILE)).digest('hex').slice(0, 8)
 const LAB_MODEL_FILE = new URL('./public/models/sinag-detector-lab-320.onnx', import.meta.url)
-const LAB_MODEL_HASH = createHash('sha256').update(readFileSync(LAB_MODEL_FILE)).digest('hex').slice(0, 8)
+const LAB_MODEL_HASH = createHash('sha256')
+  .update(readFileSync(LAB_MODEL_FILE))
+  .digest('hex')
+  .slice(0, 8)
 
 export default defineConfig({
   define: {

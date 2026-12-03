@@ -66,7 +66,11 @@ export function CameraView({
             const equipment = d.label.startsWith('lab_')
             if (!mats.length && !forbidden && !equipment) return null
             const m = mats[0]
-            const name = equipment ? d.label.slice(4).replaceAll('_', ' ') : m ? tr(m.name, locale) : d.label
+            const name = equipment
+              ? d.label.slice(4).replaceAll('_', ' ')
+              : m
+                ? tr(m.name, locale)
+                : d.label
             const role = !equipment && m?.roleLabel ? tr(m.roleLabel, locale) : null
             return (
               <div

@@ -165,6 +165,7 @@ Guidelines-Code-99-CSS-Hackathon-2027*.pdf
 
 # ML training artifacts (models are published via releases, not git)
 ml/runs/
+/runs/
 ml/datasets/
 ml/weights/
 *.pt

@@ -76,6 +76,8 @@ In this small test, the second model added approximately 170–180 ms per proces
 
 **Next:** test the physical camera with real beakers and other equipment at multiple angles and lighting conditions; measure recognition, false positives, frame cadence, responsiveness, memory and battery/heat on this and a lower-end phone. Test offline after caching and on both WebGPU and WASM. Investigate reducing model size or running the equipment detector less frequently, and compare again before changing the default.
 
+**Scheduling follow-up:** The equipment model was changed to run on every third processed frame, with separate confirmation based only on actual equipment inferences. On the same phone and still-image stream, a follow-up run recorded 45 worker results: 30 household-only frames had a median of 243 ms, and 15 frames running both models had a median of 413 ms. Across all 45 frames, the median was 262 ms and the mean was 313 ms, versus the earlier every-frame two-model runs' displayed medians of 420–430 ms. These collection methods differ: the follow-up records each worker result, while the earlier numbers sampled the rounded display, so the comparison is indicative. The beaker label appeared and the Finder showed an available container. Lab equipment now needs three actual lab inferences for confirmation, so recognition may take longer; cached lab boxes can remain on screen until the next lab result or a three-second expiry. This remains a single-device, still-image test, not a real-camera or field accuracy measurement.
+
 ## 3. Computer vision evaluation
 
 ### 3.1 Protocol
