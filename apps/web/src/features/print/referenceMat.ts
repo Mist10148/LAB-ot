@@ -60,24 +60,26 @@ export function referenceMatSvg(guide: ColorGuide, o: MatOptions): string {
     corner(W - M, H - M, -1, -1),
   )
 
-  // White reference strip with grey patches (the camera's colour reference).
+  // White reference strip (the camera's colour reference). It stays plain white: the
+  // camera samples most of it, so a title or grey patches inside it would darken the
+  // white estimate and over-brighten every reading.
   const stripY = M + 8
   const stripH = 34
   parts.push(
     `<rect x="${M + 10}" y="${stripY}" width="${W - 2 * M - 20}" height="${stripH}" rx="3" fill="#fff" stroke="#bbb" stroke-width="0.4"/>`,
+    `<text x="${M + 13}" y="${stripY + stripH + 9}" font-size="7" font-weight="800" fill="#0c6a60">${esc(o.title)}</text>`,
+    `<text x="${M + 13}" y="${stripY + stripH + 16}" font-size="4" fill="#444">${esc(o.cornerHint)}</text>`,
   )
-  const pw = 18
+  // Grey patches (exposure check by eye) sit outside the strip, to the right of the title.
+  const pw = 14
+  const py = stripY + stripH + 4
   GREY_PATCHES.forEach((p, i) => {
-    const x = W - M - 14 - (GREY_PATCHES.length - i) * (pw + 3)
+    const x = W - M - 10 - (GREY_PATCHES.length - i) * (pw + 3)
     parts.push(
-      `<rect x="${x}" y="${stripY + 6}" width="${pw}" height="${stripH - 12}" fill="rgb(${p.rgb.join(',')})" stroke="#999" stroke-width="0.3"/>`,
-      `<text x="${x + pw / 2}" y="${stripY + stripH - 1.5}" font-size="3" text-anchor="middle" fill="#666">${p.label}</text>`,
+      `<rect x="${x}" y="${py}" width="${pw}" height="9" fill="rgb(${p.rgb.join(',')})" stroke="#999" stroke-width="0.3"/>`,
+      `<text x="${x + pw / 2}" y="${py + 13}" font-size="3" text-anchor="middle" fill="#666">${p.label}</text>`,
     )
   })
-  parts.push(
-    `<text x="${M + 16}" y="${stripY + 14}" font-size="7" font-weight="800" fill="#0c6a60">${esc(o.title)}</text>`,
-    `<text x="${M + 16}" y="${stripY + 22}" font-size="4" fill="#444">${esc(o.cornerHint)}</text>`,
-  )
 
   // Cup circles.
   const cy = 112

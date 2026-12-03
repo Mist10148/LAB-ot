@@ -6,11 +6,14 @@ import {
   readRegions,
   sampleRegion,
   srgbToLab,
+  MAX_GAIN,
+  mergePhRanges,
   trimmedMean,
   whiteGains,
   whiteQuality,
   type PixelBuffer,
 } from './color'
+import { getLesson } from '@/content'
 
 const band = (label: string, rgb: [number, number, number]): ColorBand => ({
   label,
@@ -63,6 +66,41 @@ describe('white-patch correction', () => {
     expect(whiteQuality([60, 60, 60])).toBe('white_too_dark')
     expect(whiteQuality([255, 255, 255])).toBe('white_too_bright')
     expect(whiteQuality([230, 225, 215])).toBe('ok')
+  })
+})
+
+describe('white card problems (revision-2 audit)', () => {
+  it('flags a tinted card or strongly coloured light instead of over-correcting', () => {
+    expect(whiteQuality([200, 200, 60])).toBe('white_tinted')
+    expect(whiteQuality([250, 210, 140])).toBe('white_tinted')
+  })
+  it('flags a card clipped in only some channels', () => {
+    expect(whiteQuality([255, 240, 200])).toBe('white_too_bright')
+  })
+  it('caps each channel gain', () => {
+    expect(Math.max(...whiteGains([200, 200, 60]))).toBe(MAX_GAIN)
+  })
+})
+
+describe('neighbouring bands (red cabbage)', () => {
+  const real = getLesson('red-cabbage-ph')!.colorTable!
+  const rgbOf = (label: string) => real.find((b) => b.label === label)!.rgb
+  it('reports a sample between violet and purple as both, with the combined pH range', () => {
+    const [v, p] = [rgbOf('violet'), rgbOf('purple')]
+    const mid = v.map((c, i) => (c + p[i]) / 2) as [number, number, number]
+    const r = classifyColor(mid, real)
+    expect([r.label, r.alt].sort()).toEqual(['purple', 'violet'])
+    expect(r.phRange).toBe('5-7')
+  })
+  it('keeps clear readings unambiguous', () => {
+    const r = classifyColor([...rgbOf('red_pink')], real)
+    expect(r.label).toBe('red_pink')
+    expect(r.alt).toBeUndefined()
+  })
+  it('merges pH ranges', () => {
+    expect(mergePhRanges('5-6', '7')).toBe('5-7')
+    expect(mergePhRanges('9-10', '8')).toBe('8-10')
+    expect(mergePhRanges('7', '7')).toBe('7')
   })
 })
 

@@ -147,7 +147,10 @@
     "placeAr": "Ilagay sa mesa (AR)",
     "benchLoading": "Inihahanda ang virtual na mesa…",
     "saveError": "Hindi ma-save ng device ang progreso mo. Magbakante ng storage o umalis sa private browsing, saka subukan ulit.",
-    "lookalikeWarn": "May nakikitang {{item}} ang camera. Basahin muna ang label nito: bawal ang bleach."
+    "lookalikeWarn": "May nakikitang {{item}} ang camera. Basahin muna ang label nito: bawal ang bleach.",
+    "white_too_dark": "Nasa anino ang puting papel. Lumipat sa mas maliwanag na lugar.",
+    "white_too_bright": "Masyadong maliwanag ang puting papel (silaw). Ikiling ang phone o lumayo sa direktang ilaw.",
+    "white_tinted": "Mukhang may kulay ang puting papel. Gumamit ng payak na puting papel at iwasan ang dilaw o may kulay na ilaw."
   },
   "summary": {
     "title": "Tapos ang aralin!",

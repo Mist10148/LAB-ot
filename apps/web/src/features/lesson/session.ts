@@ -14,7 +14,16 @@ export interface PlayerProgress {
   predictions: Record<string, string>
   colors: Record<
     string,
-    { label: string | null; uncertain: boolean; phRange?: string; source?: 'camera' | 'virtual' }
+    {
+      label: string | null
+      uncertain: boolean
+      phRange?: string
+      /** Neighbouring band the reading is also close to (shown as "Violet / Purple"). */
+      alt?: string
+      /** Why the camera is unsure (e.g. a tinted white card), for the hint shown. */
+      reason?: string
+      source?: 'camera' | 'virtual'
+    }
   >
   previousColors: Record<string, string | null>
   /** Lesson material ids filled virtually ("fill the gap"). */

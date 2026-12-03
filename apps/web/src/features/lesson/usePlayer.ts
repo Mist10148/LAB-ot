@@ -235,10 +235,11 @@ export function usePlayer(sessionId: string) {
     (regions: string[]) => {
       for (const region of regions) {
         const c = progressRef.current.colors[region]
-        if (c?.label)
+        // An unsure reading (bad light, tinted card, empty cup) is not an observation.
+        if (c?.label && !c.uncertain)
           log(
             'observation_recorded',
-            { region, label: c.label, phRange: c.phRange, source: c.source },
+            { region, label: c.label, alt: c.alt, phRange: c.phRange, source: c.source },
             step?.id,
           )
       }
@@ -396,7 +397,8 @@ export function usePlayer(sessionId: string) {
     if (step.predictions?.length) return step.predictions.every((id) => progress.predictions[id])
     if (step.reflections?.length)
       return step.reflections.every((id) => progress.reflections[id] !== undefined)
-    if (step.observe?.length) return step.observe.every((r) => progress.colors[r]?.label)
+    if (step.observe?.length)
+      return step.observe.every((r) => progress.colors[r]?.label && !progress.colors[r]?.uncertain)
     return true
   }, [step, progress, lastResult])
 

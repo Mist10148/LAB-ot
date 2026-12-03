@@ -129,7 +129,13 @@ export function PlayerPage() {
     return Object.fromEntries(
       Object.entries(readings).map(([k, r]) => [
         k,
-        { label: r.label, uncertain: r.uncertain, phRange: r.phRange },
+        {
+          label: r.label,
+          uncertain: r.uncertain,
+          phRange: r.phRange,
+          alt: r.alt,
+          reason: r.reason,
+        },
       ]),
     )
   }, [lesson, camera.videoRef, colorRegions, progress.colors])
@@ -334,6 +340,20 @@ export function PlayerPage() {
                 {lesson.colorGuide && colorRegions.length > 0 && (
                   <p className="text-sm text-ink-muted">{t('player.alignCups')}</p>
                 )}
+                {(() => {
+                  // Say exactly what is wrong with the white card, so the group can fix it.
+                  const reason = colorRegions
+                    .map((r) => progress.colors[r]?.reason)
+                    .find((x) => x?.startsWith('white_'))
+                  return reason ? (
+                    <p
+                      className="text-sm font-semibold text-amber-800 dark:text-amber-200"
+                      role="status"
+                    >
+                      {t(`player.${reason}`)}
+                    </p>
+                  ) : null
+                })()}
               </>
             )}
 

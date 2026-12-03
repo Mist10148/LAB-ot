@@ -32,7 +32,10 @@ export function ObservePanel({
         {regions.map((id) => {
           const r = guide.regions.find((g) => g.id === id)
           const c = progress.colors[id]
-          const band = lesson.colorTable?.find((b) => b.label === c?.label)
+          // An unsure camera reading is shown as "?", never as a confident colour and pH.
+          const sure = c && !c.uncertain
+          const band = sure ? lesson.colorTable?.find((b) => b.label === c?.label) : undefined
+          const alt = sure && c.alt ? lesson.colorTable?.find((b) => b.label === c.alt) : undefined
           const pred = lesson.predictions.find((p) => p.id === predictionForRegion(lesson, id))
           const chosen = pred?.options.find((o) => o.id === progress.predictions[pred.id])
           return (
@@ -47,15 +50,18 @@ export function ObservePanel({
                       aria-hidden
                     />
                     {tr(band.name, locale)}
+                    {alt && ` / ${tr(alt.name, locale)}`}
                     {c?.source === 'virtual' && (
                       <span className="text-xs text-sky-700">({t('player.virtualTag')})</span>
                     )}
                   </span>
+                ) : c?.uncertain ? (
+                  <span title={t('player.uncertainBody')}>? {t('teacher.result_uncertain')}</span>
                 ) : (
                   '—'
                 )}
               </td>
-              <td className="p-2">{band?.phRange ?? '—'}</td>
+              <td className="p-2">{band ? (c?.phRange ?? band.phRange) : '—'}</td>
               <td className="p-2">{chosen ? tr(chosen.label, locale) : '—'}</td>
             </tr>
           )

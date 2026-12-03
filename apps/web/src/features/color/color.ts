@@ -88,9 +88,16 @@ export function ciede2000([L1, a1, b1]: Lab, [L2, a2, b2]: Lab, kL = 1): number 
   )
 }
 
-/** Per-channel gains that make the measured white patch neutral white. */
+/**
+ * Largest per-channel correction. A real white card under indoor light needs well under
+ * 2x; bigger gains only amplify noise (and a tinted "white" card is caught by
+ * whiteQuality instead).
+ */
+export const MAX_GAIN = 2.5
+
+/** Per-channel gains that make the measured white patch neutral white (capped). */
 export function whiteGains(white: RGB): RGB {
-  return white.map((c) => (c > 0 ? 255 / c : 1)) as RGB
+  return white.map((c) => (c > 0 ? Math.min(255 / c, MAX_GAIN) : 1)) as RGB
 }
 
 export function applyGains([r, g, b]: RGB, [gr, gg, gb]: RGB): RGB {
@@ -128,13 +135,36 @@ export function trimmedMean(values: number[], trim: number): number {
   return kept.reduce((a, b) => a + b, 0) / kept.length
 }
 
+export type WhiteProblem = 'white_too_dark' | 'white_too_bright' | 'white_tinted'
+
 export interface ColorReading {
   label: string | null
   phRange?: string
+  /**
+   * The next-nearest band when the reading sits between two neighbouring bands (within
+   * AMBIGUOUS_MARGIN): the reading is shown as both, with the combined pH range.
+   */
+  alt?: string
   deltaE: number
   uncertain: boolean
   rgb: RGB
-  reason?: 'white_too_dark' | 'white_too_bright' | 'too_far' | 'too_pale'
+  reason?: WhiteProblem | 'too_far' | 'too_pale'
+}
+
+/**
+ * When the second-nearest band is this close (ΔE00) to the nearest, the sample is honestly
+ * between the two. Red cabbage's violet (pH 5–6) and purple (pH 7) are only ~7 ΔE apart,
+ * so pale water could be read as "violet, acidic" (a misconception the lesson warns about).
+ */
+export const AMBIGUOUS_MARGIN = 3
+
+/** "5-6" + "7" → "5-7": the span of two pH ranges. */
+export function mergePhRanges(a?: string, b?: string): string | undefined {
+  const nums = [a, b].flatMap((r) => (r ?? '').match(/\d+(?:\.\d+)?/g) ?? []).map(Number)
+  if (!nums.length) return a ?? b
+  const lo = Math.min(...nums)
+  const hi = Math.max(...nums)
+  return lo === hi ? String(lo) : `${lo}-${hi}`
 }
 
 export const MAX_DELTA_E = 25
@@ -158,20 +188,22 @@ export function classifyColor(
   maxDeltaE = MAX_DELTA_E,
 ): ColorReading {
   const lab = srgbToLab(rgb)
-  let best: ColorBand | null = null
-  let bestDE = Infinity
-  for (const band of table) {
-    const de = ciede2000(lab, srgbToLab(band.rgb), LIQUID_KL)
-    if (de < bestDE) {
-      bestDE = de
-      best = band
-    }
-  }
+  const ranked = table
+    .map((band) => ({ band, de: ciede2000(lab, srgbToLab(band.rgb), LIQUID_KL) }))
+    .sort((x, y) => x.de - y.de)
+  const best = ranked[0]?.band ?? null
+  const bestDE = ranked[0]?.de ?? Infinity
+  const second = ranked[1]
   const tooFar = bestDE > maxDeltaE
   const tooPale = Math.hypot(lab[1], lab[2]) < MIN_CHROMA
+  // Between two neighbouring bands (adjacent in the table, i.e. on the pH scale)?
+  const adjacent =
+    best && second && Math.abs(table.indexOf(best) - table.indexOf(second.band)) === 1
+  const ambiguous = !!adjacent && second.de - bestDE < AMBIGUOUS_MARGIN
   return {
     label: best?.label ?? null,
-    phRange: best?.phRange,
+    phRange: ambiguous ? mergePhRanges(best?.phRange, second.band.phRange) : best?.phRange,
+    ...(ambiguous ? { alt: second.band.label } : {}),
     deltaE: bestDE,
     uncertain: tooFar || tooPale,
     rgb,
@@ -179,11 +211,22 @@ export function classifyColor(
   }
 }
 
-/** Check the white reference is usable (not in shadow, not blown out). */
-export function whiteQuality(white: RGB): 'ok' | 'white_too_dark' | 'white_too_bright' {
+/** A white card whose channels differ by more than this ratio is not white (or the light is strongly coloured). */
+export const MAX_WHITE_TINT = 1.6
+
+/**
+ * Check the white reference is usable: not in shadow, not blown out, not clipped in only
+ * some channels (that understates the correction), and not strongly tinted (a yellow card
+ * or warm bulb would push every reading toward blue-green, i.e. "more basic").
+ */
+export function whiteQuality(white: RGB): 'ok' | WhiteProblem {
   const mean = (white[0] + white[1] + white[2]) / 3
+  const max = Math.max(...white)
+  const min = Math.min(...white)
   if (mean < 90) return 'white_too_dark'
-  if (Math.min(...white) > 252) return 'white_too_bright'
+  if (min > 252) return 'white_too_bright'
+  if (max >= 253 && max - min > 25) return 'white_too_bright'
+  if (min <= 0 || max / min > MAX_WHITE_TINT) return 'white_tinted'
   return 'ok'
 }
 

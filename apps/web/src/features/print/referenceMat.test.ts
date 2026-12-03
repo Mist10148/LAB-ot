@@ -27,4 +27,18 @@ describe('reference mat', () => {
     expect((svg.match(/<circle /g) ?? []).length).toBe(5)
     expect((svg.match(/pH /g) ?? []).length).toBe(lesson.colorTable!.length)
   })
+
+  it('keeps the white strip plain: nothing is drawn inside the area the camera samples', () => {
+    const svg = referenceMatSvg(guide, {
+      title: 'T',
+      lessonId: lesson.id,
+      cupHint: 'c',
+      cornerHint: 'k',
+    })
+    // Strip: x 22..275, y 20..54 (mm). Every other element must start outside it.
+    const inStrip = [...svg.matchAll(/<(rect|text) x="([\d.]+)" y="([\d.]+)"/g)].filter(
+      ([, , x, y]) => +x > 22 && +x < 275 && +y > 20 && +y < 54,
+    )
+    expect(inStrip).toEqual([])
+  })
 })
