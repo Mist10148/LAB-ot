@@ -361,7 +361,7 @@
     "maxed": "Nakuha ang gintong medalya!",
     "classGoal": "Layunin ng klase",
     "classGoalTitle": "Sindihan ang parol ng klase",
-    "classGoalProgress": "{{points}} sa {{target}} Sinag points nang sama-sama",
+    "classGoalProgress": "{{stars}} sa {{target}} na bituin ng proseso nang sama-sama",
     "classGoalLocal": "Itong phone lang ang binibilang. Sumali sa klase para maidagdag ang lahat.",
     "days": "Araw ng agham ngayong linggo",
     "daysTotal_one": "{{count}} araw ng agham sa kabuuan",
@@ -415,7 +415,9 @@
     "role_reader_tip": "Basahin nang malakas ang hakbang sa grupo.",
     "role_camera_tip": "Hawakan nang matatag ang phone para makita ng camera ang mesa.",
     "role_recorder_tip": "Isulat ang nakikita bago magsalita ang iba.",
-    "role_safety_tip": "Tingnan ang paalala sa kaligtasan at bantayan ang kamay at mukha."
+    "role_safety_tip": "Tingnan ang paalala sa kaligtasan at bantayan ang kamay at mukha.",
+    "skill_steward": "Tagapag-ingat",
+    "skill_steward_desc": "Tapusin ang isang round ng Huwag Paghaluin nang walang mali, o tukuyin ang panganib sa lingguhang kit."
   },
   "join": {
     "title": "Sumali sa klase",
@@ -468,7 +470,7 @@
     "grade": "Baitang {{n}}"
   },
   "kit": {
-    "title": "Gabay sa kit",
+    "title": "Hamon ng Limitadong Kit",
     "open": "Gabay sa kit",
     "back": "Bumalik sa aralin",
     "print": "I-print",
@@ -485,7 +487,18 @@
     "required": "Kailangan",
     "optional": "Opsyonal",
     "virtualOk": "Puwedeng virtual",
-    "insteadUse": "O gamitin:"
+    "insteadUse": "O gamitin:",
+    "desc": "Bagong kit bawat linggo. Hanapin ang eksperimentong kaya nito, tukuyin ang panganib at pumili ng pamalit.",
+    "subtitle": "Iisang kit para sa buong klase ngayong linggo. {{n}} Sinag points ito minsan bawat linggo.",
+    "yourKit": "Kit para sa linggo ng {{week}}",
+    "ask_experiment": "Aling eksperimento ang kaya ninyong gawin gamit lang ang kit na ito?",
+    "ask_hazard": "Aling gamit ang hindi dapat dalhin sa lab?",
+    "ask_substitute": "Naubos ang {{item}}. Aling gamit ang puwedeng ipalit?",
+    "why_substitute": "Pareho ang gamit ng magandang pamalit, kaya gagana pa rin ang eksperimento.",
+    "why_experiment": "Nasa kit ang lahat ng kailangan ng eksperimentong iyon.",
+    "why_hazard": "Hindi kailanman bahagi ng eksperimento ang mga panlinis.",
+    "feasible": "Mga eksperimentong kaya ng kit na ito:",
+    "unavailable": "Walang kit ngayong linggo. Subukan muli mamaya."
   },
   "print": {
     "title": "Banig na pang-reference ng kulay",
@@ -588,11 +601,16 @@
     "resultLearn": "May natututuhan sa bawat round. Basahin ang dahilan, saka maglaro ulit.",
     "again": "Maglaro ulit",
     "back": "Lahat ng laro",
-    "short": "Ligtas o Hindi? · Colour Detective"
+    "short": "Ligtas o Hindi? · Huwag Paghaluin · Colour Detective",
+    "never-mix": "Huwag Paghaluin",
+    "never-mix_desc": "May mga gamit sa bahay na hindi dapat paghaluin kailanman. Alamin kung aling pares ang ligtas at alin ang mapanganib.",
+    "never-mix_ask": "Ligtas bang paghaluin ang dalawang ito?",
+    "safeMix": "Ligtas paghaluin",
+    "neverMix": "Huwag paghaluin"
   },
   "almanac": {
     "title": "Almanac ng Lab",
-    "subtitle": "Nagiging card ang bawat materyal na mahanap ng grupo, kasama ang pangalan sa tatlong wika.",
+    "subtitle": "Nagiging card ang bawat materyal na mahanap ng grupo, kasama ang pangalan sa Ingles at Filipino.",
     "scan": "Maghanap pa",
     "count": "{{n}} sa {{total}} materyal ang nahanap",
     "filter_all": "Lahat",

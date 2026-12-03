@@ -138,7 +138,7 @@ export function MissionsPage() {
         <aside className="space-y-4 lg:sticky lg:top-24">
           <LevelCard p={progress} />
           <QuestsCard />
-          <ClassGoal points={progress.points} />
+          <ClassGoal stars={progress.stars} />
           <ExtrasLinks />
         </aside>
       </div>

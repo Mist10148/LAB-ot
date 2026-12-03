@@ -111,6 +111,50 @@
       "source": "R87"
     }
   ],
+  "safePairs": [
+    {
+      "id": "vinegar-baking-soda",
+      "a": "vinegar",
+      "b": "baking_soda",
+      "why": { "en": "Safe in small amounts: an acid and a weak base fizz and make carbon dioxide gas. Keep it away from your eyes.", "fil": "Ligtas kung kaunti: bumubula ang asido at mahinang base at gumagawa ng carbon dioxide. Ilayo sa mata." }
+    },
+    {
+      "id": "cabbage-calamansi",
+      "a": "red_cabbage",
+      "b": "citrus",
+      "why": { "en": "Safe: calamansi juice just turns red cabbage indicator pink.", "fil": "Ligtas: ginagawang rosas lang ng kalamansi ang red cabbage indicator." }
+    },
+    {
+      "id": "salt-water",
+      "a": "salt",
+      "b": "water",
+      "why": { "en": "Safe: salt dissolves in water and makes a solution.", "fil": "Ligtas: natutunaw ang asin sa tubig at nagiging solusyon." }
+    },
+    {
+      "id": "sugar-warm-water",
+      "a": "sugar",
+      "b": "warm_water",
+      "why": { "en": "Safe: sugar dissolves faster in warm water. Only the teacher handles hot water.", "fil": "Ligtas: mas mabilis matunaw ang asukal sa maligamgam na tubig. Ang guro lang ang hahawak ng mainit na tubig." }
+    },
+    {
+      "id": "soap-water",
+      "a": "soap",
+      "b": "water",
+      "why": { "en": "Safe: soap dissolves in water. Keep the solution away from your eyes.", "fil": "Ligtas: natutunaw ang sabon sa tubig. Ilayo sa mata ang solusyon." }
+    },
+    {
+      "id": "oil-water",
+      "a": "cooking_oil",
+      "b": "water",
+      "why": { "en": "Safe: oil and water do not mix, so the oil floats on top.", "fil": "Ligtas: hindi naghahalo ang langis at tubig, kaya lumulutang ang langis." }
+    },
+    {
+      "id": "coloring-water",
+      "a": "food_coloring",
+      "b": "water",
+      "why": { "en": "Safe: food colouring spreads through water (it may stain clothes).", "fil": "Ligtas: kumakalat ang pangkulay sa tubig (puwedeng mamantsa sa damit)." }
+    }
+  ],
   "neverInLibrary": [
     { "en": "Open flames, candles or stoves handled by students", "fil": "Apoy, kandila o kalan na hawak ng mag-aaral" },
     { "en": "Wall sockets or mains electricity (only small batteries)", "fil": "Saksakan o kuryente sa bahay (maliliit na baterya lang)" },

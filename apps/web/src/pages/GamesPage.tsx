@@ -1,7 +1,17 @@
 import { useMemo, useState } from 'react'
 import { useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, Check, Droplets, RotateCcw, ShieldCheck, ShieldX, X } from 'lucide-react'
+import {
+  ArrowRight,
+  Backpack,
+  Check,
+  Droplets,
+  FlaskConicalOff,
+  RotateCcw,
+  ShieldCheck,
+  ShieldX,
+  X,
+} from 'lucide-react'
 import { NotFoundCard } from '@/components/NotFoundCard'
 import { Badge } from '@/components/ui/badge'
 import { Button, ButtonLink } from '@/components/ui/button'
@@ -10,6 +20,7 @@ import { PageHeader } from '@/components/ui/page'
 import { Progress } from '@/components/ui/progress'
 import { getLesson, miniGames, tr } from '@/content'
 import { GAMES, logGame, pickRound, ROUND_SIZE, type GameId } from '@/features/challenge/games'
+import { neverMixCards } from '@/features/challenge/neverMix'
 import { POINTS } from '@/features/challenge/progress'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
@@ -17,6 +28,7 @@ import { cn } from '@/lib/utils'
 const GAME_ICON: Record<GameId, typeof ShieldCheck> = {
   'safe-or-not': ShieldCheck,
   'colour-detective': Droplets,
+  'never-mix': FlaskConicalOff,
 }
 
 /** Mini-challenges: pick one (ASSESSMENT §7.7). */
@@ -46,6 +58,16 @@ export function GamesPage() {
             </Card>
           )
         })}
+        <Card className="flex flex-col gap-3">
+          <span className="grid size-12 place-items-center rounded-2xl bg-sun-100 text-sun-700 dark:bg-sun-950/50 dark:text-sun-300">
+            <Backpack className="size-6" aria-hidden />
+          </span>
+          <h2 className="text-lg font-bold leading-snug">{t('kit.title')}</h2>
+          <CardText>{t('kit.desc')}</CardText>
+          <ButtonLink to="/kit" className="mt-auto" block>
+            {t('games.play')} <ArrowRight className="size-4" aria-hidden />
+          </ButtonLink>
+        </Card>
       </div>
       <p className="text-sm text-ink-soft">{t('games.noTimer', { n: POINTS.minigame_played })}</p>
     </div>
@@ -74,10 +96,18 @@ function Game({ game }: { game: GameId }) {
   const cd = miniGames.colourDetective
   const bands = getLesson(cd.lessonId)?.colorTable ?? []
   const options =
-    game === 'safe-or-not'
+    game === 'safe-or-not' || game === 'never-mix'
       ? [
-          { id: 'safe', label: t('games.safe'), swatch: undefined },
-          { id: 'unsafe', label: t('games.unsafe'), swatch: undefined },
+          {
+            id: 'safe',
+            label: t(game === 'never-mix' ? 'games.safeMix' : 'games.safe'),
+            swatch: undefined,
+          },
+          {
+            id: 'unsafe',
+            label: t(game === 'never-mix' ? 'games.neverMix' : 'games.unsafe'),
+            swatch: undefined,
+          },
         ]
       : cd.families.map((f) => {
           const band = bands.find((b) => b.label === f.band)
@@ -97,6 +127,35 @@ function Game({ game }: { game: GameId }) {
         answer: c.safe ? 'safe' : 'unsafe',
         why: tr(c.why, locale),
       }))
+    if (game === 'never-mix') {
+      // Half dangerous, half safe pairs, so "never" is not always the answer.
+      const cards = neverMixCards()
+      const half = Math.floor(ROUND_SIZE / 2)
+      const round = pickRound(
+        [
+          ...pickRound(
+            cards.filter((c) => !c.safe),
+            half,
+            seed,
+          ),
+          ...pickRound(
+            cards.filter((c) => c.safe),
+            ROUND_SIZE - half,
+            seed + 7,
+          ),
+        ],
+        ROUND_SIZE,
+        seed + 13,
+      )
+      return round.map((c) => ({
+        id: c.id,
+        icon: c.icon,
+        prompt: `${tr(c.a, locale)} + ${tr(c.b, locale)}`,
+        answer: c.safe ? 'safe' : 'unsafe',
+        why: tr(c.why, locale),
+        extra: c.produces ? tr(c.produces, locale) : undefined,
+      }))
+    }
     return pickRound(cd.liquids, ROUND_SIZE, seed).map((l) => ({
       id: l.id,
       icon: l.icon,

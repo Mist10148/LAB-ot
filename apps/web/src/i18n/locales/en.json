@@ -361,7 +361,7 @@
     "maxed": "Gold medal earned!",
     "classGoal": "Class goal",
     "classGoalTitle": "Light up our class lantern",
-    "classGoalProgress": "{{points}} of {{target}} Sinag points together",
+    "classGoalProgress": "{{stars}} of {{target}} process stars together",
     "classGoalLocal": "Counting this phone only. Join a class to add everyone's light.",
     "days": "Science days this week",
     "daysTotal_one": "{{count}} day of science in all",
@@ -415,7 +415,9 @@
     "role_reader_tip": "Read the step out loud to the group.",
     "role_camera_tip": "Hold the phone steady so the camera sees the table.",
     "role_recorder_tip": "Write down what you see before anyone talks.",
-    "role_safety_tip": "Check the safety note and watch hands and faces."
+    "role_safety_tip": "Check the safety note and watch hands and faces.",
+    "skill_steward": "Safety Steward",
+    "skill_steward_desc": "Finish a Never Mix round with no mistakes, or spot the danger in the weekly kit."
   },
   "join": {
     "title": "Join your class",
@@ -468,7 +470,7 @@
     "grade": "Grade {{n}}"
   },
   "kit": {
-    "title": "Kit guide",
+    "title": "Limited Kit Challenge",
     "open": "Kit guide",
     "back": "Back to lesson",
     "print": "Print",
@@ -485,7 +487,18 @@
     "required": "Needed",
     "optional": "Optional",
     "virtualOk": "Virtual OK",
-    "insteadUse": "Or use:"
+    "insteadUse": "Or use:",
+    "desc": "A new kit every week. Find the experiment it allows, spot the danger and choose a substitute.",
+    "subtitle": "Same kit for the whole class this week. Solving it gives {{n}} Sinag points once a week.",
+    "yourKit": "Kit for the week of {{week}}",
+    "ask_experiment": "Which experiment can you do with only this kit?",
+    "ask_hazard": "Which item must stay out of the lab?",
+    "ask_substitute": "The {{item}} ran out. Which item can take its place?",
+    "why_substitute": "Good substitutes do the same job, so the experiment still works.",
+    "why_experiment": "Every material that experiment needs is in the kit.",
+    "why_hazard": "Cleaning products are never part of an experiment.",
+    "feasible": "Experiments this kit allows:",
+    "unavailable": "No kit this week. Try again later."
   },
   "print": {
     "title": "Colour reference mat",
@@ -588,11 +601,16 @@
     "resultLearn": "Every round teaches something. Read the reasons, then play again.",
     "again": "Play again",
     "back": "All games",
-    "short": "Safe or Not? · Colour Detective"
+    "short": "Safe or Not? · Never Mix · Colour Detective",
+    "never-mix": "Never Mix",
+    "never-mix_desc": "Some household products must never be mixed. Learn which pairs are safe and which are dangerous.",
+    "never-mix_ask": "Is it safe to mix these two?",
+    "safeMix": "Safe to mix",
+    "neverMix": "Never mix"
   },
   "almanac": {
     "title": "Lab Almanac",
-    "subtitle": "Every material your group finds becomes a card, with its name in three languages.",
+    "subtitle": "Every material your group finds becomes a card, with its name in English and Filipino.",
     "scan": "Find more",
     "count": "{{n}} of {{total}} materials found",
     "filter_all": "All",

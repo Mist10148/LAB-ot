@@ -72,10 +72,19 @@ export interface HazardPair {
   source: string
 }
 
+/** Two library materials that are safe to combine (Never Mix game contrast cards). */
+export interface SafePair {
+  id: string
+  a: string
+  b: string
+  why: LStr
+}
+
 export interface HazardsFile {
   version: number
   hazards: Hazard[]
   pairs: HazardPair[]
+  safePairs: SafePair[]
   neverInLibrary: LStr[]
 }
 

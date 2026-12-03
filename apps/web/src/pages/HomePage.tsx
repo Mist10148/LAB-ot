@@ -118,7 +118,7 @@ export function HomePage() {
       <aside className="space-y-4 lg:sticky lg:top-24">
         {flags.challenge && <LevelCard p={progress} />}
         {flags.challenge && <QuestsCard compact />}
-        {flags.challenge && <ClassGoal points={progress.points} />}
+        {flags.challenge && <ClassGoal stars={progress.stars} />}
         <Card className="flex items-center gap-3">
           <span className="grid size-10 place-items-center rounded-xl bg-brand-50 text-accent-ink dark:bg-brand-950/60">
             <Users className="size-5" aria-hidden />

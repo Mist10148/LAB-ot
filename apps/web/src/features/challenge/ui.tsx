@@ -6,6 +6,7 @@ import {
   Eye,
   Lightbulb,
   MessageCircle,
+  ShieldAlert,
   ShieldCheck,
   Sparkles,
   Wrench,
@@ -24,6 +25,7 @@ export const SKILL_ICON: Record<SkillId, LucideIcon> = {
   fixer: Wrench,
   independent: Compass,
   explainer: MessageCircle,
+  steward: ShieldAlert,
 }
 
 const TIER_RING: Record<Tier, string> = {
@@ -132,12 +134,9 @@ export function SunBurst({ className }: { className?: string }) {
   )
 }
 
-export const CLASS_GOAL_DEFAULT = 1500
+/** Stars this phone's groups light together before a class goal is set (offline lantern). */
+export const CLASS_GOAL_DEFAULT = 30
 
-/**
- * Cooperative class goal: everyone's progress lights one shared lantern (no ranking).
- * Uses the teacher's goal once the group has joined a class; otherwise this phone's points.
- */
 /** Shared milestones for the class lantern: everyone's light adds up. */
 export function lanternMilestone(pct: number): 'start' | 'quarter' | 'half' | 'almost' | 'lit' {
   if (pct >= 100) return 'lit'
@@ -147,16 +146,22 @@ export function lanternMilestone(pct: number): 'start' | 'quarter' | 'half' | 'a
   return 'start'
 }
 
+/**
+ * Cooperative class goal: everyone's progress lights one shared lantern (no ranking).
+ * Uses the teacher's goal once the group has joined a class. Offline it counts the
+ * process stars earned on this phone, the same unit as the default teacher goal, so the
+ * lantern doesn't switch between points and stars when the group joins a class.
+ */
 export function ClassGoal({
-  points,
+  stars,
   target = CLASS_GOAL_DEFAULT,
 }: {
-  points: number
+  stars: number
   target?: number
 }) {
   const { t } = useTranslation()
   const goal = useClassroom((s) => s.goal)
-  const value = goal ? goal.progress : points
+  const value = goal ? goal.progress : stars
   const max = goal ? goal.target : target
   const pct = Math.min(100, Math.round((value / Math.max(1, max)) * 100))
   return (
@@ -191,7 +196,7 @@ export function ClassGoal({
             {goal
               ? `${goal.progress} / ${goal.target} · ${t(`teacherx.metric_${goal.metric}`)}`
               : t('challenge.classGoalProgress', {
-                  points: points.toLocaleString(),
+                  stars: stars.toLocaleString(),
                   target: target.toLocaleString(),
                 })}
           </p>

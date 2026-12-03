@@ -337,6 +337,12 @@ if (existsSync(hazardsPath)) {
     if (!bilingual(p.produces) || !bilingual(p.why)) err(w, 'produces and why need en and fil')
     if (!/^R\d+$/.test(p.source ?? '')) err(w, 'source must be a reference id like R84')
   }
+  for (const p of hz.safePairs ?? []) {
+    const w = 'hazards.json#safe/' + p.id
+    for (const side of [p.a, p.b])
+      if (!materialIds.has(side)) err(w, 'safe pairs use library materials only: ' + side)
+    if (!bilingual(p.why)) err(w, 'why needs en and fil')
+  }
 }
 
 if (warnings.length)

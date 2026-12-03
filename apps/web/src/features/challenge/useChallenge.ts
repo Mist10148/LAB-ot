@@ -15,7 +15,14 @@ import {
   type ChallengeProgress,
   type ProgressOptions,
 } from './progress'
-import { questBonus, weekKey, weekQuests, type QuestState } from './quests'
+import {
+  questBonus,
+  weekKey,
+  weekQuests,
+  type AcceptedAt,
+  type QuestId,
+  type QuestState,
+} from './quests'
 import { groupKey, useQuestStore } from './questStore'
 
 const EMPTY_S: SessionRecord[] = []
@@ -63,11 +70,55 @@ export function groupData(
   return { sessions: mine, events: evs }
 }
 
+/** A group's quest choices: accepted ids and when each was accepted, per week. */
+export interface QuestChoices {
+  accepted?: Readonly<Record<string, readonly QuestId[]>>
+  acceptedAt?: Readonly<Record<string, AcceptedAt>>
+}
+
+/** The quest choices of a group, from the quest store. */
+export function useQuestChoices(group: ProgressOptions['group']): QuestChoices {
+  const gk = groupKey(group?.name)
+  const accepted = useQuestStore((s) => s.accepted[gk])
+  const acceptedAt = useQuestStore((s) => s.acceptedAt?.[gk])
+  return useMemo(() => ({ accepted, acceptedAt }), [accepted, acceptedAt])
+}
+
+/**
+ * Process points plus finished-quest bonuses, and the level they reach. Every view
+ * (home, badges, lesson summary) uses this, so the level shown is always the same.
+ */
+export function withQuestBonus(
+  base: ChallengeProgress,
+  sessions: readonly SessionRecord[],
+  events: readonly LabEvent[],
+  group: ProgressOptions['group'],
+  choices: QuestChoices,
+  { now = Date.now(), excludeSessionId }: { now?: number; excludeSessionId?: string } = {},
+): ChallengeProgress {
+  const mine = groupData(
+    sessions.filter((s) => s.id !== excludeSessionId),
+    events.filter((e) => e.sessionId !== excludeSessionId),
+    group,
+  )
+  const bonus = questBonus(
+    mine.sessions,
+    mine.events,
+    choices.accepted ?? {},
+    now,
+    choices.acceptedAt ?? {},
+  )
+  const points = base.points + bonus
+  return { ...base, points, level: levelFor(points) }
+}
+
 export interface ChallengeView extends ChallengeProgress {
   ready: boolean
   /** This week's offered quests with progress. */
   quests: QuestState[]
   week: string
+  /** Process stars earned on this phone by every group (the offline class lantern). */
+  stars: number
   /** Material id -> first time found (Lab Almanac). */
   almanac: Map<string, number>
 }
@@ -75,26 +126,42 @@ export interface ChallengeView extends ChallengeProgress {
 export function useChallenge(): ChallengeView {
   const { sessions, events, ready } = useChallengeData()
   const group = useCurrentGroup()
-  const gk = groupKey(group?.name)
-  const acceptedByWeek = useQuestStore((s) => s.accepted[gk])
+  const choices = useQuestChoices(group)
   const finderSeen = useFinderStore((s) => s.seen)
   return useMemo(() => {
     const now = Date.now()
     const week = weekKey(now)
-    const base = computeProgress(sessions, events, { getLesson, group })
-    const mine = groupData(sessions, events, group)
     // Finished quests add a bonus on top of the process points.
-    const bonus = questBonus(mine.sessions, mine.events, acceptedByWeek ?? {}, now)
-    const points = base.points + bonus
+    const progress = withQuestBonus(
+      computeProgress(sessions, events, { getLesson, group }),
+      sessions,
+      events,
+      group,
+      choices,
+      { now },
+    )
+    const mine = groupData(sessions, events, group)
     const lessonOf = new Map(mine.sessions.map((s) => [s.id, getLesson(s.lessonId)]))
     return {
-      ...base,
-      points,
-      level: levelFor(points),
+      ...progress,
       ready,
       week,
-      quests: weekQuests(mine.sessions, mine.events, acceptedByWeek?.[week] ?? [], now),
+      stars: deviceStars(sessions),
+      quests: weekQuests(
+        mine.sessions,
+        mine.events,
+        choices.accepted?.[week] ?? [],
+        now,
+        choices.acceptedAt?.[week],
+      ),
       almanac: collectedMaterials(mine.events, (id) => lessonOf.get(id), finderSeen),
     }
-  }, [sessions, events, ready, group, acceptedByWeek, finderSeen])
+  }, [sessions, events, ready, group, choices, finderSeen])
+}
+
+/** Stars on every completed (non-demo) session on this phone: the whole class's light. */
+export function deviceStars(sessions: readonly SessionRecord[]): number {
+  return sessions
+    .filter((s) => !s.demo && s.status === 'completed')
+    .reduce((n, s) => n + (s.score?.stars.length ?? 0), 0)
 }

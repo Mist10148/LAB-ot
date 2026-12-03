@@ -65,16 +65,20 @@ export function offeredQuests(ts: number): QuestDef[] {
 
 /**
  * How far the group got on a quest this week. Each action counts once (the same
- * prediction twice is one prediction), like Sinag points.
+ * prediction twice is one prediction), like Sinag points. Only work done after the
+ * quest was accepted (`since`) counts: choosing a quest that is already finished must
+ * not pay out at once.
  */
 export function questProgress(
   id: QuestId,
   sessions: readonly SessionRecord[],
   events: readonly LabEvent[],
   ts: number,
+  since?: number,
 ): number {
-  const from = weekStartOf(ts)
-  const to = from + 7 * 24 * 3600 * 1000
+  const weekFrom = weekStartOf(ts)
+  const to = weekFrom + 7 * 24 * 3600 * 1000
+  const from = Math.max(weekFrom, since ?? weekFrom)
   const week = events.filter((e) => e.clientTs >= from && e.clientTs < to)
   const distinct = (
     type: LabEvent['type'],
@@ -85,7 +89,11 @@ export function questProgress(
     case 'predict':
       return distinct('prediction_made', (e) => `${e.sessionId}|${String(e.payload.predictionId)}`)
     case 'self-fix':
-      return distinct('self_correction', (e) => `${e.sessionId}|${String(e.stepId)}`)
+      // Same key as Sinag points (progress.ts pointsKey), so the two always agree.
+      return distinct(
+        'self_correction',
+        (e) => `${e.sessionId}|${String(e.payload.stepId ?? e.stepId)}`,
+      )
     case 'safety':
       return distinct('safety_ack', (e) => `${e.sessionId}|${String(e.payload.noteId)}`)
     case 'observe':
@@ -114,7 +122,7 @@ export function questProgress(
         (e) => `${String(e.payload.game)}|${new Date(e.clientTs).toDateString()}`,
       )
     case 'new-lesson': {
-      // A lesson completed this week that the group had never completed before.
+      // A lesson completed (after accepting) that the group had never completed before.
       const before = new Set(
         sessions
           .filter((s) => s.status === 'completed' && (s.completedAt ?? 0) < from)
@@ -148,20 +156,28 @@ export interface QuestState extends QuestDef {
   accepted: boolean
 }
 
-/** This week's offer with progress, for the group's accepted quests. */
+/** When each quest was accepted (ms), per week. Missing for choices saved before v2. */
+export type AcceptedAt = Readonly<Partial<Record<QuestId, number>>>
+
+/** This week's offer, with progress since acceptance for the group's accepted quests. */
 export function weekQuests(
   sessions: readonly SessionRecord[],
   events: readonly LabEvent[],
   accepted: readonly QuestId[],
   ts: number,
+  acceptedAt: AcceptedAt = {},
 ): QuestState[] {
   return offeredQuests(ts).map((q) => {
-    const progress = Math.max(0, questProgress(q.id, sessions, events, ts))
+    const on = accepted.includes(q.id)
+    // A quest that is not accepted has no progress yet: it starts when chosen.
+    const progress = on
+      ? Math.max(0, questProgress(q.id, sessions, events, ts, acceptedAt[q.id]))
+      : 0
     return {
       ...q,
       progress: Math.min(progress, q.target),
       done: progress >= q.target,
-      accepted: accepted.includes(q.id),
+      accepted: on,
     }
   })
 }
@@ -172,6 +188,7 @@ export function questBonus(
   events: readonly LabEvent[],
   acceptedByWeek: Readonly<Record<string, readonly QuestId[]>>,
   now: number,
+  acceptedAtByWeek: Readonly<Record<string, AcceptedAt>> = {},
 ): number {
   let bonus = 0
   for (const [key, ids] of Object.entries(acceptedByWeek)) {
@@ -179,7 +196,8 @@ export function questBonus(
     if (!Number.isFinite(ts) || ts > now) continue
     for (const id of ids.slice(0, MAX_ACCEPTED)) {
       const q = QUESTS.find((x) => x.id === id)
-      if (q && questProgress(id, sessions, events, ts) >= q.target) bonus += QUEST_BONUS
+      const since = acceptedAtByWeek[key]?.[id]
+      if (q && questProgress(id, sessions, events, ts, since) >= q.target) bonus += QUEST_BONUS
     }
   }
   return bonus

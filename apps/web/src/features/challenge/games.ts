@@ -5,8 +5,8 @@
 import { makeEvent } from '@/features/assessment/events'
 import { db } from '@/lib/db'
 
-export type GameId = 'safe-or-not' | 'colour-detective'
-export const GAMES: readonly GameId[] = ['safe-or-not', 'colour-detective']
+export type GameId = 'safe-or-not' | 'colour-detective' | 'never-mix'
+export const GAMES: readonly GameId[] = ['safe-or-not', 'never-mix', 'colour-detective']
 export const ROUND_SIZE = 6
 
 /** Small deterministic PRNG so a round can be reproduced in tests. */

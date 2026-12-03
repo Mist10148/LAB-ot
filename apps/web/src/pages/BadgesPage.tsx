@@ -92,7 +92,7 @@ export function BadgesPage() {
               {t('challenge.daysTotal', { count: p.days.total })}
             </p>
           </Card>
-          <ClassGoal points={p.points} />
+          <ClassGoal stars={p.stars} />
           <ExtrasLinks />
         </aside>
       </div>

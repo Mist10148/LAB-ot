@@ -7,7 +7,6 @@ export type EventType =
   | 'material_detected'
   | 'gap_filled'
   | 'prediction_made'
-  | 'prediction_result'
   | 'safety_ack'
   | 'safety_violation'
   | 'check_attempt'
@@ -20,9 +19,8 @@ export type EventType =
   | 'ai_reported'
   | 'challenge_started'
   | 'challenge_fixed'
-  | 'role_passed'
-  | 'badge_earned'
   | 'minigame_played'
+  | 'kit_challenge_solved'
 
 export interface LabEvent {
   /** Client-generated UUID (idempotent sync). */

@@ -105,7 +105,7 @@ describe('timeline (P6-11)', () => {
   it('keeps process events in time order and drops noise', () => {
     const a = { ...makeEvent('s', 'step_completed', {}), clientTs: 2 }
     const b = { ...makeEvent('s', 'session_started', {}), clientTs: 1 }
-    const c = { ...makeEvent('s', 'role_passed', {}), clientTs: 3 }
+    const c = { ...makeEvent('s', 'minigame_played', {}), clientTs: 3 }
     expect(timeline([a, b, c]).map((e) => e.type)).toEqual(['session_started', 'step_completed'])
   })
 })

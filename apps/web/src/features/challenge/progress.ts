@@ -12,7 +12,8 @@ import type { LabEvent } from '@/features/assessment/events'
 import type { Star } from '@/features/assessment/scoring'
 import type { SessionRecord } from '@/lib/db'
 
-export type SkillId = 'safety' | 'predictor' | 'observer' | 'fixer' | 'independent' | 'explainer'
+export type SkillId =
+  'safety' | 'predictor' | 'observer' | 'fixer' | 'independent' | 'explainer' | 'steward'
 export type Tier = 'bronze' | 'silver' | 'gold'
 
 export const SKILLS: readonly SkillId[] = [
@@ -22,6 +23,7 @@ export const SKILLS: readonly SkillId[] = [
   'fixer',
   'independent',
   'explainer',
+  'steward',
 ]
 export const TIERS: readonly Tier[] = ['bronze', 'silver', 'gold']
 /** Lessons (or fixed bugs, for the Fixer) needed for each tier. */
@@ -38,6 +40,7 @@ export const POINTS: Partial<Record<LabEvent['type'], number>> = {
   session_completed: 25,
   challenge_fixed: 20,
   minigame_played: 10,
+  kit_challenge_solved: 20,
 }
 
 /** Mastery levels: names follow the sun rising. Thresholds in Sinag points. */
@@ -152,6 +155,9 @@ export function pointsKey(e: LabEvent): string | null {
     case 'minigame_played':
       // Mini-challenges count once per game per day.
       return `game|${String(p.game)}|${dayKey(e.clientTs)}`
+    case 'kit_challenge_solved':
+      // The weekly kit counts once per week, however often it is retried.
+      return `kit|${String(p.week)}`
     default:
       return null
   }
@@ -176,7 +182,9 @@ function looseEventInGroup(e: LabEvent, group?: ProgressOptions['group']): boole
 }
 
 export const isLooseEvent = (e: LabEvent) =>
-  e.sessionId.startsWith('challenge:') || e.sessionId.startsWith('game:')
+  e.sessionId.startsWith('challenge:') ||
+  e.sessionId.startsWith('game:') ||
+  e.sessionId.startsWith('kit:')
 
 export function computeProgress(
   allSessions: readonly SessionRecord[],
@@ -203,6 +211,9 @@ export function computeProgress(
   const colors: string[] = []
   const fixedChallenges = new Set<string>()
   const reflectionsBySession = new Map<string, Set<string>>()
+  // Safety Steward: a Never Mix round with no mistakes (once a day) and a weekly kit
+  // whose hazard was spotted (once a week).
+  const stewardMoments = new Set<string>()
 
   for (const e of [...events].sort((a, b) => a.clientTs - b.clientTs)) {
     const key = pointsKey(e)
@@ -221,6 +232,16 @@ export function computeProgress(
       colors.push(e.payload.label)
     if (e.type === 'challenge_fixed' && typeof e.payload.challengeId === 'string')
       fixedChallenges.add(`${e.payload.lessonId}:${e.payload.challengeId}`)
+    if (
+      e.type === 'minigame_played' &&
+      e.payload.game === 'never-mix' &&
+      typeof e.payload.total === 'number' &&
+      e.payload.total > 0 &&
+      e.payload.correct === e.payload.total
+    )
+      stewardMoments.add(`mix|${k}`)
+    if (e.type === 'kit_challenge_solved' && e.payload.hazardSpotted === true)
+      stewardMoments.add(`kit|${String(e.payload.week)}`)
     if (e.type === 'reflection_answered' && typeof e.payload.reflectionId === 'string') {
       const set = reflectionsBySession.get(e.sessionId) ?? new Set<string>()
       set.add(e.payload.reflectionId)
@@ -236,6 +257,7 @@ export function computeProgress(
     fixer: new Set(),
     independent: new Set(),
     explainer: new Set(),
+    steward: new Set(),
   }
   const completedLessons = new Set<string>()
   for (const s of sessions) {
@@ -254,6 +276,7 @@ export function computeProgress(
     fixer: lessonsBySkill.fixer.size + fixedChallenges.size,
     independent: lessonsBySkill.independent.size,
     explainer: lessonsBySkill.explainer.size,
+    steward: stewardMoments.size,
   }
 
   const skills = Object.fromEntries(

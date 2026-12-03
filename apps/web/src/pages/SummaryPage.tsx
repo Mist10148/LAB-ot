@@ -12,7 +12,11 @@ import { Progress } from '@/components/ui/progress'
 import { getLesson, tr } from '@/content'
 import { CRITERIA } from '@/features/assessment/scoring'
 import { computeProgress, diffProgress } from '@/features/challenge/progress'
-import { useChallengeData } from '@/features/challenge/useChallenge'
+import {
+  useChallengeData,
+  useQuestChoices,
+  withQuestBonus,
+} from '@/features/challenge/useChallenge'
 import { Medal, SunBurst } from '@/features/challenge/ui'
 import { db } from '@/lib/db'
 import { flags } from '@/lib/flags'
@@ -26,20 +30,33 @@ export function SummaryPage() {
   // null = loaded but missing; undefined = still loading.
   const session = useLiveQuery(async () => (await db.sessions.get(sessionId)) ?? null, [sessionId])
   const { sessions, events, ready } = useChallengeData()
+  // Gains for the group that did this lesson (others may share the phone).
+  const group = useMemo(
+    () =>
+      session?.groupName.trim() ? { name: session.groupName, classId: session.classId } : undefined,
+    [session],
+  )
+  const choices = useQuestChoices(group)
   const gain = useMemo(() => {
     if (!ready || !session || session.demo) return null
-    // Gains for the group that did this lesson (others may share the phone).
-    const group = session.groupName.trim()
-      ? { name: session.groupName, classId: session.classId }
-      : undefined
-    const before = computeProgress(sessions, events, {
-      getLesson,
+    // Quest bonuses are included on both sides, so "level up" here matches the level card.
+    const before = withQuestBonus(
+      computeProgress(sessions, events, { getLesson, group, excludeSessionId: session.id }),
+      sessions,
+      events,
       group,
-      excludeSessionId: session.id,
-    })
-    const after = computeProgress(sessions, events, { getLesson, group })
+      choices,
+      { excludeSessionId: session.id },
+    )
+    const after = withQuestBonus(
+      computeProgress(sessions, events, { getLesson, group }),
+      sessions,
+      events,
+      group,
+      choices,
+    )
     return diffProgress(before, after)
-  }, [ready, session, sessions, events])
+  }, [ready, session, sessions, events, group, choices])
 
   if (session === undefined) return <p className="p-4 text-ink-soft">…</p>
   const lesson = session ? getLesson(session.lessonId) : undefined
