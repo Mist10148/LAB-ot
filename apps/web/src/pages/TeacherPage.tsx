@@ -148,7 +148,13 @@ export function TeacherPage() {
         actions={
           <>
             {!dash.live && (
-              <Button size="sm" variant="outline" onClick={() => void loadDemoData()}>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => void loadDemoData()}
+                aria-label={t('teacher.demo')}
+                title={t('teacher.demo')}
+              >
                 <Database className="size-4" />{' '}
                 <span className="hidden sm:inline">{t('teacher.demo')}</span>
               </Button>
@@ -157,6 +163,8 @@ export function TeacherPage() {
               size="sm"
               variant="outline"
               disabled={!sessions.length}
+              aria-label={t('teacher.export')}
+              title={t('teacher.export')}
               onClick={() =>
                 downloadText(
                   `sinag-scores-${new Date().toISOString().slice(0, 10)}.csv`,
