@@ -122,7 +122,7 @@ The app is **local-first**. It runs fully on the device with the bundled lessons
 
 ### Prerequisites
 
-- Node.js 20 LTS or newer (22+ recommended), and npm
+- Node.js 22 or newer, and npm
 - Chrome or Edge (desktop or Android) for the camera, WebGPU, and WebXR
 - *Optional:* a Supabase project plus a Gemini or Anthropic API key for the AI Lab Guide
 - *Optional:* Python 3.11+ to re-export or train the detector (`ml/`)
@@ -140,13 +140,13 @@ npm run dev          # http://localhost:5173
 |---------|--------------|
 | `npm run dev` | Dev server (copies onnxruntime-web binaries to `public/ort/` first) |
 | `npm test` | Unit, component and accessibility tests (Vitest) |
-| `npm run test:e2e` | 33 Playwright journeys at phone, tablet and desktop size under the production CSP, incl. a fake-camera scan (after `npm run build`; locally add `PW_CHANNEL=msedge` or `chrome` to use an installed browser) |
+| `npm run test:e2e` | 15 Playwright cases across phone, tablet and desktop Chromium profiles (45 executions) under the production CSP, incl. a synthetic-camera scan; service workers are blocked (after `npm run build`; locally add `PW_CHANNEL=msedge` or `chrome` to use an installed browser) |
 | `npm run lint` / `npm run typecheck` | ESLint / TypeScript |
 | `npm run lessons:validate` | Validate lessons, catalog, materials, challenges and missions |
-| `npm run lessons:validator` | Rebuild the runtime lesson validator after a schema change |
+| `npm run lessons:validator` | Rebuild the runtime lesson validator and generated server lesson data after schema or lesson changes |
 | `npm run build` / `npm run preview` | Production PWA build / local preview |
 | `npm run check:secrets` | Scan the build for API keys and service-role tokens |
-| `npm run package` | Zip the build for submission: `release/SinagLab.zip` (set `TEAM_NAME` to rename) |
+| `npm run package` | Package the web build and `README.txt` as `release/SinagLab.zip` (set `TEAM_NAME` to rename); the final submission also needs the APK and `HOW-TO-RUN.txt` |
 
 The camera and WebXR need **HTTPS** or `localhost`. To test on a phone, deploy a preview (Vercel/Netlify) or use an HTTPS tunnel.
 
@@ -186,13 +186,15 @@ The app ships `sinag-detector-v0-coco-320.onnx`: YOLO11n pretrained on COCO, whi
 
 ### Build and install on Android
 
+After deploying the web app to HTTPS, Bubblewrap can build a signed APK using your signing credentials:
+
 ```bash
 npm run build                      # web build -> apps/web/dist
 npx @bubblewrap/cli init --manifest=https://<your-domain>/manifest.webmanifest
 npx @bubblewrap/cli build          # -> app-release-signed.apk
 ```
 
-Releases (APK, web build, and model) are published on the GitHub **Releases** page.
+The signed APK, `assetlinks.json` hosting, and installation on two real phones still need to be completed and verified. A GitHub Release with the APK, web ZIP, model, and release notes is planned, not yet published. The CI `dist` artifact is a temporary build artifact, not a release.
 
 ## Documentation
 
@@ -205,7 +207,7 @@ Releases (APK, web build, and model) are published on the GitHub **Releases** pa
 | [AI Lab Guide](docs/AI-LAB-GUIDE.md) | Adapter, context, prompt, hint ladder, guardrails |
 | [Computer Vision](docs/COMPUTER-VISION.md) | Classes, datasets, training, color reading, Paper Mode (future) |
 | [Experiment Finder](docs/EXPERIMENT-FINDER.md) | Suggests experiments from available materials |
-| [Experiment Catalog](docs/EXPERIMENT-CATALOG.md) | 26 safe, low-cost experiments (6 with guided lessons) |
+| [Experiment Catalog](docs/EXPERIMENT-CATALOG.md) | 26 safe, low-cost experiments (7 with guided lessons) |
 | [Lesson Specification](docs/LESSON-SPEC.md) | Lesson JSON format: materials, steps, rules |
 | [Data Model](docs/DATA-MODEL.md) | Database tables, RLS, offline sync |
 | [Assessment](docs/ASSESSMENT.md) | Process-based rubric, events, stars |
@@ -227,15 +229,17 @@ Start at the [documentation index](docs/README.md) for the recommended reading o
 | Phase | Status |
 |-------|--------|
 | Documentation and planning | ✅ Done |
-| P0–P1 Setup and app shell (PWA, responsive shell, themes, i18n, offline store, CI) | ✅ Done · hosting account pending |
-| P2 Computer vision (in-browser YOLO, AR labels; COCO bootstrap model) | ✅ Done · custom-trained model pending (INT8 trial recorded in [ml/README](ml/README.md)) |
-| P3 Lesson engine, **7 lessons**, **Experiment Finder** (26 experiments) with dangerous-combination check | ✅ Done · color calibration with real extract pending |
-| P4 AI Lab Guide (Edge Function, chat, voice, hint ladder, offline hints, second opinion, eval set) | ✅ Done · needs an API key to go live |
-| P5 Virtual Mode and fill the gap (R3F, WebXR) | ✅ Done · marker mat anchoring pending |
-| P6 Assessment, sync, server score recompute, teacher sign-in, classes, assignments, live dashboard | ✅ Done · needs a Supabase project |
-| P7 Stretch: simple circuits, Challenge Mode (quests, Limited Kit, Never Mix, almanac), lesson builder, kit guide | ✅ Done · Paper Mode is a future enhancement |
+| P0–P1 Setup and app shell (PWA, responsive shell, themes, i18n, offline store, CI) | 🟨 Implemented · hosting, device checks, offline completion and Filipino review pending |
+| P2 Computer vision (in-browser YOLO, AR labels; COCO bootstrap model) | 🟨 Implemented · custom model, ArUco print markers and device evaluation pending (INT8 trial: [ml/README](ml/README.md)) |
+| P3 Lesson engine, **7 lessons**, **Experiment Finder** (26 experiments) with dangerous-combination check | 🟨 Implemented · ArUco localization, real-extract calibration and offline phone completion pending |
+| P4 AI Lab Guide (Edge Function, chat, voice, hint ladder, offline hints, second opinion, eval set) | 🟨 Implemented · fixture shortfall, live AI and phone voice evaluation pending |
+| P5 Virtual Mode and fill the gap (R3F, WebXR) | 🟨 Implemented · marker mat anchoring and real-device WebXR validation pending |
+| P6 Assessment, sync, server score recompute, teacher sign-in, classes, assignments, live dashboard | 🟨 Implemented · Background Sync criterion and live Supabase classroom flows pending |
+| P7 Stretch: simple circuits, Challenge Mode (quests, Limited Kit, Never Mix, almanac), lesson builder, kit guide | 🟨 Partly done · LED model and material editing pending; Paper Mode is a future enhancement |
 | P8 Quality: code audits (~100 fixes, see [BUGFIX-LOG](docs/BUGFIX-LOG.md)), accessibility, e2e under CSP incl. fake camera, security checks | 🟨 Partly done · device and field evaluations pending |
 | P9 APK, release, submission | ⬜ Planned |
+
+[CI run 47143250912](https://github.com/Mist10148/sinag-lab/actions/runs/47143250912) passed on commit `96576bda64ca23760e6924d3882b6a74cc5c0f52`: 332 Vitest tests in 45 files, 45 Playwright executions, lesson validation, generated-file freshness, formatting, type checks, lint, production build, secret scan and Deno checks. It validated 40 AI fixture payloads without calling a model. The synthetic camera and blocked service workers do not establish physical-camera or offline PWA completion.
 
 Details: [docs/PHASE-TASKS.md](docs/PHASE-TASKS.md#build-status)
 
