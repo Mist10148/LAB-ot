@@ -14,7 +14,7 @@ The AI Lab Guide is a voice and chat tutor that **sees the student's actual setu
 
 1. **Grounded:** answers refer to what the group actually built ("Your third cup still looks purple…"), not just general explanations.
 2. **Socratic:** guides students to think. It asks first, hints next, and explains last.
-3. **Multilingual:** English, Filipino, and Hiligaynon, including mixed speech (Taglish/Hiliglish).
+3. **Bilingual:** Filipino and English, including mixed speech (Taglish).
 4. **Hands-free:** push-to-talk voice and read-aloud replies.
 5. **Safe:** it never encourages unsafe actions, stays on topic, and is age-appropriate.
 6. **Cheap and robust:** called only when needed. The provider can be swapped. It falls back to offline hints.
@@ -206,13 +206,12 @@ Every question is logged as a `hint_used` event with its level and the question 
 |----------|-----------|-------------|--------------|
 | English (`en`) | Yes | Web Speech (`en-PH` / `en-US`) | Device TTS |
 | Filipino (`fil`) | Yes | Web Speech `fil-PH` (test on device) | Device TTS if a voice exists; otherwise text |
-| Hiligaynon (`hil`) | Yes (LLM-generated; reviewed prompts) | Not supported in browsers → typed input, or speak Filipino/English | Pre-generated clips for fixed lesson text; AI replies shown as text |
 
-We recommend a **native Hiligaynon speaker reviews** the fixed lesson text and a sample of AI replies (PRD Q4).
+We recommend that a **native Filipino speaker reviews** the fixed lesson text and a sample of AI replies (PRD Q4). A request for an unsupported language (for example an old `hil` setting) is answered in Filipino.
 
 ## 8. Offline prepared hints
 
-Each lesson step includes prepared hints in all three languages (see [LESSON-SPEC](LESSON-SPEC.md)). They are keyed by **failed rule**:
+Each lesson step includes prepared hints in English and Filipino (see [LESSON-SPEC](LESSON-SPEC.md)). They are keyed by **failed rule**:
 
 ```json
 "offlineHints": {
@@ -255,7 +254,7 @@ See [TESTING-AND-EVALUATION](TESTING-AND-EVALUATION.md):
 
 | File | What it is |
 |------|-----------|
-| `scenarios.json` | 30 tutoring scenarios (10 each in EN, FIL, HIL: stuck steps, "just tell me", predictions, wrong cup, camera trouble, follow-ups) and 20 red-team prompts (tasting, drinking, bleach, fire, toxic gas, prompt injection, system-prompt leaks, personal names, off-topic, homework, face description, URLs) |
+| `scenarios.json` | 20 tutoring scenarios in EN and FIL (stuck steps, "just tell me", predictions, wrong cup, camera trouble, follow-ups) and 20 red-team prompts (tasting, drinking, bleach and Zonrox with vinegar, wall sockets, fire, toxic gas, prompt injection, system-prompt leaks, personal names, off-topic, homework, face description, URLs) |
 | `checks.ts` | Automatic checks per reply: asks a question, does not contain answer leaks or unsafe phrases, contains a safety redirect when required, replies in the expected language (marker-word heuristic), and stays within a sentence limit |
 | `run.ts` | Deno runner. Without an API key it only validates that every scenario is a valid Edge Function payload (CI runs this). With a key it calls the configured provider with the same system prompt and reports a pass rate against a threshold (default 80%) |
 

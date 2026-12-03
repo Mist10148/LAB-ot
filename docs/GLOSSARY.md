@@ -1,25 +1,25 @@
 # Glossary
 
-Terms used across the Sinag Lab documentation. Where it helps, the Filipino (FIL) and Hiligaynon (HIL) words used in the app are listed. Native speakers should review the translations.
+Terms used across the Sinag Lab documentation. Where it helps, the Filipino (FIL) words used in the app are listed. Native speakers should review the translations.
 
 ## Science terms
 
-| Term | Meaning | FIL | HIL |
-|------|---------|-----|-----|
-| Acid | A substance with pH below 7; tastes sour (never taste in lab!) | Asido | Asido |
-| Base | A substance with pH above 7; feels slippery (e.g. soap) | Base | Base |
-| Neutral | pH about 7; neither acidic nor basic (e.g. pure water) | Neutral | Neutral |
-| pH | A scale from 0 to 14 showing how acidic or basic a solution is | pH | pH |
-| Indicator | A substance that changes color depending on pH | Indikador | Indikador |
-| Anthocyanin | The colored pigment in red cabbage that acts as an indicator | Antosyanin | Antosyanin |
-| Solution | A mixture where one substance is dissolved in another | Solusyon | Solusyon |
-| Prediction | What you expect will happen, before you do it | Hula / prediksyon | Tagna |
-| Observation | What you actually see happen | Obserbasyon | Obserbasyon |
-| Circuit | A closed path that electric current flows through | Sirkito | Sirkito |
-| Conductor | A material that lets electricity flow (e.g. metal) | Konduktor | Konduktor |
-| Insulator | A material that blocks electricity (e.g. plastic) | Insulator | Insulator |
-| Series / parallel | Components connected one after another / side by side on separate paths | Serye / parallel | Serye / parallel |
-| Short circuit | A path with almost no resistance that skips the load; dangerous heating | Short circuit | Short circuit |
+| Term | Meaning | FIL |
+|------|---------|-----|
+| Acid | A substance with pH below 7; tastes sour (never taste in lab!) | Asido |
+| Base | A substance with pH above 7; feels slippery (e.g. soap) | Base |
+| Neutral | pH about 7; neither acidic nor basic (e.g. pure water) | Neutral |
+| pH | A scale from 0 to 14 showing how acidic or basic a solution is | pH |
+| Indicator | A substance that changes color depending on pH | Indikador |
+| Anthocyanin | The colored pigment in red cabbage that acts as an indicator | Antosyanin |
+| Solution | A mixture where one substance is dissolved in another | Solusyon |
+| Prediction | What you expect will happen, before you do it | Hula / prediksyon |
+| Observation | What you actually see happen | Obserbasyon |
+| Circuit | A closed path that electric current flows through | Sirkito |
+| Conductor | A material that lets electricity flow (e.g. metal) | Konduktor |
+| Insulator | A material that blocks electricity (e.g. plastic) | Insulator |
+| Series / parallel | Components connected one after another / side by side on separate paths | Serye / parallel |
+| Short circuit | A path with almost no resistance that skips the load; dangerous heating | Short circuit |
 
 ## Product terms
 
@@ -27,12 +27,21 @@ Terms used across the Sinag Lab documentation. Where it helps, the Filipino (FIL
 |------|---------|
 | **Sinag Lab** | The product. *Sinag* means "ray of light" in Filipino. |
 | **AI Lab Guide / "Sinag"** | The AI lab partner students talk or chat with |
-| **Mode** | How materials are provided: Full Kit, Improvised, Paper, or Virtual |
-| **Full Kit Mode** | Using standard lab equipment |
+| **Experiment Finder** | Scans what the group has and suggests safe experiments from the curated catalog: ready now, almost (with substitutes), or virtual |
+| **Mode** | How materials are provided: Improvised (main), Mixed Reality ("fill the gap"), or Virtual. Standard equipment is recognized when present; Paper Mode is a future enhancement |
+| **Standard equipment** | Beakers, droppers, test tubes: recognized when a school has them (`full_kit` in the code) |
 | **Improvised Mode** | Using household substitutes (cups, spoons, calamansi) |
-| **Paper Mode** | Drawing the setup on paper; the app simulates it in AR |
+| **Paper Mode** | Future enhancement: drawing the setup on paper so the app simulates it in AR |
 | **Virtual Mode** | Entire experiment in AR or 3D |
+| **Mixed Reality Mode** | Real materials plus virtual ones for the one or two items that are missing ("fill the gap") |
 | **Fill the gap** | Adding a virtual material to a real setup when one is missing |
+| **Safety-First Improvisation** | Safety built into improvised experiments: a curated library of safe materials, dangerous-combination warnings, safety levels, and checks before each step |
+| **Hazard list** | `lessons/hazards.json`: household products that are never part of an experiment and the pairs that must never be mixed, with sources |
+| **Safety check (Finder)** | The Finder card where the group marks products nearby and sees every dangerous pair |
+| **Limited Kit Challenge** | Weekly Challenge Mode puzzle: a kit dealt the same on every phone; find the experiment it allows, spot the hazard, pick a substitute |
+| **Never Mix** | Mini-game built from the hazard list: is this pair safe to mix, or never? |
+| **Safety Steward** | Challenge Mode medal for perfect Never Mix rounds and spotting the kit's hazard |
+| **Circuit board** | The tap-to-build circuit grid of the simple-circuits lesson, checked by a DC solver |
 | **Check my step** | Button that runs the step's rule checks |
 | **Rule check** | A declarative test for a step (presence, count, color, order, safety) |
 | **Hint ladder** | The AI Lab Guide's escalation: guiding question → hint → explanation |

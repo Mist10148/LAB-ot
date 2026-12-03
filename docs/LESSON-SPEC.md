@@ -285,7 +285,7 @@ Every experiment, with or without a full lesson, has an entry in `lessons/catalo
   - Every `prediction` referenced by a step exists.
   - Every safety note referenced by a step exists.
 - Further checks in `scripts/validate-lessons.mjs`: duplicate ids, `order` checks that refer to earlier steps, reflection answers that exist, detector classes that the shipped model knows (it warns and the app falls back to a confirmation when a class like `bleach_bottle` is not in the v0 model), catalog/lesson consistency, and every challenge and mission node.
-- **Lesson builder (`/builder`, P7-16):** teachers duplicate a built-in lesson (or import a JSON file) and edit its title, summary, minutes, AI options and step text in EN/FIL/HIL. Materials, checks and safety notes stay as in the original. Custom lessons get a `custom-` id, are validated against the same schema at runtime, are saved only on that device (Dexie `lessons`), and can be exported as JSON to share. Because the app's Content-Security-Policy forbids `eval`, the schema is precompiled into a standalone validator (`npm run lessons:validator`, checked for freshness in CI).
+- **Lesson builder (`/builder`, P7-16):** teachers duplicate a built-in lesson (or import a JSON file) and edit its title, summary, minutes, AI options and step text in EN/FIL. Materials, checks and safety notes stay as in the original. Custom lessons get a `custom-` id, are validated against the same schema at runtime, are saved only on that device (Dexie `lessons`), and can be exported as JSON to share. Because the app's Content-Security-Policy forbids `eval`, the schema is precompiled into a standalone validator (`npm run lessons:validator`, checked for freshness in CI).
 
 ## 14. Challenges (bug hunts)
 

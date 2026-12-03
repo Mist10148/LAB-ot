@@ -71,7 +71,6 @@ Sinag Lab is built with open-source software, open datasets, and external servic
 | YOLO11n / YOLOv8n pretrained weights (Ultralytics) | Starting point for fine-tuning | AGPL-3.0 |
 | Sinag detector v0 (`sinag-detector-v0-coco-320.onnx`) | YOLO11n COCO weights exported to ONNX (bootstrap) | AGPL-3.0 (Ultralytics) |
 | Sinag detector v1 (fine-tuned, planned) | Equipment and substitute detection | Released with this repo |
-| [MMS-TTS Hiligaynon](https://huggingface.co/facebook/mms-tts-hil) (optional) | Pre-generating Hiligaynon narration clips | CC-BY-NC 4.0 (non-commercial) |
 
 ## Content sources
 
@@ -104,6 +103,6 @@ The hackathon rules allow AI-generated code as a development aid, but the projec
 | **Product feature** | Sinag Lab's AI Lab Guide calls a third-party large language model (Gemini by default, Claude as an alternative) at runtime | Prompts, guardrails, hint ladder, and evaluation designed and tested by the team |
 | **Documentation** | An AI assistant helped draft and structure parts of the documentation, based on the team's project proposal and research | All content was reviewed, edited, and approved by the team |
 | **Code** | An AI coding assistant (Claude) was used during development, including a code audit, bug fixes, new features, tests and four lesson drafts (December 2026, listed in docs/BUGFIX-LOG.md and the git history) | All code is reviewed, understood, and tested by team members, who can explain it during judging |
-| **Translations** | AI produced first drafts of Filipino and Hiligaynon text (UI, lessons, mini-games, almanac), marked as drafts in the files | Native speakers review the final lesson text |
+| **Translations** | AI produced first drafts of Filipino text (UI, lessons, mini-games, almanac), marked as drafts in the files | Native speakers review the final lesson text |
 | **Promotional poster** | **No AI-generated assets** (as required by the poster rules) | Created entirely by the team |
 | **In-app images and 3D assets** | None planned. Any AI-generated asset will be listed above | — |

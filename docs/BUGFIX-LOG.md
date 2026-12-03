@@ -54,7 +54,7 @@ Every bug found in the December 2026 audit, what it did, and how it was fixed. I
 | B-35 | Medium | Dashboard | Events were capped at 1000 rows; switching class showed (and exported) the old class; live updates during the first fetch were lost; PostgREST errors showed "error". | Paged reads; state reset per class; merge; readable messages. |
 | B-36 | Medium | Classroom | After leaving a class, cached assignments still limited modes and set a stale assignment id. | Cache cleared when the token's class changes (trusted offline before auth loads); refresh on focus. |
 | B-37 | Medium | Teacher | Opening/closing joining and deleting an assignment failed silently; goal errors were swallowed. | Errors shown. |
-| B-38 | Low | Teacher | Raw English server errors in FIL/HIL; "Auto" used a theme key; language names and "G7" hard-coded. | Error codes mapped to translated messages; proper keys. |
+| B-38 | Low | Teacher | Raw English server errors in FIL; "Auto" used a theme key; language names and "G7" hard-coded. | Error codes mapped to translated messages; proper keys. |
 | B-39 | High | CSV | Group names starting with `=`, `+`, `-`, `@` ran as formulas in Excel/Sheets. | Escaped with a leading apostrophe; CR quoted. |
 | B-40 | Medium | Builder | Importing a lesson whose `custom-` id already existed overwrote it silently. | Renamed on import. |
 | B-41 | Medium | Print | Custom lessons never appeared on the print page (list built at import time); back/forward ignored. | Built on render; URL is the source of truth. |
@@ -73,7 +73,7 @@ Every bug found in the December 2026 audit, what it did, and how it was fixed. I
 |----|------|------|---------|-----|
 | B-16 | Medium | Prompt / panel | The prompt had no output-format rule and replies were shown as raw text: `**acid**`, `* item` and line breaks appeared literally, and read-aloud read the symbols. | Per-rung output contract in the prompt; safe light-Markdown renderer; plain text for read-aloud. |
 | B-17 | Medium | Panel | One 30-second timer covered image capture and the whole stream, so a slow but working reply was cut and replaced by a hint. | Idle timer reset on every chunk; text that arrived is kept. |
-| B-18 | Medium | Safety filter | "Don’t taste it" (curly apostrophe) and hyphenated FIL/HIL negations were treated as unsafe advice and replaced. | Negations normalised before matching. |
+| B-18 | Medium | Safety filter | "Don’t taste it" (curly apostrophe) and hyphenated FIL negations were treated as unsafe advice and replaced. | Negations normalised before matching. |
 | B-19 | Medium | Client | An empty reply (safety stop, token budget) left an empty bubble. | Empty replies fall back to prepared hints. |
 | B-20 | Low | Panel | Closing the panel mid-request left an empty bubble; the list never scrolled to new messages. | Placeholder removed; auto-scroll. |
 | B-21 | Medium | Client | 401/403 ("join a class first") showed a generic error. | Mapped to a "join your teacher's class" message. |
@@ -104,5 +104,5 @@ Every bug found in the December 2026 audit, what it did, and how it was fixed. I
 | B-28 | Medium | Groups | All groups sharing a phone shared one progress (medals, points, quests). | Progress per group (name and class); bug hunts and games carry the group. |
 | B-58 | Low | Bug hunts | The last bug's explanation was never shown (the solved screen replaced it). | The solved screen recaps every fix. |
 | B-59 | Low | Bug hunts | Moving from one hunt to another kept the old state. | Fresh component state per route. |
-| B-60 | Low | Missions | Unit headings read "Missions 1". | "Unit 1" key in three languages. |
+| B-60 | Low | Missions | Unit headings read "Missions 1". | "Unit 1" key in every language. |
 | B-61 | Low | Docs | ASSESSMENT had a duplicate heading and said each fixed *bug* gives 20 points (the code counts hunts). | Fixed. |

@@ -13,7 +13,7 @@ If you are new to the project, read the documents in the order below.
 | 3 | [TECH-STACK.md](TECH-STACK.md) | Which tools and libraries do we use, and why? | Developers |
 | 4 | [PHASE-TASKS.md](PHASE-TASKS.md) | What do we build first? Who owns each task? | Everyone |
 | 4a | [EXPERIMENT-FINDER.md](EXPERIMENT-FINDER.md) | How the app suggests experiments from available materials | Everyone |
-| 4b | [EXPERIMENT-CATALOG.md](EXPERIMENT-CATALOG.md) | The 16 low-cost experiments the Finder can suggest | Content writers, teachers |
+| 4b | [EXPERIMENT-CATALOG.md](EXPERIMENT-CATALOG.md) | The 26 low-cost experiments the Finder can suggest | Content writers, teachers |
 | 5 | [LESSON-SPEC.md](LESSON-SPEC.md) | How is a lesson (experiment) described in data? | Developers, content writers |
 | 6 | [modules/red-cabbage-ph.md](modules/red-cabbage-ph.md) | The first full experiment module | Content writers, developers, teachers |
 | 7 | [modules/simple-circuits.md](modules/simple-circuits.md) | A planned (stretch) module, including Paper Mode, which is deferred; the six built lessons are listed in [EXPERIMENT-CATALOG](EXPERIMENT-CATALOG.md) | Content writers, developers |
@@ -42,4 +42,4 @@ Files kept at the repository root:
 - **Citations.** Bracketed numbers such as `[R3]` point to entries in [REFERENCES.md](REFERENCES.md).
 - **"(verify)"** marks a fact that comes from a secondary source and should be checked against the official document before it is quoted publicly.
 - **Roles, not names.** Owners are given as roles: *Frontend*, *CV/ML*, *AI/Backend*, *Content/Pedagogy*, *Design/Docs*.
-- **Languages.** "EN" is English, "FIL" is Filipino, and "HIL" is Hiligaynon.
+- **Languages.** "EN" is English and "FIL" is Filipino. The app supports these two.

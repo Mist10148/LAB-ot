@@ -5,7 +5,7 @@
 | **Subject** | Chemistry |
 | **Grade levels** | Grade 7 (primary); Grade 10 (review/extension) |
 | **Duration** | 45–60 minutes (extract prepared beforehand) |
-| **Modes** | Full Kit · Improvised · Virtual |
+| **Modes** | Improvised (main) · Mixed Reality ("fill the gap") · Virtual · standard equipment recognized when present |
 | **Group size** | 3–6 learners, one phone |
 | **Status** | MVP module (built for the hackathon) |
 
@@ -48,7 +48,7 @@ By the end of the lesson, students should be able to:
 
 ## 5. Materials by mode
 
-| Role (lesson material ID) | Full Kit | Improvised | Virtual | Qty | Est. cost (PHP) |
+| Role (lesson material ID) | Standard equipment | Improvised | Virtual | Qty | Est. cost (PHP) |
 |---------------------------|----------|------------|---------|-----|-----------------|
 | `indicator` Red cabbage extract | Extract in a beaker | Extract in a cup/jar | 3D jar | ~250 mL | 40 (¼ head cabbage) |
 | `container` | Beakers or test tubes in a rack | Clear plastic cups labelled A–E | 3D cups | 5 | 25 |
@@ -149,14 +149,14 @@ Sources disagree slightly on the exact pH for each color [R23][R24][R25]. The ap
 | Eye splash (soap, vinegar) | Swirl gently; goggles recommended; rinse with water if splashed | Safety card |
 | Mixing cleaners | Only listed liquids; **no bleach** (bleach + acid releases chlorine gas) [R28] | `absent(bleach_bottle)` blocking rule |
 | Spills / slipping | Wipe spills immediately | Safety card |
-| Glass breakage (Full Kit) | Use plastic cups where possible | Safety card |
+| Glass breakage (Standard equipment) | Use plastic cups where possible | Safety card |
 
 ## 10. Virtual Mode behavior
 
 - Five virtual cups appear on the desk (or in a 3D view) with purple extract.
 - Students drag a virtual dropper from each liquid source into a cup. The liquid color animates to the result from §8.
 - Predictions, safety acknowledgements, observations, and reflections work the same way as in the other modes.
-- **Mixed reality:** in Full Kit or Improvised mode, any missing liquid can be added as a virtual source over the **real** cup. The overlay color shows the predicted result, and the observation is marked "virtual".
+- **Mixed reality:** in Standard equipment or Improvised mode, any missing liquid can be added as a virtual source over the **real** cup. The overlay color shows the predicted result, and the observation is marked "virtual".
 
 ## 11. AI Lab Guide notes for this lesson
 

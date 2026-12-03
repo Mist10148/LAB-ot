@@ -5,9 +5,9 @@
 | **Subject** | Physics |
 | **Grade levels** | Grade 5 (primary); Grade 9 (series/parallel extension) |
 | **Duration** | 45–60 minutes |
-| **Modes** | Full Kit · Improvised · **Paper** · Virtual |
+| **Modes** | Improvised · Virtual (circuit board) · standard equipment recognized when present · Paper (future enhancement) |
 | **Group size** | 3–6 learners, one phone |
-| **Status** | **Stretch** module. Built after the MVP if time allows. |
+| **Status** | **Built** (December 2026): `lessons/simple-circuits/lesson.json`, the DC solver `features/circuits/mna.ts` and the tap-to-build circuit board. Paper Mode is a future enhancement. |
 
 > Related: [COMPUTER-VISION §6](../COMPUTER-VISION.md#6-paper-mode-circuit-diagrams--stretch) · [LESSON-SPEC](../LESSON-SPEC.md) · PRD FR-60–FR-64
 
@@ -16,7 +16,7 @@
 ## 1. Why this experiment
 
 - Circuits are a core physics topic, and the components are easy to recognize.
-- It is the natural showcase for **Paper Mode**: students *draw* a circuit and watch it work.
+- It is the natural showcase for a future **Paper Mode**: students *draw* a circuit and watch it work. The circuit board built for Virtual Mode is the first step.
 - Improvised versions (fruit cells, foil wires) work without a lab.
 
 ## 2. Learning objectives
@@ -36,7 +36,7 @@
 
 ## 4. Materials by mode
 
-| Role | Full Kit | Improvised | Paper | Virtual |
+| Role | Standard equipment | Improvised | Paper | Virtual |
 |------|----------|------------|-------|---------|
 | Power source | AA cells + holder | AA cells, or **fruit cells** (calamansi/lemon with copper + zinc/galvanized nail) | Drawn cell symbol | 3D cell |
 | Conductor | Insulated wires with clips | **Aluminium foil strips** (taped), wires from old chargers (stripped by teacher) | Drawn lines on grid | 3D wires |
@@ -54,7 +54,7 @@
 
 ## 5. Procedure (summary)
 
-**Prepare.** Scan the components (Full Kit or Improvised) or print the grid sheet (Paper).
+**Prepare.** Scan the components (Standard equipment or Improvised) or print the grid sheet (Paper).
 
 **Predict.** "Will the bulb light if the switch is open? Closed?" and "Which of these materials will let the bulb light?"
 
@@ -62,17 +62,19 @@
 
 | Step | Instruction | Checks |
 |------|-------------|--------|
-| D1 | Build or draw a circuit: cell → switch → bulb → back to cell. | Full Kit/Improvised: `present(cell, wire, bulb, switch)`. Paper: netlist has a closed loop through the load |
-| D2 | Close the switch. | Full Kit: bulb lit (brightness check in region) or self-report. Paper: the simulation shows the bulb lit |
+| D1 | Build or draw a circuit: cell → switch → bulb → back to cell. | Standard equipment/Improvised: `present(cell, wire, bulb, switch)`. Paper: netlist has a closed loop through the load |
+| D2 | Close the switch. | Standard equipment: bulb lit (brightness check in region) or self-report. Paper: the simulation shows the bulb lit |
 | D3 | Open the switch. What happens? | Self-report / simulation |
 | D4 | Replace one wire with a test material (coin, eraser, nail, plastic). Record whether the bulb lights. | Observation table |
-| D5 (G9) | Add a second bulb in **series**, then in **parallel**. Compare brightness. | Paper: solver currents; Full Kit: self-report + photo |
+| D5 (G9) | Add a second bulb in **series**, then in **parallel**. Compare brightness. | Paper: solver currents; Standard equipment: self-report + photo |
 
 **Observe.** Fill in the conductor/insulator table, and compare series and parallel brightness.
 
 **Explain.** Why must the circuit be closed? Why is a metal a conductor? (G9) Why are bulbs dimmer in series?
 
-## 6. Paper Mode flow
+## 6. Paper Mode flow (future enhancement)
+
+> Not part of the hackathon build. What is built: step 7 below (the tap-to-build board) and the solver in §6.1, used by the lesson's Virtual Mode. In the built lesson, each circuit step has a goal (`bench.circuit`: closed, open, test, series) that the solver checks, and Improvised Mode uses self-report checks because the detector has no circuit classes yet (P7-09).
 
 1. The student draws on the **grid sheet**: component symbols sit between grid dots, and wires follow grid lines.
 2. The student taps **Scan drawing**. The app finds the four corner markers, straightens the page, and sends the cropped image to the vision AI. The AI returns a JSON netlist.

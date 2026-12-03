@@ -171,8 +171,8 @@ Six medals, each with **Bronze** (1), **Silver** (3) and **Gold** (5) tiers, cou
 
 ### 7.5 Missions and bug hunts
 
-- **Mission path** (`lessons/missions.json`): units of nodes (lesson, bug hunt, or "coming soon"), each with a short story in EN/FIL/HIL. A node opens when any node in its `after` list is done. Some units branch, so groups choose what comes next.
-- **Bug hunt** ("fix the broken setup"): a lesson's `challenges[]` describes a scene with planted errors (for example the wrong liquid in a cup, a missing material, an unsafe item). The group taps an item, picks what is wrong, and gets a clue after two wrong tries. A solved hunt gives 20 points once and counts toward the Fixer medal; replaying it is practice ("Solved before"). The solved screen recaps what every fix teaches. Each of the six lessons has one bug hunt. The format is in [LESSON-SPEC](LESSON-SPEC.md).
+- **Mission path** (`lessons/missions.json`): units of nodes (lesson, bug hunt, or "coming soon"), each with a short story in EN/FIL. A node opens when any node in its `after` list is done. Some units branch, so groups choose what comes next.
+- **Bug hunt** ("fix the broken setup"): a lesson's `challenges[]` describes a scene with planted errors (for example the wrong liquid in a cup, a missing material, an unsafe item). The group taps an item, picks what is wrong, and gets a clue after two wrong tries. A solved hunt gives 20 points once and counts toward the Fixer medal; replaying it is practice ("Solved before"). The solved screen recaps what every fix teaches. Each of the seven lessons has one bug hunt. The format is in [LESSON-SPEC](LESSON-SPEC.md).
 
 ### 7.6 Group play and the class goal
 
@@ -197,7 +197,7 @@ A round counts once per game per day.
 
 ### 7.9 Lab Almanac (collection)
 
-Every material the group really uses in a lesson (not virtual ones) or has on the table in the Experiment Finder becomes an almanac card: the name in **English, Filipino and Hiligaynon**, its category, its lab role ("in the lab: beaker") and a short fact (`lessons/almanac.json`). Collecting builds vocabulary and sends groups back to the Finder to look for real materials.
+Every material the group really uses in a lesson (not virtual ones) or has on the table in the Experiment Finder becomes an almanac card: the name in **English and Filipino**, its category, its lab role ("in the lab: beaker") and a short fact (`lessons/almanac.json`). Collecting builds vocabulary and sends groups back to the Finder to look for real materials.
 
 ## 8. Fairness notes
 

@@ -17,7 +17,7 @@ This document lists every major technology in Sinag Lab: what it does, why we ch
 | Animation | **Framer Motion** | Step transitions, feedback animations |
 | Charts | **Recharts** | Teacher dashboard charts |
 | State | **Zustand** | Lightweight app and lesson state |
-| i18n | **i18next + react-i18next** | English, Filipino, Hiligaynon |
+| i18n | **i18next + react-i18next** | English and Filipino |
 | Local storage | **Dexie (IndexedDB)** | Offline progress, outbox for sync |
 | 3D | **three.js via React Three Fiber + drei** | Virtual materials and scenes |
 | AR | **WebXR (@react-three/xr)** with a plain 3D fallback | Place experiments on the desk; ArUco marker anchoring is planned (P5-04) |
@@ -100,7 +100,6 @@ This document lists every major technology in Sinag Lab: what it does, why we ch
 
 - **SpeechRecognition** on Android Chrome sends audio to an online service, so it **needs internet**. On-device recognition is not available on Android Chrome [R44][R60].
 - **Filipino (`fil-PH`)** is expected to work but must be tested on real devices.
-- **Hiligaynon:** there is no browser speech recognition or system voice. The app shows Hiligaynon **text**, accepts typed Hiligaynon, and plays **pre-generated audio clips** for fixed lesson text. One option for generating them is the open MMS-TTS Hiligaynon model, whose licence allows non-commercial use only [R45].
 - **speechSynthesis** voices differ by device. We match `fil`, `fil-PH`, and `fil_PH`, and fall back to text.
 
 ### 2.9 Backend: Supabase
@@ -162,7 +161,7 @@ Measured on the development laptop (Chrome, WebGPU): YOLO11n 320 px inference to
 | Slow detection on low-end phones | 320 input, quantization, worker, every-Nth-frame, tap-to-scan |
 | WebGPU unavailable | WASM backend |
 | Speech recognition fails offline or for `fil-PH` | Typed input; English recognition |
-| No Hiligaynon voice | Text + pre-generated clips |
+| No Filipino voice on some phones | On-screen text |
 | Lighting changes the color reading | White card, Lab/ΔE, ranges, per-device calibration |
 | LLM free-tier limits or outage | Switch provider by env; offline hints; rate limits |
 | APK verification fails | Runs as a Custom Tab; submit web `.zip` + URL |

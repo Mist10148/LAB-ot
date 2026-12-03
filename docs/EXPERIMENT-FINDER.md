@@ -34,7 +34,7 @@ flowchart LR
 1. **Scan.** The group sweeps the camera across the table. Detected items appear as chips (for example *"Cup → beaker"* or *"Bottle"*).
 2. **Review the inventory.** Students add items the camera cannot see or does not know (baking soda, vinegar, salt, balloon, battery) from an illustrated checklist, and remove wrong ones. Manual entries always override the detector.
 3. **Get suggestions.** The Finder lists experiments in three tiers, each with a short explanation such as *"You have 4 of 5 items (cup counts as beaker). Missing: balloon → use a small plastic bag."*
-4. **Start.** "Start lesson" opens the guided lesson in the best mode for the inventory: Full Kit, Improvised, or Virtual for the missing parts. Catalog entries without a full lesson yet show the materials, the safety notes, and a "Lesson coming soon" badge.
+4. **Start.** "Start lesson" opens the guided lesson in the best mode for the inventory: Improvised, Mixed Reality (virtual items for the missing parts), or Virtual. Catalog entries without a full lesson yet show the materials, the safety notes, and a "Lesson coming soon" badge.
 
 Teachers and coordinators can use the same screen **without the camera**, by ticking the school's inventory. This answers "Which practical lessons can our school run?" (UC-01).
 

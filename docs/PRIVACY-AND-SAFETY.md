@@ -13,10 +13,10 @@ Sinag Lab is used by minors, in classrooms, with a camera pointed at real materi
 | Law / policy | What it requires (summary) | How Sinag Lab complies |
 |--------------|----------------------------|------------------------|
 | **Data Privacy Act of 2012 (RA 10173)** [R18] | Lawful processing, proportionality, and security of personal data. Minors need parental consent where consent is the legal basis. | Data minimization (group names, no student names), no biometrics, RLS, HTTPS, parental consent for pilots |
-| **NPC Advisory on child-oriented transparency (2024)** [R19] | Privacy notices that children can understand | A short, illustrated privacy notice in EN/FIL/HIL on first launch |
+| **NPC Advisory on child-oriented transparency (2024)** [R19] | Privacy notices that children can understand | A short, illustrated privacy notice in EN/FIL on first launch |
 | **DepEd Order No. 003, s. 2026: AI in basic education** (verify) [R14][R15] | Privacy Impact Assessment before deploying AI; human oversight; ban on high-risk uses such as **facial recognition**; disclosure of AI use | No face recognition, and faces are excluded from AI input. The teacher stays in charge (human in the loop). AI use is labelled in the app. A PIA template is prepared for school deployment |
 | **DepEd Order No. 006, s. 2026: learning environment / devices** (verify) [R16][R17] | Limits device use during class hours, with exceptions for teacher-directed academic use | Designed as a **teacher-directed** activity: the teacher assigns the lesson and controls when groups join |
-| **RA 12027 and DO 20, s. 2025: language of instruction** [R20][R21] | Filipino and English as primary media; regional languages as auxiliary support | Filipino and English are fully supported. Hiligaynon is offered as **auxiliary** support for Western Visayas learners |
+| **RA 12027 and DO 20, s. 2025: language of instruction** [R20][R21] | Filipino and English as primary media; regional languages as auxiliary support | Filipino and English are fully supported. Regional languages may be added later as **auxiliary** support |
 | **DepEd Child Protection Policy (DO 40, s. 2012)** and research guidelines (DO 16, s. 2017) [R35] | Protect learners; approvals and consent for research | Pilot follows school/division approval, parental consent, learner assent, and anonymized data |
 
 ## 2. Privacy by design
@@ -53,7 +53,7 @@ On first launch, and whenever the AI Lab Guide is opened, students see:
 
 > "Sinag uses the camera to see your experiment. Pictures stay on this phone. When you ask Sinag a question, a small picture of your table (not your face) is sent to an AI to help answer. Sinag is an AI, not a person. Always follow your teacher."
 
-The notice is shown in EN, FIL, and HIL, with simple icons.
+The notice is shown in English and Filipino, with simple icons.
 
 ### 2.4 Challenge Mode and children's design
 

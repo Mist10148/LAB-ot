@@ -1,10 +1,10 @@
 # Sinag Lab
 
-**An AI lab partner for Philippine science classrooms: real experiments, any school.**
+**Real, safe, hands-on science with the materials students already have.**
 
-Sinag Lab is a mobile-first Progressive Web App. Students point one phone camera at their experiment, and the app **recognizes the materials**, **checks their real hands-on work step by step**, **warns about safety and predicts results before they proceed**, and lets them **talk to an AI Lab Guide** in English, Filipino, or Hiligaynon. Teachers get a **process-based assessment** of how every group worked.
+Sinag Lab is a mobile-first Progressive Web App for resource-limited Philippine schools. Students point one phone camera at the materials on their table, and the app **recognizes them**, **suggests safe experiments they allow** (the Experiment Finder), **warns against dangerous combinations**, **checks their real hands-on work step by step**, **predicts results and shows safety warnings before each step**, and lets them **ask an AI Lab Guide** by voice or chat in Filipino or English. Teachers get a **process-based assessment** of how every group worked.
 
-It works with a full lab kit, improvised household materials, a drawing on paper, or nothing at all.
+It starts from what students have: improvised household materials first, virtual materials to fill the gaps, and a full virtual experiment when nothing is available.
 
 > *Sinag* is Filipino for "ray of light".
 > Built for **Code 99: CSS Hackathon 2027**, EdTech track (with AI & Automation components).
@@ -15,48 +15,61 @@ It works with a full lab kit, improvised household materials, a drawing on paper
 
 ## The problem
 
-- A 2012 report cited in the Philippine Senate found that only **1,923 of 38,521** public elementary schools and **2,809 of 7,490** public high schools had a science laboratory.
-- Philippine students scored **356** in PISA 2022 science (OECD average: 485) and ranked last of 58 countries in TIMSS 2019 Grade 4 science.
-- Without labs, practical lessons become lectures or worksheets. One teacher cannot watch 8–10 groups, so unsafe setups and misconceptions go unnoticed, and grading checks only the final answer.
-- Typical digital tools assume either **no equipment** (virtual labs) or a **complete lab** (AR apps). Few support local languages, offline use, or low-end phones.
+- **Science learning is in crisis.** In PISA 2022 the Philippines placed third from last in science, scoring **356** against an OECD average of 485. Only **23%** of Filipino students reached basic proficiency in science.
+- **Schools lack laboratory resources.** A 2026 Philippine Normal University policy brief names limited resources, inadequate infrastructure, a shortage of qualified science teachers and costly materials as key challenges, especially in rural and underserved schools.
+- **Facilities and funding are stretched.** EDCOM 2 reported that **70%** of public school buildings need major repair, retrofitting or condemnation, and flagged limited and declining MOOE for science programs.
+- **Teachers need support.** EDCOM 2 data show that **over half of all teachers in science have no training in the subject**.
+- As a result, experiments are skipped or replaced by lectures and worksheets. Teachers and students rarely know which experiments can be done **safely** with low-cost materials they already have, and improvised experiments may be done incorrectly or unsafely.
+- Existing tools are either full virtual labs (no hands-on work) or AR apps that assume complete lab equipment. Very few are built around improvised household materials, support Filipino, or work offline.
 
 Sources and details: [docs/PRD.md §3](docs/PRD.md#3-problem) · [docs/REFERENCES.md](docs/REFERENCES.md)
 
 ## The solution
 
-### One lesson, four modes
+### Start from what you have: the Experiment Finder
 
-| Mode | For schools with… | What happens |
+Scan the table (or tick items by hand) and Sinag Lab suggests experiments the group can do **with what it has**, from a curated, safety-reviewed library of **26 household experiments**: *ready now*, *almost* (one or two items missing, with a safe local substitute), or *virtual*. Suggestions never come from free-form AI answers.
+
+### Safety-First Improvisation
+
+- Only safe, non-toxic household materials are in the experiment library. No open flames, strong chemicals or high voltage.
+- A **dangerous-combination check** warns when bleach, ammonia cleaners, muriatic acid, drain cleaner, rubbing alcohol or hydrogen peroxide are nearby, and explains what each forbidden pair makes (bleach + vinegar → chlorine gas). Sources: health-agency guidance listed in [REFERENCES §K](docs/REFERENCES.md).
+- Every experiment shows its safety level and precautions, and safety checks happen **before** each step, not after.
+
+### Three modes, focused on resource scarcity
+
+| Mode | For groups with… | What happens |
 |------|-------------------|--------------|
-| 🧪 **Full Kit** | Standard lab equipment | The camera recognizes beakers, test tubes, and droppers, and checks the setup |
-| 🥤 **Improvised** | Little equipment | The camera recognizes household substitutes: cups as beakers, spoons, calamansi |
-| ✏️ **Paper** *(planned)* | Pen and paper | A drawn circuit becomes a working AR simulation over the paper |
-| 📱 **Virtual** | Nothing | The whole experiment is placed on the desk in AR (or a 3D view) |
+| 🥤 **Improvised** *(main focus)* | Safe household and low-cost materials | The camera recognizes cups as beakers, spoons, bottles, droppers and kitchen ingredients, and checks the setup step by step |
+| 🧩 **Mixed Reality** ("fill the gap") | Most materials, one or two missing | The missing items are added virtually to the real setup, with the predicted result, so the experiment continues instead of being skipped |
+| 📱 **Virtual** | No materials | The whole experiment is placed on the desk in AR (or a 3D view) |
 
-**Fill the gap:** missing a material? Add a virtual one next to your real setup, and the experiment continues instead of being skipped.
+Improvised Mode gives the most authentic hands-on practice, Mixed Reality keeps experiments going, and Virtual guarantees access. The app always encourages the most hands-on option available. Standard lab equipment (beakers, droppers, test tubes) is **also recognized when a school has it**.
 
 ### Key features
 
-- **Experiment Finder.** Scan the table (or tick items by hand) and Sinag Lab suggests experiments the group can do *with what it has*, from a catalog of **26 safe household experiments**: ready now, almost (with cheap substitutes), or virtual only. It counts what you need (5 cups, not 1), explains every suggestion, names the **one item that would unlock the most experiments**, and can optionally ask the AI which to try first (only from the Finder's own list).
+- **Experiment Finder** with a **safety check.** It counts what you need (5 cups, not 1), explains every suggestion, names the **one item that would unlock the most experiments**, lists every dangerous pair among the products nearby, and can optionally ask the AI which to try first (only from the Finder's own list).
 - **Material recognition with AR labels**, using on-device YOLO through ONNX Runtime Web. It works offline, and students learn equipment names as they go.
 - **Step-by-step verification** of real work with "Check my step". Rule checks cover presence, count, color, order, and safety.
 - **Color reading with a white reference card** for the pH experiment. Results are reported as honest pH *ranges*.
 - **Predict before it happens:** students commit to a prediction, and safety warnings appear before risky steps.
-- **AI Lab Guide (voice and chat)** that sees the actual setup, asks guiding questions instead of giving answers, and replies in EN, FIL, or HIL in a short, **structured format** (a guiding question, a "Try this:" hint, or a bolded idea with bullets and a "Check:" question), rendered safely and read aloud cleanly. It falls back to prepared hints when offline.
+- **AI Lab Guide (voice and chat)** that sees the actual setup, asks guiding questions instead of giving answers, and replies in Filipino or English in a short, **structured format** (a guiding question, a "Try this:" hint, or a bolded idea with bullets and a "Check:" question), rendered safely and read aloud cleanly. It falls back to prepared hints when offline. It supports teachers; it does not replace them.
 - **Process-based assessment** covering safety, procedure, predictions, observation, self-correction, and explanation, mapped to DepEd competencies.
 - **Teacher tools:** sign in, create a class with a join code, assign lessons (allowed modes, AI language, hint level, voice), set a class goal, and watch a live dashboard with common mistakes and exportable scores.
-- **Challenge Mode** (gamification built on self-determination theory): Sinag points (each good action counts once) and sunrise levels, six skill medals (Bronze/Silver/Gold), a branching **mission path** with short local stories, **bug hunts** where groups fix a broken setup, **weekly quests the group chooses**, two **mini-games** (*Safe or Not?* and *Colour Detective*), a **Lab Almanac** of collected materials in three languages, rotating group roles and one shared **class lantern** goal. It rewards good process, never speed; no leaderboards, no timers, and nothing is ever taken away.
-- **Lesson builder:** teachers copy a lesson, adapt its words and AI settings in EN/FIL/HIL, and export it as JSON.
+- **Challenge Mode** (gamification built on self-determination theory): Sinag points (each good action counts once) and sunrise levels, seven skill medals (Bronze/Silver/Gold) including the **Safety Steward**, a branching **mission path** with short local stories, **bug hunts** where groups fix a broken setup, **weekly quests the group chooses**, a weekly **Limited Kit Challenge** (find the experiment a kit allows, spot the hazard, pick a substitute), three **mini-games** (*Safe or Not?*, *Never Mix* and *Colour Detective*), a **Lab Almanac** of collected materials in English and Filipino, rotating group roles and one shared **class lantern** goal. It rewards good process, never speed; no leaderboards, no timers, and nothing is ever taken away.
+- **Lesson builder:** teachers copy a lesson, adapt its words and AI settings in English and Filipino, and export it as JSON.
 - **Printables:** a low-cost kit guide and an A4 colour reference mat generated from the lesson.
 - **Works on phone, tablet and desktop**, with a warm "sunrise" light theme and an indigo-night dark theme.
-- **Six guided lessons:** red-cabbage pH indicator, baking soda balloon, dissolving sugar (fair test), separating mixtures, properties of magnets, and refraction.
-- **Built for Philippine classrooms:** one phone per group, offline-first, low-end Android, three languages, and a low-cost kit guide.
+- **Seven guided lessons:** red-cabbage pH indicator, baking soda balloon, dissolving sugar (fair test), separating mixtures, properties of magnets, refraction, and **simple circuits** (with a tap-to-build circuit board and a DC solver that lights bulbs and flags short circuits).
+- **Built for Philippine classrooms:** one phone per group, offline-first, low-end Android, Filipino and English, and a low-cost kit guide.
 
-### First module: red-cabbage pH indicator
+### Main module: red-cabbage pH indicator
 
 A safe, cheap chemistry experiment that uses calamansi, vinegar, water, baking soda, and soap. The color changes are vivid and easy for the camera to verify. → [docs/modules/red-cabbage-ph.md](docs/modules/red-cabbage-ph.md)
 
-Next (stretch): **simple electric circuits**, including Paper Mode. → [docs/modules/simple-circuits.md](docs/modules/simple-circuits.md)
+Also built: **simple electric circuits** with real cells and foil (Improvised) or the circuit board (Virtual). → [docs/modules/simple-circuits.md](docs/modules/simple-circuits.md)
+
+**Future enhancement: Paper Mode**, where a drawn setup becomes an AR simulation over the paper.
 
 ## How it works
 
@@ -180,7 +193,7 @@ Releases (APK, web build, and model) are published on the GitHub **Releases** pa
 | [Architecture](docs/ARCHITECTURE.md) | System design, data flow, offline and AR strategies |
 | [Tech Stack](docs/TECH-STACK.md) | Technology choices, alternatives, and risks |
 | [AI Lab Guide](docs/AI-LAB-GUIDE.md) | Adapter, context, prompt, hint ladder, guardrails |
-| [Computer Vision](docs/COMPUTER-VISION.md) | Classes, datasets, training, color reading, Paper Mode |
+| [Computer Vision](docs/COMPUTER-VISION.md) | Classes, datasets, training, color reading, Paper Mode (future) |
 | [Experiment Finder](docs/EXPERIMENT-FINDER.md) | Suggests experiments from available materials |
 | [Experiment Catalog](docs/EXPERIMENT-CATALOG.md) | 26 safe, low-cost experiments (6 with guided lessons) |
 | [Lesson Specification](docs/LESSON-SPEC.md) | Lesson JSON format: materials, steps, rules |
@@ -189,10 +202,10 @@ Releases (APK, web build, and model) are published on the GitHub **Releases** pa
 | [Privacy and Safety](docs/PRIVACY-AND-SAFETY.md) | Data privacy, AI safety, lab safety, policy alignment |
 | [Testing and Evaluation](docs/TESTING-AND-EVALUATION.md) | Tests, accuracy targets, pilot study design |
 | [Module: Red Cabbage pH](docs/modules/red-cabbage-ph.md) | First experiment module |
-| [Module: Simple Circuits](docs/modules/simple-circuits.md) | Second (stretch) module with Paper Mode |
+| [Module: Simple Circuits](docs/modules/simple-circuits.md) | Circuits lesson, circuit board and solver model |
 | [Demo Script](docs/DEMO-SCRIPT.md) | Demo Day pitch flow and fallbacks |
 | [Hackathon Submission](docs/HACKATHON-SUBMISSION.md) | Deliverables checklist |
-| [Glossary](docs/GLOSSARY.md) | Terms in EN, FIL, and HIL |
+| [Glossary](docs/GLOSSARY.md) | Terms in English and Filipino |
 | [Bug-Fix Log](docs/BUGFIX-LOG.md) | Every bug found in the December 2026 audit and how it was fixed |
 | [References](docs/REFERENCES.md) | Sources |
 
@@ -204,13 +217,13 @@ Start at the [documentation index](docs/README.md) for the recommended reading o
 |-------|--------|
 | Documentation and planning | ✅ Done |
 | P0–P1 Setup and app shell (PWA, responsive shell, themes, i18n, offline store, CI) | ✅ Done · hosting account pending |
-| P2 Computer vision (in-browser YOLO, AR labels; COCO bootstrap model) | ✅ Done · custom-trained and quantized model pending |
-| P3 Lesson engine, **6 lessons**, **Experiment Finder** (26 experiments) | ✅ Done · color calibration with real extract pending |
+| P2 Computer vision (in-browser YOLO, AR labels; COCO bootstrap model) | ✅ Done · custom-trained model pending (INT8 trial recorded in [ml/README](ml/README.md)) |
+| P3 Lesson engine, **7 lessons**, **Experiment Finder** (26 experiments) with dangerous-combination check | ✅ Done · color calibration with real extract pending |
 | P4 AI Lab Guide (Edge Function, chat, voice, hint ladder, offline hints, second opinion, eval set) | ✅ Done · needs an API key to go live |
 | P5 Virtual Mode and fill the gap (R3F, WebXR) | ✅ Done · marker mat anchoring pending |
 | P6 Assessment, sync, server score recompute, teacher sign-in, classes, assignments, live dashboard | ✅ Done · needs a Supabase project |
-| P7 Stretch: Challenge Mode (quests, mini-games, almanac), lesson builder, kit guide | ✅ Done · Paper Mode deferred |
-| P8 Quality: code audit (~80 fixes, see [BUGFIX-LOG](docs/BUGFIX-LOG.md)), accessibility, e2e under CSP incl. fake camera, security checks | 🟨 Partly done · device and field evaluations pending |
+| P7 Stretch: simple circuits, Challenge Mode (quests, Limited Kit, Never Mix, almanac), lesson builder, kit guide | ✅ Done · Paper Mode is a future enhancement |
+| P8 Quality: code audits (~100 fixes, see [BUGFIX-LOG](docs/BUGFIX-LOG.md)), accessibility, e2e under CSP incl. fake camera, security checks | 🟨 Partly done · device and field evaluations pending |
 | P9 APK, release, submission | ⬜ Planned |
 
 Details: [docs/PHASE-TASKS.md](docs/PHASE-TASKS.md#build-status)
@@ -234,13 +247,14 @@ sinag-lab/
 │     ├─ features/ai/        # AI Lab Guide client, second opinion
 │     ├─ features/virtual/   # R3F / WebXR virtual bench
 │     ├─ features/assessment/# events, rubric scoring, stars
-│     ├─ features/challenge/ # Challenge Mode: points, medals, missions, bug hunts
+│     ├─ features/challenge/ # Challenge Mode: points, medals, missions, bug hunts, kit, games
+│     ├─ features/circuits/  # DC circuit solver and circuit board
 │     ├─ features/classroom/ # classes, assignments, goals, live dashboard
 │     ├─ features/builder/   # lesson builder
 │     ├─ features/print/     # reference mat generator
 │     ├─ features/dashboard/ # teacher aggregates, CSV, demo data
 │     └─ pages/              # routes
-├─ lessons/                  # materials, catalog, missions, mini-games, almanac, 6 lessons + schema
+├─ lessons/                  # materials, catalog, hazards, missions, mini-games, almanac, 7 lessons + schema
 ├─ supabase/                 # migrations, RLS tests, ai-teacher + score-session Edge Functions, shared scoring
 ├─ ml/                       # detector export/training scripts
 ├─ scripts/                  # validation, asset sync, print export, secret scan
@@ -249,7 +263,7 @@ sinag-lab/
 
 ## Safety first
 
-Sinag Lab lessons use **household-safe materials only**. Bleach, drain cleaners, mains electricity, and anything labelled corrosive or poison are never allowed. Hot water is handled by the teacher. The app shows safety warnings before risky steps and blocks unsafe setups. See [docs/PRIVACY-AND-SAFETY.md](docs/PRIVACY-AND-SAFETY.md).
+Sinag Lab lessons use **household-safe materials only**. Bleach, drain cleaners, mains electricity, and anything labelled corrosive or poison are never allowed, and the Experiment Finder warns about every dangerous pair it knows (from `lessons/hazards.json`). Hot water is handled by the teacher. The app shows safety warnings before risky steps and blocks unsafe setups. See [docs/PRIVACY-AND-SAFETY.md](docs/PRIVACY-AND-SAFETY.md).
 
 ## Privacy
 

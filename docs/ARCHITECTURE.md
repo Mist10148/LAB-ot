@@ -152,7 +152,7 @@ Details: [AI-LAB-GUIDE](AI-LAB-GUIDE.md).
 | 2 | **Marker-anchored AR** with a printed ArUco marker mat (js-aruco2) over the camera feed | No WebXR (iOS, older Android) but camera available |
 | 3 | **Plain 3D view** (React Three Fiber canvas, orbit controls) | No camera, laptops, or as a last resort |
 
-AR **labels** in Full Kit and Improvised modes do not need WebXR. They are 2D overlays drawn at the detection bounding boxes over the video.
+AR **labels** in Improvised mode (and for standard equipment) do not need WebXR. They are 2D overlays drawn at the detection bounding boxes over the video.
 
 The app detects capabilities at startup (`navigator.xr?.isSessionSupported('immersive-ar')`) and picks the highest level available.
 

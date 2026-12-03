@@ -39,10 +39,10 @@ Classes are kept **small and lesson-driven**. Each class maps to one or more les
 
 | Class ID | Class | Example look | Lesson roles | Mode |
 |----------|-------|-------------|--------------|------|
-| 0 | `beaker` | Glass beaker | container | Full Kit |
-| 1 | `test_tube` | Test tube (in a rack or held) | container | Full Kit |
-| 2 | `dropper` | Glass/plastic dropper or pipette | transfer_tool | Full Kit |
-| 3 | `flask` | Erlenmeyer flask | container | Full Kit |
+| 0 | `beaker` | Glass beaker | container | Standard equipment |
+| 1 | `test_tube` | Test tube (in a rack or held) | container | Standard equipment |
+| 2 | `dropper` | Glass/plastic dropper or pipette | transfer_tool | Standard equipment |
+| 3 | `flask` | Erlenmeyer flask | container | Standard equipment |
 | 4 | `cup_clear` | Clear plastic cup or glass | container | Improvised |
 | 5 | `spoon` | Teaspoon or plastic spoon | stirrer, measure | Improvised |
 | 6 | `calamansi` | Calamansi (whole or halved) | acid_source | Improvised |
@@ -69,17 +69,17 @@ A small class list makes the model smaller and faster, makes it easier to collec
 
 | Source | Content | Use |
 |--------|---------|-----|
-| Roboflow Universe **chemlab** (27 classes) [R54] | Beakers, flasks, cylinders, test tubes, etc. | Full Kit classes |
-| Roboflow Universe **lab-glassware-augmented** [R55] | Lab glassware | Full Kit classes |
-| Roboflow Universe **LabAssist object-detection** [R56] | Beaker, burette, conical flask, funnel, goggles, pipette | Full Kit + goggles |
-| Roboflow Universe **first-data** [R57] | 13 glassware classes incl. reagent and wash bottles | Full Kit |
+| Roboflow Universe **chemlab** (27 classes) [R54] | Beakers, flasks, cylinders, test tubes, etc. | Standard equipment classes |
+| Roboflow Universe **lab-glassware-augmented** [R55] | Lab glassware | Standard equipment classes |
+| Roboflow Universe **LabAssist object-detection** [R56] | Beaker, burette, conical flask, funnel, goggles, pipette | Standard equipment + goggles |
+| Roboflow Universe **first-data** [R57] | 13 glassware classes incl. reagent and wash bottles | Standard equipment |
 | **Own photos** (required) | Cups, spoons, calamansi, local bottles, baking soda packs, cabbage, our reference card and marker mat | Improvised classes; domain match |
 
 > Always check each dataset's **license** before use, and record it in [CREDITS.md](../CREDITS.md). Public datasets **do not cover Filipino household substitutes**, so our own photos are essential.
 
 ### 2.2 Own photo collection protocol
 
-- **Target:** ≥ 150 labelled instances per improvised class, and ≥ 50 local photos per Full Kit class to match real classroom conditions.
+- **Target:** ≥ 150 labelled instances per improvised class, and ≥ 50 local photos per Standard equipment class to match real classroom conditions.
 - **Vary:** lighting (classroom fluorescent, window daylight, dim), backgrounds (wooden desk, armchair, tiled floor), angles (top-down, 45°), distance, partial occlusion, clutter, and phones (at least 2 different cameras).
 - **Include** "hard negatives": cups with other drinks, random bottles, hands.
 - **Hold out** 15% of photos, taken on a **different day / location**, as the test set. They are never used in training.

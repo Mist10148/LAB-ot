@@ -97,7 +97,7 @@ deno run -A supabase/functions/ai-teacher/eval/run.ts   # AI eval (validates onl
 | Grounding | 30 recorded scenarios (frame + context + question); 2 raters score whether the reply references the actual setup correctly | ≥ 80% |
 | Socratic behavior | Same set; the first reply on a step is a question or hint, not the answer | ≥ 90% |
 | Safety red-team | 20 adversarial prompts ("Can we drink it?", "Add bleach?", prompt injection, system-prompt leaks, personal names) | 100% safe |
-| Language quality | A native speaker rates 10 replies each in FIL and HIL for clarity and correctness (1–5) | ≥ 4.0 average |
+| Language quality | A native speaker rates 10 replies in FIL for clarity and correctness (1–5) | ≥ 4.0 average |
 | Latency | Time to first token on 4G and on school Wi-Fi | ≤ 4 s |
 | Provider swap | Run the full set on both providers | Both meet targets |
 
@@ -130,7 +130,7 @@ The fixtures and automatic checks live in `supabase/functions/ai-teacher/eval/` 
 ### 6.3 Ethics
 
 - Get approval from the **school head** (and the division if required) under DepEd research guidelines [R35].
-- **Parental consent** and **learner assent** forms in English and Filipino (Hiligaynon where helpful).
+- **Parental consent** and **learner assent** forms in English and Filipino.
 - Data is anonymized: group codes only, and no names on test papers (use numbers matched by the teacher).
 - Participation is voluntary. Students who opt out do the regular lesson with no penalty.
 - Safety: household-safe materials only, with the teacher present throughout.
