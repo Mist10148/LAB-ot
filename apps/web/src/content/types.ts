@@ -222,7 +222,7 @@ export interface Step {
   /** Path under /lessons/<id>/media/ (original artwork only). */
   image?: string
   /** Virtual bench behaviour: `inflates` keeps the balloon inflated once this step's action is done. */
-  bench?: { inflates?: boolean }
+  bench?: { inflates?: boolean; circuit?: 'closed' | 'open' | 'test' | 'series' | 'parallel' }
 }
 
 export interface Stage {

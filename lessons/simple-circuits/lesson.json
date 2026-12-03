@@ -1,0 +1,854 @@
+{
+  "$comment": "Simple circuits lesson (docs/modules/simple-circuits.md). Improvised mode uses real cells, foil or wires and a small bulb or LED, checked by self-report (the detector has no circuit classes yet). Virtual mode uses the tap-to-build circuit board and its DC solver: each step's 'bench.circuit' goal is checked by the solver. Low voltage only, never wall sockets. FIL text is a first draft for native-speaker review.",
+  "id": "simple-circuits",
+  "version": 1,
+  "title": {
+    "en": "Light the Bulb: Simple Circuits",
+    "fil": "Pailawin ang Bombilya: Simpleng Sirkito"
+  },
+  "summary": {
+    "en": "Build a closed circuit with a cell, wires and a bulb, use a switch, test which materials conduct, and compare two bulbs in series.",
+    "fil": "Bumuo ng saradong sirkito gamit ang baterya, kawad at bombilya, gumamit ng switch, subukan kung aling materyal ang dinadaanan ng kuryente, at paghambingin ang dalawang bombilyang naka-serye."
+  },
+  "subject": "physics",
+  "gradeLevels": [
+    5
+  ],
+  "durationMinutes": 45,
+  "modes": [
+    "improvised",
+    "virtual"
+  ],
+  "competencies": [
+    {
+      "framework": "MATATAG",
+      "grade": 5,
+      "quarter": 3,
+      "code": null,
+      "text": {
+        "en": "Assemble and draw a simple circuit using batteries, wires, switch, and bulb (verify wording)"
+      }
+    },
+    {
+      "framework": "MATATAG",
+      "grade": 5,
+      "quarter": 3,
+      "code": null,
+      "text": {
+        "en": "Design and construct a simple electrical circuit to identify what materials will conduct electricity (verify wording)"
+      }
+    }
+  ],
+  "materials": [
+    {
+      "id": "cell",
+      "materialIds": [
+        "battery"
+      ],
+      "name": {
+        "en": "AA battery (1.5 V), one or two",
+        "fil": "AA na baterya (1.5 V), isa o dalawa"
+      },
+      "quantity": 1,
+      "required": true
+    },
+    {
+      "id": "wires",
+      "materialIds": [
+        "wire",
+        "foil"
+      ],
+      "name": {
+        "en": "Wires, or strips of aluminium foil with tape",
+        "fil": "Kawad, o piraso ng aluminum foil na may tape"
+      },
+      "quantity": 3,
+      "required": true
+    },
+    {
+      "id": "bulb",
+      "materialIds": [
+        "bulb"
+      ],
+      "name": {
+        "en": "Small flashlight bulb or LED",
+        "fil": "Maliit na bombilya ng flashlight o LED"
+      },
+      "quantity": 1,
+      "required": true
+    },
+    {
+      "id": "switch",
+      "materialIds": [
+        "switch",
+        "paper_clips"
+      ],
+      "name": {
+        "en": "Switch, or a paper clip on two thumbtacks",
+        "fil": "Switch, o paper clip sa dalawang thumbtack"
+      },
+      "quantity": 1,
+      "required": false
+    },
+    {
+      "id": "coin",
+      "materialIds": [
+        "coins"
+      ],
+      "name": {
+        "en": "A coin",
+        "fil": "Isang barya"
+      },
+      "quantity": 1,
+      "required": false
+    },
+    {
+      "id": "plastic",
+      "materialIds": [
+        "plastic_spoon"
+      ],
+      "name": {
+        "en": "A plastic spoon",
+        "fil": "Isang plastik na kutsara"
+      },
+      "quantity": 1,
+      "required": false
+    }
+  ],
+  "predictions": [
+    {
+      "id": "pred-switch",
+      "type": "choice",
+      "prompt": {
+        "en": "Will the bulb light while the switch is open?",
+        "fil": "Iilaw ba ang bombilya habang bukas ang switch?"
+      },
+      "options": [
+        {
+          "id": "yes",
+          "label": {
+            "en": "Yes",
+            "fil": "Oo"
+          }
+        },
+        {
+          "id": "no",
+          "label": {
+            "en": "No",
+            "fil": "Hindi"
+          }
+        }
+      ],
+      "answer": "no",
+      "explain": {
+        "en": "An open switch breaks the path. Current can only flow around a closed loop, so the bulb goes out.",
+        "fil": "Pinuputol ng bukas na switch ang daanan. Dumadaloy lang ang kuryente sa saradong ikot, kaya namamatay ang bombilya."
+      }
+    },
+    {
+      "id": "pred-conduct",
+      "type": "choice",
+      "prompt": {
+        "en": "You put a coin, then a plastic spoon, in a gap in the loop. Which one lets the bulb light?",
+        "fil": "Ilalagay mo ang barya, tapos ang plastik na kutsara, sa puwang ng ikot. Alin ang magpapailaw sa bombilya?"
+      },
+      "options": [
+        {
+          "id": "coin",
+          "label": {
+            "en": "Only the coin",
+            "fil": "Ang barya lang"
+          }
+        },
+        {
+          "id": "plastic",
+          "label": {
+            "en": "Only the plastic spoon",
+            "fil": "Ang plastik na kutsara lang"
+          }
+        },
+        {
+          "id": "both",
+          "label": {
+            "en": "Both",
+            "fil": "Pareho"
+          }
+        },
+        {
+          "id": "neither",
+          "label": {
+            "en": "Neither",
+            "fil": "Wala"
+          }
+        }
+      ],
+      "answer": "coin",
+      "explain": {
+        "en": "Metals such as the coin are conductors: current flows through them. Plastic is an insulator, so the loop stays broken.",
+        "fil": "Konduktor ang mga metal tulad ng barya: dumadaloy ang kuryente rito. Insulator ang plastik, kaya nananatiling putol ang ikot."
+      }
+    },
+    {
+      "id": "pred-series",
+      "type": "choice",
+      "prompt": {
+        "en": "Add a second bulb in the same loop (series). How bright will each bulb be?",
+        "fil": "Magdagdag ng ikalawang bombilya sa parehong ikot (serye). Gaano kaliwanag ang bawat bombilya?"
+      },
+      "options": [
+        {
+          "id": "brighter",
+          "label": {
+            "en": "Brighter than one bulb",
+            "fil": "Mas maliwanag kaysa sa isa"
+          }
+        },
+        {
+          "id": "same",
+          "label": {
+            "en": "The same",
+            "fil": "Pareho lang"
+          }
+        },
+        {
+          "id": "dimmer",
+          "label": {
+            "en": "Dimmer than one bulb",
+            "fil": "Mas madilim kaysa sa isa"
+          }
+        }
+      ],
+      "answer": "dimmer",
+      "explain": {
+        "en": "In series the same current passes through both bulbs, and together they resist more, so less current flows and each bulb is dimmer.",
+        "fil": "Sa serye, iisang kuryente ang dumaraan sa dalawang bombilya, at mas malaki ang hadlang ng dalawa, kaya mas kaunti ang kuryente at mas madilim ang bawat isa."
+      }
+    }
+  ],
+  "reflections": [
+    {
+      "id": "refl-closed",
+      "type": "multi",
+      "prompt": {
+        "en": "Why did the bulb light only when the loop was complete?",
+        "fil": "Bakit umilaw lang ang bombilya nang buo ang ikot?"
+      },
+      "options": [
+        {
+          "id": "loop",
+          "label": {
+            "en": "Current needs a closed path from the cell, through the bulb and back",
+            "fil": "Kailangan ng kuryente ng saradong daanan mula sa baterya, sa bombilya at pabalik"
+          }
+        },
+        {
+          "id": "fill",
+          "label": {
+            "en": "The wires had to fill up with electricity first",
+            "fil": "Kailangan munang mapuno ng kuryente ang kawad"
+          }
+        },
+        {
+          "id": "touch",
+          "label": {
+            "en": "The bulb only needs to touch one end of the cell",
+            "fil": "Kailangan lang dumikit ng bombilya sa isang dulo ng baterya"
+          }
+        }
+      ],
+      "answer": [
+        "loop"
+      ]
+    },
+    {
+      "id": "refl-conductors",
+      "type": "multi",
+      "prompt": {
+        "en": "Which of these are conductors?",
+        "fil": "Alin sa mga ito ang konduktor?"
+      },
+      "options": [
+        {
+          "id": "coin",
+          "label": {
+            "en": "Coin",
+            "fil": "Barya"
+          }
+        },
+        {
+          "id": "foil",
+          "label": {
+            "en": "Aluminium foil",
+            "fil": "Aluminum foil"
+          }
+        },
+        {
+          "id": "plastic",
+          "label": {
+            "en": "Plastic spoon",
+            "fil": "Plastik na kutsara"
+          }
+        },
+        {
+          "id": "paper",
+          "label": {
+            "en": "Paper",
+            "fil": "Papel"
+          }
+        }
+      ],
+      "answer": [
+        "coin",
+        "foil"
+      ]
+    },
+    {
+      "id": "refl-series",
+      "type": "multi",
+      "prompt": {
+        "en": "Why were two bulbs in series dimmer than one?",
+        "fil": "Bakit mas madilim ang dalawang bombilyang naka-serye kaysa sa isa?"
+      },
+      "options": [
+        {
+          "id": "shared",
+          "label": {
+            "en": "Together they resist more, so less current flows through both",
+            "fil": "Mas malaki ang hadlang nila, kaya mas kaunting kuryente ang dumaraan sa dalawa"
+          }
+        },
+        {
+          "id": "used",
+          "label": {
+            "en": "The first bulb uses up all the electricity",
+            "fil": "Inuubos ng unang bombilya ang lahat ng kuryente"
+          }
+        },
+        {
+          "id": "broken",
+          "label": {
+            "en": "One of the bulbs was broken",
+            "fil": "Sira ang isa sa mga bombilya"
+          }
+        }
+      ],
+      "answer": [
+        "shared"
+      ]
+    }
+  ],
+  "safety": {
+    "notes": {
+      "no-mains": {
+        "text": {
+          "en": "Use only small batteries. Never use wall sockets, extension cords or plugged-in chargers.",
+          "fil": "Maliliit na baterya lang ang gamitin. Huwag gumamit ng saksakan, extension cord o nakasaksak na charger."
+        },
+        "icon": "🔌🚫"
+      },
+      "no-short": {
+        "text": {
+          "en": "Never join the two ends of a battery with only a wire or foil: it gets hot and can burn.",
+          "fil": "Huwag pagdugtungin ang dalawang dulo ng baterya gamit lang ang kawad o foil: umiinit ito at puwedeng makapaso."
+        },
+        "icon": "🔥"
+      },
+      "bad-battery": {
+        "text": {
+          "en": "Do not use a battery that is leaking, swollen or damaged. Tell your teacher.",
+          "fil": "Huwag gumamit ng bateryang tumatagas, namamaga o sira. Sabihin sa guro."
+        },
+        "icon": "🔋"
+      }
+    },
+    "forbidden": []
+  },
+  "stages": [
+    {
+      "stage": "prepare",
+      "steps": [
+        {
+          "id": "prep-parts",
+          "title": {
+            "en": "Get your parts ready",
+            "fil": "Ihanda ang mga piyesa"
+          },
+          "instruction": {
+            "en": "Lay out the battery, the wires or foil strips and the bulb. Look at each battery: it must not leak or bulge.",
+            "fil": "Ilatag ang baterya, ang kawad o piraso ng foil at ang bombilya. Tingnan ang bawat baterya: hindi ito dapat tumatagas o namamaga."
+          },
+          "materials": [
+            "cell",
+            "wires",
+            "bulb"
+          ],
+          "safetyNotes": [
+            "no-mains",
+            "bad-battery"
+          ],
+          "checks": [
+            {
+              "id": "ack-mains",
+              "type": "ack",
+              "safetyNote": "no-mains",
+              "fail": {
+                "en": "Please accept the safety reminder first.",
+                "fil": "Tanggapin muna ang paalala."
+              }
+            },
+            {
+              "id": "ack-battery",
+              "type": "ack",
+              "safetyNote": "bad-battery",
+              "fail": {
+                "en": "Please accept the safety reminder first.",
+                "fil": "Tanggapin muna ang paalala."
+              }
+            },
+            {
+              "id": "parts-ready",
+              "type": "self_report",
+              "question": {
+                "en": "We have a battery, wires or foil, and a bulb or LED.",
+                "fil": "Mayroon kaming baterya, kawad o foil, at bombilya o LED."
+              },
+              "fail": {
+                "en": "Get every part before you start.",
+                "fil": "Kunin muna ang lahat ng piyesa."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "predict",
+      "steps": [
+        {
+          "id": "predict-all",
+          "title": {
+            "en": "Make your predictions",
+            "fil": "Gumawa ng hula"
+          },
+          "instruction": {
+            "en": "What do you think will happen?",
+            "fil": "Ano sa tingin mo ang mangyayari?"
+          },
+          "predictions": [
+            "pred-switch",
+            "pred-conduct",
+            "pred-series"
+          ],
+          "checks": []
+        }
+      ]
+    },
+    {
+      "stage": "do",
+      "steps": [
+        {
+          "id": "do-closed",
+          "title": {
+            "en": "Light the bulb",
+            "fil": "Pailawin ang bombilya"
+          },
+          "instruction": {
+            "en": "Make one loop: battery + end → wire → bulb → wire → battery − end. In Virtual Mode, choose a part, then tap the gaps between the dots.",
+            "fil": "Gumawa ng isang ikot: dulong + ng baterya → kawad → bombilya → kawad → dulong − ng baterya. Sa Virtual Mode, pumili ng piyesa at i-tap ang mga puwang sa pagitan ng mga tuldok."
+          },
+          "materials": [
+            "cell",
+            "wires",
+            "bulb"
+          ],
+          "safetyNotes": [
+            "no-short"
+          ],
+          "bench": {
+            "circuit": "closed"
+          },
+          "checks": [
+            {
+              "id": "ack-short",
+              "type": "ack",
+              "safetyNote": "no-short",
+              "fail": {
+                "en": "Please accept the safety reminder first.",
+                "fil": "Tanggapin muna ang paalala."
+              }
+            },
+            {
+              "id": "bulb-lit",
+              "type": "self_report",
+              "question": {
+                "en": "The bulb lights up.",
+                "fil": "Umiilaw ang bombilya."
+              },
+              "fail": {
+                "en": "Check that the loop has no gap and that each wire touches metal.",
+                "fil": "Tiyaking walang puwang ang ikot at nakadikit sa metal ang bawat kawad."
+              }
+            }
+          ]
+        },
+        {
+          "id": "do-open",
+          "title": {
+            "en": "Open the switch",
+            "fil": "Buksan ang switch"
+          },
+          "instruction": {
+            "en": "Put a switch (or a paper clip on two thumbtacks) in the loop. Close it, then open it. Watch the bulb. In Virtual Mode, tap a switch again to flip it.",
+            "fil": "Maglagay ng switch (o paper clip sa dalawang thumbtack) sa ikot. Isara ito, tapos buksan. Bantayan ang bombilya. Sa Virtual Mode, i-tap muli ang switch para ilipat ito."
+          },
+          "materials": [
+            "switch"
+          ],
+          "bench": {
+            "circuit": "open"
+          },
+          "checks": [
+            {
+              "id": "switch-off",
+              "type": "self_report",
+              "question": {
+                "en": "The bulb goes out when the switch is open.",
+                "fil": "Namamatay ang bombilya kapag bukas ang switch."
+              },
+              "fail": {
+                "en": "Open the switch so the path is broken.",
+                "fil": "Buksan ang switch para maputol ang daanan."
+              }
+            }
+          ]
+        },
+        {
+          "id": "do-test",
+          "title": {
+            "en": "Test a coin and a plastic spoon",
+            "fil": "Subukan ang barya at plastik na kutsara"
+          },
+          "instruction": {
+            "en": "Make a gap in the loop. Bridge it with a coin, then with a plastic spoon. Does the bulb light each time?",
+            "fil": "Gumawa ng puwang sa ikot. Pagdugtungin ito gamit ang barya, tapos ang plastik na kutsara. Umiilaw ba ang bombilya sa bawat isa?"
+          },
+          "materials": [
+            "coin",
+            "plastic"
+          ],
+          "bench": {
+            "circuit": "test"
+          },
+          "checks": [
+            {
+              "id": "tested",
+              "type": "self_report",
+              "question": {
+                "en": "We tested a coin and a plastic spoon in the gap.",
+                "fil": "Sinubukan namin ang barya at plastik na kutsara sa puwang."
+              },
+              "fail": {
+                "en": "Put each test material in the gap, one at a time.",
+                "fil": "Ilagay ang bawat materyal sa puwang, isa-isa."
+              }
+            }
+          ]
+        },
+        {
+          "id": "do-series",
+          "title": {
+            "en": "Two bulbs in one loop",
+            "fil": "Dalawang bombilya sa isang ikot"
+          },
+          "instruction": {
+            "en": "Add a second bulb in the same loop, one after the other (series). Compare the brightness with one bulb. No second bulb? Fill the gap with the virtual one.",
+            "fil": "Magdagdag ng ikalawang bombilya sa parehong ikot, sunod-sunod (serye). Ihambing ang liwanag sa isang bombilya. Walang ikalawang bombilya? Gamitin ang virtual na bombilya."
+          },
+          "materials": [
+            "bulb"
+          ],
+          "bench": {
+            "circuit": "series"
+          },
+          "checks": [
+            {
+              "id": "series-dim",
+              "type": "self_report",
+              "question": {
+                "en": "Both bulbs light, and each is dimmer than one bulb alone.",
+                "fil": "Umiilaw ang dalawang bombilya, at mas madilim ang bawat isa kaysa sa isang bombilya lang."
+              },
+              "fail": {
+                "en": "Connect the bulbs one after the other in a single loop.",
+                "fil": "Ikabit ang mga bombilya nang sunod-sunod sa iisang ikot."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "observe",
+      "steps": [
+        {
+          "id": "observe-table",
+          "title": {
+            "en": "Record your results",
+            "fil": "Itala ang resulta"
+          },
+          "instruction": {
+            "en": "Write down: did the bulb light with the switch open? With the coin? With the plastic spoon? How bright were two bulbs in series?",
+            "fil": "Isulat: umilaw ba ang bombilya nang bukas ang switch? Sa barya? Sa plastik na kutsara? Gaano kaliwanag ang dalawang bombilyang naka-serye?"
+          },
+          "checks": [
+            {
+              "id": "recorded",
+              "type": "self_report",
+              "question": {
+                "en": "We wrote down every result.",
+                "fil": "Naitala namin ang bawat resulta."
+              },
+              "fail": {
+                "en": "Record what you observed.",
+                "fil": "Itala ang obserbasyon."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "explain",
+      "steps": [
+        {
+          "id": "explain-all",
+          "title": {
+            "en": "Explain your results",
+            "fil": "Ipaliwanag ang resulta"
+          },
+          "instruction": {
+            "en": "Answer the questions about what you found. Then take the circuit apart.",
+            "fil": "Sagutin ang mga tanong. Pagkatapos, kalasin ang sirkito."
+          },
+          "reflections": [
+            "refl-closed",
+            "refl-conductors",
+            "refl-series"
+          ],
+          "checks": []
+        }
+      ]
+    }
+  ],
+  "aiTeacher": {
+    "defaultHintLevel": "balanced",
+    "allowVoice": true,
+    "topicSummary": "Simple DC circuits: a closed loop with a cell, wires and a bulb; switches; conductors and insulators; two bulbs in series are dimmer",
+    "keyConcepts": [
+      "closed circuit",
+      "open circuit",
+      "current",
+      "cell or battery",
+      "conductor",
+      "insulator",
+      "switch",
+      "series circuit",
+      "short circuit"
+    ],
+    "misconceptions": [
+      "The bulb needs only one wire from the battery",
+      "Current is used up by the first bulb",
+      "Electricity fills the wires like water before it flows",
+      "Every shiny thing conducts electricity",
+      "A battery stores current rather than pushing it"
+    ]
+  },
+  "kitGuide": [
+    {
+      "item": {
+        "en": "AA batteries (pair)"
+      },
+      "estimatedCostPHP": 40
+    },
+    {
+      "item": {
+        "en": "Small flashlight bulbs or LEDs (2)"
+      },
+      "estimatedCostPHP": 30
+    },
+    {
+      "item": {
+        "en": "Aluminium foil and tape"
+      },
+      "estimatedCostPHP": 20
+    }
+  ],
+  "challenges": [
+    {
+      "id": "dark-bulb",
+      "title": {
+        "en": "Why won't Mia's bulb light?",
+        "fil": "Bakit ayaw umilaw ng bombilya ni Mia?"
+      },
+      "story": {
+        "en": "Mia's group built a circuit, but the bulb stays dark, and one of them is doing something unsafe. Find the three mistakes.",
+        "fil": "Bumuo ng sirkito ang grupo ni Mia, pero madilim pa rin ang bombilya, at may gumagawa ng hindi ligtas. Hanapin ang tatlong mali."
+      },
+      "plan": {
+        "en": "Plan: one closed loop · battery + end → wire → bulb → wire → battery − end · switch closed to test · only small batteries, never a wall socket.",
+        "fil": "Plano: isang saradong ikot · dulong + ng baterya → kawad → bombilya → kawad → dulong − ng baterya · sarado ang switch sa pagsubok · maliliit na baterya lang, hindi kailanman saksakan."
+      },
+      "scene": [
+        {
+          "id": "battery",
+          "icon": "🔋",
+          "label": {
+            "en": "Battery",
+            "fil": "Baterya"
+          },
+          "detail": {
+            "en": "Both wires are taped to the + end",
+            "fil": "Parehong kawad ay naka-tape sa dulong +"
+          }
+        },
+        {
+          "id": "switch",
+          "icon": "🔘",
+          "label": {
+            "en": "Switch",
+            "fil": "Switch"
+          },
+          "detail": {
+            "en": "Left open while they test",
+            "fil": "Iniwang bukas habang sumusubok"
+          }
+        },
+        {
+          "id": "bulb",
+          "icon": "💡",
+          "label": {
+            "en": "Bulb",
+            "fil": "Bombilya"
+          },
+          "detail": {
+            "en": "Sitting in its holder, wires attached",
+            "fil": "Nasa lalagyan, may nakakabit na kawad"
+          }
+        },
+        {
+          "id": "charger",
+          "icon": "🔌",
+          "label": {
+            "en": "Charger",
+            "fil": "Charger"
+          },
+          "detail": {
+            "en": "Plugged into the wall 'for more power'",
+            "fil": "Nakasaksak sa pader 'para mas malakas'"
+          }
+        },
+        {
+          "id": "foil",
+          "icon": "🪙",
+          "label": {
+            "en": "Foil strips",
+            "fil": "Piraso ng foil"
+          },
+          "detail": {
+            "en": "Taped neatly so they touch metal",
+            "fil": "Maayos na naka-tape para dumikit sa metal"
+          }
+        }
+      ],
+      "bugs": [
+        {
+          "id": "bug-ends",
+          "item": "battery",
+          "clue": {
+            "en": "Look at where the wires meet the battery.",
+            "fil": "Tingnan kung saan nakakabit ang kawad sa baterya."
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "en": "Use a bigger battery",
+                "fil": "Gumamit ng mas malaking baterya"
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "en": "Connect one wire to the + end and the other to the − end",
+                "fil": "Ikabit ang isang kawad sa dulong + at ang isa sa dulong −"
+              }
+            }
+          ],
+          "answer": "b",
+          "why": {
+            "en": "Current flows out of one end of the battery, around the loop and back into the other end. Two wires on the same end make no loop.",
+            "fil": "Lumalabas ang kuryente sa isang dulo ng baterya, umiikot, at bumabalik sa kabilang dulo. Walang ikot kapag nasa iisang dulo ang dalawang kawad."
+          }
+        },
+        {
+          "id": "bug-switch",
+          "item": "switch",
+          "clue": {
+            "en": "Something in the loop is breaking the path.",
+            "fil": "May bahagi ng ikot na pumuputol sa daanan."
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "en": "Close the switch to test the bulb",
+                "fil": "Isara ang switch para subukan ang bombilya"
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "en": "Take the bulb out of its holder",
+                "fil": "Alisin ang bombilya sa lalagyan"
+              }
+            }
+          ],
+          "answer": "a",
+          "why": {
+            "en": "An open switch is a gap in the loop. Close it and current can flow.",
+            "fil": "Puwang sa ikot ang bukas na switch. Isara ito para dumaloy ang kuryente."
+          }
+        },
+        {
+          "id": "bug-mains",
+          "item": "charger",
+          "clue": {
+            "en": "Someone is not following a safety rule.",
+            "fil": "May hindi sumusunod sa panuntunan sa kaligtasan."
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "en": "Unplug it: use only small batteries, never the wall socket",
+                "fil": "Hugutin ito: maliliit na baterya lang, hindi kailanman ang saksakan"
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "en": "Keep it plugged in but hold it with dry hands",
+                "fil": "Iwanang nakasaksak pero hawakan nang tuyo ang kamay"
+              }
+            }
+          ],
+          "answer": "a",
+          "why": {
+            "en": "Wall sockets carry enough electricity to injure or kill. School circuits use small batteries only.",
+            "fil": "Sapat ang kuryente sa saksakan para makasakit o makamatay. Maliliit na baterya lang ang gamit sa sirkito sa paaralan."
+          }
+        }
+      ]
+    }
+  ]
+}

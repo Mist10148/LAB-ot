@@ -35,6 +35,9 @@ import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 
 // three.js + WebXR (~1 MB) load only when a step shows the virtual bench (P8-07).
+const CircuitBuilder = lazy(() =>
+  import('@/features/circuits/CircuitBuilder').then((m) => ({ default: m.CircuitBuilder })),
+)
 const VirtualBench = lazy(
   lazyRetry(() =>
     import('@/features/virtual/VirtualBench').then((m) => ({ default: m.VirtualBench })),
@@ -170,7 +173,12 @@ export function PlayerPage() {
   const hasVirtualPart = stepMaterials.some(
     (m) => progress.virtual.includes(m) && !NON_SOURCE.has(m),
   )
-  const showBench = isVirtual || (hasVirtualPart && (colorRegions.length > 0 || !lesson.colorGuide))
+  // Circuit lessons use the circuit board instead of the pouring bench, on their circuit steps.
+  const circuitGoal = step.bench?.circuit
+  const circuitLesson = P.steps.some((s) => s.bench?.circuit)
+  const showBench = circuitLesson
+    ? !!circuitGoal && (isVirtual || hasVirtualPart)
+    : isVirtual || (hasVirtualPart && (colorRegions.length > 0 || !lesson.colorGuide))
   const needsCheck = step.checks.length > 0
 
   async function onCheck() {
@@ -365,13 +373,26 @@ export function PlayerPage() {
                   </div>
                 }
               >
-                <VirtualBench
-                  key={step.id}
-                  cups={cups}
-                  sources={sources}
-                  balloon={!lesson.colorGuide ? { inflated: balloonInflated } : undefined}
-                  onPour={onPour}
-                />
+                {circuitGoal ? (
+                  <CircuitBuilder
+                    key={step.id}
+                    storeKey={session.id}
+                    goal={circuitGoal}
+                    onGoal={() => {
+                      // The solver confirms the goal: tick this step's self-reports.
+                      for (const c of step.checks)
+                        if (c.type === 'self_report') actions.setSelfReport(c.id, true)
+                    }}
+                  />
+                ) : (
+                  <VirtualBench
+                    key={step.id}
+                    cups={cups}
+                    sources={sources}
+                    balloon={!lesson.colorGuide ? { inflated: balloonInflated } : undefined}
+                    onPour={onPour}
+                  />
+                )}
               </Suspense>
             )}
           </div>

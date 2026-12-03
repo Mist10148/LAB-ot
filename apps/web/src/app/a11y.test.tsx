@@ -16,6 +16,7 @@ import { MissionsPage } from '@/pages/MissionsPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { AlmanacPage } from '@/pages/AlmanacPage'
 import { GamesPage } from '@/pages/GamesPage'
+import { KitChallengePage } from '@/pages/KitChallengePage'
 
 const routes = [
   { path: '/', element: <HomePage /> },
@@ -29,6 +30,7 @@ const routes = [
   { path: '/builder', element: <BuilderPage /> },
   { path: '/games', element: <GamesPage /> },
   { path: '/games/:gameId', element: <GamesPage /> },
+  { path: '/kit', element: <KitChallengePage /> },
   { path: '/almanac', element: <AlmanacPage /> },
 ]
 
@@ -56,6 +58,8 @@ describe('accessibility (axe)', () => {
     '/games',
     '/games/safe-or-not',
     '/games/colour-detective',
+    '/games/never-mix',
+    '/kit',
     '/almanac',
     '/lessons/magnet-properties',
   ])('%s has no axe violations', async (path) => {

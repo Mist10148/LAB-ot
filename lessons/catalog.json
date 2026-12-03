@@ -123,7 +123,7 @@
       "optional": ["switch", "tape"],
       "competency": { "en": "Assemble and draw a simple circuit using batteries, wires, switch, and bulb (G5 Q3)" },
       "summary": { "en": "Connect a battery, wires, and a bulb so the bulb lights up." },
-      "hasLesson": false
+      "hasLesson": true
     },
     {
       "id": "conductors-insulators",

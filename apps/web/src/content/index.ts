@@ -10,6 +10,7 @@ import solubilityRate from '@content/solubility-rate/lesson.json'
 import separatingMixtures from '@content/separating-mixtures/lesson.json'
 import magnetProperties from '@content/magnet-properties/lesson.json'
 import refractionWater from '@content/refraction-water/lesson.json'
+import simpleCircuits from '@content/simple-circuits/lesson.json'
 import missionsJson from '@content/missions.json'
 import miniGamesJson from '@content/minigames.json'
 import almanacJson from '@content/almanac.json'
@@ -39,6 +40,7 @@ const bundled = [
   separatingMixtures,
   magnetProperties,
   refractionWater,
+  simpleCircuits,
 ] as unknown as Lesson[]
 /** Bundled lessons plus the teacher's custom lessons from this device (P7-16). */
 export const lessons: Lesson[] = [...bundled]

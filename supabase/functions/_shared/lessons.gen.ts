@@ -873,6 +873,159 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
       }
     }
   },
+  "simple-circuits": {
+    "version": 1,
+    "stages": [
+      {
+        "stage": "prepare",
+        "steps": [
+          {
+            "id": "prep-parts",
+            "checks": [
+              {
+                "type": "ack",
+                "safetyNote": "no-mains"
+              },
+              {
+                "type": "ack",
+                "safetyNote": "bad-battery"
+              },
+              {
+                "type": "self_report"
+              }
+            ],
+            "safetyNotes": [
+              "no-mains",
+              "bad-battery"
+            ]
+          }
+        ]
+      },
+      {
+        "stage": "predict",
+        "steps": [
+          {
+            "id": "predict-all",
+            "checks": []
+          }
+        ]
+      },
+      {
+        "stage": "do",
+        "steps": [
+          {
+            "id": "do-closed",
+            "checks": [
+              {
+                "type": "ack",
+                "safetyNote": "no-short"
+              },
+              {
+                "type": "self_report"
+              }
+            ],
+            "safetyNotes": [
+              "no-short"
+            ]
+          },
+          {
+            "id": "do-open",
+            "checks": [
+              {
+                "type": "self_report"
+              }
+            ]
+          },
+          {
+            "id": "do-test",
+            "checks": [
+              {
+                "type": "self_report"
+              }
+            ]
+          },
+          {
+            "id": "do-series",
+            "checks": [
+              {
+                "type": "self_report"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "stage": "observe",
+        "steps": [
+          {
+            "id": "observe-table",
+            "checks": [
+              {
+                "type": "self_report"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "stage": "explain",
+        "steps": [
+          {
+            "id": "explain-all",
+            "checks": []
+          }
+        ]
+      }
+    ],
+    "predictions": [
+      {
+        "id": "pred-switch",
+        "type": "choice",
+        "answer": "no"
+      },
+      {
+        "id": "pred-conduct",
+        "type": "choice",
+        "answer": "coin"
+      },
+      {
+        "id": "pred-series",
+        "type": "choice",
+        "answer": "dimmer"
+      }
+    ],
+    "reflections": [
+      {
+        "id": "refl-closed",
+        "type": "multi",
+        "answer": [
+          "loop"
+        ]
+      },
+      {
+        "id": "refl-conductors",
+        "type": "multi",
+        "answer": [
+          "coin",
+          "foil"
+        ]
+      },
+      {
+        "id": "refl-series",
+        "type": "multi",
+        "answer": [
+          "shared"
+        ]
+      }
+    ],
+    "safety": {
+      "notes": {
+        "no-mains": {},
+        "no-short": {},
+        "bad-battery": {}
+      }
+    }
+  },
   "solubility-rate": {
     "version": 1,
     "stages": [

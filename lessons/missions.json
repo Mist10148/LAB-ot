@@ -119,7 +119,21 @@
           "after": ["m-refraction"],
           "story": { "en": "Ana says her pencil looks perfectly straight in water. What did she miss?", "fil": "Sabi ni Ana, tuwid na tuwid ang lapis niya sa tubig. Ano ang nakaligtaan niya?" }
         },
-        { "id": "m-circuits", "kind": "soon", "catalogId": "simple-circuits" },
+        {
+          "id": "m-circuits",
+          "kind": "lesson",
+          "lessonId": "simple-circuits",
+          "after": ["m-magnets"],
+          "story": { "en": "The barangay hall lost power, and the flashlight won't turn on. Can your group work out how a circuit lights a bulb?", "fil": "Nawalan ng kuryente sa barangay hall, at ayaw umilaw ng flashlight. Kaya ba ng grupo ninyong alamin kung paano pinapailaw ng sirkito ang bombilya?" }
+        },
+        {
+          "id": "m-circuits-bug",
+          "kind": "bughunt",
+          "lessonId": "simple-circuits",
+          "challengeId": "dark-bulb",
+          "after": ["m-circuits"],
+          "story": { "en": "Mia's bulb stays dark, and someone is doing something unsafe. Spot what went wrong.", "fil": "Madilim pa rin ang bombilya ni Mia, at may gumagawa ng hindi ligtas. Hanapin ang mali." }
+        },
         { "id": "m-mirror", "kind": "soon", "catalogId": "mirror-reflection" }
       ]
     }

@@ -124,7 +124,10 @@
           "type": "object",
           "additionalProperties": false,
           "description": "Virtual bench behaviour for this step",
-          "properties": { "inflates": { "type": "boolean", "description": "Once this step's virtual action is done, the balloon stays inflated" } }
+          "properties": {
+            "inflates": { "type": "boolean", "description": "Once this step's virtual action is done, the balloon stays inflated" },
+            "circuit": { "enum": ["closed", "open", "test", "series", "parallel"], "description": "Show the circuit board; the DC solver checks this goal (simple-circuits)" }
+          }
         },
         "instruction": { "$ref": "#/definitions/lstr" },
         "materials": { "type": "array", "items": { "type": "string" } },

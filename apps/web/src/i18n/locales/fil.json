@@ -630,5 +630,32 @@
     "cat_material": "Materyal",
     "cat_food": "Pagkain",
     "short": "{{n}} materyal ang naipon"
+  },
+  "circuit": {
+    "tools": "Mga piyesa",
+    "board": "Circuit board",
+    "gap": "Puwang {{from}} hanggang {{to}}",
+    "empty": "walang laman",
+    "clear": "Burahin",
+    "closed": "sarado",
+    "opened": "bukas",
+    "bulbOn": "umiilaw",
+    "bulbOff": "madilim",
+    "part_wire": "Kawad",
+    "part_cell": "Baterya",
+    "part_bulb": "Bombilya",
+    "part_switch": "Switch",
+    "part_coin": "Barya",
+    "part_plastic": "Plastik na kutsara",
+    "part_remove": "Alisin",
+    "start": "Pumili ng piyesa, tapos i-tap ang puwang sa pagitan ng dalawang tuldok. I-tap muli ang baterya para baligtarin, o ang switch para ilipat.",
+    "open": "Walang kuryente: hindi pa sarado ang ikot.",
+    "lit": "Dumadaloy ang kuryente. Umiilaw na bombilya: {{n}}.",
+    "short": "Short circuit! Nilalaktawan ng kuryente ang bombilya, at iinit ang totoong baterya. Alisin ang kawad na diretsong nakakabit sa baterya.",
+    "goal_closed": "Sarado ang ikot at umiilaw ang bombilya.",
+    "goal_open": "Bukas ang switch, kaya putol ang daanan at madilim ang bombilya.",
+    "goal_test": "Magandang pagsubok: ihambing ang nangyayari sa barya at sa plastik na kutsara.",
+    "goal_series": "Dalawang bombilyang naka-serye: iisang kuryente ang dumaraan sa dalawa, kaya mas madilim ang bawat isa.",
+    "goal_parallel": "Dalawang bombilyang naka-parallel: buong baterya ang natatanggap ng bawat isa, kaya parehong maliwanag."
   }
 }

@@ -630,5 +630,32 @@
     "cat_material": "Material",
     "cat_food": "Food",
     "short": "{{n}} materials collected"
+  },
+  "circuit": {
+    "tools": "Parts",
+    "board": "Circuit board",
+    "gap": "Gap {{from}} to {{to}}",
+    "empty": "empty",
+    "clear": "Clear",
+    "closed": "closed",
+    "opened": "open",
+    "bulbOn": "glowing",
+    "bulbOff": "dark",
+    "part_wire": "Wire",
+    "part_cell": "Battery",
+    "part_bulb": "Bulb",
+    "part_switch": "Switch",
+    "part_coin": "Coin",
+    "part_plastic": "Plastic spoon",
+    "part_remove": "Remove",
+    "start": "Choose a part, then tap a gap between two dots. Tap a battery again to turn it around, or a switch to flip it.",
+    "open": "No current: the loop is not closed yet.",
+    "lit": "Current flows. Bulbs glowing: {{n}}.",
+    "short": "Short circuit! Current skips the bulb, and a real battery would get hot. Remove the wire that goes straight across the battery.",
+    "goal_closed": "The loop is closed and the bulb glows.",
+    "goal_open": "The switch is open, so the path is broken and the bulb is dark.",
+    "goal_test": "Good test: compare what happens with the coin and with the plastic spoon.",
+    "goal_series": "Two bulbs in series: the same current flows through both, so each is dimmer.",
+    "goal_parallel": "Two bulbs in parallel: each gets the full battery, so both stay bright."
   }
 }
