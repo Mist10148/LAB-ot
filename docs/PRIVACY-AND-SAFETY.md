@@ -2,7 +2,7 @@
 
 Sinag Lab is used by minors, in classrooms, with a camera pointed at real materials. This document sets the rules for **data privacy**, **AI safety**, and **lab safety**, and shows how they align with Philippine law and DepEd policy.
 
-> Related: [DATA-MODEL](DATA-MODEL.md) · [AI-TEACHER §9](AI-TEACHER.md#9-guardrails) · [TESTING-AND-EVALUATION §6](TESTING-AND-EVALUATION.md)
+> Related: [DATA-MODEL](DATA-MODEL.md) · [AI-LAB-GUIDE §9](AI-LAB-GUIDE.md#9-guardrails) · [TESTING-AND-EVALUATION §6](TESTING-AND-EVALUATION.md)
 
 > **Note:** This is a project design document, not legal advice. Policy summaries come from official texts where available and from news coverage otherwise (marked "verify"). Check the official issuances before a real deployment.
 
@@ -30,9 +30,9 @@ Sinag Lab is used by minors, in classrooms, with a camera pointed at real materi
 | Group name (chosen by students) | Yes | Identifies a group; must **not** contain full names (UI warns) |
 | Student names, birthdays, LRN | **No** | Not needed |
 | Process events (checks, hints, predictions) | Yes | Assessment |
-| Student questions to the AI Teacher (text) | Yes, in events | Lets the teacher see misconceptions |
+| Student questions to the AI Lab Guide (text) | Yes, in events | Lets the teacher see misconceptions |
 | Camera video | **No** (processed on device, not stored) | — |
-| Camera frames sent to AI | Only on **Ask/Check**, cropped and downscaled, not stored | The AI Teacher needs to see the setup |
+| Camera frames sent to AI | Only on **Ask/Check**, cropped and downscaled, not stored | The AI Lab Guide needs to see the setup |
 | Faces / biometrics | **No** | Prohibited by policy and design |
 | Location, contacts, device IDs | **No** | Not needed |
 | Challenge Mode progress (points, medals, science days, colour journal) | **On the device only** | Computed from local events; never uploaded |
@@ -49,7 +49,7 @@ Sinag Lab is used by minors, in classrooms, with a camera pointed at real materi
 
 ### 2.3 Student-facing transparency
 
-On first launch, and whenever the AI Teacher is opened, students see:
+On first launch, and whenever the AI Lab Guide is opened, students see:
 
 > "Sinag uses the camera to see your experiment. Pictures stay on this phone. When you ask Sinag a question, a small picture of your table (not your face) is sent to an AI to help answer. Sinag is an AI, not a person. Always follow your teacher."
 
@@ -75,8 +75,8 @@ The game layer follows children's design guidance [R79] and the rules in [ASSESS
 | Inappropriate content | Provider safety filters on; scope restricted to the lesson; reply length cap |
 | Over-reliance | AI is presented as a lab partner, not a teacher replacement; hints are logged and visible to the teacher |
 | Disclosure | AI replies are clearly labelled "Sinag (AI)". Use of AI is disclosed in [CREDITS](../CREDITS.md) |
-| Prompt injection | Student text is sent as data, not instructions; the system prompt is built from cleaned lesson fields; red-team prompts test it ([AI-TEACHER §9](AI-TEACHER.md#9-guardrails)) |
-| Second opinion overriding rules | The second opinion is advice only: never offered for unsafe results, never changes a rule result or score ([AI-TEACHER §11](AI-TEACHER.md#11-second-opinion-on-colour-checks)) |
+| Prompt injection | Student text is sent as data, not instructions; the system prompt is built from cleaned lesson fields; red-team prompts test it ([AI-LAB-GUIDE §9](AI-LAB-GUIDE.md#9-guardrails)) |
+| Second opinion overriding rules | The second opinion is advice only: never offered for unsafe results, never changes a rule result or score ([AI-LAB-GUIDE §11](AI-LAB-GUIDE.md#11-second-opinion-on-colour-checks)) |
 
 ## 4. Lab safety rules (all lessons)
 

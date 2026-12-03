@@ -13,7 +13,7 @@
 | Event | Code 99: CSS Hackathon 2027 |
 | Track | EdTech (Educational Technology), with AI & Automation components |
 | Owners | Product lead (all roles review) |
-| Related docs | [ARCHITECTURE](ARCHITECTURE.md) · [PHASE-TASKS](PHASE-TASKS.md) · [LESSON-SPEC](LESSON-SPEC.md) · [AI-TEACHER](AI-TEACHER.md) · [ASSESSMENT](ASSESSMENT.md) |
+| Related docs | [ARCHITECTURE](ARCHITECTURE.md) · [PHASE-TASKS](PHASE-TASKS.md) · [LESSON-SPEC](LESSON-SPEC.md) · [AI-LAB-GUIDE](AI-LAB-GUIDE.md) · [ASSESSMENT](ASSESSMENT.md) |
 
 ### Revision history
 
@@ -33,7 +33,7 @@ Sinag Lab is a **mobile-first Progressive Web App (PWA)** that works as an **AI 
 3. **Checks the students' real, hands-on work step by step** and points out missing, wrong, or unsafe setups.
 4. **Predicts results and shows safety warnings** before the students continue.
 5. **Fills gaps with virtual materials** when a real one is missing, so the experiment goes on instead of being skipped.
-6. Provides an **AI Teacher** students can talk or chat with. The AI Teacher sees the group's actual setup and replies in **English, Filipino, or Hiligaynon**.
+6. Provides an **AI Lab Guide** students can talk or chat with. The AI Lab Guide sees the group's actual setup and replies in **English, Filipino, or Hiligaynon**.
 7. **Records a process-based assessment** that the teacher can view on a dashboard.
 
 The same lesson works in four modes, so it fits whatever the school has: **Full Kit**, **Improvised**, **Paper**, and **Virtual**.
@@ -95,7 +95,7 @@ Develop a mobile AI lab assistant that lets students in under-resourced Philippi
 | O2 | Build step-by-step verification that detects incorrect or incomplete setups. | Step-verification accuracy on scripted test runs |
 | O3 | Implement result prediction and safety warnings before the experiment proceeds. | Every safety-critical step has a warning; predictions match the lesson key |
 | O4 | Implement mixed-reality support that combines real and virtual materials. | "Fill the gap" works for each optional material in the module |
-| O5 | Build an AI Teacher (voice and chat) that answers based on the student's actual setup. | Rubric-rated answer relevance; Socratic behavior checks |
+| O5 | Build an AI Lab Guide (voice and chat) that answers based on the student's actual setup. | Rubric-rated answer relevance; Socratic behavior checks |
 | O6 | Create a process-based assessment and teacher dashboard aligned with DepEd competencies. | Dashboard shows per-group process scores mapped to competencies |
 | O7 | Support English, Filipino, and Hiligaynon, offline use, and low-end Android phones. | Device test matrix; offline lesson completion |
 | O8 | Measure learning impact with a small pre-test/post-test study. | Normalized gain *g* and effect size |
@@ -107,7 +107,7 @@ Develop a mobile AI lab assistant that lets students in under-resourced Philippi
 2. One complete, polished experiment (red-cabbage pH) that runs end to end in **Full Kit**, **Improvised**, and **Virtual** modes.
 3. Live camera recognition with AR labels, step verification, a safety warning, and a prediction.
 4. A **"fill the gap"** moment: a missing material is added virtually.
-5. An AI Teacher conversation, by voice and by chat, that refers to what the camera sees, including one exchange in Filipino or Hiligaynon.
+5. An AI Lab Guide conversation, by voice and by chat, that refers to what the camera sees, including one exchange in Filipino or Hiligaynon.
 6. A teacher dashboard showing the recorded process assessment.
 7. An installable build (APK plus web build) and complete documentation.
 
@@ -115,7 +115,7 @@ Develop a mobile AI lab assistant that lets students in under-resourced Philippi
 
 - A full curriculum. Only one or two modules are built; others are on the roadmap.
 - Native iOS AR. iOS falls back to marker-based or plain 3D views.
-- Replacing the teacher. The AI Teacher supports the teacher; it does not grade high-stakes exams or make final decisions about students.
+- Replacing the teacher. The AI Lab Guide supports the teacher; it does not grade high-stakes exams or make final decisions about students.
 - Face recognition, student identification by camera, or any biometric feature.
 - Continuous video action recognition. We verify the setup **at checkpoints** instead.
 - Hazardous experiments. Lessons use only household-safe materials or teacher-handled steps.
@@ -180,7 +180,7 @@ Stories are grouped by user. Each one links to the functional requirements in §
 | US-04 | predict what will happen before we do it | we think like scientists | FR-30, FR-31 |
 | US-05 | get a safety warning before a risky step | we stay safe | FR-32–FR-34 |
 | US-06 | add a missing material virtually | we don't have to skip the experiment | FR-40–FR-43 |
-| US-07 | ask the AI Teacher a question by voice while our hands are busy | we don't need to stop and type | FR-50–FR-58 |
+| US-07 | ask the AI Lab Guide a question by voice while our hands are busy | we don't need to stop and type | FR-50–FR-58 |
 | US-08 | get hints instead of answers | we still figure it out ourselves | FR-53 |
 | US-09 | use the app in Hiligaynon or Filipino | we understand the instructions | FR-100–FR-103 |
 | US-10 | keep going with the lesson when the internet drops | we can finish the experiment | FR-110–FR-114 |
@@ -198,7 +198,7 @@ Stories are grouped by user. Each one links to the functional requirements in §
 | UT-03 | see the most common mistakes in the class | I can address misconceptions | FR-74 |
 | UT-04 | see each group's process score mapped to DepEd competencies | I can assess process, not just answers | FR-75, FR-76 |
 | UT-05 | export scores to a spreadsheet | I can record grades | FR-77 |
-| UT-06 | set the AI Teacher's language and hint level per lesson | it fits my class | FR-56, FR-81 |
+| UT-06 | set the AI Lab Guide's language and hint level per lesson | it fits my class | FR-56, FR-81 |
 | UT-07 | create a new experiment without coding | I can adapt to my curriculum | FR-80–FR-84 |
 | UT-08 | print a low-cost kit list | I can prepare improvised materials | FR-120, FR-121 |
 
@@ -239,7 +239,7 @@ flowchart TD
     M -->|Yes| F
     M -->|No| N[Observe and explain results]
     N --> O[Summary: stars and process feedback]
-    F -.->|Anytime| T[Ask AI Teacher by voice or chat]
+    F -.->|Anytime| T[Ask AI Lab Guide by voice or chat]
 ```
 
 ### 7.2 Step-by-step narrative (red-cabbage pH, Improvised Mode)
@@ -252,23 +252,23 @@ flowchart TD
 6. **Safety.** The step card shows: *"Use only a few drops. Do not taste. Wipe spills."*
 7. **Do and check.** They add the juice and tap **Check my step**. The camera confirms the cup is present and reads the liquid's color against the white card: "red-pink, acidic range (about pH 2–3)". Their prediction was correct, so they earn a star.
 8. **Fill the gap.** For baking soda, the app overlays a virtual cup and shows the predicted green-blue color.
-9. **Ask.** A student asks by voice in Hiligaynon: *"Ngaa wala nagbag-o ang kolor?"* ("Why didn't the color change?"). The AI Teacher sees that the soap cup has too little extract and responds with a guiding question.
+9. **Ask.** A student asks by voice in Hiligaynon: *"Ngaa wala nagbag-o ang kolor?"* ("Why didn't the color change?"). The AI Lab Guide sees that the soap cup has too little extract and responds with a guiding question.
 10. **Explain.** At the end, the group arranges the cups from acidic to basic and answers two short reflection questions.
 11. **Teacher view.** Ma'am Liza's dashboard shows that Group 3 completed the lesson with 1 self-correction, 4 of 5 correct predictions, and all safety steps confirmed.
 
 ### 7.3 Teacher journey
 
 1. **Set up the class.** Sign in, then **Create class** (grade and section). The app generates a join code.
-2. **Assign a lesson.** Choose the lesson, the allowed modes, the AI Teacher language, the hint level, and whether voice is allowed.
+2. **Assign a lesson.** Choose the lesson, the allowed modes, the AI Lab Guide language, the hint level, and whether voice is allowed.
 3. **Monitor.** A live grid shows each group's status (on track, stuck, or safety flag) and its current step.
-4. **Intervene.** Tap a "stuck" group to see its last checks and its questions to the AI Teacher.
+4. **Intervene.** Tap a "stuck" group to see its last checks and its questions to the AI Lab Guide.
 5. **Review.** After class, check process scores, common mistakes, and competency coverage, then export a CSV.
 
 ---
 
 ## 8. Lab modes: one lesson, any school
 
-Every lesson is written once and runs in up to four modes. The mode decides **where the materials come from**. The steps, predictions, safety checks, AI Teacher, and assessment stay the same.
+Every lesson is written once and runs in up to four modes. The mode decides **where the materials come from**. The steps, predictions, safety checks, AI Lab Guide, and assessment stay the same.
 
 | Mode | For schools that have… | What the camera does | Example (red-cabbage pH) |
 |------|------------------------|----------------------|--------------------------|
@@ -312,7 +312,7 @@ flowchart LR
 - Almost every school has pen and paper, so Paper Mode reaches students who have nothing else.
 - It is more hands-on than tapping a screen because students physically create the setup.
 - It teaches a real curriculum skill: **drawing and reading scientific diagrams**. MATATAG Grade 5 asks learners to "assemble *and draw* a simple circuit" [R11].
-- It reuses the same recognition, simulation, AI Teacher, and assessment, so it adds value without much extra complexity.
+- It reuses the same recognition, simulation, AI Lab Guide, and assessment, so it adds value without much extra complexity.
 
 ### 8.4 Challenge Mode (light gamification)
 
@@ -385,16 +385,16 @@ Priority uses MoSCoW: **M** = Must (needed for the hackathon MVP), **S** = Shoul
 | FR-43 | Virtual Mode runs the full experiment with only virtual materials (AR on desk, or a plain 3D fallback). | M |
 | FR-44 | The assessment records which materials were real and which were virtual. | M |
 
-### 9.6 AI Teacher
+### 9.6 AI Lab Guide
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | FR-50 | Students can ask questions anytime by **chat** (typing). | M |
 | FR-51 | Students can ask by **voice** (push-to-talk). Answers can be read aloud. | M |
-| FR-52 | When a question is asked or "Check" is tapped, the AI Teacher receives **context**: the current camera frame (downscaled), the current lesson step, detected objects, failed rule checks, and the selected language. | M |
-| FR-53 | The AI Teacher follows a **hint ladder**: guiding question → hint → worked explanation. It does not give quiz answers. | M |
-| FR-54 | The AI Teacher replies in **English, Filipino, or Hiligaynon**, matching the student's language or the teacher's setting. | M |
-| FR-55 | When offline, the AI Teacher falls back to **prepared hints** stored in the lesson file. | M |
+| FR-52 | When a question is asked or "Check" is tapped, the AI Lab Guide receives **context**: the current camera frame (downscaled), the current lesson step, detected objects, failed rule checks, and the selected language. | M |
+| FR-53 | The AI Lab Guide follows a **hint ladder**: guiding question → hint → worked explanation. It does not give quiz answers. | M |
+| FR-54 | The AI Lab Guide replies in **English, Filipino, or Hiligaynon**, matching the student's language or the teacher's setting. | M |
+| FR-55 | When offline, the AI Lab Guide falls back to **prepared hints** stored in the lesson file. | M |
 | FR-56 | Teachers set per-lesson AI options: language, hint level (strict / balanced / supportive), and voice on or off. | S |
 | FR-57 | Hands-free voice mode (wake by tap-and-hold or a large button; no always-on listening). | S |
 | FR-58 | The AI provider and model are configured by environment variables through a provider-agnostic adapter (default: Gemini Flash; alternative: Claude). | M |
@@ -496,7 +496,7 @@ Design: [EXPERIMENT-FINDER](EXPERIMENT-FINDER.md) · Catalog: [EXPERIMENT-CATALO
 | NFR-04 | Performance | Detection model size | ≤ 6 MB (quantized, 320 px input) |
 | NFR-05 | Performance | Detection latency per inference on a mid-range phone | ≤ 150 ms (WebGPU) / ≤ 400 ms (WASM) |
 | NFR-06 | Performance | "Check my step" result (offline rules) | ≤ 1.5 s |
-| NFR-07 | Performance | AI Teacher first response (online, streaming) | ≤ 4 s to first words on 4G |
+| NFR-07 | Performance | AI Lab Guide first response (online, streaming) | ≤ 4 s to first words on 4G |
 | NFR-08 | Performance | First load of the app shell on 4G | ≤ 5 s; later loads ≤ 2 s from cache |
 | NFR-09 | Size | Total offline cache for one lesson (shell + model + 3D assets) | ≤ 25 MB |
 | NFR-10 | Offline | All non-AI features work with no network | 100% of lesson steps completable offline |
@@ -530,7 +530,7 @@ Design: [EXPERIMENT-FINDER](EXPERIMENT-FINDER.md) · Catalog: [EXPERIMENT-CATALO
 - Step verification with rule checks and pH color reading (FR-20–22, FR-24).
 - Predictions and safety warnings (FR-30–33).
 - Fill the gap with at least one virtual material (FR-40–44).
-- AI Teacher with chat and push-to-talk voice, context-aware, hint ladder, offline hints, swappable provider (FR-50–55, FR-58).
+- AI Lab Guide with chat and push-to-talk voice, context-aware, hint ladder, offline hints, swappable provider (FR-50–55, FR-58).
 - Teacher dashboard: class, join code, live status, process scores (FR-70–72, FR-75).
 - Group-based process assessment with event logging and offline sync.
 - APK (Trusted Web Activity) and web build. Complete documentation.
@@ -551,7 +551,7 @@ Design: [EXPERIMENT-FINDER](EXPERIMENT-FINDER.md) · Catalog: [EXPERIMENT-CATALO
 | Next | Full lesson builder (FR-80–84); more chemistry lessons (density, solubility, chemical vs physical change); PPE detection |
 | Later | Biology lessons (microscope-free cell models, plant transpiration); physics (pendulum, simple machines) using phone sensors |
 | Later | Teacher community lesson library; division-level reports; more languages (Cebuano, Waray, Ilocano) |
-| Research | On-device small language model for fully offline AI Teacher; Hiligaynon speech recognition |
+| Research | On-device small language model for fully offline AI Lab Guide; Hiligaynon speech recognition |
 
 ---
 
@@ -567,8 +567,8 @@ Design: [EXPERIMENT-FINDER](EXPERIMENT-FINDER.md) · Catalog: [EXPERIMENT-CATALO
 | pH range accuracy with reference card | ≥ 85% | 5 known solutions × 3 lighting conditions |
 | Lesson completion rate (pilot groups) | ≥ 80% complete the lesson | Event logs |
 | Offline completion | 100% of steps offline | Airplane-mode test |
-| AI Teacher grounded answers | ≥ 80% of answers reference the actual setup correctly | Rubric rating of 30 sampled conversations |
-| AI Teacher Socratic compliance | ≥ 90% of first replies are guiding questions/hints, not direct answers | Same sample |
+| AI Lab Guide grounded answers | ≥ 80% of answers reference the actual setup correctly | Rubric rating of 30 sampled conversations |
+| AI Lab Guide Socratic compliance | ≥ 90% of first replies are guiding questions/hints, not direct answers | Same sample |
 
 ### 12.2 Learning and classroom impact (pilot)
 
@@ -614,7 +614,7 @@ Design: [EXPERIMENT-FINDER](EXPERIMENT-FINDER.md) · Catalog: [EXPERIMENT-CATALO
 | Dependency | Used for | Fallback |
 |------------|----------|----------|
 | Supabase (Auth, Postgres, Edge Functions) | Accounts, data, AI proxy | Local-only mode (IndexedDB) for demo |
-| Gemini API (default) / Anthropic API (alternative) | AI Teacher | Switch provider via env; offline prepared hints |
+| Gemini API (default) / Anthropic API (alternative) | AI Lab Guide | Switch provider via env; offline prepared hints |
 | Roboflow Universe datasets | Training data | Own photos + labelling |
 | ONNX Runtime Web | In-browser inference | WASM backend when WebGPU missing |
 | Web Speech API | Voice input/output | Typed chat; pre-generated audio clips |
@@ -631,7 +631,7 @@ Design: [EXPERIMENT-FINDER](EXPERIMENT-FINDER.md) · Catalog: [EXPERIMENT-CATALO
 | K4 | WebXR not available on demo phone | Medium | Medium | Marker-mat AR fallback, then plain 3D view; test devices early |
 | K5 | Voice recognition fails (offline / Filipino) | Medium | Medium | Typed chat always available; test `fil-PH` on real devices |
 | K6 | No Hiligaynon TTS voice | High | Low | Show text; pre-generated clips for fixed lesson text |
-| K7 | AI Teacher gives answers away or hallucinates | Medium | Medium | System prompt with hint ladder; grounding in rule-check results; answer keys excluded from AI context; output length limits |
+| K7 | AI Lab Guide gives answers away or hallucinates | Medium | Medium | System prompt with hint ladder; grounding in rule-check results; answer keys excluded from AI context; output length limits |
 | K8 | AI free-tier rate limits during demo | Medium | High | Per-group rate limit; cache demo answers; offline hints; switch provider by env |
 | K9 | Privacy concerns (minors on camera) | Medium | High | No faces sent; crop to work area; no student names; consent forms for pilot |
 | K10 | Scope too large for the timeline | High | High | Strict MVP cut-line; stretch items isolated behind feature flags |
@@ -663,7 +663,7 @@ Delivery is organized into phases in [PHASE-TASKS.md](PHASE-TASKS.md):
 | P1 | App shell | Installable, offline, multilingual PWA skeleton |
 | P2 | Computer vision | Trained detector running in browser with AR labels |
 | P3 | Lesson engine + red-cabbage module | Complete experiment flow in Full Kit/Improvised modes |
-| P4 | AI Teacher | Context-aware chat and voice |
+| P4 | AI Lab Guide | Context-aware chat and voice |
 | P5 | Virtual Mode and fill the gap | Mixed reality working |
 | P6 | Assessment and dashboard | Teacher sees process scores |
 | — | **MVP cut-line** | Everything above is required for Demo Day |

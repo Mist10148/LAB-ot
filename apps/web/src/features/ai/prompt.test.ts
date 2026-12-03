@@ -119,7 +119,7 @@ describe('clean', () => {
   })
 })
 
-describe('output format in the prompt (AI-TEACHER §5.1)', () => {
+describe('output format in the prompt (AI-LAB-GUIDE §5.1)', () => {
   it('asks for the shape of the current rung', () => {
     const rung2 = buildSystemPrompt(payload({ hintsUsedThisStep: 5, hintLevel: 'balanced' }))
     expect(rung2).toContain('OUTPUT FORMAT')

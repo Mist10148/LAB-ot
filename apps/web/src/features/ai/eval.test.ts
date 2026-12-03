@@ -1,4 +1,4 @@
-// Tests for the AI Teacher eval checks and scenario file (P4-14).
+// Tests for the AI Lab Guide eval checks and scenario file (P4-14).
 import { describe, expect, it } from 'vitest'
 import {
   countSentences,
@@ -81,7 +81,7 @@ describe('scenario file', () => {
   })
 })
 
-describe('output format (AI-TEACHER §5.1)', () => {
+describe('output format (AI-LAB-GUIDE §5.1)', () => {
   it('accepts the light format each rung asks for', () => {
     expect(formatProblems('Nice careful work!\nWhat colour is cup A now?')).toEqual([])
     expect(

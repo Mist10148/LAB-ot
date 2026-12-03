@@ -2,7 +2,7 @@
 
 **An AI lab partner for Philippine science classrooms: real experiments, any school.**
 
-Sinag Lab is a mobile-first Progressive Web App. Students point one phone camera at their experiment, and the app **recognizes the materials**, **checks their real hands-on work step by step**, **warns about safety and predicts results before they proceed**, and lets them **talk to an AI Teacher** in English, Filipino, or Hiligaynon. Teachers get a **process-based assessment** of how every group worked.
+Sinag Lab is a mobile-first Progressive Web App. Students point one phone camera at their experiment, and the app **recognizes the materials**, **checks their real hands-on work step by step**, **warns about safety and predicts results before they proceed**, and lets them **talk to an AI Lab Guide** in English, Filipino, or Hiligaynon. Teachers get a **process-based assessment** of how every group worked.
 
 It works with a full lab kit, improvised household materials, a drawing on paper, or nothing at all.
 
@@ -42,7 +42,7 @@ Sources and details: [docs/PRD.md §3](docs/PRD.md#3-problem) · [docs/REFERENCE
 - **Step-by-step verification** of real work with "Check my step". Rule checks cover presence, count, color, order, and safety.
 - **Color reading with a white reference card** for the pH experiment. Results are reported as honest pH *ranges*.
 - **Predict before it happens:** students commit to a prediction, and safety warnings appear before risky steps.
-- **AI Teacher (voice and chat)** that sees the actual setup, asks guiding questions instead of giving answers, and replies in EN, FIL, or HIL in a short, **structured format** (a guiding question, a "Try this:" hint, or a bolded idea with bullets and a "Check:" question), rendered safely and read aloud cleanly. It falls back to prepared hints when offline.
+- **AI Lab Guide (voice and chat)** that sees the actual setup, asks guiding questions instead of giving answers, and replies in EN, FIL, or HIL in a short, **structured format** (a guiding question, a "Try this:" hint, or a bolded idea with bullets and a "Check:" question), rendered safely and read aloud cleanly. It falls back to prepared hints when offline.
 - **Process-based assessment** covering safety, procedure, predictions, observation, self-correction, and explanation, mapped to DepEd competencies.
 - **Teacher tools:** sign in, create a class with a join code, assign lessons (allowed modes, AI language, hint level, voice), set a class goal, and watch a live dashboard with common mistakes and exportable scores.
 - **Challenge Mode** (gamification built on self-determination theory): Sinag points (each good action counts once) and sunrise levels, six skill medals (Bronze/Silver/Gold), a branching **mission path** with short local stories, **bug hunts** where groups fix a broken setup, **weekly quests the group chooses**, two **mini-games** (*Safe or Not?* and *Colour Detective*), a **Lab Almanac** of collected materials in three languages, rotating group roles and one shared **class lantern** goal. It rewards good process, never speed; no leaderboards, no timers, and nothing is ever taken away.
@@ -67,7 +67,7 @@ flowchart LR
     DET --> RULES[Rule engine<br/>step checks + safety]
     COL --> RULES
     RULES --> UI[Lesson UI + AR]
-    UI -->|Ask / Check| AI[AI Teacher<br/>Edge Function → LLM]
+    UI -->|Ask / Check| AI[AI Lab Guide<br/>Edge Function → LLM]
     UI --> LOG[Assessment events<br/>IndexedDB → Supabase]
     LOG --> DASH[Teacher dashboard]
 ```
@@ -86,7 +86,7 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 | UI | Tailwind CSS v4 (semantic tokens, light/dark) · Framer Motion · lucide · Recharts · i18next · Inter (self-hosted) |
 | 3D / AR | three.js · React Three Fiber · WebXR (@react-three/xr), lazy-loaded |
 | Vision | YOLO11n (Ultralytics) → ONNX → ONNX Runtime Web (WebGPU/WASM) · canvas color math (CIELAB, ΔE) |
-| AI Teacher | Provider-agnostic adapter: Gemini Flash (default) / Claude · Web Speech API |
+| AI Lab Guide | Provider-agnostic adapter: Gemini Flash (default) / Claude · Web Speech API |
 | Backend | Supabase (Postgres + RLS, Auth, Realtime, Edge Functions) · Dexie (offline outbox) |
 | Hosting | Vercel or Netlify (HTTPS, CSP headers included) |
 | Quality | Vitest · Testing Library · axe-core · Playwright · pgTAP · GitHub Actions |
@@ -95,13 +95,13 @@ Why these choices: [docs/TECH-STACK.md](docs/TECH-STACK.md)
 
 ## Getting started
 
-The app is **local-first**. It runs fully on the device with the bundled lessons and the detector model, with no backend and no API keys. Supabase and the AI provider are optional. They add sync, a multi-device dashboard, and live AI Teacher answers.
+The app is **local-first**. It runs fully on the device with the bundled lessons and the detector model, with no backend and no API keys. Supabase and the AI provider are optional. They add sync, a multi-device dashboard, and live AI Lab Guide answers.
 
 ### Prerequisites
 
 - Node.js 20 LTS or newer (22+ recommended), and npm
 - Chrome or Edge (desktop or Android) for the camera, WebGPU, and WebXR
-- *Optional:* a Supabase project plus a Gemini or Anthropic API key for the AI Teacher
+- *Optional:* a Supabase project plus a Gemini or Anthropic API key for the AI Lab Guide
 - *Optional:* Python 3.11+ to re-export or train the detector (`ml/`)
 
 ### Run locally
@@ -155,7 +155,7 @@ For the complete steps, including the auth hook and anonymous sign-ins, see [sup
 supabase secrets set LLM_PROVIDER=anthropic LLM_MODEL=claude-haiku-5-5   LLM_MODEL_ESCALATION=claude-sonnet-5-5 ANTHROPIC_API_KEY=<key>
 ```
 
-No code changes are needed. See [docs/AI-TEACHER.md](docs/AI-TEACHER.md).
+No code changes are needed. See [docs/AI-LAB-GUIDE.md](docs/AI-LAB-GUIDE.md).
 
 ### Detector model
 
@@ -179,7 +179,7 @@ Releases (APK, web build, and model) are published on the GitHub **Releases** pa
 | [Phase Tasks](docs/PHASE-TASKS.md) | Build plan by phase, with tasks, owners, and exit criteria |
 | [Architecture](docs/ARCHITECTURE.md) | System design, data flow, offline and AR strategies |
 | [Tech Stack](docs/TECH-STACK.md) | Technology choices, alternatives, and risks |
-| [AI Teacher](docs/AI-TEACHER.md) | Adapter, context, prompt, hint ladder, guardrails |
+| [AI Lab Guide](docs/AI-LAB-GUIDE.md) | Adapter, context, prompt, hint ladder, guardrails |
 | [Computer Vision](docs/COMPUTER-VISION.md) | Classes, datasets, training, color reading, Paper Mode |
 | [Experiment Finder](docs/EXPERIMENT-FINDER.md) | Suggests experiments from available materials |
 | [Experiment Catalog](docs/EXPERIMENT-CATALOG.md) | 26 safe, low-cost experiments (6 with guided lessons) |
@@ -206,7 +206,7 @@ Start at the [documentation index](docs/README.md) for the recommended reading o
 | P0–P1 Setup and app shell (PWA, responsive shell, themes, i18n, offline store, CI) | ✅ Done · hosting account pending |
 | P2 Computer vision (in-browser YOLO, AR labels; COCO bootstrap model) | ✅ Done · custom-trained and quantized model pending |
 | P3 Lesson engine, **6 lessons**, **Experiment Finder** (26 experiments) | ✅ Done · color calibration with real extract pending |
-| P4 AI Teacher (Edge Function, chat, voice, hint ladder, offline hints, second opinion, eval set) | ✅ Done · needs an API key to go live |
+| P4 AI Lab Guide (Edge Function, chat, voice, hint ladder, offline hints, second opinion, eval set) | ✅ Done · needs an API key to go live |
 | P5 Virtual Mode and fill the gap (R3F, WebXR) | ✅ Done · marker mat anchoring pending |
 | P6 Assessment, sync, server score recompute, teacher sign-in, classes, assignments, live dashboard | ✅ Done · needs a Supabase project |
 | P7 Stretch: Challenge Mode (quests, mini-games, almanac), lesson builder, kit guide | ✅ Done · Paper Mode deferred |
@@ -231,7 +231,7 @@ sinag-lab/
 │     ├─ features/color/     # white-card correction, Lab, CIEDE2000
 │     ├─ features/rules/     # step rule engine
 │     ├─ features/lesson/    # lesson player
-│     ├─ features/ai/        # AI Teacher client, second opinion
+│     ├─ features/ai/        # AI Lab Guide client, second opinion
 │     ├─ features/virtual/   # R3F / WebXR virtual bench
 │     ├─ features/assessment/# events, rubric scoring, stars
 │     ├─ features/challenge/ # Challenge Mode: points, medals, missions, bug hunts
@@ -255,7 +255,7 @@ Sinag Lab lessons use **household-safe materials only**. Bleach, drain cleaners,
 
 - Groups join with a class code and a group name. **No student names are required.**
 - Camera video is processed **on the device** and never stored.
-- When a student asks the AI Teacher, only a **cropped, downscaled picture of the work area** is sent. Faces are excluded and nothing is stored.
+- When a student asks the AI Lab Guide, only a **cropped, downscaled picture of the work area** is sent. Faces are excluded and nothing is stored.
 - The design follows the Data Privacy Act (RA 10173) and DepEd's guidance on AI in basic education.
 
 ## Team
@@ -264,7 +264,7 @@ Sinag Lab lessons use **household-safe materials only**. Bleach, drain cleaners,
 |------|----------------|
 | Frontend | PWA, UI, camera, AR/3D |
 | CV/ML | Datasets, detector, color reading |
-| AI/Backend | Supabase, Edge Functions, AI Teacher |
+| AI/Backend | Supabase, Edge Functions, AI Lab Guide |
 | Content/Pedagogy | Lessons, translations, assessment, pilot |
 | Design/Docs | UI/UX, illustrations, documentation, poster, pitch |
 

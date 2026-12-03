@@ -1,4 +1,4 @@
-// System prompt + hint ladder for the AI Teacher. Spec: docs/AI-TEACHER.md §5–6
+// System prompt + hint ladder for the AI Lab Guide. Spec: docs/AI-LAB-GUIDE.md §5–6
 // Pure TypeScript (no Deno APIs) so the web app's vitest suite can test it.
 import { LOCALES, type HintLevel, type Locale, type TutorPayload, type TutorTurn } from './types.ts'
 
@@ -30,7 +30,7 @@ const RUNG_TEXT = [
 ]
 
 /**
- * The reply's shape for each rung (docs/AI-TEACHER.md §5.1). The app renders this
+ * The reply's shape for each rung (docs/AI-LAB-GUIDE.md §5.1). The app renders this
  * light Markdown subset safely and strips it before read-aloud.
  */
 export const RUNG_FORMAT = [

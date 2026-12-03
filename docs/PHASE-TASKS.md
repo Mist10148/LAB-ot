@@ -16,7 +16,7 @@ The checkboxes below track progress. A box is ticked only when the task meets it
 | P1 Shell | PWA, routes, responsive shell (phone / tablet / desktop), light and dark themes, i18n (EN/FIL/HIL), Dexie v3, camera, capabilities, privacy notice | Native-speaker review of FIL/HIL (P1-04) |
 | P2 Vision | COCO-bootstrap YOLO11n (ONNX, NMS), WebGPU/WASM worker, confirmation, AR labels, checklist, printable reference mat | Quantized model ≤ 6 MB (P2-06), own dataset and custom v1 model (P2-02–P2-05) |
 | P3 Lessons | Rule engine, colour reader (fixed guide regions, hue-weighted matching), player, **6 full lessons**, Experiment Finder (26 experiments, quantities, unlock suggestions, optional AI pick), original step illustrations | ArUco card localization (P3-05), colour calibration with real extract (P3-06) |
-| P4 AI Teacher | Edge Function (membership check, Gemini/Claude adapters, SSE, rate limit), structured per-rung replies with a safe renderer, chat, voice, hint ladder, filter, offline hints, second opinion (flag), Finder pick, eval set with format checks | HIL audio clips (P4-13) |
+| P4 AI Lab Guide | Edge Function (membership check, Gemini/Claude adapters, SSE, rate limit), structured per-rung replies with a safe renderer, chat, voice, hint ladder, filter, offline hints, second opinion (flag), Finder pick, eval set with format checks | HIL audio clips (P4-13) |
 | P5 Virtual | R3F bench (lazy-loaded, procedural models), WebXR placement, 3D fallback, fill the gap | ArUco marker-mat anchoring (P5-04); drag-to-pour (tap source, tap cup today) |
 | P6 Assessment | Events, scoring, stars, migrations, RLS and pgTAP tests, sync with per-session isolation, teacher sign-in, classes, join codes, assignments, live dashboard (Realtime), group timeline, server-side score recompute (`score-session`) | The Supabase flows need a real project to run end to end |
 | P7 Stretch | Challenge Mode (once-only points, per-lesson medals, missions with 6 lessons and 6 bug hunts, weekly quests, mini-games, Lab Almanac, roles, class goal), lesson builder v0, kit guide, most-asked questions, competency coverage | Paper Mode and circuits (7A, deferred) |
@@ -33,7 +33,7 @@ The checkboxes below track progress. A box is ticked only when the task meets it
   |------|-------|
   | **FE** (Frontend) | React app, UI, PWA, AR/3D, camera |
   | **CV** (CV/ML) | Dataset, training, detector, color reading |
-  | **BE** (AI/Backend) | Supabase, Edge Functions, AI Teacher, sync |
+  | **BE** (AI/Backend) | Supabase, Edge Functions, AI Lab Guide, sync |
   | **CP** (Content/Pedagogy) | Lesson content, translations, assessment, pilot |
   | **DD** (Design/Docs) | UI/UX design, illustrations, docs, poster, pitch |
 
@@ -48,7 +48,7 @@ The checkboxes below track progress. A box is ticked only when the task meets it
 flowchart LR
     P0[P0 Setup and spikes] --> P1[P1 App shell]
     P0 --> P2[P2 Computer vision]
-    P0 --> P4[P4 AI Teacher]
+    P0 --> P4[P4 AI Lab Guide]
     P1 --> P3[P3 Lesson engine + red cabbage]
     P2 --> P3
     P3 --> P5[P5 Virtual Mode + fill the gap]
@@ -102,7 +102,7 @@ flowchart LR
 **Goal:** an installable, offline-capable, multilingual app skeleton with navigation and a lesson loader.
 
 - [x] **P1-01** Configure vite-plugin-pwa: manifest (name, icons, theme), service worker, precache app shell. *Owner:* FE · *Effort:* M
-- [x] **P1-02** App routes: Home, Join class, Lesson list, Lesson player, AI Teacher panel, Teacher login, Dashboard. *Owner:* FE · *Effort:* M
+- [x] **P1-02** App routes: Home, Join class, Lesson list, Lesson player, AI Lab Guide panel, Teacher login, Dashboard. *Owner:* FE · *Effort:* M
 - [x] **P1-03** i18n with i18next: `en`, `fil`, `hil` locale files; language switcher; fallback to `en`. *Owner:* FE · *Effort:* S
 - [ ] **P1-04** Translate the UI strings into Filipino and Hiligaynon; native-speaker review for HIL. *Owner:* CP · *Effort:* M · *Depends:* P1-03
 - [x] **P1-05** Design system: buttons ≥ 48 px, step card, status chips (icon + text), toast, bottom sheet. *Owner:* DD/FE · *Effort:* M
@@ -181,14 +181,14 @@ flowchart LR
 
 ---
 
-## Phase 4: AI Teacher
+## Phase 4: AI Lab Guide
 
-**Goal:** a context-aware AI Teacher with chat and voice that follows the hint ladder, works in three languages, and degrades gracefully offline.
+**Goal:** a context-aware AI Lab Guide with chat and voice that follows the hint ladder, works in three languages, and degrades gracefully offline.
 
 - [x] **P4-01** Edge Function `ai-teacher`: JWT verification, class membership check, CORS, and error handling. *Owner:* BE · *Effort:* M · *Depends:* P0-14
 - [x] **P4-02** Provider-agnostic adapter interface plus `GeminiAdapter` (default) and `AnthropicAdapter`. Select provider and model only through env vars. *Owner:* BE · *Effort:* M · *Depends:* P4-01
 - [x] **P4-03** Streaming responses (SSE) from the Edge Function to the client. *Owner:* BE · *Effort:* S · *Depends:* P4-02
-- [x] **P4-04** System prompt builder from the lesson's `aiTeacher` options, the language, and the hint level ([AI-TEACHER §5](AI-TEACHER.md#5-system-prompt-template)). *Owner:* BE/CP · *Effort:* M
+- [x] **P4-04** System prompt builder from the lesson's `aiTeacher` options, the language, and the hint level ([AI-LAB-GUIDE §5](AI-LAB-GUIDE.md#5-system-prompt-template)). *Owner:* BE/CP · *Effort:* M
 - [x] **P4-05** Client context builder: crop to the work area, run the face check and blur, downscale to ≤ 768 px, and add detections, failed rules, color reading, and history. *Owner:* FE · *Effort:* M · *Depends:* P3-07
 - [x] **P4-06** Chat panel UI: bottom sheet, streaming text, "Sinag (AI)" label, Report button, and suggested questions. *Owner:* FE · *Effort:* M
 - [x] **P4-07** Push-to-talk voice input (SpeechRecognition with a per-language locale) and read-aloud replies (speechSynthesis with voice matching). *Owner:* FE · *Effort:* M · *Depends:* P0-13
@@ -196,9 +196,9 @@ flowchart LR
 - [x] **P4-09** Rate limiting per group (`ai_usage` table), plus caps on output tokens and image size. *Owner:* BE · *Effort:* S
 - [x] **P4-10** Client-side unsafe-reply filter that replaces unsafe content with a safe message. *Owner:* FE · *Effort:* S
 - [x] **P4-11** Offline fallback: detect offline or error and switch to the prepared hints with an "Offline" badge. *Owner:* FE · *Effort:* S · *Depends:* P3-11
-- [x] **P4-12** Optional "second opinion" call when rule confidence is low (advisory, behind a feature flag). *Owner:* BE · *Effort:* S · *`VITE_FEATURE_SECOND_OPINION` and `AI_SECOND_OPINION`; see [AI-TEACHER §11](AI-TEACHER.md#11-second-opinion-on-colour-checks).*
+- [x] **P4-12** Optional "second opinion" call when rule confidence is low (advisory, behind a feature flag). *Owner:* BE · *Effort:* S · *`VITE_FEATURE_SECOND_OPINION` and `AI_SECOND_OPINION`; see [AI-LAB-GUIDE §11](AI-LAB-GUIDE.md#11-second-opinion-on-colour-checks).*
 - [ ] **P4-13** Pre-generate Hiligaynon (and Filipino, if no device voice) audio clips for fixed lesson text. *Owner:* CP · *Effort:* M
-- [x] **P4-14** Build the AI evaluation set: 30 scenarios plus 20 red-team prompts ([TESTING §4](TESTING-AND-EVALUATION.md#4-ai-teacher-evaluation)). *Owner:* CP · *Effort:* M · *`supabase/functions/ai-teacher/eval/`: automatic checks and a runner.*
+- [x] **P4-14** Build the AI evaluation set: 30 scenarios plus 20 red-team prompts ([TESTING §4](TESTING-AND-EVALUATION.md#4-ai-lab-guide-evaluation)). *Owner:* CP · *Effort:* M · *`supabase/functions/ai-teacher/eval/`: automatic checks and a runner.*
 
 **Exit criteria**
 
@@ -266,7 +266,7 @@ If time runs short:
   - AI second opinion (P4-12) → off
   - HIL audio clips (P4-13) → text only
 
-**Never cut:** safety checks, offline lesson completion, the AI Teacher fallback, P8 device testing, or P9 submission tasks.
+**Never cut:** safety checks, offline lesson completion, the AI Lab Guide fallback, P8 device testing, or P9 submission tasks.
 
 Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEATURE_CHALLENGE_MODE`, `VITE_FEATURE_LESSON_BUILDER`, `VITE_FEATURE_SECOND_OPINION`) so unfinished work never breaks the demo.
 
@@ -318,7 +318,7 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 - [ ] **P8-01** CV evaluation on the held-out test set and live field tests. Record the results in `docs/results/cv.md`. *Owner:* CV · *Effort:* M
 - [ ] **P8-02** Color-reading evaluation (90 readings: 3 lights × 2 phones × 3 repeats × 5 solutions, subsampled as needed). *Owner:* CV · *Effort:* M
 - [ ] **P8-03** Step-verification evaluation (30 scripted setups, with 100% of safety errors caught). *Owner:* CV/CP · *Effort:* M
-- [ ] **P8-04** AI Teacher evaluation: grounding, Socratic compliance, red-team, and language ratings on both providers. *Owner:* BE/CP · *Effort:* M · *Depends:* P4-14
+- [ ] **P8-04** AI Lab Guide evaluation: grounding, Socratic compliance, red-team, and language ratings on both providers. *Owner:* BE/CP · *Effort:* M · *Depends:* P4-14
 - [ ] **P8-05** Device matrix test pass ([TESTING §2](TESTING-AND-EVALUATION.md#2-device-test-matrix)), with bugs filed. *Owner:* all · *Effort:* M
 - [x] **P8-06** Playwright end-to-end tests with a fake camera video for the main flow. *Owner:* FE · *Effort:* M · *33 journeys at three sizes, including a fake-camera Finder scan that loads the detector, run under the production CSP.*
 - [ ] **P8-07** Performance pass: bundle splitting, lazy-load the 3D/AR and OpenCV code, model caching, Lighthouse. *Owner:* FE · *Effort:* M · *Partly done: vendor chunks, lazy routes and a lazy 3D bench (player chunk 1.1 MB → 48 kB), model caching, and only the used ONNX runtime binary deployed (−62 MB). Lighthouse on a real phone is left.*

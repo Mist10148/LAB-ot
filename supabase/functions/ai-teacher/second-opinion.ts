@@ -1,5 +1,5 @@
 // "Second opinion" on a colour check (P4-12). Pure TypeScript (no Deno APIs) so the
-// web app's vitest suite can test it. Spec: docs/AI-TEACHER.md §11.
+// web app's vitest suite can test it. Spec: docs/AI-LAB-GUIDE.md §11.
 //
 // The app asks only when its own colour reading is low-confidence. The model's verdict
 // is advisory: it is shown as a note and never changes a rule result, and it is never

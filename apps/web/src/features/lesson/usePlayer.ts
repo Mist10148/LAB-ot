@@ -359,7 +359,7 @@ export function usePlayer(sessionId: string) {
   }, [step, lastResult, log, update])
 
   /**
-   * Record an AI Teacher question. Only questions asked while a check is failing climb
+   * Record an AI Lab Guide question. Only questions asked while a check is failing climb
    * the hint ladder (and can cost the Independent star); a general or safety question
    * is logged at level 0 so the teacher still sees it among the most-asked questions.
    */

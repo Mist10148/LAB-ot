@@ -11,7 +11,7 @@ This document describes what Sinag Lab stores, where it is stored, who can acces
 1. **Minimum data.** We store groups (a group name plus a class code), not individual student profiles. No student names are required.
 2. **Local first.** Everything a group does is written to the device (IndexedDB) first and synced later.
 3. **Least privilege.** Row Level Security (RLS) on every table. A group sees only its own data. A teacher sees only their own classes.
-4. **No images in the database.** Camera frames and the pictures sent to the AI Teacher are never stored. (Optional evidence photos for `self_report` steps are a possible future feature; there is no storage bucket today.)
+4. **No images in the database.** Camera frames and the pictures sent to the AI Lab Guide are never stored. (Optional evidence photos for `self_report` steps are a possible future feature; there is no storage bucket today.)
 
 ## 2. Entity relationship
 
@@ -154,7 +154,7 @@ One row per **failed** `join_class` call (`user_id`, `ip`, `ts`), used to slow d
 
 | Function | Called by | What it does |
 |----------|-----------|--------------|
-| `ai-teacher` | Group or teacher | The AI Teacher ([AI-TEACHER](AI-TEACHER.md)) |
+| `ai-teacher` | Group or teacher | The AI Lab Guide ([AI-LAB-GUIDE](AI-LAB-GUIDE.md)) |
 | `score-session` | Group (after sync) or teacher (dashboard) | Recomputes the score of completed sessions the caller may read, from the synced events, with the same shared scoring module as the app (`supabase/functions/_shared/scoring.ts`), and stores it with `score_source = 'server'` (P6-08) |
 
 ### Realtime

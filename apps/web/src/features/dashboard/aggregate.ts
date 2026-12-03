@@ -60,7 +60,7 @@ export function questionKey(q: string): string {
 }
 
 /**
- * Most-asked AI Teacher questions (P7-14): groups questions by a normalised key and
+ * Most-asked AI Lab Guide questions (P7-14): groups questions by a normalised key and
  * keeps the first wording seen. Only text questions are stored (never images).
  */
 export function mostAskedQuestions(

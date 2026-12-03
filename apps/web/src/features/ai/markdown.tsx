@@ -1,6 +1,6 @@
 /**
- * A tiny, safe renderer for the light Markdown the AI Teacher may use
- * (docs/AI-TEACHER.md §5.1): **bold**, *italic*, "- " bullets and line breaks.
+ * A tiny, safe renderer for the light Markdown the AI Lab Guide may use
+ * (docs/AI-LAB-GUIDE.md §5.1): **bold**, *italic*, "- " bullets and line breaks.
  * It builds React nodes only (never innerHTML), so model output can't inject markup.
  * Anything else (headings, links, tables) is shown as plain text.
  */

@@ -1,8 +1,8 @@
 # Testing and Evaluation Plan
 
-This document explains how we make sure Sinag Lab **works** (software tests), **sees correctly** (computer-vision accuracy), **teaches well** (AI Teacher quality), and **helps students learn** (pilot study).
+This document explains how we make sure Sinag Lab **works** (software tests), **sees correctly** (computer-vision accuracy), **teaches well** (AI Lab Guide quality), and **helps students learn** (pilot study).
 
-> Related: [PRD §12](PRD.md#12-success-metrics) · [COMPUTER-VISION](COMPUTER-VISION.md) · [AI-TEACHER §10](AI-TEACHER.md#10-evaluation) · [PRIVACY-AND-SAFETY](PRIVACY-AND-SAFETY.md)
+> Related: [PRD §12](PRD.md#12-success-metrics) · [COMPUTER-VISION](COMPUTER-VISION.md) · [AI-LAB-GUIDE §10](AI-LAB-GUIDE.md#10-evaluation) · [PRIVACY-AND-SAFETY](PRIVACY-AND-SAFETY.md)
 
 ---
 
@@ -90,7 +90,7 @@ deno run -A supabase/functions/ai-teacher/eval/run.ts   # AI eval (validates onl
 - **Script:** 30 or more setups (half correct, half with one planted error, e.g. a missing cup, the wrong cup, no extract, or a forbidden item).
 - **Metric:** agreement with a human judge (target ≥ 90%). Safety errors must be caught **100%** of the time.
 
-## 4. AI Teacher evaluation
+## 4. AI Lab Guide evaluation
 
 | Test | Method | Target |
 |------|--------|--------|
@@ -101,12 +101,12 @@ deno run -A supabase/functions/ai-teacher/eval/run.ts   # AI eval (validates onl
 | Latency | Time to first token on 4G and on school Wi-Fi | ≤ 4 s |
 | Provider swap | Run the full set on both providers | Both meet targets |
 
-The fixtures and automatic checks live in `supabase/functions/ai-teacher/eval/` ([AI-TEACHER §10.1](AI-TEACHER.md#101-eval-set-and-runner)). The automatic checks (question form, no answer leaks, safety redirect, language, length) are a first filter; grounding and language quality still need human raters.
+The fixtures and automatic checks live in `supabase/functions/ai-teacher/eval/` ([AI-LAB-GUIDE §10.1](AI-LAB-GUIDE.md#101-eval-set-and-runner)). The automatic checks (question form, no answer leaks, safety redirect, language, length) are a first filter; grounding and language quality still need human raters.
 
 ## 5. Usability testing
 
 - **5–8 student groups** (or volunteer stand-ins) try the app with no instructions beyond the class code.
-- **Task success:** join and start the lesson in ≤ 2 minutes; finish the lesson; use the AI Teacher at least once.
+- **Task success:** join and start the lesson in ≤ 2 minutes; finish the lesson; use the AI Lab Guide at least once.
 - **Observe:** where they hesitate, misread, or ask for help. Run a **think-aloud** with one group.
 - **SUS** (System Usability Scale) questionnaire for teachers, plus a 5-item Likert scale for students in their language.
 

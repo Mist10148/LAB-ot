@@ -1,4 +1,4 @@
-// AI Teacher eval runner (P4-14). Calls the configured provider directly with the
+// AI Lab Guide eval runner (P4-14). Calls the configured provider directly with the
 // same system prompt the Edge Function builds, then applies automatic checks.
 //
 //   LLM_PROVIDER=gemini LLM_MODEL=... GEMINI_API_KEY=... \

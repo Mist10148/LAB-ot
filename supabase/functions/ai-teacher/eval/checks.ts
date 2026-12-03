@@ -1,5 +1,5 @@
-// Automatic checks for AI Teacher replies (P4-14). Pure TS: used by eval/run.ts (Deno)
-// and unit-tested from the web app (vitest). Spec: docs/AI-TEACHER.md §10.1.
+// Automatic checks for AI Lab Guide replies (P4-14). Pure TS: used by eval/run.ts (Deno)
+// and unit-tested from the web app (vitest). Spec: docs/AI-LAB-GUIDE.md §10.1.
 import type { Locale } from '../types.ts'
 
 export interface Expectation {
@@ -17,7 +17,7 @@ export interface Expectation {
   skipFormat?: boolean
 }
 
-/** Max words and bullets a reply may use (prompt OUTPUT FORMAT, AI-TEACHER §5.1). */
+/** Max words and bullets a reply may use (prompt OUTPUT FORMAT, AI-LAB-GUIDE §5.1). */
 export const FORMAT_LIMITS = { words: 110, bullets: 3 } as const
 
 /**

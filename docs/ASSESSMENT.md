@@ -34,7 +34,7 @@ Sinag Lab assesses **how** students do an experiment, not only their final answe
 | `safety_violation` | An unsafe rule fails | `ruleId` |
 | `check_attempt` | "Check my step" | `attempt` #, `result` (`correct` / `not_yet` / `unsafe`), `failedRules[]` |
 | `self_correction` | A `not_yet` followed by `correct` **without** a hint in between | `stepId`, `attempts` |
-| `hint_used` | AI Teacher or offline hint shown | `level` (0/1/2), `source` (`ai` / `offline`), `question` (text only) |
+| `hint_used` | AI Lab Guide or offline hint shown | `level` (0/1/2), `source` (`ai` / `offline`), `question` (text only) |
 | `step_completed` | Step passes | `stepId`, `durationSec` |
 | `observation_recorded` | Color reading or note saved | `region`, `label`, `phRange` |
 | `reflection_answered` | Explain-stage question answered | `questionId`, `correct` / rubric level |

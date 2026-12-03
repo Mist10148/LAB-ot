@@ -1,4 +1,4 @@
-// Sinag Lab AI Teacher Edge Function (Deno).
+// Sinag Lab AI Lab Guide Edge Function (Deno).
 // - verifies the caller's Supabase JWT and that it is a group in a class (or a teacher)
 // - rate-limits per group (ai_usage table; no content stored), reserving the slot first
 // - builds the system prompt (hint ladder, language, safety) and streams the reply

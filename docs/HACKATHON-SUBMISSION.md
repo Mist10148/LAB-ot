@@ -73,7 +73,7 @@ Upload everything to our team folder in the official Google Drive (the link is i
 |-----------|--------|---------------------|
 | Originality & Innovation | 20% | [PRD §3.4, §8](PRD.md) — checks real work, four modes, fill the gap, Paper Mode |
 | Functionality & User Experience | 20% | End-to-end flow; [PHASE-TASKS P8](PHASE-TASKS.md#phase-8-quality-accuracy-and-polish) usability testing |
-| Technical Implementation | 20% | [ARCHITECTURE](ARCHITECTURE.md), [COMPUTER-VISION](COMPUTER-VISION.md), [AI-TEACHER](AI-TEACHER.md) |
+| Technical Implementation | 20% | [ARCHITECTURE](ARCHITECTURE.md), [COMPUTER-VISION](COMPUTER-VISION.md), [AI-LAB-GUIDE](AI-LAB-GUIDE.md) |
 | Design & Presentation | 20% | UI polish; [DEMO-SCRIPT](DEMO-SCRIPT.md) |
 | Completeness & Polish | 10% | Runnable APK + web build; quality gate |
 | Educational / Practical Impact | 10% | DepEd alignment; [pilot](TESTING-AND-EVALUATION.md#6-learning-impact-pilot-pre-test--post-test) |

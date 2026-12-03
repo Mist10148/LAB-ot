@@ -128,7 +128,7 @@ An empty table is therefore never "almost ready": with nothing physical, an expe
 
 ## 6. Ask Sinag what to try first (optional, online)
 
-When the app is online and the AI Teacher is configured, a **Ask Sinag what to try first** button sends the Finder's own suggestions (id, title, tier, missing items, grades, minutes) and the inventory names to the `ai-teacher` Edge Function (`kind: "pick"`). The model may only choose among those ids; it returns up to three picks, each with one sentence in the group's language, and anything else is dropped by a strict parser (`supabase/functions/ai-teacher/pick.ts`). Picks move to the top of their tier with the reason on the card. The rule-based list stays the source of truth and works offline; the AI never invents experiments, materials or safety levels.
+When the app is online and the AI Lab Guide is configured, a **Ask Sinag what to try first** button sends the Finder's own suggestions (id, title, tier, missing items, grades, minutes) and the inventory names to the `ai-teacher` Edge Function (`kind: "pick"`). The model may only choose among those ids; it returns up to three picks, each with one sentence in the group's language, and anything else is dropped by a strict parser (`supabase/functions/ai-teacher/pick.ts`). Picks move to the top of their tier with the reason on the card. The rule-based list stays the source of truth and works offline; the AI never invents experiments, materials or safety levels.
 
 ## 7. Requirements
 

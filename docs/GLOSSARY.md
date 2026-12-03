@@ -26,7 +26,7 @@ Terms used across the Sinag Lab documentation. Where it helps, the Filipino (FIL
 | Term | Meaning |
 |------|---------|
 | **Sinag Lab** | The product. *Sinag* means "ray of light" in Filipino. |
-| **AI Teacher / "Sinag"** | The AI lab partner students talk or chat with |
+| **AI Lab Guide / "Sinag"** | The AI lab partner students talk or chat with |
 | **Mode** | How materials are provided: Full Kit, Improvised, Paper, or Virtual |
 | **Full Kit Mode** | Using standard lab equipment |
 | **Improvised Mode** | Using household substitutes (cups, spoons, calamansi) |
@@ -35,7 +35,7 @@ Terms used across the Sinag Lab documentation. Where it helps, the Filipino (FIL
 | **Fill the gap** | Adding a virtual material to a real setup when one is missing |
 | **Check my step** | Button that runs the step's rule checks |
 | **Rule check** | A declarative test for a step (presence, count, color, order, safety) |
-| **Hint ladder** | The AI Teacher's escalation: guiding question → hint → explanation |
+| **Hint ladder** | The AI Lab Guide's escalation: guiding question → hint → explanation |
 | **Reference card** | Printed white card used to correct colors and position cups |
 | **Marker mat** | Printed sheet with ArUco markers used to anchor virtual objects |
 | **Process-based assessment** | Scoring how students worked (safety, procedure, predictions, self-correction), not just answers |
@@ -77,7 +77,7 @@ Terms used across the Sinag Lab documentation. Where it helps, the Filipino (FIL
 | **White-patch correction** | Adjusting colors so a known white area appears white |
 | **Netlist** | List of circuit components and how they connect |
 | **MNA** | Modified Nodal Analysis, a method to solve circuit voltages and currents |
-| **LLM** | Large language model (the AI Teacher's brain) |
+| **LLM** | Large language model (the AI Lab Guide's brain) |
 | **Adapter (LLM)** | Code layer that lets us switch AI providers by configuration |
 | **Edge Function** | Server-side function on Supabase (used to protect API keys) |
 | **RLS** | Row Level Security: database rules for who can see each row |

@@ -2,7 +2,7 @@
 
 This document lists every major technology in Sinag Lab: what it does, why we chose it, what we considered instead, and the known risks and fallbacks.
 
-> Related: [ARCHITECTURE](ARCHITECTURE.md) · [COMPUTER-VISION](COMPUTER-VISION.md) · [AI-TEACHER](AI-TEACHER.md)
+> Related: [ARCHITECTURE](ARCHITECTURE.md) · [COMPUTER-VISION](COMPUTER-VISION.md) · [AI-LAB-GUIDE](AI-LAB-GUIDE.md)
 
 ---
 
@@ -23,7 +23,7 @@ This document lists every major technology in Sinag Lab: what it does, why we ch
 | AR | **WebXR (@react-three/xr)** with a plain 3D fallback | Place experiments on the desk; ArUco marker anchoring is planned (P5-04) |
 | Object detection | **YOLO (Ultralytics YOLO11n / YOLOv8n)** → **ONNX** → **ONNX Runtime Web** | On-device recognition of equipment and substitutes |
 | Color analysis | **Canvas pixel math** (white-patch correction, CIELAB, CIEDE2000) | pH color reading |
-| AI Teacher | **Provider-agnostic adapter**: **Gemini Flash** (default), **Claude** Haiku/Sonnet (alternative) | Vision + chat tutor |
+| AI Lab Guide | **Provider-agnostic adapter**: **Gemini Flash** (default), **Claude** Haiku/Sonnet (alternative) | Vision + chat tutor |
 | Voice | **Web Speech API** (SpeechRecognition + speechSynthesis) | Push-to-talk and read-aloud |
 | Backend | **Supabase** (Postgres, Auth, RLS, Realtime, Edge Functions) | Data, auth, secure AI proxy |
 | Hosting | **Vercel** or **Netlify** | HTTPS hosting (needed for camera and WebXR) |
@@ -87,14 +87,14 @@ This document lists every major technology in Sinag Lab: what it does, why we ch
 - This needs only about 100 lines of canvas math, so the large **OpenCV.js** download (several MB) is avoided. OpenCV.js stays an optional, lazy-loaded fallback for card detection if needed.
 - Where supported, we lock white balance with `track.applyConstraints({ advanced: [{ whiteBalanceMode: 'manual' }] })`.
 
-### 2.7 AI Teacher: provider-agnostic adapter
+### 2.7 AI Lab Guide: provider-agnostic adapter
 
 - **Default:** the latest **Gemini Flash** model (vision + chat), on the free tier during development [R61].
 - **Alternative:** **Claude** (Haiku for fast replies, Sonnet for harder questions) [R62].
 - **Configuration only by environment variables** (`LLM_PROVIDER`, `LLM_MODEL`, `LLM_MODEL_ESCALATION`). Model IDs are never hardcoded.
 - **When it is called:** only when a student asks a question or taps "Check" and wants help. **Never per frame.** Real-time detection is YOLO's job.
 - Calls go through a **Supabase Edge Function** so the API keys never reach the browser.
-- Full design: [AI-TEACHER](AI-TEACHER.md).
+- Full design: [AI-LAB-GUIDE](AI-LAB-GUIDE.md).
 
 ### 2.8 Voice: Web Speech API
 

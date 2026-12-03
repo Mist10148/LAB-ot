@@ -1,5 +1,5 @@
 /**
- * AI Teacher client: streams a reply from the `ai-teacher` Supabase Edge Function.
+ * AI Lab Guide client: streams a reply from the `ai-teacher` Supabase Edge Function.
  * The function speaks a tiny SSE protocol: `data: {"text":"..."}` chunks, then `data: [DONE]`.
  */
 import { functionsUrl, getAccessToken } from '@/lib/supabase'

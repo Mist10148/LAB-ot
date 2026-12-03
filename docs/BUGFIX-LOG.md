@@ -67,7 +67,7 @@ Every bug found in the December 2026 audit, what it did, and how it was fixed. I
 | B-48 | Low | Goals | Class-goal dates were compared in UTC (8 hours off). | Asia/Manila. |
 | B-49 | Medium | Docs | PHASE-TASKS ticked P6-11 (timeline), P7-14 (most-asked questions) and P7-15 (competency coverage), but they were not built. | Built (see the teacher dashboard). |
 
-## 4. AI Teacher
+## 4. AI Lab Guide
 
 | ID | Sev. | Area | Symptom | Fix |
 |----|------|------|---------|-----|

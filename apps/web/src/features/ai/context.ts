@@ -1,5 +1,5 @@
 /**
- * Builds the AI Teacher context payload (AI-TEACHER §4). Privacy rules:
+ * Builds the AI Lab Guide context payload (AI-LAB-GUIDE §4). Privacy rules:
  *  - crop the frame to the work area (union of lab-object boxes, or the colour guide)
  *  - blur faces when the browser FaceDetector API is available
  *  - downscale to ≤ 768 px; no names, class codes or group names are included

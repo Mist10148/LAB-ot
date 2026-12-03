@@ -14,7 +14,7 @@ The machine-readable version lives in [`lessons/catalog.json`](../lessons/catalo
 
 ## Status
 
-- **Lesson**: a full guided lesson exists, with steps, checks, predictions, assessment, and AI Teacher support.
+- **Lesson**: a full guided lesson exists, with steps, checks, predictions, assessment, and AI Lab Guide support.
 - **Catalog**: the Finder can suggest it and shows the materials and safety notes. The full lesson is on the roadmap.
 
 ## Catalog

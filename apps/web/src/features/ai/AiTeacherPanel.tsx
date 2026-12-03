@@ -77,7 +77,7 @@ export function failureNoteKey(reason: TutorFailure): string {
 }
 
 /**
- * Chat + push-to-talk AI Teacher (FR-50–FR-57). Answers stream from the Edge Function
+ * Chat + push-to-talk AI Lab Guide (FR-50–FR-57). Answers stream from the Edge Function
  * and are shown with light formatting (bold, bullets); offline or unconfigured, it
  * falls back to prepared hints.
  */

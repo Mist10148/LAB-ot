@@ -38,7 +38,7 @@ By the end of the lesson, students should be able to:
 | MATATAG | Grade 7, Q1 | Identify solutions found at home and in school that react with an indicator [R11] | Verify the exact wording against the official curriculum guide |
 | MATATAG | Grade 10, Q3 | Learners explain that there are different indicators for classifying substances as acids, bases, or salts [R11] | Verify |
 
-## 4. Background science (for students and the AI Teacher)
+## 4. Background science (for students and the AI Lab Guide)
 
 - Red cabbage contains **anthocyanins**, pigments that change color depending on how acidic or basic a solution is.
 - **Acids** (like calamansi juice and vinegar) turn the indicator **pink to red**.
@@ -112,7 +112,7 @@ Each step shows a safety acknowledgement before it, then a prediction comparison
 |---|---------------------|------|
 | E1 | Arrange cups A–E from most acidic to most basic. | Ordering (auto-checked) |
 | E2 | Which household liquids are acids? Which are bases? | Multiple select |
-| E3 | Why do you think water did not change the color? | Short answer (teacher-reviewed; AI Teacher gives feedback but no answer) |
+| E3 | Why do you think water did not change the color? | Short answer (teacher-reviewed; AI Lab Guide gives feedback but no answer) |
 | E4 (G10) | Name another natural indicator you could find at home. | Short answer |
 
 ## 8. Expected results and color table
@@ -158,7 +158,7 @@ Sources disagree slightly on the exact pH for each color [R23][R24][R25]. The ap
 - Predictions, safety acknowledgements, observations, and reflections work the same way as in the other modes.
 - **Mixed reality:** in Full Kit or Improvised mode, any missing liquid can be added as a virtual source over the **real** cup. The overlay color shows the predicted result, and the observation is marked "virtual".
 
-## 11. AI Teacher notes for this lesson
+## 11. AI Lab Guide notes for this lesson
 
 - **Key concepts:** acid, base, neutral, indicator, anthocyanin, pH scale.
 - **Common misconceptions:**

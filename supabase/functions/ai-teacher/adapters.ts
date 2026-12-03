@@ -1,5 +1,5 @@
-// Provider adapters for the AI Teacher. Adding a provider = adding one class here.
-// Spec: docs/AI-TEACHER.md §3
+// Provider adapters for the AI Lab Guide. Adding a provider = adding one class here.
+// Spec: docs/AI-LAB-GUIDE.md §3
 import { readSse } from './sse.ts'
 import type { LLMAdapter, TutorRequest } from './types.ts'
 

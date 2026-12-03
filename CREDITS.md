@@ -46,8 +46,8 @@ Sinag Lab is built with open-source software, open datasets, and external servic
 | Service | Use |
 |---------|-----|
 | [Supabase](https://supabase.com/) | Database, authentication, Edge Functions |
-| [Google Gemini API](https://ai.google.dev/) | Default AI Teacher model provider |
-| [Anthropic Claude API](https://www.anthropic.com/api) | Alternative AI Teacher model provider |
+| [Google Gemini API](https://ai.google.dev/) | Default AI Lab Guide model provider |
+| [Anthropic Claude API](https://www.anthropic.com/api) | Alternative AI Lab Guide model provider |
 | [Vercel](https://vercel.com/) / [Netlify](https://www.netlify.com/) | Hosting |
 | [Roboflow](https://roboflow.com/) | Dataset management and labelling |
 | [Google Colab](https://colab.research.google.com/) | Model training (GPU) |
@@ -101,7 +101,7 @@ The hackathon rules allow AI-generated code as a development aid, but the projec
 
 | Area | AI use | Human role |
 |------|--------|------------|
-| **Product feature** | Sinag Lab's AI Teacher calls a third-party large language model (Gemini by default, Claude as an alternative) at runtime | Prompts, guardrails, hint ladder, and evaluation designed and tested by the team |
+| **Product feature** | Sinag Lab's AI Lab Guide calls a third-party large language model (Gemini by default, Claude as an alternative) at runtime | Prompts, guardrails, hint ladder, and evaluation designed and tested by the team |
 | **Documentation** | An AI assistant helped draft and structure parts of the documentation, based on the team's project proposal and research | All content was reviewed, edited, and approved by the team |
 | **Code** | An AI coding assistant (Claude) was used during development, including a code audit, bug fixes, new features, tests and four lesson drafts (December 2026, listed in docs/BUGFIX-LOG.md and the git history) | All code is reviewed, understood, and tested by team members, who can explain it during judging |
 | **Translations** | AI produced first drafts of Filipino and Hiligaynon text (UI, lessons, mini-games, almanac), marked as drafts in the files | Native speakers review the final lesson text |

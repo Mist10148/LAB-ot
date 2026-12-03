@@ -1,8 +1,12 @@
-# AI Teacher Design
+# AI Lab Guide Design
 
-The AI Teacher is a voice and chat tutor that **sees the student's actual setup** and guides with questions instead of handing out answers. This document covers how it works, what it receives, how it behaves, and how we keep it safe, cheap, and swappable.
+The AI Lab Guide is a voice and chat tutor that **sees the student's actual setup** and guides with questions instead of handing out answers. This document covers how it works, what it receives, how it behaves, and how we keep it safe, cheap, and swappable.
 
-> Related: [ARCHITECTURE §5](ARCHITECTURE.md#5-ai-teacher-flow) · [PRIVACY-AND-SAFETY](PRIVACY-AND-SAFETY.md) · [LESSON-SPEC](LESSON-SPEC.md) · PRD FR-50–FR-58
+**Supporting teachers, not replacing them.** The AI Lab Guide handles routine questions during group work, so teachers can spend more time explaining concepts, supervising safety, and helping the students who need them most. Teachers stay in charge of the lesson and the final assessment.
+
+> **Naming.** Earlier drafts called this feature the "AI Teacher". The code keeps that older name in identifiers (the `ai-teacher` Edge Function, `AiTeacherPanel`, the lesson field `aiTeacher`), so stored data and deployed functions keep working.
+
+> Related: [ARCHITECTURE §5](ARCHITECTURE.md#5-ai-lab-guide-flow) · [PRIVACY-AND-SAFETY](PRIVACY-AND-SAFETY.md) · [LESSON-SPEC](LESSON-SPEC.md) · PRD FR-50–FR-58
 
 ---
 
@@ -15,7 +19,7 @@ The AI Teacher is a voice and chat tutor that **sees the student's actual setup*
 5. **Safe:** it never encourages unsafe actions, stays on topic, and is age-appropriate.
 6. **Cheap and robust:** called only when needed. The provider can be swapped. It falls back to offline hints.
 
-## 2. When the AI Teacher is called
+## 2. When the AI Lab Guide is called
 
 | Trigger | Called? | Notes |
 |---------|---------|-------|
@@ -220,7 +224,7 @@ Each lesson step includes prepared hints in all three languages (see [LESSON-SPE
 }
 ```
 
-When offline, the AI Teacher panel shows "Offline: showing saved hints" and walks through these in order.
+When offline, the AI Lab Guide panel shows "Offline: showing saved hints" and walks through these in order.
 
 ## 9. Guardrails
 

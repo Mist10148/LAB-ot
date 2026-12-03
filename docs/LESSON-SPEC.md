@@ -132,7 +132,7 @@ Each material describes **what role it plays** and how each mode provides it.
       "safetyNotes": ["no-taste", "wipe-spills"],
       "checks": [ /* §7 */ ],
       "result": { "regions": { "cupA": "red_pink" } },
-      "offlineHints": { /* see AI-TEACHER §8 */ },
+      "offlineHints": { /* see AI-LAB-GUIDE §8 */ },
       "teacherOnly": false,
       "evidencePhoto": false,
       "bench": { "inflates": true }
@@ -156,7 +156,7 @@ Each material describes **what role it plays** and how each mode provides it.
 ]
 ```
 
-> `answer` and `explain` are **never sent to the AI Teacher** (see [AI-TEACHER §4](AI-TEACHER.md#4-context-payload)).
+> `answer` and `explain` are **never sent to the AI Lab Guide** (see [AI-LAB-GUIDE §4](AI-LAB-GUIDE.md#4-context-payload)).
 
 Optional step fields added for the player:
 
@@ -227,7 +227,7 @@ The Lab values above are **placeholders**. They are replaced by calibrated value
 }
 ```
 
-## 10. AI Teacher options
+## 10. AI Lab Guide options
 
 ```json
 "aiTeacher": {
@@ -242,7 +242,7 @@ The Lab values above are **placeholders**. They are replaced by calibrated value
 }
 ```
 
-These options help the AI Teacher stay on topic. Teachers can override `defaultHintLevel` and `allowVoice` when assigning the lesson.
+These options help the AI Lab Guide stay on topic. Teachers can override `defaultHintLevel` and `allowVoice` when assigning the lesson.
 
 ## 11. Kit guide
 

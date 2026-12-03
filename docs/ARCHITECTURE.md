@@ -2,7 +2,7 @@
 
 This document explains how Sinag Lab is built: its main parts, how data moves between them, and how it keeps working on weak devices and poor connections.
 
-> Related: [TECH-STACK](TECH-STACK.md) (why each tool) · [COMPUTER-VISION](COMPUTER-VISION.md) · [AI-TEACHER](AI-TEACHER.md) · [DATA-MODEL](DATA-MODEL.md) · [LESSON-SPEC](LESSON-SPEC.md)
+> Related: [TECH-STACK](TECH-STACK.md) (why each tool) · [COMPUTER-VISION](COMPUTER-VISION.md) · [AI-LAB-GUIDE](AI-LAB-GUIDE.md) · [DATA-MODEL](DATA-MODEL.md) · [LESSON-SPEC](LESSON-SPEC.md)
 
 ---
 
@@ -11,7 +11,7 @@ This document explains how Sinag Lab is built: its main parts, how data moves be
 Sinag Lab is a **client-heavy PWA**. Most of the intelligence runs **on the phone**: object detection, color reading, rule checks, predictions, and the AR scene. The cloud is used for three things only:
 
 1. **Storing and syncing** classes, groups, and assessment events (Supabase Postgres).
-2. **Proxying AI Teacher calls**, which keeps API keys secret (Supabase Edge Function).
+2. **Proxying AI Lab Guide calls**, which keeps API keys secret (Supabase Edge Function).
 3. **Hosting** the static app (Vercel or Netlify, over HTTPS).
 
 ```mermaid
@@ -23,7 +23,7 @@ flowchart TB
         COL[Color reader<br/>white-card correction, Lab, delta E]
         RULE[Rule engine<br/>step checks, predictions, safety]
         AR[AR / 3D scene<br/>React Three Fiber + WebXR / marker]
-        TEACH[AI Teacher client<br/>chat + voice, offline hints]
+        TEACH[AI Lab Guide client<br/>chat + voice, offline hints]
         STORE[(IndexedDB via Dexie<br/>lessons, progress, outbox)]
         SW[Service worker<br/>Workbox cache]
     end
@@ -68,7 +68,7 @@ flowchart TB
 | **Color reader** | Reads the white reference and each cup region of the colour guide, corrects colours, maps them to a pH range with an uncertainty flag | Main thread | Canvas pixel math, CIEDE2000 (no OpenCV) |
 | **Rule engine** | Evaluates step rules (presence, count, color range, order, safety), predictions, results | Main thread | Pure TypeScript functions (unit-tested) |
 | **AR / 3D scene** | AR labels, virtual bench (lazy-loaded), WebXR placement, 3D fallback | Main thread (WebGL) | three.js, React Three Fiber, @react-three/xr |
-| **AI Teacher client** | Chat UI, push-to-talk, text-to-speech, context builder, offline hints | Main thread | Web Speech API, fetch (SSE streaming) |
+| **AI Lab Guide client** | Chat UI, push-to-talk, text-to-speech, context builder, offline hints | Main thread | Web Speech API, fetch (SSE streaming) |
 | **Assessment logger** | Records process events, computes local scores, stars | Main thread | Dexie outbox |
 | **Sync service** | Pushes queued sessions and events to Supabase with backoff and a dead-letter store; refreshes the class's assignments and goal | Main thread | supabase-js, `online` / focus events, interval |
 | **Edge Function `ai-teacher`** | Authenticates request, applies rate limit and privacy filter, calls the configured LLM, streams the reply | Supabase (Deno) | Provider adapters (Gemini / Anthropic) |
@@ -91,7 +91,7 @@ sequenceDiagram
     participant C as Color reader
     participant R as Rule engine
     participant L as Assessment logger
-    participant T as AI Teacher (optional)
+    participant T as AI Lab Guide (optional)
 
     Note over D: Runs continuously at low rate,<br/>keeps a rolling window of detections
     S->>UI: Tap "Check my step"
@@ -126,7 +126,9 @@ Details: [COMPUTER-VISION](COMPUTER-VISION.md).
 
 ---
 
-## 5. AI Teacher flow
+## 5. AI Lab Guide flow
+
+> Code identifiers keep the older name "AI Teacher" (`supabase/functions/ai-teacher`, `AiTeacherPanel`, the lesson field `aiTeacher`). The product name is **AI Lab Guide**.
 
 - The client builds a **context payload**: a downscaled frame (≤ 768 px, cropped to the work area), lesson ID and step, confirmed detections, failed rules, prediction status, language, hint level, and recent chat turns.
 - It calls the `ai-teacher` Edge Function with the user's Supabase JWT.
@@ -138,7 +140,7 @@ Details: [COMPUTER-VISION](COMPUTER-VISION.md).
   5. Streams the reply back (Server-Sent Events).
 - Offline or on error, the client shows **prepared hints** from the lesson file instead.
 
-Details: [AI-TEACHER](AI-TEACHER.md).
+Details: [AI-LAB-GUIDE](AI-LAB-GUIDE.md).
 
 ---
 
@@ -168,7 +170,7 @@ The app detects capabilities at startup (`navigator.xr?.isSessionSupported('imme
 | Sync | Outbox table; each row has a client UUID; sessions before events; upsert on UUID (idempotent); flush on `online`, app focus and every 30 s; exponential backoff, then a dead-letter store with manual retry |
 | Classroom data | Assignments and the class goal are cached in localStorage and refreshed when online |
 | Custom lessons | Dexie `lessons` store, registered before the first render |
-| AI Teacher | Online only; offline → prepared hints from the lesson |
+| AI Lab Guide | Online only; offline → prepared hints from the lesson |
 | Voice input | Online only on Android; offline → typed input |
 | Text-to-speech | Uses device voices offline if installed; pre-generated clips for fixed text |
 
@@ -201,7 +203,7 @@ sinag-lab/
 │        ├─ components/        # UI kit (button, card, sheet, segmented, …)
 │        ├─ content/           # lesson registry, types, generated lesson validator
 │        ├─ features/
-│        │  ├─ ai/             # AI Teacher client, second opinion
+│        │  ├─ ai/             # AI Lab Guide client, second opinion
 │        │  ├─ assessment/     # event logger, scoring
 │        │  ├─ builder/        # lesson builder (custom lessons)
 │        │  ├─ camera/         # camera hook + view

@@ -204,7 +204,7 @@ flowchart LR
 |---------|-------|
 | Multi-frame confirmation | Detection (§4.1) |
 | Rule-based step checking (deterministic) | Rule engine |
-| Vision-AI second opinion (advisory) | AI Teacher (FR-23) |
+| Vision-AI second opinion (advisory) | AI Lab Guide (FR-23) |
 | White reference card + Lab/ΔE | Color reading (§5) |
 | Student confirmation for low-confidence cases | UI |
 | Precision/recall on **unseen** images | Evaluation ([TESTING](TESTING-AND-EVALUATION.md)) |
