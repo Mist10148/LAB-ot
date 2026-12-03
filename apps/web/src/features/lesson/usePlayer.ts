@@ -363,13 +363,15 @@ export function usePlayer(sessionId: string) {
    * is logged at level 0 so the teacher still sees it among the most-asked questions.
    */
   const recordAiHint = useCallback(
-    (question: string, countsAsHint = true) => {
+    (question: string, countsAsHint = true, rung?: number) => {
       if (!step) return 0
       if (!countsAsHint) {
         log('hint_used', { level: 0, source: 'ai', question, general: true }, step.id)
         return 0
       }
-      const level = Math.min(progressRef.current.hintsUsed[step.id] ?? 0, 2)
+      // Record the rung the reply actually used (it depends on the teacher's hint setting),
+      // so the score and the Independent star match the help the group really got.
+      const level = Math.max(0, Math.min(rung ?? progressRef.current.hintsUsed[step.id] ?? 0, 2))
       log('hint_used', { level, source: 'ai', question }, step.id)
       update((p) => ({
         ...p,

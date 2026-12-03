@@ -37,10 +37,15 @@ export function SecondOpinion(p: Props) {
     const ctrl = new AbortController()
     abort.current = ctrl
     setState('busy')
+    // A timeout aborts the request too, but unlike a step change it must show the error.
+    let timedOut = false
     try {
       const base64 = await p.getImage()
       if (!base64) throw new Error('no image')
-      const timer = setTimeout(() => ctrl.abort(), 20_000)
+      const timer = setTimeout(() => {
+        timedOut = true
+        ctrl.abort()
+      }, 20_000)
       const res = await askSecondOpinion(
         {
           lessonId: p.lessonId,
@@ -57,7 +62,7 @@ export function SecondOpinion(p: Props) {
       ).finally(() => clearTimeout(timer))
       if (!ctrl.signal.aborted) setState(res)
     } catch {
-      if (!ctrl.signal.aborted) setState('error')
+      if (timedOut || !ctrl.signal.aborted) setState('error')
     }
   }
 

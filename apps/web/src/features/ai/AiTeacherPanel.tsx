@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button'
 import { Sheet } from '@/components/ui/sheet'
 import type { Locale, Step } from '@/content/types'
 import type { HintLevel } from '@/lib/settings'
-import { canListen, listen, speak } from '@/lib/speech'
+import { canListen, listen, speak, stopSpeaking } from '@/lib/speech'
 import { cn } from '@/lib/utils'
 import { hintRung } from '../../../../../supabase/functions/ai-teacher/prompt.ts'
 import { askTutor, TutorUnavailableError, type TutorFailure } from './client'
@@ -111,8 +111,11 @@ export function AiTeacherPanel({
   replyLocale: Locale
   /** A check on this step is failing: questions then climb the hint ladder. */
   checkFailing: boolean
-  /** `countsAsHint` is false for general or safety questions (no hint-ladder step). */
-  onAsked: (question: string, countsAsHint: boolean) => void
+  /**
+   * `countsAsHint` is false for general or safety questions (no hint-ladder step).
+   * `rung` is the hint level this reply was asked to use, which is what scoring records.
+   */
+  onAsked: (question: string, countsAsHint: boolean, rung: number) => void
   /** Flag an AI reply for the teacher (stored as an event and synced). */
   onReport?: (text: string) => void
 }) {
@@ -123,12 +126,19 @@ export function AiTeacherPanel({
   const [listening, setListening] = useState(false)
   const [note, setNote] = useState<string | null>(null)
   const stopRef = useRef<() => void>(() => undefined)
+  /** True while the mic is held down with a pointer (release stops it). */
+  const holdRef = useRef(false)
   const abortRef = useRef<AbortController | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
 
   // Closing the panel, changing step or leaving the page cancels the request.
+  // Closing also stops read-aloud and the microphone.
   useEffect(() => {
-    if (!open) abortRef.current?.abort()
+    if (!open) {
+      abortRef.current?.abort()
+      stopRef.current()
+      stopSpeaking()
+    }
   }, [open])
   useEffect(() => {
     abortRef.current?.abort()
@@ -139,6 +149,7 @@ export function AiTeacherPanel({
     () => () => {
       abortRef.current?.abort()
       stopRef.current()
+      stopSpeaking()
     },
     [],
   )
@@ -159,7 +170,7 @@ export function AiTeacherPanel({
       .filter((m) => !m.offline && m.text)
       .map(({ role, text }) => ({ role, text }))
     setMessages((m) => [...m, { role: 'user', text: q }, { role: 'assistant', text: '', rung }])
-    onAsked(q, countsAsHint)
+    onAsked(q, countsAsHint, rung)
     const ctrl = new AbortController()
     abortRef.current = ctrl
     let timedOut = false
@@ -262,7 +273,6 @@ export function AiTeacherPanel({
       <div
         ref={listRef}
         className="mb-3 max-h-[50dvh] min-h-32 space-y-3 overflow-y-auto overscroll-contain pr-1 md:max-h-[60dvh]"
-        aria-live="polite"
       >
         {messages.length === 0 && (
           <div className="space-y-2">
@@ -385,9 +395,24 @@ export function AiTeacherPanel({
             type="button"
             variant={listening ? 'danger' : 'outline'}
             aria-label={t('ai.holdToTalk')}
-            onPointerDown={startListening}
-            onPointerUp={() => stopRef.current()}
-            onPointerLeave={() => listening && stopRef.current()}
+            aria-pressed={listening}
+            onPointerDown={(e) => {
+              if (e.pointerType === 'mouse' && e.button !== 0) return
+              holdRef.current = true
+              startListening()
+            }}
+            onPointerUp={() => {
+              if (holdRef.current) stopRef.current()
+            }}
+            onPointerLeave={() => holdRef.current && listening && stopRef.current()}
+            onKeyDown={(e) => {
+              // Keyboard and switch users: Enter or Space toggles listening.
+              if (e.key !== 'Enter' && e.key !== ' ') return
+              e.preventDefault()
+              holdRef.current = false
+              if (listening) stopRef.current()
+              else startListening()
+            }}
           >
             <Mic className="size-5" />
           </Button>
@@ -397,6 +422,12 @@ export function AiTeacherPanel({
         </Button>
       </form>
       {listening && <p className="mt-2 text-sm font-semibold text-danger">{t('ai.listening')}</p>}
+      {/* Screen readers hear each finished reply once, not every streamed chunk. */}
+      <p className="sr-only" aria-live="polite">
+        {busy
+          ? ''
+          : stripMarkdown([...messages].reverse().find((m) => m.role === 'assistant')?.text ?? '')}
+      </p>
     </Sheet>
   )
 }

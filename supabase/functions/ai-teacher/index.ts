@@ -32,6 +32,8 @@ const MAX_TOKENS = Number(env('LLM_MAX_OUTPUT_TOKENS') ?? 400)
 const THINKING_BUDGET =
   env('LLM_THINKING_BUDGET') === '' ? undefined : Number(env('LLM_THINKING_BUDGET') ?? 0)
 const RATE_PER_MIN = Number(env('LLM_RATE_LIMIT_PER_GROUP_PER_MIN') ?? 6)
+/** Explanations on the stronger model, per group per hour (cost guard). */
+const ESCALATIONS_PER_HOUR = Number(env('LLM_ESCALATIONS_PER_GROUP_PER_HOUR') ?? 10)
 // Demo deployments may allow signed-in devices that have not joined a class yet.
 const ALLOW_UNJOINED = env('AI_ALLOW_UNJOINED') === 'true'
 // Second opinion on low-confidence colour checks (P4-12): off unless enabled server-side too.
@@ -175,8 +177,32 @@ Deno.serve(async (req) => {
     if (invalid) return json(400, { error: invalid })
 
     // ---- model selection (escalate to a stronger model for explanations)
-    const rung = hintRung(payload.hintsUsedThisStep, payload.hintLevel)
-    const model = (rung === 2 && env('LLM_MODEL_ESCALATION')) || env('LLM_MODEL')
+    // `hintsUsedThisStep` comes from the client, so a crafted request could ask for the
+    // stronger (dearer) model every time. Escalate only when the group's own recent
+    // requests back the claim, and at most ESCALATIONS_PER_HOUR times.
+    const claimed = Math.min(Math.max(Math.floor(payload.hintsUsedThisStep), 0), 10)
+    const rung = hintRung(claimed, payload.hintLevel)
+    const escalationModel = env('LLM_MODEL_ESCALATION')
+    let escalate = false
+    if (rung === 2 && escalationModel) {
+      const needed = payload.hintLevel === 'supportive' ? 1 : payload.hintLevel === 'strict' ? 3 : 2
+      const [recent, escalated] = await Promise.all([
+        admin
+          .from('ai_usage')
+          .select('id', { count: 'exact', head: true })
+          .eq('group_id', user.id)
+          .gte('ts', new Date(Date.now() - 15 * 60_000).toISOString()),
+        admin
+          .from('ai_usage')
+          .select('id', { count: 'exact', head: true })
+          .eq('group_id', user.id)
+          .eq('model', escalationModel)
+          .gte('ts', new Date(Date.now() - 60 * 60_000).toISOString()),
+      ])
+      escalate =
+        (recent.count ?? 0) >= needed && (escalated.count ?? Infinity) < ESCALATIONS_PER_HOUR
+    }
+    const model = (escalate && escalationModel) || env('LLM_MODEL')
     if (!model) {
       console.error('ai-teacher: LLM_MODEL is not set')
       return json(500, { error: 'server not configured' })
