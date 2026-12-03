@@ -157,6 +157,9 @@ For count rules (e.g. "3 cups"), the app takes the **median count** across the w
 5. **Convert** sRGB → CIELAB.
 6. **Classify.** Find the nearest reference color using **ΔE (CIEDE2000)** against the lesson's calibrated color table → label + pH range.
 7. **Confidence.** If the nearest ΔE is greater than a threshold, or the white patch is over- or under-exposed, return *uncertain* and ask the student to adjust the light or angle.
+8. **Guards added in the December 2026 audit.** Each channel gain is capped at 2.5, so a dim card cannot blow up noise. A card whose channels differ by more than 1.6× (strongly tinted light) or that is partly clipped returns `white_tinted` / `white_clipped` with a message telling the group what to fix. When the two nearest bands are adjacent and within 3 ΔE of each other (for example violet and purple), the reading is reported as both ("Violet / Purple") with the merged pH range. *Uncertain* readings are never logged as observations and never pass a colour check.
+
+A single white reference in every image is a simple, widely used way to correct for lighting; per-phone calibration and ambient-light subtraction improve accuracy further, especially for small colour ranges [R88]. Sinag Lab reports honest pH *ranges* rather than exact values for that reason.
 
 ### 5.3 Reference colors
 
@@ -169,7 +172,7 @@ The lesson file stores Lab reference values for each color band (see [modules/re
 
 ---
 
-## 6. Paper Mode (circuit diagrams) — stretch
+## 6. Paper Mode (circuit diagrams) — future enhancement
 
 ### 6.1 Pipeline
 

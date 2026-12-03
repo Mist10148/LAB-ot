@@ -29,7 +29,6 @@ Sinag Lab assesses **how** students do an experiment, not only their final answe
 | `material_detected` | A material is confirmed | `materialId`, `source` (`detected` / `manual` / `virtual` / `substitute`), `confidence` |
 | `gap_filled` | A virtual or substitute material is used | `materialId`, `how` |
 | `prediction_made` | The student commits a prediction | `predictionId`, `choice` |
-| `prediction_result` | After the step | `predictionId`, `correct` (bool) |
 | `safety_ack` | A safety note is acknowledged | `noteId` |
 | `safety_violation` | An unsafe rule fails | `ruleId` |
 | `check_attempt` | "Check my step" | `attempt` #, `result` (`correct` / `not_yet` / `unsafe`), `failedRules[]` |
@@ -41,10 +40,12 @@ Sinag Lab assesses **how** students do an experiment, not only their final answe
 | `session_completed` | Lesson finished | `durationSec` |
 | `challenge_started` | A bug hunt opens (Challenge Mode) | `challengeId` |
 | `challenge_fixed` | A planted bug is fixed | `challengeId`, `bugId`, `attempts` |
-| `role_passed` | The phone is passed to the next role | `role` |
-| `badge_earned` | A skill medal reaches a new tier | `skill`, `tier` |
+| `minigame_played` | A mini-game round ends (Challenge Mode) | `game`, `correct`, `total`, `group` |
+| `kit_challenge_solved` | The weekly Limited Kit Challenge ends | `week`, `correct`, `total`, `hazardSpotted`, `group` |
 
-Challenge Mode events (the last four) stay **on the device**. They feed the group's own progress and are never queued for sync, so the teacher's process scores are not affected by them.
+Challenge Mode events (the last four) stay **on the device**. They feed the group's own progress and are never queued for sync, so the teacher's process scores are not affected by them. Medals are **derived** from events every time progress is computed, never stored, so there is no separate "badge earned" event to forge or to drift out of step.
+
+**Correctness is never trusted from the client.** Whether a prediction or reflection was right is recomputed from the lesson's answer key (`predictionCorrect`, `reflectionCorrect` in the shared scoring module), using the observation in the compared region when a step names one. Events are sorted by device time before scoring, events after the first `session_completed` are ignored, and a `self_correction` counts only for a step whose events really show a failed check followed by a passing one.
 
 All events are written locally first and synced later ([DATA-MODEL §7](DATA-MODEL.md#7-sync-protocol)).
 
@@ -56,7 +57,7 @@ Scores run from 0 to 100. Lessons can change the weights.
 |-----------|--------|-------------------|-------------------|
 | **A. Safety** | 25 | `safety_ack`, `safety_violation` | All safety notes acknowledged before the step, with zero violations |
 | **B. Procedure** | 25 | `check_attempt`, `step_completed`, order rules | Steps completed in order, with few failed attempts |
-| **C. Prediction & reasoning** | 15 | `prediction_made`, `prediction_result` | All predictions made before the step (correctness gives a bonus, but is not required) |
+| **C. Prediction & reasoning** | 15 | `prediction_made` + the lesson's answer key | All predictions made before the step (correctness gives a bonus, but is not required) |
 | **D. Observation** | 15 | `observation_recorded`, color checks | All observations recorded and consistent with the readings |
 | **E. Self-correction & independence** | 10 | `self_correction`, `hint_used` | Errors fixed independently; hints used sparingly |
 | **F. Explanation** | 10 | `reflection_answered` | Reflection questions answered correctly or at a high rubric level |
@@ -152,13 +153,14 @@ Points come only from process events, and each is counted once (`pointsKey` in `
 | `session_completed` | 25 | session |
 | `challenge_fixed` | 20 | bug hunt, ever (a replay is practice) |
 | `minigame_played` | 10 | game and day |
+| `kit_challenge_solved` | 20 | week |
 | finished accepted quest | 30 | quest and week |
 
 Levels follow the sun rising: **Spark** (0) → **Glow** (100) → **Beam** (300) → **Ray** (600) → **Sunrise** (1000) → **Daylight** (1600). Points are private to the group's device.
 
 ### 7.4 Skill medals
 
-Six medals, each with **Bronze** (1), **Silver** (3) and **Gold** (5) tiers, counted across **different** lessons (repeating one lesson five times does not give Gold):
+Seven medals, each with **Bronze** (1), **Silver** (3) and **Gold** (5) tiers, counted across **different** lessons (repeating one lesson five times does not give Gold):
 
 | Medal | Counts |
 |-------|--------|
@@ -168,6 +170,7 @@ Six medals, each with **Bronze** (1), **Silver** (3) and **Gold** (5) tiers, cou
 | Fixer | Lessons with the Fixer Star, plus different bug hunts solved |
 | Independent | Lessons with the Independent Star |
 | Explainer | Lessons with every reflection answered |
+| Safety Steward | Never Mix rounds with no mistakes (once a day) plus weekly kits whose hazard was spotted (once a week) |
 
 ### 7.5 Missions and bug hunts
 
@@ -179,21 +182,31 @@ Six medals, each with **Bronze** (1), **Silver** (3) and **Gold** (5) tiers, cou
 - **Rotating roles** on a shared phone: Camera, Reader, Recorder and Safety Officer. A "Pass the phone to…" chip changes each step, so every member gets a turn. Roles are not scored.
 - **Science days** count the days with lab activity this week and in total. A week without lab work simply starts again at zero; nothing is lost.
 - **Indicator journal**: the colours the group has observed, collected as swatches. It only grows.
-- **Class goal (the lantern)**: one shared bar for the whole class. Offline, it shows the group's own contribution toward a default target; when the class is online and the teacher has set a goal (`class_goals`, `class_goal_progress()`), it shows the class total for that period (star goals count only server-checked scores). Milestone messages (a quarter, half, almost, lit) celebrate the class together. There is no per-group breakdown for students.
+- **Class goal (the lantern)**: one shared bar for the whole class, always counted in **one unit**. Offline, it shows the stars earned on this phone toward a default target of 30 stars; when the class is online and the teacher has set a goal (`class_goals`, `class_goal_progress()`), it shows the class total for that period (star goals count only server-checked scores). Milestone messages (a quarter, half, almost, lit) celebrate the class together. There is no per-group breakdown for students.
 - **Several groups on one phone**: progress is computed for the group named in Settings (sessions by group name and class; bug hunts and mini-games carry the group name), so groups sharing a phone don't mix their medals.
 
 ### 7.7 Weekly quests (autonomy)
 
-Each week three quests rotate in from a pool of nine (`features/challenge/quests.ts`), the same on every phone: make predictions, fix a check on your own, read safety notes, record observations, answer explain questions, solve a bug hunt, finish a new lesson, play mini-games, pass checks on the first try. The group **chooses up to two**. Progress is computed from that week's events (each action once); a finished chosen quest adds 30 points. Unfinished quests simply end with the week. Quests ask for science habits, never speed.
+Each week three quests rotate in from a pool of nine (`features/challenge/quests.ts`), the same on every phone: make predictions, fix a check on your own, read safety notes, record observations, answer explain questions, solve a bug hunt, finish a new lesson, play mini-games, pass checks on the first try. The group **chooses up to two**. Progress is computed from that week's events **after the moment the quest was chosen** (each action once), so a quest that is already done cannot be claimed at once; a finished chosen quest adds 30 points, and the lesson summary includes that bonus so its level matches the level card. Unfinished quests simply end with the week. Quests ask for science habits, never speed.
 
 ### 7.8 Mini-challenges
 
 Short practice rounds on the Games page (`lessons/minigames.json`), six cards each, **no timer** and no penalty; every answer shows why:
 
 - **Safe or Not?** Fourteen lab situations (tasting, mixing bleach with vinegar, a magnet on a phone, letting the teacher pour hot water…) to sort as safe or not safe.
+- **Never Mix.** Built from the hazard list (`lessons/hazards.json`): each round has three dangerous pairs (bleach + vinegar, bleach + ammonia cleaner, hydrogen peroxide + vinegar…) and three safe pairs from the experiments (vinegar + baking soda, salt + water…), so the group learns the difference instead of fearing every mixture. Every answer shows what the pair makes and why, from health-agency sources [R85][R86][R87].
 - **Colour Detective.** Eleven household liquids (calamansi, vinegar, soft drink, tomato, water, sugar water, milk, baking soda, egg white, laundry soap, antacid) to match with the red-cabbage colour family, with the approximate pH. Answers are colour families from common indicator charts, because real colours vary with brand and amount [R82][R83].
 
 A round counts once per game per day.
+
+### 7.8.1 Limited Kit Challenge (teacher-style puzzle)
+
+The proposal's "complete an experiment with limited materials" puzzle, built from the Experiment Finder (`features/challenge/kit.ts`, page `/kit`):
+
+- **The kit.** Each week a seeded deal gives the same kit on every phone in the class: the materials of one group-safe (S1) experiment, extra household items up to six, and **one hazard** (preferring one that forms a dangerous pair with the kit, such as bleach next to vinegar).
+- **Three questions, one try each, no timer:** (1) which experiment can you do with only this kit? (the right answer is in the Finder's *ready* tier; the other options are not); (2) which item must stay out of the lab? (3) one material ran out: which item can replace it? (a substitute with quality ≥ 0.7, the Finder's "good substitute" bar).
+- **Rewards.** 20 points once a week; a spotted hazard counts toward the Safety Steward medal. The answer screen lists every experiment the kit allows.
+- **Checked by tests** over 30 weeks: every answer agrees with the Finder and the hazard data.
 
 ### 7.9 Lab Almanac (collection)
 
@@ -201,6 +214,6 @@ Every material the group really uses in a lesson (not virtual ones) or has on th
 
 ## 8. Fairness notes
 
-- Groups using **Virtual** or **Paper** mode are scored on the same criteria, and earn the same Challenge Mode points and medals. Checks that cannot apply (e.g. real color reading) are taken out of the denominator.
+- Groups using **Virtual** or **Mixed Reality** mode are scored on the same criteria, and earn the same Challenge Mode points and medals. Checks that cannot apply (e.g. real color reading) are taken out of the denominator.
 - Manual confirmations ("I have this") are accepted for materials, and the teacher can see them.
 - Process scores belong to the **group**. Individual grading remains the teacher's decision.

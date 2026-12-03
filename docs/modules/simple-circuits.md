@@ -9,7 +9,7 @@
 | **Group size** | 3–6 learners, one phone |
 | **Status** | **Built** (December 2026): `lessons/simple-circuits/lesson.json`, the DC solver `features/circuits/mna.ts` and the tap-to-build circuit board. Paper Mode is a future enhancement. |
 
-> Related: [COMPUTER-VISION §6](../COMPUTER-VISION.md#6-paper-mode-circuit-diagrams--stretch) · [LESSON-SPEC](../LESSON-SPEC.md) · PRD FR-60–FR-64
+> Related: [COMPUTER-VISION §6](../COMPUTER-VISION.md#6-paper-mode-circuit-diagrams--future-enhancement) · [LESSON-SPEC](../LESSON-SPEC.md) · PRD FR-60–FR-64
 
 ---
 

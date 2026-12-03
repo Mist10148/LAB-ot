@@ -17,11 +17,14 @@ Notes:
 | R3 | The Philippine Star (2011). "Acute shortage of science labs in public schools seriously affects science education" (secondary) | https://www.philstar.com/other-sections/education-and-home/2011/06/30/700852/acute-shortage-science-labs-public-schools-seriously-affects-science-education |
 | R4 | Senate of the Philippines, press release (Sen. R. Recto), 15 Jul 2015, on unspent science and math equipment funds | https://legacy.senate.gov.ph/press_release/2015/0715_recto1.asp |
 | R5 | GMA News (2025). "DepEd: Classroom shortage still at 165,000" (secondary) | https://www.gmanetwork.com/news/topstories/nation/947396/deped-classroom-shortage-still-at-165-000/story |
-| R6 | The Philippine Star (2026). "DepEd still faces backlog of 166,000 classrooms" (secondary) | https://www.philstar.com/headlines/2026/07/25/2544543/deped-still-faces-backlog-166000-classrooms |
-| R7 | OECD (2023). PISA 2022 Results, Country Note: Philippines | https://www.oecd.org/en/publications/2023/11/pisa-2022-results-volume-i-and-ii-country-notes_2fca04b9/philippines_dbf92b65.html |
+| R6 | The Philippine Star (2026). "DepEd still faces backlog of 166,000 classrooms" (secondary). Also reports EDCOM 2, citing a PIDS study: 70% of public school buildings need major repair, retrofitting or condemnation | https://www.philstar.com/headlines/2026/07/25/2544543/deped-still-faces-backlog-166000-classrooms |
+| R7 | OECD (2023). PISA 2022 Results, Country Note: Philippines. Science 356 (OECD 485); 23% of students at Level 2 or higher in science (OECD 76%) | https://www.oecd.org/en/publications/2023/11/pisa-2022-results-volume-i-and-ii-country-notes_2fca04b9/philippines_dbf92b65.html |
 | R8 | OECD (2026). PISA 2025 Results, Country Note: Philippines | https://www.oecd.org/en/publications/pisa-2025-results-volume-i-country-notes_2d4ff9ea-en/philippines_3699b9d5-en.html |
 | R9 | Philippine Daily Inquirer (2026). "PH improves rank in int'l education assessment" (secondary) | https://newsinfo.inquirer.net/2301813/ph-improves-rank-in-intl-education-assessment |
 | R10 | GMA News (2020). "Philippines lowest out of 58 countries in 4th grade math, science int'l study" (TIMSS 2019) (secondary) | https://www.gmanetwork.com/news/news/nation/767542/philippines-lowest-out-of-58-countries-in-4th-grade-math-science-int-l-study/story/ |
+| R89 | Regala, J. D., & Marasigan, A. (2026). *Adapting Resource-Saving Laboratory Experiments for Functional Scientific Literacy in Hybrid Learning Modalities*. PNU Policy Brief Series 10(1). Philippine Normal University, EPRDO. Names limited resources, inadequate infrastructure, a shortage of qualified science teachers and costly materials as key challenges | https://www.pnuresearchportal.org/wp-content/uploads/2026/01/Policy-Brief-Vol-10-S-1_2026.pdf |
+| R90 | The Philippine Star (2024). "62% of high school teachers teaching outside their field, new report reveals" (EDCOM 2 data, SY 2023–24: over half of science teachers have no training in the subject) (secondary) | https://philstar.com/world/2024/08/30/2381647/62-high-school-teachers-teaching-outside-their-field-new-report-reveals |
+| R91 | Manila Bulletin (2026). "DepEd urged to fully support science high schools" (EDCOM 2: science programs rely on limited MOOE; per-learner amounts fell from ₱150/₱202 in 2024 to ₱137/₱180 in 2025) (secondary) | https://mb.com.ph/2026/03/03/deped-urged-to-fully-support-science-high-schools |
 
 ## B. Curriculum
 
@@ -43,7 +46,7 @@ Notes:
 | R19 | National Privacy Commission (2024). Advisory: Guidelines on Child-Oriented Transparency | https://privacy.gov.ph/wp-content/uploads/2024/12/Advisory-2024.12.17-Guidelines-on-Child-Oriented-Transparency-w-SGD.pdf |
 | R20 | Republic Act No. 12027 (2024): discontinuing the mother tongue as the medium of instruction for Kindergarten to Grade 3 | https://lawphil.net/statutes/repacts/ra2024/ra_12027_2024.html |
 | R21 | DepEd (2025). Implementing Rules and Regulations of RA 12027 (DO 20, s. 2025) | https://www.deped.gov.ph/2025/05/28/implementing-rules-and-regulations-of-republic-act-no-12027-titled-an-act-discontinuing-the-use-of-the-mother-tongue-as-medium-of-instruction-from-kindergarten-to-grade-3-providing-for-its-optional/ |
-| R22 | Hiligaynon language overview (secondary) | https://en.wikipedia.org/wiki/Hiligaynon_language |
+| R22 | Hiligaynon language overview (secondary). No longer cited: the app supports Filipino and English only | https://en.wikipedia.org/wiki/Hiligaynon_language |
 
 ## D. Science content
 
@@ -87,7 +90,7 @@ Notes:
 | R42 | Smartphone-based colorimetric pH reading with color correction (PMC) | https://pmc.ncbi.nlm.nih.gov/articles/PMC5539506 |
 | R43 | Color calibration for smartphone colorimetry (arXiv:1703.10217) | https://arxiv.org/pdf/1703.10217 |
 | R44 | Can I use: SpeechRecognition `processLocally` | https://caniuse.com/mdn-api_speechrecognition_processlocally |
-| R45 | Meta AI. MMS-TTS Hiligaynon model (`facebook/mms-tts-hil`), CC-BY-NC 4.0 | https://huggingface.co/facebook/mms-tts-hil |
+| R45 | Meta AI. MMS-TTS model (`facebook/mms-tts-hil`), CC-BY-NC 4.0. No longer cited (see R22) | https://huggingface.co/facebook/mms-tts-hil |
 | R46 | js-aruco2 (ArUco marker detection in JavaScript) | https://www.npmjs.com/package/js-aruco2 |
 | R47 | Supabase Docs. Custom claims and role-based access control | https://supabase.com/docs/guides/database/postgres/custom-claims-and-role-based-access-control-rbac |
 | R48 | Supabase Docs. Custom access token hook | https://supabase.com/docs/guides/auth/auth-hooks/custom-access-token-hook |
@@ -143,3 +146,12 @@ Notes:
 | R82 | Royal Horticultural Society, School Gardening: red cabbage indicator colour chart (pH 1–14) | https://schoolgardening.rhs.org.uk/getmedia/8899c9a5-bda9-4938-984b-81c507792b84/red-cabbage-indicator-colour-chart |
 | R83 | American Chemical Society: Red cabbage indicator (classroom activity) | https://www.acs.org/education/activities/red-cabbage-indicator.html |
 | R84 | DepEd LRMDS: NSTIC Science Manual activity sheet, Acids, Bases and pH | https://lrmds.deped.gov.ph/detail/7412 |
+
+## K. Household chemical safety and colour measurement
+
+| ID | Source | URL |
+|----|--------|-----|
+| R85 | Washington State Department of Health. Dangers of mixing bleach with cleaners (bleach + acids such as vinegar or toilet bowl cleaners → chlorine gas; bleach + ammonia → chloramines) | https://doh.wa.gov/community-and-environment/contaminants/bleach-mixing-dangers |
+| R86 | Health Canada. Use household chemicals safely (never mix cleaning products; read labels; keep products in original containers) | https://www.canada.ca/en/health-canada/services/home-safety/household-chemical-safety.html |
+| R87 | Missouri Poison Center. Some things just don't mix (hydrogen peroxide + vinegar → peracetic acid; bleach + rubbing alcohol → chloroform) | https://missouripoisoncenter.org/some-things-just-dont-mix/ |
+| R88 | Nixon, M., Outlaw, F., & Leung, T. S. (2020). Accurate device-independent colorimetric measurements using smartphones. *PLOS ONE*, 15(3), e0230561. On white-reference and calibration approaches for phone colour readings | https://pmc.ncbi.nlm.nih.gov/articles/PMC7098568/ |
