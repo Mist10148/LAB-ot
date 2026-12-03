@@ -5,13 +5,12 @@
  */
 import * as ort from 'onnxruntime-web/webgpu'
 import { decodeNms, decodeRaw, letterbox, rgbaToChw, type Detection } from './decode'
+import { mergeDetections } from './merge'
 
 export type WorkerIn =
   | {
       type: 'init'
-      modelUrl: string
-      labels: string[]
-      size: number
+      models: { modelUrl: string; labels: string[]; size: number }[]
       wasmPaths: string
       minScore?: number
     }
@@ -30,8 +29,7 @@ export type WorkerOut =
       failed?: boolean
     }
 
-let session: ort.InferenceSession | null = null
-let labels: string[] = []
+let sessions: { session: ort.InferenceSession; labels: string[] }[] = []
 let size = 320
 let minScore = 0.35
 let canvas: OffscreenCanvas | null = null
@@ -39,30 +37,36 @@ let canvas: OffscreenCanvas | null = null
 const post = (msg: WorkerOut) => (self as DedicatedWorkerGlobalScope).postMessage(msg)
 
 async function init(msg: Extract<WorkerIn, { type: 'init' }>) {
-  labels = msg.labels
-  size = msg.size
+  if (!msg.models.length || msg.models.some((model) => model.size !== msg.models[0].size))
+    throw new Error('Detector models must use the same input size')
+  size = msg.models[0].size
   minScore = msg.minScore ?? minScore
   ort.env.wasm.wasmPaths = msg.wasmPaths
   ort.env.wasm.numThreads = 1 // no COOP/COEP headers required
   // ORT prints performance notes (e.g. shape ops placed on the CPU) as console errors;
   // only real errors should reach the console.
   ort.env.logLevel = 'error'
-  const tryCreate = async (eps: string[]) =>
-    ort.InferenceSession.create(msg.modelUrl, { executionProviders: eps, logSeverityLevel: 3 })
+  const tryCreate = async (modelUrl: string, eps: string[]) =>
+    ort.InferenceSession.create(modelUrl, { executionProviders: eps, logSeverityLevel: 3 })
   let backend = 'webgpu'
-  try {
-    if (!('gpu' in navigator)) throw new Error('no webgpu')
-    session = await tryCreate(['webgpu'])
-  } catch {
-    backend = 'wasm'
-    session = await tryCreate(['wasm'])
+  sessions = []
+  for (const model of msg.models) {
+    let session: ort.InferenceSession
+    try {
+      if (!('gpu' in navigator)) throw new Error('no webgpu')
+      session = await tryCreate(model.modelUrl, ['webgpu'])
+    } catch {
+      backend = 'wasm'
+      session = await tryCreate(model.modelUrl, ['wasm'])
+    }
+    sessions.push({ session, labels: model.labels })
   }
   canvas = new OffscreenCanvas(size, size)
   post({ type: 'ready', backend })
 }
 
 async function detect(msg: Extract<WorkerIn, { type: 'detect' }>) {
-  if (!session || !canvas) {
+  if (!sessions.length || !canvas) {
     // Always answer so the caller never waits forever.
     const { width, height } = msg.bitmap
     msg.bitmap.close()
@@ -81,15 +85,18 @@ async function detect(msg: Extract<WorkerIn, { type: 'detect' }>) {
   bitmap.close()
   const pixels = ctx.getImageData(0, 0, size, size).data
   const input = new ort.Tensor('float32', rgbaToChw(pixels, size), [1, 3, size, size])
-  const outputs = await session.run({ [session.inputNames[0]]: input })
-  const out = outputs[session.outputNames[0]]
-  const data = out.data as Float32Array
-  const dims = out.dims
-  const detections =
-    dims[2] === 6
+  const detections: Detection[] = []
+  for (const { session, labels } of sessions) {
+    const outputs = await session.run({ [session.inputNames[0]]: input })
+    const out = outputs[session.outputNames[0]]
+    const data = out.data as Float32Array
+    const dims = out.dims
+    detections.push(...(dims[2] === 6
       ? decodeNms(data, dims[1], lb, labels, minScore)
-      : decodeRaw(data, dims[1] - 4, dims[2], lb, labels, minScore)
-  post({ type: 'result', id: msg.id, detections, ms: performance.now() - t0, width, height })
+      : decodeRaw(data, dims[1] - 4, dims[2], lb, labels, minScore)))
+  }
+  const merged = mergeDetections(detections)
+  post({ type: 'result', id: msg.id, detections: merged, ms: performance.now() - t0, width, height })
 }
 
 self.onmessage = async (e: MessageEvent<WorkerIn>) => {

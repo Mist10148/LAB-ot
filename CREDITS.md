@@ -56,6 +56,10 @@ Sinag Lab is built with open-source software, open datasets, and external servic
 
 | Dataset | Source | License |
 |---------|--------|---------|
+| Chemistry Lab Image Dataset Covering 25 Apparatus Categories v3 | Hossain, Haque, Rahman, Mashrafi Mousum, Razzaque and Robin, [Figshare, DOI 10.6084/m9.figshare.29110433.v3](https://doi.org/10.6084/m9.figshare.29110433.v3); annotations converted from polygons to boxes where needed | CC BY 4.0 |
+| ChemEq25 v5 (laboratory equipment detection) | Haque, Hossain, Rahman, Mashrafi, Razzaque and Robin, [Mendeley Data, DOI 10.17632/zptphkynt6.5](https://data.mendeley.com/datasets/zptphkynt6/5); [associated paper](https://doi.org/10.1038/s41597-025-05952-3) | CC BY 4.0 |
+| Open Images V5 validation subset (bottle and spoon, experimental evaluation) | [Open Images](https://storage.googleapis.com/openimages/web/download.html); image-level credits in `ml/datasets/openimages-starter/image_attribution.csv` | Image metadata lists CC BY 2.0; annotations CC BY 4.0. Preserve individual credits. |
+| COCO128 (pipeline smoke test) | [Ultralytics COCO128](https://docs.ultralytics.com/datasets/detect/coco128/), derived from COCO | Image licenses vary; verify individual COCO image credits before redistribution. |
 | chemlab | [Roboflow Universe](https://universe.roboflow.com/trupti-satpute/chemlab) | Check on page before use |
 | lab-glassware-augmented | [Roboflow Universe](https://universe.roboflow.com/trupti-satpute/lab-glassware-augmented) | Check on page before use |
 | LabAssist object-detection | [Roboflow Universe](https://universe.roboflow.com/labassist/object-detection-ypcrs) | Check on page before use |
@@ -70,6 +74,7 @@ Sinag Lab is built with open-source software, open datasets, and external servic
 |-------|-----|---------|
 | YOLO11n / YOLOv8n pretrained weights (Ultralytics) | Starting point for fine-tuning | AGPL-3.0 |
 | Sinag detector v0 (`sinag-detector-v0-coco-320.onnx`) | YOLO11n COCO weights exported to ONNX (bootstrap) | AGPL-3.0 (Ultralytics) |
+| Sinag lab equipment detector (`sinag-detector-lab-320.onnx`) | YOLO11n fine-tuned on the Figshare Chemistry Lab Image Dataset v3, with polygon annotations converted to boxes | AGPL-3.0 (Ultralytics); dataset CC BY 4.0 |
 | Sinag detector v1 (fine-tuned, planned) | Equipment and substitute detection | Released with this repo |
 
 ## Content sources

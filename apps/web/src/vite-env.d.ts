@@ -18,3 +18,4 @@ interface ImportMeta {
 declare const __ORT_VERSION__: string
 /** First 8 hex digits of the bundled model's SHA-256, added to its URL as ?v=. */
 declare const __MODEL_HASH__: string
+declare const __LAB_MODEL_HASH__: string

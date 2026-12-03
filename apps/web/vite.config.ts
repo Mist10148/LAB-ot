@@ -29,11 +29,14 @@ const ORT_VERSION: string = JSON.parse(
 ).version
 const MODEL_FILE = new URL('./public/models/sinag-detector-v0-coco-320.onnx', import.meta.url)
 const MODEL_HASH = createHash('sha256').update(readFileSync(MODEL_FILE)).digest('hex').slice(0, 8)
+const LAB_MODEL_FILE = new URL('./public/models/sinag-detector-lab-320.onnx', import.meta.url)
+const LAB_MODEL_HASH = createHash('sha256').update(readFileSync(LAB_MODEL_FILE)).digest('hex').slice(0, 8)
 
 export default defineConfig({
   define: {
     __ORT_VERSION__: JSON.stringify(ORT_VERSION),
     __MODEL_HASH__: JSON.stringify(MODEL_HASH),
+    __LAB_MODEL_HASH__: JSON.stringify(LAB_MODEL_HASH),
   },
   preview: { headers: productionHeaders },
   plugins: [

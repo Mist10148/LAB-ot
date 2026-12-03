@@ -50,6 +50,7 @@ Improvised Mode gives the most authentic hands-on practice, Mixed Reality keeps 
 
 - **Experiment Finder** with a **safety check.** It counts what you need (5 cups, not 1), explains every suggestion, names the **one item that would unlock the most experiments**, lists every dangerous pair among the products nearby, and can optionally ask the AI which to try first (only from the Finder's own list).
 - **Material recognition with AR labels**, using on-device YOLO through ONNX Runtime Web. It works offline, and students learn equipment names as they go.
+- **Lab equipment recognition** runs a second detector alongside the household model. It labels 25 apparatus classes; beakers, funnels and measuring cylinders also contribute to the Finder inventory. Models are cached after their first download. The lab model was evaluated on a public dataset and still needs independent classroom testing.
 - **Step-by-step verification** of real work with "Check my step". Rule checks cover presence, count, color, order, and safety.
 - **Color reading with a white reference card** for the pH experiment. Results are reported as honest pH *ranges*.
 - **Predict before it happens:** students commit to a prediction, and safety warnings appear before risky steps.

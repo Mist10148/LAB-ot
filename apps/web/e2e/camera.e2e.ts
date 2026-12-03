@@ -1,6 +1,8 @@
 // The Experiment Finder with a fake camera (P8-06): Chromium/Edge serve a synthetic video
 // stream instead of a real camera, so the scan, the ONNX detector and Stop can be tested.
 import { expect, test } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { open, trackErrors } from './helpers'
 
 trackErrors()
@@ -34,4 +36,31 @@ test('scanning starts the camera and the detector, and Stop releases them', asyn
       page.evaluate(() => !(document.querySelector('video') as HTMLVideoElement | null)?.srcObject),
     )
     .toBe(true)
+})
+
+test('recognizes a held-out lab beaker through the camera', async ({ page }) => {
+  // ChemEq25 v3 test image (CC BY 4.0), credited in CREDITS.md.
+  const path = fileURLToPath(new URL('./fixtures/chemeq25-beaker.jpg', import.meta.url))
+  const image = `data:image/jpeg;base64,${readFileSync(path).toString('base64')}`
+  await page.addInitScript((source) => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const img = new Image()
+      img.src = source
+      await img.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = img.width
+      canvas.height = img.height
+      const ctx = canvas.getContext('2d')!
+      ctx.drawImage(img, 0, 0)
+      const stream = canvas.captureStream(10)
+      const timer = setInterval(() => ctx.drawImage(img, 0, 0), 100)
+      stream.getVideoTracks()[0].addEventListener('ended', () => clearInterval(timer))
+      return stream
+    }
+  }, image)
+  await open(page, '/finder')
+  await page.getByRole('button', { name: 'Scan table' }).click()
+  await expect(page.locator('span').filter({ hasText: /^🥤\s*beaker$/ })).toBeVisible({ timeout: 45_000 })
+  await expect(page.getByText(/Clear cup or glass.*seen/)).toBeVisible({ timeout: 30_000 })
+  await page.getByRole('button', { name: 'Stop scanning' }).click()
 })

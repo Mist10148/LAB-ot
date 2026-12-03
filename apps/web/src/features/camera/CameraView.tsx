@@ -63,10 +63,11 @@ export function CameraView({
           {detections.map((d, i) => {
             const mats = materialsForClass(d.label, materialsFile.materials)
             const forbidden = FORBIDDEN.has(d.label)
-            if (!mats.length && !forbidden) return null
+            const equipment = d.label.startsWith('lab_')
+            if (!mats.length && !forbidden && !equipment) return null
             const m = mats[0]
-            const name = m ? tr(m.name, locale) : d.label
-            const role = m?.roleLabel ? tr(m.roleLabel, locale) : null
+            const name = equipment ? d.label.slice(4).replaceAll('_', ' ') : m ? tr(m.name, locale) : d.label
+            const role = !equipment && m?.roleLabel ? tr(m.roleLabel, locale) : null
             return (
               <div
                 key={i}
