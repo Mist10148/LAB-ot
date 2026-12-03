@@ -13,6 +13,9 @@ test.use({
   },
 })
 
+// Loading the 10 MB model and the WASM runtime is slow when three viewports run in parallel.
+test.setTimeout(60_000)
+
 test('scanning starts the camera and the detector, and Stop releases them', async ({ page }) => {
   await open(page, '/finder')
   await page.getByRole('button', { name: 'Scan table' }).click()
