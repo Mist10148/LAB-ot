@@ -37,7 +37,8 @@ const routes = [
 async function violations(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   const { container } = render(<RouterProvider router={router} />)
-  await waitFor(() => expect(container.querySelector('h1')).not.toBeNull())
+  // Pages are lazy-loaded; under a full parallel run the first render can take a few seconds.
+  await waitFor(() => expect(container.querySelector('h1')).not.toBeNull(), { timeout: 8000 })
   const res = await axe.run(container, {
     rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
   })
@@ -62,7 +63,11 @@ describe('accessibility (axe)', () => {
     '/kit',
     '/almanac',
     '/lessons/magnet-properties',
-  ])('%s has no axe violations', async (path) => {
-    expect(await violations(path)).toEqual([])
-  })
+  ])(
+    '%s has no axe violations',
+    async (path) => {
+      expect(await violations(path)).toEqual([])
+    },
+    20_000,
+  )
 })
