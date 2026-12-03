@@ -1,7 +1,7 @@
 // README screenshots (P9-05) from the production build, at phone size.
 //   npm run build -w apps/web && node apps/web/scripts/screenshots.mjs
 // Starts `vite preview`, captures each screen into docs/img/, then stops the server.
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -90,6 +90,8 @@ try {
   console.log(`screenshots saved to ${out}`)
 } finally {
   await browser.close()
-  server.kill()
-  if (process.platform === 'win32') spawn('taskkill', ['/pid', String(server.pid), '/T', '/F'])
+  // On Windows the shell wraps vite, so kill the whole tree before this process exits.
+  if (process.platform === 'win32')
+    spawnSync('taskkill', ['/pid', String(server.pid), '/T', '/F'], { stdio: 'ignore' })
+  else server.kill()
 }
