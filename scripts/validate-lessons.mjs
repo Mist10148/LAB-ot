@@ -128,9 +128,13 @@ for (const d of lessonDirs) {
     'region',
   )
 
-  for (const p of lesson.predictions)
+  for (const p of lesson.predictions) {
     if (!p.options.some((o) => o.id === p.answer))
       err(where, 'prediction ' + p.id + ' answer is not an option')
+    for (const a of p.accept ?? [])
+      if (!p.options.some((o) => o.id === a))
+        err(where, 'prediction ' + p.id + ' accepts ' + a + ', which is not an option')
+  }
   for (const r of lesson.reflections) {
     const opts = new Set((r.options ?? []).map((o) => o.id))
     for (const a of r.answer ?? [])

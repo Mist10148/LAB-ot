@@ -3,7 +3,7 @@
  * group sessions with real event logs scored by the actual scoring module.
  */
 import { getLesson } from '@/content'
-import { makeEvent, newId, type LabEvent } from '@/features/assessment/events'
+import { makeEvent, newId, type EventType, type LabEvent } from '@/features/assessment/events'
 import { scoreSession } from '@/features/assessment/scoring'
 import { db, type SessionRecord } from '@/lib/db'
 
@@ -62,8 +62,7 @@ export function buildDemoSession(
   for (const note of ['no-taste', 'wipe-spills', 'no-bleach'])
     if (rand() < p.skill + 0.2) events.push(ev('safety_ack', { noteId: note }))
   for (const pr of lesson.predictions)
-    if (rand() < p.skill + 0.15)
-      events.push(ev('prediction_made', { predictionId: pr.id, correct: rand() < p.skill }))
+    if (rand() < p.skill + 0.15) events.push(predictionEvent(ev, pr, rand() < p.skill))
   let current = steps[0].id
   for (const step of steps.slice(0, limit)) {
     current = step.id
@@ -97,12 +96,8 @@ export function buildDemoSession(
   if (p.complete) {
     for (const r of ['cupA', 'cupB', 'cupC', 'cupD', 'cupE'])
       if (rand() < p.skill + 0.2) events.push(ev('observation_recorded', { region: r }))
-    events.push(
-      ev('reflection_answered', { reflectionId: 'refl-acids', correct: rand() < p.skill }),
-    )
-    events.push(
-      ev('reflection_answered', { reflectionId: 'refl-bases', correct: rand() < p.skill }),
-    )
+    events.push(reflectionEvent(ev, 'refl-acids', ['A', 'B'], rand() < p.skill))
+    events.push(reflectionEvent(ev, 'refl-bases', ['D', 'E'], rand() < p.skill))
     events.push(ev('reflection_answered', { reflectionId: 'refl-water', answer: 'neutral' }))
     events.push(ev('session_completed'))
   }
@@ -142,4 +137,22 @@ export async function clearDemoData(): Promise<void> {
     await db.sessions.bulkDelete(ids)
     await db.events.where('sessionId').anyOf(ids).delete()
   })
+}
+
+type DemoEv = (type: EventType, payload?: Record<string, unknown>, stepId?: string) => LabEvent
+
+/** A prediction event whose choice matches (or misses) the answer key, as the player logs it. */
+function predictionEvent(
+  ev: DemoEv,
+  pr: { id: string; answer: string; options: { id: string }[] },
+  right: boolean,
+): LabEvent {
+  const choice = right ? pr.answer : (pr.options.find((o) => o.id !== pr.answer)?.id ?? pr.answer)
+  return ev('prediction_made', { predictionId: pr.id, choice, correct: right })
+}
+
+/** A multi-choice reflection: the right set, or the right set missing one item. */
+function reflectionEvent(ev: DemoEv, id: string, key: string[], right: boolean): LabEvent {
+  const answer = right ? key : key.slice(1)
+  return ev('reflection_answered', { reflectionId: id, answer, correct: right })
 }

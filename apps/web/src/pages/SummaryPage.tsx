@@ -143,7 +143,7 @@ export function SummaryPage() {
         <Card className="space-y-3">
           <div className="flex items-baseline justify-between">
             <h2 className="font-bold">{t('summary.score')}</h2>
-            <p className="text-3xl font-extrabold text-accent-ink">{Math.round(score.total)}</p>
+            <p className="text-3xl font-extrabold text-accent-ink">{formatTotal(score.total)}</p>
           </div>
           <p className="font-semibold">{t(`summary.level_${score.level}`)}</p>
           {CRITERIA.map((c) => (
@@ -175,4 +175,12 @@ export function SummaryPage() {
       </div>
     </div>
   )
+}
+
+/**
+ * The total with its one decimal, so it always agrees with the level: 89.6 shown as "90"
+ * next to "Very Satisfactory" looked like a mistake.
+ */
+function formatTotal(total: number): string {
+  return Number.isInteger(total) ? String(total) : total.toFixed(1)
 }

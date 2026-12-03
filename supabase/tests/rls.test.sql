@@ -3,7 +3,7 @@
 -- across classes. Spec: docs/DATA-MODEL.md, docs/PRIVACY-AND-SAFETY.md.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(14);
+select plan(15);
 
 -- ---------------------------------------------------------------- fixtures (as superuser)
 insert into auth.users (id, email) values
@@ -89,6 +89,17 @@ select is((select count(*) from public.join_attempts
            where user_id = '00000000-0000-0000-0000-0000000000a2')::int, 1,
   'a failed join attempt is recorded (not rolled back)');
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000a2', 'group', '10000000-0000-0000-0000-00000000000a', true);
+
+-- Scoring integrity: once the server has re-scored a session, its event log is closed.
+reset role;
+select set_config('request.jwt.claims', '{"role": "service_role"}', true);
+update public.sessions set score_source = 'server'
+  where id = '20000000-0000-0000-0000-0000000000a4';
+select pg_temp.act_as('00000000-0000-0000-0000-0000000000a2', 'group', '10000000-0000-0000-0000-00000000000a', true);
+select throws_ok(
+  $$ insert into public.events (id, session_id, type, payload, client_ts)
+     values (gen_random_uuid(), '20000000-0000-0000-0000-0000000000a4', 'self_correction', '{}', now()) $$,
+  '42501', null, 'a group cannot add events to a session the server already scored');
 
 -- ---------------------------------------------------------------- teacher A
 reset role;

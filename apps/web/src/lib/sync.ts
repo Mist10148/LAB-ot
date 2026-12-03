@@ -209,7 +209,7 @@ export async function flushOutbox(): Promise<{ sent: number; failed: number }> {
     const groups = (await upload(toRows(ready))) ? groupBySession(ready) : [ready]
     let sent = 0
     let failed = 0
-    const completed: string[] = []
+    const touched = new Set<string>()
     for (const g of groups) {
       const rows = toRows(g)
       const error = groups.length === 1 && g === ready ? null : await uploadSession(rows)
@@ -220,9 +220,20 @@ export async function flushOutbox(): Promise<{ sent: number; failed: number }> {
       }
       await markSent(g)
       sent += g.length
-      for (const r of rows.sessions) if (r.status === 'completed') completed.push(r.id)
+      for (const it of g) touched.add(sessionIdOf(it))
     }
-    void requestServerScores(completed, token)
+    // The server closes a session's event log once it has scored it, so only ask for a
+    // score when none of the session's rows are still waiting in the outbox.
+    // A session's last events may travel in a later batch than its completed row, so
+    // check every session this flush touched.
+    const pending = new Set((await db.outbox.toArray()).map(sessionIdOf))
+    const done = (await db.sessions.bulkGet([...touched])).filter(
+      (x) => x?.status === 'completed' && !x.demo && !pending.has(x.id),
+    )
+    void requestServerScores(
+      done.map((x) => x!.id),
+      token,
+    )
     return { sent, failed }
   } finally {
     flushing = false

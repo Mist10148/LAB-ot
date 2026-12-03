@@ -241,7 +241,7 @@ export function TeacherPage() {
                       </p>
                       {s.score && (
                         <p className="mt-2 flex items-center gap-1 text-sm font-semibold text-accent-ink">
-                          {Math.round(s.score.total)} / 100 ·
+                          {s.score.total} / 100 ·
                           <Star className="size-4 fill-sun-400 text-sun-400" aria-hidden />{' '}
                           {s.score.stars.length}
                         </p>

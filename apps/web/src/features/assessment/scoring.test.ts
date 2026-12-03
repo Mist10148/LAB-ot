@@ -13,18 +13,41 @@ function perfectRun(): LabEvent[] {
   for (const n of ['no-taste', 'wipe-spills', 'no-bleach'])
     events.push(ev('safety_ack', { noteId: n }))
   for (const p of lesson.predictions)
-    events.push(ev('prediction_made', { predictionId: p.id, correct: true }))
+    events.push(ev('prediction_made', { predictionId: p.id, choice: p.answer, correct: true }))
   for (const s of steps) {
     if (s.checks.length) events.push(ev('check_attempt', { result: 'correct' }, s.id))
     events.push(ev('step_completed', {}, s.id))
   }
   for (const r of ['cupA', 'cupB', 'cupC', 'cupD', 'cupE'])
     events.push(ev('observation_recorded', { region: r }))
-  events.push(ev('reflection_answered', { reflectionId: 'refl-acids', correct: true }))
-  events.push(ev('reflection_answered', { reflectionId: 'refl-bases', correct: true }))
+  events.push(ev('reflection_answered', { reflectionId: 'refl-acids', answer: ['A', 'B'] }))
+  events.push(ev('reflection_answered', { reflectionId: 'refl-bases', answer: ['E', 'D'] }))
   events.push(ev('reflection_answered', { reflectionId: 'refl-water', answer: 'Water is neutral' }))
   events.push(ev('session_completed'))
   return events
+}
+
+/** Insert events just before `session_completed` (events after it never count). */
+function beforeEnd(events: LabEvent[], ...extra: LabEvent[]): LabEvent[] {
+  const i = events.findIndex((e) => e.type === 'session_completed')
+  return [...events.slice(0, i), ...extra, ...events.slice(i)]
+}
+
+/** Give events increasing timestamps, as a real run has. */
+function timed(events: LabEvent[]): LabEvent[] {
+  return events.map((e, i) => ({ ...e, clientTs: 1_000_000 + i * 1000 }))
+}
+
+/** A seeded Fisher-Yates shuffle (IndexedDB returns rows in UUID order). */
+function shuffled<T>(xs: readonly T[], seed: number): T[] {
+  const a = [...xs]
+  let x = seed
+  for (let i = a.length - 1; i > 0; i--) {
+    x = (x * 1103515245 + 12345) % 2147483648
+    const j = x % (i + 1)
+    ;[a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
 }
 
 describe('scoreSession', () => {
@@ -39,8 +62,10 @@ describe('scoreSession', () => {
     const events = perfectRun().filter(
       (e) => !(e.type === 'safety_ack' && e.payload.noteId === 'no-bleach'),
     )
-    events.push(ev('safety_violation', { ruleId: 'no-bleach' }))
-    const r = scoreSession(lesson, events)
+    const r = scoreSession(
+      lesson,
+      beforeEnd(events, ev('safety_violation', { ruleId: 'no-bleach' })),
+    )
     // Two notes are gated by an ack check (no-taste, no-bleach); one of them was skipped.
     expect(r.criteria.safety).toBeCloseTo(25 * (1 / 2) - 10, 1)
     expect(r.stars).not.toContain('safety')
@@ -59,8 +84,7 @@ describe('scoreSession', () => {
     const events = perfectRun()
     const i = events.findIndex((e) => e.type === 'check_attempt' && e.stepId === 'do-a')
     events.splice(i, 0, ev('check_attempt', { result: 'not_yet' }, 'do-a'))
-    events.push(ev('self_correction', { stepId: 'do-a' }))
-    const r = scoreSession(lesson, events)
+    const r = scoreSession(lesson, beforeEnd(events, ev('self_correction', { stepId: 'do-a' })))
     const checked = lesson.stages.flatMap((s) => s.steps).filter((s) => s.checks.length).length
     expect(r.criteria.procedure).toBeCloseTo((25 * (checked - 0.2)) / checked, 1)
     expect(r.criteria.independence).toBe(10)
@@ -68,7 +92,11 @@ describe('scoreSession', () => {
   })
 
   it('hints reduce independence; level-2 removes the Independent star', () => {
-    const events = [...perfectRun(), ev('hint_used', { level: 1 }), ev('hint_used', { level: 2 })]
+    const events = beforeEnd(
+      perfectRun(),
+      ev('hint_used', { level: 1 }),
+      ev('hint_used', { level: 2 }),
+    )
     const r = scoreSession(lesson, events)
     expect(r.criteria.independence).toBe(8.5)
     expect(r.stars).not.toContain('independent')
@@ -84,14 +112,97 @@ describe('scoreSession', () => {
   it('ignores prediction changes made after the prediction step was completed', () => {
     const events = perfectRun().map((e) =>
       e.type === 'prediction_made'
-        ? { ...e, stepId: 'predict-all', payload: { ...e.payload, correct: false } }
+        ? {
+            ...e,
+            stepId: 'predict-all',
+            payload: { ...e.payload, choice: 'none', correct: false },
+          }
         : e,
     )
     const done = events.find((e) => e.type === 'step_completed' && e.stepId === 'predict-all')!
-    const late = ev('prediction_made', { predictionId: 'pred-A', correct: true }, 'predict-all')
+    const late = ev(
+      'prediction_made',
+      { predictionId: 'pred-A', choice: 'red_pink', correct: true },
+      'predict-all',
+    )
     late.clientTs = done.clientTs + 1000
     const r = scoreSession(lesson, [...events, late])
     expect(r.stats.predictionsCorrect).toBe(0)
+  })
+
+  it('gives the same score whatever order the events are read in', () => {
+    const base = timed(perfectRun())
+    const i = base.findIndex((e) => e.type === 'check_attempt' && e.stepId === 'do-a')
+    const retry = {
+      ...base[i],
+      id: 'retry',
+      payload: { result: 'not_yet' },
+      clientTs: base[i].clientTs - 1,
+    }
+    const events = [...base.slice(0, i), retry, ...base.slice(i)]
+    const expected = scoreSession(lesson, events)
+    expect(expected.criteria.procedure).toBeLessThan(25)
+    for (const seed of [1, 7, 42, 99])
+      expect(scoreSession(lesson, shuffled(events, seed))).toEqual(expected)
+  })
+
+  it('recomputes correctness from the answer key, not from the device', () => {
+    const forged = perfectRun().map((e) =>
+      e.type === 'prediction_made'
+        ? { ...e, payload: { ...e.payload, choice: 'purple', correct: true } }
+        : e.type === 'reflection_answered' && e.payload.reflectionId === 'refl-acids'
+          ? { ...e, payload: { ...e.payload, answer: ['C'], correct: true } }
+          : e,
+    )
+    const r = scoreSession(lesson, forged)
+    // Only pred-C's answer really is purple.
+    expect(r.stats.predictionsCorrect).toBe(1)
+    expect(r.criteria.explanation).toBeCloseTo((10 * 2) / 3, 1)
+  })
+
+  it('accepts alternative answers listed in the prediction', () => {
+    const custom = {
+      ...lesson,
+      predictions: lesson.predictions.map((p) =>
+        p.id === 'pred-E' ? { ...p, accept: ['blue'] } : p,
+      ),
+    }
+    const events = perfectRun().map((e) =>
+      e.type === 'prediction_made' && e.payload.predictionId === 'pred-E'
+        ? { ...e, payload: { ...e.payload, choice: 'blue' } }
+        : e,
+    )
+    expect(scoreSession(custom, events).stats.predictionsCorrect).toBe(lesson.predictions.length)
+  })
+
+  it('counts a self-correction once per step, and only when the attempts show it', () => {
+    const fake = Array.from({ length: 8 }, () => ev('self_correction', { stepId: 'do-a' }, 'do-a'))
+    const forged = scoreSession(lesson, beforeEnd(perfectRun(), ...fake))
+    expect(forged.stats.selfCorrections).toBe(0)
+    expect(forged.stars).not.toContain('fixer')
+
+    const events = timed(perfectRun())
+    const i = events.findIndex((e) => e.type === 'check_attempt' && e.stepId === 'do-a')
+    const fail = {
+      ...events[i],
+      id: 'f',
+      payload: { result: 'not_yet' },
+      clientTs: events[i].clientTs - 2,
+    }
+    const claims = fake.map((e, k) => ({ ...e, id: 'c' + k, clientTs: events[i].clientTs + 1 }))
+    const real = scoreSession(lesson, [...events.slice(0, i), fail, ...events.slice(i), ...claims])
+    expect(real.stats.selfCorrections).toBe(1)
+    expect(real.criteria.independence).toBe(10)
+  })
+
+  it('ignores events logged after the session was completed', () => {
+    const events = timed(perfectRun())
+    const end = events.at(-1)!
+    const late = {
+      ...ev('safety_violation', { ruleId: 'no-bleach' }),
+      clientTs: end.clientTs + 5000,
+    }
+    expect(scoreSession(lesson, [...events, late]).criteria.safety).toBe(25)
   })
 
   it('scores zero procedure for steps never completed', () => {

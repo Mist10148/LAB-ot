@@ -108,16 +108,22 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
     ],
     "predictions": [
       {
-        "id": "pred-balloon"
+        "id": "pred-balloon",
+        "answer": "inflate"
       },
       {
-        "id": "pred-cause"
+        "id": "pred-cause",
+        "answer": "gas"
       }
     ],
     "reflections": [
       {
         "id": "refl-evidence",
-        "type": "multi"
+        "type": "multi",
+        "answer": [
+          "bubbles",
+          "balloon"
+        ]
       },
       {
         "id": "refl-reverse",
@@ -247,19 +253,27 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
     ],
     "predictions": [
       {
-        "id": "pred-metals"
+        "id": "pred-metals",
+        "answer": "some"
       },
       {
-        "id": "pred-through"
+        "id": "pred-through",
+        "answer": "still-pulls"
       },
       {
-        "id": "pred-poles"
+        "id": "pred-poles",
+        "answer": "ends"
       }
     ],
     "reflections": [
       {
         "id": "refl-properties",
-        "type": "multi"
+        "type": "multi",
+        "answer": [
+          "not-all-metals",
+          "through-paper",
+          "poles-strongest"
+        ]
       },
       {
         "id": "refl-use",
@@ -418,29 +432,42 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
     ],
     "predictions": [
       {
-        "id": "pred-A"
+        "id": "pred-A",
+        "answer": "red_pink"
       },
       {
-        "id": "pred-B"
+        "id": "pred-B",
+        "answer": "red_pink"
       },
       {
-        "id": "pred-C"
+        "id": "pred-C",
+        "answer": "purple"
       },
       {
-        "id": "pred-D"
+        "id": "pred-D",
+        "answer": "blue"
       },
       {
-        "id": "pred-E"
+        "id": "pred-E",
+        "answer": "green"
       }
     ],
     "reflections": [
       {
         "id": "refl-acids",
-        "type": "multi"
+        "type": "multi",
+        "answer": [
+          "A",
+          "B"
+        ]
       },
       {
         "id": "refl-bases",
-        "type": "multi"
+        "type": "multi",
+        "answer": [
+          "D",
+          "E"
+        ]
       },
       {
         "id": "refl-water",
@@ -578,16 +605,23 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
     ],
     "predictions": [
       {
-        "id": "pred-pencil"
+        "id": "pred-pencil",
+        "answer": "broken"
       },
       {
-        "id": "pred-coin"
+        "id": "pred-coin",
+        "answer": "appears"
       }
     ],
     "reflections": [
       {
         "id": "refl-refraction",
-        "type": "multi"
+        "type": "multi",
+        "answer": [
+          "changes-direction",
+          "changes-speed",
+          "looks-shallower"
+        ]
       },
       {
         "id": "refl-fishing",
@@ -738,19 +772,27 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
     ],
     "predictions": [
       {
-        "id": "pred-sand"
+        "id": "pred-sand",
+        "answer": "cloth"
       },
       {
-        "id": "pred-salt"
+        "id": "pred-salt",
+        "answer": "water"
       },
       {
-        "id": "pred-evap"
+        "id": "pred-evap",
+        "answer": "crystals"
       }
     ],
     "reflections": [
       {
         "id": "refl-methods",
-        "type": "multi"
+        "type": "multi",
+        "answer": [
+          "decant",
+          "filter",
+          "evaporate"
+        ]
       },
       {
         "id": "refl-why-not-filter",
@@ -892,23 +934,36 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
     ],
     "predictions": [
       {
-        "id": "pred-stir"
+        "id": "pred-stir",
+        "answer": "stirred"
       },
       {
-        "id": "pred-warm"
+        "id": "pred-warm",
+        "answer": "warm"
       },
       {
-        "id": "pred-where"
+        "id": "pred-where",
+        "answer": "mixed"
       }
     ],
     "reflections": [
       {
         "id": "refl-fair",
-        "type": "multi"
+        "type": "multi",
+        "answer": [
+          "sugar",
+          "water",
+          "temp"
+        ]
       },
       {
         "id": "refl-factors",
-        "type": "multi"
+        "type": "multi",
+        "answer": [
+          "stir",
+          "warm",
+          "fine"
+        ]
       },
       {
         "id": "refl-saturated",

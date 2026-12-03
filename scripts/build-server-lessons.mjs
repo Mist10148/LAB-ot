@@ -29,8 +29,17 @@ for (const name of readdirSync(dir).sort()) {
         ...(s.observe?.length ? { observe: s.observe } : {}),
       })),
     })),
-    predictions: l.predictions.map((p) => ({ id: p.id })),
-    reflections: l.reflections.map((r) => ({ id: r.id, type: r.type })),
+    // Answer keys let the server recompute correctness instead of trusting the device.
+    predictions: l.predictions.map((p) => ({
+      id: p.id,
+      ...(typeof p.answer === 'string' ? { answer: p.answer } : {}),
+      ...(p.accept?.length ? { accept: p.accept } : {}),
+    })),
+    reflections: l.reflections.map((r) => ({
+      id: r.id,
+      type: r.type,
+      ...(Array.isArray(r.answer) ? { answer: r.answer } : {}),
+    })),
     safety: {
       notes: Object.fromEntries(
         Object.entries(l.safety.notes).map(([k, n]) => [

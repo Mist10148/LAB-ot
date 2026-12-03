@@ -17,8 +17,9 @@ export interface ScoringLesson {
       observe?: string[]
     }[]
   }[]
-  predictions: { id: string }[]
-  reflections: { id: string; type: string }[]
+  /** `answer`/`accept` are the answer key; without them the event's own `correct` is used. */
+  predictions: { id: string; answer?: string; accept?: string[] }[]
+  reflections: { id: string; type: string; answer?: string[] }[]
   safety: { notes: Record<string, { teacherOnly?: boolean } | undefined> }
 }
 
@@ -80,6 +81,51 @@ export function levelFor(total: number): Level {
   return 'did_not_meet'
 }
 
+/** True when a prediction choice matches the lesson's answer key (the answer or an accepted alternative). */
+export function predictionCorrect(
+  pred: { answer?: string; accept?: string[] } | undefined,
+  choice: unknown,
+): boolean | null {
+  if (!pred?.answer) return null
+  if (typeof choice !== 'string') return false
+  return choice === pred.answer || (pred.accept ?? []).includes(choice)
+}
+
+/** True when a reflection answer matches the lesson's answer key; null when there is none to check. */
+export function reflectionCorrect(
+  refl: { type: string; answer?: string[] } | undefined,
+  answer: unknown,
+): boolean | null {
+  if (!refl?.answer || refl.type === 'short') return null
+  if (!Array.isArray(answer) || !answer.every((a) => typeof a === 'string')) return false
+  return refl.type === 'order'
+    ? answer.join(',') === refl.answer.join(',')
+    : answer.length === refl.answer.length && refl.answer.every((a) => answer.includes(a))
+}
+
+/**
+ * Steps that show a genuine self-correction: a failed check followed by a correct one on
+ * the same step with no hint in between. At most one per step, so repeating the event
+ * can't inflate the score. `events` must be in time order.
+ */
+export function selfCorrectedSteps(events: readonly ScoringEvent[]): Set<string> {
+  const failedSinceHint = new Map<string, boolean>()
+  const done = new Set<string>()
+  for (const e of events) {
+    const step = e.stepId
+    if (!step || done.has(step)) continue
+    if (e.type === 'hint_used') failedSinceHint.set(step, false)
+    if (e.type === 'check_attempt') {
+      if (e.payload.result === 'not_yet') failedSinceHint.set(step, true)
+      else if (e.payload.result === 'correct') {
+        if (failedSinceHint.get(step)) done.add(step)
+        else failedSinceHint.set(step, false)
+      }
+    }
+  }
+  return done
+}
+
 /** Attempt-based value for one step: 1st try 1.0, 2nd 0.8, 3rd 0.6, later 0.5, never 0. */
 export function attemptValue(attemptsUntilCorrect: number | null): number {
   if (attemptsUntilCorrect === null) return 0
@@ -89,7 +135,15 @@ export function attemptValue(attemptsUntilCorrect: number | null): number {
   return 0.5
 }
 
-export function scoreSession(lesson: ScoringLesson, events: readonly ScoringEvent[]): ScoreResult {
+export function scoreSession(lesson: ScoringLesson, input: readonly ScoringEvent[]): ScoreResult {
+  // IndexedDB and the network return events in any order: score them in time order (a
+  // stable sort keeps same-millisecond events as given). Anything logged after the
+  // session was completed can't change its score.
+  // Within the same millisecond, completion sorts last (it is always logged last).
+  const last = (e: ScoringEvent) => (e.type === 'session_completed' ? 1 : 0)
+  const sorted = [...input].sort((a, b) => a.clientTs - b.clientTs || last(a) - last(b))
+  const end = sorted.find((e) => e.type === 'session_completed')
+  const events = end ? sorted.filter((e) => e.clientTs <= end.clientTs) : sorted
   const steps = lesson.stages.flatMap((s) => s.steps)
   const observeStage = new Set(
     lesson.stages.filter((s) => s.stage === 'observe').flatMap((s) => s.steps.map((x) => x.id)),
@@ -133,11 +187,16 @@ export function scoreSession(lesson: ScoringLesson, events: readonly ScoringEven
   const stepDoneAt = new Map<string, number>()
   for (const e of of('step_completed'))
     if (e.stepId && !stepDoneAt.has(e.stepId)) stepDoneAt.set(e.stepId, e.clientTs)
+  const predById = new Map(lesson.predictions.map((p) => [p.id, p]))
   const made = new Map<string, boolean>()
   for (const e of of('prediction_made')) {
+    const id = String(e.payload.predictionId)
+    if (!predById.has(id)) continue
     const doneAt = e.stepId ? stepDoneAt.get(e.stepId) : undefined
     if (doneAt !== undefined && e.clientTs > doneAt) continue
-    made.set(String(e.payload.predictionId), Boolean(e.payload.correct))
+    // Correctness comes from the answer key, never from what the device claims.
+    const keyed = predictionCorrect(predById.get(id), e.payload.choice)
+    made.set(id, keyed ?? Boolean(e.payload.correct))
   }
   const correct = [...made.values()].filter(Boolean).length
   const prediction = offered ? (10 * made.size) / offered + (5 * correct) / offered : 15
@@ -157,7 +216,12 @@ export function scoreSession(lesson: ScoringLesson, events: readonly ScoringEven
   const hints = of('hint_used')
   const hintsL1 = hints.filter((e) => e.payload.level === 1).length
   const hintsL2 = hints.filter((e) => e.payload.level === 2).length
-  const selfCorrections = of('self_correction').length
+  // A self-correction counts once per step, and only when the check attempts show it.
+  const genuine = selfCorrectedSteps(events)
+  const claimed = new Set(
+    of('self_correction').map((e) => String(e.payload.stepId ?? e.stepId ?? '')),
+  )
+  const selfCorrections = [...genuine].filter((s) => claimed.has(s)).length
   const independence = clamp(10 - hintsL2 - 0.5 * hintsL1 + selfCorrections, 0, 10)
 
   // F. Explanation
@@ -167,7 +231,8 @@ export function scoreSession(lesson: ScoringLesson, events: readonly ScoringEven
     const a = answers.get(r.id)
     if (!a) return 0
     if (r.type === 'short') return String(a.payload.answer ?? '').trim().length > 0 ? 1 : 0
-    return a.payload.correct ? 1 : 0
+    const keyed = reflectionCorrect(r, a.payload.answer)
+    return (keyed ?? Boolean(a.payload.correct)) ? 1 : 0
   })
   const explanation = lesson.reflections.length
     ? (10 * reflPoints.reduce<number>((x, y) => x + y, 0)) / lesson.reflections.length

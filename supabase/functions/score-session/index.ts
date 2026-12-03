@@ -71,19 +71,28 @@ Deno.serve(async (req) => {
     const admin = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), {
       auth: { persistSession: false },
     })
-    const { data: rows, error: evErr } = await admin
-      .from('events')
-      .select('session_id, type, step_id, payload, client_ts')
-      .in(
-        'session_id',
-        visible.map((s) => s.id),
-      )
-      .order('client_ts', { ascending: true })
-      .limit(10000)
-    if (evErr) throw evErr
+    // PostgREST caps a response at 1000 rows, so page through the events: a long batch
+    // must not silently lose a session's `session_completed` event.
+    const PAGE = 1000
+    const rows: EventRow[] = []
+    for (let from = 0; ; from += PAGE) {
+      const { data, error: evErr } = await admin
+        .from('events')
+        .select('session_id, type, step_id, payload, client_ts')
+        .in(
+          'session_id',
+          visible.map((s) => s.id),
+        )
+        .order('client_ts', { ascending: true })
+        .order('id', { ascending: true })
+        .range(from, from + PAGE - 1)
+      if (evErr) throw evErr
+      rows.push(...((data ?? []) as EventRow[]))
+      if (!data || data.length < PAGE) break
+    }
 
     const bySession = new Map<string, ScoringEvent[]>()
-    for (const r of (rows ?? []) as EventRow[]) {
+    for (const r of rows) {
       const list = bySession.get(r.session_id) ?? []
       list.push({
         type: r.type,

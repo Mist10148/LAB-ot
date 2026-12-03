@@ -132,6 +132,8 @@ export interface Prediction {
   prompt: LStr
   options: ChoiceOption[]
   answer: string
+  /** Other option ids that also count as correct (e.g. two neighbouring colour bands). */
+  accept?: string[]
   explain: LStr
 }
 

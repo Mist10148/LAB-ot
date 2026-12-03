@@ -233,6 +233,7 @@
           "prompt": { "$ref": "#/definitions/lstr" },
           "options": { "type": "array", "items": { "$ref": "#/definitions/option" }, "minItems": 2 },
           "answer": { "type": "string" },
+          "accept": { "type": "array", "items": { "type": "string" }, "description": "Other option ids that also count as correct" },
           "explain": { "$ref": "#/definitions/lstr" }
         },
         "additionalProperties": false

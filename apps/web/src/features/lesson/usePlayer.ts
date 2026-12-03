@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { flattenSteps, getLesson, materialById } from '@/content'
 import type { Lesson, Step } from '@/content/types'
 import { makeEvent, type EventType } from '@/features/assessment/events'
-import { scoreSession } from '@/features/assessment/scoring'
+import { predictionCorrect, reflectionCorrect, scoreSession } from '@/features/assessment/scoring'
 import type { Inventory } from '@/features/finder/inventory'
 import {
   evaluateStep,
@@ -171,7 +171,7 @@ export function usePlayer(sessionId: string) {
       const pred = lesson?.predictions.find((p) => p.id === predictionId)
       log(
         'prediction_made',
-        { predictionId, choice: optionId, correct: pred?.answer === optionId },
+        { predictionId, choice: optionId, correct: predictionCorrect(pred, optionId) ?? false },
         step?.id,
       )
       update((p) => ({ ...p, predictions: { ...p.predictions, [predictionId]: optionId } }))
@@ -249,13 +249,8 @@ export function usePlayer(sessionId: string) {
   const answerReflection = useCallback(
     (reflectionId: string, answer: string[] | string) => {
       const r = lesson?.reflections.find((x) => x.id === reflectionId)
-      let correct: boolean | null = null
-      if (r && Array.isArray(answer) && r.answer) {
-        correct =
-          r.type === 'order'
-            ? answer.join(',') === r.answer.join(',')
-            : answer.length === r.answer.length && r.answer.every((a) => answer.includes(a))
-      }
+      // The same rule the server uses to recompute the score.
+      const correct = reflectionCorrect(r, answer)
       log('reflection_answered', { reflectionId, answer, correct }, step?.id)
       update((p) => ({ ...p, reflections: { ...p.reflections, [reflectionId]: answer } }))
     },
