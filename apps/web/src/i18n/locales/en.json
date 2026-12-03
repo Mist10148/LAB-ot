@@ -150,7 +150,10 @@
     "lookalikeWarn": "The camera sees a {{item}}. Read its label first: bleach is never allowed.",
     "white_too_dark": "The white paper is in shadow. Move to brighter light.",
     "white_too_bright": "The white paper is too bright (glare). Tilt the phone or move away from direct light.",
-    "white_tinted": "The white paper looks coloured. Use plain white paper and avoid yellow or coloured light."
+    "white_tinted": "The white paper looks coloured. Use plain white paper and avoid yellow or coloured light.",
+    "pourTargets": "Pour into",
+    "pourInto": "Pour into {{target}}",
+    "pourIntoBottle": "Pour into the bottle"
   },
   "summary": {
     "title": "Lesson complete!",

@@ -150,7 +150,10 @@
     "lookalikeWarn": "May nakikitang {{item}} ang camera. Basahin muna ang label nito: bawal ang bleach.",
     "white_too_dark": "Nasa anino ang puting papel. Lumipat sa mas maliwanag na lugar.",
     "white_too_bright": "Masyadong maliwanag ang puting papel (silaw). Ikiling ang phone o lumayo sa direktang ilaw.",
-    "white_tinted": "Mukhang may kulay ang puting papel. Gumamit ng payak na puting papel at iwasan ang dilaw o may kulay na ilaw."
+    "white_tinted": "Mukhang may kulay ang puting papel. Gumamit ng payak na puting papel at iwasan ang dilaw o may kulay na ilaw.",
+    "pourTargets": "Ibuhos sa",
+    "pourInto": "Ibuhos sa {{target}}",
+    "pourIntoBottle": "Ibuhos sa bote"
   },
   "summary": {
     "title": "Tapos ang aralin!",

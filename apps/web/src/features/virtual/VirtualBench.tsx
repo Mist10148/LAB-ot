@@ -212,6 +212,24 @@ export function VirtualBench({
           ))}
         </div>
       )}
+      {/* The same pours as tapping in 3D, for keyboard and screen-reader users. */}
+      {(cups.length > 0 || balloon) && (
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t('player.pourTargets')}>
+          {cups.map((c) => (
+            <Button key={c.id} variant="outline" size="sm" onClick={() => onPour(source, c.id)}>
+              {t('player.pourInto', {
+                // A bare letter ("A") reads better as "Cup A".
+                target: c.label.length <= 2 ? `${t('player.cup')} ${c.label}` : c.label,
+              })}
+            </Button>
+          ))}
+          {balloon && (
+            <Button variant="outline" size="sm" onClick={() => onPour(source, null)}>
+              {t('player.pourIntoBottle')}
+            </Button>
+          )}
+        </div>
+      )}
       {webxrAR && (
         <Button variant="outline" size="sm" onClick={() => void xrStore.enterAR()}>
           {t('player.placeAr')}
