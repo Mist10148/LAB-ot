@@ -24,13 +24,13 @@ function perfectRun(): LabEvent[] {
   events.push(ev('reflection_answered', { reflectionId: 'refl-bases', answer: ['E', 'D'] }))
   events.push(ev('reflection_answered', { reflectionId: 'refl-water', answer: 'Water is neutral' }))
   events.push(ev('session_completed'))
-  return events
+  return timed(events)
 }
 
 /** Insert events just before `session_completed` (events after it never count). */
 function beforeEnd(events: LabEvent[], ...extra: LabEvent[]): LabEvent[] {
   const i = events.findIndex((e) => e.type === 'session_completed')
-  return [...events.slice(0, i), ...extra, ...events.slice(i)]
+  return timed([...events.slice(0, i), ...extra, ...events.slice(i)])
 }
 
 /** Give events increasing timestamps, as a real run has. */
@@ -84,7 +84,10 @@ describe('scoreSession', () => {
     const events = perfectRun()
     const i = events.findIndex((e) => e.type === 'check_attempt' && e.stepId === 'do-a')
     events.splice(i, 0, ev('check_attempt', { result: 'not_yet' }, 'do-a'))
-    const r = scoreSession(lesson, beforeEnd(events, ev('self_correction', { stepId: 'do-a' })))
+    const r = scoreSession(
+      lesson,
+      timed(beforeEnd(events, ev('self_correction', { stepId: 'do-a' }))),
+    )
     const checked = lesson.stages.flatMap((s) => s.steps).filter((s) => s.checks.length).length
     expect(r.criteria.procedure).toBeCloseTo((25 * (checked - 0.2)) / checked, 1)
     expect(r.criteria.independence).toBe(10)
@@ -106,7 +109,7 @@ describe('scoreSession', () => {
     const events = perfectRun()
     const i = events.findIndex((e) => e.type === 'check_attempt' && e.stepId === 'do-a')
     events.splice(i, 0, ev('check_attempt', { result: 'uncertain' }, 'do-a'))
-    expect(scoreSession(lesson, events).criteria.procedure).toBe(25)
+    expect(scoreSession(lesson, timed(events)).criteria.procedure).toBe(25)
   })
 
   it('ignores prediction changes made after the prediction step was completed', () => {
