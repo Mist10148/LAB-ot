@@ -1,6 +1,6 @@
 # System Architecture
 
-This document explains how Sinag Lab is built: its main parts, how data moves between them, and how it keeps working on weak devices and poor connections.
+This document explains how Sinag Lab is built: its main parts, how data moves between them, and how it keeps working on weak devices and poor connections. It describes the code as it is, not the plan; planned parts are marked as such.
 
 > Related: [TECH-STACK](TECH-STACK.md) (why each tool) · [COMPUTER-VISION](COMPUTER-VISION.md) · [AI-LAB-GUIDE](AI-LAB-GUIDE.md) · [DATA-MODEL](DATA-MODEL.md) · [LESSON-SPEC](LESSON-SPEC.md)
 
@@ -8,50 +8,127 @@ This document explains how Sinag Lab is built: its main parts, how data moves be
 
 ## 1. Architecture at a glance
 
-Sinag Lab is a **client-heavy PWA**. Most of the intelligence runs **on the phone**: object detection, color reading, rule checks, predictions, and the AR scene. The cloud is used for three things only:
+Sinag Lab is a **client-heavy, local-first PWA**. Most of the intelligence runs **on the phone**: two object detectors, color reading, rule checks, predictions, scoring, Challenge Mode and the 3D/AR bench. Without a backend the whole app still works with the bundled lessons and models. The cloud adds four things:
 
-1. **Storing and syncing** classes, groups, and assessment events (Supabase Postgres).
-2. **Proxying AI Lab Guide calls**, which keeps API keys secret (Supabase Edge Function).
-3. **Hosting** the static app (Vercel or Netlify, over HTTPS).
+1. **Storing and syncing** classes, groups, sessions and assessment events (Supabase Postgres with Row Level Security).
+2. **Live updates** for the teacher dashboard (Supabase Realtime on `sessions`).
+3. **Two Edge Functions:** `ai-teacher` proxies the AI Lab Guide and keeps API keys secret; `score-session` recomputes scores on the server.
+4. **Hosting** the static app over HTTPS (Vercel or Netlify).
+
+### 1.1 System context
+
+```mermaid
+flowchart LR
+    subgraph Users
+        STU["Student group<br/>one shared phone"]
+        TEA["Teacher<br/>phone or laptop"]
+    end
+
+    subgraph Device["Browser (PWA, Chrome / Edge, TWA on Android)"]
+        APP["Sinag Lab React app"]
+        WK["Detector worker<br/>2 ONNX models"]
+        IDB[("IndexedDB (Dexie)<br/>sessions, events, outbox")]
+        LS[("localStorage<br/>settings, classroom, finder, quests")]
+        SW["Service worker<br/>Workbox caches"]
+    end
+
+    subgraph Host["Static hosting"]
+        CDN["Vercel / Netlify<br/>HTML, JS, models, ORT wasm<br/>CSP headers"]
+    end
+
+    subgraph Supa["Supabase"]
+        AUTH["Auth<br/>teacher email + anonymous groups<br/>custom access token hook"]
+        DB[("Postgres + RLS<br/>RPCs, score guard")]
+        RT["Realtime<br/>sessions changes"]
+        AIF["Edge Function<br/>ai-teacher"]
+        SCF["Edge Function<br/>score-session"]
+    end
+
+    subgraph LLM["LLM providers"]
+        GEM["Google Gemini (default)"]
+        ANT["Anthropic Claude"]
+    end
+
+    STU --> APP
+    TEA --> APP
+    APP <--> WK
+    APP <--> IDB
+    APP <--> LS
+    SW --- CDN
+    APP -->|sign in, JWT| AUTH
+    APP -->|outbox upsert, RPCs, reads| DB
+    RT -->|postgres_changes| APP
+    DB --> RT
+    APP -->|chat SSE, pick, second opinion| AIF
+    APP -->|recompute scores| SCF
+    AIF --> GEM
+    AIF --> ANT
+    AIF -->|ai_usage rate limit| DB
+    SCF --> DB
+```
+
+### 1.2 Inside the app
 
 ```mermaid
 flowchart TB
-    subgraph Phone["Student phone (PWA in Chrome / TWA)"]
-        UI[React UI<br/>lesson flow, step cards, i18n]
-        CAM[Camera module<br/>getUserMedia]
-        DET[Detector worker<br/>YOLO + ONNX Runtime Web]
-        COL[Color reader<br/>white-card correction, Lab, delta E]
-        RULE[Rule engine<br/>step checks, predictions, safety]
-        AR[AR / 3D scene<br/>React Three Fiber + WebXR / marker]
-        TEACH[AI Lab Guide client<br/>chat + voice, offline hints]
-        STORE[(IndexedDB via Dexie<br/>lessons, progress, outbox)]
-        SW[Service worker<br/>Workbox cache]
+    subgraph Pages["Pages (app/router.tsx, lazy routes with one retry)"]
+        P1["Home · Finder · Lessons · Lesson start · Kit guide"]
+        P2["Player · Summary"]
+        P3["Missions · Badges · Bug hunt · Games · Kit challenge · Almanac"]
+        P4["Teacher · Join · Builder · Print · Settings"]
     end
 
-    subgraph Cloud["Cloud"]
-        HOST[Static hosting<br/>Vercel / Netlify]
-        EF[Edge Function: ai-teacher<br/>LLM adapter]
-        DB[(Supabase Postgres<br/>RLS)]
-        AUTH[Supabase Auth]
-        LLM[[LLM provider<br/>Gemini Flash default / Claude]]
+    subgraph Features["features/"]
+        FIN["finder<br/>inventory, scoring, hazards UI"]
+        LES["lesson<br/>player store, step UI"]
+        CAMF["camera<br/>getUserMedia, AR labels"]
+        DETF["detection<br/>worker, decode, confirm, merge"]
+        COLF["color<br/>white patch, Lab, CIEDE2000"]
+        RULF["rules<br/>step rules, hazards"]
+        VIR["virtual<br/>R3F bench, WebXR"]
+        CIR["circuits<br/>MNA solver, board"]
+        AIC["ai<br/>panel, context, safety, second opinion"]
+        ASM["assessment<br/>events, rubric scoring"]
+        CHL["challenge<br/>points, medals, missions, games"]
+        CLS["classroom + dashboard<br/>classes, live view, CSV"]
+        BLD["builder · print"]
     end
 
-    subgraph Teacher["Teacher device"]
-        DASH[Dashboard<br/>Recharts]
+    subgraph Lib["lib/"]
+        SUP["supabase · auth"]
+        DBL["db (Dexie)"]
+        SYN["sync"]
+        SET["settings · flags · capabilities · speech · theme"]
     end
 
-    CAM --> DET --> RULE
-    CAM --> COL --> RULE
-    RULE --> UI
-    RULE --> AR
-    UI --> TEACH
-    TEACH -->|question / Check + context| EF --> LLM
-    UI --> STORE
-    STORE -->|sync outbox when online| DB
-    SW --- HOST
-    DASH --> DB
-    DASH --> AUTH
-    UI --> AUTH
+    CONT["content/<br/>bundled lessons + generated validator"]
+
+    P1 --> FIN
+    P1 --> CAMF
+    P2 --> LES
+    P3 --> CHL
+    P4 --> CLS
+    P4 --> BLD
+    LES --> RULF
+    LES --> CAMF
+    LES --> COLF
+    LES --> VIR
+    LES --> CIR
+    LES --> AIC
+    LES --> ASM
+    CAMF --> DETF
+    FIN --> DETF
+    FIN --> AIC
+    RULF --> DETF
+    ASM --> DBL
+    CHL --> DBL
+    SYN --> DBL
+    SYN --> SUP
+    CLS --> SUP
+    AIC --> SUP
+    LES --> CONT
+    FIN --> CONT
+    BLD --> DBL
 ```
 
 ---
@@ -60,22 +137,27 @@ flowchart TB
 
 | Module | Responsibility | Runs where | Key tech |
 |--------|----------------|-----------|----------|
-| **App shell** | Routing (lazy routes with one retry on a stale chunk), responsive layout, light/dark theme, language switch, online/offline indicator, route error page | Browser main thread | React, React Router, Vite, Tailwind, i18next |
-| **Experiment Finder** | Builds the materials inventory from detections and the checklist, then scores the catalog into Ready / Almost / Virtual tiers | Main thread | Pure TypeScript scoring over `materials.json` + `catalog.json` |
-| **Lesson engine** | Loads lesson JSON, manages stages and steps, holds the current state | Main thread | TypeScript state machine (Zustand store) |
-| **Camera module** | Opens the rear camera, provides frames, handles permissions | Main thread | `getUserMedia`, `<video>`, `<canvas>` |
-| **Detector** | Object detection on frames, multi-frame confirmation | **Web Worker** | ONNX Runtime Web (WebGPU → WASM) |
-| **Color reader** | Reads the white reference and each cup region of the colour guide, corrects colours, maps them to a pH range with an uncertainty flag | Main thread | Canvas pixel math, CIEDE2000 (no OpenCV) |
-| **Rule engine** | Evaluates step rules (presence, count, color range, order, safety), predictions, results | Main thread | Pure TypeScript functions (unit-tested) |
-| **AR / 3D scene** | AR labels, virtual bench (lazy-loaded), WebXR placement, 3D fallback | Main thread (WebGL) | three.js, React Three Fiber, @react-three/xr |
-| **AI Lab Guide client** | Chat UI, push-to-talk, text-to-speech, context builder, offline hints | Main thread | Web Speech API, fetch (SSE streaming) |
-| **Assessment logger** | Records process events, computes local scores, stars | Main thread | Dexie outbox |
-| **Sync service** | Pushes queued sessions and events to Supabase with backoff and a dead-letter store; refreshes the class's assignments and goal | Main thread | supabase-js, `online` / focus events, interval |
-| **Edge Function `ai-teacher`** | Authenticates request, applies rate limit and privacy filter, calls the configured LLM, streams the reply | Supabase (Deno) | Provider adapters (Gemini / Anthropic) |
-| **Teacher dashboard** | Sign-in, classes and join codes, assignments, class goals, live status, scores, exports (demo data when no backend is configured) | Browser | React, Recharts, Supabase Auth + Realtime |
-| **Challenge Mode** | Points, levels, skill medals, science days, mission path, bug hunts, roles, class lantern; computed from local events | Main thread | Pure TypeScript (`features/challenge`) |
-| **Lesson builder** | Duplicate, edit, import and export lessons; validates against the precompiled schema; stores custom lessons in Dexie | Main thread | Ajv standalone validator, Dexie |
+| **App shell** | Routing (lazy routes with one retry on a stale chunk), responsive layout, light/dark theme, language switch, online/offline badge, capability detection, route error page | Browser main thread | React, React Router, Vite, Tailwind, i18next |
+| **Experiment Finder** | Builds the materials inventory from confirmed detections and the manual checklist, scores the catalog into Ready / Almost / Virtual tiers, lists nearby dangerous pairs, and can ask the AI to pick one of its own suggestions | Main thread | Pure TypeScript over `materials.json`, `catalog.json`, `hazards.json` |
+| **Lesson engine** | Loads lesson JSON (bundled or custom), manages stages and steps, holds the player state | Main thread | Zustand store |
+| **Camera module** | Opens the rear camera, provides frames, draws AR labels over the video | Main thread | `getUserMedia`, `<video>`, `<canvas>` |
+| **Detector** | Runs the household model on every processed frame and the lab-equipment model on every third, merges and confirms detections | **Web Worker** | ONNX Runtime Web (WebGPU, else WASM) |
+| **Color reader** | Reads the white reference and each cup region of the colour guide, corrects colours, maps them to a pH range with an uncertainty flag | Main thread | Canvas pixel math, CIELAB, CIEDE2000 (no OpenCV) |
+| **Rule engine** | Evaluates step rules (presence, count, absence, colour, order, acknowledgement, self-report); unsafe rules first | Main thread | Pure TypeScript functions |
+| **Virtual bench** | 3D bench for Virtual and Mixed Reality modes, WebXR placement where supported (lazy-loaded) | Main thread (WebGL) | three.js, React Three Fiber, drei, @react-three/xr |
+| **Circuit board** | Tap-to-build circuits; a DC solver lights bulbs and flags short circuits (lazy-loaded) | Main thread | Modified nodal analysis in TypeScript |
+| **AI Lab Guide client** | Chat UI, push-to-talk, text-to-speech, context builder (crop, face blur, downscale), safe Markdown, offline hints | Main thread | Web Speech API, fetch with SSE streaming |
+| **Assessment logger** | Records process events, computes local scores and stars | Main thread | Dexie (event + outbox row in one transaction) |
+| **Sync service** | Pushes queued sessions and events, then asks the server to rescore completed sessions | Main thread | supabase-js, `online` / focus events, 30 s interval |
+| **Classroom (group side)** | Joins a class, caches assignments and the class goal | Main thread | RPC `join_class`, localStorage |
+| **Teacher dashboard** | Sign-in, classes and join codes, assignments, class goals, live status, scores, CSV export; demo data when no backend is configured | Browser | React, Recharts, Supabase Auth + Realtime |
+| **Challenge Mode** | Points, levels, medals, mission path, bug hunts, quests, Limited Kit Challenge, mini-games, almanac, roles, class lantern; computed from local events | Main thread | Pure TypeScript (`features/challenge`), behind `VITE_FEATURE_CHALLENGE_MODE` |
+| **Lesson builder** | Duplicate, edit, import and export lessons; validates against the precompiled schema; stores custom lessons in Dexie | Main thread | Ajv standalone validator, Dexie, behind `VITE_FEATURE_LESSON_BUILDER` |
 | **Print** | Kit guide and the A4 colour reference mat (SVG generated from the lesson's colour guide) | Main thread | Print CSS, SVG |
+| **Edge Function `ai-teacher`** | Authenticates, rate-limits, builds the prompt, calls the configured LLM; modes: tutor chat (streamed), Finder pick, second opinion | Supabase (Deno) | Provider adapters (Gemini / Anthropic) |
+| **Edge Function `score-session`** | Recomputes scores of completed sessions from their events with the same scoring code as the app and marks them `score_source = 'server'` | Supabase (Deno) | `_shared/scoring.ts`, generated `_shared/lessons.gen.ts` |
+
+Build-time feature flags (`lib/flags.ts`): Challenge Mode (on), lesson builder (on), WebXR (on), AI second opinion (off).
 
 ---
 
@@ -93,36 +175,66 @@ sequenceDiagram
     participant L as Assessment logger
     participant T as AI Lab Guide (optional)
 
-    Note over D: Runs continuously at low rate,<br/>keeps a rolling window of detections
+    Note over D: Runs continuously, interval auto-tuned,<br/>keeps confirmed detections from recent frames
     S->>UI: Tap "Check my step"
-    UI->>D: Get confirmed detections (last N frames)
-    UI->>C: Read color in target region (if step needs it)
-    D-->>R: objects[] with confidence
-    C-->>R: corrected color + pH range
-    R->>R: Evaluate step rules
+    UI->>D: health() and confirmed detections
+    UI->>C: Read colour in target region (if the step needs it)
+    D-->>R: confirmed objects and counts
+    C-->>R: corrected colour + pH range (or ambiguous)
+    R->>R: Unsafe rules first, then step rules
     R-->>UI: Correct / Not yet (failed rules) / Unsafe
     UI->>L: Log check_attempt event
-    alt Not yet, and uncertain or student asks
-        UI->>T: frame + step + objects + failed rules
-        T-->>UI: Guiding question / hint
+    alt Not yet, and the student asks
+        UI->>T: cropped frame + step + objects + failed rules
+        T-->>UI: Guiding question or hint
         UI->>L: Log hint_used event
     end
 ```
 
-**Decision priority:** safety rules → deterministic rule checks → vision-AI second opinion (advisory only). The AI never overrides a failed safety rule.
+- **Decision priority:** safety rules → deterministic rule checks → AI second opinion (advisory only, off by default). The AI never overrides a failed safety rule.
+- **Freshness gate:** an "absent" rule (for example "no bleach on the table") passes only if the detector has produced a result in the last 3 s. Lab-equipment labels count only after a recent lab-model inference, so a skipped frame is never read as "not there".
 
 ---
 
 ## 4. Detection pipeline
 
-1. **Capture.** Frames are taken from the `<video>` element every *N* frames (`VITE_DETECTOR_FRAME_STRIDE`, default 3) or when "Scan" is tapped.
-2. **Pre-process.** Letterbox resize to 320×320, normalize, and convert to a tensor (in the worker using `OffscreenCanvas` where available).
-3. **Infer.** ONNX Runtime Web session with execution providers `['webgpu', 'wasm']`.
-4. **Post-process.** Confidence threshold, then non-maximum suppression (built into the model at export time, or done in JS).
-5. **Confirm.** A class counts as *present* only if it is detected in **at least 3 of the last 5** processed frames (multi-frame confirmation). This reduces flicker and false positives.
-6. **Map.** Detector classes map to lesson **roles** (e.g. `cup` → role `container`, shown as "Cup → beaker").
+Two YOLO11n models at 320 px, both exported to ONNX with NMS built in, share one worker:
 
-Details: [COMPUTER-VISION](COMPUTER-VISION.md).
+| Model | File | Classes | Runs |
+|-------|------|---------|------|
+| Household (v0) | `sinag-detector-v0-coco-320.onnx` | COCO (cup, bottle, bowl, spoon, fruit, …), mapped to material IDs | Every processed frame |
+| Lab equipment | `sinag-detector-lab-320.onnx` | 25 apparatus classes, prefixed `lab_` (beaker, funnel, measuring cylinder, test tube, …) | Every third processed frame |
+
+```mermaid
+flowchart LR
+    V["video element"] -->|createImageBitmap, one frame in flight| W
+    subgraph W["Detector worker"]
+        LB["Letterbox 320x320<br/>OffscreenCanvas"] --> T["RGBA to CHW tensor"]
+        T --> M1["Household model"]
+        T -->|frame id mod 3 = 1| M2["Lab model"]
+        M1 --> DEC["Decode (NMS output or JS NMS)<br/>min score 0.35"]
+        M2 --> DEC
+    end
+    DEC --> H["useDetector"]
+    H --> LH["LabHistory<br/>confirms real lab inferences,<br/>expires after 3 s"]
+    H --> MG["mergeDetections<br/>confirmed beaker replaces overlapping cup"]
+    LH --> MG
+    MG --> FC["FrameConfirmer<br/>3 of last 5 frames, score ≥ 0.5,<br/>median count"]
+    FC --> OUT["confirmed Map<br/>to Finder, rules, AR labels"]
+    LH --> OUT
+```
+
+1. **Capture.** `useDetector` posts an `ImageBitmap` of the video to the worker, one frame at a time, skipping while the tab is hidden. The wait between frames **auto-tunes to about twice the last inference time, between 100 ms and 1 s**.
+2. **Pre-process.** Letterbox resize to 320×320 (grey padding) with `OffscreenCanvas`, then RGBA → CHW float32.
+3. **Infer.** Each model gets its own ONNX Runtime session. WebGPU is tried first when `navigator.gpu` exists; otherwise WASM with one thread (no COOP/COEP headers needed).
+4. **Decode.** NMS output (`[1, 300, 6]`) is read directly; raw YOLO output falls back to JS NMS (IoU 0.45). Minimum score 0.35.
+5. **Merge.** A `lab_beaker` with score ≥ 0.5 suppresses a `cup` or `wine glass` box that overlaps it (IoU ≥ 0.5), so one object is not counted twice.
+6. **Confirm.** A household class counts as *present* only if seen in **at least 3 of the last 5** frames at score ≥ 0.5; the count is the median. Lab classes are confirmed the same way but only over frames where the lab model actually ran.
+7. **Map.** Detector classes map to materials and lesson roles in `materials.json` (for example `cup`, `lab_beaker` → `container_clear`, shown as "Cup → beaker"). Other lab classes appear as camera labels only.
+
+Model URLs carry the first 8 hex digits of the file's SHA-256 (`?v=…`, computed in `vite.config.ts`), so a new model is never served from an old cache. Setting `VITE_DETECTOR_MODEL_URL` runs that single model instead of the pair.
+
+**Cost:** on a TECNO KJ8 (Android 14, WebGPU) the household model alone showed about 250 ms per processed frame and both models about 420–430 ms before the every-third-frame change ([TESTING §2.1](TESTING-AND-EVALUATION.md)). Classroom accuracy of the lab model is not yet established. Details: [COMPUTER-VISION](COMPUTER-VISION.md).
 
 ---
 
@@ -130,107 +242,243 @@ Details: [COMPUTER-VISION](COMPUTER-VISION.md).
 
 > Code identifiers keep the older name "AI Teacher" (`supabase/functions/ai-teacher`, `AiTeacherPanel`, the lesson field `aiTeacher`). The product name is **AI Lab Guide**.
 
-- The client builds a **context payload**: a downscaled frame (≤ 768 px, cropped to the work area), lesson ID and step, confirmed detections, failed rules, prediction status, language, hint level, and recent chat turns.
-- It calls the `ai-teacher` Edge Function with the user's Supabase JWT.
-- The Edge Function:
-  1. Verifies the JWT and the group's class membership.
-  2. Applies a rate limit (`LLM_RATE_LIMIT_PER_GROUP_PER_MIN`).
-  3. Selects the adapter from `LLM_PROVIDER` and the model from `LLM_MODEL`.
-  4. Builds the system prompt (hint ladder, language, safety rules, **no answer keys**).
-  5. Streams the reply back (Server-Sent Events).
-- Offline or on error, the client shows **prepared hints** from the lesson file instead.
+One Edge Function, `ai-teacher`, serves three request kinds:
+
+| Kind | Caller | Reply | Notes |
+|------|--------|-------|-------|
+| Tutor chat (default) | AI panel in the player | Streamed text (SSE) | Hint ladder, ≤ 400 output tokens |
+| `pick` | Finder "Ask Sinag" | JSON | May only choose among the candidate IDs the app sent |
+| `second_opinion` | Colour check with low confidence | JSON: agree / disagree / unsure | Needs `AI_SECOND_OPINION=true` on the server and the client flag; advisory only |
+
+```mermaid
+sequenceDiagram
+    participant UI as AI panel
+    participant CTX as Context builder
+    participant EF as ai-teacher (Edge)
+    participant DB as Postgres
+    participant P as Gemini / Claude
+
+    UI->>CTX: question, step, detections, failed rules
+    CTX->>CTX: crop to work area, blur faces (FaceDetector),<br/>downscale ≤ 768 px, no names
+    CTX->>EF: POST with Supabase JWT
+    EF->>EF: verify JWT, caller has a group or teacher row
+    EF->>DB: reserve ai_usage slot, count last 60 s
+    alt over the limit
+        EF-->>UI: 429, show prepared hints
+    else allowed
+        EF->>P: system prompt + setup data (stream)
+        P-->>EF: tokens
+        EF-->>UI: SSE chunks, then [DONE]
+    end
+```
+
+- **Auth.** Any signed-in caller with a `groups` or `teachers` row is accepted (`AI_ALLOW_UNJOINED=true` skips this for testing). The client signs in anonymously when it needs a token.
+- **Rate limit.** A usage row is written **before** the provider call and removed if over `LLM_RATE_LIMIT_PER_GROUP_PER_MIN` (default 6), so failures are closed. Only token estimates are stored, never content.
+- **Escalation.** If `LLM_MODEL_ESCALATION` is set, the top hint rung may use the stronger model, at most `LLM_ESCALATIONS_PER_GROUP_PER_HOUR` (default 10) times.
+- **Providers.** `LLM_PROVIDER` picks the adapter (Gemini by default, Anthropic as the alternative); `LLM_MODEL` the model. If the student closes the panel, the upstream request is aborted.
+- **Offline or on error** (including a 20 s idle timeout), the client shows **prepared hints** from the lesson file instead.
 
 Details: [AI-LAB-GUIDE](AI-LAB-GUIDE.md).
 
 ---
 
-## 6. AR and 3D strategy (fallback chain)
+## 6. Classroom flows
 
-| Level | Technique | When used |
-|-------|-----------|-----------|
-| 1 | **WebXR `immersive-ar` + hit-test** (place on desk) | Android Chrome on ARCore-supported devices |
-| 2 | **Marker-anchored AR** with a printed ArUco marker mat (js-aruco2) over the camera feed | No WebXR (iOS, older Android) but camera available |
-| 3 | **Plain 3D view** (React Three Fiber canvas, orbit controls) | No camera, laptops, or as a last resort |
+### 6.1 Group joins, syncs and gets a server score
 
-AR **labels** in Improvised mode (and for standard equipment) do not need WebXR. They are 2D overlays drawn at the detection bounding boxes over the video.
+```mermaid
+sequenceDiagram
+    participant G as Group phone
+    participant A as Supabase Auth
+    participant DB as Postgres (RLS)
+    participant SC as score-session (Edge)
 
-The app detects capabilities at startup (`navigator.xr?.isSessionSupported('immersive-ar')`) and picks the highest level available.
+    G->>A: signInAnonymously
+    G->>DB: rpc join_class(code, group name)
+    DB-->>G: class id (null if the code is wrong, rate-limited)
+    G->>A: refreshSession
+    A-->>G: JWT with user_role = group, class_id
+    G->>DB: read assignments, class goal, goal progress (cached locally)
+    Note over G: Lesson runs offline, events go to IndexedDB + outbox
+    G->>DB: upsert sessions, then events (idempotent by client UUID)
+    G->>SC: POST completed session ids
+    SC->>DB: read sessions (caller's RLS) and events (service role)
+    SC->>DB: write score, score_source = server
+```
+
+### 6.2 Teacher live dashboard
+
+```mermaid
+sequenceDiagram
+    participant T as Teacher browser
+    participant A as Supabase Auth
+    participant DB as Postgres (RLS)
+    participant RT as Realtime
+    participant SC as score-session
+
+    T->>A: signInWithPassword
+    A-->>T: JWT with user_role = teacher
+    T->>DB: rpc create_class / manage assignments and goals
+    T->>RT: subscribe sessions where class_id = X
+    T->>DB: fetch sessions and key events (paged)
+    RT-->>T: session inserts and updates
+    T->>SC: recompute completed sessions not yet server-scored
+    T->>T: aggregate, show stuck groups, export CSV
+```
+
+The schema also allows a teacher-set score (`score_source = 'teacher'`), though the app has no override screen yet. A database trigger stops groups from writing scores, and groups cannot add events to a session once it is server- or teacher-scored.
 
 ---
 
-## 7. Offline strategy
+## 7. AR and 3D strategy (fallback chain)
+
+| Level | Technique | When used | Status |
+|-------|-----------|-----------|--------|
+| 1 | **WebXR `immersive-ar` + hit-test** (tap to place on the desk) | Android Chrome on ARCore devices, with the WebXR flag on | Built |
+| 2 | **Marker-anchored AR** with a printed ArUco mat | No WebXR but a camera | **Planned (P5-04), not built** |
+| 3 | **Plain 3D view** (React Three Fiber canvas, orbit controls) | Everything else: no WebXR, laptops, iOS | Built |
+
+AR **labels** in Improvised mode do not need WebXR. They are 2D boxes drawn over the video at the detection positions. The app checks `navigator.xr?.isSessionSupported('immersive-ar')` at startup and offers "Enter AR" only when it is supported. Bench apparatus is procedural (no 3D model files).
+
+---
+
+## 8. Offline strategy
 
 | Asset / feature | Strategy |
 |-----------------|----------|
-| App shell (HTML, JS, CSS, fonts, icons) | Precached by Workbox (vite-plugin-pwa) |
+| App shell (HTML, JS, CSS, fonts, icons) | Precached by Workbox (vite-plugin-pwa, auto-update) |
 | Lesson JSON | Bundled into the app build, so it is precached with the shell |
-| ONNX model and runtime (`/models`, `/ort`) | Runtime cache-first (`sinag-models`), not precached, so the first install stays small |
-| 3D bench and WebXR code | Separate lazy chunk, loaded only when a step shows the bench |
+| ONNX models and runtime (`/models`, `/ort`) | Runtime cache-first (`sinag-models`, 60 days), not precached, so the first install stays small; both models are cached after first use |
+| 3D bench, WebXR and circuit board | Separate lazy chunks, loaded only when a step needs them |
 | Progress, assessment events | Written to IndexedDB first (Dexie), then synced |
-| Sync | Outbox table; each row has a client UUID; sessions before events; upsert on UUID (idempotent); flush on `online`, app focus and every 30 s; exponential backoff, then a dead-letter store with manual retry |
+| Sync | Outbox rows with client UUIDs; ≤ 100 per batch; sessions before events; upsert on UUID; flush on `online`, focus and every 30 s; backoff 15 s × 2ⁿ up to 30 min; after 8 attempts a row moves to a dead-letter store with manual retry in Settings. No Background Sync API (P6-07) |
 | Classroom data | Assignments and the class goal are cached in localStorage and refreshed when online |
-| Custom lessons | Dexie `lessons` store, registered before the first render |
+| Custom lessons | Dexie `lessons` store, loaded before the first render |
+| Challenge Mode | Computed from local events; never synced |
 | AI Lab Guide | Online only; offline → prepared hints from the lesson |
 | Voice input | Online only on Android; offline → typed input |
-| Text-to-speech | Uses device voices offline if installed; pre-generated clips for fixed text |
+| Text-to-speech | Device voices (`speechSynthesis`), which work offline if installed |
+
+### 8.1 Where data lives
+
+| Store | Contents |
+|-------|----------|
+| Dexie `sinag-lab` | `sessions`, `events`, `outbox` (v1); `deadletter` (v2); custom `lessons` (v3) |
+| localStorage | `sinag-settings` (language, group name, grade, class code, hint level, theme), `sinag-classroom` (assignments, goal), `sinag-finder` (manual inventory, first-seen materials), `sinag-quests` (accepted weekly quests) |
+| Postgres | `teachers`, `classes`, `groups`, `assignments`, `sessions`, `events`, `class_goals`, `join_attempts`, `ai_usage` (and a reserved, unused `lessons` table); RPCs `join_class`, `create_class`, `class_goal_progress` |
+
+Full schema and policies: [DATA-MODEL](DATA-MODEL.md).
 
 ---
 
-## 8. Security and privacy architecture
+## 9. Security and privacy architecture
 
-- **Secrets.** LLM API keys exist only as Supabase Edge Function secrets. The browser receives only the public Supabase URL and anon key.
-- **Auth.** Teachers sign in with email and password (magic link is not built yet). Groups join with a class code and receive an anonymous session tied to the class.
-- **Authorization.** Postgres Row Level Security on every table. Roles (`teacher`, `group`) are added to the JWT with a custom access token hook. Policies read the claim from the JWT instead of querying role tables.
-- **AI privacy filter.** Frames are cropped to the work area and downscaled before upload. The prompt contains no names. The Edge Function does not store images. See [PRIVACY-AND-SAFETY](PRIVACY-AND-SAFETY.md).
-- **Transport.** HTTPS only; this is required for the camera and WebXR.
-- **Headers.** `vercel.json` / `netlify.toml` set a Content-Security-Policy (`script-src 'self' 'wasm-unsafe-eval'`, `worker-src blob:`, `connect-src` limited to the app and Supabase), `Permissions-Policy` (camera and microphone for this origin only), `X-Content-Type-Options` and `Referrer-Policy`. Because `eval` is not allowed, the lesson schema is precompiled into a standalone validator.
-- **Checks.** CI scans the production build for server secrets; pgTAP tests cover the RLS rules ([TESTING §1](TESTING-AND-EVALUATION.md#1-test-levels)).
+- **Secrets.** LLM API keys exist only as Supabase Edge Function secrets. The browser receives only the public Supabase URL and anon key. CI scans the build for key patterns.
+- **Auth.** Teachers sign in with email and password (no magic link yet). Groups join with a class code and an anonymous session tied to the class.
+- **Authorization.** Row Level Security on every table. A custom access token hook (enabled by hand in the Supabase dashboard) adds `user_role` and, for groups, `class_id` to the JWT; policies read these claims. The client reads the claims only to decide what to show.
+- **Integrity.** Correctness is recomputed from the answer key, never trusted from the client; a trigger blocks score writes by groups; join attempts are limited per user and per network.
+- **AI privacy filter.** Frames are cropped to the work area, faces are blurred where the browser supports `FaceDetector`, and images are downscaled before upload. The prompt contains no names. The Edge Function does not store images. See [PRIVACY-AND-SAFETY](PRIVACY-AND-SAFETY.md).
+- **Transport.** HTTPS only; required for the camera and WebXR.
+- **Headers.** `vercel.json` / `netlify.toml` set a Content-Security-Policy (`script-src 'self' 'wasm-unsafe-eval'`, `worker-src blob:`, `connect-src 'self' https://*.supabase.co wss://*.supabase.co`), `Permissions-Policy` (camera, microphone and `xr-spatial-tracking` for this origin only), `X-Frame-Options: DENY`, `X-Content-Type-Options` and `Referrer-Policy`. Because `eval` is not allowed, the lesson schema is precompiled into a standalone validator.
+- **Checks.** pgTAP tests cover the RLS rules ([TESTING §1](TESTING-AND-EVALUATION.md#1-test-levels)); they run against a Supabase project and are not part of CI yet (P8-10).
 
 ---
 
-## 9. Repository layout
+## 10. Build, test and deploy pipeline
+
+```mermaid
+flowchart LR
+    subgraph Content
+        LJ["lessons/*.json<br/>catalog, materials, hazards,<br/>missions, minigames, almanac"]
+        SCH["lessons/schema"]
+    end
+    subgraph ML["ml/ (Python)"]
+        EXP["export_bootstrap.py<br/>prepare_chemeq.py, train.py"]
+    end
+    subgraph Gen["scripts/"]
+        VAL["validate-lessons"]
+        BLV["build-lesson-validator<br/>content/validateLesson.gen.js"]
+        BSL["build-server-lessons<br/>_shared/lessons.gen.ts"]
+        SYA["sync-assets<br/>public/ort"]
+    end
+    subgraph Build
+        VITE["Vite + vite-plugin-pwa<br/>model hashes, chunks"]
+        DIST["apps/web/dist"]
+    end
+    subgraph CI["GitHub Actions"]
+        J1["web: validate, freshness,<br/>prettier, typecheck, lint,<br/>vitest, build, secret scan"]
+        J2["e2e: Playwright<br/>3 profiles, production CSP"]
+        J3["edge-functions:<br/>deno check, AI eval fixtures"]
+    end
+    LJ --> VAL
+    SCH --> VAL
+    SCH --> BLV
+    LJ --> BSL
+    EXP -->|ONNX + labels| PM["apps/web/public/models"]
+    PM --> VITE
+    SYA --> VITE
+    BLV --> VITE
+    LJ --> VITE
+    VITE --> DIST
+    DIST --> J2
+    DIST --> HOST["Vercel / Netlify"]
+    DIST --> PKG["package-build<br/>release/TeamName.zip"]
+    DIST --> TWA["Bubblewrap TWA<br/>APK (planned)"]
+    BSL --> EDGE["supabase functions deploy"]
+```
+
+CI checks the build; it does not deploy. Hosting, Edge Function deployment and the APK are manual steps ([supabase/README](../supabase/README.md), [HACKATHON-SUBMISSION](HACKATHON-SUBMISSION.md)).
+
+---
+
+## 11. Repository layout
 
 ```
 sinag-lab/
 ├─ apps/
 │  └─ web/                     # React + Vite PWA (student + teacher)
 │     ├─ public/
-│     │  ├─ models/            # ONNX detector + labels (versioned)
+│     │  ├─ models/            # household + lab ONNX detectors and labels
 │     │  └─ ort/               # onnxruntime-web binary (copied by scripts/sync-assets.mjs)
 │     ├─ e2e/                  # Playwright journeys (phone / tablet / desktop)
+│     ├─ scripts/              # README screenshots
 │     └─ src/
 │        ├─ app/               # router, responsive layout, error page, lazy-load retry
 │        ├─ components/        # UI kit (button, card, sheet, segmented, …)
 │        ├─ content/           # lesson registry, types, generated lesson validator
 │        ├─ features/
-│        │  ├─ ai/             # AI Lab Guide client, second opinion
+│        │  ├─ ai/             # AI Lab Guide client, context, safety, second opinion
 │        │  ├─ assessment/     # event logger, scoring
 │        │  ├─ builder/        # lesson builder (custom lessons)
-│        │  ├─ camera/         # camera hook + view
-│        │  ├─ challenge/      # Challenge Mode: progress, missions, bug hunts, roles
-│        │  ├─ classroom/      # teacher classes, assignments, goals, live dashboard
+│        │  ├─ camera/         # camera hook + view, AR labels
+│        │  ├─ challenge/      # Challenge Mode: progress, missions, bug hunts, games, kit
+│        │  ├─ circuits/       # MNA DC solver and circuit board
+│        │  ├─ classroom/      # classes, assignments, goals, live dashboard data
 │        │  ├─ color/          # colour reader
-│        │  ├─ dashboard/      # teacher views and demo data
-│        │  ├─ detection/      # worker + post-processing
+│        │  ├─ dashboard/      # teacher aggregates, CSV, demo data
+│        │  ├─ detection/      # worker, decode, confirm, merge, lab sampling
 │        │  ├─ finder/         # Experiment Finder
 │        │  ├─ lesson/         # player state, step components
 │        │  ├─ print/          # reference mat generator
-│        │  ├─ rules/          # rule engine
+│        │  ├─ rules/          # rule engine, hazards
 │        │  └─ virtual/        # 3D / WebXR bench
-│        ├─ i18n/locales/      # en, fil, hil
-│        ├─ lib/               # supabase client, auth, dexie db, sync, settings, flags
+│        ├─ i18n/locales/      # en, fil
+│        ├─ lib/               # supabase, auth, dexie db, sync, settings, flags, capabilities, speech
 │        └─ pages/             # one file per route
 ├─ supabase/
-│  ├─ migrations/              # SQL schema, RLS, security fixes, realtime
+│  ├─ migrations/              # schema, RLS, security fixes, realtime, scoring integrity
 │  ├─ tests/                   # pgTAP RLS tests
-│  └─ functions/ai-teacher/    # Edge Function, provider adapters, second opinion, eval set
-├─ lessons/                    # lesson JSON, catalog, materials, missions, schema
-├─ scripts/                    # content validator, schema → validator, asset sync, print export, secret scan
-├─ ml/                         # training notebooks, export scripts
-└─ docs/                       # this documentation (+ docs/print/ for printable files)
+│  └─ functions/
+│     ├─ ai-teacher/           # tutor chat, pick, second opinion, adapters, eval set
+│     ├─ score-session/        # server-side score recompute
+│     └─ _shared/              # CORS, scoring, generated lesson data
+├─ lessons/                    # lesson JSON, catalog, materials, hazards, missions, mini-games, almanac, schema
+├─ scripts/                    # lesson validation, validator + server lesson generation, asset sync, print export, secret scan, packaging, icons
+├─ ml/                         # Python export, dataset preparation and training scripts
+└─ docs/                       # this documentation (+ docs/print/, docs/img/)
 ```
 
-### 9.1 Responsive shell
+### 11.1 Responsive shell
 
 | Width | Navigation | Content |
 |-------|-----------|---------|
@@ -242,16 +490,20 @@ Safe-area insets are respected, the theme follows the system or the Settings cho
 
 ---
 
-## 10. Key architectural decisions
+## 12. Key architectural decisions
 
 | # | Decision | Reason | Trade-off |
 |---|----------|--------|-----------|
 | AD-1 | PWA instead of a native app | One codebase for phones and laptops; easy updates; installable; APK via TWA | Less native AR power; WebXR only on Android |
-| AD-2 | On-device detection | Works offline, fast feedback, no frames uploaded for routine checks, no per-frame cost | Model must be small; accuracy is limited on low-end devices |
+| AD-2 | On-device detection | Works offline, fast feedback, no frames uploaded for routine checks, no per-frame cost | Models must be small; accuracy is limited on low-end devices |
 | AD-3 | Checkpoint verification, not continuous video analysis | Reliable, cheap, explainable; matches the lesson's step structure | Cannot catch every action between checks |
 | AD-4 | Rules first, AI second | Deterministic, testable, safe; AI only advises | Rules must be authored per step |
-| AD-5 | Provider-agnostic LLM adapter | Avoid lock-in; use free tiers; switch on outage | Must test both providers' prompt behavior |
+| AD-5 | Provider-agnostic LLM adapter | Avoid lock-in; use free tiers; switch on outage | Must test both providers' prompt behaviour |
 | AD-6 | Group accounts, not individual student accounts | Privacy and simplicity; one phone per group | Individual-level analytics not available |
-| AD-7 | Color ranges, not exact pH | Natural indicators and phone cameras cannot give exact pH | Less precise, but honest |
+| AD-7 | Colour ranges, not exact pH | Natural indicators and phone cameras cannot give exact pH | Less precise, but honest |
 | AD-8 | Challenge Mode computed from local events, never synced | Works offline, adds no data to the server, and cannot affect teacher scores | Progress is per device; a group that switches phones starts its medals again |
 | AD-9 | Precompiled lesson validator | The CSP forbids `eval`, which Ajv needs at runtime | The generated file must be rebuilt when the schema changes (CI checks it) |
+| AD-10 | Server-side score recompute with shared scoring code | Client scores cannot be trusted; one module (`_shared/scoring.ts`) serves app and server | Needs the Edge Function deployed; custom lessons are scored only on the device |
+| AD-11 | Second detector for lab equipment, run on every third frame | Recognizes real apparatus when a school has it, without doubling frame time | Larger download and memory; lab labels update more slowly |
+
+Unused schema kept for later: `public.lessons` (published lessons) and `groups.member_count`.

@@ -21,7 +21,7 @@ This document lists every major technology in Sinag Lab: what it does, why we ch
 | Local storage | **Dexie (IndexedDB)** | Offline progress, outbox for sync |
 | 3D | **three.js via React Three Fiber + drei** | Virtual materials and scenes |
 | AR | **WebXR (@react-three/xr)** with a plain 3D fallback | Place experiments on the desk; ArUco marker anchoring is planned (P5-04) |
-| Object detection | **YOLO (Ultralytics YOLO11n / YOLOv8n)** → **ONNX** → **ONNX Runtime Web** | On-device recognition of equipment and substitutes |
+| Object detection | **YOLO (Ultralytics YOLO11n / YOLOv8n)** → **ONNX** → **ONNX Runtime Web** | On-device recognition: a household model (COCO) on every frame and a 25-class lab-equipment model on every third |
 | Color analysis | **Canvas pixel math** (white-patch correction, CIELAB, CIEDE2000) | pH color reading |
 | AI Lab Guide | **Provider-agnostic adapter**: **Gemini Flash** (default), **Claude** Haiku/Sonnet (alternative) | Vision + chat tutor |
 | Voice | **Web Speech API** (SpeechRecognition + speechSynthesis) | Push-to-talk and read-aloud |
@@ -41,7 +41,7 @@ This document lists every major technology in Sinag Lab: what it does, why we ch
 
 - **Why:** One codebase serves student phones and teacher laptops. The team already knows React. Vite gives fast builds. A PWA installs from the browser, works offline, and updates without an app store.
 - **Alternatives considered:** a native Android app (Kotlin, ARCore) has stronger AR but takes more time and needs a separate dashboard; Flutter has weaker web AR and ML support; Unity has heavy builds and is slow on low-end phones.
-- **Risks:** browser API differences between devices. **Mitigation:** capability detection plus fallback chains (see [ARCHITECTURE §6](ARCHITECTURE.md#6-ar-and-3d-strategy-fallback-chain)).
+- **Risks:** browser API differences between devices. **Mitigation:** capability detection plus fallback chains (see [ARCHITECTURE §7](ARCHITECTURE.md#7-ar-and-3d-strategy-fallback-chain)).
 
 ### 2.2 Packaging: Bubblewrap / Trusted Web Activity
 
@@ -65,7 +65,7 @@ This document lists every major technology in Sinag Lab: what it does, why we ch
 - **React Three Fiber** lets 3D scenes be written as React components. **drei** adds helpers (GLTF loader, text, controls).
 - **@react-three/xr** (v6) provides `createXRStore`, `enterAR()`, and hit-test hooks to place objects on real surfaces [R38].
 - **WebXR support:** Android Chrome on ARCore-certified devices supports `immersive-ar` with hit-test [R36]. **iOS Safari does not support WebXR AR** [R37].
-- **Marker fallback: js-aruco2.** It is pure JavaScript (MIT licence), detects printed ArUco markers, and estimates their pose. It is lighter than natural-image tracking and works on iOS [R46]. A printed **marker mat** (A4) gives virtual items a stable anchor next to real ones.
+- **Marker fallback (planned, not built, P5-04): js-aruco2.** It is pure JavaScript (MIT licence), detects printed ArUco markers, and estimates their pose. It is lighter than natural-image tracking and works on iOS [R46]. A printed **marker mat** (A4) gives virtual items a stable anchor next to real ones.
 - **Last fallback:** a plain 3D canvas with orbit controls.
 
 ### 2.5 Object detection: YOLO → ONNX → ONNX Runtime Web
@@ -76,8 +76,8 @@ This document lists every major technology in Sinag Lab: what it does, why we ch
   ```bash
   yolo export model=best.pt format=onnx imgsz=320 simplify=True opset=12 nms=True
   ```
-  We use 320 px input (about 4× fewer pixels than 640) and quantize to FP16 or INT8 depending on the backend.
-- **Runtime:** ONNX Runtime Web with execution providers `['webgpu', 'wasm']`, inside a Web Worker [R41]. WebGPU is on by default in Chrome on Android 12+ with supported GPUs. Other devices fall back to WASM [R40].
+  We use 320 px input (about 4× fewer pixels than 640). Both shipped models (household v0 and the 25-class lab-equipment model) are FP32, about 10.6 MB each: an INT8 dynamic-quantization trial was smaller but slower, so quantization waits for a calibration set ([ml/README](../ml/README.md)).
+- **Runtime:** ONNX Runtime Web inside a Web Worker, one session per model: WebGPU is tried first, then single-thread WASM [R41]. WebGPU is on by default in Chrome on Android 12+ with supported GPUs. Other devices fall back to WASM [R40].
 - **Risk:** frame rate on low-end phones is unknown until measured. **Mitigation:** benchmark on the team's phones in Phase 0. Use every-Nth-frame inference or a "Scan" tap, and present results as "scan and confirm" rather than smooth live tracking.
 
 ### 2.6 Color analysis
@@ -157,7 +157,7 @@ Measured on the development laptop (Chrome, WebGPU): YOLO11n 320 px inference to
 
 | Risk | Fallback |
 |------|----------|
-| iOS has no WebXR | Marker mat (js-aruco2) → plain 3D |
+| iOS has no WebXR | Plain 3D view today; marker mat (js-aruco2) planned |
 | Slow detection on low-end phones | 320 input, quantization, worker, every-Nth-frame, tap-to-scan |
 | WebGPU unavailable | WASM backend |
 | Speech recognition fails offline or for `fil-PH` | Typed input; English recognition |
