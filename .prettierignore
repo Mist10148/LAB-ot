@@ -11,3 +11,6 @@ supabase/functions/ai-teacher/eval/scenarios.json
 .claude
 docs/print
 supabase/functions/_shared/*.gen.ts
+
+# Vendored third-party code keeps its upstream formatting
+apps/web/src/vendor

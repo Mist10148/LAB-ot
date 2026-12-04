@@ -44,6 +44,9 @@ const AlmanacPage = lazy(
 const BuilderPage = lazy(
   lazyRetry(() => import('@/pages/BuilderPage').then((m) => ({ default: m.BuilderPage }))),
 )
+const PaperModePage = lazy(
+  lazyRetry(() => import('@/pages/PaperModePage').then((m) => ({ default: m.PaperModePage }))),
+)
 const TeacherPage = lazy(
   lazyRetry(() => import('@/pages/TeacherPage').then((m) => ({ default: m.TeacherPage }))),
 )
@@ -63,6 +66,9 @@ export const router = createBrowserRouter([
       { path: 'lessons', element: <LessonsPage /> },
       { path: 'lessons/:lessonId', element: <LessonStartPage /> },
       { path: 'lessons/:lessonId/kit', element: <KitGuidePage /> },
+      ...(flags.paperMode
+        ? [{ path: 'lessons/:lessonId/paper', element: page(<PaperModePage />) }]
+        : []),
       { path: 'play/:sessionId', element: page(<PlayerPage />) },
       { path: 'summary/:sessionId', element: <SummaryPage /> },
       ...(flags.challenge

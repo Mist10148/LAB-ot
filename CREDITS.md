@@ -30,6 +30,7 @@ LAB-ot is built with open-source software, open datasets, and external services.
 | [React Three Fiber](https://docs.pmnd.rs/react-three-fiber) / [drei](https://github.com/pmndrs/drei) | React renderer for three.js | MIT |
 | [@react-three/xr](https://github.com/pmndrs/xr) | WebXR integration | MIT |
 | [ONNX Runtime Web](https://onnxruntime.ai/) | In-browser model inference | MIT |
+| [js-aruco2](https://github.com/damianofalcioni/js-aruco2) 2.0.0 (vendored: `aruco.js`, `cv.js`) | ArUco marker dictionary and detection for the Paper Mode grid (`apps/web/src/vendor/js-aruco2/`) | MIT (includes ArUco BSD and OpenCV BSD-3-Clause notices; see note below) |
 | [supabase-js](https://github.com/supabase/supabase-js) | Supabase client | MIT |
 | [Ajv](https://ajv.js.org/) | JSON Schema validation (CI) and the generated standalone lesson validator | MIT |
 | [axe-core](https://github.com/dequelabs/axe-core) | Accessibility tests | MPL-2.0 |
@@ -38,6 +39,8 @@ LAB-ot is built with open-source software, open datasets, and external services.
 | [Vitest](https://vitest.dev/), [Testing Library](https://testing-library.com/), [Playwright](https://playwright.dev/) | Testing | MIT / Apache-2.0 |
 | [Bubblewrap](https://github.com/GoogleChromeLabs/bubblewrap) | Android TWA packaging | Apache-2.0 |
 | [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) | Training and exporting the detection model | **AGPL-3.0** (see note below) |
+
+> **Licence note (js-aruco2):** js-aruco2 (Damiano Falcioni) and the js-aruco code it builds on (Juan Mellado) are MIT-licensed, with notices for the ArUco and OpenCV code they derive from; the full text is kept in `apps/web/src/vendor/js-aruco2/LICENSE.txt`. The upstream licence file also contains the LGPL-3.0 text of AForge.NET, which applies to its pose-estimation file (`posit2.js`). That file, `posit1.js` and `svd.js` are **not** copied into this repository. Only the module wrapper of the two vendored files was changed (see the folder's `README.md`).
 
 > **Licence note (Ultralytics):** Ultralytics YOLO is AGPL-3.0. Our repository is public and MIT-licensed. We train with Ultralytics and distribute only the exported ONNX weights. Note that the **distributed v0 weights themselves are AGPL-3.0** (they are Ultralytics' COCO weights), so the MIT licence of this repository does not cover `apps/web/public/models/`. Before any commercial use, review AGPL obligations or obtain an Ultralytics Enterprise licence.
 

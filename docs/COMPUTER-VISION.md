@@ -201,6 +201,22 @@ flowchart LR
 - **Solver:** a small Modified Nodal Analysis solver (resistors, ideal sources, switches; Gaussian elimination) in TypeScript [R51]. It detects **open circuits** (no current) and **short circuits** (near-zero resistance across a source).
 - **Offline fallback:** students build the netlist by tapping components on the grid (no AI needed).
 
+### 6.2 Built so far: printed grid and page scan (P7-02, P7-03)
+
+Behind `VITE_FEATURE_PAPER_MODE` (off by default), the simple-circuits lesson links to `/lessons/simple-circuits/paper`.
+
+| Part | Implementation |
+|------|----------------|
+| Sheet | `features/paper/sheet.ts` is the only definition of the sheet: A4 portrait, dot grid 17 × 20 at 10 mm, and four `ARUCO_MIP_36h12` markers with IDs 0 (top left), 1 (top right), 2 (bottom right) and 3 (bottom left), each a 24 mm black square 10 mm from the page edges. The renderer and the detector both load this dictionary and these IDs, so print and scan cannot drift apart. |
+| Printing | `/print?sheet=circuit-grid` prints the sheet at A4 portrait, 100%, with drawing guidance in English or Filipino. `scripts/export-print.mjs` writes the English copy to `docs/print/circuit-grid.svg`. |
+| Detection | Marker detection uses js-aruco2 2.0.0 (MIT), vendored as ES modules in `src/vendor/js-aruco2/` because the npm package does not build with Vite 8. Only the detector and its image routines are included. |
+| Scan | Rear camera (one still frame, up to 1600 px) or a chosen photo. All four markers are required. A least-squares homography is fitted to their 16 corners (`features/paper/homography.ts`). The scan fails unless the RMS corner error is at most 6% of the marker side (minimum 1.5 px), the page outline is convex and not mirrored, and the page fills at least 8% of the photo. |
+| Rectify | Bilinear warp of the page to 3 px/mm (630 × 891), cropped to the sheet, shown as a preview with retry and recapture. |
+| Failure | The app names the missing corners or says the page looks bent, blurred or too far, explains how to reposition the page, and offers the digital circuit board as the offline alternative. It never shows a failed scan as successful. |
+| Privacy | Frames and photos are processed in memory on the device. Nothing is stored or sent, and camera tracks stop after each capture and when the view closes. |
+
+**Evidence so far:** unit tests with synthetic photos (tilted, upside down, a covered corner, blank, mirrored, inconsistent and too-small pages) and a local check that scanned three Chromium-rendered photos of the real printable SVG (tilted, upside down, angled and far), all with a fit error under 1 px. **Not yet done:** a real phone camera, a printed sheet, real lighting and hand-drawn content. Reading the drawing (P7-04), the editable diagram (P7-05) and the AR overlay (P7-07) are not built.
+
 ---
 
 ## 7. Accuracy measures (summary)

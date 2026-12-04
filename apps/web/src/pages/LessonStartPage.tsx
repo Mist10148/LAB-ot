@@ -1,7 +1,16 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Boxes, ClipboardList, Clock, FlaskConical, Glasses, ListChecks, Play } from 'lucide-react'
+import {
+  Boxes,
+  ClipboardList,
+  Clock,
+  FlaskConical,
+  Glasses,
+  ListChecks,
+  PencilRuler,
+  Play,
+} from 'lucide-react'
 import { NotFoundCard } from '@/components/NotFoundCard'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -13,6 +22,8 @@ import { createSession } from '@/features/lesson/session'
 import { useAssignment } from '@/features/classroom/store'
 import { useAuth } from '@/lib/auth'
 import { useCapabilities } from '@/lib/capabilities'
+import { flags } from '@/lib/flags'
+import { PAPER_LESSON_IDS } from '@/features/paper/lessons'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 
@@ -95,6 +106,14 @@ export function LessonStartPage() {
           >
             <ClipboardList className="size-4" aria-hidden /> {t('kit.open')}
           </Link>
+          {flags.paperMode && PAPER_LESSON_IDS.includes(lesson.id) && (
+            <Link
+              to={`/lessons/${lesson.id}/paper`}
+              className="inline-flex items-center gap-1 text-sm font-semibold text-accent-ink underline"
+            >
+              <PencilRuler className="size-4" aria-hidden /> {t('paper.entry')}
+            </Link>
+          )}
         </div>
 
         <Card>

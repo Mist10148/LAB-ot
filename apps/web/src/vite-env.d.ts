@@ -8,6 +8,7 @@ interface ImportMetaEnv {
   readonly VITE_FEATURE_CHALLENGE_MODE?: string
   readonly VITE_FEATURE_SECOND_OPINION?: string
   readonly VITE_FEATURE_LESSON_BUILDER?: string
+  readonly VITE_FEATURE_PAPER_MODE?: string
 }
 
 interface ImportMeta {
