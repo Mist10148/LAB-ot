@@ -53,7 +53,7 @@ Terms used across the Sinag Lab documentation. Where it helps, the Filipino (FIL
 | **Challenge Mode** | The optional game layer: points, levels, skill medals, missions, bug hunts, roles and the class goal ([ASSESSMENT §7](ASSESSMENT.md#7-challenge-mode-gamification)) |
 | **Sinag points** | Points a group earns from process events (predicting, observing, fixing). Never taken away |
 | **Level** | A group's rank from its points: Spark, Glow, Beam, Ray, Sunrise, Daylight |
-| **Skill medal** | Bronze, Silver or Gold medal for a process skill (Safety, Predictor, Observer, Fixer, Independent, Explainer) |
+| **Skill medal** | Bronze, Silver or Gold medal for a process skill; seven in all (Safety, Predictor, Observer, Fixer, Independent, Explainer and Safety Steward) |
 | **Mission path** | The branching map of lessons and bug hunts, each with a short story |
 | **Bug hunt** | A "fix the broken setup" puzzle: find and fix the planted mistakes in a scene |
 | **Class lantern** | The one shared class goal; it fills as all groups do good lab work |

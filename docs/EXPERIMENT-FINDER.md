@@ -45,10 +45,10 @@ Every material has a **generic ID**, shared by all lessons (`lessons/materials.j
 ```json
 {
   "id": "container_clear",
-  "name": { "en": "Clear container", "fil": "Malinaw na lalagyan", "hil": "Matin-aw nga sudlanan" },
+  "name": { "en": "Clear container", "fil": "Malinaw na lalagyan" },
   "category": "container",
   "detectClasses": ["cup", "wine glass", "beaker", "cup_clear"],
-  "roleLabel": { "en": "beaker", "fil": "beaker", "hil": "beaker" },
+  "roleLabel": { "en": "beaker", "fil": "beaker" },
   "substitutes": [
     { "id": "bottle", "quality": 0.8 },
     { "id": "bowl", "quality": 0.5 }
