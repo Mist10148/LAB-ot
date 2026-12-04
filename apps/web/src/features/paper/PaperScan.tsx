@@ -39,10 +39,13 @@ type View =
  */
 export function PaperScan({
   onFallback,
+  onScanned,
   decode = decodeImageFile,
 }: {
   /** Show the offline setup checklist instead (no printer or camera needed). */
   onFallback: () => void
+  /** The straightened page after a successful scan, or null when a new scan starts. */
+  onScanned?: (page: PixelImage | null) => void
   /** Injectable for tests; defaults to decoding with the browser. */
   decode?: (file: File) => Promise<PixelImage>
 }) {
@@ -60,10 +63,13 @@ export function PaperScan({
 
   function analyse(pixels: PixelImage, source: Source) {
     setView({ kind: 'checking', source })
+    onScanned?.(null)
     // Let the "checking" message paint before the synchronous scan runs.
     setTimeout(() => {
       if (!alive.current) return
-      setView({ kind: 'result', source, result: scanSheet(pixels) })
+      const result = scanSheet(pixels)
+      setView({ kind: 'result', source, result })
+      if (result.ok) onScanned?.(result.page)
     }, 0)
   }
 

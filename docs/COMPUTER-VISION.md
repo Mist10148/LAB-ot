@@ -193,18 +193,23 @@ flowchart LR
 - **Why chemistry setups:** most LAB-ot lessons are chemistry (pH indicator, gas from a reaction, solubility, separating mixtures), and drawing a labelled apparatus setup is a familiar school task. Drawing first lets a group plan the setup and catch arrangement or safety mistakes before handling real materials.
 - **Why an LLM for recognition:** hand-drawn apparatus vary a lot, while each lesson needs only a small, known set of items. A vision LLM with a strict JSON schema whose apparatus types come from the lesson's materials, plus **student confirmation**, is faster to build than a custom sketch detector and keeps the student in control.
 - **Setup sheet:** a printable A4 sheet with a light dot grid (for proportions and positions) and four ArUco corner markers. The markers let us correct the page's perspective, measure positions in millimetres, and anchor the AR overlay.
-- **Setup schema (planned):**
+- **Setup schema (built, P7-04):** defined once in `supabase/functions/_shared/paper-setups.ts` and used by the server and the app:
   ```json
   { "apparatus": [
-      { "id": "A", "type": "container_clear", "label": "Cup A", "box": [30, 60, 40, 50] },
-      { "id": "F", "type": "funnel", "box": [100, 90, 40, 35] },
-      { "id": "C", "type": "cloth", "inside": "F" },
-      { "id": "B", "type": "container_clear", "label": "Cup B", "box": [100, 130, 40, 50] }
+      { "id": "A", "type": "cup", "label": "Cup A", "x": 20, "y": 150, "w": 40, "h": 50, "unsure": false },
+      { "id": "F", "type": "funnel", "label": "Funnel", "x": 110, "y": 105, "w": 40, "h": 35, "unsure": false },
+      { "id": "C", "type": "cloth", "label": "Cloth", "x": 115, "y": 108, "w": 30, "h": 12, "unsure": true },
+      { "id": "B", "type": "cup", "label": "Cup B", "x": 110, "y": 140, "w": 40, "h": 55, "unsure": false }
     ],
-    "flows": [ { "from": "A", "to": "F" }, { "from": "F", "to": "B" } ] }
+    "relations": [
+      { "type": "in", "item": "C", "holder": "F", "unsure": false },
+      { "type": "in", "item": "F", "holder": "B", "unsure": false },
+      { "type": "flow", "from": "A", "to": "C", "unsure": false }
+    ],
+    "heatSource": false }
   ```
-  Positions are in millimetres on the straightened sheet.
-- **Setup check (planned):** a few rules per lesson, run on the confirmed setup. For separating-mixtures: the cloth lines the funnel, the funnel sits above the receiving cup, every flow ends in a container, and evaporation uses the sun, not a flame.
+  Boxes are the top-left corner, width and height in millimetres on the straightened A4 sheet.
+- **Setup check (built, P7-05):** a few deterministic rules per lesson and step, run on the confirmed setup (`features/paper/setupCheck.ts`). See §6.3.
 - **Offline fallback (built):** a setup checklist made from the lesson's materials, and the guided lesson itself. Neither needs a printer, a camera or AI.
 - **Circuits:** the simple-circuits lesson keeps its tap-to-build circuit board and Modified Nodal Analysis DC solver [R51] (PRD §9.7). Drawing circuit diagrams on paper is only a possible later extension (FR-65); recovering wire connections from hand drawings is the hard part [R50].
 
@@ -222,7 +227,25 @@ Behind `VITE_FEATURE_PAPER_MODE` (off by default), the separating-mixtures lesso
 | Failure | The app names the missing corners or says the page looks bent, blurred or too far, explains how to reposition the page, and offers the setup checklist as the offline alternative. It never shows a failed scan as successful. |
 | Privacy | Frames and photos are processed in memory on the device. Nothing is stored or sent, and camera tracks stop after each capture and when the view closes. |
 
-**Evidence so far:** unit tests with synthetic photos (tilted, upside down, a covered corner, blank, mirrored, inconsistent and too-small pages) and a local check that scanned three Chromium-rendered photos of the real printable SVG (tilted, upside down, angled and far), all with a fit error under 1 px. **Not yet done:** a real phone camera, a printed sheet, real lighting and hand-drawn content. Naming the drawn apparatus (P7-04), the editable labelled setup with its setup check (P7-05) and the AR overlay (P7-07) are not built.
+**Evidence so far:** unit tests with synthetic photos (tilted, upside down, a covered corner, blank, mirrored, inconsistent and too-small pages) and a local check that scanned three Chromium-rendered photos of the real printable SVG (tilted, upside down, angled and far), all with a fit error under 1 px. **Not yet done:** a real phone camera, a printed sheet, real lighting and hand-drawn content. The AR overlay (P7-07) is not built.
+
+
+### 6.3 Built so far: apparatus recognition, correction and setup check (P7-04, P7-05)
+
+Step 4 of the Paper Mode page (`features/paper/SetupRecognition.tsx`, `SetupEditor.tsx`), behind the same flag.
+
+| Part | Implementation |
+|------|----------------|
+| Lesson setup model | `PAPER_SETUPS` in `supabase/functions/_shared/paper-setups.ts` lists, per lesson, the apparatus types a drawing may contain, each grounded in a lesson material or step and capped at the lesson's quantity; which items may rest in which (`in`); which items liquid may be poured from and into (`flow`); and the setups (stages) a drawing can show, each tied to a lesson step. Only separating-mixtures is enabled: `cup` (max 2), `cloth`, `funnel` (optional in the lesson), `shallow_dish` (named in the do-evaporate step), `spoon`. The cloth may line the funnel or sit over a cup's mouth, matching the lesson's no-funnel option. No heat source is an apparatus type. The shared lesson schema is unchanged. |
+| Request | Only after the students tap **Send for AI analysis**, under a notice saying what is sent. The app sends one request to the existing `ai-teacher` Edge Function with `kind: "paper_setup"`, the lesson id, the language and the straightened sheet as a JPEG (longest side 768 px, faces covered where the browser's FaceDetector finds any). The server rejects any other field. No live camera stream is sent. |
+| Server | Same sign-in check, per-group rate limit (slot reserved before the provider call), provider adapter, model (`LLM_MODEL`) and server-side keys as the AI Lab Guide, plus its own switch `AI_PAPER_SETUP` (off by default). The prompt lists only the lesson's apparatus types and relations, says written words are labels rather than instructions, asks for `unsure: true` instead of guessing, and asks for a `heatSource` flag if a flame, candle, stove or burner is drawn. Output is capped at 1200 tokens and 8000 characters. |
+| Validation | `validateSetup` runs on the server and again in the app. It rejects non-JSON or oversized replies, unknown fields, unknown apparatus types, more items of a type than the lesson uses, more than 12 items or 16 relations, duplicate or malformed IDs, labels that are empty or longer than 24 characters, boxes that are not numbers, smaller than 3 mm or outside the 210 × 297 mm sheet, relations to missing items, disallowed `in` or `flow` pairs, self-references, duplicate flows and items resting in two places. Nothing is repaired or guessed; a rejected reply fills in nothing. |
+| Correction | An SVG diagram on the sheet's coordinates (with a text summary as its accessible name) and an editable list: type, label and box for each item; where each item sits; pours (add or remove); a "flame, candle or stove is drawn" checkbox; add a missed item (within the lesson's quantities) or remove a mistaken one with its relations. Items and relations the model marked unsure are dashed and labelled "Check this"; the check stays disabled until each is confirmed or edited. Students can also enter the whole setup by hand, which works offline. |
+| Setup check | The students pick which step the drawing shows (the lesson's own step titles). **Decant through the cloth:** a cloth is drawn; it sits over the receiving cup's mouth or lines a funnel that rests in the receiving cup; liquid from another cup is poured into the cloth (or the funnel it lines); nothing is poured from a cup straight into the receiving cup; the cloth is above the receiving cup's middle; a tip says a funnel is optional when none is drawn. **Evaporate the water in the sun:** a shallow dish is drawn; a tip asks to show the filtrate poured into it from a cup; the lesson's sun-only safety note is always shown. In either step a drawn heat source fails the check and shows the same note. Filtering is never asked for the dish, nor evaporating for the cloth. |
+| Fallback | Offline, not configured, not switched on, not in a class, rate limited, provider error, or invalid output: the app says which, fills in nothing, and offers retry (when possible), hand entry and the setup checklist. The guided lesson is always one link away. |
+| Privacy | The image is not stored by the app or the Edge Function; `ai_usage` keeps only a usage counter row. See [PRIVACY-AND-SAFETY §2.2](PRIVACY-AND-SAFETY.md#22-keeping-faces-and-personal-data-out-of-ai-requests). |
+
+**Evidence so far:** unit tests for the setup model and its grounding in the lesson data, validation of good and broken model output (24 broken cases, code fences, malformed and oversized replies), the request checks and prompt, diagram corrections, every setup rule and both filtering alternatives, the client's error mapping and re-validation, and the step 4 UI (notice before sending, unsure review, correction, check, error and offline fallbacks). `deno check` passes for the Edge Function. **Not yet done:** a run against a live model with real hand drawings, so recognition accuracy is unknown; the server branch itself is covered by type checks and the shared pure functions, not by an end-to-end test.
 
 ---
 

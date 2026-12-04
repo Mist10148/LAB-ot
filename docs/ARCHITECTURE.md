@@ -242,13 +242,14 @@ Model URLs carry the first 8 hex digits of the file's SHA-256 (`?v=…`, compute
 
 > Code identifiers keep the older name "AI Teacher" (`supabase/functions/ai-teacher`, `AiTeacherPanel`, the lesson field `aiTeacher`). The product name is **AI Lab Guide**.
 
-One Edge Function, `ai-teacher`, serves three request kinds:
+One Edge Function, `ai-teacher`, serves four request kinds:
 
 | Kind | Caller | Reply | Notes |
 |------|--------|-------|-------|
 | Tutor chat (default) | AI panel in the player | Streamed text (SSE) | Hint ladder, ≤ 400 output tokens |
 | `pick` | Finder "Ask LAB-ot" | JSON | May only choose among the candidate IDs the app sent |
 | `second_opinion` | Colour check with low confidence | JSON: agree / disagree / unsure | Needs `AI_SECOND_OPINION=true` on the server and the client flag; advisory only |
+| `paper_setup` | Paper Mode step 4, only when students tap Send | JSON setup: lesson apparatus, boxes in mm, `in` and `flow` relations, `heatSource` | Needs `AI_PAPER_SETUP=true` on the server and `VITE_FEATURE_PAPER_MODE`; validated on the server and in the app; students correct it before a deterministic setup check ([COMPUTER-VISION §6.3](COMPUTER-VISION.md#63-built-so-far-apparatus-recognition-correction-and-setup-check-p7-04-p7-05)) |
 
 ```mermaid
 sequenceDiagram

@@ -3,6 +3,7 @@
 // - rate-limits per group (ai_usage table; no content stored), reserving the slot first
 // - builds the system prompt (hint ladder, language, safety) and streams the reply
 // - provider/model come from env: LLM_PROVIDER, LLM_MODEL, LLM_MODEL_ESCALATION
+// - JSON request kinds besides tutoring: pick, second_opinion and paper_setup (Paper Mode, P7-04)
 // Deploy: supabase functions deploy ai-teacher
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from '../_shared/cors.ts'
@@ -23,6 +24,15 @@ import {
   validateSecondOpinion,
 } from './second-opinion.ts'
 import { buildPickPrompt, isPick, parsePicks, type PickPayload, validatePick } from './pick.ts'
+import {
+  buildPaperSetupPrompt,
+  isPaperSetup,
+  PAPER_SETUP_MAX_TOKENS,
+  type PaperSetupPayload,
+  specFor,
+  validatePaperSetup,
+} from './paper-setup.ts'
+import { parseSetupReply, SETUP_LIMITS } from '../_shared/paper-setups.ts'
 import { normalizeLanguage, type LLMAdapter, type TutorPayload } from './types.ts'
 
 const env = (k: string) => Deno.env.get(k) ?? undefined
@@ -38,6 +48,8 @@ const ESCALATIONS_PER_HOUR = Number(env('LLM_ESCALATIONS_PER_GROUP_PER_HOUR') ??
 const ALLOW_UNJOINED = env('AI_ALLOW_UNJOINED') === 'true'
 // Second opinion on low-confidence colour checks (P4-12): off unless enabled server-side too.
 const SECOND_OPINION = env('AI_SECOND_OPINION') === 'true'
+// Paper Mode setup recognition (P7-04): off unless enabled server-side too.
+const PAPER_SETUP = env('AI_PAPER_SETUP') === 'true'
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
@@ -135,6 +147,56 @@ Deno.serve(async (req) => {
           pp.candidates.map((c) => c.id),
         ),
       })
+    }
+
+    // ---- Paper Mode: name the apparatus in one straightened sheet image (JSON, not streamed)
+    if (isPaperSetup(body)) {
+      if (!PAPER_SETUP) return json(404, { error: 'not enabled' })
+      const ps = body as PaperSetupPayload
+      const bad = validatePaperSetup(ps)
+      if (bad) return json(400, { error: bad })
+      const model = env('LLM_MODEL')
+      if (!model) return json(500, { error: 'server not configured' })
+      const slotId = await reserve(model)
+      if (slotId instanceof Response) return slotId
+      let text = ''
+      const upstream = new AbortController()
+      req.signal.addEventListener('abort', () => upstream.abort())
+      try {
+        for await (const chunk of adapter.stream({
+          system: buildPaperSetupPrompt(ps),
+          messages: [{ role: 'user', text: 'Describe the setup drawn on this sheet as JSON.' }],
+          image: ps.image,
+          maxOutputTokens: PAPER_SETUP_MAX_TOKENS,
+          model,
+          thinkingBudget: THINKING_BUDGET,
+          signal: upstream.signal,
+        })) {
+          text += chunk
+          // Stop paying for an answer that is already too long to accept.
+          if (text.length > SETUP_LIMITS.replyChars) {
+            upstream.abort()
+            break
+          }
+        }
+      } catch (e) {
+        if (text.length <= SETUP_LIMITS.replyChars) {
+          console.error('ai-teacher paper setup error', (e as Error).message)
+          return json(502, { error: 'provider_error' })
+        }
+      } finally {
+        // Usage counters only; the image and the reply are never stored.
+        await admin
+          .from('ai_usage')
+          .update({ tokens_out: Math.round(text.length / 4) })
+          .eq('id', slotId)
+      }
+      const parsed = parseSetupReply(text, specFor(ps.lessonId))
+      if (!parsed.ok) {
+        console.error('ai-teacher paper setup rejected:', parsed.errors.slice(0, 3).join('; '))
+        return json(502, { error: 'invalid_output' })
+      }
+      return json(200, { setup: parsed.setup })
     }
 
     // ---- second opinion: one short JSON verdict, not streamed

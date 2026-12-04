@@ -46,6 +46,7 @@ The AI Lab Guide is a voice and chat tutor that **sees the student's actual setu
 | `ANTHROPIC_VERSION` | `2023-06-01` | Anthropic API version header (Anthropic only) |
 | `AI_ALLOW_UNJOINED` | `false` | Demo deployments only: let signed-in devices that have not joined a class ask |
 | `AI_SECOND_OPINION` | `false` | Server switch for the second opinion ([§11](#11-second-opinion-on-colour-checks)) |
+| `AI_PAPER_SETUP` | `false` | Server switch for Paper Mode setup recognition ([COMPUTER-VISION §6.3](COMPUTER-VISION.md#63-built-so-far-apparatus-recognition-correction-and-setup-check-p7-04-p7-05)); uses `LLM_MODEL` and the same rate limit |
 
 **Recommended defaults:**
 

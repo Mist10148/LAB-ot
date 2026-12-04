@@ -328,7 +328,7 @@ flowchart LR
 
 Marker-anchored AR with a printed mat, between WebXR and the plain 3D view, is planned but not built (§11.2.1).
 
-**Future enhancement: Paper Mode.** Students would draw a lab setup (for example filtering a mixture through cloth) on paper, and the app would name each piece of apparatus, check the arrangement and show the result in AR. It is not part of the hackathon build; the printable setup sheet and page scan exist behind a flag (§9.7).
+**Future enhancement: Paper Mode.** Students would draw a lab setup (for example filtering a mixture through cloth) on paper, and the app would name each piece of apparatus, check the arrangement and show the result in AR. It is not part of the hackathon build; the printable setup sheet, page scan, on-request apparatus recognition, correction and setup check exist behind a flag, and the AR overlay is not built (§9.7).
 
 ### 8.4 Challenge Mode (light gamification)
 
@@ -419,13 +419,13 @@ Priority uses MoSCoW: **M** = Must (needed for the hackathon MVP), **S** = Shoul
 
 ### 9.7 Paper Mode (future enhancement) and the circuit board
 
-Paper Mode is outside the hackathon build (revision 2) and centers on chemistry setups (revision 2.2). Its first slice, the printable setup sheet and on-device page scan for separating mixtures, is built behind `VITE_FEATURE_PAPER_MODE`. FR-63 and FR-64 are built separately for the simple-circuits lesson as a **tap-to-build circuit board**.
+Paper Mode is outside the hackathon build (revision 2) and centers on chemistry setups (revision 2.2). For separating mixtures, the printable setup sheet, the on-device page scan, on-request apparatus recognition, the editable diagram and the setup check are built behind `VITE_FEATURE_PAPER_MODE` (and `AI_PAPER_SETUP` on the server for recognition); the AR overlay is not. Recognition has not yet been measured on real hand drawings. FR-63 and FR-64 are built separately for the simple-circuits lesson as a **tap-to-build circuit board**.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | FR-60 | Students draw a lab setup on a printed setup sheet and scan it. | W (future; sheet and scan built behind a flag) |
-| FR-61 | The app names the drawn **apparatus** and how liquids flow between them, using the lesson's materials. | W (future) |
-| FR-62 | Students see the recognized setup as an editable labelled diagram, correct it, and get a setup and safety check. | W (future) |
+| FR-61 | The app names the drawn **apparatus** and how liquids flow between them, using the lesson's materials. | W (future; built behind a flag, accuracy not yet measured) |
+| FR-62 | Students see the recognized setup as an editable labelled diagram, correct it, and get a setup and safety check. | W (future; built behind a flag) |
 | FR-63 | The app simulates the circuit (DC solver) and shows the result (bulb lights up by power, current-carrying parts highlighted). | S (built: circuit board) |
 | FR-64 | The app detects open circuits and short circuits and explains them. | S (built: circuit board) |
 | FR-65 | Paper Mode for circuit diagrams (drawn circuit to netlist, reusing the circuit board and solver). | W |
@@ -563,7 +563,7 @@ All earlier stretch items except Paper Mode are built: Challenge Mode (FR-90–9
 
 ### 11.2.1 Future enhancements
 
-1. **Paper Mode** (FR-60–62): draw a lab setup on paper and see it labelled and checked in AR.
+1. **Paper Mode** (FR-60–62): draw a lab setup on paper and see it labelled and checked in AR. Sheet, scan, recognition, correction and setup check are built behind a flag; the AR overlay and field testing remain.
 2. A detector trained on our own photos of local household items (P2-02), and INT8 static quantization once that calibration set exists.
 3. Marker-anchored AR (ArUco mat) for phones without WebXR.
 

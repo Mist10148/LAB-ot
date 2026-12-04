@@ -47,7 +47,8 @@ describe('PaperScan', () => {
     // jsdom has no canvas; the preview simply stays blank.
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
     const photo = syntheticPhoto(tilted)
-    render(<PaperScan onFallback={() => {}} decode={async () => photo} />)
+    const onScanned = vi.fn()
+    render(<PaperScan onFallback={() => {}} onScanned={onScanned} decode={async () => photo} />)
     chooseFile()
     expect(
       await screen.findByText('All four corners found', {}, { timeout: 10000 }),
@@ -56,6 +57,8 @@ describe('PaperScan', () => {
       screen.getByRole('img', { name: 'Straightened photo of the setup sheet' }),
     ).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    // The straightened page (A4 at 3 px/mm) is handed to step 4, which sends nothing by itself.
+    expect(onScanned).toHaveBeenLastCalledWith(expect.objectContaining({ width: 630, height: 891 }))
   })
 
   it('says when a photo cannot be opened', async () => {
@@ -132,6 +135,13 @@ describe('PaperModePage', () => {
       'href',
       '/lessons/separating-mixtures',
     )
+  })
+
+  it('offers step 4 without sending anything before a scan', () => {
+    renderAt('/lessons/separating-mixtures/paper')
+    expect(screen.getByRole('heading', { name: '4. Name and check the setup' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Send for AI analysis' })).toBeDisabled()
+    expect(screen.getByText(/nothing is sent unless you choose AI analysis/)).toBeInTheDocument()
   })
 
   it('is not offered for lessons without Paper Mode', () => {

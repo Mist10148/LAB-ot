@@ -33,6 +33,7 @@ LAB-ot is used by minors, in classrooms, with a camera pointed at real materials
 | Student questions to the AI Lab Guide (text) | Yes, in events | Lets the teacher see misconceptions |
 | Camera video | **No** (processed on device, not stored) | — |
 | Camera frames sent to AI | Only on **Ask/Check**, cropped and downscaled, not stored | The AI Lab Guide needs to see the setup |
+| Paper Mode sheet image sent to AI | Only when students tap **Send for AI analysis**: one straightened setup sheet, downscaled, not stored | Names the drawn apparatus so students can correct and check their setup (feature flag, off by default) |
 | Faces / biometrics | **No** | Prohibited by policy and design |
 | Location, contacts, device IDs | **No** | Not needed |
 | Challenge Mode progress (points, medals, science days, colour journal) | **On the device only** | Computed from local events; never uploaded |
@@ -45,7 +46,8 @@ LAB-ot is used by minors, in classrooms, with a camera pointed at real materials
 3. **Downscale.** The longest side is at most 768 px, as JPEG at moderate quality.
 4. **No identifiers.** The request contains a lesson ID, step ID, detections, and the question, but no names, class codes, or group names.
 5. **No server storage.** The Edge Function forwards the image to the provider and keeps nothing. We record only usage counts (tokens, time).
-6. **Provider settings.** We use API tiers and settings that do not train on submitted data where the provider offers this, and we document this in the deployment PIA. (Free tiers may have different data-use terms. Review them before any real classroom deployment.)
+6. **Paper Mode drawings (P7-04).** Finding the sheet's corners and straightening the page happen on the device. Nothing leaves the device unless the students tap **Send for AI analysis** after a notice that says exactly what is sent. Then one request carries the straightened setup sheet only (cropped to the A4 page, longest side at most 768 px, JPEG, with any face the browser can find covered), the lesson ID and the language. The server refuses any other field, so no names, group or class codes, or session IDs are in the request body. The sign-in token in the request header is used only to check access and apply the rate limit. The live camera stream is never sent. The Edge Function forwards the image to the provider and stores neither the image nor the reply; `ai_usage` keeps only the usual usage counter row. If the request cannot be made or the reply fails validation, nothing is filled in and the students continue by hand, with the setup checklist or with the guided lesson.
+7. **Provider settings.** We use API tiers and settings that do not train on submitted data where the provider offers this, and we document this in the deployment PIA. (Free tiers may have different data-use terms. Review them before any real classroom deployment.)
 
 ### 2.3 Student-facing transparency
 
@@ -54,6 +56,12 @@ On first launch, and whenever the AI Lab Guide is opened, students see:
 > "LAB-ot uses the camera to see your experiment. Pictures stay on this phone. When you ask LAB-ot a question, a small picture of your table (not your face) is sent to an AI to help answer. LAB-ot is an AI, not a person. Always follow your teacher."
 
 The notice is shown in English and Filipino, with simple icons.
+
+In Paper Mode, step 4 shows its own notice before anything is sent:
+
+> "If you tap Send, only the straightened page from step 3 is sent to the AI service for analysis, once. No names, group codes or class details are sent with it, and LAB-ot does not save the image."
+
+Before that step, the scan view says that finding the corners and straightening the page happen on the device and that nothing is sent unless the students choose AI analysis.
 
 ### 2.4 Challenge Mode and children's design
 
@@ -77,6 +85,7 @@ The game layer follows children's design guidance [R79] and the rules in [ASSESS
 | Disclosure | AI replies are clearly labelled "LAB-ot (AI)". Use of AI is disclosed in [CREDITS](../CREDITS.md) |
 | Prompt injection | Student text is sent as data, not instructions; the system prompt is built from cleaned lesson fields; red-team prompts test it ([AI-LAB-GUIDE §9](AI-LAB-GUIDE.md#9-guardrails)) |
 | Second opinion overriding rules | The second opinion is advice only: never offered for unsafe results, never changes a rule result or score ([AI-LAB-GUIDE §11](AI-LAB-GUIDE.md#11-second-opinion-on-colour-checks)) |
+| Paper Mode recognition guessing or suggesting unsafe steps | Strict JSON with only the lesson's apparatus types, validated on the server and in the app; uncertain items must be reviewed; the setup check is deterministic and never uses AI; no heat source is an apparatus type, a drawn one fails the check, and the lesson's sun-only note is always shown for evaporating |
 
 ## 4. Lab safety rules (all lessons)
 
