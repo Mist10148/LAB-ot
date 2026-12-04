@@ -60,6 +60,7 @@ export function PlayerPage() {
   const detector = useDetector(camera.videoRef)
   const [aiOpen, setAiOpen] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [benchCameraOverlay, setBenchCameraOverlay] = useState(false)
 
   // A teacher assignment overrides the device's AI hint level, voice and language (P6-05).
   const assignment = useClassroom((c) =>
@@ -211,14 +212,9 @@ export function PlayerPage() {
       ?.materialIds.includes('red_cabbage')
     if (isExtract) {
       const neutral = lesson.colorTable?.find((b) => b.class === 'neutral')
-      if (neutral)
+      if (neutral && cupId)
         actions.setColors(
-          Object.fromEntries(
-            lesson.colorGuide.regions.map((r) => [
-              r.id,
-              { label: neutral.label, uncertain: false, phRange: neutral.phRange },
-            ]),
-          ),
+          { [cupId]: { label: neutral.label, uncertain: false, phRange: neutral.phRange } },
           'virtual',
         )
       return
@@ -240,6 +236,7 @@ export function PlayerPage() {
     id: r.id,
     label: tr(r.label, locale),
     color: bandColor(progress.colors[r.id]?.label),
+    colorName: progress.colors[r.id]?.label ?? null,
   }))
   const sources = stepMaterials
     .filter((m) => !NON_SOURCE.has(m) || (isVirtual && m === 'bottle' && !lesson.colorGuide))
@@ -386,11 +383,13 @@ export function PlayerPage() {
                   />
                 ) : (
                   <VirtualBench
-                    key={step.id}
+                    stepId={step.id}
                     cups={cups}
                     sources={sources}
                     balloon={!lesson.colorGuide ? { inflated: balloonInflated } : undefined}
                     onPour={onPour}
+                    cameraOverlay={benchCameraOverlay}
+                    onCameraOverlayChange={setBenchCameraOverlay}
                   />
                 )}
               </Suspense>

@@ -40,6 +40,28 @@ test('virtual lesson: start and check the first step', async ({ page }, info) =>
   await page.screenshot({ path: info.outputPath('player.png') })
 })
 
+test('shows a useful message when an AR session cannot start', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'xr', {
+      configurable: true,
+      value: {
+        isSessionSupported: async () => true,
+        requestSession: async () => {
+          throw new Error('AR unavailable')
+        },
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      },
+    })
+  })
+  await open(page, '/lessons/red-cabbage-ph')
+  await page.getByRole('radio', { name: /Virtual/ }).click()
+  await page.getByRole('button', { name: 'Start' }).click()
+  await page.getByRole('button', { name: 'Place on desk (AR)' }).click({ timeout: 20_000 })
+  await expect(page.getByRole('alert').first()).toContainText('Surface-tracked AR is unavailable')
+  await expect(page.getByRole('button', { name: 'Turn off camera overlay' })).toBeVisible()
+})
+
 test('bug hunt opens from the mission path', async ({ page }) => {
   await open(page, '/challenge/red-cabbage-ph/messy-table')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

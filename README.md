@@ -62,6 +62,7 @@ Improvised Mode gives the most authentic hands-on practice, Mixed Reality keeps 
 - **Printables:** a low-cost kit guide and an A4 colour reference mat generated from the lesson.
 - **Works on phone, tablet and desktop**, with a warm "sunrise" light theme and an indigo-night dark theme.
 - **Seven guided lessons:** red-cabbage pH indicator, baking soda balloon, dissolving sugar (fair test), separating mixtures, properties of magnets, refraction, and **simple circuits** (with a tap-to-build circuit board and a DC solver that lights bulbs and flags short circuits).
+- **Virtual bench camera overlay:** see the 3D bench over a live camera on phones without supported surface-tracked AR. This overlay stays fixed on the screen; compatible phones can use WebXR to place the bench on a surface.
 - **Built for Philippine classrooms:** one phone per group, offline-first, low-end Android, Filipino and English, and a low-cost kit guide.
 
 ### Main module: red-cabbage pH indicator
