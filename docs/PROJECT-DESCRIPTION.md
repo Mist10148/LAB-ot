@@ -1,129 +1,121 @@
-# Sinag Lab: Project Description and Technology Stack
+# LAB-ot: Project Description and Technology Stack
 
-**Code 99: CSS Hackathon 2027 · Milestone 1 · Track: EdTech, with AI & Automation components**
+**Code 99: CSS Hackathon 2027 · Milestone 1 · Track: EdTech, with AI and Automation components**
 
-> Export this page as `TeamName_ProjectDescription.pdf`, with `TeamName` replaced by the registered team name. It is drawn from [PRD](PRD.md) §2–4 (version 2.0) and [TECH-STACK](TECH-STACK.md).
-
-*Sinag* is Filipino for "ray of light". Sinag Lab is an AI lab partner that helps Filipino students do real, safe science with the materials they already have.
+> Export this page as `TeamName_ProjectDescription.pdf`, with `TeamName` replaced by the registered team name. It is drawn from the [PRD](PRD.md) (version 2.1) and [TECH-STACK](TECH-STACK.md), and it describes the app as it is built in this repository.
 
 ---
 
-## 1. The problem
+## 1. What LAB-ot does
 
-**Science learning is in crisis.** In PISA 2022 the Philippines scored **356** in science, against an OECD average of 485. Only **23%** of Filipino students reached basic proficiency (Level 2), against 76% across the OECD [1].
+LAB-ot plays with two Hiligaynon meanings, labot for care and concern and lab-ot for reaching for something. The name carries a simple promise: bring care to every experiment and let curiosity reach beyond the walls of the lab. With a phone, a shared table, and everyday materials, each group can take another step into hands-on science, with their teacher and LAB-ot alongside.
 
-**Schools lack laboratories, materials and trained teachers.**
+LAB-ot is a mobile-first Progressive Web App that helps student groups do safe, hands-on science with the materials they have. A group points one phone at its table. The app recognizes the materials, suggests safe experiments that fit them, guides and checks each step, and answers questions through an AI Lab Guide. The teacher sees how every group worked. The app runs in English and Filipino, keeps its core lesson flow working offline, and is designed for low-end Android phones.
 
-- A 2026 Philippine Normal University policy brief names the key challenges: limited resources, inadequate infrastructure, a shortage of qualified science teachers and costly materials. It notes that many schools, especially in rural and underserved areas, lack adequate laboratory facilities [2].
-- EDCOM 2, citing a PIDS study, reports that **70% of public school buildings** need major repair, retrofitting or condemnation [3].
-- Funding for science programs is also falling. The per-learner MOOE for science programs dropped from ₱150 to ₱137 (elementary) and from ₱202 to ₱180 (junior high) between 2024 and 2025 [4].
-- More than half of the teachers who teach science have **no training in the subject** (EDCOM 2, SY 2023–24) [5].
-- For context: a 2012 official count found science laboratories in only 1,923 of 38,521 public elementary schools [6].
+LAB-ot is an aid for teachers and students. It does not replace a teacher's expertise. Teachers remain responsible for instruction, supervision, safety, and assessment, and LAB-ot gives them more support and more information while groups work.
 
-**The root problem is a lack of resources, made worse by uncertainty about what is safe.**
+## 2. The need
 
-- Even when household materials exist, teachers and students rarely know which experiments those materials can support **safely**, so practical work is replaced by a lecture or a worksheet.
-- When an improvised experiment is attempted, it is often done without guidance, sometimes with dangerous products nearby, such as bleach.
-- One teacher with 40 or more students cannot watch every group.
-- Existing digital tools fall short in two ways. Virtual labs replace hands-on work with screen taps. AR lab apps assume a complete lab or a purchased kit.
+**Science learning has room to grow.** In PISA 2025, Filipino 15-year-olds averaged 373 points in science, 17 points higher than in 2022 but still below the OECD average of 482 (OECD, 2026). About a third of Filipino students (32%) reached the baseline proficiency level in science (Espinosa & Mejia, 2026), compared with about three in four students across OECD countries (OECD, 2026).
 
-> **Problem statement.** Students in resource-limited Philippine schools lack the laboratory rooms, equipment, materials and supervision they need to do safe, hands-on science. Teachers and students rarely know which experiments can be done safely with the low-cost materials they already have, and improvised experiments may be done incorrectly or unsafely.
+**Schools vary in their facilities and materials.** A Philippine Normal University policy brief notes that many schools, especially in rural and underserved areas, lack adequate laboratory facilities, equipment, and materials for hands-on experiments, and that some also face limited space and unreliable electricity or internet (Regala & Marasigan, 2026). School buildings are also under strain: the Second Congressional Commission on Education (EDCOM 2), citing a Philippine Institute for Development Studies study, reported that 70% of public school buildings require major repair, retrofitting, or condemnation (Cariaso, 2026).
 
-## 2. The solution
+**Practical work happens in groups, all at once.** During an activity, a teacher may be supporting several groups at the same time, each at a different step and with a different set of materials. A group that is unsure what to do next may have to wait, and no one can watch every group's procedure at every moment.
 
-Sinag Lab is a **mobile-first Progressive Web App** for low-end Android phones. A group points one phone at the materials on its table, and the app does six things:
+**Everyday materials need clear safety boundaries.** Low-cost household materials make hands-on science possible in more places, and they come with known hazards. Bleach must never be mixed with acids such as vinegar or with ammonia, because these mixtures release toxic gases, and household chemical products in general should not be combined (Health Canada, 2026; Washington State Department of Health, n.d.).
 
-1. **Recognizes the materials.** An on-device detector labels cups, spoons, bottles and kitchen ingredients, plus lab equipment when a school has it. Each label names what the item stands in for, for example "cup → beaker".
-2. **Suggests safe experiments with the Experiment Finder.** It ranks experiments from a curated, safety-reviewed library of **26 household experiments**, never from free-form AI answers. When one or two items are missing, it names a safe local substitute or offers to add the item virtually.
+> **Need statement.** Students and teachers in schools with different facilities need practical, low-cost support for safe, hands-on science: help matching the materials on hand to suitable experiments, step-by-step guidance and safety reminders for each group, and a clear record of how groups worked, so that teachers can direct their attention where it is needed most.
+
+## 3. The solution
+
+A group points one phone at the materials on its table, and LAB-ot does six things:
+
+1. **Recognizes the materials.** Two on-device detectors run in the browser: a household model (cups, bottles, bowls, spoons, fruit, and more) and a 25-class lab equipment model (beakers, funnels, measuring cylinders, test tubes, and more). Labels show what an item stands in for, for example "cup → beaker". Groups can also tick items by hand when the camera cannot see them.
+2. **Suggests safe experiments with the Experiment Finder.** It ranks experiments from a curated, safety-reviewed library of **26 household experiments**, never from free-form AI answers. Results are grouped as ready now, almost (one or two items missing, with a safe substitute or a virtual item), or virtual only. An optional AI pick may only choose among the Finder's own suggestions.
 3. **Builds safety into every step (Safety-First Improvisation).**
-   - The library holds only safe household materials.
-   - A hazard list, sourced from health-agency guidance [7][8][9], flags products that never belong in an experiment, such as bleach, ammonia cleaners and muriatic acid. It also flags pairs that must never be mixed: bleach with vinegar makes chlorine gas, and bleach with ammonia makes chloramine.
-   - Every experiment shows its safety level, and every step's safety notes must be acknowledged before the step is checked.
-4. **Guides and checks the real setup step by step.** Each step asks for a prediction first. The camera then checks the setup and reads the colour result, using a white reference card to correct the classroom lighting.
-5. **Answers questions through the AI Lab Guide**, by voice or chat, in Filipino or English. It sees what the camera sees and asks guiding questions instead of giving answers away. *It supports teachers; it does not replace them.*
-6. **Records a process-based assessment** (step order, safety checks, predictions, self-corrections) that the teacher reviews on a dashboard.
+   - The library uses household-safe materials only. Open flames, strong chemicals, and mains electricity are excluded.
+   - A hazard list based on health-agency guidance flags products that never belong in an experiment, such as bleach and ammonia cleaners, and pairs that must never be mixed (Health Canada, 2026; Washington State Department of Health, n.d.; Weber, 2025).
+   - Every experiment shows its safety level. Safety notes must be acknowledged before a step is checked, unsafe setups block progress, and steps marked for the teacher ask for teacher confirmation.
+4. **Guides and checks the real setup step by step.** Each key step asks the group for a prediction first. The app then checks the setup with rule-based checks and reads indicator colours against a white reference card, reporting results as ranges rather than exact values.
+5. **Answers questions through the AI Lab Guide**, by chat or push-to-talk voice, in English or Filipino. It receives a cropped, downscaled picture of the work area only when a student asks, follows a hint ladder that starts with a guiding question, and does not give away prediction or reflection answers. The rule checks, not the AI, decide whether a step is correct. Without a connection, prepared hints from the lesson file are shown instead.
+6. **Records a process-based assessment** of safety, procedure, predictions, observation, self-correction, and explanation. Teachers review it on a dashboard and can export it as CSV.
 
-**Three modes, focused on resource scarcity.** Every lesson is written once, and the mode decides where the materials come from:
+**Three modes, focused on resource scarcity.** Every lesson is written once, and the mode decides where the materials come from.
 
 | Mode | For groups that have… | What happens |
 |------|------------------------|--------------|
-| **Improvised** (main) | Safe household materials | The camera recognizes the items and checks each step |
-| **Mixed Reality**, "fill the gap" | Most materials, with one or two missing | The missing items are added virtually to the real setup |
-| **Virtual** | No materials | The whole experiment runs in AR on the desk, or in 3D |
+| **Improvised** (main) | Safe household materials | The camera recognizes the items and the app checks each step |
+| **Mixed Reality**, "fill the gap" | Most materials, with one or two missing | Missing items are added virtually beside the real setup |
+| **Virtual** | No materials | The experiment runs in 3D: placed on the desk with WebXR where the phone supports it, otherwise over the live camera view or in a plain 3D view |
 
-The app always steers groups to the most hands-on option. Virtual is offered only when nothing real is available.
+The app always steers groups toward the most hands-on option available.
 
-**What is built for the hackathon:**
+**Teachers stay in charge.** Teachers create a class with a join code, assign lessons, and choose the allowed modes, the AI Lab Guide's language, the hint level, and whether voice is on. A live dashboard shows each group's current step and status, common mistakes, and most-asked questions, so the teacher can decide where to step in. Scores and stars are evidence for the teacher's judgment, not final grades.
 
-- **Seven complete lessons.** The flagship is the red-cabbage pH indicator, joined by baking soda balloon, solubility, separating mixtures, magnets, refraction, and simple circuits with a circuit solver.
-- The Experiment Finder, with its dangerous-combination check.
-- The AI Lab Guide.
-- The teacher dashboard and a lesson builder.
-- **Challenge Mode**, a cooperative gamification layer. Its features:
-  - bug hunts ("fix the broken setup");
-  - a mission path;
-  - a weekly Limited Kit Challenge;
-  - mini-games, including *Never Mix*;
-  - seven skill medals, including Safety Steward;
-  - a whole-class goal.
+**Built in this repository:**
 
-  Challenge Mode rewards careful procedure, never speed, and has no leaderboards.
-- **Offline use.** Lessons, detection and offline hints keep working with no connection.
+- **Seven complete lessons:** the red-cabbage pH indicator (the main module), baking soda balloon, solubility rate, separating mixtures, magnet properties, refraction in water, and simple circuits with a circuit solver.
+- **The Experiment Finder** with its dangerous-combination check.
+- **The AI Lab Guide**, with prepared offline hints.
+- **The teacher dashboard** and a **lesson builder** for copying a lesson and adapting its text, timing, and AI settings.
+- **Challenge Mode**, a cooperative gamification layer: LAB-ot points and sunrise levels, seven skill medals including Safety Steward, a mission path, bug hunts ("fix the broken setup"), weekly quests, a weekly Limited Kit Challenge, mini-games including *Never Mix*, and a whole-class goal. It rewards careful procedure, never speed, and has no leaderboards.
+- **Printables:** a low-cost kit guide and an A4 colour reference mat generated from each lesson.
+- **Offline use:** lessons, detection, rule checks, colour reading, and prepared hints keep working without a connection.
 
-*Future enhancement:* Paper Mode, where students draw a circuit on paper and see it simulated.
+**Future work:** Paper Mode (drawing a setup on paper and seeing it simulated), anchoring virtual items to a printed marker mat, editing materials in the lesson builder, a detector trained on local household items, and classroom field evaluation of recognition and colour reading.
 
-## 3. Objectives
+## 4. Objectives
 
-**General objective.** To develop a mobile AI lab assistant that enables students in resource-limited Philippine schools to perform guided, safe, hands-on science experiments using improvised, low-cost materials.
+**General objective.** To develop a mobile AI lab assistant that helps students and teachers in resource-limited Philippine schools carry out guided, safe, hands-on science experiments with improvised, low-cost materials.
 
 **Specific objectives.**
 
 1. A computer-vision model that recognizes common household materials and basic lab equipment.
 2. An Experiment Finder that suggests safe, curriculum-aligned experiments from the recognized materials.
-3. Step-by-step verification of the students' real setup.
+3. Step-by-step verification of each group's real setup.
 4. Safety warnings and result predictions before each step, including warnings against dangerous combinations.
 5. Mixed-reality support for missing materials.
-6. An AI Lab Guide with voice and chat that responds to the students' actual setup.
+6. An AI Lab Guide with voice and chat that responds to the group's actual setup.
 7. A process-based assessment and a teacher dashboard.
-8. Support for Filipino and English, offline use, and low-end Android phones.
+8. Support for English and Filipino, offline use, and low-end Android phones.
 9. A small pre-test and post-test study to measure learning impact.
 
 **Non-goals.**
 
 - A full curriculum.
 - Native iOS AR.
-- Replacing the teacher.
+- Replacing the teacher or making final assessment decisions.
 - Face recognition or any biometric feature.
-- Hazardous experiments: no open flames, strong chemicals or wall sockets.
+- Hazardous experiments: no open flames, strong chemicals, or mains electricity.
 
-## 4. Technology stack
+## 5. Technology stack
 
 | Layer | Technology | Why |
 |-------|------------|-----|
-| App | **React 19, Vite, TypeScript** (strict) as a **PWA** (vite-plugin-pwa / Workbox) | One codebase for student phones and teacher laptops. It installs from the browser and works offline. |
-| Android build | **Bubblewrap** (Trusted Web Activity) | Packages the PWA as an `.apk` |
-| UI | **Tailwind CSS v4**, in-house components, lucide icons, Inter (self-hosted), Framer Motion, Recharts | Accessible on phone, tablet and desktop, in light and dark themes |
-| State and storage | **Zustand**, **Dexie** (IndexedDB) with an outbox for sync | Progress is saved offline and synced later |
-| Languages | **i18next** | Filipino and English |
-| Object detection | **YOLO11n** (Ultralytics), exported to **ONNX** and run with **ONNX Runtime Web** (WebGPU, falling back to WASM) in a Web Worker | Recognition runs on the device, with no video uploaded. It takes about 37 ms per frame on a laptop with WebGPU. |
-| Colour reading | Canvas pixel maths: white-patch correction, CIELAB, CIEDE2000 | Reads indicator colours reliably without a heavy library |
-| 3D and AR | **three.js** via React Three Fiber and drei; **WebXR** with a plain 3D fallback | Virtual materials and the Virtual mode |
-| Circuits | A modified nodal analysis DC solver written in TypeScript | Lights the bulb and detects open and short circuits on the circuit board |
+| App | **React 19, Vite, TypeScript** (strict) as a **PWA** (vite-plugin-pwa with Workbox) | One codebase for student phones and teacher laptops. It installs from the browser and works offline. |
+| Android build | **Bubblewrap** (Trusted Web Activity) | Packages the PWA as an Android app |
+| UI | **Tailwind CSS v4**, in-house components, lucide icons, self-hosted Inter, Framer Motion, Recharts | Accessible on phone, tablet, and desktop, in light and dark themes |
+| State and storage | **Zustand** and **Dexie** (IndexedDB) with an outbox for sync | Progress is saved on the device and synced later |
+| Languages | **i18next** | English and Filipino |
+| Object detection | **YOLO11n** (Ultralytics) models exported to **ONNX** and run with **ONNX Runtime Web** (WebGPU, falling back to WASM) in a Web Worker | Recognition runs on the device, with no video uploaded. On a TECNO KJ8 test phone with a still-image stream, the household model took about 250 ms per processed frame, and the current schedule (equipment model on every third frame) had a median of about 262 ms. |
+| Colour reading | Canvas-based colour math: white-patch correction, CIELAB, and CIEDE2000 | Reads indicator colours without a heavy image-processing library |
+| 3D and AR | **three.js** with React Three Fiber and drei; **WebXR** through @react-three/xr, with a camera overlay and a plain 3D fallback | Virtual materials and Virtual Mode |
+| Circuits | A modified nodal analysis DC solver in TypeScript | Lights the bulb and detects open and short circuits on the circuit board |
 | AI Lab Guide | A provider-agnostic adapter, with **Gemini Flash** by default and **Claude** as the alternative, called through a **Supabase Edge Function** | API keys never reach the browser. Requests are rate-limited, and replies are filtered for safety. |
-| Voice | **Web Speech API** | Push-to-talk and read-aloud. Typed input is the fallback. |
-| Backend | **Supabase**: Postgres with Row Level Security, Auth, Realtime, Edge Functions (Deno) | Teacher and group data, live dashboard, secure AI proxy |
-| Hosting | **Vercel** or Netlify (HTTPS) | HTTPS is required for the camera and WebXR |
-| Quality | **Vitest**, Testing Library, **axe-core**, **Playwright** (phone, tablet and desktop journeys), ESLint, Prettier, **GitHub Actions** CI; **Ajv** lesson validation | Every change is type-checked, linted, unit-tested, validated and tested end to end |
-| ML training | Python, Ultralytics, Roboflow, Google Colab | Trains and exports the detector |
+| Voice | **Web Speech API** | Push-to-talk and read-aloud, with typed input as the fallback |
+| Backend | **Supabase**: Postgres with Row Level Security, Auth, Realtime, and Edge Functions (Deno) | Teacher and group data, the live dashboard, and the secure AI proxy |
+| Hosting | **Vercel** or **Netlify** (HTTPS) | HTTPS is required for the camera and WebXR |
+| Quality | **Vitest**, Testing Library, **axe-core**, **Playwright** (phone, tablet, and desktop journeys), ESLint, Prettier, and **GitHub Actions** CI, with **Ajv** lesson validation | Every change is type-checked, linted, unit-tested, validated, and tested end to end |
+| ML training | Python and Ultralytics | Trains and exports the detectors |
 
 **Privacy and safety by design.**
 
-- Video frames stay on the phone.
-- The AI Lab Guide receives a single still frame only when a student asks a question.
-- Groups join with a class code, with no student accounts.
+- Camera video is processed on the phone and is not stored.
+- The AI Lab Guide receives a single cropped, downscaled picture of the work area only when a student asks a question.
+- Groups join with a class code and a group name. No student accounts or names are required.
 - There is no face recognition.
 
-## 5. Team roles
+## 6. Team roles
 
 | Role | Responsibility |
 |------|----------------|
@@ -133,16 +125,18 @@ The app always steers groups to the most hands-on option. Virtual is offered onl
 | Content/Pedagogy | Lessons, the experiment library, the hazard list, curriculum alignment |
 | Design/Docs | UI design, documentation, poster, demo |
 
-## Sources
+## References
 
-1. OECD (2023). *PISA 2022 Results, Country Note: Philippines.*
-2. Regala, J. D., & Marasigan, A. (2026). *Adapting Resource-Saving Laboratory Experiments for Functional Scientific Literacy in Hybrid Learning Modalities.* PNU Policy Brief Series 10(1). Philippine Normal University.
-3. The Philippine Star (2026). "DepEd still faces backlog of 166,000 classrooms" (EDCOM 2, citing PIDS).
-4. Manila Bulletin (2026). "DepEd urged to fully support science high schools" (EDCOM 2).
-5. The Philippine Star (2024). "62% of high school teachers teaching outside their field, new report reveals" (EDCOM 2, SY 2023–24).
-6. Senate of the Philippines (2014). Press release citing a 2012 official report on science laboratories.
-7. Washington State Department of Health. *Dangers of mixing bleach with cleaners.*
-8. Health Canada. *Use household chemicals safely.*
-9. Missouri Poison Center. *Some things just don't mix.*
+Cariaso, B. (2026, July 25). DepEd still faces backlog of 166,000 classrooms. *The Philippine Star*. https://www.philstar.com/headlines/2026/07/25/2544543/deped-still-faces-backlog-166000-classrooms
 
-Full links are in [REFERENCES](REFERENCES.md): R7, R89, R6, R91, R90, R1, R85, R86, R87.
+Espinosa, A., & Mejia, I. (2026, September 9). Before we celebrate PISA 2025. *Philstar.com*. https://www.philstar.com/bansa/2026/09/09/2555081/we-celebrate-pisa-2025
+
+Health Canada. (2026, October 2). *Use household chemicals safely*. Government of Canada. https://www.canada.ca/en/health-canada/services/home-safety/household-chemical-safety.html
+
+OECD. (2026). *PISA 2025 results (Volume I)*. OECD Publishing. https://www.oecd.org/en/publications/pisa-2025-results-volume-i_73451bc5-en/full-report.html
+
+Regala, J. D., & Marasigan, A. C. (2026). *Adapting resource-saving laboratory experiments for functional scientific literacy in hybrid learning modalities* (Policy Brief Series Vol. 10, No. 1). Philippine Normal University Educational Policy Research and Development Office. https://www.pnuresearchportal.org/wp-content/uploads/2026/01/Policy-Brief-Vol-10-S-1_2026.pdf
+
+Washington State Department of Health. (n.d.). *Dangers of mixing bleach with cleaners*. https://doh.wa.gov/community-and-environment/contaminants/bleach-mixing-dangers
+
+Weber, J. (2025). *Some things just don't mix: Poison center tips for chemicals*. Missouri Poison Center. https://missouripoisoncenter.org/some-things-just-dont-mix/

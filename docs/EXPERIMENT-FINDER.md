@@ -4,7 +4,7 @@
 
 The Experiment Finder looks at the materials and equipment a group actually has. It uses what the camera recognizes plus a manual checklist, and **suggests which science experiments the group can do right now**. It also shows which experiments are only one or two items away, with cheap substitutes or a virtual stand-in for the missing items.
 
-It starts from the **lack of resources**, the core problem Sinag Lab addresses. A typical lab tool asks a school to get a kit first. Sinag Lab starts from whatever is on the table.
+It starts from the **lack of resources**, the core problem LAB-ot addresses. A typical lab tool asks a school to get a kit first. LAB-ot starts from whatever is on the table.
 
 > Related: [PRD §9.14](PRD.md#914-experiment-finder) · [EXPERIMENT-CATALOG](EXPERIMENT-CATALOG.md) · [COMPUTER-VISION](COMPUTER-VISION.md) · [LESSON-SPEC](LESSON-SPEC.md)
 
@@ -126,9 +126,9 @@ An empty table is therefore never "almost ready": with nothing physical, an expe
 - COCO has **no** classes for battery, wire, bulb, magnet, nail, balloon, salt, sugar, baking soda, vinegar, cabbage, mirror, or thermometer. These come from the **manual checklist** until our custom model is trained (see [COMPUTER-VISION](COMPUTER-VISION.md)).
 - A material counts as present only after **multi-frame confirmation**, which keeps the list from flickering.
 
-## 6. Ask Sinag what to try first (optional, online)
+## 6. Ask LAB-ot what to try first (optional, online)
 
-When the app is online and the AI Lab Guide is configured, a **Ask Sinag what to try first** button sends the Finder's own suggestions (id, title, tier, missing items, grades, minutes) and the inventory names to the `ai-teacher` Edge Function (`kind: "pick"`). The model may only choose among those ids; it returns up to three picks, each with one sentence in the group's language, and anything else is dropped by a strict parser (`supabase/functions/ai-teacher/pick.ts`). Picks move to the top of their tier with the reason on the card. The rule-based list stays the source of truth and works offline; the AI never invents experiments, materials or safety levels.
+When the app is online and the AI Lab Guide is configured, a **Ask LAB-ot what to try first** button sends the Finder's own suggestions (id, title, tier, missing items, grades, minutes) and the inventory names to the `ai-teacher` Edge Function (`kind: "pick"`). The model may only choose among those ids; it returns up to three picks, each with one sentence in the group's language, and anything else is dropped by a strict parser (`supabase/functions/ai-teacher/pick.ts`). Picks move to the top of their tier with the reason on the card. The rule-based list stays the source of truth and works offline; the AI never invents experiments, materials or safety levels.
 
 ## 7. Requirements
 

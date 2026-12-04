@@ -1,12 +1,12 @@
-# Sinag Lab
+# LAB-ot
 
 **Real, safe, hands-on science with the materials students already have.**
 
-Sinag Lab is a mobile-first Progressive Web App for resource-limited Philippine schools. Students point one phone camera at the materials on their table, and the app **recognizes them**, **suggests safe experiments they allow** (the Experiment Finder), **warns against dangerous combinations**, **checks their real hands-on work step by step**, **predicts results and shows safety warnings before each step**, and lets them **ask an AI Lab Guide** by voice or chat in Filipino or English. Teachers get a **process-based assessment** of how every group worked.
+LAB-ot is a mobile-first Progressive Web App for resource-limited Philippine schools. Students point one phone camera at the materials on their table, and the app **recognizes them**, **suggests safe experiments they allow** (the Experiment Finder), **warns against dangerous combinations**, **checks their real hands-on work step by step**, **predicts results and shows safety warnings before each step**, and lets them **ask an AI Lab Guide** by voice or chat in Filipino or English. Teachers get a **process-based assessment** of how every group worked.
 
 It starts from what students have: improvised household materials first, virtual materials to fill the gaps, and a full virtual experiment when nothing is available.
 
-> *Sinag* is Filipino for "ray of light".
+> *LAB-ot* plays on two Hiligaynon meanings: *labot* (care and concern) and *lab-ot* (reaching for something).
 > Built for **Code 99: CSS Hackathon 2027**, EdTech track (with AI & Automation components).
 
 ![Status](https://img.shields.io/badge/status-in%20development-orange) ![License](https://img.shields.io/badge/license-MIT-blue) ![Platform](https://img.shields.io/badge/platform-PWA%20%7C%20Android-green)
@@ -28,7 +28,7 @@ Sources and details: [docs/PRD.md §3](docs/PRD.md#3-problem) · [docs/REFERENCE
 
 ### Start from what you have: the Experiment Finder
 
-Scan the table (or tick items by hand) and Sinag Lab suggests experiments the group can do **with what it has**, from a curated, safety-reviewed library of **26 household experiments**: *ready now*, *almost* (one or two items missing, with a safe local substitute), or *virtual*. Suggestions never come from free-form AI answers.
+Scan the table (or tick items by hand) and LAB-ot suggests experiments the group can do **with what it has**, from a curated, safety-reviewed library of **26 household experiments**: *ready now*, *almost* (one or two items missing, with a safe local substitute), or *virtual*. Suggestions never come from free-form AI answers.
 
 ### Safety-First Improvisation
 
@@ -57,7 +57,7 @@ Improvised Mode gives the most authentic hands-on practice, Mixed Reality keeps 
 - **AI Lab Guide (voice and chat)** that sees the actual setup, asks guiding questions instead of giving answers, and replies in Filipino or English in a short, **structured format** (a guiding question, a "Try this:" hint, or a bolded idea with bullets and a "Check:" question), rendered safely and read aloud cleanly. It falls back to prepared hints when offline. It supports teachers; it does not replace them.
 - **Process-based assessment** covering safety, procedure, predictions, observation, self-correction, and explanation, mapped to DepEd competencies.
 - **Teacher tools:** sign in, create a class with a join code, assign lessons (allowed modes, AI language, hint level, voice), set a class goal, and watch a live dashboard with common mistakes and exportable scores.
-- **Challenge Mode** (gamification built on self-determination theory): Sinag points (each good action counts once) and sunrise levels, seven skill medals (Bronze/Silver/Gold) including the **Safety Steward**, a branching **mission path** with short local stories, **bug hunts** where groups fix a broken setup, **weekly quests the group chooses**, a weekly **Limited Kit Challenge** (find the experiment a kit allows, spot the hazard, pick a substitute), three **mini-games** (*Safe or Not?*, *Never Mix* and *Colour Detective*), a **Lab Almanac** of collected materials in English and Filipino, rotating group roles and one shared **class lantern** goal. It rewards good process, never speed; no leaderboards, no timers, and nothing is ever taken away.
+- **Challenge Mode** (gamification built on self-determination theory): LAB-ot points (each good action counts once) and sunrise levels, seven skill medals (Bronze/Silver/Gold) including the **Safety Steward**, a branching **mission path** with short local stories, **bug hunts** where groups fix a broken setup, **weekly quests the group chooses**, a weekly **Limited Kit Challenge** (find the experiment a kit allows, spot the hazard, pick a substitute), three **mini-games** (*Safe or Not?*, *Never Mix* and *Colour Detective*), a **Lab Almanac** of collected materials in English and Filipino, rotating group roles and one shared **class lantern** goal. It rewards good process, never speed; no leaderboards, no timers, and nothing is ever taken away.
 - **Lesson builder:** teachers copy a lesson, adapt its words and AI settings in English and Filipino, and export it as JSON.
 - **Printables:** a low-cost kit guide and an A4 colour reference mat generated from the lesson.
 - **Works on phone, tablet and desktop**, with a warm "sunrise" light theme and an indigo-night dark theme.
@@ -280,7 +280,7 @@ sinag-lab/
 
 ## Safety first
 
-Sinag Lab lessons use **household-safe materials only**. Bleach, drain cleaners, mains electricity, and anything labelled corrosive or poison are never allowed, and the Experiment Finder warns about every dangerous pair it knows (from `lessons/hazards.json`). Hot water is handled by the teacher. The app shows safety warnings before risky steps and blocks unsafe setups. See [docs/PRIVACY-AND-SAFETY.md](docs/PRIVACY-AND-SAFETY.md).
+LAB-ot lessons use **household-safe materials only**. Bleach, drain cleaners, mains electricity, and anything labelled corrosive or poison are never allowed, and the Experiment Finder warns about every dangerous pair it knows (from `lessons/hazards.json`). Hot water is handled by the teacher. The app shows safety warnings before risky steps and blocks unsafe setups. See [docs/PRIVACY-AND-SAFETY.md](docs/PRIVACY-AND-SAFETY.md).
 
 ## Privacy
 

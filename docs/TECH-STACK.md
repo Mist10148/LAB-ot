@@ -1,6 +1,6 @@
 # Technology Stack
 
-This document lists every major technology in Sinag Lab: what it does, why we chose it, what we considered instead, and the known risks and fallbacks.
+This document lists every major technology in LAB-ot: what it does, why we chose it, what we considered instead, and the known risks and fallbacks.
 
 > Related: [ARCHITECTURE](ARCHITECTURE.md) · [COMPUTER-VISION](COMPUTER-VISION.md) · [AI-LAB-GUIDE](AI-LAB-GUIDE.md)
 

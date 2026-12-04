@@ -1,4 +1,4 @@
-# Sinag Lab — ML tooling
+# LAB-ot: ML tooling
 
 Scripts for the in-browser object detector. See [docs/COMPUTER-VISION.md](../docs/COMPUTER-VISION.md).
 

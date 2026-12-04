@@ -1,4 +1,4 @@
-# Sinag Lab: Supabase backend
+# LAB-ot: Supabase backend
 
 The app is **local-first**. It works fully offline without this backend. Connect Supabase to sync sessions, see every group on the teacher dashboard, and enable the AI Lab Guide.
 

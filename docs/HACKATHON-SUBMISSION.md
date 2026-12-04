@@ -1,6 +1,6 @@
 # Hackathon Submission Checklist
 
-A summary of the **Code 99: CSS Hackathon 2027** requirements that apply to Sinag Lab, with a checklist for every deliverable. The official guidelines document is the authority. If anything here differs from it, the guidelines win.
+A summary of the **Code 99: CSS Hackathon 2027** requirements that apply to LAB-ot, with a checklist for every deliverable. The official guidelines document is the authority. If anything here differs from it, the guidelines win.
 
 > Related: [PHASE-TASKS Phase 9](PHASE-TASKS.md#phase-9-release-and-submission) · [DEMO-SCRIPT](DEMO-SCRIPT.md) · [CREDITS](../CREDITS.md)
 
@@ -52,7 +52,7 @@ Upload everything to our team folder in the official Google Drive (the link is i
 
 ## 5. Technical and content rules (summary)
 
-- Any language or framework is allowed. **Low-code/no-code tools are discouraged** unless used minimally and justified. Sinag Lab is hand-coded.
+- Any language or framework is allowed. **Low-code/no-code tools are discouraged** unless used minimally and justified. LAB-ot is hand-coded.
 - The project must be safe and appropriate for a general audience: no NSFW content, excessive violence, or controversial political/religious themes.
 - **AI-generated code** is allowed as an assistant, but the solution must be original, and the team must **explain and defend** it during pitching. Every member should be able to explain every module (see P9-13).
 - External assets must be free to use or properly licensed, and they must be **credited**.

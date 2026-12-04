@@ -22,7 +22,7 @@ The phone screen is mirrored to the projector (screen cast or USB mirroring). Th
 | Time | Segment | What happens | Criteria hit |
 |------|---------|--------------|--------------|
 | 0:00–1:15 | **Hook and problem** | "In PISA 2022 our students scored 356 in science; only 23% reached basic proficiency." Then the resource gap: many schools lack labs (PNU 2026 brief), 70% of buildings need major repair (EDCOM 2), and over half of science teachers have no training in the subject. One teacher, 45 students, 8 groups. | Impact |
-| 1:15–2:00 | **Solution in one sentence** | "Sinag Lab starts from what students already have. Scan your materials, and it suggests safe experiments, checks your real work, and helps you think." Show the three modes (Improvised, Mixed Reality, Virtual) on one slide. | Originality |
+| 1:15–2:00 | **Solution in one sentence** | "LAB-ot starts from what students already have. Scan your materials, and it suggests safe experiments, checks your real work, and helps you think." Show the three modes (Improvised, Mixed Reality, Virtual) on one slide. | Originality |
 | 2:00–3:00 | **Live demo 1: Experiment Finder and safety check** | The students sweep the camera over the table: cups, a spoon, a bottle; they tick vinegar, calamansi and red cabbage. The Finder lists *Red cabbage pH* as **Ready now** and the balloon as **Almost** (with a substitute). A bleach bottle sits on the next table: they tick it in the safety check and the app warns that bleach + vinegar makes chlorine gas. | Originality, Impact |
 | 3:00–4:30 | **Live demo 2: Improvised Mode** | They start the lesson. The students place cups on the reference card. AR labels appear ("Cup → beaker"). The materials checklist ticks off. Baking soda is "missing". | Functionality, Technical |
 | 4:30–5:30 | **Predict and safety** | Prediction for calamansi: the student picks pink-red. A safety card appears ("Never taste"). They acknowledge it. | Functionality, Impact |
@@ -35,7 +35,7 @@ The phone screen is mirrored to the projector (screen cast or USB mirroring). Th
 | 11:30–12:15 | **Challenge Mode** | The Summary shows the stars and the points gained. Open **Missions**: the path unlocked a bug hunt. In "Lina's messy table" the group finds the wrong liquid in a cup and fixes it (+20, Fixer medal). Flash this week's **Limited Kit Challenge** (spot the hazard in the kit) and one **Never Mix** card. Show **Badges** and the class lantern filling. Point out: no leaderboard, nothing is ever taken away. | Originality, Design |
 | 12:15–13:00 | **Tech and impact close** | Architecture in one slide (on-device YOLO, color correction, rules first and AI second, provider-agnostic AI, offline sync). Pilot results (*g*), roadmap, and the closing line. | Technical, Impact, Presentation |
 
-**Closing line:** *"No lab? No problem. With Sinag Lab, every Filipino student can do real science with what they have: safely, guided, and in Filipino or English."*
+**Closing line:** *"No lab? No problem. With LAB-ot, every Filipino student can do real science with what they have: safely, guided, and in Filipino or English."*
 
 ## 3. Pre-demo setup checklist
 

@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Something in Sinag Lab doesn't work as expected
+about: Something in LAB-ot doesn't work as expected
 labels: bug
 ---
 

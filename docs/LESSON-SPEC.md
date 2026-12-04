@@ -1,6 +1,6 @@
 # Lesson Specification
 
-Every experiment in Sinag Lab is a **lesson file**: a versioned JSON document. A lesson defines materials, steps, rule checks, predictions, safety notes, hints, and curriculum links for **all modes and languages**. The app is a lesson *player*. Adding a new experiment means writing data, not code.
+Every experiment in LAB-ot is a **lesson file**: a versioned JSON document. A lesson defines materials, steps, rule checks, predictions, safety notes, hints, and curriculum links for **all modes and languages**. The app is a lesson *player*. Adding a new experiment means writing data, not code.
 
 > Related: [ARCHITECTURE](ARCHITECTURE.md) · [modules/red-cabbage-ph.md](modules/red-cabbage-ph.md) · [ASSESSMENT](ASSESSMENT.md) · PRD FR-01–FR-06, FR-80–FR-84
 
@@ -334,7 +334,7 @@ Rules: every `bugs[].item` is a scene item, every `answer` is one of its `option
     {
       "id": "kitchen-chemistry",
       "title": { "en": "Kitchen Chemistry" },
-      "story": { "en": "Barangay Sinag's science fair is coming…" },
+      "story": { "en": "Barangay San Isidro's science fair is coming…" },
       "nodes": [
         { "id": "m-cabbage", "kind": "lesson", "lessonId": "red-cabbage-ph",
           "story": { "en": "Is calamansi an acid? Make a colour-changing detective potion to find out." } },

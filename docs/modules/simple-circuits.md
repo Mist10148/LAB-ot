@@ -43,7 +43,7 @@
 | Load | Flashlight bulb in holder, LED | LED (low current), small buzzer | Drawn bulb/LED symbol | 3D bulb |
 | Switch | Switch | Paper clip + two thumbtacks on cardboard | Drawn switch symbol | 3D switch |
 | Test materials (conductors) | Coin, eraser, nail, plastic, pencil lead | Same | — | Virtual items |
-| Paper template | — | — | **Printed Sinag grid sheet** with ArUco corners | — |
+| Paper template | — | — | **Printed LAB-ot grid sheet** with ArUco corners | — |
 
 ### 4.1 Fruit cells: what to expect
 

@@ -1,6 +1,6 @@
-# Contributing to Sinag Lab
+# Contributing to LAB-ot
 
-Thanks for helping build Sinag Lab! This guide explains how we work together: branches, commits, pull requests, code style, and the documentation rules.
+Thanks for helping build LAB-ot! This guide explains how we work together: branches, commits, pull requests, code style, and the documentation rules.
 
 ---
 

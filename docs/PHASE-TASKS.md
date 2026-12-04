@@ -1,6 +1,6 @@
 # Phase Tasks
 
-This is the build plan for Sinag Lab, split into **phases**. Each phase has a goal, a task list, and **exit criteria** (Definition of Done). Phases are ordered by dependency and risk. They are **not tied to calendar dates**. The team schedules them against the hackathon milestones (see [HACKATHON-SUBMISSION](HACKATHON-SUBMISSION.md)).
+This is the build plan for LAB-ot, split into **phases**. Each phase has a goal, a task list, and **exit criteria** (Definition of Done). Phases are ordered by dependency and risk. They are **not tied to calendar dates**. The team schedules them against the hackathon milestones (see [HACKATHON-SUBMISSION](HACKATHON-SUBMISSION.md)).
 
 > Related: [PRD §11 Scope](PRD.md#11-scope-mvp-stretch-and-roadmap) · [PRD §16 Release plan](PRD.md#16-release-plan) · [ARCHITECTURE](ARCHITECTURE.md)
 
@@ -137,7 +137,7 @@ flowchart LR
 - [x] **P2-09** Auto-tune the stride from measured inference time, plus a tap-to-scan mode. *Owner:* FE · *Effort:* S · *Depends:* P2-07
 - [x] **P2-10** AR label overlay: localized label chips at the boxes, with "Cup → beaker" for substitutes. *Owner:* FE · *Effort:* M · *Depends:* P2-08
 - [x] **P2-11** Materials checklist UI that ticks off confirmed materials, plus a manual "I have this" button. *Owner:* FE · *Effort:* S · *Depends:* P2-08
-- [ ] **P2-12** Print designs: the Sinag reference card (white/grey patches, ArUco, cup slots A–E) and the A4 marker mat. *Owner:* DD/CV · *Effort:* S · *A4 reference mat generated from the lesson's colour guide (`/print`, `docs/print/`) with grey patches, cup circles A–E, a colour chart and corner marks. ArUco markers remain; P5-04 needs a marker reader.*
+- [ ] **P2-12** Print designs: the LAB-ot reference card (white/grey patches, ArUco, cup slots A–E) and the A4 marker mat. *Owner:* DD/CV · *Effort:* S · *A4 reference mat generated from the lesson's colour guide (`/print`, `docs/print/`) with grey patches, cup circles A–E, a colour chart and corner marks. ArUco markers remain; P5-04 needs a marker reader.*
 
 **Exit criteria**
 
@@ -190,7 +190,7 @@ flowchart LR
 - [x] **P4-03** Streaming responses (SSE) from the Edge Function to the client. *Owner:* BE · *Effort:* S · *Depends:* P4-02
 - [x] **P4-04** System prompt builder from the lesson's `aiTeacher` options, the language, and the hint level ([AI-LAB-GUIDE §5](AI-LAB-GUIDE.md#5-system-prompt-template)). *Owner:* BE/CP · *Effort:* M
 - [x] **P4-05** Client context builder: crop to the work area, run the face check and blur, downscale to ≤ 768 px, and add detections, failed rules, color reading, and history. *Owner:* FE · *Effort:* M · *Depends:* P3-07
-- [x] **P4-06** Chat panel UI: bottom sheet, streaming text, "Sinag (AI)" label, Report button, and suggested questions. *Owner:* FE · *Effort:* M
+- [x] **P4-06** Chat panel UI: bottom sheet, streaming text, "LAB-ot (AI)" label, Report button, and suggested questions. *Owner:* FE · *Effort:* M
 - [x] **P4-07** Push-to-talk voice input (SpeechRecognition with a per-language locale) and read-aloud replies (speechSynthesis with voice matching). *Owner:* FE · *Effort:* M · *Depends:* P0-13
 - [x] **P4-08** Hint ladder logic: track `hintsUsedThisStep`, set thresholds from the teacher's hint level, and log `hint_used` events. *Owner:* FE/BE · *Effort:* S
 - [x] **P4-09** Rate limiting per group (`ai_usage` table), plus caps on output tokens and image size. *Owner:* BE · *Effort:* S
@@ -274,7 +274,7 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 
 ## Phase 7: Stretch features
 
-**Goal:** add the features that differentiate Sinag Lab most: the circuits module, light gamification and teacher authoring. Paper Mode is a future enhancement (revision 2). The Challenge Mode design is in [ASSESSMENT §7](ASSESSMENT.md#7-challenge-mode-gamification).
+**Goal:** add the features that differentiate LAB-ot most: the circuits module, light gamification and teacher authoring. Paper Mode is a future enhancement (revision 2). The Challenge Mode design is in [ASSESSMENT §7](ASSESSMENT.md#7-challenge-mode-gamification).
 
 ### 7A. Simple circuits module (Paper Mode: future enhancement)
 

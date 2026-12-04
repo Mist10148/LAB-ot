@@ -1,6 +1,6 @@
 # Credits and Attributions
 
-Sinag Lab is built with open-source software, open datasets, and external services. As the hackathon rules require, this file credits every external asset and discloses our use of AI.
+LAB-ot is built with open-source software, open datasets, and external services. As the hackathon rules require, this file credits every external asset and discloses our use of AI.
 
 > **Maintenance rule:** any new library, dataset, model, font, icon, image, sound, or 3D model is added to this file **in the same pull request** that introduces it.
 
@@ -66,16 +66,16 @@ Sinag Lab is built with open-source software, open datasets, and external servic
 | first-data | [Roboflow Universe](https://universe.roboflow.com/cola-new-ver/first-data) | Check on page before use |
 | hand-drawn-circuits (stretch) | [Roboflow Universe](https://universe.roboflow.com/school-jl9q1/hand-drawn-circuits) | CC BY 4.0 |
 | CGHD (stretch, reference) | [DFKI / Zenodo](https://zenodo.org/records/15333233) | Check on page before use |
-| Sinag Lab own photos | Collected by the team | MIT (this repo) |
+| LAB-ot own photos | Collected by the team | MIT (this repo) |
 
 ## Models
 
 | Model | Use | License |
 |-------|-----|---------|
 | YOLO11n / YOLOv8n pretrained weights (Ultralytics) | Starting point for fine-tuning | AGPL-3.0 |
-| Sinag detector v0 (`sinag-detector-v0-coco-320.onnx`) | YOLO11n COCO weights exported to ONNX (bootstrap) | AGPL-3.0 (Ultralytics) |
-| Sinag lab equipment detector (`sinag-detector-lab-320.onnx`) | YOLO11n fine-tuned on the Figshare Chemistry Lab Image Dataset v3, with polygon annotations converted to boxes | AGPL-3.0 (Ultralytics); dataset CC BY 4.0 |
-| Sinag detector v1 (fine-tuned, planned) | Equipment and substitute detection | Released with this repo |
+| LAB-ot detector v0 (`sinag-detector-v0-coco-320.onnx`) | YOLO11n COCO weights exported to ONNX (bootstrap) | AGPL-3.0 (Ultralytics) |
+| LAB-ot lab equipment detector (`sinag-detector-lab-320.onnx`) | YOLO11n fine-tuned on the Figshare Chemistry Lab Image Dataset v3, with polygon annotations converted to boxes | AGPL-3.0 (Ultralytics); dataset CC BY 4.0 |
+| LAB-ot detector v1 (fine-tuned, planned) | Equipment and substitute detection | Released with this repo |
 
 ## Content sources
 
@@ -105,7 +105,7 @@ The hackathon rules allow AI-generated code as a development aid, but the projec
 
 | Area | AI use | Human role |
 |------|--------|------------|
-| **Product feature** | Sinag Lab's AI Lab Guide calls a third-party large language model (Gemini by default, Claude as an alternative) at runtime | Prompts, guardrails, hint ladder, and evaluation designed and tested by the team |
+| **Product feature** | LAB-ot's AI Lab Guide calls a third-party large language model (Gemini by default, Claude as an alternative) at runtime | Prompts, guardrails, hint ladder, and evaluation designed and tested by the team |
 | **Documentation** | An AI assistant helped draft and structure parts of the documentation, based on the team's project proposal (including its second revision) and research; it also searched for and summarised the sources in docs/REFERENCES.md, which the team checks before quoting | All content was reviewed, edited, and approved by the team |
 | **Code** | An AI coding assistant (Claude) was used during development, including two code audits, bug fixes, new features (the dangerous-combination checker, Limited Kit Challenge, Never Mix, the circuits solver and board), tests, and five lesson drafts including simple circuits (December 2026, listed in docs/BUGFIX-LOG.md and the git history) | All code is reviewed, understood, and tested by team members, who can explain it during judging |
 | **Translations** | AI produced first drafts of Filipino text (UI, lessons, mini-games, almanac), marked as drafts in the files | Native speakers review the final lesson text |

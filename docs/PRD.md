@@ -1,14 +1,14 @@
-# Product Requirements Document (PRD): Sinag Lab
+# Product Requirements Document (PRD): LAB-ot
 
-> **Sinag** (Filipino: "ray of light"). An AI lab partner that helps every Filipino student do real science, with or without a laboratory.
+> **LAB-ot** plays on two Hiligaynon meanings: *labot* (care and concern) and *lab-ot* (reaching for something). An AI lab partner that helps every Filipino student do real science, with or without a laboratory.
 
 ## 1. Document information
 
 | Field | Value |
 |-------|-------|
-| Product | Sinag Lab |
+| Product | LAB-ot |
 | Document | Product Requirements Document |
-| Version | 2.0 |
+| Version | 2.1 |
 | Status | Approved for hackathon build |
 | Event | Code 99: CSS Hackathon 2027 |
 | Track | EdTech (Educational Technology), with AI & Automation components |
@@ -22,12 +22,13 @@
 | 1.0 | First complete PRD based on the project proposal and background research |
 | 1.1 | Challenge Mode defined in full (points, medals, missions, bug hunts, roles, class goal) with research-based design rules; lesson builder v0 scope; responsive layout for phone, tablet and desktop (NFR); status of FR-80–FR-95 updated to match the build |
 | 2.0 | Second proposal revision: **safe improvisation first**. The Experiment Finder and Safety-First Improvisation lead; three modes focused on resource scarcity (Improvised as the main mode, Mixed Reality "fill the gap", Virtual), with standard lab equipment recognized when present; "AI Teacher" renamed **AI Lab Guide**; updated problem evidence (PISA 2022, PNU 2026 policy brief, EDCOM 2); Paper Mode moved to future enhancements; languages are Filipino and English; counts updated (26 catalog experiments, 7 lessons) |
+| 2.1 | Product renamed from Sinag Lab to **LAB-ot**, including the AI Lab Guide and Challenge Mode points; technical identifiers such as the repository, model files and storage keys keep their earlier names |
 
 ---
 
 ## 2. Summary
 
-Sinag Lab is a **mobile-first Progressive Web App (PWA)** that helps students in resource-limited Philippine schools do **real, hands-on science with safe, low-cost, improvised materials**. Instead of requiring a lab kit, it starts from what the group already has. Students point one phone camera at their materials, and the app:
+LAB-ot is a **mobile-first Progressive Web App (PWA)** that helps students in resource-limited Philippine schools do **real, hands-on science with safe, low-cost, improvised materials**. Instead of requiring a lab kit, it starts from what the group already has. Students point one phone camera at their materials, and the app:
 
 1. **Recognizes the available materials**: cups, spoons, bottles, kitchen ingredients, and basic lab equipment when it is present. Each item gets an AR label that names the equipment it stands in for ("cup → beaker").
 2. **Suggests safe experiments those materials allow** through the **Experiment Finder**. Suggestions come only from a curated, safety-reviewed experiment library, never from free-form AI answers. When one or two items are missing, it names a safe local substitute or offers to add the item virtually.
@@ -251,7 +252,7 @@ flowchart TD
 
 ### 7.2 Step-by-step narrative (red-cabbage pH, Improvised Mode)
 
-1. **Join.** The group leader opens Sinag Lab and enters the class code from the board. The group picks its group name.
+1. **Join.** The group leader opens LAB-ot and enters the class code from the board. The group picks its group name.
 2. **Find.** They open the **Experiment Finder** and sweep the camera over the table. It recognizes cups, a spoon, and a bottle, and they tick "vinegar", "calamansi", and "red cabbage" from the checklist. A bottle of bleach is on the next table, so the Finder's safety check reminds them it must never be mixed with vinegar or calamansi. The Finder suggests *"Natural pH Indicator: Red Cabbage"* as **Ready now** and *"Baking soda balloon"* as **Almost** (missing: balloon → use a small plastic bag).
 3. **Choose.** They choose *"Natural pH Indicator: Red Cabbage"*. The app picks *Improvised Mode* because the inventory has cups instead of beakers.
 4. **Prepare.** The app shows the materials list with pictures: cups, spoon, cabbage extract, calamansi, vinegar, baking soda, soap, and the white reference card. They point the camera at the table, and detected items get AR labels such as *"Cup → used as a beaker"*. Baking soda is missing, so the app offers to **add virtual baking soda**.
@@ -334,7 +335,7 @@ Challenge Mode is an optional layer on top of lessons, not a separate game. It t
 
 - **Bug hunts ("fix the broken setup"):** a story scene with planted mistakes (wrong liquid, missing material, unsafe item) that the group finds and fixes.
 - **A mission path** of short local stories (a barangay science fair, a sari-sari store) that branches, so groups choose what comes next. Experiments without a full lesson yet appear as "coming soon".
-- **Stars, Sinag points, sunrise levels and seven skill medals** (Bronze/Silver/Gold) for safe work, predicting first, careful observation, fixing mistakes, working independently, explaining, and the **Safety Steward** medal for spotting dangerous combinations. Never for speed.
+- **Stars, LAB-ot points, sunrise levels and seven skill medals** (Bronze/Silver/Gold) for safe work, predicting first, careful observation, fixing mistakes, working independently, explaining, and the **Safety Steward** medal for spotting dangerous combinations. Never for speed.
 - **Limited Kit Challenge:** a weekly kit, the same on every phone in the class, dealt from the Experiment Finder. The group finds the experiment the kit allows, spots the item that must stay out of the lab, and picks a safe substitute. This is the "teacher-made puzzle with limited materials" idea from the proposal.
 - **Mini-games:** *Safe or Not?*, *Never Mix* (dangerous pairs from the hazard list mixed with safe ones) and *Colour Detective*.
 - **Rotating roles** on the shared phone (Camera, Reader, Recorder, Safety Officer) so every member takes part.
@@ -602,7 +603,7 @@ All earlier stretch items except Paper Mode are built: Challenge Mode (FR-90–9
 
 ### 12.3 Hackathon metrics (judging alignment)
 
-| Judging criterion (weight) | How Sinag Lab addresses it |
+| Judging criterion (weight) | How LAB-ot addresses it |
 |----------------------------|----------------------------|
 | Originality & Innovation (20%) | Starts from what students have (Experiment Finder); safe improvisation with dangerous-combination warnings; checks *real* hands-on work; real + virtual mixing; predicts before it happens |
 | Functionality & UX (20%) | End-to-end flow from join to assessment; simple, consistent lesson structure; voice |

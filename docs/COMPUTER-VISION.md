@@ -1,6 +1,6 @@
 # Computer Vision Pipeline
 
-This document covers how Sinag Lab "sees": object detection for equipment and improvised substitutes, color reading for the pH experiment, Paper Mode diagram recognition, and how we measure accuracy.
+This document covers how LAB-ot "sees": object detection for equipment and improvised substitutes, color reading for the pH experiment, Paper Mode diagram recognition, and how we measure accuracy.
 
 > Related: [TECH-STACK §2.5–2.6](TECH-STACK.md) · [ARCHITECTURE §4](ARCHITECTURE.md#4-detection-pipeline) · [TESTING-AND-EVALUATION](TESTING-AND-EVALUATION.md)
 
@@ -51,7 +51,7 @@ Classes are kept **small and lesson-driven**. Each class maps to one or more les
 | 7 | `bottle` | Vinegar, soap, or soft-drink bottle | liquid_source | Both |
 | 8 | `baking_soda` | Baking soda pack or box | base_source | Both |
 | 9 | `cabbage` | Red cabbage (leaf or head) | indicator_source | Both |
-| 10 | `reference_card` | Printed Sinag Lab white card | calibration | Both |
+| 10 | `reference_card` | Printed LAB-ot white card | calibration | Both |
 | 11 | `marker_mat` | Printed ArUco marker mat | anchor | Both |
 | 12 | `bleach_bottle` | Common household bleach bottles | **forbidden** (safety rule) | Both |
 
@@ -147,7 +147,7 @@ For count rules (e.g. "3 cups"), the app takes the **median count** across the w
 
 ### 5.1 Physical setup
 
-- A printed **Sinag Lab reference card** (A5) is placed behind the row of cups. It has a large **white patch**, a **grey patch**, an **ArUco marker** for locating it, and **slots** that show where cups A–E should stand.
+- A printed **LAB-ot reference card** (A5) is placed behind the row of cups. It has a large **white patch**, a **grey patch**, an **ArUco marker** for locating it, and **slots** that show where cups A–E should stand.
 - Liquids are in **clear cups** with roughly the same depth of liquid.
 
 ### 5.2 Algorithm
@@ -161,7 +161,7 @@ For count rules (e.g. "3 cups"), the app takes the **median count** across the w
 7. **Confidence.** If the nearest ΔE is greater than a threshold, or the white patch is over- or under-exposed, return *uncertain* and ask the student to adjust the light or angle.
 8. **Guards added in the December 2026 audit.** Each channel gain is capped at 2.5, so a dim card cannot blow up noise. A card whose channels differ by more than 1.6× (strongly tinted light) or that is partly clipped returns `white_tinted` / `white_clipped` with a message telling the group what to fix. When the two nearest bands are adjacent and within 3 ΔE of each other (for example violet and purple), the reading is reported as both ("Violet / Purple") with the merged pH range. *Uncertain* readings are never logged as observations and never pass a colour check.
 
-A single white reference in every image is a simple, widely used way to correct for lighting; per-phone calibration and ambient-light subtraction improve accuracy further, especially for small colour ranges [R88]. Sinag Lab reports honest pH *ranges* rather than exact values for that reason.
+A single white reference in every image is a simple, widely used way to correct for lighting; per-phone calibration and ambient-light subtraction improve accuracy further, especially for small colour ranges [R88]. LAB-ot reports honest pH *ranges* rather than exact values for that reason.
 
 ### 5.3 Reference colors
 

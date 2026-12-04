@@ -1,6 +1,6 @@
 # References
 
-These are the sources for the facts, statistics, policies, science content, and technical decisions in the Sinag Lab documentation. The docs cite them as `[R#]`.
+These are the sources for the facts, statistics, policies, science content, and technical decisions in the LAB-ot documentation. The docs cite them as `[R#]`.
 
 Notes:
 - Entries marked **(secondary)** are news or third-party summaries. Check them against the official text before quoting them publicly.

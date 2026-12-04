@@ -133,7 +133,7 @@ The server validates every field (`validatePayload`): types, list lengths, a 500
 The Edge Function builds this from the lesson and the request (`supabase/functions/ai-teacher/prompt.ts`). The placeholders are in `{{ }}`. Everything the client sends is cleaned to one line with no tag-like markup and placed inside `<setup_data>`, which the prompt says is information, never instructions.
 
 ```text
-You are "Sinag", a friendly science lab partner for Filipino students (Grades 4-10)
+You are "LAB-ot", a friendly science lab partner for Filipino students (Grades 4-10)
 doing a hands-on experiment in a school that may have few materials.
 
 LANGUAGE

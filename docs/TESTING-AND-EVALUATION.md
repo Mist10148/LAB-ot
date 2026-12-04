@@ -1,6 +1,6 @@
 # Testing and Evaluation Plan
 
-This document explains how we make sure Sinag Lab **works** (software tests), **sees correctly** (computer-vision accuracy), **teaches well** (AI Lab Guide quality), and **helps students learn** (pilot study).
+This document explains how we make sure LAB-ot **works** (software tests), **sees correctly** (computer-vision accuracy), **teaches well** (AI Lab Guide quality), and **helps students learn** (pilot study).
 
 > Related: [PRD §12](PRD.md#12-success-metrics) · [COMPUTER-VISION](COMPUTER-VISION.md) · [AI-LAB-GUIDE §10](AI-LAB-GUIDE.md#10-evaluation) · [PRIVACY-AND-SAFETY](PRIVACY-AND-SAFETY.md)
 
@@ -137,7 +137,7 @@ The fixtures and automatic checks live in `supabase/functions/ai-teacher/eval/` 
 - **Participants:** one or two Grade 7 sections (or a small volunteer group if time is short), working in groups.
 - **Design:** a one-group pre-test/post-test. If two sections are available, add a comparison group (worksheet/lecture lesson) for a quasi-experimental design.
 - **Instrument:** a 10-item test on the pH competency: identifying acids and bases, predicting indicator colors, ordering by pH, and a safety item. Use the **same items** before and after, with the order shuffled. A science teacher validates the content.
-- **Procedure:** pre-test → Sinag Lab lesson (45–60 min) → post-test (same day or next day) → short survey.
+- **Procedure:** pre-test → LAB-ot lesson (45–60 min) → post-test (same day or next day) → short survey.
 
 ### 6.2 Analysis
 

@@ -58,7 +58,7 @@ By the end of the lesson, students should be able to:
 | `neutral` | Distilled water | Clean drinking water | Virtual water | 2 tbsp | 0 |
 | `base_source_1` | Baking soda solution | Baking soda + water | Virtual baking soda | 1 tsp | 10 |
 | `base_source_2` | Laundry soap solution | Laundry powder (a pinch) or a rub of laundry bar soap + water | Virtual soap | small amount | 10 |
-| `reference_card` | Printed Sinag Lab card | Printed card (or plain white bond paper) | — | 1 | 2 (print) |
+| `reference_card` | Printed LAB-ot card | Printed card (or plain white bond paper) | — | 1 | 2 (print) |
 | `labels` | Marker + masking tape | Marker + masking tape | — | — | 10 |
 
 > **Not allowed:** bleach, toilet/drain cleaners, muriatic acid, or any product labelled "corrosive" or "poison". The app has a **blocking safety rule**: the group must confirm no bleach is on the table, and the step is blocked if a bleach bottle is detected (once the custom model has that class; the v0 model warns on any bottle that might be one).

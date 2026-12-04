@@ -1,6 +1,6 @@
 # Process-Based Assessment
 
-Sinag Lab assesses **how** students do an experiment, not only their final answer. This document defines what we record, how we score it, how it maps to DepEd competencies, and how stars (Challenge Mode) come from the same data.
+LAB-ot assesses **how** students do an experiment, not only their final answer. This document defines what we record, how we score it, how it maps to DepEd competencies, and how stars (Challenge Mode) come from the same data.
 
 > Related: [DATA-MODEL](DATA-MODEL.md) · [LESSON-SPEC](LESSON-SPEC.md) · PRD FR-24, FR-70–FR-77, FR-90–FR-94
 
@@ -9,7 +9,7 @@ Sinag Lab assesses **how** students do an experiment, not only their final answe
 ## 1. Why process-based?
 
 - Practical science competencies (such as *"investigate properties of acidic and basic mixtures using natural indicators"*) are about doing the procedure correctly and safely, not only knowing the answer [R12].
-- One teacher with 8–10 groups cannot observe each group's procedure. Sinag Lab records it automatically.
+- One teacher with 8–10 groups cannot observe each group's procedure. LAB-ot records it automatically.
 - Students who **notice and fix their own mistakes** show real understanding. Answer-only grading never sees this.
 
 ## 2. Principles
@@ -138,7 +138,7 @@ The rules follow self-determination theory: support **competence** (visible skil
 
 Up to 5 stars per lesson, shown on the Summary screen. **No stars for speed.**
 
-### 7.3 Sinag points and levels
+### 7.3 LAB-ot points and levels
 
 Points come only from process events, and each is counted once (`pointsKey` in `progress.ts`):
 

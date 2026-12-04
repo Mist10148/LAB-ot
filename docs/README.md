@@ -1,6 +1,6 @@
-# Sinag Lab Documentation
+# LAB-ot Documentation
 
-This folder holds the full documentation for **Sinag Lab**, an AI-powered science lab assistant for Philippine schools.
+This folder holds the full documentation for **LAB-ot**, an AI-powered science lab assistant for Philippine schools.
 
 If you are new to the project, read the documents in the order below.
 

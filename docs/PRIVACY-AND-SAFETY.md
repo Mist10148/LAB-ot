@@ -1,6 +1,6 @@
 # Privacy and Safety
 
-Sinag Lab is used by minors, in classrooms, with a camera pointed at real materials. This document sets the rules for **data privacy**, **AI safety**, and **lab safety**, and shows how they align with Philippine law and DepEd policy.
+LAB-ot is used by minors, in classrooms, with a camera pointed at real materials. This document sets the rules for **data privacy**, **AI safety**, and **lab safety**, and shows how they align with Philippine law and DepEd policy.
 
 > Related: [DATA-MODEL](DATA-MODEL.md) · [AI-LAB-GUIDE §9](AI-LAB-GUIDE.md#9-guardrails) · [TESTING-AND-EVALUATION §6](TESTING-AND-EVALUATION.md)
 
@@ -10,7 +10,7 @@ Sinag Lab is used by minors, in classrooms, with a camera pointed at real materi
 
 ## 1. Legal and policy alignment
 
-| Law / policy | What it requires (summary) | How Sinag Lab complies |
+| Law / policy | What it requires (summary) | How LAB-ot complies |
 |--------------|----------------------------|------------------------|
 | **Data Privacy Act of 2012 (RA 10173)** [R18] | Lawful processing, proportionality, and security of personal data. Minors need parental consent where consent is the legal basis. | Data minimization (group names, no student names), no biometrics, RLS, HTTPS, parental consent for pilots |
 | **NPC Advisory on child-oriented transparency (2024)** [R19] | Privacy notices that children can understand | A short, illustrated privacy notice in EN/FIL on first launch |
@@ -51,7 +51,7 @@ Sinag Lab is used by minors, in classrooms, with a camera pointed at real materi
 
 On first launch, and whenever the AI Lab Guide is opened, students see:
 
-> "Sinag uses the camera to see your experiment. Pictures stay on this phone. When you ask Sinag a question, a small picture of your table (not your face) is sent to an AI to help answer. Sinag is an AI, not a person. Always follow your teacher."
+> "LAB-ot uses the camera to see your experiment. Pictures stay on this phone. When you ask LAB-ot a question, a small picture of your table (not your face) is sent to an AI to help answer. LAB-ot is an AI, not a person. Always follow your teacher."
 
 The notice is shown in English and Filipino, with simple icons.
 
@@ -74,7 +74,7 @@ The game layer follows children's design guidance [R79] and the rules in [ASSESS
 | Wrong observations (hallucination) | Rule engine results passed as facts; "if unsure, ask"; teacher has the final say |
 | Inappropriate content | Provider safety filters on; scope restricted to the lesson; reply length cap |
 | Over-reliance | AI is presented as a lab partner, not a teacher replacement; hints are logged and visible to the teacher |
-| Disclosure | AI replies are clearly labelled "Sinag (AI)". Use of AI is disclosed in [CREDITS](../CREDITS.md) |
+| Disclosure | AI replies are clearly labelled "LAB-ot (AI)". Use of AI is disclosed in [CREDITS](../CREDITS.md) |
 | Prompt injection | Student text is sent as data, not instructions; the system prompt is built from cleaned lesson fields; red-team prompts test it ([AI-LAB-GUIDE §9](AI-LAB-GUIDE.md#9-guardrails)) |
 | Second opinion overriding rules | The second opinion is advice only: never offered for unsafe results, never changes a rule result or score ([AI-LAB-GUIDE §11](AI-LAB-GUIDE.md#11-second-opinion-on-colour-checks)) |
 

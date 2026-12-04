@@ -1,6 +1,6 @@
 # Glossary
 
-Terms used across the Sinag Lab documentation. Where it helps, the Filipino (FIL) words used in the app are listed. Native speakers should review the translations.
+Terms used across the LAB-ot documentation. Where it helps, the Filipino (FIL) words used in the app are listed. Native speakers should review the translations.
 
 ## Science terms
 
@@ -25,8 +25,8 @@ Terms used across the Sinag Lab documentation. Where it helps, the Filipino (FIL
 
 | Term | Meaning |
 |------|---------|
-| **Sinag Lab** | The product. *Sinag* means "ray of light" in Filipino. |
-| **AI Lab Guide / "Sinag"** | The AI lab partner students talk or chat with |
+| **LAB-ot** | The product. The name plays on two Hiligaynon meanings: *labot* (care and concern) and *lab-ot* (reaching for something). |
+| **AI Lab Guide / "LAB-ot"** | The AI lab partner students talk or chat with |
 | **Experiment Finder** | Scans what the group has and suggests safe experiments from the curated catalog: ready now, almost (with substitutes), or virtual |
 | **Mode** | How materials are provided: Improvised (main), Mixed Reality ("fill the gap"), or Virtual. Standard equipment is recognized when present; Paper Mode is a future enhancement |
 | **Standard equipment** | Beakers, droppers, test tubes: recognized when a school has them (`full_kit` in the code) |
@@ -51,7 +51,7 @@ Terms used across the Sinag Lab documentation. Where it helps, the Filipino (FIL
 | **Self-correction** | Fixing a failed step without a hint |
 | **Stars** | Rewards for good process in Challenge Mode |
 | **Challenge Mode** | The optional game layer: points, levels, skill medals, missions, bug hunts, roles and the class goal ([ASSESSMENT §7](ASSESSMENT.md#7-challenge-mode-gamification)) |
-| **Sinag points** | Points a group earns from process events (predicting, observing, fixing). Never taken away |
+| **LAB-ot points** | Points a group earns from process events (predicting, observing, fixing). Never taken away |
 | **Level** | A group's rank from its points: Spark, Glow, Beam, Ray, Sunrise, Daylight |
 | **Skill medal** | Bronze, Silver or Gold medal for a process skill; seven in all (Safety, Predictor, Observer, Fixer, Independent, Explainer and Safety Steward) |
 | **Mission path** | The branching map of lessons and bug hunts, each with a short story |

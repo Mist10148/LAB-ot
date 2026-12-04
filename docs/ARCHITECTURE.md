@@ -1,6 +1,6 @@
 # System Architecture
 
-This document explains how Sinag Lab is built: its main parts, how data moves between them, and how it keeps working on weak devices and poor connections. It describes the code as it is, not the plan; planned parts are marked as such.
+This document explains how LAB-ot is built: its main parts, how data moves between them, and how it keeps working on weak devices and poor connections. It describes the code as it is, not the plan; planned parts are marked as such.
 
 > Related: [TECH-STACK](TECH-STACK.md) (why each tool) · [COMPUTER-VISION](COMPUTER-VISION.md) · [AI-LAB-GUIDE](AI-LAB-GUIDE.md) · [DATA-MODEL](DATA-MODEL.md) · [LESSON-SPEC](LESSON-SPEC.md)
 
@@ -8,7 +8,7 @@ This document explains how Sinag Lab is built: its main parts, how data moves be
 
 ## 1. Architecture at a glance
 
-Sinag Lab is a **client-heavy, local-first PWA**. Most of the intelligence runs **on the phone**: two object detectors, color reading, rule checks, predictions, scoring, Challenge Mode and the 3D/AR bench. Without a backend the whole app still works with the bundled lessons and models. The cloud adds four things:
+LAB-ot is a **client-heavy, local-first PWA**. Most of the intelligence runs **on the phone**: two object detectors, color reading, rule checks, predictions, scoring, Challenge Mode and the 3D/AR bench. Without a backend the whole app still works with the bundled lessons and models. The cloud adds four things:
 
 1. **Storing and syncing** classes, groups, sessions and assessment events (Supabase Postgres with Row Level Security).
 2. **Live updates** for the teacher dashboard (Supabase Realtime on `sessions`).
@@ -25,7 +25,7 @@ flowchart LR
     end
 
     subgraph Device["Browser (PWA, Chrome / Edge, TWA on Android)"]
-        APP["Sinag Lab React app"]
+        APP["LAB-ot React app"]
         WK["Detector worker<br/>2 ONNX models"]
         IDB[("IndexedDB (Dexie)<br/>sessions, events, outbox")]
         LS[("localStorage<br/>settings, classroom, finder, quests")]
@@ -247,7 +247,7 @@ One Edge Function, `ai-teacher`, serves three request kinds:
 | Kind | Caller | Reply | Notes |
 |------|--------|-------|-------|
 | Tutor chat (default) | AI panel in the player | Streamed text (SSE) | Hint ladder, ≤ 400 output tokens |
-| `pick` | Finder "Ask Sinag" | JSON | May only choose among the candidate IDs the app sent |
+| `pick` | Finder "Ask LAB-ot" | JSON | May only choose among the candidate IDs the app sent |
 | `second_opinion` | Colour check with low confidence | JSON: agree / disagree / unsure | Needs `AI_SECOND_OPINION=true` on the server and the client flag; advisory only |
 
 ```mermaid

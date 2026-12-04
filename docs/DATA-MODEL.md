@@ -1,6 +1,6 @@
 # Data Model and Access Policies
 
-This document describes what Sinag Lab stores, where it is stored, who can access it, and how offline data syncs.
+This document describes what LAB-ot stores, where it is stored, who can access it, and how offline data syncs.
 
 > Related: [ARCHITECTURE §8–9](ARCHITECTURE.md#8-offline-strategy) · [ASSESSMENT](ASSESSMENT.md) · [PRIVACY-AND-SAFETY](PRIVACY-AND-SAFETY.md)
 
