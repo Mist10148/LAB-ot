@@ -2,7 +2,7 @@
 
 This document describes what Sinag Lab stores, where it is stored, who can access it, and how offline data syncs.
 
-> Related: [ARCHITECTURE §7–8](ARCHITECTURE.md#7-offline-strategy) · [ASSESSMENT](ASSESSMENT.md) · [PRIVACY-AND-SAFETY](PRIVACY-AND-SAFETY.md)
+> Related: [ARCHITECTURE §8–9](ARCHITECTURE.md#8-offline-strategy) · [ASSESSMENT](ASSESSMENT.md) · [PRIVACY-AND-SAFETY](PRIVACY-AND-SAFETY.md)
 
 ---
 
@@ -77,7 +77,7 @@ Reserved for sharing teacher-made lessons between devices. Today the built-in le
 | `class_id` | uuid FK | |
 | `lesson_id` | text | Lesson slug. No foreign key: built-in lessons are bundled in the app, not stored in `lessons` |
 | `allowed_modes` | text[] | e.g. `{full_kit,improvised,virtual}` |
-| `ai_language` | text | `en` / `fil` / `hil` / `auto` |
+| `ai_language` | text | `en` / `fil` / `auto` (Hiligaynon was removed in revision 2) |
 | `hint_level` | text | `strict` / `balanced` / `supportive` |
 | `allow_voice` | boolean | |
 | `opens_at`, `closes_at` | timestamptz null | |

@@ -28,12 +28,14 @@ lessons/
 ├─ missions.json                    # Challenge Mode mission path
 ├─ minigames.json                   # Safe or Not? and Colour Detective data
 ├─ almanac.json                     # Lab Almanac facts
-├─ red-cabbage-ph/lesson.json       # the six guided lessons
+├─ hazards.json                     # forbidden products and never-mix pairs
+├─ red-cabbage-ph/lesson.json       # the seven guided lessons
 ├─ baking-soda-balloon/lesson.json
 ├─ solubility-rate/lesson.json
 ├─ separating-mixtures/lesson.json
 ├─ magnet-properties/lesson.json
-└─ refraction-water/lesson.json
+├─ refraction-water/lesson.json
+└─ simple-circuits/lesson.json
 ```
 
 Step illustrations are drawn in code (`StepIllustration`, one per stage) and the 3D bench is procedural, so lessons need no `media/` folder today. The `image`, `virtual.model` and narration `audio/` fields below are supported by the format for future original artwork and pre-recorded clips.
@@ -44,7 +46,7 @@ Step illustrations are drawn in code (`StepIllustration`, one per stage) and the
 {
   "id": "red-cabbage-ph",            // stable slug
   "version": 1,                       // bump on any change
-  "title": { "en": "...", "fil": "...", "hil": "..." },
+  "title": { "en": "...", "fil": "..." },
   "subject": "chemistry",             // chemistry | physics | biology
   "gradeLevels": [7, 10],
   "durationMinutes": 45,
@@ -60,7 +62,7 @@ Step illustrations are drawn in code (`StepIllustration`, one per stage) and the
 }
 ```
 
-All user-facing text is a **localized string** object: `{ "en": "...", "fil": "...", "hil": "..." }`. When a language is missing, the player falls back to `en`.
+All user-facing text is a **localized string** object: `{ "en": "...", "fil": "..." }`. English is required; when Filipino is missing, the player falls back to `en`.
 
 ## 4. Competencies
 
@@ -90,7 +92,7 @@ Each material describes **what role it plays** and how each mode provides it.
 {
   "id": "container",
   "materialIds": ["container_clear"],
-  "name": { "en": "Container (beaker)", "fil": "Lalagyan (beaker)", "hil": "Sudlanan (beaker)" },
+  "name": { "en": "Container (beaker)", "fil": "Lalagyan (beaker)" },
   "quantity": 5,
   "required": true,
   "byMode": {
@@ -99,7 +101,7 @@ Each material describes **what role it plays** and how each mode provides it.
     "virtual":    { "model": "media/beaker.glb" }
   },
   "substitutes": [
-    { "en": "Clear plastic cup", "fil": "Malinaw na plastik na baso", "hil": "Matin-aw nga plastik nga baso" },
+    { "en": "Clear plastic cup", "fil": "Malinaw na plastik na baso" },
     { "en": "Clear drinking glass" }
   ],
   "virtualFallback": "media/cup.glb",
@@ -262,7 +264,7 @@ Every experiment, with or without a full lesson, has an entry in `lessons/catalo
 ```json
 {
   "id": "baking-soda-balloon",
-  "title": { "en": "Baking soda balloon", "fil": "Lobo ng baking soda", "hil": "Lobo sang baking soda" },
+  "title": { "en": "Baking soda balloon", "fil": "Lobo ng baking soda" },
   "subject": "chemistry",
   "grades": [6, 10],
   "safety": "S1",

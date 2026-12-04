@@ -108,9 +108,9 @@ The client sends this JSON to the `ai-teacher` Edge Function (type `TutorPayload
   "mode": "improvised",
   "stepId": "do-a",
   "stepTitle": "Cup A: calamansi",
-  "language": "hil",
+  "language": "fil",
   "hintLevel": "balanced",
-  "question": "Ngaa wala nagbag-o ang kolor?",
+  "question": "Bakit hindi nagbago ang kulay?",
   "detectedObjects": [{ "class": "cup", "count": 5 }, { "class": "bottle", "count": 2 }],
   "virtualObjects": ["baking_soda_solution"],
   "failedRules": [{ "ruleId": "cupA-acidic", "message": "Cup A is not pink yet." }],
@@ -217,8 +217,7 @@ Each lesson step includes prepared hints in English and Filipino (see [LESSON-SP
 "offlineHints": {
   "cupA-color-acidic": {
     "en": ["Did you add enough calamansi juice?", "Try adding 5 more drops and swirl gently."],
-    "fil": ["Sapat ba ang calamansi na idinagdag ninyo?", "Magdagdag ng 5 pang patak at haluin nang dahan-dahan."],
-    "hil": ["Igo bala ang calamansi nga ginbutang ninyo?", "Butangi pa sang 5 ka tulo kag kiwa-kiwaa sing hinay."]
+    "fil": ["Sapat ba ang calamansi na idinagdag ninyo?", "Magdagdag ng 5 pang patak at haluin nang dahan-dahan."]
   }
 }
 ```

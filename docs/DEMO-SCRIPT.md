@@ -60,7 +60,7 @@ The phone screen is mirrored to the projector (screen cast or USB mirroring). Th
 | Color reading uncertain | Adjust the angle and light; then show a pre-recorded reading clip |
 | AI provider slow or down | Toggle to the alternative provider (env already set on a second function), or show offline hints and say so honestly |
 | Voice not recognized | Type the same question |
-| WebXR fails | Marker mat, then 3D view |
+| WebXR fails | Plain 3D view (the marker mat is planned, not built) |
 | Phone crashes | Backup phone (already at the same step) |
 | Everything fails | Play the backup video and narrate live |
 

@@ -293,7 +293,7 @@ Students can **combine real and virtual materials** in one experiment.
 
 - When a required material is not detected, the app offers three choices:
   1. **Use a substitute.** The app suggests safe household alternatives from the lesson's substitution list.
-  2. **Add a virtual one.** A 3D model of the material appears next to the real setup, anchored to the table (WebXR) or to a printed marker mat.
+  2. **Add a virtual one.** A 3D model of the material appears next to the real setup, anchored to the table (WebXR), or shown in a plain 3D view (a printed marker mat is planned, §11.2.1).
   3. **Skip with explanation.** Allowed only for optional materials. The app shows the expected result as a short animation.
 - Virtual materials follow the **same rules** as real ones. Adding virtual baking soda solution to the real indicator shows the predicted color change, which comes from the lesson's result table.
 - The assessment records which materials were real and which were virtual. **Students are not penalized** for using virtual materials.
@@ -321,10 +321,10 @@ flowchart LR
     Q3 -->|Nothing| VR[Virtual]
     VR --> Q4{WebXR immersive-ar available?}
     Q4 -->|Yes| XR[AR on desk via hit-test]
-    Q4 -->|No| Q5{Printed marker mat?}
-    Q5 -->|Yes| MK[Marker-anchored AR]
-    Q5 -->|No| TD[Plain 3D view]
+    Q4 -->|No| TD[Plain 3D view]
 ```
+
+Marker-anchored AR with a printed mat, between WebXR and the plain 3D view, is planned but not built (§11.2.1).
 
 **Future enhancement: Paper Mode.** Students would draw a setup (for example a circuit diagram) on paper, and the app would turn it into an AR simulation. It is not part of the hackathon build. The simple-circuits lesson already ships the DC circuit solver and a tap-to-build circuit board that Paper Mode would reuse (§9.7).
 
@@ -396,7 +396,7 @@ Priority uses MoSCoW: **M** = Must (needed for the hackathon MVP), **S** = Shoul
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | FR-40 | When a required material is missing, the app offers: substitute, add virtual, or skip (optional items only). | M |
-| FR-41 | Virtual materials render in 3D next to real ones, anchored with WebXR hit-test where supported or with a printed marker mat. | M |
+| FR-41 | Virtual materials render in 3D next to real ones, anchored with WebXR hit-test where supported, otherwise in a plain 3D view (printed marker mat planned, §11.2.1). | M |
 | FR-42 | Interactions with virtual materials (pour, mix, connect) produce results from the lesson's result table. | M |
 | FR-43 | Virtual Mode runs the full experiment with only virtual materials (AR on desk, or a plain 3D fallback). | M |
 | FR-44 | The assessment records which materials were real and which were virtual. | M |
@@ -638,7 +638,7 @@ All earlier stretch items except Paper Mode are built: Challenge Mode (FR-90–9
 | Gemini API (default) / Anthropic API (alternative) | AI Lab Guide | Switch provider via env; offline prepared hints |
 | Roboflow Universe datasets | Training data | Own photos + labelling |
 | ONNX Runtime Web | In-browser inference | WASM backend when WebGPU missing |
-| Web Speech API | Voice input/output | Typed chat; pre-generated audio clips |
+| Web Speech API | Voice input/output | Typed chat; device voices for read-aloud |
 
 ---
 

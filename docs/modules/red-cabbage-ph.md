@@ -57,7 +57,7 @@ By the end of the lesson, students should be able to:
 | `acid_source_2` | Vinegar | Vinegar (cane/coconut) | Virtual vinegar | 2 tbsp | 10 |
 | `neutral` | Distilled water | Clean drinking water | Virtual water | 2 tbsp | 0 |
 | `base_source_1` | Baking soda solution | Baking soda + water | Virtual baking soda | 1 tsp | 10 |
-| `base_source_2` | Dilute soap solution | Dishwashing liquid or bar soap + water | Virtual soap | small amount | 10 |
+| `base_source_2` | Laundry soap solution | Laundry powder (a pinch) or a rub of laundry bar soap + water | Virtual soap | small amount | 10 |
 | `reference_card` | Printed Sinag Lab card | Printed card (or plain white bond paper) | — | 1 | 2 (print) |
 | `labels` | Marker + masking tape | Marker + masking tape | — | — | 10 |
 
@@ -68,7 +68,7 @@ By the end of the lesson, students should be able to:
 1. Chop or grate ¼ head of red cabbage.
 2. **Teacher only:** pour hot (not boiling) water over it until just covered. Steep 15–30 minutes until the water is deep purple and cooled to room temperature [R24].
 3. Strain into a clean jar. Keep it covered. It keeps for about a day at room temperature, or longer in a fridge.
-4. Prepare the base solutions: 1 tsp baking soda in ½ cup water; a few drops of dishwashing liquid in ½ cup water.
+4. Prepare the base solutions: 1 tsp baking soda in ½ cup water; a pinch of laundry powder (or a rub of laundry bar soap) in ½ cup water. Mild dish liquid is nearly neutral and may only turn the indicator blue.
 5. Print one reference card per group (or use plain white bond paper).
 
 ## 7. Procedure (student steps in the app)
@@ -91,11 +91,11 @@ By the end of the lesson, students should be able to:
 
 | Step | Instruction | Expected result | Checks |
 |------|-------------|-----------------|--------|
-| D1 | Add 10 drops (or 1 tsp) of calamansi juice to cup A. Swirl. | Pink-red | `color_in(cupA, [red, red_pink])` |
-| D2 | Add vinegar to cup B. Swirl. | Pink-red | `color_in(cupB, [red, red_pink])` |
-| D3 | Add water to cup C. Swirl. | Stays purple | `color_in(cupC, [purple, violet])` |
-| D4 | Add baking soda solution to cup D. Swirl. | Blue to blue-green | `color_in(cupD, [blue, blue_green])` |
-| D5 | Add soap solution to cup E. Swirl. | Green (or blue-green) | `color_in(cupE, [blue_green, green])` |
+| D1 | Add 1 teaspoon of calamansi juice (about 2 squeezed calamansi) to cup A. Swirl gently. | Pink-red | `color_in(cupA, [red, red_pink])` |
+| D2 | Add 1 teaspoon of vinegar to cup B. Swirl gently. | Pink-red | `color_in(cupB, [red, red_pink])` |
+| D3 | Add 1 teaspoon of clean water to cup C. Swirl gently. | Stays purple | `color_in(cupC, [purple, violet, blue])` |
+| D4 | Add 1 teaspoon of baking soda solution to cup D. Swirl gently. | Blue | `color_in(cupD, [blue, blue_green, green])` |
+| D5 | Add 1 teaspoon of laundry soap solution to cup E. Swirl gently. | Blue-green to green | `ack(eyes)`, `color_in(cupE, [blue, blue_green, green])` |
 
 Each step shows a safety acknowledgement before it, then a prediction comparison after it.
 
@@ -122,20 +122,20 @@ Each step shows a safety acknowledgement before it, then a prediction comparison
 | A | Calamansi juice | ~2–3 [R26] | Red to pink-red | Acidic |
 | B | Vinegar | ~2.5–3 [R27] | Pink-red | Acidic |
 | C | Water | ~7 | Purple (unchanged) | Neutral |
-| D | Baking soda solution | ~8–9 (verify) | Blue to blue-green | Basic (weak) |
-| E | Soap / detergent solution | ~9–11 (verify; varies by brand) | Blue-green to green | Basic |
+| D | Baking soda solution | ~8 | Blue | Basic (weak) |
+| E | Laundry soap solution | ~10 (varies by brand) | Blue-green to green | Basic |
 
 **Reference color bands** (used by the color reader; Lab values are calibrated with our own extract):
 
 | Label | Approx. pH range | Typical color |
 |-------|------------------|---------------|
 | `red` | 1–2 | Red |
-| `red_pink` | 2–4 | Pink-red |
-| `violet` | 4–6 | Violet |
-| `purple` | 6–7 | Purple |
-| `blue` | 7–9 | Blue |
-| `blue_green` | 9–11 | Blue-green |
-| `green` | 11–13 | Green |
+| `red_pink` | 3–4 | Pink-red |
+| `violet` | 5–6 | Violet |
+| `purple` | 7 | Purple |
+| `blue` | 8 | Blue |
+| `blue_green` | 9–10 | Blue-green |
+| `green` | 11–12 | Green |
 | `yellow` | 13–14 | Yellow (strong base — **not** used with students) |
 
 Sources disagree slightly on the exact pH for each color [R23][R24][R25]. The app therefore reports **ranges** and the words "acidic / neutral / basic".

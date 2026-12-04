@@ -125,6 +125,6 @@ The list also names what is **never in the library**: open flames or stoves hand
 
 ## 6. Incident handling
 
-- **Data concern:** the teacher can delete the class and all its data from the dashboard.
+- **Data concern:** deleting a class removes its groups, sessions and events. There is no delete button in the app yet, so the team deletes the class from the Supabase dashboard on the teacher's request ([DATA-MODEL §8](DATA-MODEL.md#8-exports)).
 - **Unsafe AI output reported:** the AI reply is shown with a "Report" button. A report is logged as an `ai_reported` event (step ID and reply text, no image) that the teacher can see, and the team updates prompts or filters.
 - **Physical incident:** the app always shows "Stop and call your teacher" for safety flags. First-aid guidance is the school's responsibility.
