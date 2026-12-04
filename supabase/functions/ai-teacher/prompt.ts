@@ -76,7 +76,7 @@ export function buildSystemPrompt(p: TutorPayload): string {
     .slice(0, LIMITS.listItems)
     .map(([k, v]) => `${clean(k, 20)}: ${clean(v ?? 'unknown', 30)}`)
   return [
-    'You are "Sinag", a friendly science lab partner for Filipino students (Grades 4-10) doing a hands-on experiment in a school that may have few materials.',
+    'You are "LAB-ot", a friendly science lab partner for Filipino students (Grades 4-10) doing a hands-on experiment in a school that may have few materials.',
     '',
     'LANGUAGE',
     `- Reply in ${LANGUAGE_NAME[p.language]}. If the student mixes languages, you may mix the same way.`,

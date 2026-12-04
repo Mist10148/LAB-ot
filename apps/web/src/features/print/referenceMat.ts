@@ -110,7 +110,7 @@ export function referenceMatSvg(guide: ColorGuide, o: MatOptions): string {
   }
 
   parts.push(
-    `<text x="${W - M - 2}" y="${H - M + 7}" font-size="2.8" text-anchor="end" fill="#888">Sinag Lab · ${esc(o.lessonId)} · print at 100% (actual size)</text>`,
+    `<text x="${W - M - 2}" y="${H - M + 7}" font-size="2.8" text-anchor="end" fill="#888">LAB-ot · ${esc(o.lessonId)} · print at 100% (actual size)</text>`,
     '</svg>',
   )
   return parts.join('\n')

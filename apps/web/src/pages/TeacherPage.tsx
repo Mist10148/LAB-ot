@@ -167,7 +167,7 @@ export function TeacherPage() {
               title={t('teacher.export')}
               onClick={() =>
                 downloadText(
-                  `sinag-scores-${new Date().toISOString().slice(0, 10)}.csv`,
+                  `lab-ot-scores-${new Date().toISOString().slice(0, 10)}.csv`,
                   sessionsToCsv(sessions),
                 )
               }

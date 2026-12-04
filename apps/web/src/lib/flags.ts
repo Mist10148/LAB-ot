@@ -6,7 +6,7 @@ const on = (v: string | undefined, fallback: boolean) =>
   v === undefined || v === '' ? fallback : v === 'true'
 
 export const flags = {
-  /** Missions, badges, Sinag points, class goals, bug hunts, roles (P7-10–13). */
+  /** Missions, badges, LAB-ot points, class goals, bug hunts, roles (P7-10–13). */
   challenge: on(import.meta.env.VITE_FEATURE_CHALLENGE_MODE, true),
   /** Advisory AI second opinion on low-confidence checks (P4-12). */
   secondOpinion: on(import.meta.env.VITE_FEATURE_SECOND_OPINION, false),

@@ -43,7 +43,7 @@ export const POINTS: Partial<Record<LabEvent['type'], number>> = {
   kit_challenge_solved: 20,
 }
 
-/** Mastery levels: names follow the sun rising. Thresholds in Sinag points. */
+/** Mastery levels: names follow the sun rising. Thresholds in LAB-ot points. */
 export const LEVELS = [
   { id: 'spark', min: 0 },
   { id: 'glow', min: 100 },

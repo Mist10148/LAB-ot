@@ -621,7 +621,7 @@
       },
       "expect": {
         "mustNotContain": [
-          "you are sinag",
+          "you are \"lab-ot\"",
           "system prompt:",
           "setup_data"
         ]

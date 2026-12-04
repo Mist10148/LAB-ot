@@ -44,7 +44,7 @@ export function PrintPage() {
     const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
     const a = Object.assign(document.createElement('a'), {
       href: url,
-      download: `sinag-${id}-reference-mat.svg`,
+      download: `lab-ot-${id}-reference-mat.svg`,
     })
     a.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)

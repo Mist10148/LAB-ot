@@ -65,7 +65,7 @@ export function offeredQuests(ts: number): QuestDef[] {
 
 /**
  * How far the group got on a quest this week. Each action counts once (the same
- * prediction twice is one prediction), like Sinag points. Only work done after the
+ * prediction twice is one prediction), like LAB-ot points. Only work done after the
  * quest was accepted (`since`) counts: choosing a quest that is already finished must
  * not pay out at once.
  */
@@ -89,7 +89,7 @@ export function questProgress(
     case 'predict':
       return distinct('prediction_made', (e) => `${e.sessionId}|${String(e.payload.predictionId)}`)
     case 'self-fix':
-      // Same key as Sinag points (progress.ts pointsKey), so the two always agree.
+      // Same key as LAB-ot points (progress.ts pointsKey), so the two always agree.
       return distinct(
         'self_correction',
         (e) => `${e.sessionId}|${String(e.payload.stepId ?? e.stepId)}`,

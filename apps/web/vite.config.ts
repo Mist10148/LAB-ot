@@ -49,8 +49,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Sinag Lab',
-        short_name: 'Sinag Lab',
+        name: 'LAB-ot',
+        short_name: 'LAB-ot',
         description: 'AI lab partner for Philippine science classrooms',
         lang: 'en',
         start_url: '/',
