@@ -1,11 +1,11 @@
-// Writes the printable colour reference mats (P2-12) and the Paper Mode circuit grid (P7-02)
+// Writes the printable colour reference mats (P2-12) and the Paper Mode lab setup sheet (P7-02)
 // to docs/print/.
 // Usage: node scripts/export-print.mjs   (Node 22.18+ runs the TypeScript module directly)
 import { mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { referenceMatSvg } from '../apps/web/src/features/print/referenceMat.ts'
-import { circuitGridSvg } from '../apps/web/src/features/paper/sheet.ts'
+import { setupSheetSvg } from '../apps/web/src/features/paper/sheet.ts'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const out = join(root, 'docs/print')
@@ -26,15 +26,14 @@ for (const id of readdirSync(join(root, 'lessons'))) {
   console.log('wrote docs/print/' + lesson.id + '-reference-mat.svg')
 }
 
-// English text; the app renders the same sheet in the selected language at /print.
-const grid = circuitGridSvg({
-  title: 'LAB-ot circuit grid',
-  steps: [
-    'Draw each part between two dots: cell, switch and bulb.',
-    'Draw the wires along the dotted lines with a dark pen.',
-    'Keep the four corner squares clean, flat and inside the photo.',
-  ],
-  footer: 'Print at 100% (actual size) on A4 paper. Each corner square is 24 mm wide.',
+// English text from the locale file; the app renders the same sheet in the selected language at /print.
+const paper = JSON.parse(
+  readFileSync(join(root, 'apps/web/src/i18n/locales/en.json'), 'utf8'),
+).paper
+const sheet = setupSheetSvg({
+  title: paper.sheetTitle,
+  steps: [paper.draw1, paper.draw2, paper.draw3],
+  footer: paper.sheetFooter,
 })
-writeFileSync(join(out, 'circuit-grid.svg'), grid + '\n')
-console.log('wrote docs/print/circuit-grid.svg')
+writeFileSync(join(out, 'lab-setup.svg'), sheet + '\n')
+console.log('wrote docs/print/lab-setup.svg')

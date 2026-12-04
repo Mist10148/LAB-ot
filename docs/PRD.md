@@ -22,6 +22,7 @@
 | 1.0 | First complete PRD based on the project proposal and background research |
 | 1.1 | Challenge Mode defined in full (points, medals, missions, bug hunts, roles, class goal) with research-based design rules; lesson builder v0 scope; responsive layout for phone, tablet and desktop (NFR); status of FR-80–FR-95 updated to match the build |
 | 2.0 | Second proposal revision: **safe improvisation first**. The Experiment Finder and Safety-First Improvisation lead; three modes focused on resource scarcity (Improvised as the main mode, Mixed Reality "fill the gap", Virtual), with standard lab equipment recognized when present; "AI Teacher" renamed **AI Lab Guide**; updated problem evidence (PISA 2022, PNU 2026 policy brief, EDCOM 2); Paper Mode moved to future enhancements; languages are Filipino and English; counts updated (26 catalog experiments, 7 lessons) |
+| 2.2 | Paper Mode centers on **chemistry setups** (drawn apparatus, starting with separating mixtures) to match the rest of LAB-ot; circuit diagrams on paper become a possible later extension (FR-60–FR-62, FR-65, US-12) |
 | 2.1 | Product renamed from Sinag Lab to **LAB-ot**, including the AI Lab Guide and Challenge Mode points; technical identifiers such as the repository, model files and storage keys keep their earlier names |
 
 ---
@@ -193,7 +194,7 @@ Stories are grouped by user. Each one links to the functional requirements in §
 | US-09 | use the app in Filipino or English | we understand the instructions | FR-100–FR-103 |
 | US-10 | keep going with the lesson when the internet drops | we can finish the experiment | FR-110–FR-114 |
 | US-11 | earn stars for safe, careful work | we stay motivated | FR-90–FR-94 |
-| US-12 | draw our circuit on paper and see it work | we can do circuits without parts | FR-60–FR-65 |
+| US-12 | draw our lab setup on paper and have it labelled and checked | we can plan a setup and spot mistakes before handling materials | FR-60–FR-62 |
 | US-13 | scan the things on our table and see which experiments we can do | we can do science with what we already have | FR-130–FR-134 |
 | US-14 | see what is missing for an experiment and what we can use instead | we don't give up because one item is missing | FR-133, FR-135 |
 
@@ -327,7 +328,7 @@ flowchart LR
 
 Marker-anchored AR with a printed mat, between WebXR and the plain 3D view, is planned but not built (§11.2.1).
 
-**Future enhancement: Paper Mode.** Students would draw a setup (for example a circuit diagram) on paper, and the app would turn it into an AR simulation. It is not part of the hackathon build. The simple-circuits lesson already ships the DC circuit solver and a tap-to-build circuit board that Paper Mode would reuse (§9.7).
+**Future enhancement: Paper Mode.** Students would draw a lab setup (for example filtering a mixture through cloth) on paper, and the app would name each piece of apparatus, check the arrangement and show the result in AR. It is not part of the hackathon build; the printable setup sheet and page scan exist behind a flag (§9.7).
 
 ### 8.4 Challenge Mode (light gamification)
 
@@ -418,16 +419,16 @@ Priority uses MoSCoW: **M** = Must (needed for the hackathon MVP), **S** = Shoul
 
 ### 9.7 Paper Mode (future enhancement) and the circuit board
 
-Paper Mode is outside the hackathon build (revision 2). FR-63 and FR-64 are built for the simple-circuits lesson as a **tap-to-build circuit board** (the offline netlist builder Paper Mode would use).
+Paper Mode is outside the hackathon build (revision 2) and centers on chemistry setups (revision 2.2). Its first slice, the printable setup sheet and on-device page scan for separating mixtures, is built behind `VITE_FEATURE_PAPER_MODE`. FR-63 and FR-64 are built separately for the simple-circuits lesson as a **tap-to-build circuit board**.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| FR-60 | Students draw a circuit on a printed grid template (or plain paper) and scan it. | W (future) |
-| FR-61 | The app converts the drawing into a **netlist** (components and connections). | W (future) |
-| FR-62 | Students see the recognized circuit as an editable diagram and can correct it before it is simulated. | W (future) |
+| FR-60 | Students draw a lab setup on a printed setup sheet and scan it. | W (future; sheet and scan built behind a flag) |
+| FR-61 | The app names the drawn **apparatus** and how liquids flow between them, using the lesson's materials. | W (future) |
+| FR-62 | Students see the recognized setup as an editable labelled diagram, correct it, and get a setup and safety check. | W (future) |
 | FR-63 | The app simulates the circuit (DC solver) and shows the result (bulb lights up by power, current-carrying parts highlighted). | S (built: circuit board) |
 | FR-64 | The app detects open circuits and short circuits and explains them. | S (built: circuit board) |
-| FR-65 | Paper Mode for chemistry setups (drawn apparatus labelling). | W |
+| FR-65 | Paper Mode for circuit diagrams (drawn circuit to netlist, reusing the circuit board and solver). | W |
 
 ### 9.8 Teacher dashboard
 
@@ -562,7 +563,7 @@ All earlier stretch items except Paper Mode are built: Challenge Mode (FR-90–9
 
 ### 11.2.1 Future enhancements
 
-1. **Paper Mode** (FR-60–62): draw a setup on paper and see it simulated in AR.
+1. **Paper Mode** (FR-60–62): draw a lab setup on paper and see it labelled and checked in AR.
 2. A detector trained on our own photos of local household items (P2-02), and INT8 static quantization once that calibration set exists.
 3. Marker-anchored AR (ArUco mat) for phones without WebXR.
 

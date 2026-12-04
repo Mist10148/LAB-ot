@@ -30,7 +30,7 @@ LAB-ot is built with open-source software, open datasets, and external services.
 | [React Three Fiber](https://docs.pmnd.rs/react-three-fiber) / [drei](https://github.com/pmndrs/drei) | React renderer for three.js | MIT |
 | [@react-three/xr](https://github.com/pmndrs/xr) | WebXR integration | MIT |
 | [ONNX Runtime Web](https://onnxruntime.ai/) | In-browser model inference | MIT |
-| [js-aruco2](https://github.com/damianofalcioni/js-aruco2) 2.0.0 (vendored: `aruco.js`, `cv.js`) | ArUco marker dictionary and detection for the Paper Mode grid (`apps/web/src/vendor/js-aruco2/`) | MIT (includes ArUco BSD and OpenCV BSD-3-Clause notices; see note below) |
+| [js-aruco2](https://github.com/damianofalcioni/js-aruco2) 2.0.0 (vendored: `aruco.js`, `cv.js`) | ArUco marker dictionary and detection for the Paper Mode setup sheet (`apps/web/src/vendor/js-aruco2/`) | MIT (includes ArUco BSD and OpenCV BSD-3-Clause notices; see note below) |
 | [supabase-js](https://github.com/supabase/supabase-js) | Supabase client | MIT |
 | [Ajv](https://ajv.js.org/) | JSON Schema validation (CI) and the generated standalone lesson validator | MIT |
 | [axe-core](https://github.com/dequelabs/axe-core) | Accessibility tests | MPL-2.0 |

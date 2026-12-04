@@ -62,7 +62,7 @@ The app always steers groups toward the most hands-on option available.
 - **Printables:** a low-cost kit guide and an A4 colour reference mat generated from each lesson.
 - **Offline use:** lessons, detection, rule checks, colour reading, and prepared hints keep working without a connection.
 
-**Future work:** Paper Mode (drawing a setup on paper and seeing it simulated), anchoring virtual items to a printed marker mat, editing materials in the lesson builder, a detector trained on local household items, and classroom field evaluation of recognition and colour reading.
+**Future work:** Paper Mode (drawing a lab setup on paper and having it labelled and checked), anchoring virtual items to a printed marker mat, editing materials in the lesson builder, a detector trained on local household items, and classroom field evaluation of recognition and colour reading.
 
 ## 4. Objectives
 

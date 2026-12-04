@@ -1,7 +1,7 @@
 /**
- * Paper Mode circuit grid (P7-02): the one place that defines the printed sheet.
+ * Paper Mode lab setup sheet (P7-02): the one place that defines the printed sheet.
  *
- * The renderer (circuitGridSvg) and the scanner (scan.ts) both read PAPER_SHEET and the
+ * The renderer (setupSheetSvg) and the scanner (scan.ts) both read PAPER_SHEET and the
  * same marker dictionary, so the printed markers and the detector can never disagree on
  * dictionary, IDs, size or position.
  *
@@ -22,7 +22,7 @@ export interface Point {
 }
 
 export const PAPER_SHEET = {
-  id: 'circuit-grid',
+  id: 'lab-setup',
   version: 1,
   /** A4 portrait, mm. */
   page: { w: 210, h: 297 },
@@ -100,7 +100,7 @@ export function gridDots(): Point[] {
   return dots
 }
 
-export interface GridSheetText {
+export interface SetupSheetText {
   title: string
   /** Short drawing guidance, one line each (two or three lines fit). */
   steps: string[]
@@ -135,7 +135,7 @@ function markerSvg(corner: Corner): string {
 }
 
 /** The printable sheet as an SVG string. All text is escaped. */
-export function circuitGridSvg(text: GridSheetText): string {
+export function setupSheetSvg(text: SetupSheetText): string {
   const { w, h } = PAPER_SHEET.page
   const { size, inset } = PAPER_SHEET.marker
   const { x0, y0, cols, rows, step } = PAPER_SHEET.grid

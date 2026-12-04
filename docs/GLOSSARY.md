@@ -31,7 +31,7 @@ Terms used across the LAB-ot documentation. Where it helps, the Filipino (FIL) w
 | **Mode** | How materials are provided: Improvised (main), Mixed Reality ("fill the gap"), or Virtual. Standard equipment is recognized when present; Paper Mode is a future enhancement |
 | **Standard equipment** | Beakers, droppers, test tubes: recognized when a school has them (`full_kit` in the code) |
 | **Improvised Mode** | Using household substitutes (cups, spoons, calamansi) |
-| **Paper Mode** | Future enhancement: drawing the setup on paper so the app simulates it in AR |
+| **Paper Mode** | Future enhancement: drawing a lab setup on paper so the app labels it, checks it and shows it in AR |
 | **Virtual Mode** | Entire experiment in AR or 3D |
 | **Mixed Reality Mode** | Real materials plus virtual ones for the one or two items that are missing ("fill the gap") |
 | **Fill the gap** | Adding a virtual material to a real setup when one is missing |

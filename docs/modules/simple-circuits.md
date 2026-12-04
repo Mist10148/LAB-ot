@@ -5,18 +5,18 @@
 | **Subject** | Physics |
 | **Grade levels** | Grade 5 (primary); Grade 9 (series/parallel extension) |
 | **Duration** | 45–60 minutes |
-| **Modes** | Improvised · Virtual (circuit board) · standard equipment recognized when present · Paper (future enhancement) |
+| **Modes** | Improvised · Virtual (circuit board) · standard equipment recognized when present · Paper (possible later extension, FR-65) |
 | **Group size** | 3–6 learners, one phone |
-| **Status** | **Built** (December 2026): `lessons/simple-circuits/lesson.json`, the DC solver `features/circuits/mna.ts` and the tap-to-build circuit board. Paper Mode is a future enhancement. |
+| **Status** | **Built** (December 2026): `lessons/simple-circuits/lesson.json`, the DC solver `features/circuits/mna.ts` and the tap-to-build circuit board. Paper Mode centers on chemistry setups; drawn circuits are a possible later extension. |
 
-> Related: [COMPUTER-VISION §6](../COMPUTER-VISION.md#6-paper-mode-circuit-diagrams--future-enhancement) · [LESSON-SPEC](../LESSON-SPEC.md) · PRD FR-60–FR-64
+> Related: [COMPUTER-VISION §6](../COMPUTER-VISION.md#6-paper-mode-chemistry-setups-future-enhancement) · [LESSON-SPEC](../LESSON-SPEC.md) · PRD FR-63–FR-65
 
 ---
 
 ## 1. Why this experiment
 
 - Circuits are a core physics topic, and the components are easy to recognize.
-- It is the natural showcase for a future **Paper Mode**: students *draw* a circuit and watch it work. The circuit board built for Virtual Mode is the first step.
+- Drawn circuits could later join **Paper Mode** (FR-65), which starts with chemistry setups: students *draw* a circuit and watch it work. The circuit board built for Virtual Mode would be the offline fallback.
 - Improvised versions (fruit cells, foil wires) work without a lab.
 
 ## 2. Learning objectives
@@ -72,9 +72,9 @@
 
 **Explain.** Why must the circuit be closed? Why is a metal a conductor? (G9) Why are bulbs dimmer in series?
 
-## 6. Paper Mode flow (future enhancement)
+## 6. Paper Mode flow for circuits (possible later extension)
 
-> Not part of the hackathon build. What is built: step 7 below (the tap-to-build board) and the solver in §6.1, used by the lesson's Virtual Mode. In the built lesson, each circuit step has a goal (`bench.circuit`: closed, open, test, series) that the solver checks, and Improvised Mode uses self-report checks because the detector has no circuit classes yet (P7-09).
+> Not part of the hackathon build. Paper Mode itself centers on chemistry setups ([COMPUTER-VISION §6](../COMPUTER-VISION.md#6-paper-mode-chemistry-setups-future-enhancement)); this flow describes how drawn circuits could follow later. What is built: step 7 below (the tap-to-build board) and the solver in §6.1, used by the lesson's Virtual Mode. In the built lesson, each circuit step has a goal (`bench.circuit`: closed, open, test, series) that the solver checks, and Improvised Mode uses self-report checks because the detector has no circuit classes yet (P7-09).
 
 1. The student draws on the **grid sheet**: component symbols sit between grid dots, and wires follow grid lines.
 2. The student taps **Scan drawing**. The app finds the four corner markers, straightens the page, and sends the cropped image to the vision AI. The AI returns a JSON netlist.

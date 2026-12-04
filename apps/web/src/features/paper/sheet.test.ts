@@ -3,7 +3,7 @@ import { AR } from '../../vendor/js-aruco2/aruco.js'
 import {
   CORNERS,
   PAPER_SHEET,
-  circuitGridSvg,
+  setupSheetSvg,
   cornerForId,
   gridDots,
   markerCells,
@@ -79,7 +79,7 @@ describe('Paper Mode sheet config (P7-02)', () => {
   })
 
   it('renders an A4 portrait SVG whose marker rects match the dictionary bits', () => {
-    const svg = circuitGridSvg(text)
+    const svg = setupSheetSvg(text)
     expect(svg).toContain('width="210mm" height="297mm"')
     expect(svg).toContain('Grid &lt;1&gt; &amp; co')
     expect((svg.match(/<circle /g) ?? []).length).toBe(gridDots().length)

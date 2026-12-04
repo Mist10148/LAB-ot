@@ -41,7 +41,7 @@ export function PaperScan({
   onFallback,
   decode = decodeImageFile,
 }: {
-  /** Open the digital circuit board instead (offline alternative). */
+  /** Show the offline setup checklist instead (no printer or camera needed). */
   onFallback: () => void
   /** Injectable for tests; defaults to decoding with the browser. */
   decode?: (file: File) => Promise<PixelImage>

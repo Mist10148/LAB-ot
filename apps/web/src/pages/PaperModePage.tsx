@@ -6,28 +6,27 @@ import { Card } from '@/components/ui/card'
 import { PageHeader } from '@/components/ui/page'
 import { NotFoundCard } from '@/components/NotFoundCard'
 import { getLesson, tr } from '@/content'
-import { CircuitBuilder } from '@/features/circuits/CircuitBuilder'
 import { PaperScan } from '@/features/paper/PaperScan'
 import { PAPER_LESSON_IDS, PAPER_SHEET_PARAM } from '@/features/paper/lessons'
 import { useSettings } from '@/lib/settings'
 
 /**
- * Paper Mode preview for the simple-circuits lesson (P7-02, P7-03): print the grid, draw,
- * scan and straighten the page. Reading the drawing (P7-04) comes later, so the digital
- * circuit board is offered as the way to test the circuit, and as the offline fallback.
- * Routed only when VITE_FEATURE_PAPER_MODE is on.
+ * Paper Mode preview for chemistry setups (P7-02, P7-03), starting with separating-mixtures:
+ * print the setup sheet, draw the apparatus, scan and straighten the page. Naming the drawn
+ * apparatus (P7-04) comes later, so the lesson's setup checklist is offered to compare
+ * against, and as the offline fallback. Routed only when VITE_FEATURE_PAPER_MODE is on.
  */
 export function PaperModePage() {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
   const { lessonId = '' } = useParams()
   const lesson = getLesson(lessonId)
-  const [board, setBoard] = useState(false)
-  const boardHeading = useRef<HTMLHeadingElement | null>(null)
-  // Move focus to the board when it opens, so keyboard and screen-reader users land on it.
+  const [checklist, setChecklist] = useState(false)
+  const checklistHeading = useRef<HTMLHeadingElement | null>(null)
+  // Move focus to the checklist when it opens, so keyboard and screen-reader users land on it.
   useEffect(() => {
-    if (board) boardHeading.current?.focus()
-  }, [board])
+    if (checklist) checklistHeading.current?.focus()
+  }, [checklist])
 
   if (!lesson || !PAPER_LESSON_IDS.includes(lesson.id)) return <NotFoundCard />
 
@@ -63,21 +62,45 @@ export function PaperModePage() {
               <li>{t('paper.draw2')}</li>
               <li>{t('paper.draw3')}</li>
             </ul>
+            <p className="text-sm text-ink-muted">
+              {t(`paper.lessonHints.${lesson.id}`, { defaultValue: '' })}
+            </p>
           </Card>
         </div>
 
         <Card className="space-y-3">
           <h2 className="text-lg font-bold">{t('paper.step3')}</h2>
-          <PaperScan onFallback={() => setBoard(true)} />
+          <PaperScan onFallback={() => setChecklist(true)} />
         </Card>
       </div>
 
-      {board && (
-        <Card className="space-y-3" aria-labelledby="paper-board-title">
-          <h2 id="paper-board-title" ref={boardHeading} tabIndex={-1} className="text-lg font-bold">
-            {t('paper.boardTitle')}
+      {checklist && (
+        <Card className="space-y-3" aria-labelledby="paper-setup-title">
+          <h2
+            id="paper-setup-title"
+            ref={checklistHeading}
+            tabIndex={-1}
+            className="text-lg font-bold"
+          >
+            {t('paper.setupTitle')}
           </h2>
-          <CircuitBuilder storeKey={`paper-${lesson.id}`} />
+          <p>{t('paper.setupIntro')}</p>
+          <ul className="space-y-2">
+            {lesson.materials.map((m) => (
+              <li key={m.id}>
+                <label className="flex items-start gap-2">
+                  <input type="checkbox" className="mt-1 size-4" />
+                  <span>{tr(m.name, locale)}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+          <Link
+            to={`/lessons/${lesson.id}`}
+            className="inline-block font-semibold text-accent-ink underline"
+          >
+            {t('paper.setupStart')}
+          </Link>
         </Card>
       )}
     </div>

@@ -14,6 +14,6 @@ export const flags = {
   webxr: on(import.meta.env.VITE_FEATURE_WEBXR, true),
   /** Teacher lesson builder (P7-16). */
   lessonBuilder: on(import.meta.env.VITE_FEATURE_LESSON_BUILDER, true),
-  /** Paper Mode preview: printable circuit grid and page scan (P7-02, P7-03). Unfinished, so off by default. */
+  /** Paper Mode preview: printable lab setup sheet and page scan (P7-02, P7-03). Unfinished, so off by default. */
   paperMode: on(import.meta.env.VITE_FEATURE_PAPER_MODE, false),
 } as const

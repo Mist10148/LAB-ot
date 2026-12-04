@@ -30,7 +30,7 @@ function chooseFile() {
 }
 
 describe('PaperScan', () => {
-  it('explains a failed scan, never shows success, and offers the board', slow, async () => {
+  it('explains a failed scan, never shows success, and offers the checklist', slow, async () => {
     const onFallback = vi.fn()
     const photo = syntheticPhoto({ ...tilted, cover: ['tl'] })
     render(<PaperScan onFallback={onFallback} decode={async () => photo} />)
@@ -39,7 +39,7 @@ describe('PaperScan', () => {
     expect(alert).toHaveTextContent('The page was not scanned')
     expect(alert).toHaveTextContent('Only 3 of 4 corner squares were found. Missing: top left.')
     expect(screen.queryByText('All four corners found')).not.toBeInTheDocument()
-    fireEvent.click(screen.getAllByRole('button', { name: 'Use the digital circuit board' })[0])
+    fireEvent.click(screen.getAllByRole('button', { name: 'Show the setup checklist' })[0])
     expect(onFallback).toHaveBeenCalledTimes(1)
   })
 
@@ -53,7 +53,7 @@ describe('PaperScan', () => {
       await screen.findByText('All four corners found', {}, { timeout: 10000 }),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('img', { name: 'Straightened photo of the circuit grid' }),
+      screen.getByRole('img', { name: 'Straightened photo of the setup sheet' }),
     ).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
@@ -71,7 +71,7 @@ describe('PaperScan', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('That photo could not be opened.')
   })
 
-  it('offers the photo picker and the board when there is no camera', async () => {
+  it('offers the photo picker when there is no camera', async () => {
     // jsdom has no navigator.mediaDevices, like a browser without camera support.
     render(<PaperScan onFallback={() => {}} />)
     fireEvent.click(screen.getByRole('button', { name: 'Use the camera' }))
@@ -113,20 +113,29 @@ describe('PaperModePage', () => {
     return render(<RouterProvider router={router} />)
   }
 
-  it('links to the printable grid and opens the offline circuit board', () => {
-    renderAt('/lessons/simple-circuits/paper')
-    expect(screen.getByRole('link', { name: 'Open the printable circuit grid' })).toHaveAttribute(
+  it('links to the setup sheet and opens the offline setup checklist', () => {
+    renderAt('/lessons/separating-mixtures/paper')
+    expect(screen.getByRole('link', { name: 'Open the printable setup sheet' })).toHaveAttribute(
       'href',
-      '/print?sheet=circuit-grid',
+      '/print?sheet=lab-setup',
     )
-    expect(screen.queryByRole('heading', { name: 'Digital circuit board' })).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Use the digital circuit board' }))
-    expect(screen.getByRole('heading', { name: 'Digital circuit board' })).toHaveFocus()
-    expect(screen.getByRole('radio', { name: 'Battery' })).toBeInTheDocument()
+    expect(
+      screen.getByText(/draw Cup A pouring into the funnel lined with cloth/),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Setup checklist' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Show the setup checklist' }))
+    expect(screen.getByRole('heading', { name: 'Setup checklist' })).toHaveFocus()
+    const funnel = screen.getByRole('checkbox', { name: /Funnel/ })
+    fireEvent.click(funnel)
+    expect(funnel).toBeChecked()
+    expect(screen.getByRole('link', { name: 'Do the lesson with real materials' })).toHaveAttribute(
+      'href',
+      '/lessons/separating-mixtures',
+    )
   })
 
   it('is not offered for lessons without Paper Mode', () => {
-    renderAt('/lessons/red-cabbage-ph/paper')
+    renderAt('/lessons/simple-circuits/paper')
     expect(screen.queryByText('Paper Mode (preview)')).not.toBeInTheDocument()
   })
 })

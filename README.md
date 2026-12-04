@@ -71,7 +71,7 @@ A safe, cheap chemistry experiment that uses calamansi, vinegar, water, baking s
 
 Also built: **simple electric circuits** with real cells and foil (Improvised) or the circuit board (Virtual). → [docs/modules/simple-circuits.md](docs/modules/simple-circuits.md)
 
-**Future enhancement: Paper Mode**, where a drawn setup becomes an AR simulation over the paper.
+**Future enhancement: Paper Mode**, where a drawn lab setup is labelled and checked in AR over the paper.
 
 ### Screenshots
 

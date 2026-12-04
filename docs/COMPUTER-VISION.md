@@ -174,48 +174,55 @@ The lesson file stores Lab reference values for each color band (see [modules/re
 
 ---
 
-## 6. Paper Mode (circuit diagrams) — future enhancement
+## 6. Paper Mode (chemistry setups, future enhancement)
 
 ### 6.1 Pipeline
 
+Paper Mode centers on chemistry setups, like the rest of LAB-ot. Students draw the apparatus setup for a lesson on a printed sheet, and the app names each piece, checks how it is arranged, and shows the result over the paper. The first lesson is separating-mixtures (decanting, filtering through cloth, evaporating in the sun).
+
 ```mermaid
 flowchart LR
-    A[Photo of drawing on grid template] --> B[Rectify page via corner markers]
-    B --> C[Vision LLM: return JSON netlist]
-    C --> D[Validate schema + sanity rules]
-    D --> E[Show editable diagram to student]
-    E -->|Student confirms / fixes| F[DC solver - Modified Nodal Analysis]
-    F --> G[AR overlay on paper: bulb lit, current arrows]
+    A[Photo of drawing on setup sheet] --> B[Rectify page via corner markers]
+    B --> C[Vision LLM: return JSON list of apparatus]
+    C --> D[Validate schema against the lesson's materials]
+    D --> E[Show editable labelled setup to student]
+    E -->|Student confirms / fixes| F[Setup check: lesson rules]
+    F --> G[AR overlay on paper: labels, flow arrows, warnings]
 ```
 
-- **Why an LLM for netlists:** research systems detect components well but often fail to recover wire connections from hand drawings [R50]. Using a vision LLM with a strict JSON schema, plus **student confirmation**, is faster to build and more reliable for small school circuits.
-- **Grid template:** a printable sheet with dot-grid terminals and four ArUco corner markers. Drawing on the grid makes connections clear, and the markers let us correct the page's perspective and anchor the AR overlay.
-- **Netlist schema:**
+- **Why chemistry setups:** most LAB-ot lessons are chemistry (pH indicator, gas from a reaction, solubility, separating mixtures), and drawing a labelled apparatus setup is a familiar school task. Drawing first lets a group plan the setup and catch arrangement or safety mistakes before handling real materials.
+- **Why an LLM for recognition:** hand-drawn apparatus vary a lot, while each lesson needs only a small, known set of items. A vision LLM with a strict JSON schema whose apparatus types come from the lesson's materials, plus **student confirmation**, is faster to build than a custom sketch detector and keeps the student in control.
+- **Setup sheet:** a printable A4 sheet with a light dot grid (for proportions and positions) and four ArUco corner markers. The markers let us correct the page's perspective, measure positions in millimetres, and anchor the AR overlay.
+- **Setup schema (planned):**
   ```json
-  { "components": [
-      { "id": "B1", "type": "battery", "value": 3.0, "a": "n1", "b": "n0" },
-      { "id": "S1", "type": "switch", "state": "closed", "a": "n1", "b": "n2" },
-      { "id": "L1", "type": "bulb", "resistance": 10, "a": "n2", "b": "n0" }
-  ] }
+  { "apparatus": [
+      { "id": "A", "type": "container_clear", "label": "Cup A", "box": [30, 60, 40, 50] },
+      { "id": "F", "type": "funnel", "box": [100, 90, 40, 35] },
+      { "id": "C", "type": "cloth", "inside": "F" },
+      { "id": "B", "type": "container_clear", "label": "Cup B", "box": [100, 130, 40, 50] }
+    ],
+    "flows": [ { "from": "A", "to": "F" }, { "from": "F", "to": "B" } ] }
   ```
-- **Solver:** a small Modified Nodal Analysis solver (resistors, ideal sources, switches; Gaussian elimination) in TypeScript [R51]. It detects **open circuits** (no current) and **short circuits** (near-zero resistance across a source).
-- **Offline fallback:** students build the netlist by tapping components on the grid (no AI needed).
+  Positions are in millimetres on the straightened sheet.
+- **Setup check (planned):** a few rules per lesson, run on the confirmed setup. For separating-mixtures: the cloth lines the funnel, the funnel sits above the receiving cup, every flow ends in a container, and evaporation uses the sun, not a flame.
+- **Offline fallback (built):** a setup checklist made from the lesson's materials, and the guided lesson itself. Neither needs a printer, a camera or AI.
+- **Circuits:** the simple-circuits lesson keeps its tap-to-build circuit board and Modified Nodal Analysis DC solver [R51] (PRD §9.7). Drawing circuit diagrams on paper is only a possible later extension (FR-65); recovering wire connections from hand drawings is the hard part [R50].
 
-### 6.2 Built so far: printed grid and page scan (P7-02, P7-03)
+### 6.2 Built so far: printed setup sheet and page scan (P7-02, P7-03)
 
-Behind `VITE_FEATURE_PAPER_MODE` (off by default), the simple-circuits lesson links to `/lessons/simple-circuits/paper`.
+Behind `VITE_FEATURE_PAPER_MODE` (off by default), the separating-mixtures lesson links to `/lessons/separating-mixtures/paper`.
 
 | Part | Implementation |
 |------|----------------|
 | Sheet | `features/paper/sheet.ts` is the only definition of the sheet: A4 portrait, dot grid 17 × 20 at 10 mm, and four `ARUCO_MIP_36h12` markers with IDs 0 (top left), 1 (top right), 2 (bottom right) and 3 (bottom left), each a 24 mm black square 10 mm from the page edges. The renderer and the detector both load this dictionary and these IDs, so print and scan cannot drift apart. |
-| Printing | `/print?sheet=circuit-grid` prints the sheet at A4 portrait, 100%, with drawing guidance in English or Filipino. `scripts/export-print.mjs` writes the English copy to `docs/print/circuit-grid.svg`. |
+| Printing | `/print?sheet=lab-setup` prints the sheet at A4 portrait, 100%, with drawing guidance in English or Filipino. `scripts/export-print.mjs` writes the English copy to `docs/print/lab-setup.svg`, using the same strings as the app. |
 | Detection | Marker detection uses js-aruco2 2.0.0 (MIT), vendored as ES modules in `src/vendor/js-aruco2/` because the npm package does not build with Vite 8. Only the detector and its image routines are included. |
 | Scan | Rear camera (one still frame, up to 1600 px) or a chosen photo. All four markers are required. A least-squares homography is fitted to their 16 corners (`features/paper/homography.ts`). The scan fails unless the RMS corner error is at most 6% of the marker side (minimum 1.5 px), the page outline is convex and not mirrored, and the page fills at least 8% of the photo. |
 | Rectify | Bilinear warp of the page to 3 px/mm (630 × 891), cropped to the sheet, shown as a preview with retry and recapture. |
-| Failure | The app names the missing corners or says the page looks bent, blurred or too far, explains how to reposition the page, and offers the digital circuit board as the offline alternative. It never shows a failed scan as successful. |
+| Failure | The app names the missing corners or says the page looks bent, blurred or too far, explains how to reposition the page, and offers the setup checklist as the offline alternative. It never shows a failed scan as successful. |
 | Privacy | Frames and photos are processed in memory on the device. Nothing is stored or sent, and camera tracks stop after each capture and when the view closes. |
 
-**Evidence so far:** unit tests with synthetic photos (tilted, upside down, a covered corner, blank, mirrored, inconsistent and too-small pages) and a local check that scanned three Chromium-rendered photos of the real printable SVG (tilted, upside down, angled and far), all with a fit error under 1 px. **Not yet done:** a real phone camera, a printed sheet, real lighting and hand-drawn content. Reading the drawing (P7-04), the editable diagram (P7-05) and the AR overlay (P7-07) are not built.
+**Evidence so far:** unit tests with synthetic photos (tilted, upside down, a covered corner, blank, mirrored, inconsistent and too-small pages) and a local check that scanned three Chromium-rendered photos of the real printable SVG (tilted, upside down, angled and far), all with a fit error under 1 px. **Not yet done:** a real phone camera, a printed sheet, real lighting and hand-drawn content. Naming the drawn apparatus (P7-04), the editable labelled setup with its setup check (P7-05) and the AR overlay (P7-07) are not built.
 
 ---
 

@@ -11,10 +11,10 @@ import { PAPER_SHEET_PARAM } from '@/features/paper/lessons'
 import { flags } from '@/lib/flags'
 import { useSettings } from '@/lib/settings'
 
-/** Select value for the circuit grid (lesson ids never start with "@"). */
-const GRID_OPTION = '@circuit-grid'
+/** Select value for the Paper Mode setup sheet (lesson ids never start with "@"). */
+const SHEET_OPTION = '@lab-setup'
 
-/** Printable colour reference mats (P2-12) and, behind the Paper Mode flag, the circuit grid (P7-02). */
+/** Printable colour reference mats (P2-12) and, behind the Paper Mode flag, the lab setup sheet (P7-02). */
 export function PrintPage() {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
@@ -22,9 +22,9 @@ export function PrintPage() {
   // Read the registry on render: custom lessons load after this module is imported.
   const withGuide = lessons.filter((l) => l.colorGuide)
   // The URL is the source of truth, so back/forward and kit-guide links work.
-  const isGrid = flags.paperMode && params.get('sheet') === PAPER_SHEET_PARAM
+  const isSheet = flags.paperMode && params.get('sheet') === PAPER_SHEET_PARAM
   const id = params.get('lesson') ?? withGuide[0]?.id ?? ''
-  const lesson = isGrid ? undefined : withGuide.find((l) => l.id === id)
+  const lesson = isSheet ? undefined : withGuide.find((l) => l.id === id)
 
   const matSvg = useMemo(() => {
     if (!lesson?.colorGuide) return ''
@@ -37,15 +37,15 @@ export function PrintPage() {
     })
   }, [lesson, locale, t])
 
-  // The grid needs the marker dictionary, so its code loads only when the grid is chosen.
-  const [gridSvg, setGridSvg] = useState('')
+  // The setup sheet needs the marker dictionary, so its code loads only when it is chosen.
+  const [sheetSvg, setSheetSvg] = useState('')
   useEffect(() => {
-    if (!isGrid) return
+    if (!isSheet) return
     let live = true
-    void import('@/features/paper/sheet').then(({ circuitGridSvg }) => {
+    void import('@/features/paper/sheet').then(({ setupSheetSvg }) => {
       if (!live) return
-      setGridSvg(
-        circuitGridSvg({
+      setSheetSvg(
+        setupSheetSvg({
           title: t('paper.sheetTitle'),
           steps: [t('paper.draw1'), t('paper.draw2'), t('paper.draw3')],
           footer: t('paper.sheetFooter'),
@@ -55,24 +55,24 @@ export function PrintPage() {
     return () => {
       live = false
     }
-  }, [isGrid, t])
-  const svg = isGrid ? gridSvg : matSvg
+  }, [isSheet, t])
+  const svg = isSheet ? sheetSvg : matSvg
 
-  // A4 with no margins while this page is open: landscape mats, portrait grid.
+  // A4 with no margins while this page is open: landscape mats, portrait setup sheet.
   useEffect(() => {
     const style = document.createElement('style')
-    style.textContent = isGrid
+    style.textContent = isSheet
       ? '@page { size: A4 portrait; margin: 0 } @media print { .print-sheet svg { width: 210mm; height: 297mm } }'
       : '@page { size: A4 landscape; margin: 0 } @media print { .print-sheet svg { width: 297mm; height: 210mm } }'
     document.head.appendChild(style)
     return () => style.remove()
-  }, [isGrid])
+  }, [isSheet])
 
   function download() {
     const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
     const a = Object.assign(document.createElement('a'), {
       href: url,
-      download: isGrid ? `lab-ot-${PAPER_SHEET_PARAM}.svg` : `lab-ot-${id}-reference-mat.svg`,
+      download: isSheet ? `lab-ot-${PAPER_SHEET_PARAM}.svg` : `lab-ot-${id}-reference-mat.svg`,
     })
     a.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
@@ -85,8 +85,8 @@ export function PrintPage() {
     <div className="space-y-6">
       <div className="no-print space-y-4">
         <PageHeader
-          title={t(isGrid ? 'paper.printTitle' : 'print.title')}
-          subtitle={t(isGrid ? 'paper.printSubtitle' : 'print.subtitle')}
+          title={t(isSheet ? 'paper.printTitle' : 'print.title')}
+          subtitle={t(isSheet ? 'paper.printSubtitle' : 'print.subtitle')}
           actions={
             <>
               <Button size="sm" variant="outline" onClick={download} disabled={!svg}>
@@ -101,10 +101,10 @@ export function PrintPage() {
         {withGuide.length + (flags.paperMode ? 1 : 0) > 1 && (
           <select
             className="min-h-12 rounded-xl border border-line bg-surface px-3"
-            value={isGrid ? GRID_OPTION : id}
+            value={isSheet ? SHEET_OPTION : id}
             onChange={(e) => {
               const v = e.target.value
-              setParams(v === GRID_OPTION ? { sheet: PAPER_SHEET_PARAM } : { lesson: v }, {
+              setParams(v === SHEET_OPTION ? { sheet: PAPER_SHEET_PARAM } : { lesson: v }, {
                 replace: true,
               })
             }}
@@ -115,17 +115,17 @@ export function PrintPage() {
                 {tr(l.title, locale)}
               </option>
             ))}
-            {flags.paperMode && <option value={GRID_OPTION}>{t('paper.printOption')}</option>}
+            {flags.paperMode && <option value={SHEET_OPTION}>{t('paper.printOption')}</option>}
           </select>
         )}
         <ol className="list-decimal space-y-1 pl-5 text-sm text-ink-muted">
-          <li>{t(isGrid ? 'paper.printStep1' : 'print.step1')}</li>
-          <li>{t(isGrid ? 'paper.printStep2' : 'print.step2')}</li>
-          <li>{t(isGrid ? 'paper.printStep3' : 'print.step3')}</li>
+          <li>{t(isSheet ? 'paper.printStep1' : 'print.step1')}</li>
+          <li>{t(isSheet ? 'paper.printStep2' : 'print.step2')}</li>
+          <li>{t(isSheet ? 'paper.printStep3' : 'print.step3')}</li>
         </ol>
       </div>
       <Card className="print-sheet overflow-hidden bg-white p-2 print:border-0 print:p-0 print:shadow-none">
-        {/* Generated locally; all text is escaped in referenceMatSvg and circuitGridSvg. */}
+        {/* Generated locally; all text is escaped in referenceMatSvg and setupSheetSvg. */}
         <div className="[&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />
       </Card>
     </div>
