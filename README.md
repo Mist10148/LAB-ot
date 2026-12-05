@@ -62,7 +62,8 @@ Improvised Mode gives the most authentic hands-on practice, Mixed Reality keeps 
 - **Printables:** a low-cost kit guide and an A4 colour reference mat generated from the lesson.
 - **Works on phone, tablet and desktop**, with a warm "sunrise" light theme and an indigo-night dark theme.
 - **Seven guided lessons:** red-cabbage pH indicator, baking soda balloon, dissolving sugar (fair test), separating mixtures, properties of magnets, refraction, and **simple circuits** (with a tap-to-build circuit board and a DC solver that lights bulbs and flags short circuits).
-- **Virtual bench camera overlay:** see the 3D bench over a live camera on phones without supported surface-tracked AR. This overlay stays fixed on the screen; compatible phones can use WebXR to place the bench on a surface.
+- **Virtual bench camera overlay:** see the 3D bench over a live camera on phones without supported surface-tracked AR. With the printed reference mat in view, the bench stands on the mat and follows it as the phone moves; compatible phones can also use WebXR to place the bench on a surface.
+- **A bench that looks and behaves like the real thing:** clear cups, jars, bottles and glassware at their real sizes, liquids at the level their volume reaches, and colours, fizz and a filling balloon that only a rules engine decides, the same in 2D and 3D. → [docs/BENCH-ART.md](docs/BENCH-ART.md)
 - **Built for Philippine classrooms:** one phone per group, offline-first, low-end Android, Filipino and English, and a low-cost kit guide.
 
 ### Main module: red-cabbage pH indicator
@@ -80,6 +81,8 @@ Also built: **simple electric circuits** with real cells and foil (Improvised) o
 | <img src="docs/img/home.png" width="220" alt="Home screen: What can we do with what we have?"> | <img src="docs/img/finder-safety.png" width="220" alt="Experiment Finder warning that bleach and vinegar make chlorine gas"> | <img src="docs/img/never-mix.png" width="220" alt="Never Mix mini-game explaining a safe pair"> |
 | **Limited Kit Challenge** | **Mission path** | **Teacher dashboard** |
 | <img src="docs/img/kit-challenge.png" width="220" alt="Weekly Limited Kit Challenge with its household kit"> | <img src="docs/img/missions.png" width="220" alt="Branching mission path of lessons"> | <img src="docs/img/teacher.png" width="220" alt="Teacher dashboard with demo group scores"> |
+
+<img src="docs/images/bench/lesson-3d-desktop.png" width="540" alt="The 3D virtual bench: five clear cups of red cabbage indicator turned pink-red, purple, blue and blue-green, each labelled with its colour's name">
 
 Captured from the production build at phone size with `node apps/web/scripts/screenshots.mjs`.
 
@@ -158,7 +161,7 @@ The camera and WebXR need **HTTPS** or `localhost`. To test on a phone, deploy a
 ### Try it without materials
 
 1. **Find** → open "Add items the camera can't see" → tick *Clear cup or glass*, *Red cabbage (extract)*, *Vinegar*, *Baking soda*, and *Clean water*. The red-cabbage lesson appears under **Ready now**, and **Get one more thing** shows which item unlocks more.
-2. Start it in **Virtual** mode, pick a liquid, and tap a 3D cup to "pour".
+2. Start it in **Virtual** mode, pick a liquid, and drag its bottle over a cup (or tap the cup) to pour.
 3. **Teacher** → **Load demo data** to see the dashboard with eight sample groups.
 4. **Missions** → follow the path; after the lesson, the bug hunt "Lina's messy table" unlocks. **Badges** shows medals, the colour journal and science days.
 5. **Games** → play *Safe or Not?* or *Colour Detective*; **Missions** → choose this week's quests; **Almanac** shows the materials you have found.
@@ -238,13 +241,13 @@ Start at the [documentation index](docs/README.md) for the recommended reading o
 | P2 Computer vision (in-browser YOLO, AR labels; COCO bootstrap model) | 🟨 Implemented · custom model, ArUco print markers and device evaluation pending (INT8 trial: [ml/README](ml/README.md)) |
 | P3 Lesson engine, **7 lessons**, **Experiment Finder** (26 experiments) with dangerous-combination check | 🟨 Implemented · ArUco localization, real-extract calibration and offline phone completion pending |
 | P4 AI Lab Guide (Edge Function, chat, voice, hint ladder, offline hints, second opinion, eval set) | 🟨 Implemented · fixture shortfall, live AI and phone voice evaluation pending |
-| P5 Virtual Mode and fill the gap (R3F, WebXR) | 🟨 Implemented · marker mat anchoring and real-device WebXR validation pending |
+| P5 Virtual Mode and fill the gap (R3F, WebXR, marker-mat anchoring, reaction engine, real-size bench art in 2D and 3D) | 🟨 Implemented · real-device WebXR and mat validation pending |
 | P6 Assessment, sync, server score recompute, teacher sign-in, classes, assignments, live dashboard | 🟨 Implemented (incl. Background Sync) · live Supabase classroom flows pending |
 | P7 Stretch: simple circuits (with LED), Challenge Mode (quests, Limited Kit, Never Mix, almanac), lesson builder (text, materials, AI options), kit guide | 🟨 Mostly done · circuit detector classes pending; Paper Mode is a preview behind a flag |
-| P8 Quality: three code audits (121 logged fixes, see [BUGFIX-LOG](docs/BUGFIX-LOG.md)), accessibility, e2e under CSP incl. fake camera, 2D bench with automatic fallback, graphics settings, direct manipulation in AR | 🟨 Partly done · device and field evaluations pending |
+| P8 Quality: four code audits (139 logged fixes, see [BUGFIX-LOG](docs/BUGFIX-LOG.md)), accessibility, e2e under CSP incl. fake camera and a printed-mat camera, 2D bench with automatic fallback, graphics settings, direct manipulation in AR, bench art with a gallery, visual snapshots and frame-rate checks ([BENCH-ART](docs/BENCH-ART.md)), Lighthouse | 🟨 Partly done · device and field evaluations pending |
 | P9 APK, release, submission | ⬜ Planned |
 
-[CI run 47143250912](https://github.com/Mist10148/sinag-lab/actions/runs/47143250912) passed on commit `96576bda64ca23760e6924d3882b6a74cc5c0f52`: 332 Vitest tests in 45 files, 45 Playwright executions, lesson validation, generated-file freshness, formatting, type checks, lint, production build, secret scan and Deno checks. It validated 40 AI fixture payloads without calling a model. At the last local run of this revision (5 December 2026): **536 Vitest tests in 70 files** and **26 Playwright cases (78 executions on phone, tablet and desktop)**, including a full virtual lesson on the 2D bench with WebGL disabled, a WebGL context-loss fallback, and dragging a bottle to pour in 3D. The synthetic camera and blocked service workers do not establish physical-camera or offline PWA completion.
+[CI run 47143250912](https://github.com/Mist10148/sinag-lab/actions/runs/47143250912) passed on commit `96576bda64ca23760e6924d3882b6a74cc5c0f52`: 332 Vitest tests in 45 files, 45 Playwright executions, lesson validation, generated-file freshness, formatting, type checks, lint, production build, secret scan and Deno checks. It validated 40 AI fixture payloads without calling a model. At the last local run of this revision (5 December 2026): **617 Vitest tests in 85 files** and **27 Playwright cases (81 executions on phone, tablet and desktop)**, plus 12 bench snapshots and 2 frame-rate checks (`npm run test:visual`), including a full virtual lesson on the 2D bench with WebGL disabled, a WebGL context-loss fallback, and dragging a bottle to pour in 3D. The synthetic camera and blocked service workers do not establish physical-camera or offline PWA completion.
 
 Details: [docs/PHASE-TASKS.md](docs/PHASE-TASKS.md#build-status)
 
