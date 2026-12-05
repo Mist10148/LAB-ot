@@ -14,6 +14,12 @@ export type PourVia = 'drag' | 'tilt' | 'tap' | 'button'
 
 /** A near miss closer than this (mm) beyond the rim still pours: a gentle snap. */
 export const SNAP_MM = 8
+/**
+ * How long a tipped spout must stay over the same mouth before it pours, ms. Real
+ * pouring takes a moment, and it stops a source dragged past cup A to cup B from
+ * pouring into A on the way.
+ */
+export const DWELL_MS = 250
 /** The pour zone reaches this far above the rim, mm. */
 export const ZONE_HEIGHT_MM = 120
 
@@ -185,7 +191,8 @@ export interface HeldPose {
  * steers (the item's spout, mm on the tray); it decides the lean, the target and when
  * the pour happens:
  * - the item leans towards the nearest target as its spout comes near, and reaches the
- *   pour angle just as the spout enters that target's pour zone; it then pours once;
+ *   pour angle just as the spout enters that target's pour zone; once the spout has
+ *   stayed there for `DWELL_MS`, it pours (once per target);
  * - on release, a spout still leaning towards a target that has not poured yet pours if
  *   it is within the snap distance of the zone (a near miss still counts).
  */
@@ -198,12 +205,27 @@ export class PourDrag {
   target: string | null = null
   private poured = new Set<string>()
 
+  private dwell: { target: string; timer: ReturnType<typeof setTimeout> | null } | null = null
+
   constructor(
     private targets: () => readonly Target[],
     private request: RequestPour,
     /** Height of a source item's spout above its base when upright, mm. */
     private itemHeight: (sourceId: string) => number,
+    /** How long the spout must stay over a mouth before it pours (0: at once). */
+    private dwellMs = DWELL_MS,
   ) {}
+
+  private clearDwell() {
+    if (this.dwell?.timer) clearTimeout(this.dwell.timer)
+    this.dwell = null
+  }
+
+  private pourNow(id: string, via: 'tilt' | 'drag') {
+    if (!this.source || this.poured.has(id)) return
+    this.poured.add(id)
+    this.request(this.source, id, via)
+  }
 
   get active() {
     return this.source !== null
@@ -231,19 +253,36 @@ export class PourDrag {
     this.tilt = lean.tilt
     const hit = resolvePourTarget(this.spoutPoint(), this.tilt, this.targets())
     this.target = hit?.id ?? null
-    if (hit && !this.poured.has(hit.id)) {
-      this.poured.add(hit.id)
-      this.request(this.source, hit.id, 'tilt')
+    if (!hit || this.poured.has(hit.id)) {
+      if (this.dwell && this.dwell.target !== hit?.id) this.clearDwell()
+      return
+    }
+    if (this.dwellMs <= 0) return this.pourNow(hit.id, 'tilt')
+    if (this.dwell?.target === hit.id) return
+    this.clearDwell()
+    const id = hit.id
+    this.dwell = {
+      target: id,
+      timer: setTimeout(() => {
+        // Still tipped over the same mouth: pour.
+        if (this.target === id) this.pourNow(id, 'tilt')
+        this.dwell = null
+        this.onChange?.()
+      }, this.dwellMs),
     }
   }
 
+  /** Called after a dwell pour, so a bench can redraw. */
+  onChange?: () => void
+
   end() {
+    this.clearDwell()
     const src = this.source
     if (src) {
       const lean = leanTowards(this.at, this.targets())
       const t = lean.target
       if (t && !this.poured.has(t.id) && lean.distance <= pourZone(t).radius + SNAP_MM)
-        this.request(src, t.id, 'drag')
+        this.pourNow(t.id, 'drag')
     }
     this.source = null
     this.tilt = 0

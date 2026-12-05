@@ -97,6 +97,7 @@ describe('PourDrag (P8-29)', () => {
       () => [A, B],
       (s, v, via) => calls.push([s, v, via]),
       () => 205,
+      0,
     )
     return { calls, drag }
   }
@@ -142,5 +143,22 @@ describe('PourDrag (P8-29)', () => {
     expect(pose.tilt).toBeGreaterThan(POUR_TILT_DEG)
     const spoutY = pose.y + 102.5 + Math.cos((pose.tilt * Math.PI) / 180) * 102.5
     expect(spoutY).toBeGreaterThan(rimY(cup))
+  })
+
+  it('pours only after the spout rests over a mouth, so passing over a cup does not pour', () => {
+    vi.useFakeTimers()
+    const calls: string[] = []
+    const drag = new PourDrag(
+      () => [A, B],
+      (_s, v) => calls.push(v),
+      () => 205,
+    )
+    drag.begin('vinegar', { x: -200, z: 0 })
+    for (const x of [-100, 0, 55, 110]) drag.move({ x, z: 0 }) // passes A on the way to B
+    expect(calls).toEqual([])
+    vi.advanceTimersByTime(300)
+    expect(calls).toEqual(['B'])
+    drag.end()
+    vi.useRealTimers()
   })
 })
