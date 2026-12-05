@@ -4,8 +4,9 @@
  * and the 2D bench never import three.js; the 3D bench is a lazy chunk.
  * Spec: docs/plans/bench-modes-graphics-ar.md, ARCHITECTURE §7
  */
-import { lazy, Suspense, useEffect, useMemo } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { Segmented } from '@/components/ui/segmented'
 import { lazyRetry } from '@/app/lazyRetry'
 import { useCapabilities } from '@/lib/capabilities'
@@ -18,6 +19,17 @@ import { useBenchPour, type BenchProps } from './bench-shared'
 const VirtualBench = lazy(
   lazyRetry(() => import('./VirtualBench').then((m) => ({ default: m.VirtualBench }))),
 )
+
+/**
+ * Set once 3D has failed on this page (render error, chunk that would not load, canvas
+ * that could not be created, lost WebGL context): the rest of the session stays in 2D
+ * instead of failing again on every step (P8-16).
+ */
+let failedThisSession = false
+/** For tests. */
+export const resetBenchFailure = () => {
+  failedThisSession = false
+}
 
 export interface BenchHostProps extends BenchProps {
   cameraOverlay: boolean
@@ -34,7 +46,12 @@ export function Bench(props: BenchHostProps) {
   const update = useSettings((s) => s.update)
   const webgl = useCapabilities((s) => s.webgl)
   const device = useMemo(() => readDevice(webgl), [webgl])
-  const view = chooseBenchView(benchView, graphics, device)
+  const [failed, setFailed] = useState(failedThisSession)
+  const fail = () => {
+    failedThisSession = true
+    setFailed(true)
+  }
+  const view = failed ? '2d' : chooseBenchView(benchView, graphics, device)
   const pour = useBenchPour(props)
   const { cameraOverlay, onCameraOverlayChange } = props
 
@@ -45,7 +62,15 @@ export function Bench(props: BenchHostProps) {
 
   return (
     <div className="space-y-2" data-bench-view={view}>
-      {webgl && (
+      {failed && (
+        <p
+          role="status"
+          className="rounded-xl bg-sun-50 px-3 py-2 text-sm font-semibold text-ink dark:bg-sun-950/40"
+        >
+          {t('player.bench3dFailed')}
+        </p>
+      )}
+      {webgl && !failed && (
         <div className="flex items-center justify-end gap-2">
           <span id="bench-view-label" className="text-sm font-semibold text-ink-soft">
             {t('player.benchView')}
@@ -65,15 +90,17 @@ export function Bench(props: BenchHostProps) {
       {view === '2d' ? (
         <Bench2D {...props} pour={pour} interaction={interaction} />
       ) : (
-        <Suspense
-          fallback={
-            <div className="grid h-64 place-items-center rounded-2xl bg-surface-2 text-ink-soft">
-              {t('player.benchLoading')}
-            </div>
-          }
-        >
-          <VirtualBench {...props} pour={pour} />
-        </Suspense>
+        <ErrorBoundary fallback={null} onError={fail}>
+          <Suspense
+            fallback={
+              <div className="grid h-64 place-items-center rounded-2xl bg-surface-2 text-ink-soft">
+                {t('player.benchLoading')}
+              </div>
+            }
+          >
+            <VirtualBench {...props} pour={pour} onFailure={fail} />
+          </Suspense>
+        </ErrorBoundary>
       )}
     </div>
   )

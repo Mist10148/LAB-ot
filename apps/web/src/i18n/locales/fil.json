@@ -176,6 +176,7 @@
     "white_too_dark": "Nasa anino ang puting papel. Lumipat sa mas maliwanag na lugar.",
     "white_too_bright": "Masyadong maliwanag ang puting papel (silaw). Ikiling ang phone o lumayo sa direktang ilaw.",
     "white_tinted": "Mukhang may kulay ang puting papel. Gumamit ng payak na puting papel at iwasan ang dilaw o may kulay na ilaw.",
+    "bench3dFailed": "Hindi gumagana ang 3D sa device na ito, kaya 2D ang ipinapakita.",
     "benchView": "Tanaw ng mesa",
     "bench2dLabel": "Mesa ng lab (2D). Hilahin ang bote sa ibabaw ng baso at bitawan para ibuhos, o pindutin ang bote at saka ang baso.",
     "bottle": "Bote",

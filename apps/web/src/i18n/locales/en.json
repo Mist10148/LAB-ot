@@ -176,6 +176,7 @@
     "white_too_dark": "The white paper is in shadow. Move to brighter light.",
     "white_too_bright": "The white paper is too bright (glare). Tilt the phone or move away from direct light.",
     "white_tinted": "The white paper looks coloured. Use plain white paper and avoid yellow or coloured light.",
+    "bench3dFailed": "3D isn't available on this device, showing 2D.",
     "benchView": "Bench view",
     "bench2dLabel": "Lab bench (2D). Drag a bottle over a cup and let go to pour, or tap a bottle and then a cup.",
     "bottle": "Bottle",

@@ -226,7 +226,10 @@ export function VirtualBench({
   onCameraOverlayChange,
   cameraAvailable = true,
   pour: shared,
+  onFailure,
 }: BenchProps & {
+  /** 3D stopped working (WebGL context lost, renderer could not start): show 2D (P8-16). */
+  onFailure?: () => void
   /** Pour state from the bench host, shared with the 2D bench. */
   pour?: BenchPour
   cameraOverlay: boolean
@@ -237,6 +240,10 @@ export function VirtualBench({
   const { t } = useTranslation()
   // VITE_FEATURE_WEBXR=false hides AR even on capable phones.
   const webxrAR = useCapabilities((s) => s.webxrAR) && flags.webxr
+  const onFailureRef = useRef(onFailure)
+  useEffect(() => {
+    onFailureRef.current = onFailure
+  })
   const own = useBenchPour({ sources, onPour, stepId })
   const bench = shared ?? own
   const { pour, lastCup } = bench
@@ -318,7 +325,22 @@ export function VirtualBench({
             aria-label={t('player.camera')}
           />
         )}
-        <Canvas style={{ position: 'relative' }} camera={{ position: [0, 0.4, 0.75], fov: 45 }}>
+        <Canvas
+          style={{ position: 'relative' }}
+          camera={{ position: [0, 0.4, 0.75], fov: 45 }}
+          fallback={<span className="sr-only">{t('player.bench3dFailed')}</span>}
+          onCreated={({ gl }) => {
+            // A GPU reset or memory pressure can drop the context at any time (P8-16).
+            gl.domElement.addEventListener(
+              'webglcontextlost',
+              (e) => {
+                e.preventDefault()
+                onFailureRef.current?.()
+              },
+              { once: true },
+            )
+          }}
+        >
           <XR store={xrStore}>
             {webxrAR ? <Placement controls={arControls}>{scene}</Placement> : scene(true)}
           </XR>
