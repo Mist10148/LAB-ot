@@ -380,7 +380,7 @@ AR **labels** in Improvised mode do not need WebXR. They are 2D boxes drawn over
 | ONNX models and runtime (`/models`, `/ort`) | Runtime cache-first (`sinag-models`, 60 days), not precached, so the first install stays small; both models are cached after first use |
 | 3D bench, WebXR and circuit board | Separate lazy chunks, loaded only when a step needs them |
 | Progress, assessment events | Written to IndexedDB first (Dexie), then synced |
-| Sync | Outbox rows with client UUIDs; ≤ 100 per batch; sessions before events; upsert on UUID; flush on `online`, focus and every 30 s; backoff 15 s × 2ⁿ up to 30 min; after 8 attempts a row moves to a dead-letter store with manual retry in Settings. No Background Sync API (P6-07) |
+| Sync | Outbox rows with client UUIDs; ≤ 100 per batch; sessions before events; upsert on UUID; flush on `online`, focus and every 30 s; backoff 15 s × 2ⁿ up to 30 min; only real rejections count toward 8 attempts (network outages retry after a minute), then a row moves to a dead-letter store that is retried on `online` and from Settings. **Background Sync** (P6-07): the service worker queues outbox upserts that fail for lack of network (Workbox `BackgroundSyncPlugin`, queue `lab-ot-outbox`, kept 24 h) and replays them when the connection returns, even with the app closed on Chromium |
 | Classroom data | Assignments and the class goal are cached in localStorage and refreshed when online |
 | Custom lessons | Dexie `lessons` store, loaded before the first render |
 | Challenge Mode | Computed from local events; never synced |

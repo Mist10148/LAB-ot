@@ -105,6 +105,22 @@ export default defineConfig({
         navigateFallback: '/index.html',
         runtimeCaching: [
           {
+            // Background Sync (P6-07): an outbox upload that fails for lack of network is
+            // queued by the service worker and replayed when the connection returns, even
+            // if the app was closed (Chromium's SyncManager; elsewhere on the next start).
+            // The page's own outbox keeps retrying too; upserts on client UUIDs make the
+            // duplicate harmless.
+            urlPattern: ({ url }) => /\/rest\/v1\/(sessions|events)$/.test(url.pathname),
+            method: 'POST',
+            handler: 'NetworkOnly',
+            options: {
+              backgroundSync: {
+                name: 'lab-ot-outbox',
+                options: { maxRetentionTime: 24 * 60 },
+              },
+            },
+          },
+          {
             urlPattern: ({ url }) => /\/(models|ort)\//.test(url.pathname),
             handler: 'CacheFirst',
             options: {

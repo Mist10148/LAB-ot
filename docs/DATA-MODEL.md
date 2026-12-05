@@ -225,7 +225,7 @@ db.version(3).stores({
    - the `online` event fires,
    - the app regains focus, or
    - every 30 s while online.
-   (Background Sync is not used: it is Chromium-only, and the triggers above cover the classroom case.)
+   The service worker adds **Background Sync** (P6-07): an upsert to `sessions` or `events` that fails for lack of network is queued (Workbox `BackgroundSyncPlugin`, queue `lab-ot-outbox`, kept 24 h) and replayed when the connection returns, even if the app was closed (Chromium's SyncManager; other browsers replay on the next start). The page's outbox keeps retrying as well; upserts on client UUIDs make a double upload harmless.
 3. Only a group that **joined a class** syncs, and only the rows of sessions started in that class (sync never creates an account). Each batch sends **session rows before their events**, and each item is **upserted** using its client UUID, so sending it twice does no harm.
 4. A session re-saved while an upload is in flight bumps its `rev`; the outbox row is deleted only if `rev` is unchanged, so an unsent update is never lost.
 5. If a batch fails, it is retried **session by session**, so one bad session (for example one whose assignment was deleted, which is retried without its `assignment_id`) can't block the others. A failing item is retried with exponential backoff (`nextAttemptAt`); after too many failures it moves to `deadletter`, which Settings shows with a **Retry** button.

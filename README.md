@@ -236,7 +236,7 @@ Start at the [documentation index](docs/README.md) for the recommended reading o
 | P3 Lesson engine, **7 lessons**, **Experiment Finder** (26 experiments) with dangerous-combination check | 🟨 Implemented · ArUco localization, real-extract calibration and offline phone completion pending |
 | P4 AI Lab Guide (Edge Function, chat, voice, hint ladder, offline hints, second opinion, eval set) | 🟨 Implemented · fixture shortfall, live AI and phone voice evaluation pending |
 | P5 Virtual Mode and fill the gap (R3F, WebXR) | 🟨 Implemented · marker mat anchoring and real-device WebXR validation pending |
-| P6 Assessment, sync, server score recompute, teacher sign-in, classes, assignments, live dashboard | 🟨 Implemented · Background Sync criterion and live Supabase classroom flows pending |
+| P6 Assessment, sync, server score recompute, teacher sign-in, classes, assignments, live dashboard | 🟨 Implemented (incl. Background Sync) · live Supabase classroom flows pending |
 | P7 Stretch: simple circuits, Challenge Mode (quests, Limited Kit, Never Mix, almanac), lesson builder, kit guide | 🟨 Partly done · LED model and material editing pending; Paper Mode is a future enhancement |
 | P8 Quality: code audits (~100 fixes, see [BUGFIX-LOG](docs/BUGFIX-LOG.md)), accessibility, e2e under CSP incl. fake camera, security checks | 🟨 Partly done · device and field evaluations pending |
 | P9 APK, release, submission | ⬜ Planned |
