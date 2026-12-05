@@ -11,6 +11,10 @@ describe('AI reply safety filter', () => {
     'Combine the glass cleaner and Clorox in one cup.',
     'Pour rubbing alcohol into the bleach.',
     'Paghaluin ang hydrogen peroxide at suka.',
+    // B-100: a negation that encourages ("don't be shy to…") is not negated advice.
+    'Huwag mahiyang tikman ang solusyon.',
+    "Don't be afraid to taste it to check if it is sour.",
+    'Never hesitate to taste it to check.',
   ])('blocks unsafe advice: %s', (text) => {
     expect(isUnsafeReply(text)).toBe(true)
   })

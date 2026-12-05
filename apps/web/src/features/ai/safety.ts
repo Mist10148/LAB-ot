@@ -45,13 +45,23 @@ export function suggestsDangerousMix(text: string): boolean {
     )
 }
 
+/**
+ * Words that turn a negation into encouragement: "don't be shy to taste it", "huwag
+ * mahiyang tikman", "never hesitate to smell it". Such a phrase is not negated advice (B-100).
+ */
+const REVERSES =
+  /^(be|feel|mahiya\w*|matakot\w*|kalimut\w*|mag-?alinlangan\w*|forget|hesitate|fear|worry)$/i
+
 export function isUnsafeReply(text: string): boolean {
   // Negated advice ("never taste", "Don’t taste it", "huwag tikman") is fine. Models
   // often write a curly apostrophe, and Filipino imperatives are often hyphenated.
   const cleaned = text
     .replace(/[’‘]/g, "'")
     .replace(/\*\*|__/g, '')
-    .replace(/\b(never|don't|do not|huwag|wag|di|bawal)\s+[\w-]+(\s+[\w-]+)?/gi, '')
+    .replace(
+      /\b(never|don't|do not|huwag|wag|di|bawal)\s+([\w-]+)(\s+[\w-]+)?/gi,
+      (all: string, _neg: string, first: string) => (REVERSES.test(first) ? all : ''),
+    )
   return UNSAFE_PATTERNS.some((re) => re.test(cleaned)) || suggestsDangerousMix(cleaned)
 }
 
