@@ -66,10 +66,15 @@ export function useMatTracking(video: HTMLVideoElement | null, enabled: boolean)
 
   useEffect(() => {
     if (!enabled || !video) {
-      setTrack((t) => ({ ...t, status: 'off' }))
+      setTrack((t) => ({ ...t, status: 'off', matrix: null }))
       return
     }
     const fl = filters.current
+    // A new run starts from nothing: an old pose would put the tray where the mat was
+    // the last time (B-124).
+    fl.hasQuat = false
+    for (const f of fl.pos) f.reset()
+    fl.focal.reset()
     let live = true
     let timer = 0
     let lastSeen = 0
@@ -80,7 +85,7 @@ export function useMatTracking(video: HTMLVideoElement | null, enabled: boolean)
     const worker = new Worker(new URL('../markers/marker.worker.ts', import.meta.url), {
       type: 'module',
     })
-    setTrack((t) => ({ ...t, status: 'searching' }))
+    setTrack((t) => ({ ...t, status: 'searching', matrix: null }))
 
     const next = () => {
       if (live) timer = window.setTimeout(send, INTERVAL_MS)
