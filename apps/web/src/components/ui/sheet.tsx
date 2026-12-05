@@ -102,9 +102,9 @@ export function Sheet({
             <button
               onClick={onClose}
               aria-label={t('common.close')}
-              className="rounded-full p-2 hover:bg-surface-2"
+              className="grid min-h-11 min-w-11 place-items-center rounded-full hover:bg-surface-2"
             >
-              <X className="size-5" />
+              <X className="size-5" aria-hidden />
             </button>
           )}
         </div>

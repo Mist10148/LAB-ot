@@ -343,15 +343,15 @@ export function AiTeacherPanel({
                     <button
                       onClick={() => speak(stripMarkdown(m.text), replyLocale)}
                       aria-label={t('ai.speak')}
-                      className="rounded-full p-1 hover:bg-surface hover:text-ink"
+                      className="grid min-h-11 min-w-11 place-items-center rounded-full hover:bg-surface hover:text-ink"
                     >
-                      <Volume2 className="size-4" />
+                      <Volume2 className="size-4" aria-hidden />
                     </button>
                     {m.retry && (
                       <button
                         onClick={() => void ask(m.retry!)}
                         disabled={busy}
-                        className="flex items-center gap-1 rounded-full px-1 text-xs font-semibold hover:text-ink"
+                        className="flex min-h-11 items-center gap-1 rounded-full px-2 text-xs font-semibold hover:text-ink"
                       >
                         <RotateCcw className="size-3.5" aria-hidden /> {t('ai.retry')}
                       </button>
@@ -362,11 +362,11 @@ export function AiTeacherPanel({
                         aria-label={m.reported ? t('ai.reported') : t('ai.report')}
                         disabled={m.reported}
                         className={cn(
-                          'flex items-center gap-1 rounded-full p-1 hover:bg-surface hover:text-ink',
+                          'flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full px-2 hover:bg-surface hover:text-ink',
                           m.reported && 'text-ok',
                         )}
                       >
-                        <Flag className="size-4" />
+                        <Flag className="size-4" aria-hidden />
                         {m.reported && (
                           <span className="text-xs font-semibold">{t('ai.reported')}</span>
                         )}

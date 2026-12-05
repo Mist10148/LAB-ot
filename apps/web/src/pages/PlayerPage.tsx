@@ -510,8 +510,12 @@ export function PlayerPage() {
           >
             <ArrowLeft className="size-5" />
           </Button>
-          <Button variant="outline" onClick={() => setAiOpen(true)}>
-            <Bot className="size-5" />{' '}
+          <Button
+            variant="outline"
+            onClick={() => setAiOpen(true)}
+            aria-label={t('player.askTeacher')}
+          >
+            <Bot className="size-5" aria-hidden />{' '}
             <span className="hidden sm:inline">{t('player.askTeacher')}</span>
           </Button>
           {needsCheck &&
