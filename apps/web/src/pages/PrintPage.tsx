@@ -118,6 +118,14 @@ export function PrintPage() {
             {flags.paperMode && <option value={SHEET_OPTION}>{t('paper.printOption')}</option>}
           </select>
         )}
+        {!isSheet && !lesson && params.get('lesson') && (
+          <p
+            role="status"
+            className="rounded-xl bg-sun-50 px-3 py-2 text-sm text-ink dark:bg-sun-950/40"
+          >
+            {t('print.unknownLesson')}
+          </p>
+        )}
         <ol className="list-decimal space-y-1 pl-5 text-sm text-ink-muted">
           <li>{t(isSheet ? 'paper.printStep1' : 'print.step1')}</li>
           <li>{t(isSheet ? 'paper.printStep2' : 'print.step2')}</li>

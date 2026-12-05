@@ -187,7 +187,11 @@ export function PlayerPage() {
   const needsCheck = step.checks.length > 0
 
   async function onCheck() {
+    if (busy) return
     setBusy(true)
+    // The check itself is synchronous: give the "Checking…" label one frame to paint
+    // first (it used to be set and cleared in the same task, so it never showed, B-116).
+    await new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r, 0)))
     const colors = usesCamera && colorRegions.length ? readColorsNow() : undefined
     actions.check({
       inventory,

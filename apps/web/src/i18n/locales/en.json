@@ -566,7 +566,8 @@
     "cupHint": "Put each cup on its letter",
     "cornerHint": "Keep all four corner marks in the camera view",
     "none": "No lesson needs a reference mat yet.",
-    "open": "Print the colour reference mat"
+    "open": "Print the colour reference mat",
+    "unknownLesson": "That lesson has no reference mat. Choose a lesson from the list."
   },
   "secondOpinion": {
     "prompt": "Not sure about this colour? Ask the AI to double-check.",

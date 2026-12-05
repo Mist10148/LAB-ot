@@ -38,7 +38,13 @@ import { ArPanel } from './ArPanel'
 import { watchContextLoss } from './contextLoss'
 import { BenchControls } from './BenchControls'
 import { useBenchPour, type BenchPour, type BenchProps } from './bench-shared'
-import { BenchScene, QualityContext, RedrawOnResize, type BottleDragApi } from './scene3d'
+import {
+  BenchScene,
+  QualityContext,
+  RedrawOnResize,
+  ResetViewOn,
+  type BottleDragApi,
+} from './scene3d'
 
 export type { BenchCup, BenchSource } from './bench-shared'
 
@@ -495,6 +501,7 @@ export function VirtualBench({
           }}
         >
           <RedrawOnResize />
+          <ResetViewOn when={cameraOverlay} />
           <QualityContext.Provider value={quality}>
             <XR store={xrStore}>
               {webxrAR ? (

@@ -75,6 +75,20 @@ export function RedrawOnResize() {
 }
 
 /**
+ * Puts the orbit camera back where it started whenever `when` changes: over the camera
+ * feed the setup is placed by hand, and an earlier orbit made it start tilted (B-116).
+ */
+export function ResetViewOn({ when }: { when: unknown }) {
+  const controls = useThree((s) => s.controls) as { reset?: () => void } | null
+  const invalidate = useThree((s) => s.invalidate)
+  useEffect(() => {
+    controls?.reset?.()
+    invalidate()
+  }, [when, controls, invalidate])
+  return null
+}
+
+/**
  * R3F fires onClick even after the pointer moved, so an orbit drag that ends over a cup
  * also poured (B-103). Only a press that stayed still (a few px) counts as a tap.
  */
