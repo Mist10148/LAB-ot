@@ -28,20 +28,10 @@ import { Button } from '@/components/ui/button'
 import { useCapabilities } from '@/lib/capabilities'
 import { flags } from '@/lib/flags'
 import { useCamera } from '@/features/camera/useCamera'
+import { BenchControls } from './BenchControls'
+import { useBenchPour, type BenchCup, type BenchProps } from './bench-shared'
 
-export interface BenchCup {
-  id: string
-  label: string
-  /** CSS color of the liquid (e.g. "rgb(100,55,140)"). */
-  color: string
-  colorName?: string | null
-}
-
-export interface BenchSource {
-  id: string
-  label: string
-  icon?: string
-}
+export type { BenchCup, BenchSource } from './bench-shared'
 
 const xrStore = createXRStore({ emulate: false, hitTest: 'required' })
 
@@ -238,12 +228,7 @@ export function VirtualBench({
   cameraOverlay,
   onCameraOverlayChange,
   cameraAvailable = true,
-}: {
-  cups: BenchCup[]
-  sources: BenchSource[]
-  balloon?: { inflated: boolean }
-  onPour: (sourceId: string | null, cupId: string | null) => void
-  stepId: string
+}: BenchProps & {
   cameraOverlay: boolean
   onCameraOverlayChange: (active: boolean) => void
   /** False while the lesson's own camera is running: a second rear stream fails on many phones. */
@@ -252,12 +237,11 @@ export function VirtualBench({
   const { t } = useTranslation()
   // VITE_FEATURE_WEBXR=false hides AR even on capable phones.
   const webxrAR = useCapabilities((s) => s.webxrAR) && flags.webxr
-  const [picked, setPicked] = useState<string | null>(sources[0]?.id ?? null)
+  const bench = useBenchPour({ sources, onPour, stepId })
+  const { pour, lastCup } = bench
   const [arError, setArError] = useState(false)
-  const [lastCup, setLastCup] = useState<string | null>(null)
   const [overlayPosition, setOverlayPosition] = useState({ x: 0, y: 0 })
   const [overlayScale, setOverlayScale] = useState(1)
-  useEffect(() => setLastCup(null), [stepId])
   const {
     videoRef: cameraVideoRef,
     status: cameraStatus,
@@ -275,17 +259,8 @@ export function VirtualBench({
     },
     [],
   )
-  // Only keep a choice that still exists in this step's sources.
-  const source = sources.some((s) => s.id === picked) ? picked : (sources[0]?.id ?? null)
-  const setSource = setPicked
   const spacing = 0.09
   const offset = ((cups.length - 1) * spacing) / 2
-  const canPour = sources.length > 0
-  function pour(cupId: string | null) {
-    if (!canPour) return
-    setLastCup(cupId)
-    onPour(source, cupId)
-  }
 
   const scene = (interactive: boolean) => (
     <>
@@ -318,41 +293,14 @@ export function VirtualBench({
   )
 
   const arControls = (
-    <>
-      {sources.length > 0 && (
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('player.source')}>
-          {sources.map((s) => (
-            <button
-              key={s.id}
-              role="radio"
-              aria-checked={source === s.id}
-              onClick={() => setSource(s.id)}
-              className="min-h-11 rounded-lg border border-line px-3 text-sm font-semibold aria-checked:bg-sun-300"
-            >
-              {s.icon} {s.label}
-            </button>
-          ))}
-        </div>
-      )}
-      {canPour ? (
-        <div className="flex flex-wrap gap-2">
-          {cups.map((c) => (
-            <Button key={c.id} variant="outline" size="sm" onClick={() => pour(c.id)}>
-              {t('player.pourInto', {
-                target: c.label.length <= 2 ? `${t('player.cup')} ${c.label}` : c.label,
-              })}
-            </Button>
-          ))}
-          {balloon && (
-            <Button variant="outline" size="sm" onClick={() => pour(null)}>
-              {t('player.pourIntoBottle')}
-            </Button>
-          )}
-        </div>
-      ) : (
-        <p className="text-sm">{t('player.benchNoLiquid')}</p>
-      )}
-    </>
+    <BenchControls
+      cups={cups}
+      sources={sources}
+      balloon={balloon}
+      pour={bench}
+      variant="overlay"
+      showSummary={false}
+    />
   )
 
   return (
@@ -381,53 +329,7 @@ export function VirtualBench({
           />
         </Canvas>
       </div>
-      {sources.length > 0 && (
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('player.source')}>
-          {sources.map((s) => (
-            <button
-              key={s.id}
-              role="radio"
-              aria-checked={source === s.id}
-              onClick={() => setSource(s.id)}
-              className={
-                'min-h-11 rounded-xl border-2 px-3 text-sm font-semibold ' +
-                (source === s.id
-                  ? 'border-brand-700 bg-brand-50 dark:bg-brand-950/60'
-                  : 'border-line bg-surface')
-              }
-            >
-              {s.icon} {s.label}
-            </button>
-          ))}
-        </div>
-      )}
-      {/* The same pours as tapping in 3D, for keyboard and screen-reader users. */}
-      {canPour && (cups.length > 0 || balloon) && (
-        <div className="flex flex-wrap gap-2" role="group" aria-label={t('player.pourTargets')}>
-          {cups.map((c) => (
-            <Button key={c.id} variant="outline" size="sm" onClick={() => pour(c.id)}>
-              {t('player.pourInto', {
-                // A bare letter ("A") reads better as "Cup A".
-                target: c.label.length <= 2 ? `${t('player.cup')} ${c.label}` : c.label,
-              })}
-            </Button>
-          ))}
-          {balloon && (
-            <Button variant="outline" size="sm" onClick={() => pour(null)}>
-              {t('player.pourIntoBottle')}
-            </Button>
-          )}
-        </div>
-      )}
-      {!canPour && <p className="text-sm text-ink-soft">{t('player.benchNoLiquid')}</p>}
-      {cups.some((c) => c.colorName) && (
-        <p className="text-sm text-ink-soft" aria-live="polite">
-          {cups
-            .filter((c) => c.colorName)
-            .map((c) => `${t('player.cup')} ${c.label}: ${c.colorName?.replaceAll('_', ' ')}`)
-            .join(' · ')}
-        </p>
-      )}
+      <BenchControls cups={cups} sources={sources} balloon={balloon} pour={bench} />
       {webxrAR && (
         <Button
           variant="outline"
