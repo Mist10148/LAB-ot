@@ -82,6 +82,8 @@ Also built: **simple electric circuits** with real cells and foil (Improvised) o
 | **Limited Kit Challenge** | **Mission path** | **Teacher dashboard** |
 | <img src="docs/img/kit-challenge.png" width="220" alt="Weekly Limited Kit Challenge with its household kit"> | <img src="docs/img/missions.png" width="220" alt="Branching mission path of lessons"> | <img src="docs/img/teacher.png" width="220" alt="Teacher dashboard with demo group scores"> |
 
+<img src="docs/images/demo-virtual-bench.gif" width="560" alt="Demo: on the 3D virtual bench, red cabbage extract is poured into five cups, then calamansi, baking soda and soap turn them pink-red, blue and blue-green">
+
 <img src="docs/images/bench/lesson-3d-desktop.png" width="540" alt="The 3D virtual bench: five clear cups of red cabbage indicator turned pink-red, purple, blue and blue-green, each labelled with its colour's name">
 
 Captured from the production build at phone size with `node apps/web/scripts/screenshots.mjs`.
@@ -145,7 +147,7 @@ npm run dev          # http://localhost:5173
 |---------|--------------|
 | `npm run dev` | Dev server (copies onnxruntime-web binaries to `public/ort/` first) |
 | `npm test` | Unit, component and accessibility tests (Vitest) |
-| `npm run test:e2e` | 15 Playwright cases across phone, tablet and desktop Chromium profiles (45 executions) under the production CSP, incl. a synthetic-camera scan; service workers are blocked (after `npm run build`; locally add `PW_CHANNEL=msedge` or `chrome` to use an installed browser) |
+| `npm run test:e2e` | 33 Playwright cases across phone, tablet and desktop Chromium profiles (99 executions), incl. solo-mode AI against a mock provider under the production CSP, incl. a synthetic-camera scan; service workers are blocked (after `npm run build`; locally add `PW_CHANNEL=msedge` or `chrome` to use an installed browser) |
 | `npm run test:visual` | Bench gallery snapshots and frame-rate checks against the dev server (`-win32` snapshots locally; CI runs them in a pinned Playwright Docker image with `-linux` snapshots, refreshed by the manual "Update visual snapshots" workflow; see [TESTING §1.4](docs/TESTING-AND-EVALUATION.md#14-bench-art-checks-p8-25-to-p8-40)) |
 | `npm run lint` / `npm run typecheck` | ESLint / TypeScript |
 | `npm run lessons:validate` | Validate lessons, catalog, materials, challenges and missions |
@@ -252,7 +254,7 @@ Start at the [documentation index](docs/README.md) for the recommended reading o
 | P8 Quality: four code audits (151 logged fixes, see [BUGFIX-LOG](docs/BUGFIX-LOG.md)), accessibility, e2e under CSP incl. fake camera and a printed-mat camera, 2D bench with automatic fallback, graphics settings, direct manipulation in AR, bench art with a gallery, visual snapshots and frame-rate checks ([BENCH-ART](docs/BENCH-ART.md)), Lighthouse | 🟨 Partly done · device and field evaluations pending |
 | P9 APK, release, submission | ⬜ Planned |
 
-[CI run 47143250912](https://github.com/Mist10148/sinag-lab/actions/runs/47143250912) passed on commit `96576bda64ca23760e6924d3882b6a74cc5c0f52`: 332 Vitest tests in 45 files, 45 Playwright executions, lesson validation, generated-file freshness, formatting, type checks, lint, production build, secret scan and Deno checks. It validated 40 AI fixture payloads without calling a model. At the last local run of this revision (5 December 2026): **617 Vitest tests in 85 files** and **27 Playwright cases (81 executions on phone, tablet and desktop)**, plus 12 bench snapshots and 2 frame-rate checks (`npm run test:visual`), including a full virtual lesson on the 2D bench with WebGL disabled, a WebGL context-loss fallback, and dragging a bottle to pour in 3D. The synthetic camera and blocked service workers do not establish physical-camera or offline PWA completion.
+[CI run 47523424789](https://github.com/Mist10148/LAB-ot/actions/runs/47523424789) and [Visual run 47523424821](https://github.com/Mist10148/LAB-ot/actions/runs/47523424821) passed on commit `ca8a993`: 705 Vitest tests in 91 files, 33 Playwright cases (99 executions on phone, tablet and desktop) under the production CSP, lesson validation, generated-file freshness, formatting, type checks, lint, production build, secret scan, Deno checks and 43 AI eval scenarios validated without a model call; the bench gallery's 15 snapshots per platform match in the pinned Playwright image. Locally (5 December 2026, Windows): the same unit and e2e results, and `npm run test:visual` with Low at 54 fps with the CPU slowed 4×. These results do not prove real-device, physical-camera or offline PWA completion.
 
 Details: [docs/PHASE-TASKS.md](docs/PHASE-TASKS.md#build-status)
 
