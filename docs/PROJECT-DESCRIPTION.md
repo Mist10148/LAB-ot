@@ -59,10 +59,10 @@ The app always steers groups toward the most hands-on option available.
 - **The AI Lab Guide**, with prepared offline hints.
 - **The teacher dashboard** and a **lesson builder** for copying a lesson and adapting its text, timing, and AI settings.
 - **Challenge Mode**, a cooperative gamification layer: LAB-ot points and sunrise levels, seven skill medals including Safety Steward, a mission path, bug hunts ("fix the broken setup"), weekly quests, a weekly Limited Kit Challenge, mini-games including *Never Mix*, and a whole-class goal. It rewards careful procedure, never speed, and has no leaderboards.
-- **Printables:** a low-cost kit guide and an A4 colour reference mat generated from each lesson.
+- **Printables:** a low-cost kit guide and an A4 colour reference mat generated from each lesson. The mat's corner markers let the camera find the cups wherever the mat is in the picture, and let the virtual bench stand on the mat over the camera view.
 - **Offline use:** lessons, detection, rule checks, colour reading, and prepared hints keep working without a connection.
 
-**Future work:** Paper Mode (drawing a lab setup on paper and having it labelled and checked), anchoring virtual items to a printed marker mat, editing materials in the lesson builder, a detector trained on local household items, and classroom field evaluation of recognition and colour reading.
+**Future work:** Paper Mode (drawing a lab setup on paper and having it labelled and checked), a detector trained on local household items, and classroom field evaluation of recognition and colour reading.
 
 ## 4. Objectives
 

@@ -35,8 +35,8 @@ Upload everything to our team folder in the official Google Drive (the link is i
 | ☐ | Deliverable | File name | Notes |
 |---|-------------|-----------|-------|
 | ☐ | Team logo | `TeamName_Logo` | Original artwork |
-| ☐ | Repository link | `TeamName_RepoLink.pdf` (or `.txt`) | Link to this **public** GitHub repo |
-| ☐ | Project description & tech stack | `TeamName_ProjectDescription.pdf` | Milestone 1. Export [PROJECT-DESCRIPTION](PROJECT-DESCRIPTION.md) (drawn from [PRD](PRD.md) §2–4 and [TECH-STACK](TECH-STACK.md)) |
+| ☐ | Repository link | `TeamName_RepoLink.pdf` (or `.txt`) | Link to this **public** GitHub repo. `TEAM_NAME=… npm run release:pdfs` writes it to `release/` |
+| ☐ | Project description & tech stack | `TeamName_ProjectDescription.pdf` | Milestone 1. `TEAM_NAME=… npm run release:pdfs` prints [PROJECT-DESCRIPTION](PROJECT-DESCRIPTION.md) (drawn from [PRD](PRD.md) §2–4 and [TECH-STACK](TECH-STACK.md)) to `release/` |
 | ☐ | Promotional poster | `TeamName_Poster.png` | Milestone 2. **≥ 1080×1920 px, 9:16** |
 | ☐ | Final runnable build | `TeamName.zip` | Milestone 3. Contains the APK + web build (`dist/`) + a short `HOW-TO-RUN.txt` |
 | ☐ | Full documentation | In the GitHub **README** | The README must be complete and link to `docs/` |

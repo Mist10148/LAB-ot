@@ -21,7 +21,8 @@
     "package": "node scripts/package-build.mjs",
     "lint:fix": "npm run lint -w apps/web -- --fix",
     "bench:examples": "node scripts/bench-examples.mjs",
-    "print:export": "node scripts/export-print.mjs"
+    "print:export": "node scripts/export-print.mjs",
+    "release:pdfs": "node scripts/export-pdfs.mjs"
   },
   "engines": {
     "node": ">=22"

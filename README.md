@@ -148,6 +148,9 @@ npm run dev          # http://localhost:5173
 | `npm run lessons:validator` | Rebuild the runtime lesson validator and generated server lesson data after schema or lesson changes |
 | `npm run build` / `npm run preview` | Production PWA build / local preview |
 | `npm run check:secrets` | Scan the build for API keys and service-role tokens |
+| `npm run release:pdfs` | Print `release/LAB-ot_ProjectDescription.pdf` (from `docs/PROJECT-DESCRIPTION.md`) and `release/LAB-ot_RepoLink.pdf`; `TEAM_NAME=…` renames them |
+| `npm run print:export` | Write the printable reference mats and the Paper Mode sheet to `docs/print/` |
+| `npm run bench:examples` | Draw the bench's example item drawings into `docs/images/bench/examples/` |
 | `npm run package` | Package the web build with `HOW-TO-RUN.txt` (school-PC and phone steps), `serve.py` (a Python server with correct MIME types) and `README.txt` as `release/LAB-ot.zip`; `TEAM_NAME=…` renames it and `APK=path/to/app.apk` adds the Android app |
 
 The camera and WebXR need **HTTPS** or `localhost`. To test on a phone, deploy a preview (Vercel/Netlify) or use an HTTPS tunnel.
