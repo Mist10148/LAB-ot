@@ -1,5 +1,5 @@
-import { useMemo } from 'react'
-import { useLiveQuery } from 'dexie-react-hooks'
+import { useMemo, useSyncExternalStore } from 'react'
+import { liveQuery, type Subscription } from 'dexie'
 import { getLesson } from '@/content'
 import type { LabEvent } from '@/features/assessment/events'
 import { useFinderStore } from '@/features/finder/store'
@@ -28,19 +28,50 @@ import { groupKey, useQuestStore } from './questStore'
 const EMPTY_S: SessionRecord[] = []
 const EMPTY_E: LabEvent[] = []
 
-/** Live Challenge Mode data for this device. */
-export function useChallengeData(): {
+interface ChallengeData {
   sessions: SessionRecord[]
   events: LabEvent[]
   ready: boolean
-} {
-  const sessions = useLiveQuery(() => db.sessions.filter((s) => !s.demo).toArray(), [])
-  const events = useLiveQuery(() => db.events.toArray(), [])
-  return {
-    sessions: sessions ?? EMPTY_S,
-    events: events ?? EMPTY_E,
-    ready: sessions !== undefined && events !== undefined,
+}
+
+/**
+ * One shared live query for every Challenge Mode view (perf): Home, its quest card and
+ * the Missions extras each used to read the whole events table on every write. The last
+ * result is kept after the last view unmounts, so the next page shows at once.
+ */
+let data: ChallengeData = { sessions: EMPTY_S, events: EMPTY_E, ready: false }
+const listeners = new Set<() => void>()
+let subscription: Subscription | null = null
+
+function subscribeData(fn: () => void) {
+  listeners.add(fn)
+  if (!subscription) {
+    subscription = liveQuery(() =>
+      Promise.all([db.sessions.filter((s) => !s.demo).toArray(), db.events.toArray()]),
+    ).subscribe({
+      next: ([sessions, events]) => {
+        data = { sessions, events, ready: true }
+        for (const l of listeners) l()
+      },
+      error: (err: unknown) => console.error('LAB-ot: could not read challenge data', err),
+    })
   }
+  return () => {
+    listeners.delete(fn)
+    if (!listeners.size) {
+      subscription?.unsubscribe()
+      subscription = null
+    }
+  }
+}
+
+/** Live Challenge Mode data for this device. */
+export function useChallengeData(): ChallengeData {
+  return useSyncExternalStore(
+    subscribeData,
+    () => data,
+    () => data,
+  )
 }
 
 /** The group this phone is set to (Settings), so groups sharing a phone stay separate. */
@@ -123,40 +154,71 @@ export interface ChallengeView extends ChallengeProgress {
   almanac: Map<string, number>
 }
 
+/** The last computed view, shared by every component with the same inputs (perf). */
+let lastView: { key: readonly unknown[]; view: ChallengeView } | null = null
+const sameKey = (a: readonly unknown[], b: readonly unknown[]) =>
+  a.length === b.length && a.every((x, i) => Object.is(x, b[i]))
+
 export function useChallenge(): ChallengeView {
   const { sessions, events, ready } = useChallengeData()
   const group = useCurrentGroup()
   const choices = useQuestChoices(group)
   const finderSeen = useFinderStore((s) => s.seen)
   return useMemo(() => {
-    const now = Date.now()
-    const week = weekKey(now)
-    // Finished quests add a bonus on top of the process points.
-    const progress = withQuestBonus(
-      computeProgress(sessions, events, { getLesson, group }),
+    // Same data, group, quest choices and day: reuse the view another component computed.
+    const key = [
       sessions,
       events,
-      group,
-      choices,
-      { now },
-    )
-    const mine = groupData(sessions, events, group)
-    const lessonOf = new Map(mine.sessions.map((s) => [s.id, getLesson(s.lessonId)]))
-    return {
-      ...progress,
       ready,
-      week,
-      stars: deviceStars(sessions),
-      quests: weekQuests(
-        mine.sessions,
-        mine.events,
-        choices.accepted?.[week] ?? [],
-        now,
-        choices.acceptedAt?.[week],
-      ),
-      almanac: collectedMaterials(mine.events, (id) => lessonOf.get(id), finderSeen),
-    }
+      group?.name,
+      group?.classId,
+      choices.accepted,
+      choices.acceptedAt,
+      finderSeen,
+      new Date().toDateString(),
+    ]
+    if (lastView && sameKey(lastView.key, key)) return lastView.view
+    const view = buildView(sessions, events, ready, group, choices, finderSeen)
+    lastView = { key, view }
+    return view
   }, [sessions, events, ready, group, choices, finderSeen])
+}
+
+function buildView(
+  sessions: SessionRecord[],
+  events: LabEvent[],
+  ready: boolean,
+  group: ProgressOptions['group'],
+  choices: QuestChoices,
+  finderSeen: Parameters<typeof collectedMaterials>[2],
+): ChallengeView {
+  const now = Date.now()
+  const week = weekKey(now)
+  // Finished quests add a bonus on top of the process points.
+  const progress = withQuestBonus(
+    computeProgress(sessions, events, { getLesson, group }),
+    sessions,
+    events,
+    group,
+    choices,
+    { now },
+  )
+  const mine = groupData(sessions, events, group)
+  const lessonOf = new Map(mine.sessions.map((s) => [s.id, getLesson(s.lessonId)]))
+  return {
+    ...progress,
+    ready,
+    week,
+    stars: deviceStars(sessions),
+    quests: weekQuests(
+      mine.sessions,
+      mine.events,
+      choices.accepted?.[week] ?? [],
+      now,
+      choices.acceptedAt?.[week],
+    ),
+    almanac: collectedMaterials(mine.events, (id) => lessonOf.get(id), finderSeen),
+  }
 }
 
 /** Stars on every completed (non-demo) session on this phone: the whole class's light. */
