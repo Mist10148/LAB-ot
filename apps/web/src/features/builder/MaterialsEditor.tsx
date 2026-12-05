@@ -75,17 +75,10 @@ export function MaterialsEditor({
               <div className="flex flex-wrap items-center gap-4">
                 <label className="flex items-center gap-2 text-sm font-semibold text-ink-muted">
                   {t('builder.quantity')}
-                  <input
-                    type="number"
-                    min={1}
-                    max={MAX_QUANTITY}
+                  <QuantityInput
                     className={cn(field, 'w-24')}
                     value={m.quantity}
-                    onChange={(e) =>
-                      edit(
-                        (l) => (l.materials[i].quantity = Math.round(Number(e.target.value) || 0)),
-                      )
-                    }
+                    onCommit={(n) => edit((l) => (l.materials[i].quantity = n))}
                   />
                 </label>
                 <label className="flex min-h-11 items-center gap-2 text-sm font-semibold text-ink">
@@ -149,5 +142,46 @@ export function MaterialsEditor({
         </Button>
       </div>
     </Card>
+  )
+}
+
+/**
+ * A whole-number field that keeps what the teacher is typing (B-117: clearing the box
+ * wrote 0 at once and showed "0" or "05"). Valid numbers are saved as they are typed;
+ * leaving the field puts back a number between 1 and MAX_QUANTITY.
+ */
+export function QuantityInput({
+  value,
+  onCommit,
+  className,
+}: {
+  value: number
+  onCommit: (n: number) => void
+  className?: string
+}) {
+  const [draft, setDraft] = useState<string | null>(null)
+  const clampQty = (n: number) => Math.min(MAX_QUANTITY, Math.max(1, Math.round(n)))
+  return (
+    <input
+      type="number"
+      inputMode="numeric"
+      min={1}
+      max={MAX_QUANTITY}
+      className={className}
+      value={draft ?? String(value)}
+      onChange={(e) => {
+        const raw = e.target.value
+        setDraft(raw)
+        const n = Number(raw)
+        if (raw.trim() !== '' && Number.isFinite(n) && n >= 1) onCommit(clampQty(n))
+      }}
+      onBlur={() => {
+        if (draft !== null) {
+          const n = Number(draft)
+          onCommit(draft.trim() !== '' && Number.isFinite(n) ? clampQty(n) : value)
+        }
+        setDraft(null)
+      }}
+    />
   )
 }
