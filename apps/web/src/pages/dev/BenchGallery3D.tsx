@@ -75,46 +75,75 @@ function CellItem({
       ? new Color().setRGB(l.rgb[0] / 255, l.rgb[1] / 255, l.rgb[2] / 255, 'srgb')
       : new Color()
   }
-  const top = cell.item === 'balloon' ? 40 + 160 * (cell.fill ?? 0) : itemHeight(spec)
+  const top =
+    cell.item === 'balloon'
+      ? 40 + 160 * (cell.fill ?? 0)
+      : (cell.tilt ?? 0) > 45
+        ? Math.max(...spec.outer.map(([r]) => r)) * 2
+        : itemHeight(spec)
+  // Job D: a lean to the right about the base edge (wobble or tipped), and a spill.
+  const edge = spec.outer[0][0] * MM
+  const tilt = ((cell.tilt ?? 0) * Math.PI) / 180
+  const spill = cell.spill ? table.get(cell.spill.liquid) : undefined
   return (
     <group position={[x * MM, 0, 0]}>
       {low && <BakedShadow radius={Math.max(spec.footprint, 12)} />}
-      {cell.item === 'balloon' ? (
-        <Balloon3D inflated fill={cell.fill ?? 0} topY={3} segments={look.segments} still />
-      ) : (
-        <ItemShell item={cell.item} look={look} outline={cell.highlight ?? null} />
+      {cell.spill && spill && (
+        <mesh
+          position={[(itemHeight(spec) + 10) * MM, 0.0006, 0]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          scale={[1, 0.6, 1]}
+        >
+          <circleGeometry args={[(10 + Math.sqrt(cell.spill.ml) * 3) * MM, 24]} />
+          <meshStandardMaterial
+            color={color(cell.spill.liquid)}
+            transparent
+            opacity={0.55}
+            roughness={0.15}
+            depthWrite={false}
+          />
+        </mesh>
       )}
-      {liquid && volume > 0 && (
-        <Liquid3D
-          item={cell.item}
-          volumeMl={volume}
-          liquid={liquid}
-          look={{ ...look, still: true }}
-        />
-      )}
-      {liquid && cell.effects?.some((e) => e === 'bubbles' || e === 'fizz') && (
-        <Bubbles
-          event={event}
-          radius={liquidRadiusAt(cell.item, level)}
-          floor={spec.base + 1}
-          level={level}
-          fizz={!!cell.effects?.includes('fizz')}
-          bubbles={!!cell.effects?.includes('bubbles')}
-          still={still}
-          at={1700}
-        />
-      )}
-      {cell.effects?.includes('precipitate') && (
-        <Precipitate
-          event={event}
-          color={color(cell.precipitate)}
-          radius={liquidRadiusAt(cell.item, level)}
-          floor={spec.base}
-          level={level}
-          still={still}
-          at={5200}
-        />
-      )}
+      <group position={[edge, 0, 0]} rotation={[0, 0, -tilt]}>
+        <group position={[-edge, 0, 0]}>
+          {cell.item === 'balloon' ? (
+            <Balloon3D inflated fill={cell.fill ?? 0} topY={3} segments={look.segments} still />
+          ) : (
+            <ItemShell item={cell.item} look={look} outline={cell.highlight ?? null} />
+          )}
+          {liquid && volume > 0 && (
+            <Liquid3D
+              item={cell.item}
+              volumeMl={volume}
+              liquid={liquid}
+              look={{ ...look, still: true }}
+            />
+          )}
+          {liquid && cell.effects?.some((e) => e === 'bubbles' || e === 'fizz') && (
+            <Bubbles
+              event={event}
+              radius={liquidRadiusAt(cell.item, level)}
+              floor={spec.base + 1}
+              level={level}
+              fizz={!!cell.effects?.includes('fizz')}
+              bubbles={!!cell.effects?.includes('bubbles')}
+              still={still}
+              at={1700}
+            />
+          )}
+          {cell.effects?.includes('precipitate') && (
+            <Precipitate
+              event={event}
+              color={color(cell.precipitate)}
+              radius={liquidRadiusAt(cell.item, level)}
+              floor={spec.base}
+              level={level}
+              still={still}
+              at={5200}
+            />
+          )}
+        </group>
+      </group>
       {cell.pouring && liquid && (
         <PourStream
           from={new Vector3(-0.02, (rimY(spec) + 70) * MM, 0)}

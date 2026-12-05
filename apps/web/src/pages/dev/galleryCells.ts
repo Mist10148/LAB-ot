@@ -5,6 +5,7 @@
 import type { ReactionEffect } from '@/content/types'
 import { ITEM_IDS, type ItemId } from '@/features/bench/catalog'
 import { BASE_LIQUIDS } from '@/features/bench/liquids'
+import { retainedMl, TIPPED_DEG, wobbleAngle } from '@/features/bench/motion'
 
 export interface Cell {
   key: string
@@ -21,6 +22,10 @@ export interface Cell {
   pouring?: boolean
   /** The poured liquid, when it is not the one in the vessel. */
   stream?: string
+  /** Lean to the right about the base edge, degrees (Job D: a wobble or a tipped item). */
+  tilt?: number
+  /** A spill on the tray beside a tipped item: its liquid and mL. */
+  spill?: { liquid: string; ml: number }
   highlight?: 'target' | 'chosen'
 }
 
@@ -29,6 +34,9 @@ export interface Section {
   title: string
   cells: Cell[]
 }
+
+/** The sway a quarter of the way into a wobble, frozen for the snapshot. */
+const WOBBLE_PEAK = Math.max(...Array.from({ length: 30 }, (_, i) => wobbleAngle(i * 10)))
 
 const BANDS = ['red', 'red_pink', 'violet', 'purple', 'blue', 'blue_green', 'green', 'yellow']
 
@@ -153,6 +161,39 @@ export const SECTIONS: Section[] = [
         liquid: 'vinegar',
         volumeMl: 270,
         highlight: 'chosen',
+      },
+    ],
+  },
+  {
+    id: 'motion',
+    title: 'Wobbling and tipped (Job D)',
+    cells: [
+      { key: 'upright', title: 'standing', item: 'cup', liquid: 'purple', volumeMl: 50 },
+      {
+        key: 'wobble',
+        title: 'wobbling',
+        item: 'cup',
+        liquid: 'purple',
+        volumeMl: 50,
+        tilt: WOBBLE_PEAK,
+      },
+      {
+        key: 'tipped-cup',
+        title: 'tipped cup',
+        item: 'cup',
+        liquid: 'purple',
+        volumeMl: retainedMl('cup', 50),
+        tilt: TIPPED_DEG,
+        spill: { liquid: 'purple', ml: 50 },
+      },
+      {
+        key: 'tipped-bottle',
+        title: 'tipped bottle',
+        item: 'bottle',
+        liquid: 'vinegar',
+        volumeMl: retainedMl('bottle', 300),
+        tilt: TIPPED_DEG,
+        spill: { liquid: 'vinegar', ml: 300 - retainedMl('bottle', 300) },
       },
     ],
   },

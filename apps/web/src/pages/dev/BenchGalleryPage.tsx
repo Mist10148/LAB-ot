@@ -7,7 +7,7 @@
  */
 import { lazy, Suspense, useEffect, useMemo } from 'react'
 import { useSearchParams } from 'react-router'
-import { CATALOG } from '@/features/bench/catalog'
+import { CATALOG, itemHeight } from '@/features/bench/catalog'
 import { liquidTable } from '@/features/bench/liquids'
 import { Item2D, Stream2D } from '@/features/virtual/items2d'
 import { rimY, levelForVolume } from '@/features/bench/profile'
@@ -48,7 +48,11 @@ function Cell2D({ cell, still }: { cell: Cell; still: boolean }) {
       spec.footprint * 2 * (spec.stretchX ?? 1) + (spec.handle?.length ?? 0),
       cell.item === 'balloon' ? 150 : 60,
     ) + 40
-  const s = Math.min(110 / tall, 90 / wide) * 1.25
+  // A tipped item lies along the tray: fit its height across the cell instead.
+  const lying = (cell.tilt ?? 0) > 45
+  const s = lying
+    ? Math.min(90 / (itemHeight(spec) + 30), 110 / wide) * 1.1
+    : Math.min(110 / tall, 90 / wide) * 1.25
   const W = 120
   const H = 130
   const liquid = cell.liquid ? (BANDS.get(cell.liquid) ?? null) : null
@@ -62,21 +66,35 @@ function Cell2D({ cell, still }: { cell: Cell; still: boolean }) {
         aria-label={cell.title}
       >
         <ellipse cx={W / 2} cy={H - 14} rx={W * 0.42} ry={7} fill="#efe6dc" />
-        <g transform={`translate(${W / 2 - (spec.handle ? 25 : 0)} ${H - 16})`}>
-          <Item2D
-            item={cell.item}
-            scale={s}
-            liquid={liquid}
-            volumeMl={cell.volumeMl ?? 0}
-            fill={cell.fill}
-            highlight={cell.highlight ?? null}
-            effects={cell.effects}
-            timing={{ delayMs: 0, durationMs: 4000, settleMs: 2000 }}
-            seq={7}
-            precipitate={cell.precipitate ? (BANDS.get(cell.precipitate) ?? null) : null}
-            still={still}
-            frozen
-          />
+        <g
+          transform={`translate(${W / 2 - (spec.handle ? 25 : 0) - (lying ? (itemHeight(spec) * s) / 2 : 0)} ${H - 16})`}
+        >
+          {cell.spill && (
+            <ellipse
+              cx={(itemHeight(spec) + 12) * s}
+              cy={1}
+              rx={(10 + Math.sqrt(cell.spill.ml) * 3) * s}
+              ry={(3 + Math.sqrt(cell.spill.ml) * 0.6) * s}
+              fill={`rgb(${(BANDS.get(cell.spill.liquid)?.rgb ?? [200, 200, 200]).join(',')})`}
+              fillOpacity={0.55}
+            />
+          )}
+          <g transform={cell.tilt ? `rotate(${cell.tilt} ${spec.outer[0][0] * s} 0)` : undefined}>
+            <Item2D
+              item={cell.item}
+              scale={s}
+              liquid={liquid}
+              volumeMl={cell.volumeMl ?? 0}
+              fill={cell.fill}
+              highlight={cell.highlight ?? null}
+              effects={cell.effects}
+              timing={{ delayMs: 0, durationMs: 4000, settleMs: 2000 }}
+              seq={7}
+              precipitate={cell.precipitate ? (BANDS.get(cell.precipitate) ?? null) : null}
+              still={still}
+              frozen
+            />
+          </g>
           {cell.pouring && (
             <Stream2D
               from={{ x: -10, y: -(rimY(spec) + 60) * s }}
