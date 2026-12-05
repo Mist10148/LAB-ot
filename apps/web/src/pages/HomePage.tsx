@@ -92,7 +92,16 @@ export function HomePage() {
                   <p className="text-lg font-bold leading-tight">{nodeTitle(next, locale)}</p>
                   {next.story && <p className="text-sm text-ink-muted">{tr(next.story, locale)}</p>}
                 </div>
-                {nextHref && <ButtonLink to={nextHref}>{t('challenge.play')}</ButtonLink>}
+                {nextHref && (
+                  // The visible "Start" gets the mission's name for screen readers and
+                  // search engines ("Start" alone does not say where it goes).
+                  <ButtonLink
+                    to={nextHref}
+                    aria-label={`${t('challenge.play')}: ${nodeTitle(next, locale)}`}
+                  >
+                    {t('challenge.play')}
+                  </ButtonLink>
+                )}
               </div>
             ) : (
               <p className="text-sm text-ink-muted">{t('challenge.allDone')}</p>
