@@ -125,6 +125,8 @@
     "safetyAccept": "Naiintindihan ko",
     "teacherOnly": "Ang guro ang gagawa nito",
     "teacherConfirm": "Guro: kumpirmahing tapos",
+    "adultOnly": "An adult does this step",
+    "adultConfirm": "Adult: confirm done",
     "selfReport": "Pindutin para kumpirmahin",
     "predictionYour": "Hula ninyo",
     "predictionActual": "Ang nangyari",
@@ -247,6 +249,7 @@
     "suggest3": "Ligtas ba ito?",
     "reported": "Naiulat",
     "rateLimited": "Nagpapahinga muna si LAB-ot. Narito ang inihandang pahiwatig.",
+    "soloLimit": "You've asked a lot today. Here's a prepared hint.",
     "rung0": "Gabay na tanong",
     "rung1": "Pahiwatig",
     "rung2": "Paliwanag",
@@ -308,6 +311,8 @@
     "classCodeHint": "Itanong sa guro ang code.",
     "join": "Sumali sa klase",
     "teacherMode": "May gabay ng guro (payagan ang S2 na eksperimento)",
+    "voice": "Voice: talk to LAB-ot and read aloud",
+    "voiceHint": "Off: no microphone and no reading aloud on this phone. In a class, your teacher's assignment decides talking.",
     "hintLevel": "Antas ng hint ng AI",
     "hint_strict": "Mahigpit",
     "hint_balanced": "Katamtaman",
@@ -438,6 +443,15 @@
     "classGoalTitle": "Sindihan ang parol ng klase",
     "classGoalProgress": "{{stars}} sa {{target}} na bituin ng proseso nang sama-sama",
     "classGoalLocal": "Itong phone lang ang binibilang. Sumali sa klase para maidagdag ang lahat.",
+    "soloGoal": "My lantern",
+    "soloGoalTitle": "Light {{target}} stars this week",
+    "soloGoalProgress": "{{stars}} of {{target}} process stars this week",
+    "soloGoalNote": "Your own goal. It starts again every Monday; your stars and points stay.",
+    "lanternSolo_start": "Your first light is on.",
+    "lanternSolo_quarter": "A quarter lit. Nice work!",
+    "lanternSolo_half": "Half lit! Keep exploring.",
+    "lanternSolo_almost": "Almost lit. One more experiment!",
+    "lanternSolo_lit": "Your lantern is lit this week!",
     "days": "Araw ng agham ngayong linggo",
     "daysTotal_one": "{{count}} araw ng agham sa kabuuan",
     "daysTotal_other": "{{count}} araw ng agham sa kabuuan",
@@ -876,5 +890,17 @@
     "lessonHints": {
       "separating-mixtures": "Sa araling ito, iguhit ang Cup A na ibinubuhos sa embudong may tela, ang embudong nakapatong sa Cup B, at ang mababaw na platitong nakabilad sa araw."
     }
+  },
+  "voice": {
+    "noVoice_en": "This phone has no English voice, so it may read in another voice. The text stays on screen.",
+    "noVoice_fil": "This phone has no Filipino voice, so it may read in English. The text stays on screen."
+  },
+  "adult": {
+    "question": "Is an adult with you?",
+    "why": "This experiment has a step only an adult should do (for example, hot water).",
+    "yes": "Yes, an adult is here",
+    "no": "No",
+    "yesNote": "Good. The adult steps are marked \"An adult does this step\".",
+    "noNote": "Try one of these safe experiments instead:"
   }
 }

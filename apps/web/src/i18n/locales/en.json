@@ -125,6 +125,8 @@
     "safetyAccept": "I understand",
     "teacherOnly": "Teacher does this step",
     "teacherConfirm": "Teacher: confirm done",
+    "adultOnly": "An adult does this step",
+    "adultConfirm": "Adult: confirm done",
     "selfReport": "Tap to confirm",
     "predictionYour": "You predicted",
     "predictionActual": "What happened",
@@ -247,6 +249,7 @@
     "suggest3": "Is this safe?",
     "reported": "Reported",
     "rateLimited": "LAB-ot is resting for a moment. Here is a prepared hint.",
+    "soloLimit": "You've asked a lot today. Here's a prepared hint.",
     "rung0": "Guiding question",
     "rung1": "Hint",
     "rung2": "Explanation",
@@ -308,6 +311,8 @@
     "classCodeHint": "Ask your teacher for the code.",
     "join": "Join class",
     "teacherMode": "Teacher supervision is on (allow S2 experiments)",
+    "voice": "Voice: talk to LAB-ot and read aloud",
+    "voiceHint": "Off: no microphone and no reading aloud on this phone. In a class, your teacher's assignment decides talking.",
     "hintLevel": "AI hint level",
     "hint_strict": "Strict",
     "hint_balanced": "Balanced",
@@ -438,6 +443,15 @@
     "classGoalTitle": "Light up our class lantern",
     "classGoalProgress": "{{stars}} of {{target}} process stars together",
     "classGoalLocal": "Counting this phone only. Join a class to add everyone's light.",
+    "soloGoal": "My lantern",
+    "soloGoalTitle": "Light {{target}} stars this week",
+    "soloGoalProgress": "{{stars}} of {{target}} process stars this week",
+    "soloGoalNote": "Your own goal. It starts again every Monday; your stars and points stay.",
+    "lanternSolo_start": "Your first light is on.",
+    "lanternSolo_quarter": "A quarter lit. Nice work!",
+    "lanternSolo_half": "Half lit! Keep exploring.",
+    "lanternSolo_almost": "Almost lit. One more experiment!",
+    "lanternSolo_lit": "Your lantern is lit this week!",
     "days": "Science days this week",
     "daysTotal_one": "{{count}} day of science in all",
     "daysTotal_other": "{{count}} days of science in all",
@@ -876,5 +890,17 @@
     "lessonHints": {
       "separating-mixtures": "For this lesson, draw Cup A pouring into the funnel lined with cloth, the funnel resting on Cup B, and the shallow dish left in the sun."
     }
+  },
+  "voice": {
+    "noVoice_en": "This phone has no English voice, so it may read in another voice. The text stays on screen.",
+    "noVoice_fil": "This phone has no Filipino voice, so it may read in English. The text stays on screen."
+  },
+  "adult": {
+    "question": "Is an adult with you?",
+    "why": "This experiment has a step only an adult should do (for example, hot water).",
+    "yes": "Yes, an adult is here",
+    "no": "No",
+    "yesNote": "Good. The adult steps are marked \"An adult does this step\".",
+    "noNote": "Try one of these safe experiments instead:"
   }
 }
