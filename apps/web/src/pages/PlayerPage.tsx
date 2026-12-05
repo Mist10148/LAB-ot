@@ -368,13 +368,11 @@ export function PlayerPage() {
   return (
     <div className="space-y-4 pb-28">
       <div className={cn('flex items-center gap-3', !hasMedia && 'mx-auto max-w-3xl')}>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => navigate('/')}
-          aria-label={t('player.leave')}
-        >
-          <LogOut className="size-5" />
+        {/* Back to the lesson page, where the students can pick another mode. */}
+        <Button variant="ghost" size="sm" onClick={() => navigate(`/lessons/${lesson.id}`)}>
+          <LogOut className="size-5" aria-hidden />
+          <span className="max-sm:sr-only">{t('player.leaveShort')}</span>
+          <span className="sr-only">: {tr(lesson.title, locale)}</span>
         </Button>
         <div className="flex-1">
           <p className="text-xs font-semibold text-ink-soft">
@@ -435,6 +433,7 @@ export function PlayerPage() {
                   videoRef={camera.videoRef}
                   status={camera.status}
                   onStart={() => void startCameraAndDetector()}
+                  otherModesHref={`/lessons/${lesson.id}`}
                   detections={detector.detections}
                   frameSize={detector.frameSize}
                   overlay={

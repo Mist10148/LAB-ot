@@ -1,6 +1,7 @@
 import type { ReactNode, RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Camera } from 'lucide-react'
+import { Link } from 'react-router'
+import { Camera, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { materialsFile, tr } from '@/content'
 import type { Detection } from '@/features/detection/decode'
@@ -23,6 +24,7 @@ export function CameraView({
   frameSize,
   overlay,
   className,
+  otherModesHref,
 }: {
   videoRef: RefObject<HTMLVideoElement | null>
   status: CameraStatus
@@ -31,6 +33,8 @@ export function CameraView({
   frameSize?: { width: number; height: number }
   overlay?: ReactNode
   className?: string
+  /** Where to choose another mode (for example Virtual) when the camera cannot be used. */
+  otherModesHref?: string
 }) {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
@@ -50,7 +54,26 @@ export function CameraView({
         <div className="flex aspect-video flex-col items-center justify-center gap-3 p-4 text-center text-white">
           <Camera className="size-10 opacity-70" aria-hidden />
           {status === 'denied' || status === 'unsupported' ? (
-            <p className="text-sm">{t('player.cameraDenied')}</p>
+            <>
+              <p className="text-sm">
+                {t(status === 'denied' ? 'player.cameraDenied' : 'player.cameraUnsupported')}
+              </p>
+              <div className="flex flex-wrap justify-center gap-2">
+                {status === 'denied' && (
+                  <Button variant="secondary" size="sm" onClick={onStart}>
+                    <RotateCcw className="size-4" aria-hidden /> {t('player.cameraRetry')}
+                  </Button>
+                )}
+                {otherModesHref && (
+                  <Link
+                    to={otherModesHref}
+                    className="inline-flex min-h-10 items-center rounded-2xl px-3 text-sm font-semibold underline"
+                  >
+                    {t('player.otherMode')}
+                  </Link>
+                )}
+              </div>
+            </>
           ) : (
             <Button variant="secondary" onClick={onStart} disabled={status === 'starting'}>
               {t('player.cameraStart')}
