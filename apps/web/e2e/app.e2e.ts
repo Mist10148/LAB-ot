@@ -82,3 +82,13 @@ test('lessons, settings and kit guide fit the screen', async ({ page }) => {
     await noHorizontalScroll(page)
   }
 })
+
+test('the lesson list shows every bundled lesson, including the starch test', async ({ page }) => {
+  await open(page, '/lessons')
+  for (const title of [
+    'Natural pH Indicator: Red Cabbage',
+    'Baking Soda Balloon',
+    'Starch Test with Iodine',
+  ])
+    await expect(page.getByText(title, { exact: true }).first()).toBeVisible()
+})
