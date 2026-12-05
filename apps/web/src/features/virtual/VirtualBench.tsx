@@ -45,6 +45,7 @@ import { useSettings, type ArInteraction } from '@/lib/settings'
 import { useCamera } from '@/features/camera/useCamera'
 import { useMatTracking, type MatTrack } from './useMatTracking'
 import { layoutBench, type BenchLayout } from '@/features/bench/layout'
+import { fitBenchToMat } from '@/features/bench/matFit'
 import { useIsDark } from '@/features/bench/palette'
 import { MM } from './three/geometry'
 import {
@@ -361,6 +362,7 @@ export function VirtualBench({
   cameraOverlay,
   onCameraOverlayChange,
   cameraAvailable = true,
+  mat: matInfo,
   pour: shared,
   onFailure,
   interaction = 'direct',
@@ -443,7 +445,21 @@ export function VirtualBench({
     tracking && cameraStatus === 'on' ? cameraVideoRef.current : null,
     tracking && cameraStatus === 'on',
   )
-  const anchored = tracking && mat.matrix !== null
+  // The last pose is kept while the mat is briefly out of view ("lost"), never from an
+  // earlier tracking run (B-124).
+  const anchored = tracking && mat.matrix !== null && mat.status !== 'searching'
+  // On the mat the bench is drawn smaller to fit the paper (Job A); the scale is the
+  // lesson-wide one, so it stays the same from step to step.
+  const fitToMat = useSettings((s) => s.graphics.fitToMat)
+  const matScale = useMemo(() => {
+    if (!fitToMat) return 1
+    const all = layoutBench(vessels, matInfo?.sources ?? sources)
+    return fitBenchToMat(all, matInfo?.guide).scale
+  }, [fitToMat, vessels, sources, matInfo])
+  const matLayout = useMemo(
+    () => (fitToMat ? fitBenchToMat(layout, matInfo?.guide, matScale).layout : layout),
+    [fitToMat, layout, matInfo, matScale],
+  )
   useEffect(() => {
     if (cameraOverlay) void startCamera()
     else stopCamera()
@@ -526,12 +542,14 @@ export function VirtualBench({
           ref={trayRef}
           position={cameraOverlay && !anchored ? [overlay.x, overlay.y, 0] : [0, 0, 0]}
           rotation={[0, cameraOverlay && !anchored ? overlay.rot : 0, 0]}
-          scale={cameraOverlay && !anchored ? overlay.scale : 1}
+          scale={cameraOverlay && !anchored ? overlay.scale : anchored ? matScale : 1}
         >
           <BenchScene
             vessels={vessels}
             sources={sources}
-            layout={layout}
+            layout={anchored ? matLayout : layout}
+            // On the mat the paper is the tray.
+            hideTray={anchored}
             // Real glass needs the in-scene backdrop behind it (not the camera feed).
             seeThrough={!cameraOverlay && !inXR}
             // Labels keep about 11 px text: larger in metres when the bench is narrow.
@@ -717,10 +735,15 @@ export function VirtualBench({
               !useMat
                 ? 'player.matOff'
                 : mat.status === 'tracking'
-                  ? 'player.matAnchored'
+                  ? matScale < 1
+                    ? 'player.matAnchored'
+                    : 'player.matAnchoredReal'
                   : mat.status === 'lost'
                     ? 'player.matLost'
                     : 'player.matSearching',
+            )}
+            {useMat && mat.status === 'tracking' && matScale < 1 && (
+              <> {t('player.matScaled', { pct: Math.round(matScale * 100) })}</>
             )}
           </p>
           <Button

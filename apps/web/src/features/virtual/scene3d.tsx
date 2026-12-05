@@ -306,7 +306,10 @@ export function BenchScene({
   dark,
   seeThrough = true,
   labelHeight = 0.03,
+  hideTray = false,
 }: {
+  /** No tray (on the printed mat the paper is the tray). */
+  hideTray?: boolean
   /** One label line's height, metres: the bench makes labels larger on small screens. */
   labelHeight?: number
   vessels: BenchVessel[]
@@ -476,6 +479,24 @@ export function BenchScene({
         const r = gl.domElement.getBoundingClientRect()
         return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height }
       },
+      /** Screen points around every item's footprint on the tray (the mat-fit check). */
+      footprints() {
+        const tray = trayRef.current
+        if (!tray) return []
+        const r = gl.domElement.getBoundingClientRect()
+        return [...place.values()].flatMap((p) =>
+          Array.from({ length: 8 }, (_, k) => {
+            const a = (k / 8) * Math.PI * 2
+            const v = new Vector3((p.x + Math.cos(a) * p.r) * MM, 0, (p.z + Math.sin(a) * p.r) * MM)
+              .applyMatrix4(tray.matrixWorld)
+              .project(camera)
+            return {
+              x: r.left + ((v.x + 1) / 2) * r.width,
+              y: r.top + ((1 - v.y) / 2) * r.height,
+            }
+          }),
+        )
+      },
     }
     return () => {
       delete w.__bench3d
@@ -493,7 +514,7 @@ export function BenchScene({
   return (
     <>
       <group ref={trayScaleRef}>
-        <Tray width={layout.tray.width} depth={layout.tray.depth} dark={dark} />
+        {!hideTray && <Tray width={layout.tray.width} depth={layout.tray.depth} dark={dark} />}
       </group>
       {q.tier === 'low' ? (
         layout.items

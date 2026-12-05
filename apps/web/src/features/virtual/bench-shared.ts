@@ -4,6 +4,7 @@
  * chunk. The benches only show what the reaction engine returned (BENCH-ART §1).
  * Spec: docs/plans/bench-art-step1.md
  */
+import type { ColorGuide } from '@/content/types'
 import { useEffect, useRef, useState } from 'react'
 import type { TFunction } from 'i18next'
 import type { ItemId } from '@/features/bench/catalog'
@@ -53,6 +54,12 @@ export interface BenchProps {
   /** The engine's last result. */
   event?: BenchEvent | null
   stepId: string
+  /**
+   * For standing the bench on the printed mat (Job A): the lesson's colour guide (its
+   * regions are the printed cup circles) and every source of the lesson, so the drawing
+   * scale stays the same from step to step.
+   */
+  mat?: { guide?: ColorGuide; sources: readonly { id: string; item?: ItemId }[] }
 }
 
 /** The pour state a bench needs: chosen source, last target, and `pour()`. */

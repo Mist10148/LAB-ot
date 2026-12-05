@@ -138,6 +138,20 @@ export function PlayerPage() {
   // and what the bench holds now (saved with the session, P8-30).
   const benchSetup = useMemo(() => (lesson ? virtualSetup(lesson) : null), [lesson])
   const liquids = useMemo(() => liquidTable(lesson ?? undefined), [lesson])
+  // Every source of the lesson, so the bench keeps one size on the printed mat (Job A).
+  const benchMat = useMemo(
+    () =>
+      benchSetup
+        ? {
+            guide: lesson?.colorGuide,
+            sources: Object.entries(benchSetup.sources).map(([id, s]) => ({
+              id,
+              item: s.item as ItemId,
+            })),
+          }
+        : undefined,
+    [benchSetup, lesson?.colorGuide],
+  )
   const benchNow = (): BenchContents => {
     const mine = benchRef.current
     if (mine && mine.session === sessionId) return mine.contents
@@ -437,6 +451,7 @@ export function PlayerPage() {
                     cameraOverlay={benchCameraOverlay && !usesCamera}
                     onCameraOverlayChange={setBenchCameraOverlay}
                     cameraAvailable={!usesCamera}
+                    mat={benchMat}
                   />
                 )}
               </Suspense>
