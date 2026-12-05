@@ -57,7 +57,7 @@ The AI Lab Guide is a voice and chat tutor that **sees the student's actual setu
 
 ```ts
 export interface TutorImage {
-  mimeType: 'image/jpeg' | 'image/webp';
+  mimeType: 'image/jpeg'; // the server accepts JPEG only
   base64: string;            // already cropped + downscaled on device
 }
 
@@ -189,13 +189,15 @@ The app renders only this light Markdown (bold, italic, bullets, line breaks) wi
 |-------|---------|-------|--------------|
 | 0. Guiding question | First ask on this step | Point attention, don't tell | "Look at cup A. What color did you expect after adding calamansi?" |
 | 1. Hint | `hintsUsedThisStep ≥ 1` | Narrow it down | "Check how many drops of extract are in cup A compared to cup B." |
-| 2. Worked explanation | `hintsUsedThisStep ≥ 2` or the step is complete | Explain the concept | "Acids like calamansi turn the cabbage indicator pink or red. If there is too little extract, the color is hard to see." |
+| 2. Worked explanation | `hintsUsedThisStep ≥ 2` | Explain the concept | "Acids like calamansi turn the cabbage indicator pink or red. If there is too little extract, the color is hard to see." |
 
 Teacher **hint level** settings change the thresholds:
 
-- **Strict:** level 2 only after the step is complete.
+- **Strict:** level 1 after one hint, level 2 only after three hints on the step.
 - **Balanced:** the default thresholds above.
-- **Supportive:** level 1 is allowed immediately.
+- **Supportive:** level 1 on the first ask, level 2 after one hint.
+
+(Code: `hintRung` in `supabase/functions/ai-teacher/prompt.ts`.)
 
 Every question is logged as a `hint_used` event with its level and the question text, for [ASSESSMENT](ASSESSMENT.md) and the teacher's "most-asked questions". Only questions asked **while a check is failing** climb the ladder and count as hints; a general question or the "Is this safe?" suggestion is logged at level 0, gets a rung-0 reply, and never costs the Independent star. Students are **not** heavily penalized for asking. Asking for help is good process.
 
