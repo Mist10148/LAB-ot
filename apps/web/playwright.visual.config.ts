@@ -2,9 +2,11 @@
 //   npm run test:visual                      (PW_CHANNEL=msedge to use Edge)
 //   npm run test:visual -- --update-snapshots (after an intended visual change)
 // Runs against the dev server, because the bench gallery exists in development only.
-// Not part of CI: WebGL pixels and frame rates differ between machines and GPUs, so
-// the snapshots are kept for this machine family (Windows, SwiftShader) and the frame
-// rate is a local check. CI keeps the logic tests.
+// WebGL pixels differ between machines, so snapshots are kept per platform: `-win32` for
+// local Windows runs, `-linux` from CI, which always renders inside one pinned Playwright
+// Docker image (.github/workflows/visual.yml; refresh with "Update visual snapshots").
+// The frame-rate check fails only when BENCH_FPS_GATE is on (default locally, off in CI,
+// where runner speed varies); it always prints the figure (TESTING §1.4).
 import { defineConfig, devices } from '@playwright/test'
 
 const channel = process.env.PW_CHANNEL || undefined
@@ -15,8 +17,9 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   timeout: 180_000,
-  reporter: 'list',
-  snapshotPathTemplate: '{testDir}/__snapshots__/{arg}{ext}',
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
+  // One set per platform: local Windows and the pinned Linux image never share pixels.
+  snapshotPathTemplate: '{testDir}/__snapshots__/{arg}-{platform}{ext}',
   expect: {
     // Software WebGL takes a while to settle three canvases.
     timeout: 45_000,
@@ -27,8 +30,17 @@ export default defineConfig({
     serviceWorkers: 'block',
     channel,
     launchOptions: {
-      // Software WebGL: the same pixels on any machine of this family.
-      args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+      // Pinned software WebGL (SwiftShader through ANGLE), a fixed device scale and colour
+      // profile: the same pixels on every run of one platform.
+      args: [
+        '--use-gl=angle',
+        '--use-angle=swiftshader',
+        '--enable-unsafe-swiftshader',
+        '--ignore-gpu-blocklist',
+        '--force-device-scale-factor=1',
+        '--force-color-profile=srgb',
+        '--font-render-hinting=none',
+      ],
     },
   },
   projects: [
