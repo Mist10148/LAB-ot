@@ -69,9 +69,15 @@ The visual suite runs against the dev server (the gallery is development-only) w
 
 **How CI runs it.** `.github/workflows/visual.yml` runs on pull requests and pushes to `main` that touch `features/bench`, `features/virtual`, `pages/dev`, `e2e-visual` or the visual config. It renders **only inside the official Playwright Docker image pinned to the exact `@playwright/test` version** (`mcr.microsoft.com/playwright:v1.65.2-noble`), so every run and the `-linux` snapshots come from the same environment. On failure it uploads the HTML report and the diff images as the `visual-report` artifact. Frame rates are **reported, not gated**, in CI (printed and added to the job summary, measured without the extra CPU slow-down because a 2-core runner is already slower than the throttled desktop), because runner speed varies; `BENCH_FPS_GATE` (default on locally, off when `CI` is set) keeps the hard **Low ≥ 30 fps** check for local runs. A cell that stays flaky after three CI runs gets its own `maxDiffPixelRatio` with a comment; the global threshold (1%) is never loosened.
 
+**What the CI frame rate means.** On the 2-core GitHub runner software WebGL draws well under one frame per second (the reports read 0–1 fps), so the CI figure only shows that the runner is slow; the meaningful frame-rate check is the local gate (Low 54–58 fps with the CPU slowed 4×, after Job D's tipping). The first two runs on the Job C pull request were both green with no flaky cell, so no per-cell threshold was raised.
+
 **Refreshing the snapshots.** After an intended visual change: for Linux, run **Actions → Update visual snapshots** (`visual-update.yml`, manual). It renders in the same pinned image with `--update-snapshots`, pushes the new `-linux.png` files to a `visual-snapshots/<run>` branch and opens a pull request; check the images there before merging. If the repository does not allow GitHub Actions to create pull requests (Settings → Actions → General), the run still succeeds and its summary links to the branch so a person can open the pull request. To refresh snapshots for a change that is still on a branch, start the workflow on that branch (`gh workflow run visual-update.yml --ref <branch>`). For Windows, run `npm run test:visual -- --update-snapshots` locally. When `@playwright/test` is upgraded, change the image tag in both workflows to the same version and refresh the Linux set.
 
 Measured on 5 December 2026 (Windows, SwiftShader, CPU slowed 4× with `Emulation.setCPUThrottlingRate`, the balloon reaction animating): **Low 47 fps**, **High 19 fps**. High targets 60 fps on a phone GPU; software rendering of real glass is much slower than a GPU, so High is reported, not asserted.
+
+### 1.4.1 The mock-provider build for solo mode
+
+`npm run test:e2e` starts two servers: the production build in `dist/` (no Supabase project, as shipped without secrets) on port 4173, and a second build in `dist-e2e/` that knows a fake project (`https://e2e-mock.supabase.co`, allowed by the production CSP) on port 4174. `e2e/solo-ai.e2e.ts` answers every Supabase request itself with `page.route` (anonymous sign-up and an SSE reply, or a 429 `solo_limit`), so nothing leaves the machine. It checks that signing in waits for the first question.
 
 ### 1.5 Build and start-up size (revision 3, 5 December 2026)
 
@@ -94,6 +100,8 @@ Measured with `npm run build` before and after the performance commits of this r
 | The print page (and the mat's marker dictionary) is lazy | Keeps ArUco out of the entry chunk |
 | WebGL is probed only when a bench or Settings needs it | Creating a WebGL context was the home page's longest start-up task |
 | `robots.txt` served; the home mission link named | SEO audit fixes |
+
+**Revision 5 (5 December 2026).** The starch test lesson added about 21 kB of lesson data to the entry chunk (276 → 297 kB raw). The bundled lessons, catalog and materials now have their **own `content` chunk**. They still load at start-up, so offline use is unchanged, but they are cached apart from the code: the app's entry chunk is **96 kB raw (29 kB gzip)** and `content` is 202 kB raw (56 kB gzip). When only a lesson changes, phones on a school network download the content chunk, not the app code, and the other way round. Mat fit, the motion maths and solo mode add nothing measurable to start-up: they sit in the player and 3D chunks.
 
 **Lighthouse 12** (mobile form factor, simulated throttling: slow 4G and a 4× slower CPU; local `vite preview`, Chromium 1255; median of three runs):
 
@@ -218,10 +226,10 @@ Run a **simulated pilot** with team members and volunteer peers, and label it cl
 
 ## 7. Release checklist (quality gate)
 
-- [ ] CI green: types, lint, schema, unit, component, end-to-end
-- [ ] RLS tests pass
+- [x] CI green: types, lint, schema, unit, component, end-to-end (CI run 47523424789; bench visual run 47523424821)
+- [ ] RLS tests pass (pgTAP `rls.test.sql` and `ai_solo.test.sql` written; not yet run: needs a local Supabase stack with Docker, P8-10)
 - [ ] Lesson completed offline on an entry-level phone
 - [ ] CV targets met, or the gaps are documented
-- [ ] AI safety red-team at 100%
-- [ ] No secrets in the client bundle (`npm run check:secrets`, also in CI)
-- [ ] Lighthouse PWA installable; accessibility score ≥ 90
+- [ ] AI safety red-team at 100% (43 scenarios incl. 3 for a student alone are validated in CI; the live model run needs an API key, P4-14)
+- [x] No secrets in the client bundle (`npm run check:secrets`, also in CI)
+- [ ] Lighthouse PWA installable; accessibility score ≥ 90 (local Lighthouse: accessibility 100 on home and the lesson, §1.5; a real-phone run is left)
