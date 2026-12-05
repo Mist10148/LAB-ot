@@ -24,7 +24,7 @@ Every lesson follows the same five **stages**, so students learn one routine:
 lessons/
 ├─ schema/lesson.schema.json        # JSON Schema (validated in CI)
 ├─ materials.json                   # material ontology (ids, detector classes, substitutes)
-├─ catalog.json                     # Experiment Finder catalog (26 experiments)
+├─ catalog.json                     # Experiment Finder catalog (27 experiments)
 ├─ missions.json                    # Challenge Mode mission path
 ├─ minigames.json                   # Safe or Not? and Colour Detective data
 ├─ almanac.json                     # Lab Almanac facts
@@ -381,6 +381,22 @@ An optional block that says what the virtual bench holds and what each mix makes
 | `effects` | Any of `fizz`, `bubbles`, `precipitate` (with `precipitate`: the state of the solid that settles) and `inflate`. They play once, when the reaction first happens. |
 | `timing` | `delayMs` before it shows, `durationMs` for the colour fade, fizz or balloon, `settleMs` for bubbles to die down and solids to settle. The benches never hard-code these. |
 
-Liquid states are the lesson's `colorTable` labels plus the base liquids in `features/bench/liquids.ts` (water, vinegar, calamansi, baking-soda solution, soapy water, red-cabbage extract, baking-soda powder, fizzing mixture, and the reference-only iodine and iodine–starch). The validator checks that sources are lesson materials and that every liquid is known; a unit test checks that every state the engine can return has a colour and a name.
+Liquid states are the lesson's `colorTable` labels plus the base liquids in `features/bench/liquids.ts` (water, vinegar, calamansi, baking-soda solution, soapy water, red-cabbage extract, baking-soda powder, fizzing mixture, cloudy white liquid (`chalk`), sugar water, iodine and iodine–starch). The validator checks that sources are lesson materials and that every liquid is known; a unit test checks that every state the engine can return has a colour and a name.
+
+**Example: a lesson where the vessels start full.** The starch test (`lessons/starch-iodine-test`) fills four cups with samples through `start` and has a single source, a dropper of iodine. Starchy water uses the cloudy white liquid; the reaction with iodine fades slowly to blue-black, and plain or sugar water only take the iodine's amber:
+
+```jsonc
+"vessels": { "cupA": { "item": "cup", "start": { "liquid": "chalk", "ml": 40 } },
+             "cupD": { "item": "cup", "start": { "liquid": "sugar_water", "ml": 40 } } },
+"sources": { "iodine": { "liquid": "iodine", "pourMl": 2, "item": "dropper" } },
+"reactions": [
+  { "id": "starch+iodine", "needs": ["chalk"], "adds": "iodine", "result": "iodine_starch",
+    "effects": [], "timing": { "delayMs": 300, "durationMs": 4000, "settleMs": 600 } },
+  { "id": "sugar+iodine", "needs": ["sugar_water"], "adds": "iodine", "result": "iodine",
+    "effects": [], "timing": { "delayMs": 0, "durationMs": 900, "settleMs": 0 } }
+]
+```
+
+> **Before release, a teacher checks the science and the safety text of every new lesson** (amounts, colours, adult steps, disposal). A lesson whose Filipino fields still hold English placeholders is listed in [FIL-REVIEW](FIL-REVIEW.md).
 
 **Without a `virtual` block**, the engine derives one: colour-guide regions become cups, materials that are liquids become sources, and for an indicator lesson each step's `result.regions` becomes a reaction with the indicator (the indicator alone shows the `neutral` band). Colour always needs the indicator in the cup.

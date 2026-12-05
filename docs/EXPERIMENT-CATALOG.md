@@ -1,6 +1,6 @@
 # Experiment Catalog
 
-This is the list of experiments the [Experiment Finder](EXPERIMENT-FINDER.md) can suggest: **26 experiments, 7 of them with a full guided lesson** (red cabbage, baking soda balloon, solubility, separating mixtures, magnets, refraction, simple circuits). Every experiment uses **safe, cheap, household materials** and supports a Grade 4–10 science competency.
+This is the list of experiments the [Experiment Finder](EXPERIMENT-FINDER.md) can suggest: **27 experiments, 8 of them with a full guided lesson** (red cabbage, baking soda balloon, solubility, separating mixtures, magnets, refraction, simple circuits, starch test). Every experiment uses **safe, cheap, household materials** and supports a Grade 4–10 science competency.
 
 The machine-readable version lives in [`lessons/catalog.json`](../lessons/catalog.json). The material IDs are defined in [`lessons/materials.json`](../lessons/materials.json).
 
@@ -49,6 +49,7 @@ Competency wording is quoted from the MATATAG Science Curriculum Guide (2023) [R
 | 24 | `shadow-length` | How shadows change | flashlight, pencil, scrap paper | tape | S1 | 4, 5 | How shadows form and change (verify) | Catalog |
 | 25 | `string-telephone` | String telephone (sound through solids) | 2 clear containers, string | paper clips, tape | S1 | 6, 8 | Sound travels through solids, liquids and gases (verify) | Catalog |
 | 26 | `salt-crystals` | Growing salt crystals | clear container, salt, water, string, pencil | spoon | S1 | 6, 7 | Saturated solutions; evaporation leaves crystals (verify); several days | Catalog |
+| 27 | `starch-iodine-test` | Starch test with iodine | clear containers, povidone-iodine (diluted 1:10), rice washing water, water, sugar | kamote or cassava, spoon | S2 (adult prepares the iodine; stains; not for drinking) | 5, 7 | Use a simple test to find out which everyday liquids contain starch (verify) | **Lesson** |
 
 ## Never included (S3)
 

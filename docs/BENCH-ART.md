@@ -44,7 +44,8 @@ Clean, friendly, slightly stylised realism. Real proportions and real materials 
 | Red-cabbage pH series: red, pink-red, violet, purple, blue, blue-green, green, yellow | The lesson's `colorTable` RGB values | RHS School Gardening colour chart [R82], University of Warwick outreach sheet [R92], RSC Education practical [R93]. *Placeholders until P3-06 calibrates them with our own extract under classroom light.* |
 | Raw red-cabbage extract | Deep violet-purple | Same sources: the unreacted extract is purple-violet (about neutral). |
 | Water, vinegar, calamansi juice, soapy water, baking-soda solution | Near-clear tints; soap and baking soda are slightly cloudy | Observed household liquids. |
-| Iodine (amber-brown) and iodine–starch (blue-black) | Reference only | Standard starch test colours. No lesson uses them yet; kept so a future lesson has agreed colours. |
+| Iodine (amber-brown) and iodine–starch (blue-black) | Amber-brown; blue-black | Iodine test for starch with diluted povidone-iodine [R99, R100]. Used by the starch test lesson. |
+| Cloudy white liquid (`chalk`) and sugar water | Opaque off-white; near-clear | Milky limewater and starchy rice or kamote washing water look the same off-white; sugar water is observed clear. Used by the starch test lesson. |
 
 **Colour management.** All table colours are sRGB. three.js converts them to linear for lighting (`ColorManagement` on), renders with `NeutralToneMapping` (chosen on purpose: it keeps mid-range hues close to the input, where ACES shifts reds and blues) and outputs sRGB. A unit test checks that each table colour, after the tone curve at the bench's exposure (1.1), stays within ΔE00 7 of the table value (most are under 5; the darkest, raw extract and iodine–starch, are the furthest). 2D uses the table colour directly.
 

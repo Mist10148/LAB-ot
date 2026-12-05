@@ -175,7 +175,7 @@ Seven medals, each with **Bronze** (1), **Silver** (3) and **Gold** (5) tiers, c
 ### 7.5 Missions and bug hunts
 
 - **Mission path** (`lessons/missions.json`): units of nodes (lesson, bug hunt, or "coming soon"), each with a short story in EN/FIL. A node opens when any node in its `after` list is done. Some units branch, so groups choose what comes next.
-- **Bug hunt** ("fix the broken setup"): a lesson's `challenges[]` describes a scene with planted errors (for example the wrong liquid in a cup, a missing material, an unsafe item). The group taps an item, picks what is wrong, and gets a clue after two wrong tries. A solved hunt gives 20 points once and counts toward the Fixer medal; replaying it is practice ("Solved before"). The solved screen recaps what every fix teaches. Each of the seven lessons has one bug hunt. The format is in [LESSON-SPEC](LESSON-SPEC.md).
+- **Bug hunt** ("fix the broken setup"): a lesson's `challenges[]` describes a scene with planted errors (for example the wrong liquid in a cup, a missing material, an unsafe item). The group taps an item, picks what is wrong, and gets a clue after two wrong tries. A solved hunt gives 20 points once and counts toward the Fixer medal; replaying it is practice ("Solved before"). The solved screen recaps what every fix teaches. Each of the eight lessons has one bug hunt. The format is in [LESSON-SPEC](LESSON-SPEC.md).
 
 ### 7.6 Group play and the class goal
 

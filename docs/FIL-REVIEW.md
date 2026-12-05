@@ -18,3 +18,4 @@ When you translate a line, replace the placeholder and remove its row here.
 
 | Lesson | Fields | Added for |
 |--------|--------|-----------|
+| `starch-iodine-test` | Every `fil` field (title, summary, materials, steps, checks, predictions, reflections, safety notes, vessel labels) and the catalog entry's title and summary | Job B: starch test with iodine |

@@ -167,3 +167,5 @@ Notes:
 | R96 | three.js documentation: MeshPhysicalMaterial (transmission, thickness, ior), LatheGeometry, tone mapping and colour management | https://threejs.org/docs/ |
 | R97 | W3C WebXR Lighting Estimation API Level 1 (working draft) and three.js `XREstimatedLight` | https://www.w3.org/TR/webxr-lighting-estimation-1/ |
 | R98 | W3C WAI-ARIA Authoring Practices: radio group pattern (one tab stop, arrow keys) | https://www.w3.org/WAI/ARIA/apg/patterns/radio/ |
+| R99 | Royal Society of Chemistry, Education: testing foods for starch with iodine (microscale class practical; cooked food tests more reliably) | https://edu.rsc.org/experiments/pouring-gases/563.article |
+| R100 | Science Buddies: starch food test with povidone-iodine or iodine tincture (brown without starch, blue-black with starch) | https://www.sciencebuddies.org/stem-activities/starch-food-test |
