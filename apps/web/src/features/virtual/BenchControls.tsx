@@ -89,6 +89,24 @@ export function BenchControls({
           ))}
         </div>
       )}
+      {/* A knocked-over vessel can always be stood up, from the keyboard too (Job D). */}
+      {showPour && vessels.some((v) => v.tipped) && (
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t('player.tippedOver')}>
+          {vessels
+            .filter((v) => v.tipped)
+            .map((v) => (
+              <Button
+                key={v.id}
+                variant="outline"
+                size="sm"
+                className="min-h-11 border-sun-500"
+                onClick={() => pour.standUp(v.id)}
+              >
+                {t('player.standUp', { target: cupName(t, v.label) })}
+              </Button>
+            ))}
+        </div>
+      )}
       {showPour && !pour.canPour && (
         <p className={cn('text-sm', !overlay && 'text-ink-soft')}>{t('player.benchNoLiquid')}</p>
       )}

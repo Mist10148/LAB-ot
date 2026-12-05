@@ -9,6 +9,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { TFunction } from 'i18next'
 import type { ItemId } from '@/features/bench/catalog'
 import type { PourVia } from '@/features/bench/interaction'
+import { lyingShift, type Dir, type Knock, type MotionState } from '@/features/bench/motion'
+import { CATALOG } from '@/features/bench/catalog'
 import type { LiquidState } from '@/features/bench/liquids'
 import type { ReactionEvent } from '@/features/rules/reactions'
 
@@ -23,6 +25,8 @@ export interface BenchVessel {
   state: string | null
   /** The state's colour and look from the shared table; null when empty. */
   liquid: LiquidState | null
+  /** Knocked over (Job D): which way it lies and what spilled (from the engine). */
+  tipped?: { dir: Dir; spilledMl: number; spill: LiquidState | null } | null
   /** The state's name in the current language ("Pink-red"), never colour alone. */
   stateName: string | null
   /** A balloon sits on this vessel. */
@@ -39,7 +43,7 @@ export interface BenchSource {
 }
 
 /** Why a pour did not happen (BENCH-ART §9). */
-export type PourRefusal = 'full' | 'unknown_source' | 'unknown_vessel'
+export type PourRefusal = 'full' | 'tipped' | 'unknown_source' | 'unknown_vessel'
 export type PourResult = { ok: true } | { ok: false; reason: PourRefusal }
 
 /** The last thing the engine did, for the benches to animate. `seq` changes every pour. */
@@ -54,6 +58,13 @@ export interface BenchProps {
   /** The engine's last result. */
   event?: BenchEvent | null
   stepId: string
+  /**
+   * A fast drag hit a vessel (Job D). A tip goes to the rules engine, which spills; a
+   * wobble changes nothing there but is passed on so both benches report the same.
+   */
+  onKnock?: (vesselId: string, kind: Exclude<Knock, 'none'>, dir: Dir) => void
+  /** Stand a tipped vessel back up (the engine sets it back as it was). */
+  onStandUp?: (vesselId: string) => void
   /**
    * For standing the bench on the printed mat (Job A): the lesson's colour guide (its
    * regions are the printed cup circles) and every source of the lesson, so the drawing
@@ -77,6 +88,11 @@ export interface BenchPour {
    * with the balloon.
    */
   pour: (vesselId: string | null, from?: string, via?: PourVia) => void
+  /** A fast drag knocked a vessel (Job D). */
+  knock: (vesselId: string, kind: Exclude<Knock, 'none'>, dir: Dir) => void
+  standUp: (vesselId: string) => void
+  /** How a vessel is moving (both benches draw its pose from this, motion.ts). */
+  motion: (vesselId: string) => MotionState
 }
 
 export function useBenchPour({
@@ -84,13 +100,19 @@ export function useBenchPour({
   sources,
   onPour,
   stepId,
+  onKnock,
+  onStandUp,
   t,
-}: Pick<BenchProps, 'vessels' | 'sources' | 'onPour' | 'stepId'> & { t?: TFunction }): BenchPour {
+}: Pick<BenchProps, 'vessels' | 'sources' | 'onPour' | 'stepId' | 'onKnock' | 'onStandUp'> & {
+  t?: TFunction
+}): BenchPour {
   const [picked, setPicked] = useState<string | null>(sources[0]?.id ?? null)
   const [lastCup, setLastCup] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const latest = useRef({ vessels, t })
   latest.current = { vessels, t }
+  // When each vessel last wobbled or tipped: the benches draw the motion from these.
+  const moves = useRef(new Map<string, { kind: 'wobble' | 'tipped'; dir: Dir; start: number }>())
   useEffect(() => {
     setLastCup(null)
     setNotice(null)
@@ -114,12 +136,69 @@ export function useBenchPour({
       setLastCup(target)
       const result = onPour(src, target, via)
       const tr = latest.current.t
-      if (result && !result.ok && result.reason === 'full' && tr) {
-        const v = latest.current.vessels.find((x) => x.id === target)
-        setNotice(tr('player.vesselFull', { target: cupName(tr, v?.label ?? target) }))
-      } else setNotice(null)
+      const v = latest.current.vessels.find((x) => x.id === target)
+      if (result && !result.ok && (result.reason === 'full' || result.reason === 'tipped') && tr)
+        setNotice(
+          tr(result.reason === 'full' ? 'player.vesselFull' : 'player.vesselTipped', {
+            target: cupName(tr, v?.label ?? target),
+          }),
+        )
+      else setNotice(null)
+    },
+    knock: (vesselId, kind, dir) => {
+      const v = latest.current.vessels.find((x) => x.id === vesselId)
+      if (!v || v.tipped) return
+      moves.current.set(vesselId, {
+        kind: kind === 'tip' ? 'tipped' : 'wobble',
+        dir,
+        start: Date.now(),
+      })
+      onKnock?.(vesselId, kind, dir)
+    },
+    standUp: (vesselId) => {
+      moves.current.delete(vesselId)
+      setNotice(null)
+      onStandUp?.(vesselId)
+    },
+    motion: (vesselId) => {
+      const v = latest.current.vessels.find((x) => x.id === vesselId)
+      const m = moves.current.get(vesselId)
+      // A vessel the engine says is tipped lies on its side; if it tipped before this
+      // page (a saved session), it is simply lying there already.
+      if (v?.tipped)
+        return {
+          kind: 'tipped',
+          dir: v.tipped.dir,
+          start: m?.kind === 'tipped' ? m.start : -Infinity,
+        }
+      if (m?.kind === 'wobble') return { kind: 'wobble', dir: m.dir, start: m.start }
+      return { kind: 'still' }
     },
   }
+}
+
+/**
+ * Where a vessel stands on the tray, shifted for a tipped one so its lying body stays on
+ * the tray and off its neighbours (Job D). Both benches place vessels with this.
+ */
+export function vesselSpot(
+  v: BenchVessel,
+  place: ReadonlyMap<string, { x: number; z: number }>,
+  vessels: readonly BenchVessel[],
+  tray: { width: number; depth: number },
+): { x: number; z: number } {
+  const p = place.get(v.id) ?? { x: 0, z: 0 }
+  if (!v.tipped) return p
+  const others = vessels
+    .filter((o) => o.id !== v.id)
+    .map((o) => ({
+      id: o.id,
+      ...(place.get(o.id) ?? { x: 0, z: 0 }),
+      r: CATALOG[o.item].footprint,
+    }))
+  const r = CATALOG[v.item].footprint
+  const s = lyingShift({ id: v.id, item: v.item, x: p.x, z: p.z, r }, v.tipped.dir, others, tray)
+  return { x: p.x + s.x, z: p.z + s.z }
 }
 
 /** "Cup A" for a bare letter, else the label itself ("Pour into Cup A" / "Pour into Bottle"). */
@@ -130,10 +209,11 @@ export function cupName(t: TFunction, label: string): string {
 /** "Cup A: pink-red · Cup B: purple", for the aria-live summary. Empty when nothing is in. */
 export function colorSummary(t: TFunction, vessels: readonly BenchVessel[]): string {
   return vessels
-    .filter((v) => v.stateName)
-    .map(
-      (v) =>
-        `${cupName(t, v.label)}: ${v.stateName!.toLowerCase()}${v.balloon?.inflated ? ` (${t('player.balloonFull')})` : ''}`,
+    .filter((v) => v.stateName || v.tipped)
+    .map((v) =>
+      v.tipped
+        ? `${cupName(t, v.label)}: ${t('player.tippedState')}`
+        : `${cupName(t, v.label)}: ${v.stateName!.toLowerCase()}${v.balloon?.inflated ? ` (${t('player.balloonFull')})` : ''}`,
     )
     .join(' · ')
 }
