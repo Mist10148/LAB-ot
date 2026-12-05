@@ -1,0 +1,41 @@
+# TEMPORARY (Job C): makes the first Linux snapshots on the ci/visual-tests branch, because
+# "Update visual snapshots" (workflow_dispatch) can only be started once it is on main.
+# Same pinned image as visual.yml; commits the -linux.png files back to the branch.
+# Removed before the pull request is merged.
+name: Bootstrap visual snapshots
+
+on:
+  push:
+    branches: [ci/visual-tests]
+    paths: [.github/workflows/visual-bootstrap.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      options: --ipc=host --init
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Render the Linux snapshots
+        run: npm run test:visual -- --update-snapshots
+        env:
+          CI: 'true'
+          BENCH_FPS_GATE: '0'
+      - name: Commit them to the branch
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/web/e2e-visual/__snapshots__/*-linux.png
+          git commit -m "test(visual): add the first Linux bench snapshots (pinned Playwright image)"
+          git push origin HEAD:ci/visual-tests
