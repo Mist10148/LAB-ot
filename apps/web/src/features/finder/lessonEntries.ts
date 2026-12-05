@@ -3,7 +3,7 @@
  * (builder) lessons on this device, so the Finder can suggest them too.
  */
 import type { CatalogEntry, Lesson } from '@/content/types'
-import { CUSTOM_PREFIX } from '@/features/builder/custom'
+import { CUSTOM_PREFIX } from '@/features/builder/store'
 
 /** A lesson as a Finder entry. A copy of a built-in lesson keeps its base's safety level. */
 export function lessonToEntry(lesson: Lesson, catalog: readonly CatalogEntry[]): CatalogEntry {

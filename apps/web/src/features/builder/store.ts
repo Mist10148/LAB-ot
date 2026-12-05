@@ -7,11 +7,15 @@ import { registerCustomLessons } from '@/content'
 import type { Lesson } from '@/content/types'
 import { db } from '@/lib/db'
 
+/** Id prefix of every custom lesson. Lives here, not in `custom.ts`, so pages that only
+ * need the prefix (the Finder) do not pull in the 130 KB schema validator. */
+export const CUSTOM_PREFIX = 'custom-'
+
 const looksLikeLesson = (l: unknown): l is Lesson =>
   !!l &&
   typeof l === 'object' &&
   typeof (l as Lesson).id === 'string' &&
-  (l as Lesson).id.startsWith('custom-') &&
+  (l as Lesson).id.startsWith(CUSTOM_PREFIX) &&
   Array.isArray((l as Lesson).stages) &&
   !!(l as Lesson).title?.en
 

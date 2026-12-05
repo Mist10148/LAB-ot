@@ -7,11 +7,11 @@ import { isBundledLesson } from '@/content'
 import type { Lesson, Locale, LStr } from '@/content/types'
 import validate from '@/content/validateLesson.gen.js'
 import { db } from '@/lib/db'
-import { loadCustomLessons } from './store'
+import { CUSTOM_PREFIX, loadCustomLessons } from './store'
 
 export { loadCustomLessons }
 
-export const CUSTOM_PREFIX = 'custom-'
+export { CUSTOM_PREFIX }
 export const MAX_IMPORT_BYTES = 512 * 1024
 
 export type CheckResult = { ok: true; lesson: Lesson } | { ok: false; errors: string[] }
