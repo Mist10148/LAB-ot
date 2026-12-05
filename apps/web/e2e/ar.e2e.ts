@@ -12,17 +12,21 @@ test.use({
   },
 })
 
+// The fake camera can take a while to start on a busy 2-core CI runner: the polls below
+// wait up to 20 s (B-134).
 test('camera overlay starts a live stream and stops it when closed', async ({ page }) => {
   await open(page, '/lessons/red-cabbage-ph', { bench3d: true })
   await page.getByRole('radio', { name: /Virtual/ }).click()
   await page.getByRole('button', { name: 'Start' }).click()
   await page.getByRole('button', { name: 'Show 3D over camera' }).click()
   await expect
-    .poll(() =>
-      page.evaluate(() => {
-        const video = document.querySelector('video')
-        return !!video?.srcObject && video.readyState >= 2
-      }),
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const video = document.querySelector('video')
+          return !!video?.srcObject && video.readyState >= 2
+        }),
+      { timeout: 20_000 },
     )
     .toBe(true)
   await expect(page.getByText(/does not track the desk/)).toBeVisible()
@@ -63,11 +67,13 @@ test('falls back to a live camera overlay when tracked AR is unavailable', async
   await page.getByRole('button', { name: 'Place on desk (AR)' }).click({ timeout: 20_000 })
   await expect(page.getByRole('alert').first()).toContainText('Surface-tracked AR is unavailable')
   await expect
-    .poll(() =>
-      page.evaluate(() => {
-        const video = document.querySelector('video')
-        return !!video?.srcObject && video.readyState >= 2
-      }),
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const video = document.querySelector('video')
+          return !!video?.srcObject && video.readyState >= 2
+        }),
+      { timeout: 20_000 },
     )
     .toBe(true)
 })
@@ -87,7 +93,9 @@ test('camera overlay stays active across steps and pours into one cup at a time'
   await expect(page.getByRole('heading', { name: 'Add the indicator' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Turn off camera overlay' })).toBeVisible()
   await expect
-    .poll(() => page.evaluate(() => !!document.querySelector('video')?.srcObject))
+    .poll(() => page.evaluate(() => !!document.querySelector('video')?.srcObject), {
+      timeout: 20_000,
+    })
     .toBe(true)
   await page.getByRole('button', { name: 'Pour into Cup A' }).click()
   await expect(page.getByText('Cup A: purple', { exact: true })).toBeVisible()

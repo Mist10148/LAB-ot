@@ -41,7 +41,7 @@ for (const [preset, theme] of COMBOS)
     await page.getByTestId('bench-gallery').waitFor()
     await page.addStyleTag({ content: '.sticky { position: static !important; }' })
     await page.waitForTimeout(5000) // lazy 3D chunk, environment and shadows
-    for (const id of ['items', 'levels', 'colours', 'effects']) {
+    for (const id of ['items', 'levels', 'colours', 'effects', 'motion']) {
       const section = page.locator(`[data-section="${id}"]`)
       await section.scrollIntoViewIfNeeded()
       await page.waitForTimeout(600)

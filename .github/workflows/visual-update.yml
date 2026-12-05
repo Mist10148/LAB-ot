@@ -32,6 +32,11 @@ jobs:
           CI: 'true'
           BENCH_FPS_GATE: '0'
       - name: Open a pull request with the new snapshots
+        id: pr
+        # If the repository does not let Actions open pull requests (Settings → Actions →
+        # General → "Allow GitHub Actions to create and approve pull requests"), the branch
+        # is still pushed: the next step links to it so a person can open the PR.
+        continue-on-error: true
         # peter-evans/create-pull-request v8.1.3, pinned to its commit.
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1
         with:
@@ -44,3 +49,12 @@ jobs:
             workflow (run ${{ github.run_id }}) in the pinned Playwright image.
             Check every changed image before merging.
           delete-branch: true
+      - name: Say where the snapshots are
+        if: always()
+        run: |
+          BRANCH="visual-snapshots/${{ github.run_id }}"
+          if [ -n "${{ steps.pr.outputs.pull-request-url }}" ]; then
+            echo "Pull request: ${{ steps.pr.outputs.pull-request-url }}" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Snapshots pushed to \`$BRANCH\`. Open a pull request: ${{ github.server_url }}/${{ github.repository }}/compare/${{ github.ref_name }}...$BRANCH" >> "$GITHUB_STEP_SUMMARY"
+          fi
