@@ -6,7 +6,7 @@
 //    (plain, jsep, jspi) are ~62 MB the app never loads, so they are not deployed.
 //    They go under public/ort/<version>/ so an upgrade changes the URL: the service worker
 //    caches runtime files "cache first", and a new worker must never load an old binary.
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
@@ -31,6 +31,9 @@ for (const f of readdirSync(ortDist)) {
     n++
   }
 }
-if (!existsSync(join(ortDir, version))) throw new Error('sync-assets: nothing copied')
+// Both the .wasm and the .mjs must be there: if a runtime update renames them, fail the
+// build here instead of shipping a detector that breaks at run time. (The old check tested
+// a folder this script had just created, so it could never fail.)
+if (n < 2) throw new Error(`sync-assets: expected 2 onnxruntime-web files, copied ${n}`)
 
 console.log(`sync-assets: copied ${n} onnxruntime-web ${version} files to public/ort/${version}/`)

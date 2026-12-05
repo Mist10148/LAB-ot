@@ -5,7 +5,7 @@ import { createRequire } from 'node:module'
 import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import vercel from '../../vercel.json'
 
@@ -38,6 +38,20 @@ const LAB_MODEL_HASH = createHash('sha256')
 /** node_modules packages (module ids use forward slashes on every OS). */
 const vendor = (names: string) => new RegExp(`node_modules/(${names})/`)
 
+/**
+ * onnxruntime-web references its 28.7 MB wasm with `new URL(…, import.meta.url)`, so Vite
+ * copied it into dist/assets. The detector sets `wasmPaths` to /ort/<version>/ (copied
+ * by scripts/sync-assets.mjs), so that copy was never loaded: drop it from the bundle.
+ */
+const dropBundledOrtWasm = (): Plugin => ({
+  name: 'drop-bundled-ort-wasm',
+  apply: 'build',
+  generateBundle(_options, bundle) {
+    for (const name of Object.keys(bundle))
+      if (/(^|\/)ort-wasm[^/]*\.wasm$/.test(name)) delete bundle[name]
+  },
+})
+
 export default defineConfig({
   define: {
     __ORT_VERSION__: JSON.stringify(ORT_VERSION),
@@ -48,6 +62,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    dropBundledOrtWasm(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
@@ -114,7 +129,7 @@ export default defineConfig({
     // onnxruntime-web loads its wasm/mjs files dynamically; pre-bundling breaks that.
     exclude: ['onnxruntime-web'],
   },
-  worker: { format: 'es' },
+  worker: { format: 'es', plugins: () => [dropBundledOrtWasm()] },
   build: {
     rolldownOptions: {
       output: {
