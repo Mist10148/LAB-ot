@@ -15,7 +15,7 @@ It starts from what students have: improvised household materials first, virtual
 
 ## The problem
 
-- **Science learning is in crisis.** In PISA 2022 the Philippines placed third from last in science, scoring **356** against an OECD average of 485. Only **23%** of Filipino students reached basic proficiency in science.
+- **Science learning has room to grow.** In PISA 2025 Filipino 15-year-olds averaged **373** in science, 17 points up from 2022 but still far below the OECD average of 482. Only about a third (**32%**) reached basic proficiency in science, against about three in four across the OECD.
 - **Schools lack laboratory resources.** A 2026 Philippine Normal University policy brief names limited resources, inadequate infrastructure, a shortage of qualified science teachers and costly materials as key challenges, especially in rural and underserved schools.
 - **Facilities and funding are stretched.** EDCOM 2 reported that **70%** of public school buildings need major repair, retrofitting or condemnation, and flagged limited and declining MOOE for science programs.
 - **Teachers need support.** EDCOM 2 data show that **over half of all teachers in science have no training in the subject**.
@@ -184,7 +184,7 @@ No code changes are needed. See [docs/AI-LAB-GUIDE.md](docs/AI-LAB-GUIDE.md).
 
 ### Detector model
 
-The app ships `sinag-detector-v0-coco-320.onnx`: YOLO11n pretrained on COCO, which already recognizes cups, bottles, bowls, spoons, fruit, and more. To re-export it or train the custom v1 model, see [ml/README.md](ml/README.md).
+The app ships two YOLO11n models in `apps/web/public/models/`: `sinag-detector-v0-coco-320.onnx` (pretrained on COCO: cups, bottles, bowls, spoons, fruit and more) and a 25-class lab-equipment model trained for LAB-ot (beakers, flasks, test tubes and other apparatus). Both run on the device. To re-export or retrain them, see [ml/README.md](ml/README.md).
 
 ### Build and install on Android
 
@@ -237,11 +237,11 @@ Start at the [documentation index](docs/README.md) for the recommended reading o
 | P4 AI Lab Guide (Edge Function, chat, voice, hint ladder, offline hints, second opinion, eval set) | 🟨 Implemented · fixture shortfall, live AI and phone voice evaluation pending |
 | P5 Virtual Mode and fill the gap (R3F, WebXR) | 🟨 Implemented · marker mat anchoring and real-device WebXR validation pending |
 | P6 Assessment, sync, server score recompute, teacher sign-in, classes, assignments, live dashboard | 🟨 Implemented (incl. Background Sync) · live Supabase classroom flows pending |
-| P7 Stretch: simple circuits, Challenge Mode (quests, Limited Kit, Never Mix, almanac), lesson builder, kit guide | 🟨 Partly done · LED model and material editing pending; Paper Mode is a future enhancement |
-| P8 Quality: code audits (~100 fixes, see [BUGFIX-LOG](docs/BUGFIX-LOG.md)), accessibility, e2e under CSP incl. fake camera, security checks | 🟨 Partly done · device and field evaluations pending |
+| P7 Stretch: simple circuits (with LED), Challenge Mode (quests, Limited Kit, Never Mix, almanac), lesson builder (text, materials, AI options), kit guide | 🟨 Mostly done · circuit detector classes pending; Paper Mode is a preview behind a flag |
+| P8 Quality: three code audits (121 logged fixes, see [BUGFIX-LOG](docs/BUGFIX-LOG.md)), accessibility, e2e under CSP incl. fake camera, 2D bench with automatic fallback, graphics settings, direct manipulation in AR | 🟨 Partly done · device and field evaluations pending |
 | P9 APK, release, submission | ⬜ Planned |
 
-[CI run 47143250912](https://github.com/Mist10148/sinag-lab/actions/runs/47143250912) passed on commit `96576bda64ca23760e6924d3882b6a74cc5c0f52`: 332 Vitest tests in 45 files, 45 Playwright executions, lesson validation, generated-file freshness, formatting, type checks, lint, production build, secret scan and Deno checks. It validated 40 AI fixture payloads without calling a model. The synthetic camera and blocked service workers do not establish physical-camera or offline PWA completion.
+[CI run 47143250912](https://github.com/Mist10148/sinag-lab/actions/runs/47143250912) passed on commit `96576bda64ca23760e6924d3882b6a74cc5c0f52`: 332 Vitest tests in 45 files, 45 Playwright executions, lesson validation, generated-file freshness, formatting, type checks, lint, production build, secret scan and Deno checks. It validated 40 AI fixture payloads without calling a model. At the last local run of this revision (5 December 2026): **536 Vitest tests in 70 files** and **26 Playwright cases (78 executions on phone, tablet and desktop)**, including a full virtual lesson on the 2D bench with WebGL disabled, a WebGL context-loss fallback, and dragging a bottle to pour in 3D. The synthetic camera and blocked service workers do not establish physical-camera or offline PWA completion.
 
 Details: [docs/PHASE-TASKS.md](docs/PHASE-TASKS.md#build-status)
 

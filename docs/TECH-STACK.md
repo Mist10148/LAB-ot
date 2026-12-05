@@ -142,9 +142,9 @@ This document lists every major technology in LAB-ot: what it does, why we chose
 | axe-core | 4.14 |
 | ajv | 8.20 (build time only) |
 
-Measured on the development laptop (Chrome, WebGPU): YOLO11n 320 px inference took **≈ 37 ms per frame** after a ~2.3 s warm-up. Phone measurements are still pending (P0-10).
+Measured on the development laptop (Chrome, WebGPU): YOLO11n 320 px inference took **≈ 37 ms per frame** after a ~2.3 s warm-up. Phone measurements on a TECNO KJ8 are in [TESTING §2.1](TESTING-AND-EVALUATION.md); the full device spike (P0-10) is still open.
 
-**Bundle (production build):** the first load is the app shell plus vendor chunks (`react` ≈ 96 kB, `motion` ≈ 47 kB, `dexie` ≈ 34 kB, `i18n` ≈ 18 kB, app ≈ 44 kB, all gzip). Heavy parts load on demand: the player (48 kB), the 3D bench with three.js and WebXR (≈ 1 MB, only when a step shows it), the dashboard charts, and the detector model and runtime (cached on first use). Only the onnxruntime-web binary that the WebGPU build loads is deployed (`ort-wasm-simd-threaded.asyncify.*`).
+**Bundle (production build):** the first load is the app shell plus vendor chunks (`react` ≈ 99 kB, `dexie` ≈ 32 kB, `i18n` ≈ 18 kB, app ≈ 80 kB, all gzip). The animation library (`motion`, ≈ 46 kB) is no longer on the start-up path: only the lesson summary and celebrations load it. Heavy parts load on demand: the player (48 kB), the 3D bench with three.js and WebXR (≈ 1 MB, only when a step shows it), the dashboard charts, and the detector model and runtime (cached on first use). Only the onnxruntime-web binary that the WebGPU build loads is deployed (`ort-wasm-simd-threaded.asyncify.*`).
 
 ## 4. Version policy
 

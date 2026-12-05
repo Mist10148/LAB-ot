@@ -152,12 +152,12 @@ flowchart TB
 | **Classroom (group side)** | Joins a class, caches assignments and the class goal | Main thread | RPC `join_class`, localStorage |
 | **Teacher dashboard** | Sign-in, classes and join codes, assignments, class goals, live status, scores, CSV export; demo data when no backend is configured | Browser | React, Recharts, Supabase Auth + Realtime |
 | **Challenge Mode** | Points, levels, medals, mission path, bug hunts, quests, Limited Kit Challenge, mini-games, almanac, roles, class lantern; computed from local events | Main thread | Pure TypeScript (`features/challenge`), behind `VITE_FEATURE_CHALLENGE_MODE` |
-| **Lesson builder** | Duplicate, edit, import and export lessons; validates against the precompiled schema; stores custom lessons in Dexie | Main thread | Ajv standalone validator, Dexie, behind `VITE_FEATURE_LESSON_BUILDER` |
+| **Lesson builder** | Duplicate, edit (text, materials, AI options), import and export lessons; validates against the precompiled schema plus material and never-mix rules; stores custom lessons in Dexie | Main thread | Ajv standalone validator, Dexie, behind `VITE_FEATURE_LESSON_BUILDER` |
 | **Print** | Kit guide and the A4 colour reference mat (SVG generated from the lesson's colour guide) | Main thread | Print CSS, SVG |
 | **Edge Function `ai-teacher`** | Authenticates, rate-limits, builds the prompt, calls the configured LLM; modes: tutor chat (streamed), Finder pick, second opinion | Supabase (Deno) | Provider adapters (Gemini / Anthropic) |
 | **Edge Function `score-session`** | Recomputes scores of completed sessions from their events with the same scoring code as the app and marks them `score_source = 'server'` | Supabase (Deno) | `_shared/scoring.ts`, generated `_shared/lessons.gen.ts` |
 
-Build-time feature flags (`lib/flags.ts`): Challenge Mode (on), lesson builder (on), WebXR (on), AI second opinion (off).
+Build-time feature flags (`lib/flags.ts`): Challenge Mode (on), lesson builder (on), WebXR (on), AI second opinion (off), Paper Mode preview (off, `VITE_FEATURE_PAPER_MODE`).
 
 ---
 
@@ -473,7 +473,8 @@ sinag-lab/
 │     ├─ scripts/              # README screenshots
 │     └─ src/
 │        ├─ app/               # router, responsive layout, error page, lazy-load retry
-│        ├─ components/        # UI kit (button, card, sheet, segmented, …)
+│        ├─ components/        # UI kit (button, card, sheet, segmented, …), error boundary,
+│        │                     #   graphics and touch-control settings
 │        ├─ content/           # lesson registry, types, generated lesson validator
 │        ├─ features/
 │        │  ├─ ai/             # AI Lab Guide client, context, safety, second opinion
@@ -488,9 +489,11 @@ sinag-lab/
 │        │  ├─ detection/      # worker, decode, confirm, merge, lab sampling
 │        │  ├─ finder/         # Experiment Finder
 │        │  ├─ lesson/         # player state, step components
+│        │  ├─ paper/          # Paper Mode preview: setup sheet, scan, recognition (flagged off)
 │        │  ├─ print/          # reference mat generator
 │        │  ├─ rules/          # rule engine, hazards
-│        │  └─ virtual/        # 3D / WebXR bench
+│        │  └─ virtual/        # bench host (2D/3D choice, fallback), 2D SVG bench, shared pour
+│        │                     #   state and controls, 3D scene, WebXR/AR placement and gestures
 │        ├─ i18n/locales/      # en, fil
 │        ├─ lib/               # supabase, auth, dexie db, sync, settings, flags, capabilities, speech,
 │        │                     #   graphics (quality tiers), gestures (pinch/twist/tap), motion
