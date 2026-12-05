@@ -35,9 +35,12 @@ import type {
 } from '@/features/virtual/bench-shared'
 import { CATALOG, type ItemId } from '@/features/bench/catalog'
 import { liquidTable } from '@/features/bench/liquids'
+import { retainedMl, type Dir, type Knock } from '@/features/bench/motion'
 import {
   initialContents,
   pour as pourInto,
+  standUp as standUpVessel,
+  tip as tipVessel,
   totalMl,
   virtualSetup,
   type BenchContents,
@@ -250,17 +253,7 @@ export function PlayerPage() {
     setBenchEvent({ ...out.event, seq: ++benchSeq.current })
     // A cup on the colour guide reports its colour to the checks, as the camera would.
     // A state that is not an indicator band (acid with no extract) reads as no colour.
-    if (lesson.colorGuide?.regions.some((r) => r.id === vesselId)) {
-      const band = lesson.colorTable?.find((b) => b.label === out.event.state)
-      actions.setColors(
-        {
-          [vesselId]: band
-            ? { label: band.label, uncertain: false, phRange: band.phRange }
-            : { label: null, uncertain: false },
-        },
-        'virtual',
-      )
-    }
+    reportColor(vesselId, out.event.state)
     // Non-colour lesson (balloon): the virtual action completes the step's self-reports
     // when it did what the step asks (a step that inflates needs the engine to inflate).
     const did = step.bench?.inflates
@@ -269,6 +262,40 @@ export function PlayerPage() {
     if (!lesson.colorGuide && did)
       for (const c of step.checks) if (c.type === 'self_report') actions.setSelfReport(c.id, true)
     return { ok: true }
+  }
+
+  /** What a vessel on the colour guide shows the checks, as the camera would. */
+  function reportColor(vesselId: string, state: string | null) {
+    if (!lesson?.colorGuide?.regions.some((r) => r.id === vesselId)) return
+    const band = lesson.colorTable?.find((b) => b.label === state)
+    actions.setColors(
+      {
+        [vesselId]: band
+          ? { label: band.label, uncertain: false, phRange: band.phRange }
+          : { label: null, uncertain: false },
+      },
+      'virtual',
+    )
+  }
+
+  // A fast drag knocked a vessel (Job D). The bench says which way and how much the vessel
+  // keeps on its side (its shape); the rules engine alone spills. A wobble changes nothing.
+  function onKnock(vesselId: string, kind: Exclude<Knock, 'none'>, dir: Dir) {
+    if (kind !== 'tip' || !benchSetup) return
+    const item = benchSetup.vessels[vesselId]?.item as ItemId | undefined
+    if (!item) return
+    const out = tipVessel(benchNow(), vesselId, dir, (ml) => retainedMl(item, ml))
+    if (!out) return
+    benchRef.current = { session: sessionId, contents: out.contents }
+    actions.setBench(out.contents)
+    reportColor(vesselId, out.contents[vesselId].state)
+  }
+
+  function onStandUp(vesselId: string) {
+    const contents = standUpVessel(benchNow(), vesselId)
+    benchRef.current = { session: sessionId, contents }
+    actions.setBench(contents)
+    reportColor(vesselId, contents[vesselId]?.state ?? null)
   }
 
   async function onNext() {
@@ -293,6 +320,15 @@ export function PlayerPage() {
           liquid,
           stateName: liquid ? tr(liquid.name, locale) : null,
           balloon: v.balloon ? { inflated: !!st?.inflated } : undefined,
+          tipped: st?.tipped
+            ? {
+                dir: st.tipped.dir,
+                spilledMl: st.tipped.spilledMl,
+                spill: st.tipped.before.state
+                  ? (liquids.get(st.tipped.before.state) ?? null)
+                  : null,
+              }
+            : null,
         }
       })
     : []
@@ -447,6 +483,8 @@ export function PlayerPage() {
                     sources={sources}
                     event={benchEvent}
                     onPour={onPour}
+                    onKnock={onKnock}
+                    onStandUp={onStandUp}
                     // The lesson camera owns the rear camera on its steps (B-102).
                     cameraOverlay={benchCameraOverlay && !usesCamera}
                     onCameraOverlayChange={setBenchCameraOverlay}
