@@ -9,6 +9,10 @@ export default defineConfig({
   testDir: './e2e',
   testMatch: /.*\.e2e\.ts$/,
   fullyParallel: true,
+  // Every bench test renders WebGL in software (SwiftShader) and some load the detector
+  // models (multi-threaded WebAssembly): more than three at once starves the machine and
+  // tests time out at random.
+  workers: process.env.CI ? undefined : 3,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {

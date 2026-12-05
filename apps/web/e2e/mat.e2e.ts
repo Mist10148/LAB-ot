@@ -8,6 +8,8 @@ import { startVirtual } from './lesson'
 const video = fileURLToPath(new URL('./fixtures/mat.y4m', import.meta.url))
 
 trackErrors()
+// Software WebGL on parallel workers is slow: give every 3D test room.
+test.describe.configure({ timeout: 90_000 })
 test.use({
   permissions: ['camera'],
   launchOptions: {

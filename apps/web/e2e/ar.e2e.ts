@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test'
 import { open, trackErrors } from './helpers'
 
 trackErrors()
+// Software WebGL on parallel workers is slow: give every 3D test room.
+test.describe.configure({ timeout: 90_000 })
 test.use({
   permissions: ['camera'],
   launchOptions: {

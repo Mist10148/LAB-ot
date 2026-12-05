@@ -4,6 +4,8 @@ import { trackErrors } from './helpers'
 import { goToStep, startVirtual } from './lesson'
 
 trackErrors()
+// Software WebGL on three parallel workers is slow: give every 3D test room.
+test.describe.configure({ timeout: 90_000 })
 test.use({
   permissions: ['camera'],
   launchOptions: {
@@ -51,7 +53,8 @@ test('drags the calamansi bottle over cup A and tilts it to pour', async ({ page
   await page.mouse.move(bottle.x, bottle.y)
   await page.mouse.down()
   await page.mouse.move(overA.x, overA.y, { steps: 12 })
-  await expect(page.getByText(/Cup A: pink-red/)).toBeVisible()
+  // The pour happens once the tipped spout rests over the mouth (250 ms dwell).
+  await expect(page.getByText(/Cup A: pink-red/)).toBeVisible({ timeout: 15_000 })
   await page.mouse.up()
   // The other cups were not touched by the drag.
   await expect(page.getByText(/Cup B: purple/)).toBeVisible()

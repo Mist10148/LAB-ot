@@ -25,21 +25,22 @@ export function trackErrors() {
   })
 }
 
-/** Go to a page, accepting the first-launch privacy notice the way a student would. */
+/**
+ * Opens a page as a returning user: the first-launch privacy notice is accepted in local
+ * storage before the app loads, so it can never appear late and block a click (it did,
+ * at random, when many WebGL tests ran at once). The notice itself is tested on its own
+ * (app.e2e.ts), which navigates without this helper.
+ */
 export async function open(page: Page, path: string) {
+  await page.addInitScript(() => {
+    const raw = localStorage.getItem('sinag-settings')
+    const saved = raw ? JSON.parse(raw) : { state: {}, version: 2 }
+    if (!saved.state?.privacyAccepted) {
+      saved.state = { ...saved.state, privacyAccepted: true }
+      localStorage.setItem('sinag-settings', JSON.stringify(saved))
+    }
+  })
   await page.goto(path)
-  // The notice appears once settings have loaded, so wait briefly for it.
-  const accept = page.getByRole('button', { name: "OK, let's start" })
-  const shown = await accept
-    .waitFor({ state: 'visible', timeout: 3000 })
-    .then(() => true)
-    .catch(() => false)
-  // The sheet animates in; click again if the first click landed mid-animation.
-  if (shown)
-    await expect(async () => {
-      if (await accept.isVisible()) await accept.click({ timeout: 2000 })
-      await expect(accept).toBeHidden({ timeout: 1000 })
-    }).toPass({ timeout: 10_000 })
 }
 
 export async function noHorizontalScroll(page: Page) {
