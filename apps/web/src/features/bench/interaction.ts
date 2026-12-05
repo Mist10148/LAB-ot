@@ -8,6 +8,8 @@
 import { POUR_TILT_DEG, tiltFor } from '@/lib/gestures'
 import type { ItemSpec } from './catalog'
 import { mouthRadius, rimY } from './profile'
+import type { Footprint } from './footprints'
+import { knocksAt, SpeedTracker, type Dir, type Knock } from './motion'
 
 /** How a pour was made (for the lesson's event log and the parity test). */
 export type PourVia = 'drag' | 'tilt' | 'tap' | 'button'
@@ -115,67 +117,25 @@ export function fillState(volumeMl: number, capacityMl: number, nextMl = 0) {
 
 // ---------------------------------------------------------------- collisions
 
-export interface Footprint {
-  id: string
-  x: number
-  z: number
-  /** Radius of the item's footprint, mm (catalog `footprint`). */
-  r: number
-}
-
-/**
- * Pushes overlapping items apart and keeps them on the tray (BENCH-ART §9: simple
- * circles, no physics engine). `pinned` (a held item) does not move; the others make
- * room for it. Returns new positions; the input is not changed.
- */
-export function separate(
-  items: readonly Footprint[],
-  tray: { width: number; depth: number },
-  pinned?: string,
-  gap = 4,
-): Footprint[] {
-  const out = items.map((i) => ({ ...i }))
-  const clampToTray = (i: Footprint) => {
-    i.x = Math.max(-tray.width / 2 + i.r, Math.min(tray.width / 2 - i.r, i.x))
-    i.z = Math.max(-tray.depth / 2 + i.r, Math.min(tray.depth / 2 - i.r, i.z))
-  }
-  for (let iter = 0; iter < 24; iter++) {
-    let moved = false
-    for (let a = 0; a < out.length; a++)
-      for (let b = a + 1; b < out.length; b++) {
-        const A = out[a]
-        const B = out[b]
-        let dx = B.x - A.x
-        let dz = B.z - A.z
-        let d = Math.hypot(dx, dz)
-        const min = A.r + B.r + gap
-        if (d >= min) continue
-        if (d < 1e-6) {
-          dx = 1
-          dz = 0
-          d = 1
-        }
-        const push = min - d
-        const nx = dx / d
-        const nz = dz / d
-        const aw = A.id === pinned ? 0 : B.id === pinned ? 1 : 0.5
-        const bw = 1 - aw
-        A.x -= nx * push * aw
-        A.z -= nz * push * aw
-        B.x += nx * push * bw
-        B.z += nz * push * bw
-        moved = true
-      }
-    for (const i of out) if (i.id !== pinned) clampToTray(i)
-    if (!moved) break
-  }
-  return out
-}
+// Circle footprints and the push-apart live in footprints.ts (shared with motion.ts).
+export { separate, type Footprint } from './footprints'
 
 // ---------------------------------------------------------------- the pour path
 
 /** The single way a bench pours (BENCH-ART §1): every bench calls this. */
 export type RequestPour = (sourceId: string, vesselId: string, via: PourVia) => void
+
+/** A dragged item hit a standing one fast enough to move it (Job D). */
+export type RequestKnock = (itemId: string, kind: Exclude<Knock, 'none'>, dir: Dir) => void
+
+/** What a drag needs to knock things over: who stands where, and the held item's size. */
+export interface KnockSetup {
+  /** Standing items that can be knocked (not the held one, not tipped ones). */
+  standing: () => readonly Footprint[]
+  /** Footprint radius of a held source, mm. */
+  radius: (sourceId: string) => number
+  onKnock: RequestKnock
+}
 
 /** Where a held item is drawn: its base centre (mm), lean and lean direction. */
 export interface HeldPose {
@@ -206,6 +166,10 @@ export class PourDrag {
   private poured = new Set<string>()
 
   private dwell: { target: string; timer: ReturnType<typeof setTimeout> | null } | null = null
+  private speed = new SpeedTracker()
+  private lastKnock = new Map<string, number>()
+  /** Set by a bench to let fast drags wobble and tip standing items (Job D). */
+  knocks?: KnockSetup
 
   constructor(
     private targets: () => readonly Target[],
@@ -237,11 +201,14 @@ export class PourDrag {
     this.tilt = 0
     this.target = null
     this.poured = new Set()
+    this.speed.reset()
   }
 
-  move(at: { x: number; z: number }) {
+  /** `now` (ms) is for tests; benches use the clock. */
+  move(at: { x: number; z: number }, now = Date.now()) {
     if (!this.source) return
     this.at = at
+    this.knock(now)
     const lean = leanTowards(at, this.targets())
     if (lean.target) {
       const dx = lean.target.x - at.x
@@ -270,6 +237,17 @@ export class PourDrag {
         this.onChange?.()
       }, this.dwellMs),
     }
+  }
+
+  /** A fast pass over a standing item wobbles or tips it (motion.ts decides which). */
+  private knock(now: number) {
+    const k = this.knocks
+    if (!k || !this.source) return
+    this.speed.add(this.at.x, this.at.z, now)
+    const held = { x: this.at.x, z: this.at.z, r: k.radius(this.source) }
+    const standing = k.standing().filter((s) => s.id !== this.source)
+    for (const hit of knocksAt(held, this.speed.velocity(), standing, now, this.lastKnock))
+      k.onKnock(hit.id, hit.kind, hit.dir)
   }
 
   /** Called after a dwell pour, so a bench can redraw. */
