@@ -1,0 +1,390 @@
+{
+  "$comment": "Starch test with iodine (Grade 5-7). See docs/modules/starch-iodine-test.md. FIL: every Filipino field holds the English text as a placeholder for team review (docs/FIL-REVIEW.md); it is not a translation. A teacher must check the science and safety text before release.",
+  "id": "starch-iodine-test",
+  "version": 1,
+  "title": { "en": "Starch Test with Iodine", "fil": "Starch Test with Iodine" },
+  "summary": {
+    "en": "Drop diluted iodine into rice washing water, kamote water, plain water and sugar water. The liquids with starch turn blue-black.",
+    "fil": "Drop diluted iodine into rice washing water, kamote water, plain water and sugar water. The liquids with starch turn blue-black."
+  },
+  "subject": "chemistry",
+  "gradeLevels": [5, 7],
+  "durationMinutes": 30,
+  "modes": ["improvised", "virtual"],
+  "competencies": [
+    { "framework": "MATATAG", "grade": 5, "code": null, "text": { "en": "Use a simple test to find out which everyday foods and liquids contain starch (verify wording and quarter)" } },
+    { "framework": "MATATAG", "grade": 7, "code": null, "text": { "en": "Use an indicator to tell whether a substance is present in a mixture (verify wording and quarter)" } }
+  ],
+  "materials": [
+    { "id": "cups", "materialIds": ["container_clear"], "name": { "en": "Clear cups (A to D)", "fil": "Clear cups (A to D)" }, "quantity": 4, "required": true },
+    { "id": "iodine", "materialIds": ["povidone_iodine"], "name": { "en": "Diluted iodine (1 part povidone-iodine, 10 parts water)", "fil": "Diluted iodine (1 part povidone-iodine, 10 parts water)" }, "quantity": 1, "required": true },
+    { "id": "rice", "materialIds": ["rice"], "name": { "en": "Rice washing water", "fil": "Rice washing water" }, "quantity": 1, "required": true },
+    { "id": "kamote", "materialIds": ["cassava"], "name": { "en": "Kamote or cassava water", "fil": "Kamote or cassava water" }, "quantity": 1, "required": false },
+    { "id": "water", "materialIds": ["water"], "name": { "en": "Plain water", "fil": "Plain water" }, "quantity": 1, "required": true },
+    { "id": "sugar", "materialIds": ["sugar"], "name": { "en": "Sugar water", "fil": "Sugar water" }, "quantity": 1, "required": true },
+    { "id": "spoon", "materialIds": ["spoon"], "name": { "en": "Spoon or dropper", "fil": "Spoon or dropper" }, "quantity": 1, "required": false }
+  ],
+  "virtual": {
+    "$comment": "The virtual bench (LESSON-SPEC §16): four cups already holding the samples and one dropper of diluted iodine. Starchy water (rice, kamote) shows as the cloudy white liquid ('chalk'); iodine turns it blue-black slowly. Plain and sugar water only take the iodine's amber colour. Nothing reacts without iodine.",
+    "vessels": {
+      "cupA": { "item": "cup", "label": { "en": "A: rice water", "fil": "A: rice water" }, "start": { "liquid": "chalk", "ml": 40 } },
+      "cupB": { "item": "cup", "label": { "en": "B: kamote water", "fil": "B: kamote water" }, "start": { "liquid": "chalk", "ml": 40 } },
+      "cupC": { "item": "cup", "label": { "en": "C: plain water", "fil": "C: plain water" }, "start": { "liquid": "water", "ml": 40 } },
+      "cupD": { "item": "cup", "label": { "en": "D: sugar water", "fil": "D: sugar water" }, "start": { "liquid": "sugar_water", "ml": 40 } }
+    },
+    "sources": {
+      "iodine": { "liquid": "iodine", "pourMl": 2, "item": "dropper" }
+    },
+    "reactions": [
+      { "id": "starch+iodine", "needs": ["chalk"], "adds": "iodine", "result": "iodine_starch", "effects": [], "timing": { "delayMs": 300, "durationMs": 4000, "settleMs": 600 } },
+      { "id": "water+iodine", "needs": ["water"], "adds": "iodine", "result": "iodine", "effects": [], "timing": { "delayMs": 0, "durationMs": 900, "settleMs": 0 } },
+      { "id": "sugar+iodine", "needs": ["sugar_water"], "adds": "iodine", "result": "iodine", "effects": [], "timing": { "delayMs": 0, "durationMs": 900, "settleMs": 0 } }
+    ]
+  },
+  "predictions": [
+    {
+      "id": "pred-rice",
+      "type": "choice",
+      "prompt": { "en": "What colour will the rice washing water turn when you add iodine?", "fil": "What colour will the rice washing water turn when you add iodine?" },
+      "options": [
+        { "id": "blue_black", "label": { "en": "Blue-black", "fil": "Blue-black" } },
+        { "id": "amber", "label": { "en": "Stays amber-brown", "fil": "Stays amber-brown" } }
+      ],
+      "answer": "blue_black",
+      "explain": { "en": "Rice washing water carries starch from the rice grains. Iodine and starch together make a blue-black colour.", "fil": "Rice washing water carries starch from the rice grains. Iodine and starch together make a blue-black colour." }
+    },
+    {
+      "id": "pred-sugar",
+      "type": "choice",
+      "prompt": { "en": "Sugar comes from plants too. Will sugar water turn blue-black?", "fil": "Sugar comes from plants too. Will sugar water turn blue-black?" },
+      "options": [
+        { "id": "blue_black", "label": { "en": "Yes, it will turn blue-black", "fil": "Yes, it will turn blue-black" } },
+        { "id": "amber", "label": { "en": "No, it will stay amber-brown", "fil": "No, it will stay amber-brown" } }
+      ],
+      "answer": "amber",
+      "explain": { "en": "Sugar is not starch. Iodine only turns blue-black with starch, so sugar water keeps the iodine's amber-brown colour.", "fil": "Sugar is not starch. Iodine only turns blue-black with starch, so sugar water keeps the iodine's amber-brown colour." }
+    }
+  ],
+  "reflections": [
+    {
+      "id": "refl-which",
+      "type": "multi",
+      "prompt": { "en": "Which liquids had starch in them?", "fil": "Which liquids had starch in them?" },
+      "options": [
+        { "id": "rice", "label": { "en": "Rice washing water", "fil": "Rice washing water" } },
+        { "id": "kamote", "label": { "en": "Kamote or cassava water", "fil": "Kamote or cassava water" } },
+        { "id": "water", "label": { "en": "Plain water", "fil": "Plain water" } },
+        { "id": "sugar", "label": { "en": "Sugar water", "fil": "Sugar water" } }
+      ],
+      "answer": ["rice", "kamote"]
+    },
+    {
+      "id": "refl-control",
+      "type": "multi",
+      "prompt": { "en": "Why did we also test plain water?", "fil": "Why did we also test plain water?" },
+      "options": [
+        { "id": "compare", "label": { "en": "To see what iodine looks like without starch, so we can compare", "fil": "To see what iodine looks like without starch, so we can compare" } },
+        { "id": "clean", "label": { "en": "To clean the dropper", "fil": "To clean the dropper" } },
+        { "id": "more", "label": { "en": "To make more starch", "fil": "To make more starch" } }
+      ],
+      "answer": ["compare"]
+    },
+    {
+      "id": "refl-food",
+      "type": "short",
+      "prompt": { "en": "Name another food you think has starch. How could you test it safely?", "fil": "Name another food you think has starch. How could you test it safely?" }
+    }
+  ],
+  "safety": {
+    "notes": {
+      "adult": { "text": { "en": "An adult prepares the diluted iodine and stays with you during the test.", "fil": "An adult prepares the diluted iodine and stays with you during the test." }, "icon": "🧑‍🏫", "teacherOnly": true },
+      "no-drink": { "text": { "en": "Iodine is not for drinking. Do not taste any of the liquids, and wash your hands after.", "fil": "Iodine is not for drinking. Do not taste any of the liquids, and wash your hands after." }, "icon": "🚫👅" },
+      "stains": { "text": { "en": "Iodine stains skin, clothes and tables. Put paper under the cups and wipe drops right away.", "fil": "Iodine stains skin, clothes and tables. Put paper under the cups and wipe drops right away." }, "icon": "🧻" },
+      "eyes": { "text": { "en": "Keep iodine away from your eyes. If some gets in, rinse with clean water and tell the adult.", "fil": "Keep iodine away from your eyes. If some gets in, rinse with clean water and tell the adult." }, "icon": "👀" }
+    },
+    "forbidden": ["bleach_bottle"]
+  },
+  "stages": [
+    {
+      "stage": "prepare",
+      "steps": [
+        {
+          "id": "prep-iodine",
+          "title": { "en": "Get the iodine ready", "fil": "Get the iodine ready" },
+          "instruction": { "en": "An adult mixes 1 spoon of povidone-iodine (such as an antiseptic from the first-aid kit) with 10 spoons of water in a small cup.", "fil": "An adult mixes 1 spoon of povidone-iodine (such as an antiseptic from the first-aid kit) with 10 spoons of water in a small cup." },
+          "materials": ["iodine", "spoon"],
+          "safetyNotes": ["adult", "stains"],
+          "checks": [
+            { "id": "ack-adult", "type": "ack", "safetyNote": "adult", "fail": { "en": "Please accept the safety reminder first.", "fil": "Please accept the safety reminder first." } },
+            { "id": "ack-stains", "type": "ack", "safetyNote": "stains", "fail": { "en": "Please accept the safety reminder first.", "fil": "Please accept the safety reminder first." } },
+            { "id": "no-bleach", "type": "absent", "detectClass": "bleach_bottle", "confirm": { "en": "We checked: no bleach or strong cleaners are on our table.", "fil": "We checked: no bleach or strong cleaners are on our table." }, "severity": "unsafe", "fail": { "en": "Stop! Bleach is not allowed. Call your teacher or another adult.", "fil": "Stop! Bleach is not allowed. Call your teacher or another adult." } }
+          ]
+        },
+        {
+          "id": "prep-samples",
+          "title": { "en": "Pour the four samples", "fil": "Pour the four samples" },
+          "instruction": { "en": "Pour a little of each liquid into its own cup: A rice washing water, B kamote or cassava water, C plain water, D sugar water. Stir the rice water first: the starch settles at the bottom.", "fil": "Pour a little of each liquid into its own cup: A rice washing water, B kamote or cassava water, C plain water, D sugar water. Stir the rice water first: the starch settles at the bottom." },
+          "materials": ["cups", "rice", "kamote", "water", "sugar"],
+          "checks": [
+            { "id": "samples-ready", "type": "self_report", "question": { "en": "The four cups are labelled and filled.", "fil": "The four cups are labelled and filled." }, "fail": { "en": "Fill and label all four cups first.", "fil": "Fill and label all four cups first." } }
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "predict",
+      "steps": [
+        {
+          "id": "predict-all",
+          "title": { "en": "Make your predictions", "fil": "Make your predictions" },
+          "instruction": { "en": "Which liquids do you think have starch?", "fil": "Which liquids do you think have starch?" },
+          "predictions": ["pred-rice", "pred-sugar"],
+          "checks": []
+        }
+      ]
+    },
+    {
+      "stage": "do",
+      "steps": [
+        {
+          "id": "do-drop",
+          "title": { "en": "Add iodine to every cup", "fil": "Add iodine to every cup" },
+          "instruction": { "en": "Add 2 or 3 drops of diluted iodine to each cup. Watch each one for a few seconds before moving to the next.", "fil": "Add 2 or 3 drops of diluted iodine to each cup. Watch each one for a few seconds before moving to the next." },
+          "materials": ["iodine", "cups"],
+          "safetyNotes": ["no-drink", "eyes"],
+          "compareWith": "pred-rice",
+          "checks": [
+            { "id": "ack-no-drink", "type": "ack", "safetyNote": "no-drink", "fail": { "en": "Please accept the safety reminder first.", "fil": "Please accept the safety reminder first." } },
+            { "id": "ack-eyes", "type": "ack", "safetyNote": "eyes", "fail": { "en": "Please accept the safety reminder first.", "fil": "Please accept the safety reminder first." } },
+            { "id": "iodine-added", "type": "self_report", "question": { "en": "We added iodine to the cups.", "fil": "We added iodine to the cups." }, "fail": { "en": "Add a few drops of iodine to each cup.", "fil": "Add a few drops of iodine to each cup." } }
+          ],
+          "result": { "text": { "en": "Rice water and kamote water slowly turn blue-black: they contain starch. Plain water and sugar water only turn light amber-brown, the colour of the iodine itself.", "fil": "Rice water and kamote water slowly turn blue-black: they contain starch. Plain water and sugar water only turn light amber-brown, the colour of the iodine itself." } },
+          "offlineHints": {
+            "iodine-added": {
+              "en": ["Did the colour change in every cup, or only in some?", "Compare each cup with the plain water cup: that is what iodine looks like without starch."],
+              "fil": ["Did the colour change in every cup, or only in some?", "Compare each cup with the plain water cup: that is what iodine looks like without starch."]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stage": "observe",
+      "steps": [
+        {
+          "id": "observe-all",
+          "title": { "en": "Observe", "fil": "Observe" },
+          "instruction": { "en": "Hold the cups against white paper. Which turned blue-black, and which stayed amber-brown?", "fil": "Hold the cups against white paper. Which turned blue-black, and which stayed amber-brown?" },
+          "checks": [
+            { "id": "observed", "type": "self_report", "question": { "en": "We wrote down the colour of each cup.", "fil": "We wrote down the colour of each cup." }, "fail": { "en": "Write down what colour each cup turned.", "fil": "Write down what colour each cup turned." } }
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "explain",
+      "steps": [
+        {
+          "id": "explain-all",
+          "title": { "en": "Explain your results", "fil": "Explain your results" },
+          "instruction": { "en": "Answer the questions about what you found. Then pour the liquids down the sink with plenty of water and wash the cups.", "fil": "Answer the questions about what you found. Then pour the liquids down the sink with plenty of water and wash the cups." },
+          "reflections": ["refl-which", "refl-control", "refl-food"],
+          "checks": []
+        }
+      ]
+    }
+  ],
+  "aiTeacher": {
+    "defaultHintLevel": "balanced",
+    "allowVoice": true,
+    "topicSummary": "Iodine as an indicator for starch: diluted povidone-iodine turns blue-black with starchy liquids (rice and kamote washing water) and stays amber-brown with plain water and sugar water",
+    "keyConcepts": ["indicator", "starch", "iodine test", "blue-black colour", "control (plain water)", "sugar is not starch", "fair test"],
+    "misconceptions": ["Anything from a plant has starch, including sugar", "The iodine itself turns blue in water", "A cloudy liquid always has starch", "More iodine makes plain water turn blue"]
+  },
+  "kitGuide": [
+    { "item": { "en": "Povidone-iodine antiseptic (small bottle)" }, "estimatedCostPHP": 45 },
+    { "item": { "en": "Rice (a handful, washed)" }, "estimatedCostPHP": 5 },
+    { "item": { "en": "Kamote or cassava (one small piece)" }, "estimatedCostPHP": 10 },
+    { "item": { "en": "Sugar (2 spoons)" }, "estimatedCostPHP": 5 }
+  ],
+  "challenges": [
+    {
+      "id": "no-blue",
+      "title": {
+        "en": "Why didn't Lea's rice water turn blue-black?",
+        "fil": "Why didn't Lea's rice water turn blue-black?"
+      },
+      "story": {
+        "en": "Lea's group added iodine to their rice washing water, but it stayed amber-brown. Find the three mistakes in their setup.",
+        "fil": "Lea's group added iodine to their rice washing water, but it stayed amber-brown. Find the three mistakes in their setup."
+      },
+      "plan": {
+        "en": "Plan: stir the rice water · a few drops of diluted iodine · plain water as the control · an adult nearby.",
+        "fil": "Plan: stir the rice water · a few drops of diluted iodine · plain water as the control · an adult nearby."
+      },
+      "scene": [
+        {
+          "id": "rice",
+          "icon": "🍚",
+          "label": {
+            "en": "Rice water",
+            "fil": "Rice water"
+          },
+          "detail": {
+            "en": "Poured from the top after it sat for an hour; clear, not cloudy",
+            "fil": "Poured from the top after it sat for an hour; clear, not cloudy"
+          }
+        },
+        {
+          "id": "iodine",
+          "icon": "🧴",
+          "label": {
+            "en": "Iodine",
+            "fil": "Iodine"
+          },
+          "detail": {
+            "en": "One tiny drop, mixed 1 to 100 with water",
+            "fil": "One tiny drop, mixed 1 to 100 with water"
+          }
+        },
+        {
+          "id": "water",
+          "icon": "💧",
+          "label": {
+            "en": "Plain water",
+            "fil": "Plain water"
+          },
+          "detail": {
+            "en": "Not on the table",
+            "fil": "Not on the table"
+          }
+        },
+        {
+          "id": "cups",
+          "icon": "🥤",
+          "label": {
+            "en": "Cups",
+            "fil": "Cups"
+          },
+          "detail": {
+            "en": "Clear and labelled A to D",
+            "fil": "Clear and labelled A to D"
+          }
+        },
+        {
+          "id": "adult",
+          "icon": "🧑‍🏫",
+          "label": {
+            "en": "Adult",
+            "fil": "Adult"
+          },
+          "detail": {
+            "en": "Watching from the next table",
+            "fil": "Watching from the next table"
+          }
+        },
+        {
+          "id": "paper",
+          "icon": "🧻",
+          "label": {
+            "en": "Paper",
+            "fil": "Paper"
+          },
+          "detail": {
+            "en": "Under the cups for drips",
+            "fil": "Under the cups for drips"
+          }
+        }
+      ],
+      "bugs": [
+        {
+          "id": "bug-settled",
+          "item": "rice",
+          "clue": {
+            "en": "Where does the starch go when rice water stands still?",
+            "fil": "Where does the starch go when rice water stands still?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "en": "Stir the rice water, then pour it",
+                "fil": "Stir the rice water, then pour it"
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "en": "Pour only the clear water from the top",
+                "fil": "Pour only the clear water from the top"
+              }
+            }
+          ],
+          "answer": "a",
+          "why": {
+            "en": "Starch settles to the bottom. The clear top has almost none, so stir before pouring.",
+            "fil": "Starch settles to the bottom. The clear top has almost none, so stir before pouring."
+          }
+        },
+        {
+          "id": "bug-weak",
+          "item": "iodine",
+          "clue": {
+            "en": "Check how strong the iodine is.",
+            "fil": "Check how strong the iodine is."
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "en": "Use 1 part povidone-iodine to 10 parts water, a few drops per cup",
+                "fil": "Use 1 part povidone-iodine to 10 parts water, a few drops per cup"
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "en": "Add more water to the iodine",
+                "fil": "Add more water to the iodine"
+              }
+            }
+          ],
+          "answer": "a",
+          "why": {
+            "en": "Iodine that is far too weak shows almost no colour. About 1 to 10 gives a clear result.",
+            "fil": "Iodine that is far too weak shows almost no colour. About 1 to 10 gives a clear result."
+          }
+        },
+        {
+          "id": "bug-control",
+          "item": "water",
+          "clue": {
+            "en": "How will they know what 'no starch' looks like?",
+            "fil": "How will they know what 'no starch' looks like?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "en": "Test a cup of plain water too, as the control",
+                "fil": "Test a cup of plain water too, as the control"
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "en": "Guess the colour from memory",
+                "fil": "Guess the colour from memory"
+              }
+            }
+          ],
+          "answer": "a",
+          "why": {
+            "en": "Plain water with iodine shows the colour without starch. Every other cup is compared with it.",
+            "fil": "Plain water with iodine shows the colour without starch. Every other cup is compared with it."
+          }
+        }
+      ]
+    }
+  ]
+}
