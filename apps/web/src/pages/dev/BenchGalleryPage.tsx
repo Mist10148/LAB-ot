@@ -81,7 +81,7 @@ function Cell2D({ cell, still }: { cell: Cell; still: boolean }) {
             <Stream2D
               from={{ x: -10, y: -(rimY(spec) + 60) * s }}
               to={{ x: 0, y: -(level + 1) * s }}
-              liquid={liquid}
+              liquid={cell.stream ? (BANDS.get(cell.stream) ?? liquid) : liquid}
               width={3.5}
             />
           )}

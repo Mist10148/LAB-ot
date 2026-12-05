@@ -19,6 +19,8 @@ export interface Cell {
   precipitate?: string
   /** Show a pour stream falling into it. */
   pouring?: boolean
+  /** The poured liquid, when it is not the one in the vessel. */
+  stream?: string
   highlight?: 'target' | 'chosen'
 }
 
@@ -115,6 +117,23 @@ export const SECTIONS: Section[] = [
         volumeMl: 150,
         effects: ['precipitate'],
         precipitate: 'chalk',
+      },
+      // Starch test (Job B): iodine dropped into rice water, and the blue-black result.
+      {
+        key: 'iodine-drop',
+        title: 'iodine into rice water',
+        item: 'cup',
+        liquid: 'chalk',
+        volumeMl: 40,
+        pouring: true,
+        stream: 'iodine',
+      },
+      {
+        key: 'starch-test',
+        title: 'starch + iodine',
+        item: 'cup',
+        liquid: 'iodine_starch',
+        volumeMl: 42,
       },
       { key: 'balloon-0', title: 'balloon 0%', item: 'balloon', fill: 0 },
       { key: 'balloon-50', title: 'balloon 50%', item: 'balloon', fill: 0.5 },

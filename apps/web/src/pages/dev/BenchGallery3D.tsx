@@ -119,8 +119,8 @@ function CellItem({
         <PourStream
           from={new Vector3(-0.02, (rimY(spec) + 70) * MM, 0)}
           to={new Vector3(0, (level + 1) * MM, 0)}
-          color={color(cell.liquid ?? undefined)}
-          opacity={liquid.opacity}
+          color={color(cell.stream ?? cell.liquid ?? undefined)}
+          opacity={(cell.stream ? table.get(cell.stream) : liquid)?.opacity ?? liquid.opacity}
         />
       )}
       <Label3D text={cell.title} position={[0, (top + 24) * MM, 0]} highlight={!!cell.highlight} />
