@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { open, trackErrors } from './helpers'
+import { FAKE_CAMERA, SOFTWARE_GL } from './browserArgs'
 
 trackErrors()
 
@@ -11,7 +12,7 @@ trackErrors()
 test.use({
   permissions: ['camera'],
   launchOptions: {
-    args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+    args: [...SOFTWARE_GL, ...FAKE_CAMERA],
   },
 })
 

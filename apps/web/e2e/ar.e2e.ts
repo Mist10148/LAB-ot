@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { open, trackErrors } from './helpers'
+import { FAKE_CAMERA, SOFTWARE_GL } from './browserArgs'
 
 trackErrors()
 // Software WebGL on parallel workers is slow: give every 3D test room.
@@ -7,7 +8,7 @@ test.describe.configure({ timeout: 90_000 })
 test.use({
   permissions: ['camera'],
   launchOptions: {
-    args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+    args: [...SOFTWARE_GL, ...FAKE_CAMERA],
   },
 })
 
