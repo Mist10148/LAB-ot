@@ -64,6 +64,26 @@ Measured with `npm run build` before and after the performance commits of this r
 | Challenge Mode data | 2–3 full reads of `events` per page and after every write | one shared live query and a reused computed view |
 | Sync loop (every 30 s) | read every session with its state and the whole outbox | indexed reads (Dexie v4: sessions by class, outbox by session) |
 
+**Revision 4 (5 December 2026).** Entry chunk 283 kB → **276 kB raw (79 kB gzip)**, although the bench gained a reaction engine, an item catalog and a layered 2D drawing:
+
+| Change | Effect |
+|---|---|
+| Filipino strings load when Filipino is chosen | −39.5 kB from start-up; a saved Filipino choice still loads before the first render |
+| The print page (and the mat's marker dictionary) is lazy | Keeps ArUco out of the entry chunk |
+| WebGL is probed only when a bench or Settings needs it | Creating a WebGL context was the home page's longest start-up task |
+| `robots.txt` served; the home mission link named | SEO audit fixes |
+
+**Lighthouse 12** (mobile form factor, simulated throttling: slow 4G and a 4× slower CPU; local `vite preview`, Chromium 1255; median of three runs):
+
+| Page | Performance | Accessibility | Best practices | SEO | FCP | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|---|---|
+| Home, before | 46 | 100 | 100 | 83 | 3.0 s | 4.6 s | 3,440 ms | 0.02 |
+| Home, after | **79** | 100 | 100 | **92** | 3.0 s | 3.2 s | **360 ms** | 0.02 |
+| Red-cabbage lesson, before | 73 | 100 | 100 | 92 | 3.4 s | 3.5 s | 430 ms | 0 |
+| Red-cabbage lesson, after | **79** | 100 | 100 | **100** | 3.5 s | 3.6 s | 230 ms | 0 |
+
+A Lighthouse run on a real phone over the school network is still left (P8-07).
+
 ### 1.4 Bench art checks (P8-25 to P8-40)
 
 The bench's look has its own checks ([BENCH-ART §12](BENCH-ART.md#12-checks-and-results)):
