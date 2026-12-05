@@ -1,0 +1,260 @@
+/**
+ * Catalog items in the 2D bench (P8-37, P8-38): each one is drawn from the same layers
+ * as the documentation's example drawings (`features/bench/draw2d.ts`) and animated
+ * from the engine's events: the level rises with a pour, the colour fades, bubbles rise
+ * and fizz, precipitate settles and the balloon stretches, each on the event's timing.
+ * Vector only; respects reduced motion. No three.js.
+ */
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { CATALOG, type ItemId } from '@/features/bench/catalog'
+import { drawItem, type Drawing, type Layer } from '@/features/bench/draw2d'
+import type { LiquidState } from '@/features/bench/liquids'
+import { cssRgb } from '@/features/bench/liquids'
+import { levelForVolume, outerRadiusAt, rimY } from '@/features/bench/profile'
+import type { ReactionTiming } from '@/content/types'
+
+/** Eases a number to its target over `ms` (instantly when `still`). */
+export function useEased(target: number, ms: number, still: boolean, delayMs = 0): number {
+  const [value, setValue] = useState(target)
+  const from = useRef(target)
+  const shown = useRef(target)
+  useEffect(() => {
+    if (still || ms <= 0) {
+      shown.current = target
+      setValue(target)
+      return
+    }
+    from.current = shown.current
+    const start = performance.now() + delayMs
+    let raf = 0
+    const tick = () => {
+      const t = Math.max(0, Math.min(1, (performance.now() - start) / ms))
+      const k = t * t * (3 - 2 * t)
+      shown.current = from.current + (target - from.current) * k
+      setValue(shown.current)
+      if (t < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [target, ms, still, delayMs])
+  return value
+}
+
+/** Whether an event's effects are running, from its timing (for bubbles and fizz). */
+export function useRunning(
+  seq: number | undefined,
+  timing: ReactionTiming | undefined,
+  still: boolean,
+) {
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    if (seq === undefined || !timing || still) {
+      setOn(false)
+      return
+    }
+    const a = window.setTimeout(() => setOn(true), timing.delayMs)
+    const b = window.setTimeout(
+      () => setOn(false),
+      timing.delayMs + timing.durationMs + timing.settleMs,
+    )
+    return () => {
+      window.clearTimeout(a)
+      window.clearTimeout(b)
+    }
+  }, [seq, timing, still])
+  return on
+}
+
+/** Renders a drawing's layers (gradients and blur filters scoped to it). */
+export function DrawingLayers({ d, only }: { d: Drawing; only?: (l: Layer) => boolean }) {
+  const layers = only ? d.layers.filter(only) : d.layers
+  return (
+    <>
+      <defs>
+        {d.gradients.map((g) => (
+          <linearGradient key={g.id} id={g.id} x1={g.x1} y1={g.y1} x2={g.x2} y2={g.y2}>
+            {g.stops.map((s, i) => (
+              <stop
+                key={i}
+                offset={s.offset}
+                stopColor={s.color}
+                stopOpacity={s.opacity}
+                // Liquid colours fade with the reaction (BENCH-ART §9).
+                style={{
+                  transition:
+                    'stop-color var(--bench-fade, 0ms) ease, stop-opacity var(--bench-fade, 0ms) ease',
+                }}
+              />
+            ))}
+          </linearGradient>
+        ))}
+        {d.filters.map((f) => (
+          <filter key={f.id} id={f.id} x="-50%" y="-200%" width="200%" height="500%">
+            <feGaussianBlur stdDeviation={f.blur} />
+          </filter>
+        ))}
+      </defs>
+      {layers.map((l, i) => {
+        const common = {
+          fill: l.fill ?? 'none',
+          fillOpacity: l.fillOpacity,
+          stroke: l.stroke,
+          strokeWidth: l.strokeWidth,
+          strokeLinecap: l.stroke ? ('round' as const) : undefined,
+          strokeLinejoin: l.stroke ? ('round' as const) : undefined,
+          opacity: l.opacity,
+          filter: l.filter ? `url(#${l.filter})` : undefined,
+          'data-role': l.role,
+        }
+        return l.ellipse ? (
+          <ellipse
+            key={i}
+            cx={l.ellipse.cx}
+            cy={l.ellipse.cy}
+            rx={l.ellipse.rx}
+            ry={l.ellipse.ry}
+            {...common}
+          />
+        ) : (
+          <path key={i} d={l.d} {...common} />
+        )
+      })}
+    </>
+  )
+}
+
+/** Seeded positions so the same pour always looks the same. */
+function seeded(seed: number, n: number) {
+  let s = (seed * 2654435761) >>> 0 || 1
+  const r = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296
+  return Array.from({ length: n }, () => ({
+    x: r() * 2 - 1,
+    d: 0.6 + r() * 1.2,
+    dur: 0.9 + r() * 0.9,
+    size: 0.7 + r(),
+  }))
+}
+
+/**
+ * One item at its place: the drawing, plus bubbles, fizz and precipitate while the
+ * engine says they happen. `scale` is px per mm.
+ */
+export function Item2D({
+  item,
+  scale,
+  liquid,
+  volumeMl,
+  fill,
+  highlight,
+  effects,
+  timing,
+  seq,
+  precipitate,
+  still,
+}: {
+  item: ItemId
+  scale: number
+  liquid: LiquidState | null
+  volumeMl: number
+  fill?: number
+  highlight?: 'target' | 'chosen' | null
+  effects?: readonly string[]
+  timing?: ReactionTiming
+  seq?: number
+  precipitate?: LiquidState | null
+  still: boolean
+}) {
+  const id = useId().replace(/:/g, '')
+  const spec = CATALOG[item]
+  const running = useRunning(seq, timing, still)
+  const d = useMemo(
+    () =>
+      drawItem(spec, {
+        scale,
+        id: `b${id}`,
+        liquid: liquid ? { state: liquid, volumeMl } : null,
+        fill,
+        highlight,
+        stroke: 1.6,
+        precipitate:
+          precipitate && effects?.includes('precipitate')
+            ? { rgb: precipitate.rgb, amount: running ? 0.08 : 0.18 }
+            : null,
+      }),
+    [spec, scale, id, liquid, volumeMl, fill, highlight, precipitate, effects, running],
+  )
+  const level = levelForVolume(spec, volumeMl)
+  const r = Math.max(0, outerRadiusAt(spec, level) - spec.wall - 1.5) * scale
+  const dots = useMemo(() => seeded(seq ?? 1, 10), [seq])
+  const showBubbles =
+    running && liquid && (effects?.includes('bubbles') || effects?.includes('fizz'))
+  return (
+    <g
+      data-item={item}
+      style={{ ['--bench-fade' as string]: still ? '0ms' : `${timing?.durationMs ?? 600}ms` }}
+    >
+      <DrawingLayers d={d} />
+      {showBubbles && (
+        <g aria-hidden className="bench-bubbles">
+          {dots.map((b, i) => (
+            <circle
+              key={i}
+              cx={b.x * r}
+              cy={-(spec.base + 1) * scale}
+              r={Math.max(0.6, b.size * scale * 1.1)}
+              fill="#ffffff"
+              fillOpacity={0.75}
+              style={{
+                animation: `bench-rise ${b.dur}s ${b.d * 0.4}s ease-in infinite`,
+                ['--rise' as string]: `${-(level - spec.base - 2) * scale}px`,
+              }}
+            />
+          ))}
+          {effects?.includes('fizz') &&
+            dots.slice(0, 6).map((b, i) => (
+              <circle
+                key={`f${i}`}
+                cx={b.x * r * 0.9}
+                cy={-level * scale}
+                r={Math.max(0.5, b.size * scale * 0.8)}
+                fill="#ffffff"
+                style={{
+                  animation: `bench-pop ${0.5 + b.dur * 0.3}s ${b.d * 0.3}s ease-out infinite`,
+                }}
+              />
+            ))}
+        </g>
+      )}
+    </g>
+  )
+}
+
+/** The rim (top centre) of an item in its local px coordinates. */
+export const rimOf = (item: ItemId, scale: number) => -rimY(CATALOG[item]) * scale
+
+/** A stream from a spout down into a mouth, narrowing as it falls (px). */
+export function Stream2D({
+  from,
+  to,
+  liquid,
+  width = 3,
+}: {
+  from: { x: number; y: number }
+  to: { x: number; y: number }
+  liquid: LiquidState | null
+  width?: number
+}) {
+  const w0 = width
+  const w1 = width * 0.45
+  const mx = (from.x + to.x) / 2
+  // A gentle arc: leaves the spout sideways, falls straight into the mouth.
+  const d = `M ${from.x - w0 / 2} ${from.y} Q ${mx} ${from.y} ${to.x - w1 / 2} ${to.y} L ${to.x + w1 / 2} ${to.y} Q ${mx + w0} ${from.y + w0} ${from.x + w0 / 2} ${from.y} Z`
+  return (
+    <path
+      data-testid="pour-stream"
+      d={d}
+      fill={liquid ? cssRgb(liquid.rgb) : '#cfe8ff'}
+      fillOpacity={Math.max(0.6, liquid?.opacity ?? 0.6)}
+    />
+  )
+}
