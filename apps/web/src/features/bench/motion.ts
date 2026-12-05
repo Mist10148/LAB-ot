@@ -1,0 +1,275 @@
+/**
+ * Wobbles and tipping (Job D): bench items feel physical without a physics library.
+ *
+ * Why no rigid-body engine: @react-three/rapier adds about 2 MB to a bench that targets
+ * cheap school phones, and a lab bench needs only three behaviours, which plain maths
+ * covers: a standing item hit by a dragged one *wobbles* (a damped sway), a harder hit
+ * *tips it over* (an eased fall onto its side), and an item let go off the tray *drops
+ * back* onto it. Nothing here decides a volume: a tipped vessel's spill comes from the
+ * rules engine (`tip` in features/rules/reactions.ts); this module only says when an
+ * item was knocked, which way, and how to draw it at a moment in time.
+ *
+ * Pure: no React or three.js. Millimetres on the tray, milliseconds, degrees.
+ */
+import { CATALOG, itemHeight, type ItemId, type ItemSpec } from './catalog.ts'
+import { separate, type Footprint } from './footprints.ts'
+
+/** Below this hit speed nothing happens (mm/s on the tray). */
+export const WOBBLE_MM_S = 500
+/** At or above this hit speed the item tips over instead of wobbling. */
+export const TIP_MM_S = 1500
+/** An item just knocked ignores further hits for this long. */
+export const KNOCK_COOLDOWN_MS = 700
+/** How long a wobble sways, and how far at most. */
+export const WOBBLE_MS = 900
+export const WOBBLE_MAX_DEG = 9
+/** How long the fall onto its side takes. */
+export const FALL_MS = 450
+/** A tipped item lies at this angle (on its side). */
+export const TIPPED_DEG = 90
+/** Dropping back onto the tray after a release off its edge. */
+export const DROP_MS = 380
+
+export type Knock = 'none' | 'wobble' | 'tip'
+export interface Dir {
+  x: number
+  z: number
+}
+
+/** What a hit at this speed does. */
+export function knockKind(speedMmS: number): Knock {
+  if (!(speedMmS >= WOBBLE_MM_S)) return 'none'
+  return speedMmS >= TIP_MM_S ? 'tip' : 'wobble'
+}
+
+/** A unit direction, or `fallback` when the vector is too short to have one. */
+export function unit(v: Dir, fallback: Dir = { x: 1, z: 0 }): Dir {
+  const len = Math.hypot(v.x, v.z)
+  return len > 1e-6 ? { x: v.x / len, z: v.z / len } : fallback
+}
+
+/**
+ * Speed and heading of a dragged item from its recent positions. Keeps about the last
+ * `windowMs` of samples, so a pause resets the speed and a flick shows up at once.
+ */
+export class SpeedTracker {
+  private samples: { x: number; z: number; t: number }[] = []
+  constructor(private windowMs = 90) {}
+
+  reset() {
+    this.samples = []
+  }
+
+  add(x: number, z: number, t: number) {
+    this.samples.push({ x, z, t })
+    while (this.samples.length > 2 && t - this.samples[0].t > this.windowMs) this.samples.shift()
+  }
+
+  /** mm/s and unit heading; zero speed without two samples at different times. */
+  velocity(): { speed: number; dir: Dir } {
+    const a = this.samples[0]
+    const b = this.samples[this.samples.length - 1]
+    if (!a || !b || b.t <= a.t) return { speed: 0, dir: { x: 1, z: 0 } }
+    const dx = b.x - a.x
+    const dz = b.z - a.z
+    return { speed: (Math.hypot(dx, dz) / (b.t - a.t)) * 1000, dir: unit({ x: dx, z: dz }) }
+  }
+}
+
+/** Standing items the held item's footprint touches. */
+export function contacts(
+  held: { x: number; z: number; r: number },
+  standing: readonly Footprint[],
+): string[] {
+  return standing
+    .filter((s) => Math.hypot(s.x - held.x, s.z - held.z) < s.r + held.r)
+    .map((s) => s.id)
+}
+
+/**
+ * Decides what a drag sample does to the standing items it touches. `last` holds when
+ * each item was last knocked (for the cool-down) and is updated.
+ */
+export function knocksAt(
+  held: { x: number; z: number; r: number },
+  velocity: { speed: number; dir: Dir },
+  standing: readonly Footprint[],
+  now: number,
+  last: Map<string, number>,
+): { id: string; kind: Exclude<Knock, 'none'>; dir: Dir }[] {
+  const kind = knockKind(velocity.speed)
+  if (kind === 'none') return []
+  const out: { id: string; kind: Exclude<Knock, 'none'>; dir: Dir }[] = []
+  for (const id of contacts(held, standing)) {
+    const at = last.get(id)
+    if (at !== undefined && now - at < KNOCK_COOLDOWN_MS) continue
+    last.set(id, now)
+    out.push({ id, kind, dir: velocity.dir })
+  }
+  return out
+}
+
+// ---------------------------------------------------------------- spills
+
+/** Area share of a circle of radius 1 below the chord at height h (0–2) from its bottom. */
+function segmentShare(h: number): number {
+  const c = Math.max(0, Math.min(2, h))
+  return (Math.acos(1 - c) - (1 - c) * Math.sqrt(Math.max(0, 2 * c - c * c))) / Math.PI
+}
+
+/**
+ * How much liquid a vessel still holds lying on its side: what sits below its mouth's
+ * lowest point, as a share of the body's cross-section. A cup or beaker (mouth as wide as
+ * the body) keeps nothing; a bottle with a narrow neck keeps about a quarter.
+ */
+export function retainedShare(spec: ItemSpec): number {
+  const body = Math.max(...spec.outer.map(([r]) => r))
+  const mouth = spec.outer[spec.outer.length - 1][0]
+  if (body <= 0) return 0
+  return segmentShare((body - mouth) / body)
+}
+
+/** mL a vessel of this item keeps when it tips over with `volumeMl` in it. */
+export function retainedMl(item: ItemId, volumeMl: number): number {
+  const spec = CATALOG[item]
+  return Math.min(volumeMl, retainedShare(spec) * spec.capacityMl)
+}
+
+// ---------------------------------------------------------------- poses
+
+/** What a bench item is doing: standing, swaying after a hit, falling or lying, dropping. */
+export type MotionState =
+  | { kind: 'still' }
+  | { kind: 'wobble'; dir: Dir; start: number }
+  | { kind: 'tipped'; dir: Dir; start: number }
+  | { kind: 'drop'; from: Dir; to: Dir; start: number }
+
+export interface Pose {
+  /** Lean about the base edge, degrees (0 upright, 90 on its side). */
+  tilt: number
+  /** Which way it leans (unit, tray mm). */
+  dir: Dir
+  /** Extra offset of the base on the tray, mm (dropping back). */
+  dx: number
+  dz: number
+  /** Height of the base above the tray, mm (dropping back). */
+  lift: number
+}
+
+const UPRIGHT: Pose = { tilt: 0, dir: { x: 1, z: 0 }, dx: 0, dz: 0, lift: 0 }
+
+/** Eased fall: quick, with one small bounce at the end. */
+export function fallEase(t: number): number {
+  const c = Math.max(0, Math.min(1, t))
+  if (c >= 1) return 1
+  if (c < 0.8) return (c / 0.8) ** 2
+  const b = (c - 0.8) / 0.2 // 0–1 over the bounce
+  return 1 - 0.06 * Math.sin(b * Math.PI)
+}
+
+/** A damped sway, degrees, at `ms` after the hit. */
+export function wobbleAngle(ms: number): number {
+  if (ms < 0 || ms >= WOBBLE_MS) return 0
+  const t = ms / WOBBLE_MS
+  return WOBBLE_MAX_DEG * Math.exp(-4 * t) * Math.sin(t * Math.PI * 5)
+}
+
+/**
+ * The pose of an item at time `now`. With reduced motion (`still`) nothing sways and
+ * every change snaps straight to its end pose.
+ */
+export function poseAt(state: MotionState, now: number, still = false): Pose {
+  switch (state.kind) {
+    case 'still':
+      return UPRIGHT
+    case 'wobble':
+      return still ? UPRIGHT : { ...UPRIGHT, tilt: wobbleAngle(now - state.start), dir: state.dir }
+    case 'tipped': {
+      const k = still ? 1 : fallEase((now - state.start) / FALL_MS)
+      return { ...UPRIGHT, tilt: TIPPED_DEG * k, dir: state.dir }
+    }
+    case 'drop': {
+      const t = still ? 1 : Math.max(0, Math.min(1, (now - state.start) / DROP_MS))
+      const ease = 1 - (1 - t) ** 3
+      return {
+        ...UPRIGHT,
+        dx: (state.from.x - state.to.x) * (1 - ease),
+        dz: (state.from.z - state.to.z) * (1 - ease),
+        // A short arc up and down, then rest on the tray.
+        lift: still ? 0 : 30 * Math.sin(t * Math.PI) * (1 - t),
+      }
+    }
+  }
+}
+
+/** Whether a state still changes over time (a bench keeps redrawing until it doesn't). */
+export function isMoving(state: MotionState, now: number, still = false): boolean {
+  if (still) return false
+  switch (state.kind) {
+    case 'still':
+      return false
+    case 'wobble':
+      return now - state.start < WOBBLE_MS
+    case 'tipped':
+      return now - state.start < FALL_MS
+    case 'drop':
+      return now - state.start < DROP_MS
+  }
+}
+
+// ---------------------------------------------------------------- on the tray
+
+/**
+ * Where an item let go at `at` lands: back on the tray, its footprint inside the edges.
+ * A release over the tray lands where it is.
+ */
+export function landOnTray(
+  at: Dir,
+  r: number,
+  tray: { width: number; depth: number },
+): { to: Dir; dropped: boolean } {
+  const w = tray.width / 2 - r
+  const d = tray.depth / 2 - r
+  const to = { x: Math.max(-w, Math.min(w, at.x)), z: Math.max(-d, Math.min(d, at.z)) }
+  return { to, dropped: to.x !== at.x || to.z !== at.z }
+}
+
+/**
+ * How far a tipped vessel must shift so its lying body stays on the tray and off its
+ * neighbours (0 when it already does). Both benches add this to the vessel's place.
+ */
+export function lyingShift(
+  item: Footprint & { item: ItemId },
+  dir: Dir,
+  others: readonly Footprint[],
+  tray: { width: number; depth: number },
+): Dir {
+  const half = itemHeight(CATALOG[item.item]) / 2
+  const u = unit(dir)
+  const spot = lyingSpot(item, dir, others, tray)
+  return { x: spot.x - (item.x + u.x * half), z: spot.z - (item.z + u.z * half) }
+}
+
+/**
+ * Where a tipped vessel's body lies: it falls `dir`-wards by half its height, kept on
+ * the tray and clear of its neighbours (the circle push-apart, `separate`).
+ */
+export function lyingSpot(
+  item: Footprint & { item: ItemId },
+  dir: Dir,
+  others: readonly Footprint[],
+  tray: { width: number; depth: number },
+): Dir {
+  const half = itemHeight(CATALOG[item.item]) / 2
+  const u = unit(dir)
+  const body: Footprint = {
+    id: item.id,
+    x: item.x + u.x * half,
+    z: item.z + u.z * half,
+    r: item.r,
+  }
+  const out = separate([body, ...others.filter((o) => o.id !== item.id)], tray, undefined, 2)
+  // The neighbours stay where they are on the bench: only the lying body's place is used.
+  const placed = out[0]
+  return { x: placed.x, z: placed.z }
+}
