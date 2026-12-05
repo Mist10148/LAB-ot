@@ -25,7 +25,7 @@ const TINT: Record<Surface, string> = {
   glass: '#eef7f6',
   pp: '#f7f7f4',
   steel: '#c9d1d8',
-  latex: '#f6ede4',
+  latex: '#e94b3c',
 }
 
 /**
@@ -73,7 +73,9 @@ export function useGlassMaterials(
       const body = new MeshPhysicalMaterial({
         color: tint,
         transmission: 1,
-        thickness: surface === 'glass' ? 0.004 : 0.0012,
+        // Thin, like the real walls: a thick value bends the view through the base off
+        // the tray and leaves a dark wedge (seen in the gallery's first rounds).
+        thickness: surface === 'glass' ? 0.0012 : 0.0004,
         ior: surface === 'pet' ? 1.57 : 1.5,
         roughness: 0.04,
         metalness: 0,
@@ -90,7 +92,7 @@ export function useGlassMaterials(
       const front = new MeshPhysicalMaterial({
         color: '#ffffff',
         transparent: true,
-        opacity: 0.06,
+        opacity: 0.1,
         roughness: 0.05,
         clearcoat: 1,
         clearcoatRoughness: 0.06,
@@ -111,7 +113,7 @@ export function useGlassMaterials(
           depthWrite: false,
           side,
         }),
-        side === FrontSide ? 0.38 : 0.12,
+        side === FrontSide ? 0.26 : 0.1,
       )
     return { body: make(BackSide, 0.18), back: make(BackSide, 0.18), front: make(FrontSide, 0.22) }
   }, [surface, realistic])

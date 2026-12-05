@@ -9,7 +9,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { CATALOG, type ItemId } from '@/features/bench/catalog'
 import { drawItem, type Drawing, type Layer } from '@/features/bench/draw2d'
 import type { LiquidState } from '@/features/bench/liquids'
-import { cssRgb } from '@/features/bench/liquids'
+import { cssRgb, shade } from '@/features/bench/liquids'
 import { levelForVolume, outerRadiusAt, rimY } from '@/features/bench/profile'
 import type { ReactionTiming } from '@/content/types'
 
@@ -151,7 +151,10 @@ export function Item2D({
   seq,
   precipitate,
   still,
+  frozen,
 }: {
+  /** Show bubbles and fizz as a still frame (the gallery's screenshots). */
+  frozen?: boolean
   item: ItemId
   scale: number
   liquid: LiquidState | null
@@ -166,7 +169,7 @@ export function Item2D({
 }) {
   const id = useId().replace(/:/g, '')
   const spec = CATALOG[item]
-  const running = useRunning(seq, timing, still)
+  const running = useRunning(seq, timing, still) || !!frozen
   const d = useMemo(
     () =>
       drawItem(spec, {
@@ -178,10 +181,10 @@ export function Item2D({
         stroke: 1.6,
         precipitate:
           precipitate && effects?.includes('precipitate')
-            ? { rgb: precipitate.rgb, amount: running ? 0.08 : 0.18 }
+            ? { rgb: precipitate.rgb, amount: running && !frozen ? 0.08 : 0.2 }
             : null,
       }),
-    [spec, scale, id, liquid, volumeMl, fill, highlight, precipitate, effects, running],
+    [spec, scale, id, liquid, volumeMl, fill, highlight, precipitate, effects, running, frozen],
   )
   const level = levelForVolume(spec, volumeMl)
   const r = Math.max(0, outerRadiusAt(spec, level) - spec.wall - 1.5) * scale
@@ -203,11 +206,23 @@ export function Item2D({
               cy={-(spec.base + 1) * scale}
               r={Math.max(0.6, b.size * scale * 1.1)}
               fill="#ffffff"
-              fillOpacity={0.75}
-              style={{
-                animation: `bench-rise ${b.dur}s ${b.d * 0.4}s ease-in infinite`,
-                ['--rise' as string]: `${-(level - spec.base - 2) * scale}px`,
-              }}
+              fillOpacity={0.8}
+              stroke={liquid ? cssRgb(shade(liquid.rgb, 0.4)) : '#88aaaa'}
+              strokeOpacity={0.55}
+              strokeWidth={0.4}
+              transform={
+                frozen
+                  ? `translate(0 ${-((i + 1) / 11) * (level - spec.base - 2) * scale})`
+                  : undefined
+              }
+              style={
+                frozen
+                  ? undefined
+                  : {
+                      animation: `bench-rise ${b.dur}s ${b.d * 0.4}s ease-in infinite`,
+                      ['--rise' as string]: `${-(level - spec.base - 2) * scale}px`,
+                    }
+              }
             />
           ))}
           {effects?.includes('fizz') &&
@@ -218,9 +233,16 @@ export function Item2D({
                 cy={-level * scale}
                 r={Math.max(0.5, b.size * scale * 0.8)}
                 fill="#ffffff"
-                style={{
-                  animation: `bench-pop ${0.5 + b.dur * 0.3}s ${b.d * 0.3}s ease-out infinite`,
-                }}
+                stroke={liquid ? cssRgb(shade(liquid.rgb, 0.4)) : '#88aaaa'}
+                strokeOpacity={0.5}
+                strokeWidth={0.35}
+                style={
+                  frozen
+                    ? undefined
+                    : {
+                        animation: `bench-pop ${0.5 + b.dur * 0.3}s ${b.d * 0.3}s ease-out infinite`,
+                      }
+                }
               />
             ))}
         </g>

@@ -30,6 +30,7 @@ describe('liquid colour table (P8-27)', () => {
       expect(l.opacity).toBeLessThanOrEqual(1)
     }
     expect(BASE_LIQUIDS.filter((l) => l.reference).map((l) => l.id)).toEqual([
+      'chalk',
       'iodine',
       'iodine_starch',
     ])

@@ -88,6 +88,7 @@ const BASE_LIQUIDS = new Set([
   'cabbage_extract',
   'baking_soda_powder',
   'fizzing_mixture',
+  'chalk',
   'iodine',
   'iodine_starch',
 ])

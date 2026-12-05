@@ -50,14 +50,16 @@ export function eventPhase(e: Pick<ReactionEvent, 'timing'>, elapsedMs: number) 
 }
 
 /** A clock that restarts on each new event (`seq`) and keeps frames coming until done. */
-export function useEventClock(seq: number | undefined, still: boolean) {
+export function useEventClock(seq: number | undefined, still: boolean, at?: number) {
   const start = useRef<number>(0)
   const invalidate = useThree((s) => s.invalidate)
   useEffect(() => {
     start.current = performance.now()
     invalidate()
   }, [seq, invalidate])
-  return () => (still ? Number.POSITIVE_INFINITY : performance.now() - start.current)
+  // `at` freezes the effect at a moment (the developer gallery's screenshots).
+  return () =>
+    at !== undefined ? at : still ? Number.POSITIVE_INFINITY : performance.now() - start.current
 }
 
 // ---------------------------------------------------------------- pour stream
@@ -109,11 +111,13 @@ export function PourStream({
 // ---------------------------------------------------------------- bubbles and fizz
 
 const bubbleGeometry = new SphereGeometry(1, 8, 6)
+// Bright, slightly reflective bubbles: they catch the studio lights even in a pale liquid.
 const bubbleMaterial = new MeshStandardMaterial({
   color: '#ffffff',
   transparent: true,
-  opacity: 0.55,
+  opacity: 0.85,
   roughness: 0.05,
+  metalness: 0.35,
   depthWrite: false,
 })
 const m4 = new Matrix4()
@@ -133,8 +137,11 @@ export function Bubbles({
   fizz,
   bubbles,
   still,
+  at,
 }: {
   event: ReactionEvent & { seq: number }
+  /** Freeze at this many ms into the event (gallery). */
+  at?: number
   /** Liquid radius, mm. */
   radius: number
   floor: number
@@ -145,7 +152,7 @@ export function Bubbles({
 }) {
   const N = 26
   const ref = useRef<InstancedMesh>(null)
-  const clock = useEventClock(event.seq, still)
+  const clock = useEventClock(event.seq, still, at)
   const seeds = useMemo(() => {
     const r = rng(event.seq * 97 + 13)
     return Array.from({ length: N }, () => ({
@@ -161,7 +168,7 @@ export function Bubbles({
     if (!mesh) return
     const ms = clock()
     const p = eventPhase(event, ms)
-    const live = still ? 0 : p.started && !p.done ? 1 - p.settle : 0
+    const live = still && at === undefined ? 0 : p.started && !p.done ? 1 - p.settle : 0
     const t = ms / 1000
     for (let i = 0; i < N; i++) {
       const sd = seeds[i]
@@ -199,8 +206,10 @@ export function Precipitate({
   floor,
   level,
   still,
+  at,
 }: {
   event: ReactionEvent & { seq: number }
+  at?: number
   color: Color
   radius: number
   floor: number
@@ -210,7 +219,7 @@ export function Precipitate({
   const N = 40
   const ref = useRef<InstancedMesh>(null)
   const layer = useRef<Mesh>(null)
-  const clock = useEventClock(event.seq, still)
+  const clock = useEventClock(event.seq, still, at)
   const material = useMemo(() => new MeshStandardMaterial({ color, roughness: 0.9 }), [color])
   useEffect(() => () => material.dispose(), [material])
   const seeds = useMemo(() => {
@@ -227,7 +236,7 @@ export function Precipitate({
     if (!mesh) return
     const p = eventPhase(event, clock())
     // Specks form during the reaction and fall while it settles.
-    const fall = still ? 1 : p.settle
+    const fall = still && at === undefined ? 1 : p.settle
     for (let i = 0; i < N; i++) {
       const sd = seeds[i]
       const f = Math.max(0, Math.min(1, (fall - sd.delay * 0.5) / 0.6))
@@ -249,8 +258,8 @@ export function Precipitate({
         renderOrder={2}
         frustumCulled={false}
       />
-      <mesh ref={layer} position={[0, (floor + 0.6) * MM, 0]} material={material}>
-        <cylinderGeometry args={[radius * 0.92 * MM, radius * 0.95 * MM, 1.2 * MM, 32]} />
+      <mesh ref={layer} position={[0, (floor + 1.5) * MM, 0]} material={material}>
+        <cylinderGeometry args={[radius * 0.92 * MM, radius * 0.95 * MM, 3 * MM, 32]} />
       </mesh>
     </>
   )
@@ -270,7 +279,10 @@ export function Balloon3D({
   topY,
   segments,
   still,
+  fill: fixedFill,
 }: {
+  /** Show the balloon at this fill (gallery), ignoring the event. */
+  fill?: number
   inflated: boolean
   event?: (ReactionEvent & { seq: number }) | null
   /** The bottle's rim height, mm. */
@@ -284,8 +296,8 @@ export function Balloon3D({
   useFrame((state) => {
     const mesh = ref.current
     if (!mesh) return
-    let fill = inflated ? 1 : 0
-    if (inflated && event?.effects.includes('inflate') && !still) {
+    let fill = fixedFill ?? (inflated ? 1 : 0)
+    if (fixedFill === undefined && inflated && event?.effects.includes('inflate') && !still) {
       const p = eventPhase(event, clock())
       const k = p.main
       fill = 1 - (1 - k) ** 3 // eases out like a balloon slowing as it stretches
@@ -298,6 +310,9 @@ export function Balloon3D({
       mesh.geometry = balloonGeometry(q, segments)
     }
   })
-  const initial = useMemo(() => balloonGeometry(inflated ? 1 : 0, segments), [segments]) // eslint-disable-line react-hooks/exhaustive-deps
+  const initial = useMemo(
+    () => balloonGeometry(fixedFill ?? (inflated ? 1 : 0), segments),
+    [segments], // eslint-disable-line react-hooks/exhaustive-deps
+  )
   return <mesh ref={ref} geometry={initial} material={latex} position={[0, (topY - 2) * MM, 0]} />
 }

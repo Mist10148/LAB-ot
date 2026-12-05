@@ -36,36 +36,50 @@ export function roundedRect(
 
 export { labelText } from './bench-shared'
 
+const SUB = "600 38px 'Inter Variable', Inter, 'Segoe UI', system-ui, sans-serif"
+
+/** The pill: the name on top, the liquid's name below when there is one (as in 2D). */
 function drawLabel(
   text: string,
   highlight: boolean,
 ): { tex: CanvasTexture; aspect: number } | null {
+  const [name, state] = text.split(' · ')
   const measure = document.createElement('canvas').getContext('2d')
   if (!measure) return null
   measure.font = FONT
-  const w = Math.ceil(Math.min(720, measure.measureText(text).width + PAD * 2))
+  let w = measure.measureText(name).width
+  if (state) {
+    measure.font = SUB
+    w = Math.max(w, measure.measureText(state).width)
+  }
+  const width = Math.ceil(Math.min(720, w + PAD * 2))
+  const height = state ? H + 40 : H
   const canvas = document.createElement('canvas')
-  canvas.width = w
-  canvas.height = H
+  canvas.width = width
+  canvas.height = height
   const ctx = canvas.getContext('2d')!
   // Backing pill: --surface at 92% with a --line border; sun-yellow when highlighted.
   ctx.beginPath()
-  roundedRect(ctx, 3, 3, w - 6, H - 6, (H - 6) / 2)
+  roundedRect(ctx, 3, 3, width - 6, height - 6, Math.min(40, (height - 6) / 2))
   ctx.fillStyle = highlight ? 'rgba(255, 203, 74, 0.96)' : 'rgba(255, 255, 255, 0.92)'
   ctx.fill()
   ctx.lineWidth = 3
   ctx.strokeStyle = highlight ? '#dd6a02' : '#ebe1d6'
   ctx.stroke()
   ctx.fillStyle = '#1f1510'
-  ctx.font = FONT
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillText(text, w / 2, H / 2 + 2, w - PAD)
+  ctx.font = FONT.replace('600', '700')
+  ctx.fillText(name, width / 2, state ? H / 2 + 2 : H / 2 + 2, width - PAD)
+  if (state) {
+    ctx.font = SUB
+    ctx.fillText(state, width / 2, H / 2 + 44, width - PAD)
+  }
   const tex = new CanvasTexture(canvas)
   tex.colorSpace = SRGBColorSpace
   tex.minFilter = LinearFilter
   tex.generateMipmaps = false
-  return { tex, aspect: w / H }
+  return { tex, aspect: width / height }
 }
 
 /** Resolves when web fonts are ready (immediately where the API is missing). */
@@ -86,7 +100,7 @@ export function Label3D({
   text,
   position,
   highlight = false,
-  /** Height of the pill in metres. */
+  /** Height of one line of the pill in metres (a two-line pill is about 1.4× as tall). */
   height = 0.03,
 }: {
   text: string
@@ -98,10 +112,11 @@ export function Label3D({
   const label = useMemo(() => drawLabel(text, highlight), [text, highlight, fonts]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => label?.tex.dispose(), [label])
   if (!label) return null
+  const k = text.includes(' · ') ? 1.42 : 1
   return (
     <sprite
       position={position}
-      scale={[height * label.aspect, height, 1]}
+      scale={[height * k * label.aspect, height * k, 1]}
       renderOrder={ORDER.label}
     >
       <spriteMaterial

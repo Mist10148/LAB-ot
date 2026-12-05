@@ -89,10 +89,19 @@ export const BASE_LIQUIDS: readonly LiquidState[] = [
   {
     id: 'fizzing_mixture',
     name: { en: 'Fizzing vinegar and baking soda', fil: 'Bumubulang suka at baking soda' },
-    rgb: [236, 236, 228],
-    opacity: 0.5,
-    turbidity: 0.55,
+    rgb: [232, 232, 222],
+    opacity: 0.38,
+    turbidity: 0.3,
     source: OBSERVED,
+  },
+  {
+    id: 'chalk',
+    name: { en: 'Chalky solid', fil: 'Parang tisa' },
+    rgb: [214, 208, 194],
+    opacity: 1,
+    turbidity: 1,
+    source: 'Calcium carbonate settling out, as when limewater turns milky (reference only)',
+    reference: true,
   },
   {
     id: 'iodine',

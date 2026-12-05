@@ -105,6 +105,9 @@ export function StudioLights({
       <directionalLight position={toDir(70, 25, 1)} intensity={0.55} color="#eef4ff" />
       <directionalLight position={toDir(180, 55, 1)} intensity={0.8} color="#ffffff" />
       <Environment resolution={envResolution} frames={1} background={false}>
+        {/* A warm room around the panels: without it the environment is black wherever
+            there is no panel, and glass floors reflect that black as dark patches. */}
+        <color attach="background" args={['#b9ad9f']} />
         {/* A warm studio: a big soft key panel upper left, a cool strip right, a top fill. */}
         <Lightformer
           form="rect"
@@ -190,13 +193,14 @@ export function TrayShadows({
   return (
     <ContactShadows
       key={moving ? 'moving' : `still-${version}`}
-      position={[0, 0.0008, 0]}
+      // Between the tray top (−0.5 mm) and the item bases (0): never inside a glass base.
+      position={[0, -0.0002, 0]}
       scale={[width * MM * 1.1, depth * MM * 1.1]}
       resolution={512}
       frames={moving ? Infinity : 1}
-      blur={1.6}
+      blur={2}
       far={0.22}
-      opacity={0.7}
+      opacity={0.6}
       color="#3b2a1f"
     />
   )
@@ -226,8 +230,9 @@ function roundedRect(w: number, d: number, r: number) {
 export function Tray({ width, depth, dark }: { width: number; depth: number; dark: boolean }) {
   const shape = useMemo(() => roundedRect(width * MM, depth * MM, 0.03), [width, depth])
   return (
-    // The slab is 12 mm thick plus a 4 mm bevel: its top face sits exactly at y = 0.
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.016, 0]} renderOrder={0}>
+    // The slab is 12 mm thick plus a 4 mm bevel: its top face sits half a millimetre
+    // below y = 0, so item bases never z-fight with it.
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.0165, 0]} renderOrder={0}>
       <extrudeGeometry
         args={[
           shape,
@@ -241,7 +246,7 @@ export function Tray({ width, depth, dark }: { width: number; depth: number; dar
           },
         ]}
       />
-      <meshStandardMaterial color={dark ? '#e6dfd6' : '#fbf6ef'} roughness={0.72} metalness={0} />
+      <meshStandardMaterial color={dark ? '#ded6cc' : '#f4ece2'} roughness={0.72} metalness={0} />
     </mesh>
   )
 }

@@ -405,11 +405,13 @@ export function VirtualBench({
   const dark = useIsDark()
   const layout = useMemo(() => layoutBench(vessels, sources), [vessels, sources])
   const [aspect, setAspect] = useState(1.6)
+  const [boxWidth, setBoxWidth] = useState(560)
   useEffect(() => {
     const el = boxRef.current
     if (!el || typeof ResizeObserver === 'undefined') return
     const ro = new ResizeObserver(() => {
       if (el.clientHeight) setAspect(Math.round((el.clientWidth / el.clientHeight) * 10) / 10)
+      if (el.clientWidth) setBoxWidth(Math.round(el.clientWidth / 20) * 20)
     })
     ro.observe(el)
     return () => ro.disconnect()
@@ -511,6 +513,8 @@ export function VirtualBench({
           layout={layout}
           // Real glass needs the in-scene backdrop behind it (not the camera feed).
           seeThrough={!cameraOverlay && !inXR}
+          // Labels keep about 11 px text: larger in metres when the bench is narrow.
+          labelHeight={Math.min(0.06, Math.max(0.026, (0.03 * 560) / Math.max(240, boxWidth)))}
           event={event ?? null}
           dark={dark}
           trayScaleRef={trayScaleRef}

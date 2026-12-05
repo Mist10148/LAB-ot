@@ -163,8 +163,11 @@ function Vessel({
   outline,
   event,
   showLabel,
+  labelHeight,
   onTap,
 }: {
+  /** One label line's height, metres (larger on small screens). */
+  labelHeight: number
   vessel: BenchVessel
   x: number
   z: number
@@ -191,7 +194,9 @@ function Vessel({
     else if (easing.damp3(g.current.position, [x * MM, 0, z * MM], 0.12, dt)) st.invalidate()
   })
   const labelY =
-    (vessel.balloon ? rim + (vessel.balloon.inflated ? 165 : 60) : itemHeight(spec)) + 26
+    (vessel.balloon ? rim + (vessel.balloon.inflated ? 165 : 60) : itemHeight(spec)) +
+    labelHeight * 1000 +
+    12
   return (
     <group
       ref={g}
@@ -242,6 +247,7 @@ function Vessel({
           text={labelText(vessel.label, vessel.stateName)}
           position={[0, labelY * MM, 0]}
           highlight={outline !== null}
+          height={labelHeight}
         />
       )}
     </group>
@@ -299,7 +305,10 @@ export function BenchScene({
   trayScaleRef,
   dark,
   seeThrough = true,
+  labelHeight = 0.03,
 }: {
+  /** One label line's height, metres: the bench makes labels larger on small screens. */
+  labelHeight?: number
   vessels: BenchVessel[]
   sources: BenchSource[]
   layout: BenchLayout
@@ -510,6 +519,7 @@ export function BenchScene({
             outline={outline}
             event={event ?? null}
             showLabel={q.labels3d}
+            labelHeight={labelHeight}
             onTap={interactive ? () => bench.pour(v.id, undefined, 'tap') : undefined}
           />
         )

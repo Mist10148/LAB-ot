@@ -61,8 +61,26 @@ export function ItemShell({
           <mesh geometry={skin} material={mats.front} renderOrder={ORDER.front} />
         </>
       )}
+      {spec.handle && <SpoonHandle item={item} />}
       {outline && <SelectionGlow item={item} kind={outline} />}
     </group>
+  )
+}
+
+/** A spoon's handle: a flat strip rising gently from the bowl's rim. */
+function SpoonHandle({ item }: { item: ItemId }) {
+  const spec = CATALOG[item]
+  const h = spec.handle!
+  const rim = rimY(spec)
+  const start = outerRadiusAt(spec, rim) * (spec.stretchX ?? 1)
+  const a = (12 * Math.PI) / 180
+  const cx = (start + (Math.cos(a) * h.length) / 2) * MM
+  const cy = (rim + (Math.sin(a) * h.length) / 2) * MM
+  return (
+    <mesh position={[cx, cy, 0]} rotation={[0, 0, a]}>
+      <boxGeometry args={[h.length * MM, h.thickness * MM, h.width * MM]} />
+      <meshStandardMaterial color="#c9d1d8" metalness={0.85} roughness={0.28} />
+    </mesh>
   )
 }
 

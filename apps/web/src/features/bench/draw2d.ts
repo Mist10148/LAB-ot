@@ -211,7 +211,7 @@ export function drawItem(spec: ItemSpec, o: DrawOptions): Drawing {
   // 2. Back wall (and the back half of the rim).
   const surfaceFill =
     spec.surface === 'latex'
-      ? 'var(--bench-latex, #f4ede6)'
+      ? 'var(--bench-latex, #e94b3c)'
       : spec.surface === 'steel'
         ? 'var(--bench-steel, #c7d0d8)'
         : `url(#${id}-back)`
@@ -272,7 +272,10 @@ export function drawItem(spec: ItemSpec, o: DrawOptions): Drawing {
             s,
           ),
           fill: cssRgb(o.precipitate.rgb),
-          opacity: 0.92,
+          // A darker edge so a pale solid still reads against a pale liquid.
+          stroke: cssRgb(shade(o.precipitate.rgb, 0.35)),
+          strokeWidth: 0.8,
+          opacity: 0.95,
         })
       }
       // Radius at the surface (not the widest point: a flask narrows upward).
@@ -323,11 +326,13 @@ export function drawItem(spec: ItemSpec, o: DrawOptions): Drawing {
 
   // 6. Outline and the front half of the rim.
   const outlineColor =
-    o.highlight === 'target'
-      ? 'var(--color-sun-500, #f99107)'
-      : o.highlight === 'chosen'
-        ? 'var(--color-brand-700, #b53418)'
-        : 'currentColor'
+    spec.surface === 'latex' && !o.highlight
+      ? '#9f2a1f'
+      : o.highlight === 'target'
+        ? 'var(--color-sun-500, #f99107)'
+        : o.highlight === 'chosen'
+          ? 'var(--color-brand-700, #b53418)'
+          : 'currentColor'
   const outlineWidth =
     o.highlight === 'target' ? stroke * 1.8 : o.highlight === 'chosen' ? stroke * 1.4 : stroke
   const edge = open
