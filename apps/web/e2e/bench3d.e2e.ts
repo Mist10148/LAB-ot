@@ -1,6 +1,7 @@
 // Direct manipulation on the 3D bench and the interaction modes (P8-22, P8-23).
 import { expect, test, type Page } from '@playwright/test'
 import { trackErrors } from './helpers'
+import { FAKE_CAMERA, SOFTWARE_GL } from './browserArgs'
 import { goToStep, startVirtual } from './lesson'
 
 trackErrors()
@@ -9,7 +10,7 @@ test.describe.configure({ timeout: 90_000 })
 test.use({
   permissions: ['camera'],
   launchOptions: {
-    args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+    args: [...SOFTWARE_GL, ...FAKE_CAMERA],
   },
 })
 
@@ -40,7 +41,9 @@ async function use3D(page: Page) {
 }
 
 test('drags the calamansi bottle over cup A and tilts it to pour', async ({ page }) => {
-  test.setTimeout(90_000)
+  // Five steps of a 3D lesson before the drag: about a minute alone on software WebGL,
+  // longer while other 3D tests share the machine.
+  test.setTimeout(180_000)
   await startVirtual(page)
   await goToStep(page, 5)
   await use3D(page)
