@@ -77,3 +77,31 @@ test('falls back to 2D when the WebGL context is lost', async ({ page }) => {
   await expect(page.getByTestId('bench-2d')).toBeVisible()
   await expect(page.locator('canvas')).toHaveCount(0)
 })
+
+test('a fast swipe tips a cup over, and Stand it up sets it back (Job D)', async ({ page }) => {
+  await disableWebGL(page)
+  await startVirtual(page)
+  await completeStep(page, 1)
+  await page.getByRole('button', { name: 'Check my step' }).click()
+  await page.getByRole('button', { name: /^Next/ }).click()
+  await expect(page.getByText(/Step 2 of/)).toBeVisible()
+  await page.getByTestId('bench-2d').scrollIntoViewIfNeeded()
+
+  const from = (await page.getByTestId('bottle-extract').boundingBox())!
+  const a = (await page.getByTestId('cup-cupA').boundingBox())!
+  const e = (await page.getByTestId('cup-cupE').boundingBox())!
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(a.x - 10, a.y + a.height / 3, { steps: 3 })
+  // A flick across the cups: far faster than a pour.
+  await page.mouse.move(e.x + e.width + 10, e.y + e.height / 3, { steps: 4 })
+  await page.mouse.up()
+
+  const tipped = page.locator('[data-tipped="true"]')
+  await expect(tipped.first()).toBeVisible()
+  const stand = page.getByRole('button', { name: /^Stand Cup [A-E] up$/ }).first()
+  await expect(stand).toBeVisible()
+  const count = await tipped.count()
+  await stand.click()
+  await expect(tipped).toHaveCount(count - 1)
+})
