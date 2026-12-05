@@ -146,6 +146,7 @@ npm run dev          # http://localhost:5173
 | `npm run dev` | Dev server (copies onnxruntime-web binaries to `public/ort/` first) |
 | `npm test` | Unit, component and accessibility tests (Vitest) |
 | `npm run test:e2e` | 15 Playwright cases across phone, tablet and desktop Chromium profiles (45 executions) under the production CSP, incl. a synthetic-camera scan; service workers are blocked (after `npm run build`; locally add `PW_CHANNEL=msedge` or `chrome` to use an installed browser) |
+| `npm run test:visual` | Bench gallery snapshots and frame-rate checks against the dev server (`-win32` snapshots locally; CI runs them in a pinned Playwright Docker image with `-linux` snapshots, refreshed by the manual "Update visual snapshots" workflow; see [TESTING §1.4](docs/TESTING-AND-EVALUATION.md#14-bench-art-checks-p8-25-to-p8-40)) |
 | `npm run lint` / `npm run typecheck` | ESLint / TypeScript |
 | `npm run lessons:validate` | Validate lessons, catalog, materials, challenges and missions |
 | `npm run lessons:validator` | Rebuild the runtime lesson validator and generated server lesson data after schema or lesson changes |
