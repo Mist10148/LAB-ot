@@ -350,6 +350,42 @@
       "competency": { "en": "Describe saturated solutions and how evaporation leaves the solute behind as crystals (G7 Q1, verify wording); observed over several days" },
       "summary": { "en": "Make the saltiest water you can, hang a string in it and watch crystals grow as the water evaporates.", "fil": "Gumawa ng pinakamaalat na tubig, magsabit ng tali at panoorin ang kristal na lumalaki habang sumisingaw ang tubig." },
       "hasLesson": false
+    },
+    {
+      "id": "starch-iodine-test",
+      "title": {
+        "en": "Starch test with iodine",
+        "fil": "Starch test with iodine"
+      },
+      "subject": "chemistry",
+      "grades": [
+        5,
+        7
+      ],
+      "safety": "S2",
+      "durationMinutes": 30,
+      "required": [
+        "container_clear",
+        "povidone_iodine",
+        "rice",
+        "water",
+        "sugar"
+      ],
+      "optional": [
+        "cassava",
+        "spoon"
+      ],
+      "quantities": {
+        "container_clear": 4
+      },
+      "competency": {
+        "en": "Use a simple test to find out which everyday liquids contain starch (G5–G7, verify wording)"
+      },
+      "summary": {
+        "en": "Drop diluted iodine into rice washing water, kamote water, plain water and sugar water. Starch turns it blue-black.",
+        "fil": "Drop diluted iodine into rice washing water, kamote water, plain water and sugar water. Starch turns it blue-black."
+      },
+      "hasLesson": true
     }
   ]
 }

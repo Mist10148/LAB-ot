@@ -523,6 +523,54 @@
       "substitutes": [],
       "virtual": true,
       "estimatedCostPHP": 10
+    },
+    {
+      "id": "povidone_iodine",
+      "name": {
+        "en": "Povidone-iodine (antiseptic)",
+        "fil": "Povidone-iodine (antiseptic)"
+      },
+      "category": "indicator",
+      "icon": "🧴",
+      "detectClasses": [],
+      "roleLabel": {
+        "en": "Starch indicator",
+        "fil": "Starch indicator"
+      },
+      "substitutes": [],
+      "virtual": true,
+      "estimatedCostPHP": 45
+    },
+    {
+      "id": "rice",
+      "name": {
+        "en": "Rice (for rice washing water)",
+        "fil": "Bigas (para sa hugas-bigas)"
+      },
+      "category": "food",
+      "icon": "🍚",
+      "detectClasses": [],
+      "substitutes": [],
+      "virtual": true,
+      "estimatedCostPHP": 5
+    },
+    {
+      "id": "cassava",
+      "name": {
+        "en": "Kamote or cassava",
+        "fil": "Kamote o kamoteng kahoy"
+      },
+      "category": "food",
+      "icon": "🍠",
+      "detectClasses": [],
+      "substitutes": [
+        {
+          "id": "rice",
+          "quality": 0.8
+        }
+      ],
+      "virtual": true,
+      "estimatedCostPHP": 10
     }
   ],
   "forbidden": [
