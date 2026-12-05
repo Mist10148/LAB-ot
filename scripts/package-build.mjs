@@ -3,7 +3,7 @@
 //   npm run build && npm run package            -> release/LAB-ot.zip
 //   TEAM_NAME=Code99 npm run package             -> release/Code99.zip
 //   APK=path/to/app.apk npm run package          -> also puts the Android APK in the zip
-// The zip holds apps/web/dist, HOW-TO-RUN.txt (school PC steps) and a short README.
+// The zip holds apps/web/dist, HOW-TO-RUN.txt (school PC steps), serve.py and a short README.
 // No dependencies: a minimal ZIP writer (stored + deflate, CRC-32) is below.
 import { deflateRawSync } from 'node:zlib'
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
@@ -12,7 +12,8 @@ import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'apps/web/dist')
-const team = (process.env.TEAM_NAME || 'LAB-ot').replace(/[^A-Za-z0-9_-]/g, '')
+// A name made only of characters a file name can't hold falls back to LAB-ot (B-115).
+const team = (process.env.TEAM_NAME || '').replace(/[^A-Za-z0-9_-]/g, '') || 'LAB-ot'
 const apk = process.env.APK ? resolve(process.env.APK) : null
 const outDir = join(root, 'release')
 const out = join(outDir, `${team}.zip`)
@@ -73,12 +74,14 @@ Option 1, with Node.js 18 or newer (https://nodejs.org):
   3. Run:   npx serve -s dist -l 8080
   4. Open   http://localhost:8080   in Chrome or Edge.
 
-Option 2, with Python 3:
+Option 2, with Python 3 (https://python.org):
   1. Unzip this file.
   2. Open a terminal in the unzipped folder.
-  3. Run:   python -m http.server 8080 --directory dist
-  4. Open   http://localhost:8080   in Chrome or Edge, and start from the home page
-     (Python's server does not send deep links like /lessons/... back to the app).
+  3. Run:   python serve.py
+     (serve.py is included. It always sends JavaScript with the right type, which
+     Python's own "http.server" may not do on Windows, and it opens deep links
+     like /lessons/... correctly.)
+  4. Open   http://localhost:8080   in Chrome or Edge.
 
 The camera, AR and "Install app" need http://localhost or https. On another
 computer in the room, use the https address of a hosted copy instead.
@@ -110,8 +113,38 @@ The Teacher page has a demo dashboard that works offline. Live class
 dashboards need the hosted version with Supabase configured (see the README).
 `
 
+// Python's http.server takes MIME types from the Windows registry, where `.js` is
+// sometimes text/plain: browsers then refuse the app's modules and show a blank page
+// (B-115). This server fixes the types and serves index.html for app routes.
+const servePy = `#!/usr/bin/env python3
+\"\"\"Serve LAB-ot's dist/ folder on http://localhost:8080 (python serve.py [port]).\"\"\"
+import http.server, os, sys
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dist")
+TYPES = {".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
+         ".wasm": "application/wasm", ".webmanifest": "application/manifest+json",
+         ".json": "application/json", ".svg": "image/svg+xml", ".onnx": "application/octet-stream"}
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, **TYPES}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=ROOT, **kwargs)
+
+    def send_head(self):
+        path = self.translate_path(self.path)
+        if not os.path.exists(path) and "." not in os.path.basename(self.path.split("?")[0]):
+            self.path = "/index.html"  # an app route: let the app handle it
+        return super().send_head()
+
+port = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
+print(f"LAB-ot: open http://localhost:{port} in Chrome or Edge (Ctrl+C to stop)")
+http.server.ThreadingHTTPServer(("", port), Handler).serve_forever()
+`
+
 const entries = [
   { name: 'README.txt', data: Buffer.from(readme) },
+  { name: 'serve.py', data: Buffer.from(servePy) },
   { name: 'HOW-TO-RUN.txt', data: Buffer.from(howTo.replace(/\n/g, '\r\n')) },
   ...(apk ? [{ name: `${team}.apk`, data: readFileSync(apk) }] : []),
   ...walk(dist).map((p) => ({
@@ -119,6 +152,12 @@ const entries = [
     data: readFileSync(p),
   })),
 ]
+
+// Zip entries carry the packaging time (B-115: a zero date is month 0 / day 0, which some
+// unzip tools reject or show as 1980).
+const now = new Date()
+const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)
+const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()
 
 const local = []
 const central = []
@@ -134,7 +173,8 @@ for (const { name, data } of entries) {
   header.writeUInt16LE(20, 4) // version needed
   header.writeUInt16LE(0x0800, 6) // UTF-8 names
   header.writeUInt16LE(useDeflate ? 8 : 0, 8)
-  header.writeUInt32LE(0, 10) // time/date (zero)
+  header.writeUInt16LE(dosTime, 10)
+  header.writeUInt16LE(dosDate, 12)
   header.writeUInt32LE(crc, 14)
   header.writeUInt32LE(body.length, 18)
   header.writeUInt32LE(data.length, 22)
@@ -147,7 +187,8 @@ for (const { name, data } of entries) {
   cd.writeUInt16LE(20, 6)
   cd.writeUInt16LE(0x0800, 8)
   cd.writeUInt16LE(useDeflate ? 8 : 0, 10)
-  cd.writeUInt32LE(0, 12)
+  cd.writeUInt16LE(dosTime, 12)
+  cd.writeUInt16LE(dosDate, 14)
   cd.writeUInt32LE(crc, 16)
   cd.writeUInt32LE(body.length, 20)
   cd.writeUInt32LE(data.length, 24)
