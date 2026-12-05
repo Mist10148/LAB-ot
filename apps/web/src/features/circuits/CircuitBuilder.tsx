@@ -8,7 +8,7 @@ import { goalMet, solve, type CircuitGoal, type Part, type PartKind } from './mn
 /**
  * Offline circuit builder (docs/modules/simple-circuits.md §6, step 7): tap a part, then
  * tap a gap between two dots to place it. The DC solver lights the bulbs (brightness ∝
- * power) and explains open and short circuits. Every gap is a keyboard button.
+ * power) and LEDs (one way round, about 2 V) and explains open and short circuits. Every gap is a keyboard button.
  */
 const COLS = 4
 const ROWS = 3
@@ -19,6 +19,7 @@ const TOOLS: (PartKind | 'remove')[] = [
   'wire',
   'cell',
   'bulb',
+  'led',
   'switch',
   'coin',
   'plastic',
@@ -76,8 +77,8 @@ export function CircuitBuilder({
       if (tool === 'remove') delete next[e.key]
       else if (here?.kind === 'switch' && tool === 'switch')
         next[e.key] = { ...here, closed: !here.closed } // tap a switch again to flip it
-      else if (here?.kind === tool && tool === 'cell')
-        next[e.key] = { ...here, a: here.b, b: here.a } // tap a cell again to turn it around
+      else if (here?.kind === tool && (tool === 'cell' || tool === 'led'))
+        next[e.key] = { ...here, a: here.b, b: here.a } // tap a cell or LED again to turn it around
       else if (here?.kind === tool) delete next[e.key]
       else
         next[e.key] = {
@@ -92,16 +93,27 @@ export function CircuitBuilder({
   }
 
   const bulbOf = new Map(sol.bulbs.map((b) => [b.id, b]))
-  const lit = sol.bulbs.filter((b) => b.lit).length
+  const ledOf = new Map(sol.leds.map((l) => [l.id, l]))
+  const lit = sol.bulbs.filter((b) => b.lit).length + sol.leds.filter((l) => l.lit).length
+  // LED hints (P7-06): backwards, too little voltage, or too much current.
+  const ledNote = sol.leds.some((l) => l.reversed)
+    ? t('circuit.ledBackwards')
+    : sol.leds.some((l) => l.overdriven)
+      ? t('circuit.ledTooMuch')
+      : sol.leds.length && !sol.leds.some((l) => l.lit) && list.some((p) => p.kind === 'cell')
+        ? t('circuit.ledNeedsMore')
+        : null
   const status = sol.short
     ? t('circuit.short')
     : met
       ? t(`circuit.goal_${goal}`)
-      : lit
-        ? t('circuit.lit', { n: lit })
-        : list.some((p) => p.kind === 'cell')
-          ? t('circuit.open')
-          : t('circuit.start')
+      : ledNote && !lit
+        ? ledNote
+        : lit
+          ? t('circuit.lit', { n: lit }) + (ledNote ? ` ${ledNote}` : '')
+          : list.some((p) => p.kind === 'cell')
+            ? t('circuit.open')
+            : t('circuit.start')
 
   const label = (e: Edge) => {
     const p = parts[e.key]
@@ -115,7 +127,9 @@ export function CircuitBuilder({
         ? `, ${t(p.closed ? 'circuit.closed' : 'circuit.opened')}`
         : p.kind === 'bulb'
           ? `, ${t(bulbOf.get(p.id)?.lit ? 'circuit.bulbOn' : 'circuit.bulbOff')}`
-          : ''
+          : p.kind === 'led'
+            ? `, ${t(ledOf.get(p.id)?.lit ? 'circuit.ledOn' : 'circuit.ledOff')}`
+            : ''
     return `${where}: ${t(`circuit.part_${p.kind}`)}${extra}`
   }
 
@@ -195,8 +209,14 @@ export function CircuitBuilder({
                   <PartSymbol
                     part={p}
                     stroke={stroke}
-                    glow={bulbOf.get(p.id)?.brightness ?? 0}
-                    flip={p.kind === 'cell' && p.b < p.a}
+                    glow={
+                      p.kind === 'led'
+                        ? ledOf.get(p.id)?.lit
+                          ? 1
+                          : 0
+                        : (bulbOf.get(p.id)?.brightness ?? 0)
+                    }
+                    flip={(p.kind === 'cell' && p.b < p.a) || (p.kind === 'led' && p.a > p.b)}
                   />
                 </g>
               )}
@@ -298,6 +318,24 @@ function PartSymbol({
         </>
       )
     }
+    case 'led':
+      // Anode on the left, current flows along the arrow; flipped when turned around.
+      return (
+        <g transform={flip ? 'scale(-1 1)' : undefined}>
+          {lead(-50, -12)}
+          {lead(12, 50)}
+          {glow > 0 && <circle r={26} fill="#f87171" opacity={0.35} />}
+          <path
+            d="M-12 -14 L12 0 L-12 14 Z"
+            fill={glow > 0 ? '#ef4444' : '#fecaca'}
+            stroke={stroke}
+            strokeWidth={3}
+            strokeLinejoin="round"
+          />
+          <line x1={12} y1={-14} x2={12} y2={14} stroke={stroke} strokeWidth={4} />
+          <path d="M4 -18 L12 -28 M10 -16 L18 -26" stroke={stroke} strokeWidth={2} />
+        </g>
+      )
     case 'switch':
       return (
         <>

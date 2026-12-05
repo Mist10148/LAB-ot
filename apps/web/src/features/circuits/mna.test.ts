@@ -2,6 +2,8 @@ import {
   BULB_R,
   CELL_R,
   CELL_VOLTS,
+  LED_R,
+  LED_VF,
   goalMet,
   solve,
   solveLinear,
@@ -125,5 +127,49 @@ describe('lesson goals', () => {
     expect(goalMet('series', 4, series)).toBe(true)
     expect(goalMet('parallel', 4, series)).toBe(false)
     expect(goalMet('parallel', 4, parallel)).toBe(true)
+  })
+})
+
+describe('LED (P7-06)', () => {
+  const led = (id: string, anode: number, cathode: number): Part => ({
+    id,
+    kind: 'led',
+    a: anode,
+    b: cathode,
+  })
+
+  it('stays dark on one AA cell (1.5 V is below its 1.8 V forward voltage)', () => {
+    const s = solve(2, [cell('c', 0, 1), led('l', 1, 0)])
+    expect(s.leds[0]).toMatchObject({ lit: false, amps: 0, reversed: false })
+    expect(s.flowing).toBe(false)
+  })
+
+  it('glows on two cells in series: I = (3 - 1.8) / (20 + 2 × 0.5)', () => {
+    const s = solve(3, [cell('c1', 0, 1), cell('c2', 1, 2), led('l', 2, 0)])
+    expect(s.leds[0].amps).toBeCloseTo((2 * CELL_VOLTS - LED_VF) / (LED_R + 2 * CELL_R), 4)
+    expect(s.leds[0].lit).toBe(true)
+    // No resistor: a real LED would burn out.
+    expect(s.leds[0].overdriven).toBe(true)
+  })
+
+  it('a bulb in series limits the current', () => {
+    const s = solve(4, [cell('c1', 0, 1), cell('c2', 1, 2), led('l', 2, 3), bulb('b', 3, 0)])
+    const i = (2 * CELL_VOLTS - LED_VF) / (LED_R + BULB_R + 2 * CELL_R)
+    expect(s.leds[0].amps).toBeCloseTo(i, 4)
+    expect(s.amps.b).toBeCloseTo(i, 4)
+    // Less than without the bulb (about 57 mA).
+    expect(s.leds[0].amps).toBeLessThan((2 * CELL_VOLTS - LED_VF) / (LED_R + 2 * CELL_R))
+  })
+
+  it('passes no current when connected backwards, and says so', () => {
+    const s = solve(3, [cell('c1', 0, 1), cell('c2', 1, 2), led('l', 0, 2)])
+    expect(s.leds[0]).toMatchObject({ lit: false, amps: 0, reversed: true })
+    expect(s.flowing).toBe(false)
+  })
+
+  it('a glowing LED closes the loop for the "closed" goal', () => {
+    const parts = [cell('c1', 0, 1), cell('c2', 1, 2), led('l', 2, 0)]
+    expect(goalMet('closed', 3, parts)).toBe(true)
+    expect(goalMet('closed', 3, [cell('c1', 0, 1), led('l', 1, 0)])).toBe(false)
   })
 })

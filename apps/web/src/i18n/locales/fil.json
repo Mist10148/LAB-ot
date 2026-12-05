@@ -713,7 +713,13 @@
     "goal_open": "Bukas ang switch, kaya putol ang daanan at madilim ang bombilya.",
     "goal_test": "Magandang pagsubok: ihambing ang nangyayari sa barya at sa plastik na kutsara.",
     "goal_series": "Dalawang bombilyang naka-serye: iisang kuryente ang dumaraan sa dalawa, kaya mas madilim ang bawat isa.",
-    "goal_parallel": "Dalawang bombilyang naka-parallel: buong baterya ang natatanggap ng bawat isa, kaya parehong maliwanag."
+    "goal_parallel": "Dalawang bombilyang naka-parallel: buong baterya ang natatanggap ng bawat isa, kaya parehong maliwanag.",
+    "part_led": "LED",
+    "ledOn": "umiilaw",
+    "ledOff": "patay",
+    "ledBackwards": "Baligtad ang LED: sa iisang direksyon lang dumadaloy ang kuryente sa LED. Pindutin ulit para baligtarin.",
+    "ledNeedsMore": "Patay pa rin ang LED: kailangan nito ng mga 2 volt. Magdagdag ng isa pang baterya nang serye.",
+    "ledTooMuch": "Umiilaw ang LED, pero masisira ang tunay na LED kung walang resistor nang serye."
   },
   "paper": {
     "entry": "Paper Mode (preview)",

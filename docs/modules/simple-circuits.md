@@ -91,7 +91,7 @@
 | Cell / battery | Ideal voltage source (1.5 V per AA; 0.9 V per fruit cell) with small internal resistance (fruit cell: high internal resistance) |
 | Wire | 0 Ω (tiny resistance for numerical stability) |
 | Bulb | Resistor (~10 Ω for a flashlight bulb) |
-| LED | Simplified: on if forward voltage ≥ threshold (~1.8 V red; ~3 V white), else off |
+| LED | Red LED as a piecewise-linear diode (built, P7-06): off (open) below 1.8 V forward or when backwards; on as 1.8 V + 20 Ω. One AA stays dark, two in series glow. The board warns when an LED is backwards, needs more voltage, or would take more than 30 mA without a resistor. The solver iterates each LED's on/off state until it is consistent. |
 | Switch | 0 Ω when closed; open = removed |
 | Test material | Conductor = 0 Ω; insulator = open |
 

@@ -713,7 +713,13 @@
     "goal_open": "The switch is open, so the path is broken and the bulb is dark.",
     "goal_test": "Good test: compare what happens with the coin and with the plastic spoon.",
     "goal_series": "Two bulbs in series: the same current flows through both, so each is dimmer.",
-    "goal_parallel": "Two bulbs in parallel: each gets the full battery, so both stay bright."
+    "goal_parallel": "Two bulbs in parallel: each gets the full battery, so both stay bright.",
+    "part_led": "LED",
+    "ledOn": "glowing",
+    "ledOff": "dark",
+    "ledBackwards": "The LED is the wrong way round: an LED lets current through in one direction only. Tap it again to turn it around.",
+    "ledNeedsMore": "The LED stays dark: it needs about 2 volts. Add a second battery in series.",
+    "ledTooMuch": "The LED glows, but a real one would burn out without a resistor in series."
   },
   "paper": {
     "entry": "Paper Mode (preview)",

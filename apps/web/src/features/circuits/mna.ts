@@ -6,16 +6,19 @@
  *   wire    tiny resistance (numerical stability)
  *   switch  a wire when closed, removed when open
  *   coin    conductor (a wire) · plastic: insulator (removed)
+ *   led     a red LED as a piecewise-linear diode (P7-06): from anode `a` to cathode `b`
+ *           it conducts once the voltage passes 1.8 V (then 1.8 V + 20 Ω); backwards or
+ *           below 1.8 V it is open. One AA cell (1.5 V) is not enough; two in series are.
  * Every node has a tiny conductance to ground, so loose parts never make the matrix
  * singular: they simply carry no current.
  */
 
-export type PartKind = 'wire' | 'cell' | 'bulb' | 'switch' | 'coin' | 'plastic'
+export type PartKind = 'wire' | 'cell' | 'bulb' | 'switch' | 'coin' | 'plastic' | 'led'
 
 export interface Part {
   id: string
   kind: PartKind
-  /** Node ids. For a cell, `b` is the + terminal. */
+  /** Node ids. For a cell, `b` is the + terminal; for an LED, `a` is the anode (+). */
   a: number
   b: number
   /** Switches only. */
@@ -33,6 +36,12 @@ export const SHORT_AMPS = 1
 const NOMINAL_W = (CELL_VOLTS / (BULB_R + CELL_R)) ** 2 * BULB_R
 /** Brightness (relative to one cell + one bulb) needed to see a glow. */
 export const LIT_AT = 0.05
+/** Red LED: forward voltage, on-resistance, and the current at which it visibly glows. */
+export const LED_VF = 1.8
+export const LED_R = 20
+export const LED_LIT_AMPS = 0.002
+/** Above this an unprotected LED would burn out in real life (no series resistor). */
+export const LED_MAX_AMPS = 0.03
 
 export interface BulbState {
   id: string
@@ -42,10 +51,22 @@ export interface BulbState {
   lit: boolean
 }
 
+export interface LedState {
+  id: string
+  /** Forward current, anode to cathode (A); 0 when off. */
+  amps: number
+  lit: boolean
+  /** Connected backwards with a source trying to push current through it. */
+  reversed: boolean
+  /** More current than a real LED takes without a resistor. */
+  overdriven: boolean
+}
+
 export interface Solution {
   /** Current through each conducting part, a → b (A). */
   amps: Record<string, number>
   bulbs: BulbState[]
+  leds: LedState[]
   /** A cell carries a dangerous current (current skips the load). */
   short: boolean
   /** Any current flows at all. */
@@ -57,9 +78,10 @@ const conducts = (p: Part) =>
   p.kind === 'coin' ||
   p.kind === 'cell' ||
   p.kind === 'bulb' ||
+  p.kind === 'led' ||
   (p.kind === 'switch' && !!p.closed)
 
-const resistance = (p: Part) => (p.kind === 'bulb' ? BULB_R : WIRE_R)
+const resistance = (p: Part) => (p.kind === 'bulb' ? BULB_R : p.kind === 'led' ? LED_R : WIRE_R)
 
 /** Solve A·x = z by Gaussian elimination with partial pivoting. */
 export function solveLinear(A: number[][], z: number[]): number[] {
@@ -84,7 +106,51 @@ export function solveLinear(A: number[][], z: number[]): number[] {
  * an internal node so its internal resistance is a resistor in series with the source.
  */
 export function solve(nodes: number, parts: readonly Part[]): Solution {
-  const live = parts.filter(conducts)
+  const leds = parts.filter((p) => p.kind === 'led')
+  // Each LED is on or off; start with all on, then flip the ones whose state disagrees
+  // with the solution until it is consistent (a few rounds at most for this board).
+  let on = new Set(leds.map((l) => l.id))
+  let result = solveWith(nodes, parts, on)
+  for (let round = 0; round < 2 * leds.length + 2; round++) {
+    const next = new Set<string>()
+    for (const l of leds) {
+      const forward = result.v(l.a) - result.v(l.b)
+      if (on.has(l.id) ? (result.amps[l.id] ?? 0) > 0 : forward > LED_VF) next.add(l.id)
+    }
+    if (next.size === on.size && [...next].every((id) => on.has(id))) break
+    on = next
+    result = solveWith(nodes, parts, on)
+  }
+  const { amps, v } = result
+  const cells = parts.filter((p) => p.kind === 'cell')
+  const bulbs = parts
+    .filter((p) => conducts(p) && p.kind === 'bulb')
+    .map((p) => {
+      const brightness = (amps[p.id] ** 2 * BULB_R) / NOMINAL_W
+      return { id: p.id, amps: amps[p.id], brightness, lit: brightness >= LIT_AT }
+    })
+  const ledStates = leds.map((l) => {
+    const a = on.has(l.id) ? Math.max(0, amps[l.id] ?? 0) : 0
+    return {
+      id: l.id,
+      amps: a,
+      lit: a >= LED_LIT_AMPS,
+      reversed: v(l.b) - v(l.a) > 0.5,
+      overdriven: a > LED_MAX_AMPS,
+    }
+  })
+  return {
+    amps,
+    bulbs,
+    leds: ledStates,
+    short: cells.some((c) => Math.abs(amps[c.id] ?? 0) > SHORT_AMPS),
+    flowing: Object.values(amps).some((x) => Math.abs(x) > 1e-4),
+  }
+}
+
+/** One linear solve with each LED fixed on (1.8 V + 20 Ω) or off (open). */
+function solveWith(nodes: number, parts: readonly Part[], ledsOn: ReadonlySet<string>) {
+  const live = parts.filter((p) => conducts(p) && (p.kind !== 'led' || ledsOn.has(p.id)))
   const cells = live.filter((p) => p.kind === 'cell')
   // Cell i: source from a to internal node (nodes + i), internal resistor to b.
   const N = nodes + cells.length
@@ -103,6 +169,14 @@ export function solve(nodes: number, parts: readonly Part[]): Solution {
   }
   for (let n = 1; n < N; n++) A[idx(n)][idx(n)] += GMIN
   for (const p of live) if (p.kind !== 'cell') stamp(p.a, p.b, 1 / resistance(p))
+  // An on LED is a 1.8 V drop in series with 20 Ω: its Norton equivalent adds a constant
+  // current g·VF that flows from anode to cathode.
+  for (const p of live)
+    if (p.kind === 'led') {
+      const iv = LED_VF / LED_R
+      if (p.a) z[idx(p.a)] += iv
+      if (p.b) z[idx(p.b)] -= iv
+    }
   cells.forEach((p, i) => {
     const mid = nodes + i
     stamp(mid, p.b, 1 / CELL_R)
@@ -127,20 +201,10 @@ export function solve(nodes: number, parts: readonly Part[]): Solution {
       const i = cells.indexOf(p)
       // Current through the internal resistor, from + terminal side: mid → b.
       amps[p.id] = (v(nodes + i) - v(p.b)) / CELL_R
-    } else amps[p.id] = (v(p.a) - v(p.b)) / resistance(p)
+    } else if (p.kind === 'led') amps[p.id] = (v(p.a) - v(p.b) - LED_VF) / LED_R
+    else amps[p.id] = (v(p.a) - v(p.b)) / resistance(p)
   }
-  const bulbs = live
-    .filter((p) => p.kind === 'bulb')
-    .map((p) => {
-      const brightness = (amps[p.id] ** 2 * BULB_R) / NOMINAL_W
-      return { id: p.id, amps: amps[p.id], brightness, lit: brightness >= LIT_AT }
-    })
-  return {
-    amps,
-    bulbs,
-    short: cells.some((c) => Math.abs(amps[c.id]) > SHORT_AMPS),
-    flowing: Object.values(amps).some((a) => Math.abs(a) > 1e-4),
-  }
+  return { amps, v }
 }
 
 /** Groups of nodes joined by zero-ohm parts (wires, closed switches, coins). */
@@ -148,7 +212,8 @@ function nets(nodes: number, parts: readonly Part[]): number[] {
   const parent = Array.from({ length: nodes }, (_, i) => i)
   const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])))
   for (const p of parts)
-    if (conducts(p) && p.kind !== 'cell' && p.kind !== 'bulb') parent[find(p.a)] = find(p.b)
+    if (conducts(p) && p.kind !== 'cell' && p.kind !== 'bulb' && p.kind !== 'led')
+      parent[find(p.a)] = find(p.b)
   return parent.map((_, i) => find(i))
 }
 
@@ -185,7 +250,8 @@ export function goalMet(goal: CircuitGoal, nodes: number, parts: readonly Part[]
   const hasCell = parts.some((p) => p.kind === 'cell')
   switch (goal) {
     case 'closed':
-      return !s.short && lit.length > 0
+      // A glowing bulb or LED both show a closed loop.
+      return !s.short && (lit.length > 0 || s.leds.some((l) => l.lit))
     case 'open': {
       // A switch is open, nothing glows, and closing it would light a bulb.
       const open = parts.some((p) => p.kind === 'switch' && !p.closed)
