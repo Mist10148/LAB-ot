@@ -54,6 +54,22 @@ describe('Bench2D (P8-14)', () => {
     expect(onPour).toHaveBeenCalledWith('soap', 'B')
   })
 
+  it('follows the finger when the drawing is letterboxed in a wide box (B-107)', () => {
+    const onPour = setup()
+    // A 720×220 box shows the 360×220 drawing at scale 1, centred: 180 px bands each side.
+    const svg = screen.getByTestId('bench-2d')
+    svg.getBoundingClientRect = () =>
+      ({ left: 0, top: 0, width: 720, height: 220, right: 720, bottom: 220 }) as DOMRect
+    const cupB = layout(2, 2, false).cups[1]
+    const to = overCup(cupB)
+    const bottle = screen.getByTestId('bottle-soap')
+    const home = { x: layout(2, 2, false).bottles[1] + 180, y: 46 }
+    fireEvent.pointerDown(bottle, { pointerId: 1, clientX: home.x, clientY: home.y })
+    fireEvent.pointerMove(bottle, { pointerId: 1, clientX: to.x + 180, clientY: to.y })
+    fireEvent.pointerUp(bottle, { pointerId: 1, clientX: to.x + 180, clientY: to.y })
+    expect(onPour).toHaveBeenCalledWith('soap', 'B')
+  })
+
   it('does not pour when the bottle is let go away from a cup', () => {
     const onPour = setup()
     const { release } = drag('vinegar', { x: 200, y: 60 })

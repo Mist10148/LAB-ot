@@ -38,6 +38,9 @@ interface Drag {
   pointerId: number
   startX: number
   startY: number
+  /** Where the pointer went down on screen, for the tap-versus-drag slop (px). */
+  clientX: number
+  clientY: number
   /** Pointer offset from the bottle's centre when it was picked up. */
   grabX: number
   grabY: number
@@ -119,14 +122,25 @@ export function Bench2D({
     tilt = dragTarget !== undefined ? POUR_TILT : lean
   }
 
-  /** Pointer position in viewBox units. */
+  /**
+   * Pointer position in viewBox units. The drawing keeps its aspect ratio inside the box
+   * (letterboxed), so the screen-to-drawing matrix is used, not the box size (B-107).
+   */
   function toView(e: { clientX: number; clientY: number }) {
-    const svg = svgRef.current
-    const rect = svg?.getBoundingClientRect()
+    const ctm = svgRef.current?.getScreenCTM?.()
+    if (ctm) {
+      const inv = ctm.inverse()
+      return {
+        x: inv.a * e.clientX + inv.c * e.clientY + inv.e,
+        y: inv.b * e.clientX + inv.d * e.clientY + inv.f,
+      }
+    }
+    const rect = svgRef.current?.getBoundingClientRect()
     if (!rect || !rect.width || !rect.height) return { x: e.clientX, y: e.clientY }
+    const k = Math.min(rect.width / VIEW_W, rect.height / VIEW_H)
     return {
-      x: ((e.clientX - rect.left) / rect.width) * VIEW_W,
-      y: ((e.clientY - rect.top) / rect.height) * VIEW_H,
+      x: (e.clientX - rect.left - (rect.width - VIEW_W * k) / 2) / k,
+      y: (e.clientY - rect.top - (rect.height - VIEW_H * k) / 2) / k,
     }
   }
 
@@ -140,6 +154,8 @@ export function Bench2D({
       pointerId: e.pointerId,
       startX: p.x,
       startY: p.y,
+      clientX: e.clientX,
+      clientY: e.clientY,
       grabX: p.x - x,
       grabY: p.y - homeY,
       x,
@@ -151,7 +167,7 @@ export function Bench2D({
   function onBottleMove(e: ReactPointerEvent<SVGGElement>) {
     if (!drag || e.pointerId !== drag.pointerId) return
     const p = toView(e)
-    const moved = drag.moved || !isTap(p.x - drag.startX, p.y - drag.startY)
+    const moved = drag.moved || !isTap(e.clientX - drag.clientX, e.clientY - drag.clientY)
     // Buttons only: a bottle can be chosen by tapping but not dragged.
     if (!direct) return
     setDrag({
