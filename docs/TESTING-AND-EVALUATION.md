@@ -14,8 +14,8 @@ This document explains how we make sure LAB-ot **works** (software tests), **see
 | Schema | Ajv + custom lint (`npm run lessons:validate`) | Every `lesson.json`, the catalog, materials, challenges and missions; the generated runtime validator matches the schema | Every commit (CI) |
 | Unit | Vitest (536 tests in 70 files at last local run, 5 December 2026) | Rule engine, color math (white-patch, tinted card, Lab, ΔE, violet/purple ambiguity), scoring (event order, forged events, self-correction), Experiment Finder and hazard check, sync outbox, Challenge Mode (points, medals, missions, bug hunts, quests, Never Mix, Limited Kit), circuit solver and board, classroom mappers, auth helpers, lesson builder, reference mat, AI prompt / second opinion / eval checks, and detector result merging | Every commit (CI) |
 | Component | Vitest + Testing Library | Page smoke tests, step components, chat panel | Every commit (CI) |
-| Accessibility | axe-core in Vitest (nine pages); colour contrast in Playwright | Labels, roles, heading order, names; WCAG AA contrast in light theme | Every commit (CI) |
-| End-to-end | Playwright (`npm run test:e2e`) on phone (Pixel 7), tablet (Galaxy Tab S4) and desktop (1440×900) | 45 journeys (15 per viewport): first-launch notice, Home / Missions / Badges, starting a virtual lesson, bug hunt, teacher demo dashboard, lessons / settings / kit guide / print / join, Finder with hand-ticked materials, Safe or Not?, Almanac and Colour Detective, the fake-camera scan, the Finder's bleach + vinegar warning, Never Mix, the Limited Kit Challenge, and the circuit board lighting the bulb; no horizontal scroll, no console errors | Every push (CI, after the build) |
+| Accessibility | axe-core in Vitest (nine pages and the 2D bench); colour contrast in Playwright | Labels, roles, heading order, names; WCAG AA contrast in light theme | Every commit (CI) |
+| End-to-end | Playwright (`npm run test:e2e`) on phone (Pixel 7), tablet (Galaxy Tab S4) and desktop (1440×900) | 78 executions (26 cases per viewport): first-launch notice, Home / Missions / Badges, starting a virtual lesson, bug hunt, teacher demo dashboard, lessons / settings / kit guide / print / join, Finder with hand-ticked materials, Safe or Not?, Almanac and Colour Detective, the fake-camera scan, the Finder's bleach + vinegar warning, Never Mix, the Limited Kit Challenge, the circuit board lighting the bulb, the camera overlay and AR fallback, **the whole virtual lesson on the 2D bench with WebGL disabled, a bottle drag in 2D, falling back to 2D when the WebGL context is lost, dragging a bottle over a cup to pour in 3D, the interaction modes, and camera-overlay gestures**; no horizontal scroll, no console errors | Every push (CI, after the build) |
 | Database | pgTAP (`supabase/tests/rls.test.sql`, run with `supabase test db`) | RLS: a group cannot read or write another class's data or become a teacher; a teacher sees only their own classes | Before release (needs a local Supabase stack) |
 | Security | `npm run check:secrets` | No API keys, private keys or service-role JWTs in the production build | Every commit (CI) |
 | Device | Manual checklist | Real phones: camera, detection FPS, AR, voice, offline | Each phase end |
@@ -48,6 +48,19 @@ npm run check:secrets         # after a build
 supabase test db              # pgTAP RLS tests against a local stack
 deno run -A supabase/functions/ai-teacher/eval/run.ts   # AI eval (validates only without a key)
 ```
+
+### 1.1 Build and start-up size (revision 3, 5 December 2026)
+
+Measured with `npm run build` before and after the performance commits of this revision:
+
+| | Before | After |
+|---|---|---|
+| Modules preloaded at start-up | react, dexie, i18n, settings, utils, supabase, **motion** (≈ 46 kB gzip) | the same **without motion**: the animation library loads only for the lesson summary and celebrations |
+| Finder route | also downloaded the 130 kB lesson-validator chunk | no longer does (`CUSTOM_PREFIX` moved out of the builder module) |
+| `dist/` on disk | ≈ 86 MB (an unused 28.7 MB copy of the ONNX Runtime wasm in `dist/assets`) | ≈ 57 MB; the release zip is 27.9 MB |
+| 3D bench rendering | 60 frames per second all the time | on demand: only while something moves (immersive AR still renders every frame) |
+| Challenge Mode data | 2–3 full reads of `events` per page and after every write | one shared live query and a reused computed view |
+| Sync loop (every 30 s) | read every session with its state and the whole outbox | indexed reads (Dexie v4: sessions by class, outbox by session) |
 
 ## 2. Device test matrix
 

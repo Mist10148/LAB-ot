@@ -1,6 +1,6 @@
 # Plan: bench modes (2D/3D/AR), graphics settings and AR interaction
 
-**Status:** approved 5 December 2026 · **Branch:** `feat/bench-modes-graphics-ar` · **Tasks:** P8-12 to P8-24
+**Status:** built 5 December 2026 (all tasks done; real-phone QA below is left to the team) · **Branch:** `feat/bench-modes-graphics-ar` · **Tasks:** P8-12 to P8-24
 
 > Related: [ARCHITECTURE §7](../ARCHITECTURE.md#7-ar-and-3d-strategy-fallback-chain) · [PHASE-TASKS](../PHASE-TASKS.md) · [TESTING-AND-EVALUATION](../TESTING-AND-EVALUATION.md)
 
