@@ -10,7 +10,6 @@ import { LessonsPage } from '@/pages/LessonsPage'
 import { LessonStartPage } from '@/pages/LessonStartPage'
 import { JoinPage } from '@/pages/JoinPage'
 import { KitGuidePage } from '@/pages/KitGuidePage'
-import { PrintPage } from '@/pages/PrintPage'
 import { flags } from '@/lib/flags'
 
 // Heavy pages (camera/ONNX, three.js, charts) are code-split.
@@ -64,6 +63,11 @@ const BenchGalleryPage = import.meta.env.DEV
     )
   : () => null
 
+// The print page draws the mat's ArUco markers (the marker dictionary, about 30 kB):
+// lazy, so the start-up bundle doesn't carry it.
+const PrintPage = lazy(
+  lazyRetry(() => import('@/pages/PrintPage').then((m) => ({ default: m.PrintPage }))),
+)
 const TeacherPage = lazy(
   lazyRetry(() => import('@/pages/TeacherPage').then((m) => ({ default: m.TeacherPage }))),
 )
@@ -103,7 +107,7 @@ export const router = createBrowserRouter([
       ...(flags.lessonBuilder ? [{ path: 'builder', element: page(<BuilderPage />) }] : []),
       { path: 'settings', element: <SettingsPage /> },
       { path: 'join', element: <JoinPage /> },
-      { path: 'print', element: <PrintPage /> },
+      { path: 'print', element: page(<PrintPage />) },
       ...(import.meta.env.DEV
         ? [{ path: 'dev/bench-gallery', element: page(<BenchGalleryPage />) }]
         : []),
