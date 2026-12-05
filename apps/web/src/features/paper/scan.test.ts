@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { project } from './homography'
+import { project } from '../markers/homography'
 import { fitPage, scanSheet, type PixelImage } from './scan'
 import { CORNERS, PAPER_SHEET, markerCells, markerOrigin, markerPageCorners } from './sheet'
 import { syntheticPhoto } from './synthetic'

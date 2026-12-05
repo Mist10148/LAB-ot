@@ -1,8 +1,13 @@
 /**
- * Plane-to-plane perspective transform (homography) for Paper Mode (P7-03).
+ * Plane-to-plane perspective transform (homography): Paper Mode's page (P7-03), the
+ * reference mat in the colour reader (P3-05) and the tray anchored to it (P5-04).
  * Pure functions, unit-tested; no image library needed.
  */
-import type { Point } from './sheet'
+
+export interface Point {
+  x: number
+  y: number
+}
 
 /** Row-major 3×3 matrix with h[8] = 1. */
 export type Homography = number[]

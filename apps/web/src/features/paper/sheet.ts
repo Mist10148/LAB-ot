@@ -10,24 +10,27 @@
  *
  * A4 portrait, units in mm. Print at 100% ("actual size"), not "fit to page".
  */
-import { AR } from '../../vendor/js-aruco2/aruco.js'
-import type { ArucoDictionary } from '../../vendor/js-aruco2/aruco.js'
+import {
+  DICTIONARY,
+  markerCells,
+  markerDictionary,
+  markerSvg as drawMarker,
+} from '../markers/markers.ts'
+import type { Point } from '../markers/homography.ts'
+
+export type { Point }
+export { markerCells, markerDictionary }
 
 export type Corner = 'tl' | 'tr' | 'br' | 'bl'
 export const CORNERS: readonly Corner[] = ['tl', 'tr', 'br', 'bl']
-
-export interface Point {
-  x: number
-  y: number
-}
 
 export const PAPER_SHEET = {
   id: 'lab-setup',
   version: 1,
   /** A4 portrait, mm. */
   page: { w: 210, h: 297 },
-  /** js-aruco2 dictionary: 6×6 data bits, minimum Hamming distance 12. */
-  dictionary: 'ARUCO_MIP_36h12',
+  /** The shared marker dictionary (features/markers). */
+  dictionary: DICTIONARY,
   /** Side of each marker's black square and its distance from the page edges, mm. */
   marker: { size: 24, inset: 10 },
   /** One distinct ID per corner, so the page orientation is always known. */
@@ -35,13 +38,6 @@ export const PAPER_SHEET = {
   /** Drawing dots: top-left dot, number of dots across and down, and spacing, mm. */
   grid: { x0: 25, y0: 55, cols: 17, rows: 20, step: 10 },
 } as const
-
-let dictionary: ArucoDictionary | null = null
-/** The marker dictionary shared by the renderer and the detector. */
-export function markerDictionary(): ArucoDictionary {
-  dictionary ??= new AR.Dictionary(PAPER_SHEET.dictionary)
-  return dictionary
-}
 
 /** Top-left corner of a marker's black square on the page, mm. */
 export function markerOrigin(corner: Corner): Point {
@@ -73,24 +69,6 @@ export function cornerForId(id: number): Corner | undefined {
   return CORNERS.find((c) => PAPER_SHEET.markerIds[c] === id)
 }
 
-/**
- * Marker cells including the black border, row by row: true = black.
- * In the dictionary, a data bit of 1 is printed white.
- */
-export function markerCells(id: number): boolean[][] {
-  const dict = markerDictionary()
-  const code = dict.codeList[id]
-  if (code === undefined) throw new Error(`Marker ${id} is not in ${PAPER_SHEET.dictionary}`)
-  const n = dict.markSize
-  const inner = n - 2
-  return Array.from({ length: n }, (_, r) =>
-    Array.from({ length: n }, (_, c) => {
-      if (r === 0 || c === 0 || r === n - 1 || c === n - 1) return true
-      return code[(r - 1) * inner + (c - 1)] !== '1'
-    }),
-  )
-}
-
 /** Centres of the drawing dots, mm. */
 export function gridDots(): Point[] {
   const { x0, y0, cols, rows, step } = PAPER_SHEET.grid
@@ -112,26 +90,14 @@ const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 function markerSvg(corner: Corner): string {
-  const cells = markerCells(PAPER_SHEET.markerIds[corner])
-  const cell = PAPER_SHEET.marker.size / cells.length
   const { x, y } = markerOrigin(corner)
-  const rects: string[] = []
-  // One rect per horizontal run of black cells keeps the SVG small and crisp.
-  cells.forEach((row, r) => {
-    let c = 0
-    while (c < row.length) {
-      if (!row[c]) {
-        c++
-        continue
-      }
-      const start = c
-      while (c < row.length && row[c]) c++
-      rects.push(
-        `<rect x="${(x + start * cell).toFixed(3)}" y="${(y + r * cell).toFixed(3)}" width="${((c - start) * cell).toFixed(3)}" height="${cell.toFixed(3)}"/>`,
-      )
-    }
-  })
-  return `<g class="marker" data-corner="${corner}" data-id="${PAPER_SHEET.markerIds[corner]}" fill="#000" shape-rendering="crispEdges">${rects.join('')}</g>`
+  return drawMarker(
+    PAPER_SHEET.markerIds[corner],
+    x,
+    y,
+    PAPER_SHEET.marker.size,
+    `data-corner="${corner}"`,
+  )
 }
 
 /** The printable sheet as an SVG string. All text is escaped. */

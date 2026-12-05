@@ -2,7 +2,7 @@
  * Test helper: draws the Paper Mode sheet as a camera would see it, through a perspective
  * transform. Used only by unit tests (no canvas needed).
  */
-import { invert, project, solveHomography, type Homography } from './homography'
+import { invert, project, solveHomography, type Homography } from '../markers/homography'
 import { CORNERS, PAPER_SHEET, markerCells, markerOrigin, type Corner, type Point } from './sheet'
 import type { PixelImage } from './scan'
 

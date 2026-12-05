@@ -4,7 +4,7 @@
  * Runs entirely on the device. The caller passes pixels in, gets pixels or a reason back,
  * and nothing is stored or sent.
  */
-import { AR } from '../../vendor/js-aruco2/aruco.js'
+import { createDetector } from '../markers/markers'
 import type { ArucoDetector, ArucoMarker } from '../../vendor/js-aruco2/aruco.js'
 import {
   CORNERS,
@@ -22,7 +22,7 @@ import {
   reprojectionError,
   solveHomography,
   type Homography,
-} from './homography'
+} from '../markers/homography'
 
 /** RGBA pixels, compatible with the browser's ImageData. */
 export interface PixelImage {
@@ -71,8 +71,8 @@ export const MIN_PAGE_SHARE = 0.08
 
 let detector: ArucoDetector | null = null
 function getDetector(): ArucoDetector {
-  // Same dictionary name as the renderer (PAPER_SHEET), so print and scan always agree.
-  detector ??= new AR.Detector({ dictionaryName: PAPER_SHEET.dictionary })
+  // The shared dictionary (as the renderer), accepting close matches only.
+  detector ??= createDetector()
   return detector
 }
 
