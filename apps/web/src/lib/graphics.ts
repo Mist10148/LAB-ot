@@ -3,8 +3,11 @@
  * (P8-18). Pure, so every device profile is unit-tested. "Low" is the compatibility mode.
  * Spec: docs/plans/bench-modes-graphics-ar.md
  */
+import { useMemo } from 'react'
 import { create } from 'zustand'
-import type { BenchView, GraphicsSettings } from './settings'
+import { useCapabilities } from './capabilities'
+import { usePrefersReducedMotion } from './motion'
+import { useSettings, type BenchView, type GraphicsSettings } from './settings'
 
 export type Tier = 'low' | 'medium' | 'high'
 const ORDER: Tier[] = ['low', 'medium', 'high']
@@ -176,3 +179,18 @@ export const usePerfCap = create<{ cap: Tier | null; decline: (from: Tier) => vo
   cap: null,
   decline: (from) => set((s) => ({ cap: lowerTier(stepDown(from), s.cap) })),
 }))
+
+/**
+ * The effective quality for this device right now (settings + device + frame-rate cap).
+ * `animations` is also off when the device asks for reduced motion.
+ */
+export function useGraphicsQuality(): Quality {
+  const graphics = useSettings((s) => s.graphics)
+  const webgl = useCapabilities((s) => s.webgl)
+  const cap = usePerfCap((s) => s.cap)
+  const reduced = usePrefersReducedMotion()
+  return useMemo(() => {
+    const q = resolveGraphics(graphics, readDevice(webgl), cap)
+    return reduced ? { ...q, animations: false } : q
+  }, [graphics, webgl, cap, reduced])
+}

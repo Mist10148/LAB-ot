@@ -1,11 +1,22 @@
 /**
  * Virtual Mode / mixed-reality bench (P5). Procedural low-poly apparatus (no external
  * assets) rendered with React Three Fiber. Uses WebXR immersive-ar with hit-test when
- * available, otherwise a plain 3D view with orbit controls (fallback chain, ARCHITECTURE §6).
+ * available, otherwise a plain 3D view with orbit controls (fallback chain, ARCHITECTURE §7).
+ * Quality follows the graphics settings (P8-19): pixel ratio, antialiasing, glass
+ * material, segments, 3D labels, and frames rendered only when something changes.
  */
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Canvas, useFrame, type ThreeEvent } from '@react-three/fiber'
-import { OrbitControls } from '@react-three/drei'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react'
+import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
+import { OrbitControls, PerformanceMonitor } from '@react-three/drei'
 import {
   createXRStore,
   XR,
@@ -27,6 +38,8 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { useCapabilities } from '@/lib/capabilities'
 import { flags } from '@/lib/flags'
+import { useGraphicsQuality, usePerfCap, type Quality } from '@/lib/graphics'
+import { useSettings } from '@/lib/settings'
 import { useCamera } from '@/features/camera/useCamera'
 import { BenchControls } from './BenchControls'
 import { Label3D } from './Label3D'
@@ -35,17 +48,57 @@ import { useBenchPour, type BenchCup, type BenchPour, type BenchProps } from './
 export type { BenchCup, BenchSource } from './bench-shared'
 
 const xrStore = createXRStore({ emulate: false, hitTest: 'required' })
+const subscribeXR = (fn: () => void) => xrStore.subscribe(fn)
+const xrActive = () => !!xrStore.getState().session
+
+/** Quality for the scene's meshes (segments, glass, labels, animations). */
+const QualityContext = createContext<Quality | null>(null)
+const useQuality = () => useContext(QualityContext)!
+
+/**
+ * With `frameloop="demand"` nothing renders unless asked: a change asks for one frame,
+ * and an animation keeps asking (`invalidate`) until it has arrived, then the GPU rests.
+ */
+function useKick(dep: unknown) {
+  const invalidate = useThree((s) => s.invalidate)
+  useEffect(() => invalidate(), [dep, invalidate])
+}
+
+/**
+ * On-demand rendering must still draw the first frame and redraw after a resize (the
+ * canvas can mount at 0 px inside a lazy, animating layout).
+ */
+function RedrawOnResize() {
+  const invalidate = useThree((s) => s.invalidate)
+  const width = useThree((s) => s.size.width)
+  const height = useThree((s) => s.size.height)
+  useEffect(() => {
+    invalidate()
+    const id = window.setTimeout(() => invalidate(), 150)
+    return () => window.clearTimeout(id)
+  }, [width, height, invalidate])
+  return null
+}
 
 function Liquid({ color }: { color: string }) {
+  const q = useQuality()
   const ref = useRef<Mesh>(null)
   const target = useMemo(() => new Color(color), [color])
-  useFrame((_, dt) => {
+  useKick(color)
+  useFrame((state, dt) => {
     const mat = ref.current?.material as MeshStandardMaterial | undefined
-    if (mat) mat.color.lerp(target, Math.min(1, dt * 3))
+    if (!mat) return
+    if (!q.animations) return void mat.color.copy(target)
+    mat.color.lerp(target, Math.min(1, dt * 3))
+    const d =
+      Math.abs(mat.color.r - target.r) +
+      Math.abs(mat.color.g - target.g) +
+      Math.abs(mat.color.b - target.b)
+    if (d > 0.003) state.invalidate()
   })
   return (
     <mesh ref={ref} position={[0, 0.03, 0]}>
-      <cylinderGeometry args={[0.029, 0.025, 0.05, 32]} />
+      <cylinderGeometry args={[0.029, 0.025, 0.05, q.segments]} />
       <meshStandardMaterial color={color} transparent opacity={0.88} roughness={0.18} />
     </mesh>
   )
@@ -62,49 +115,60 @@ function Cup({
   selected: boolean
   onClick: () => void
 }) {
+  const q = useQuality()
+  const glassColor = selected ? '#fde68a' : '#e8f4ff'
   return (
     <group position={[x, 0, 0]} onClick={(e) => isTap(e) && onClick()}>
       <mesh position={[0, 0.04, 0]}>
-        <cylinderGeometry args={[0.034, 0.028, 0.08, 32, 1, true]} />
-        <meshPhysicalMaterial
-          color={selected ? '#fde68a' : '#e8f4ff'}
-          transparent
-          opacity={0.28}
-          roughness={0.12}
-          side={DoubleSide}
-        />
+        <cylinderGeometry args={[0.034, 0.028, 0.08, q.segments, 1, true]} />
+        {q.glass === 'physical' ? (
+          <meshPhysicalMaterial
+            color={glassColor}
+            transparent
+            opacity={0.28}
+            roughness={0.12}
+            side={DoubleSide}
+          />
+        ) : (
+          <meshStandardMaterial color={glassColor} transparent opacity={0.3} side={DoubleSide} />
+        )}
       </mesh>
       <mesh position={[0, 0.08, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.034, 0.0018, 8, 32]} />
+        <torusGeometry args={[0.034, 0.0018, 6, q.segments]} />
         <meshStandardMaterial color={selected ? '#fbbf24' : '#f8fafc'} roughness={0.2} />
       </mesh>
       <mesh position={[0, 0.002, 0]}>
-        <cylinderGeometry args={[0.028, 0.028, 0.004, 32]} />
+        <cylinderGeometry args={[0.028, 0.028, 0.004, q.segments]} />
         <meshStandardMaterial color="#f1f5f9" transparent opacity={0.55} />
       </mesh>
       {cup.colorName && <Liquid color={cup.color} />}
-      <Label3D text={cup.label} position={[0, 0.11, 0]} highlight={selected} />
+      {q.labels3d && <Label3D text={cup.label} position={[0, 0.11, 0]} highlight={selected} />}
     </group>
   )
 }
 
 function Balloon({ inflated }: { inflated: boolean }) {
+  const q = useQuality()
   const ref = useRef<Group>(null)
-  useFrame((_, dt) => {
+  useKick(inflated)
+  useFrame((state, dt) => {
     const g = ref.current
     if (!g) return
-    const s = g.scale.x + ((inflated ? 1 : 0.25) - g.scale.x) * Math.min(1, dt * 1.5)
+    const goal = inflated ? 1 : 0.25
+    if (!q.animations) return void g.scale.setScalar(goal)
+    const s = g.scale.x + (goal - g.scale.x) * Math.min(1, dt * 1.5)
     g.scale.setScalar(s)
+    if (Math.abs(goal - s) > 0.002) state.invalidate()
   })
   return (
     <group>
       <mesh position={[0, 0.06, 0]}>
-        <cylinderGeometry args={[0.03, 0.035, 0.12, 24]} />
+        <cylinderGeometry args={[0.03, 0.035, 0.12, q.segments]} />
         <meshStandardMaterial color="#bae6fd" transparent opacity={0.5} />
       </mesh>
       <group ref={ref} position={[0, 0.17, 0]} scale={0.25}>
         <mesh>
-          <sphereGeometry args={[0.07, 24, 24]} />
+          <sphereGeometry args={[0.07, q.segments, Math.max(8, Math.round(q.segments * 0.75))]} />
           <meshStandardMaterial color="#ef4444" />
         </mesh>
       </group>
@@ -244,6 +308,12 @@ export function VirtualBench({
   useEffect(() => {
     onFailureRef.current = onFailure
   })
+  const quality = useGraphicsQuality()
+  const decline = usePerfCap((s) => s.decline)
+  const graphicsPreset = useSettings((s) => s.graphics.preset)
+  const update = useSettings((s) => s.update)
+  // An immersive session draws every frame of the camera feed itself.
+  const inXR = useSyncExternalStore(subscribeXR, xrActive, () => false)
   const own = useBenchPour({ sources, onPour, stepId })
   const bench = shared ?? own
   const { pour, lastCup } = bench
@@ -326,8 +396,13 @@ export function VirtualBench({
           />
         )}
         <Canvas
+          // gl options apply when the renderer is created: a new key re-creates it.
+          key={quality.antialias ? 'aa' : 'no-aa'}
           style={{ position: 'relative' }}
           camera={{ position: [0, 0.4, 0.75], fov: 45 }}
+          dpr={quality.dpr}
+          gl={{ antialias: quality.antialias, powerPreference: 'default' }}
+          frameloop={inXR ? 'always' : quality.frameloop}
           fallback={<span className="sr-only">{t('player.bench3dFailed')}</span>}
           onCreated={({ gl }) => {
             // A GPU reset or memory pressure can drop the context at any time (P8-16).
@@ -341,9 +416,20 @@ export function VirtualBench({
             )
           }}
         >
-          <XR store={xrStore}>
-            {webxrAR ? <Placement controls={arControls}>{scene}</Placement> : scene(true)}
-          </XR>
+          <RedrawOnResize />
+          <QualityContext.Provider value={quality}>
+            <XR store={xrStore}>
+              {webxrAR ? <Placement controls={arControls}>{scene}</Placement> : scene(true)}
+            </XR>
+          </QualityContext.Provider>
+          {/* Auto steps down a tier while the frame rate stays under ~30 (never up). */}
+          {graphicsPreset === 'auto' && quality.tier !== 'low' && (
+            <PerformanceMonitor
+              bounds={() => [30, 60]}
+              flipflops={2}
+              onDecline={() => decline(quality.tier as 'medium' | 'high')}
+            />
+          )}
           <OrbitControls
             target={[0, 0.05, 0]}
             enablePan={false}
@@ -352,6 +438,19 @@ export function VirtualBench({
           />
         </Canvas>
       </div>
+      {quality.suggest2d && (
+        <p className="flex flex-wrap items-center gap-2 text-sm text-ink-soft">
+          {t('player.lowGraphicsHint')}
+          <Button
+            variant="outline"
+            size="sm"
+            className="min-h-11"
+            onClick={() => update({ benchView: '2d' })}
+          >
+            {t('player.use2d')}
+          </Button>
+        </p>
+      )}
       <BenchControls cups={cups} sources={sources} balloon={balloon} pour={bench} />
       {webxrAR && (
         <Button
