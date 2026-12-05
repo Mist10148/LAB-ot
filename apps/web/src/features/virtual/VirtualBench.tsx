@@ -30,13 +30,22 @@ import { InteractionPicker } from '@/components/InteractionPicker'
 import { Button } from '@/components/ui/button'
 import { useCapabilities } from '@/lib/capabilities'
 import { flags } from '@/lib/flags'
-import { applyPinch, clamp, GestureTracker } from '@/lib/gestures'
+import { applyPinch, clamp, GestureTracker, isTap } from '@/lib/gestures'
 import { useGraphicsQuality, usePerfCap } from '@/lib/graphics'
 import { useSettings, type ArInteraction } from '@/lib/settings'
 import { useCamera } from '@/features/camera/useCamera'
+import { layoutBench, type BenchLayout } from '@/features/bench/layout'
+import { useIsDark } from '@/features/bench/palette'
+import { MM } from './three/geometry'
+import {
+  ArLightEstimation,
+  Backdrop,
+  StudioLights,
+  ToneMapping,
+  withLightEstimation,
+} from './three/stage3d'
 import { ArPanel } from './ArPanel'
 import { watchContextLoss } from './contextLoss'
-import { cssRgb } from '@/features/bench/liquids'
 import { BenchControls } from './BenchControls'
 import { useBenchPour, type BenchPour, type BenchProps } from './bench-shared'
 import {
@@ -53,9 +62,33 @@ const xrStore = createXRStore({ emulate: false, hitTest: 'required' })
 const subscribeXR = (fn: () => void) => xrStore.subscribe(fn)
 const xrActive = () => !!xrStore.getState().session
 
-/** The plain 3D view: where the camera starts and what it orbits around. */
-const CAMERA_HOME: [number, number, number] = [0, 0.4, 0.75]
-const ORBIT_TARGET: [number, number, number] = [0, 0.05, 0]
+const FOV = 32
+
+/**
+ * Where the camera starts and what it orbits: far enough back that the whole tray fits
+ * a portrait phone, looking down at about 24° (real size, metres).
+ */
+export function fitView(layout: BenchLayout, aspect = 0.75) {
+  const w = layout.tray.width * MM
+  const h = layout.height * MM
+  const vfov = (FOV * Math.PI) / 180
+  const hfov = 2 * Math.atan(Math.tan(vfov / 2) * Math.max(aspect, 0.5))
+  // Fit the tray's width (with a little air) and the tallest item's height.
+  const distance = Math.max((w * 0.64) / Math.tan(hfov / 2), (h * 0.8) / Math.tan(vfov / 2), 0.3)
+  // A low angle keeps tall bottles upright on screen (little keystone distortion).
+  const el = (24 * Math.PI) / 180
+  const ty = h * 0.32
+  return {
+    key: `${Math.round(w * 1000)}x${Math.round(h * 1000)}@${aspect}`,
+    distance,
+    target: [0, ty, 0] as [number, number, number],
+    position: [0, ty + Math.sin(el) * distance, Math.cos(el) * distance] as [
+      number,
+      number,
+      number,
+    ],
+  }
+}
 
 const m4 = new Matrix4()
 const v3 = new Vector3()
@@ -84,6 +117,7 @@ function Placement({
   bench,
   apiRef,
   trayRef,
+  trayScaleRef,
 }: {
   children: (interactive: boolean) => ReactNode
   controls: ReactNode
@@ -91,6 +125,8 @@ function Placement({
   bench: BenchPour
   apiRef: { current: BottleDragApi | null }
   trayRef: { current: Group | null }
+  /** The tray mesh: AR pinch resizes it only, never the items (BENCH-ART §9). */
+  trayScaleRef: { current: Group | null }
 }) {
   const ref = useRef<Group>(null)
   const camera = useThree((s) => s.camera)
@@ -111,9 +147,9 @@ function Placement({
     setSurface(false)
     surfaceRef.current = false
     ref.current?.position.set(0, 0, 0)
-    ref.current?.scale.setScalar(1)
+    trayScaleRef.current?.scale.set(1, 1, 1)
     ref.current?.rotation.set(0, 0, 0)
-  }, [session])
+  }, [session, trayScaleRef])
   useEffect(() => {
     if (!overlayEl) return
     const stopSelect = (event: Event) => event.preventDefault()
@@ -216,7 +252,8 @@ function Placement({
           return
         }
         if (ev.type === 'transform' && !apiRef.current?.dragging()) {
-          g.scale.setScalar(applyPinch(s.scale, ev.scale))
+          const k = applyPinch(s.scale, ev.scale)
+          trayScaleRef.current?.scale.set(k, 1, k)
           // Screen y points down, so a clockwise twist turns the tray clockwise from above.
           g.rotation.y = s.rot - ev.twist
         }
@@ -237,7 +274,7 @@ function Placement({
         bottle: hit?.kind === 'bottle' ? hit.id : undefined,
         start: surfaceAt(e.clientX, e.clientY),
         pos: g.position.clone(),
-        scale: g.scale.x,
+        scale: trayScaleRef.current?.scale.x ?? 1,
         rot: g.rotation.y,
       }
     }
@@ -246,7 +283,7 @@ function Placement({
   // A second finger re-bases the pinch on the tray's current size and turn.
   const onDownMulti = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (tracker.count === 1 && ref.current) {
-      gesture.current.scale = ref.current.scale.x
+      gesture.current.scale = trayScaleRef.current?.scale.x ?? 1
       gesture.current.rot = ref.current.rotation.y
     }
     onDown(e)
@@ -281,7 +318,7 @@ function Placement({
             // Move tray: hit-testing follows the surface again; the next tap places it.
             onMoveTray={() => setPlaced(false)}
             onResetTray={() => {
-              ref.current?.scale.setScalar(1)
+              trayScaleRef.current?.scale.set(1, 1, 1)
               ref.current?.rotation.set(0, 0, 0)
             }}
             onExit={() => void session.end()}
@@ -309,6 +346,7 @@ export function VirtualBench({
   vessels,
   sources,
   onPour,
+  event,
   stepId,
   cameraOverlay,
   onCameraOverlayChange,
@@ -349,17 +387,6 @@ export function VirtualBench({
   // An immersive session draws every frame of the camera feed itself.
   const inXR = useSyncExternalStore(subscribeXR, xrActive, () => false)
   const own = useBenchPour({ vessels, sources, onPour, stepId, t })
-  // Vessels as the drawing's cups and balloon bottle (the drawing is rebuilt in P8-37).
-  const cups = vessels
-    .filter((v) => !v.balloon)
-    .map((v) => ({
-      id: v.id,
-      label: v.label,
-      color: v.liquid ? cssRgb(v.liquid.rgb) : 'rgb(226,232,240)',
-      colorName: v.state,
-    }))
-  const balloonVessel = vessels.find((v) => v.balloon)
-  const balloon = balloonVessel ? { inflated: !!balloonVessel.balloon?.inflated } : undefined
 
   const bench = shared ?? own
   const direct = interaction === 'direct'
@@ -373,6 +400,21 @@ export function VirtualBench({
   const measuring = inXR || dragging || quality.frameloop === 'always'
   const apiRef = useRef<BottleDragApi | null>(null)
   const trayRef = useRef<Group | null>(null)
+  const trayScaleRef = useRef<Group | null>(null)
+  const [estimated, setEstimated] = useState(false)
+  const dark = useIsDark()
+  const layout = useMemo(() => layoutBench(vessels, sources), [vessels, sources])
+  const [aspect, setAspect] = useState(1.6)
+  useEffect(() => {
+    const el = boxRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => {
+      if (el.clientHeight) setAspect(Math.round((el.clientWidth / el.clientHeight) * 10) / 10)
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const view = useMemo(() => fitView(layout, aspect), [layout, aspect])
   const grabbedPointer = useRef<number | null>(null)
   const boxRef = useRef<HTMLDivElement>(null)
   const {
@@ -396,6 +438,7 @@ export function VirtualBench({
   // Camera overlay gestures (Direct): one finger moves the setup, two fingers resize and
   // turn it. A finger that grabbed a bottle is left to the bottle.
   const overlayBase = useRef(OVERLAY_HOME)
+  const overlayDown = useRef(new Map<number, { x: number; y: number }>())
   const overlayTracker = useMemo(
     () =>
       new GestureTracker((ev) => {
@@ -426,21 +469,36 @@ export function VirtualBench({
           // The first and second finger start from where the setup is now; a third
           // finger keeps the running pinch (B-112).
           if (overlayTracker.count <= 1) overlayBase.current = overlayNow.current
-          e.currentTarget.setPointerCapture?.(e.pointerId)
+          // Capture only once the finger moves (below): capturing now would send the
+          // pointerup to this box instead of the canvas, and a tap on a cup would never
+          // reach the scene (B-121).
+          overlayDown.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
           overlayTracker.down(e.pointerId, { x: e.clientX, y: e.clientY })
         },
-        onPointerMove: (e: ReactPointerEvent<HTMLDivElement>) =>
-          overlayTracker.move(e.pointerId, { x: e.clientX, y: e.clientY }),
-        onPointerUp: (e: ReactPointerEvent<HTMLDivElement>) =>
-          overlayTracker.up(e.pointerId, { x: e.clientX, y: e.clientY }),
-        onPointerCancel: () => overlayTracker.cancel(),
+        onPointerMove: (e: ReactPointerEvent<HTMLDivElement>) => {
+          const at = overlayDown.current.get(e.pointerId)
+          if (at && !isTap(e.clientX - at.x, e.clientY - at.y)) {
+            overlayDown.current.delete(e.pointerId)
+            e.currentTarget.setPointerCapture?.(e.pointerId)
+          }
+          overlayTracker.move(e.pointerId, { x: e.clientX, y: e.clientY })
+        },
+        onPointerUp: (e: ReactPointerEvent<HTMLDivElement>) => {
+          overlayDown.current.delete(e.pointerId)
+          overlayTracker.up(e.pointerId, { x: e.clientX, y: e.clientY })
+        },
+        onPointerCancel: () => {
+          overlayDown.current.clear()
+          overlayTracker.cancel()
+        },
       }
     : {}
 
   const scene = (placedOrNotAR: boolean) => (
     <>
-      <ambientLight intensity={0.8} />
-      <directionalLight position={[0.5, 1, 0.5]} intensity={1.2} />
+      <StudioLights envResolution={quality.tier === 'low' ? 128 : 256} estimated={estimated} />
+      {!cameraOverlay && !inXR && <Backdrop dark={dark} />}
+      {inXR && <ArLightEstimation onActive={setEstimated} />}
       <group
         ref={trayRef}
         position={cameraOverlay ? [overlay.x, overlay.y, 0] : [0, 0, 0]}
@@ -448,9 +506,14 @@ export function VirtualBench({
         scale={cameraOverlay ? overlay.scale : 1}
       >
         <BenchScene
-          cups={cups}
+          vessels={vessels}
           sources={sources}
-          balloon={balloon}
+          layout={layout}
+          // Real glass needs the in-scene backdrop behind it (not the camera feed).
+          seeThrough={!cameraOverlay && !inXR}
+          event={event ?? null}
+          dark={dark}
+          trayScaleRef={trayScaleRef}
           bench={bench}
           // In AR, the overlay's gesture layer handles every touch (see Placement).
           interactive={placedOrNotAR && direct && !inXR}
@@ -482,7 +545,7 @@ export function VirtualBench({
     <div className="space-y-2">
       <div
         ref={boxRef}
-        className={`relative overflow-hidden rounded-2xl bg-gradient-to-b from-sky-100 to-slate-200 ${cameraOverlay ? 'h-[min(55vh,420px)]' : 'h-64'}`}
+        className={`relative overflow-hidden rounded-2xl bench-backdrop ${cameraOverlay ? 'h-[min(55vh,420px)]' : 'h-64'}`}
         style={overlayGestures ? { touchAction: 'none' } : undefined}
         data-testid="bench-3d"
         {...gestureProps}
@@ -500,7 +563,7 @@ export function VirtualBench({
           // gl options apply when the renderer is created: a new key re-creates it.
           key={quality.antialias ? 'aa' : 'no-aa'}
           style={{ position: 'relative' }}
-          camera={{ position: CAMERA_HOME, fov: 45 }}
+          camera={{ position: view.position, fov: FOV, near: 0.01, far: 20 }}
           dpr={quality.dpr}
           gl={{ antialias: quality.antialias, powerPreference: 'default' }}
           frameloop={inXR ? 'always' : quality.frameloop}
@@ -516,7 +579,12 @@ export function VirtualBench({
           }}
         >
           <RedrawOnResize />
-          <ResetViewOn when={cameraOverlay} position={CAMERA_HOME} target={ORBIT_TARGET} />
+          <ResetViewOn
+            when={`${cameraOverlay}-${view.key}`}
+            position={view.position}
+            target={view.target}
+          />
+          <ToneMapping />
           <QualityContext.Provider value={quality}>
             <XR store={xrStore}>
               {webxrAR ? (
@@ -526,6 +594,7 @@ export function VirtualBench({
                   bench={bench}
                   apiRef={apiRef}
                   trayRef={trayRef}
+                  trayScaleRef={trayScaleRef}
                 >
                   {scene}
                 </Placement>
@@ -549,10 +618,11 @@ export function VirtualBench({
           <OrbitControls
             makeDefault
             enabled={!dragging && !overlayGestures}
-            target={ORBIT_TARGET}
+            target={view.target}
             enablePan={false}
-            minDistance={0.25}
-            maxDistance={0.9}
+            minDistance={view.distance * 0.45}
+            maxDistance={view.distance * 1.6}
+            maxPolarAngle={Math.PI * 0.47}
           />
         </Canvas>
       </div>
@@ -587,7 +657,7 @@ export function VirtualBench({
             setArError(false)
             stopCamera()
             onCameraOverlayChange(false)
-            void xrStore.enterAR().catch(() => {
+            void withLightEstimation(() => xrStore.enterAR()).catch(() => {
               setArError(true)
               if (cameraAvailable) onCameraOverlayChange(true)
             })

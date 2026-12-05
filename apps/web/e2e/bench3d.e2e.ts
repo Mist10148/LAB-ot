@@ -1,6 +1,5 @@
 // Direct manipulation on the 3D bench and the interaction modes (P8-22, P8-23).
 import { expect, test, type Page } from '@playwright/test'
-import { PerspectiveCamera, Vector3 } from 'three'
 import { trackErrors } from './helpers'
 import { goToStep, startVirtual } from './lesson'
 
@@ -12,15 +11,23 @@ test.use({
   },
 })
 
-/** Screen position of a tray point, using the bench's default camera (no orbit yet). */
-async function toScreen(page: Page, p: [number, number, number]) {
-  const box = (await page.locator('[data-testid="bench-3d"] canvas').boundingBox())!
-  const cam = new PerspectiveCamera(45, box.width / box.height, 0.1, 100)
-  cam.position.set(0, 0.4, 0.75)
-  cam.lookAt(0, 0.05, 0)
-  cam.updateMatrixWorld()
-  const v = new Vector3(...p).project(cam)
-  return { x: box.x + ((v.x + 1) / 2) * box.width, y: box.y + ((1 - v.y) / 2) * box.height }
+/**
+ * Screen position above a bench item (a vessel's mouth, a source's middle), `lift` mm
+ * higher. The 3D bench registers this helper when a test drives it (navigator.webdriver).
+ */
+async function toScreen(page: Page, id: string, lift = 0) {
+  await page.waitForFunction(() => !!(window as unknown as { __bench3d?: unknown }).__bench3d)
+  const p = await page.evaluate(
+    ([i, l]) =>
+      (
+        window as unknown as {
+          __bench3d: { screen: (id: string, lift: number) => { x: number; y: number } | null }
+        }
+      ).__bench3d.screen(i as string, l as number),
+    [id, lift] as const,
+  )
+  if (!p) throw new Error(`no bench item ${id}`)
+  return p
 }
 
 async function use3D(page: Page) {
@@ -36,10 +43,11 @@ test('drags the calamansi bottle over cup A and tilts it to pour', async ({ page
   await goToStep(page, 5)
   await use3D(page)
   await expect(page.getByText(/Cup A: purple/)).toBeVisible()
-  // One source on this step: its bottle stands front-centre (x 0, z 0.1).
-  const bottle = await toScreen(page, [0, 0.045, 0.1])
-  // Cup A is the first of five, 0.09 m apart; lift the bottle (0.1 m) right above it.
-  const overA = await toScreen(page, [-0.18, 0.1, 0])
+  // The step's one source (calamansi) stands on the left; lift it over cup A's mouth.
+  await page.getByTestId('bench-3d').scrollIntoViewIfNeeded()
+  await page.waitForTimeout(300)
+  const bottle = await toScreen(page, 'acid1')
+  const overA = await toScreen(page, 'cupA', 30)
   await page.mouse.move(bottle.x, bottle.y)
   await page.mouse.down()
   await page.mouse.move(overA.x, overA.y, { steps: 12 })

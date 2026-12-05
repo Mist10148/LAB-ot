@@ -1,8 +1,8 @@
 /**
- * The 3D bench's scene (P5, P8-19, P8-23): procedural apparatus (no model files), the
- * source bottles you can drag and tilt to pour, and the drag logic shared by mouse,
- * touch and AR. Lazy-loaded with the rest of three.js.
- * Spec: docs/plans/bench-modes-graphics-ar.md
+ * The 3D bench's scene (P5, P8-19, P8-23, P8-31 to P8-36): catalog items at real size on
+ * a lab tray, laid out like the 2D bench, a held source that tips to pour through the
+ * shared `PourDrag` (the same logic the 2D bench uses), and the engine's effects.
+ * Lazy-loaded with the rest of three.js. Spec: docs/BENCH-ART.md
  */
 import {
   createContext,
@@ -15,44 +15,43 @@ import {
   type Ref,
 } from 'react'
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
-import {
-  Color,
-  DoubleSide,
-  Matrix4,
-  Plane,
-  Quaternion,
-  Ray,
-  Vector3,
-  type Group,
-  type Mesh,
-  type MeshStandardMaterial,
-} from 'three'
+import { easing } from 'maath'
+import { Color, Matrix4, Plane, Quaternion, Ray, Vector3, type Group } from 'three'
 import type { Quality } from '@/lib/graphics'
-import { isTap as isTapPx, pours, tiltFor, TAP_SLOP_PX } from '@/lib/gestures'
-import { Label3D } from './Label3D'
-import type { BenchPour, BenchSource } from './bench-shared'
-
-/** A cup as the scene draws it (rebuilt from the catalog in P8-31). */
-export interface BenchCup {
-  id: string
-  label: string
-  color: string
-  colorName?: string | null
-}
+import { isTap as isTapPx, TAP_SLOP_PX } from '@/lib/gestures'
+import { CATALOG, itemHeight } from '@/features/bench/catalog'
+import { PourDrag, pourZone, type HeldPose, type Target } from '@/features/bench/interaction'
+import type { BenchLayout } from '@/features/bench/layout'
+import { liquidTable } from '@/features/bench/liquids'
+import { levelForVolume, rimY } from '@/features/bench/profile'
+import { Label3D, labelText } from './Label3D'
+import type { BenchEvent, BenchPour, BenchSource, BenchVessel } from './bench-shared'
+import {
+  Balloon3D,
+  Bubbles,
+  eventPhase,
+  PourStream,
+  Precipitate,
+  useEventClock,
+} from './three/effects3d'
+import { MM } from './three/geometry'
+import { ItemShell, Liquid3D, liquidRadiusAt, SourceLiquid, type ItemLook } from './three/items3d'
+import { BakedShadow, Tray, TrayShadows } from './three/stage3d'
 
 /** Quality for the scene's meshes (segments, glass, labels, animations). */
 export const QualityContext = createContext<Quality | null>(null)
 const useQuality = () => useContext(QualityContext)!
 
-/** Tray layout in metres. */
-export const CUP_SPACING = 0.09
-const BOTTLE_SPACING = 0.07
-const BOTTLE_Z = 0.1
-/** Height a dragged bottle is lifted to (its base), above the cup rims. */
-const LIFT = 0.1
-/** Within this distance (bottle centre to target, metres) the bottle starts to tilt. */
-const REACH = 0.09
-const BOTTLE_H = 0.09
+/**
+ * The turn that tips a bottle `tiltDeg` towards the tray direction (ax, az). The axis is
+ * up × direction, so a positive angle swings the bottle's mouth towards the target
+ * (B-108: the sign was reversed and the mouth swung away from the cup).
+ */
+export function tiltQuaternion(ax: number, az: number, tiltDeg: number, out = new Quaternion()) {
+  const len = Math.hypot(ax, az)
+  if (len < 1e-9 || !tiltDeg) return out.identity()
+  return out.setFromAxisAngle(new Vector3(az / len, 0, -ax / len), (tiltDeg * Math.PI) / 180)
+}
 
 /**
  * With `frameloop="demand"` nothing renders unless asked: a change asks for one frame,
@@ -97,10 +96,7 @@ export function ResetViewOn({
   position: [number, number, number]
   target: [number, number, number]
 }) {
-  const controls = useThree((s) => s.controls) as {
-    target: Vector3
-    update: () => void
-  } | null
+  const controls = useThree((s) => s.controls) as { target: Vector3; update: () => void } | null
   const camera = useThree((s) => s.camera)
   const invalidate = useThree((s) => s.invalidate)
   const first = useRef(true)
@@ -124,322 +120,272 @@ export function ResetViewOn({
  */
 const isTap = (e: ThreeEvent<MouseEvent>) => e.delta <= TAP_SLOP_PX
 
-function Liquid({ color }: { color: string }) {
-  const q = useQuality()
-  const ref = useRef<Mesh>(null)
-  const target = useMemo(() => new Color(color), [color])
-  // The material starts at the first colour only: binding `color` as a prop would set
-  // every new colour at once and leave the fade nothing to do (B-109).
-  const [initial] = useState(color)
-  useKick(color)
-  useFrame((state, dt) => {
-    const mat = ref.current?.material as MeshStandardMaterial | undefined
-    if (!mat) return
-    if (!q.animations) return void mat.color.copy(target)
-    mat.color.lerp(target, Math.min(1, dt * 3))
-    const d =
-      Math.abs(mat.color.r - target.r) +
-      Math.abs(mat.color.g - target.g) +
-      Math.abs(mat.color.b - target.b)
-    if (d > 0.003) state.invalidate()
-  })
-  return (
-    <mesh ref={ref} position={[0, 0.03, 0]}>
-      <cylinderGeometry args={[0.029, 0.025, 0.05, q.segments]} />
-      <meshStandardMaterial color={initial} transparent opacity={0.88} roughness={0.18} />
-    </mesh>
-  )
-}
-
-function Cup({
-  cup,
-  x,
-  selected,
-  target,
-  onClick,
-}: {
-  cup: BenchCup
-  x: number
-  selected: boolean
-  /** A dragged bottle is over this cup. */
-  target: boolean
-  onClick?: () => void
-}) {
-  const q = useQuality()
-  const glassColor = target ? '#fbbf24' : selected ? '#fde68a' : '#e8f4ff'
-  return (
-    <group
-      position={[x, 0, 0]}
-      userData={{ bench: { kind: 'cup', id: cup.id } }}
-      onClick={onClick && ((e) => isTap(e) && onClick())}
-    >
-      <mesh position={[0, 0.04, 0]}>
-        <cylinderGeometry args={[0.034, 0.028, 0.08, q.segments, 1, true]} />
-        {q.glass === 'physical' ? (
-          <meshPhysicalMaterial
-            color={glassColor}
-            transparent
-            opacity={target ? 0.45 : 0.28}
-            roughness={0.12}
-            side={DoubleSide}
-          />
-        ) : (
-          <meshStandardMaterial
-            color={glassColor}
-            transparent
-            opacity={target ? 0.5 : 0.3}
-            side={DoubleSide}
-          />
-        )}
-      </mesh>
-      <mesh position={[0, 0.08, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.034, target ? 0.003 : 0.0018, 6, q.segments]} />
-        <meshStandardMaterial
-          color={target ? '#f59e0b' : selected ? '#fbbf24' : '#f8fafc'}
-          roughness={0.2}
-        />
-      </mesh>
-      <mesh position={[0, 0.002, 0]}>
-        <cylinderGeometry args={[0.028, 0.028, 0.004, q.segments]} />
-        <meshStandardMaterial color="#f1f5f9" transparent opacity={0.55} />
-      </mesh>
-      {cup.colorName && <Liquid color={cup.color} />}
-      {q.labels3d && (
-        <Label3D text={cup.label} position={[0, 0.11, 0]} highlight={selected || target} />
-      )}
-    </group>
-  )
-}
-
-function Balloon({ inflated, target }: { inflated: boolean; target: boolean }) {
-  const q = useQuality()
-  const ref = useRef<Group>(null)
-  useKick(inflated)
-  useFrame((state, dt) => {
-    const g = ref.current
-    if (!g) return
-    const goal = inflated ? 1 : 0.25
-    if (!q.animations) return void g.scale.setScalar(goal)
-    const s = g.scale.x + (goal - g.scale.x) * Math.min(1, dt * 1.5)
-    g.scale.setScalar(s)
-    if (Math.abs(goal - s) > 0.002) state.invalidate()
-  })
-  return (
-    <group>
-      <mesh position={[0, 0.06, 0]}>
-        <cylinderGeometry args={[0.03, 0.035, 0.12, q.segments]} />
-        <meshStandardMaterial
-          color={target ? '#fbbf24' : '#bae6fd'}
-          transparent
-          opacity={target ? 0.7 : 0.5}
-        />
-      </mesh>
-      <group ref={ref} position={[0, 0.17, 0]} scale={0.25}>
-        <mesh>
-          <sphereGeometry args={[0.07, q.segments, Math.max(8, Math.round(q.segments * 0.75))]} />
-          <meshStandardMaterial color="#ef4444" />
-        </mesh>
-      </group>
-    </group>
-  )
-}
-
-/** A source bottle: body, shoulder and neck, drawn upright from its base. */
-function Bottle({ chosen, tint }: { chosen: boolean; tint: string }) {
-  const q = useQuality()
-  const seg = Math.max(8, Math.round(q.segments * 0.75))
-  return (
-    <>
-      <mesh position={[0, 0.03, 0]}>
-        <cylinderGeometry args={[0.016, 0.016, 0.06, seg]} />
-        <meshStandardMaterial color={tint} transparent opacity={0.75} roughness={0.3} />
-      </mesh>
-      <mesh position={[0, 0.067, 0]}>
-        <cylinderGeometry args={[0.006, 0.016, 0.014, seg]} />
-        <meshStandardMaterial color={tint} transparent opacity={0.75} />
-      </mesh>
-      <mesh position={[0, 0.082, 0]}>
-        <cylinderGeometry args={[0.006, 0.006, 0.016, seg]} />
-        <meshStandardMaterial color={chosen ? '#b53418' : '#94a3b8'} />
-      </mesh>
-      {chosen && (
-        <mesh position={[0, 0.001, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[0.019, 0.024, seg]} />
-          <meshBasicMaterial color="#b53418" />
-        </mesh>
-      )}
-    </>
-  )
-}
-
-/** A thin stream from a tilted bottle's mouth down into the target. */
-function PourStream({ from, to }: { from: Vector3; to: Vector3 }) {
-  const mid = from.clone().add(to).multiplyScalar(0.5)
-  const dir = to.clone().sub(from)
-  const len = dir.length()
-  const quat = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), dir.normalize())
-  return (
-    <mesh position={mid} quaternion={quat}>
-      <cylinderGeometry args={[0.0025, 0.0035, len, 6]} />
-      <meshStandardMaterial color="#38bdf8" transparent opacity={0.8} />
-    </mesh>
-  )
-}
-
-/** A colour per source, so bottles are told apart without labels. */
-const TINTS = ['#fecaca', '#fde68a', '#bfdbfe', '#bbf7d0', '#e9d5ff', '#fed7aa']
-
-/**
- * The turn that tips a bottle `tiltDeg` towards the tray direction (ax, az). The axis is
- * up × direction, so a positive angle swings the bottle's mouth towards the target
- * (B-108: the sign was reversed and the mouth swung away from the cup).
- */
-export function tiltQuaternion(ax: number, az: number, tiltDeg: number, out = new Quaternion()) {
-  const len = Math.hypot(ax, az)
-  if (len < 1e-9 || !tiltDeg) return out.identity()
-  return out.setFromAxisAngle(new Vector3(az / len, 0, -ax / len), (tiltDeg * Math.PI) / 180)
-}
-
-interface Drag {
-  id: string
-  /** Bottle base, in tray coordinates. */
-  x: number
-  z: number
-  tilt: number
-  /** Direction the bottle tips (towards its target), in tray xz. */
-  ax: number
-  az: number
-  /** Cup id, null for the balloon bottle, undefined for none. */
-  target: string | null | undefined
-}
-
 /** Imperative drag API, so AR (which raycasts touches itself) drives the same logic. */
 export interface BottleDragApi {
   begin: (sourceId: string) => void
-  /** Move the dragged bottle under a world-space ray. */
+  /** Move the dragged item under a world-space ray. */
   move: (worldRay: Ray) => void
   end: () => void
   dragging: () => boolean
 }
 
+const BASE_TABLE = liquidTable()
+const rgbColor = (rgb: readonly number[]) =>
+  new Color().setRGB(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, 'srgb')
+
+/** A vessel: its wall, liquid, effects, balloon and label. */
+function Vessel({
+  vessel,
+  x,
+  z,
+  look,
+  outline,
+  event,
+  showLabel,
+  onTap,
+}: {
+  vessel: BenchVessel
+  x: number
+  z: number
+  look: ItemLook
+  outline: 'target' | 'chosen' | null
+  event: BenchEvent | null
+  showLabel: boolean
+  onTap?: () => void
+}) {
+  const spec = CATALOG[vessel.item]
+  const mine = event && event.vessel === vessel.id ? event : null
+  const level = levelForVolume(spec, vessel.volumeMl)
+  const radius = liquidRadiusAt(vessel.item, level)
+  const rim = rimY(spec)
+  const precipitate = useMemo(() => {
+    const st = mine?.precipitate ? BASE_TABLE.get(mine.precipitate) : undefined
+    return st ? rgbColor(st.rgb) : null
+  }, [mine?.precipitate])
+  const g = useRef<Group>(null)
+  // Ease into place when the layout changes (a step brings different sources).
+  useFrame((st, dt) => {
+    if (!g.current) return
+    if (look.still) g.current.position.set(x * MM, 0, z * MM)
+    else if (easing.damp3(g.current.position, [x * MM, 0, z * MM], 0.12, dt)) st.invalidate()
+  })
+  const labelY =
+    (vessel.balloon ? rim + (vessel.balloon.inflated ? 165 : 60) : itemHeight(spec)) + 26
+  return (
+    <group
+      ref={g}
+      position={[x * MM, 0, z * MM]}
+      userData={{ bench: { kind: vessel.balloon ? 'balloon' : 'cup', id: vessel.id } }}
+      onClick={onTap && ((e) => isTap(e) && onTap())}
+    >
+      <ItemShell item={vessel.item} look={look} outline={outline} />
+      <Liquid3D
+        item={vessel.item}
+        volumeMl={vessel.volumeMl}
+        liquid={vessel.liquid}
+        event={mine}
+        look={look}
+      />
+      {mine && (mine.effects.includes('bubbles') || mine.effects.includes('fizz')) && (
+        <Bubbles
+          event={mine}
+          radius={radius}
+          floor={spec.base + 1}
+          level={level}
+          fizz={mine.effects.includes('fizz')}
+          bubbles={mine.effects.includes('bubbles')}
+          still={look.still}
+        />
+      )}
+      {mine?.effects.includes('precipitate') && precipitate && (
+        <Precipitate
+          event={mine}
+          color={precipitate}
+          radius={radius}
+          floor={spec.base}
+          level={level}
+          still={look.still}
+        />
+      )}
+      {vessel.balloon && (
+        <Balloon3D
+          inflated={vessel.balloon.inflated}
+          event={mine}
+          topY={rim}
+          segments={look.segments}
+          still={look.still}
+        />
+      )}
+      {showLabel && (
+        <Label3D
+          text={labelText(vessel.label, vessel.stateName)}
+          position={[0, labelY * MM, 0]}
+          highlight={outline !== null}
+        />
+      )}
+    </group>
+  )
+}
+
+/** A short stream falling into a vessel after a tap or button pour. */
+function ButtonPour({
+  event,
+  vessel,
+  x,
+  z,
+  look,
+}: {
+  event: BenchEvent
+  vessel: BenchVessel
+  x: number
+  z: number
+  look: ItemLook
+}) {
+  const clock = useEventClock(event.seq, look.still)
+  const [on, setOn] = useState(!look.still)
+  const spec = CATALOG[vessel.item]
+  const color = useMemo(
+    () => (vessel.liquid ? rgbColor(vessel.liquid.rgb) : new Color('#cfe8ff')),
+    [vessel.liquid],
+  )
+  const from = useMemo(() => new Vector3(x * MM, (rimY(spec) + 70) * MM, z * MM), [x, z, spec])
+  const to = useMemo(
+    () => new Vector3(x * MM, (levelForVolume(spec, vessel.volumeMl) + 1) * MM, z * MM),
+    [x, z, spec, vessel.volumeMl],
+  )
+  useFrame((st) => {
+    if (!on) return
+    const p = eventPhase({ timing: { delayMs: 0, durationMs: 650, settleMs: 0 } }, clock())
+    if (p.done) setOn(false)
+    else st.invalidate()
+  })
+  if (!on) return null
+  return <PourStream from={from} to={to} color={color} opacity={vessel.liquid?.opacity ?? 0.6} />
+}
+
 export function BenchScene({
-  cups,
+  vessels,
   sources,
-  balloon,
+  layout,
   bench,
+  event,
   interactive,
   dragEnabled,
   onDragChange,
   grabbedPointer,
   apiRef,
   trayRef,
+  trayScaleRef,
+  dark,
+  seeThrough = true,
 }: {
-  cups: BenchCup[]
+  vessels: BenchVessel[]
   sources: BenchSource[]
-  balloon?: { inflated: boolean }
+  layout: BenchLayout
   bench: BenchPour
+  event: BenchEvent | null
   /** R3F taps and drags act (Direct mode, not inside an AR session). */
   interactive: boolean
-  /** Bottles can be dragged (Direct mode, with a liquid in this step). */
+  /** Sources can be dragged (Direct mode, with a liquid in this step). */
   dragEnabled: boolean
   onDragChange: (dragging: boolean) => void
-  /** Pointer id a bottle took, so DOM gesture handlers leave it alone. */
+  /** Pointer id a source took, so DOM gesture handlers leave it alone. */
   grabbedPointer: { current: number | null }
   apiRef: Ref<BottleDragApi>
   trayRef: { current: Group | null }
+  /** AR pinch scales the tray only; the items keep their real size (BENCH-ART §9). */
+  trayScaleRef?: { current: Group | null }
+  dark: boolean
+  /** False over the camera feed and in AR: real (transmission) glass can't see the feed. */
+  seeThrough?: boolean
 }) {
+  const q = useQuality()
+  const reduced = !q.animations
+  const look: ItemLook = useMemo(
+    () => ({
+      segments: q.tier === 'low' ? 16 : q.glass === 'physical' ? 48 : 32,
+      realistic: q.glass === 'physical' && seeThrough,
+      still: reduced,
+    }),
+    [q.tier, q.glass, reduced, seeThrough],
+  )
   const invalidate = useThree((s) => s.invalidate)
   // OrbitControls listens on the canvas itself, so React state is too late to stop it:
-  // switch it off synchronously while a bottle is held, and restore it after.
+  // switch it off synchronously while an item is held, and restore it after.
   const controls = useThree((s) => s.controls) as { enabled: boolean } | null
   const controlsWere = useRef(true)
-  const [drag, setDrag] = useState<Drag | null>(null)
-  const dragRef = useRef<Drag | null>(null)
-  const poured = useRef(new Set<string>())
   const press = useRef<{ id: string; pointerId: number; x: number; y: number } | null>(null)
+  const [held, setHeld] = useState<(HeldPose & { id: string; target: string | null }) | null>(null)
+  const [shadowVersion, setShadowVersion] = useState(0)
 
-  const offset = ((cups.length - 1) * CUP_SPACING) / 2
-  const cupX = (i: number) => i * CUP_SPACING - offset
-  const balloonX = cups.length ? offset + CUP_SPACING : 0
-  const bottleOffset = ((sources.length - 1) * BOTTLE_SPACING) / 2
-  const homeX = (i: number) => i * BOTTLE_SPACING - bottleOffset
-  const targets = useMemo(
-    () => [
-      ...cups.map((c, i) => ({ id: c.id as string | null, x: cupX(i) })),
-      ...(balloon ? [{ id: null, x: balloonX }] : []),
-    ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- positions follow the cup list
-    [cups, balloon, balloonX],
+  const place = useMemo(() => new Map(layout.items.map((i) => [i.id, i])), [layout])
+  const targets = useMemo<Target[]>(
+    () =>
+      vessels.map((v) => {
+        const p = place.get(v.id)
+        return { id: v.id, x: p?.x ?? 0, z: p?.z ?? 0, spec: CATALOG[v.item] }
+      }),
+    [vessels, place],
   )
+  const latest = useRef({ targets, bench, sources })
+  latest.current = { targets, bench, sources }
 
-  const set = (d: Drag | null) => {
-    dragRef.current = d
-    setDrag(d)
+  const drag = useMemo(
+    () =>
+      new PourDrag(
+        () => latest.current.targets,
+        (s, v, via) => latest.current.bench.pour(v, s, via),
+        (id) =>
+          itemHeight(CATALOG[latest.current.sources.find((s) => s.id === id)?.item ?? 'bottle']),
+      ),
+    [],
+  )
+  const update = () => {
+    const pose = drag.pose()
+    setHeld(pose && drag.source ? { ...pose, id: drag.source, target: drag.target } : null)
     invalidate()
   }
-
-  const key = (target: string | null) => target ?? '__bottle__'
+  const liftPlane = () => {
+    const rims = latest.current.targets.map((t) => rimY(t.spec))
+    return ((rims.length ? Math.max(...rims) : 80) + 30) * MM
+  }
 
   useImperativeHandle(apiRef, () => ({
-    dragging: () => !!dragRef.current,
+    dragging: () => drag.active,
     begin(id) {
-      const i = sources.findIndex((s) => s.id === id)
-      if (i < 0) return
-      poured.current = new Set()
+      const p = place.get(id)
+      if (!p) return
       bench.setSource(id)
-      set({ id, x: homeX(i), z: BOTTLE_Z, tilt: 0, ax: 1, az: 0, target: undefined })
+      drag.begin(id, { x: p.x, z: p.z })
+      update()
       onDragChange(true)
     },
     move(worldRay) {
-      const d = dragRef.current
       const tray = trayRef.current
-      if (!d || !tray) return
-      // Into tray coordinates (the tray may be moved, turned and scaled in AR).
+      if (!drag.active || !tray) return
+      // Into tray coordinates (the tray may be moved and turned in AR).
       const local = worldRay.clone().applyMatrix4(new Matrix4().copy(tray.matrixWorld).invert())
-      const hit = local.intersectPlane(new Plane(new Vector3(0, 1, 0), -LIFT), new Vector3())
+      const hit = local.intersectPlane(new Plane(new Vector3(0, 1, 0), -liftPlane()), new Vector3())
       if (!hit) return
-      const x = Math.max(-0.3, Math.min(0.3, hit.x))
-      const z = Math.max(-0.14, Math.min(0.16, hit.z))
-      let best: { id: string | null; dist: number; dx: number; dz: number } | null = null
-      for (const t of targets) {
-        const dx = t.x - x
-        const dz = 0 - z
-        const dist = Math.hypot(dx, dz)
-        if (!best || dist < best.dist) best = { id: t.id, dist, dx, dz }
-      }
-      const tilt = best ? tiltFor(best.dist, REACH) : 0
-      const target = best && tilt > 0 ? best.id : undefined
-      // Right over a target the direction is undefined: keep the last one.
-      const len = best ? Math.hypot(best.dx, best.dz) : 0
-      const dir =
-        len > 1e-4 && best ? { ax: best.dx / len, az: best.dz / len } : { ax: d.ax, az: d.az }
-      // Tilt past the threshold over a target pours once per target per drag.
-      if (target !== undefined && pours(tilt) && !poured.current.has(key(target))) {
-        poured.current.add(key(target))
-        bench.pour(target, d.id)
-      }
-      set({
-        ...d,
-        x,
-        z,
-        tilt,
-        ...dir,
-        target,
+      const w = layout.tray.width / 2
+      const d = layout.tray.depth / 2
+      drag.move({
+        x: Math.max(-w, Math.min(w, hit.x / MM)),
+        z: Math.max(-d, Math.min(d, hit.z / MM)),
       })
+      update()
     },
     end() {
-      const d = dragRef.current
-      // Letting go over a target that the bottle was leaning into also pours.
-      if (d && d.target !== undefined && d.tilt > 0 && !poured.current.has(key(d.target)))
-        bench.pour(d.target, d.id)
-      set(null)
+      drag.end()
+      update()
       onDragChange(false)
+      setShadowVersion((n) => n + 1)
     },
   }))
   // Read lazily: the handle is attached after the first commit.
   const getApi = () => (apiRef as { current: BottleDragApi | null }).current
 
-  // R3F pointer handlers for bottles (mouse/touch on the canvas; AR uses the API directly).
+  // R3F pointer handlers for sources (mouse/touch on the canvas; AR uses the API directly).
   const onDown = (id: string) => (e: ThreeEvent<PointerEvent>) => {
     if (!interactive) return
     e.stopPropagation()
@@ -474,72 +420,207 @@ export function BenchScene({
     ;(e.target as unknown as Element).releasePointerCapture?.(e.pointerId)
     const api = getApi()
     if (api?.dragging()) api.end()
-    else bench.setSource(p.id) // a tap chooses the bottle (tap-to-pour)
+    else bench.setSource(p.id) // a tap chooses the source (tap-to-pour)
     press.current = null
     grabbedPointer.current = null
     if (controls) controls.enabled = controlsWere.current
   }
 
-  // Where the dragged bottle's mouth is, for the stream.
-  let stream: { from: Vector3; to: Vector3 } | null = null
-  const tiltQuat = new Quaternion()
-  if (drag) {
-    tiltQuaternion(drag.ax, drag.az, drag.tilt, tiltQuat)
-    if (drag.target !== undefined && pours(drag.tilt)) {
-      const centre = new Vector3(drag.x, LIFT + BOTTLE_H / 2, drag.z)
-      const from = centre.clone().add(new Vector3(0, BOTTLE_H / 2, 0).applyQuaternion(tiltQuat))
-      const tx = targets.find((t) => t.id === drag.target)?.x ?? drag.x
-      stream = { from, to: new Vector3(tx, drag.target === null ? 0.12 : 0.06, 0) }
+  // Tests drive the 3D bench by item position (navigator.webdriver is set by Playwright).
+  const camera = useThree((s) => s.camera)
+  const gl = useThree((s) => s.gl)
+  useEffect(() => {
+    if (!navigator.webdriver) return
+    const w = window as unknown as { __bench3d?: unknown }
+    w.__bench3d = {
+      /** Screen point above an item: a vessel's mouth, a source's middle; `lift` in mm. */
+      screen(id: string, lift = 0) {
+        const p = place.get(id)
+        const tray = trayRef.current
+        if (!p || !tray) return null
+        const h = p.kind === 'vessel' ? rimY(CATALOG[p.item]) : itemHeight(CATALOG[p.item]) / 2
+        const v = new Vector3(p.x * MM, (h + lift) * MM, p.z * MM)
+          .applyMatrix4(tray.matrixWorld)
+          .project(camera)
+        const r = gl.domElement.getBoundingClientRect()
+        return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height }
+      },
     }
-  }
+    return () => {
+      delete w.__bench3d
+    }
+  }, [place, camera, gl, trayRef])
+
+  useKick(vessels)
+  const moving = held !== null
+  const heldSource = held ? sources.find((s) => s.id === held.id) : undefined
+  const heldSpec = heldSource ? CATALOG[heldSource.item ?? 'bottle'] : null
+  const heldPivot = heldSpec ? itemHeight(heldSpec) / 2 : 0
+  const pouringInto = held?.target ? targets.find((t) => t.id === held.target) : undefined
+  const a = held ? (held.tilt * Math.PI) / 180 : 0
 
   return (
     <>
-      {cups.map((c, i) => (
-        <Cup
-          key={c.id}
-          cup={c}
-          x={cupX(i)}
-          selected={bench.lastCup === c.id}
-          target={drag?.target === c.id}
-          onClick={interactive ? () => bench.pour(c.id) : undefined}
+      <group ref={trayScaleRef}>
+        <Tray width={layout.tray.width} depth={layout.tray.depth} dark={dark} />
+      </group>
+      {q.tier === 'low' ? (
+        layout.items
+          .filter((i) => i.id !== held?.id)
+          .map((i) => (
+            <group key={`s-${i.id}`} position={[i.x * MM, 0, i.z * MM]}>
+              <BakedShadow radius={i.r} />
+            </group>
+          ))
+      ) : (
+        <TrayShadows
+          width={layout.tray.width}
+          depth={layout.tray.depth}
+          moving={moving}
+          version={shadowVersion + vessels.length * 7 + sources.length}
         />
-      ))}
-      {balloon && (
-        <group
-          position={[balloonX, 0, 0]}
-          userData={{ bench: { kind: 'balloon' } }}
-          onClick={interactive ? (e) => isTap(e) && bench.pour(null) : undefined}
-        >
-          <Balloon inflated={balloon.inflated} target={drag?.target === null} />
-        </group>
       )}
-      {sources.map((s, i) => {
-        const dragging = drag?.id === s.id
+      {vessels.map((v) => {
+        const p = place.get(v.id)
+        if (!p) return null
+        const outline = held?.target === v.id ? 'target' : bench.lastCup === v.id ? 'chosen' : null
         return (
-          <group
+          <Vessel
+            key={v.id}
+            vessel={v}
+            x={p.x}
+            z={p.z}
+            look={look}
+            outline={outline}
+            event={event ?? null}
+            showLabel={q.labels3d}
+            onTap={interactive ? () => bench.pour(v.id, undefined, 'tap') : undefined}
+          />
+        )
+      })}
+      {event &&
+        !held &&
+        (() => {
+          const v = vessels.find((x) => x.id === event.vessel)
+          const p = v && place.get(v.id)
+          return v && p ? (
+            <ButtonPour key={event.seq} event={event} vessel={v} x={p.x} z={p.z} look={look} />
+          ) : null
+        })()}
+      {sources.map((s) => {
+        const p = place.get(s.id)
+        if (!p) return null
+        return (
+          <SourceItem
             key={s.id}
-            userData={{ bench: { kind: 'bottle', id: s.id } }}
-            position={dragging ? [drag.x, LIFT, drag.z] : [homeX(i), 0, BOTTLE_Z]}
+            source={s}
+            home={[p.x, p.z]}
+            pose={held?.id === s.id ? held : null}
+            chosen={bench.source === s.id}
+            look={look}
             onPointerDown={onDown(s.id)}
             onPointerMove={onMove}
             onPointerUp={onUp}
-            onPointerCancel={onUp}
-          >
-            {/* Tilt about the bottle's middle so the mouth swings over the cup. */}
-            <group position={[0, BOTTLE_H / 2, 0]} quaternion={dragging ? tiltQuat : undefined}>
-              <group position={[0, -BOTTLE_H / 2, 0]}>
-                <Bottle chosen={bench.source === s.id} tint={TINTS[i % TINTS.length]} />
-              </group>
-            </group>
-          </group>
+          />
         )
       })}
-      {stream && <PourStream from={stream.from} to={stream.to} />}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.001, 0.02]}>
-        <planeGeometry args={[0.6, 0.34]} />
-        <meshStandardMaterial color="#fff7ed" transparent opacity={0.18} />
-      </mesh>
+      {held && pouringInto && heldSource?.liquid && (
+        <PourStream
+          from={
+            new Vector3(
+              (held.x + held.dir.x * Math.sin(a) * heldPivot) * MM,
+              (held.y + heldPivot + Math.cos(a) * heldPivot) * MM,
+              (held.z + held.dir.z * Math.sin(a) * heldPivot) * MM,
+            )
+          }
+          to={
+            new Vector3(pouringInto.x * MM, (rimY(pouringInto.spec) - 8) * MM, pouringInto.z * MM)
+          }
+          color={rgbColor(heldSource.liquid.rgb)}
+          opacity={heldSource.liquid.opacity}
+        />
+      )}
+      {held && pouringInto && (
+        <mesh
+          position={[pouringInto.x * MM, (rimY(pouringInto.spec) + 1.5) * MM, pouringInto.z * MM]}
+          rotation={[-Math.PI / 2, 0, 0]}
+        >
+          <ringGeometry
+            args={[(pourZone(pouringInto).radius - 6) * MM, pourZone(pouringInto).radius * MM, 48]}
+          />
+          <meshBasicMaterial
+            color="#ffcb4a"
+            transparent
+            opacity={0.55}
+            depthWrite={false}
+            toneMapped={false}
+          />
+        </mesh>
+      )}
     </>
+  )
+}
+
+/** A source standing at home, or held and tipped (eased, never jumping). */
+function SourceItem({
+  source,
+  home,
+  pose,
+  chosen,
+  look,
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+}: {
+  source: BenchSource
+  home: [number, number]
+  pose: HeldPose | null
+  chosen: boolean
+  look: ItemLook
+  onPointerDown: (e: ThreeEvent<PointerEvent>) => void
+  onPointerMove: (e: ThreeEvent<PointerEvent>) => void
+  onPointerUp: (e: ThreeEvent<PointerEvent>) => void
+}) {
+  const item = source.item ?? 'bottle'
+  const spec = CATALOG[item]
+  const pivot = itemHeight(spec) / 2
+  const outer = useRef<Group>(null)
+  const tip = useRef<Group>(null)
+  const goalQ = useMemo(() => new Quaternion(), [])
+  useFrame((st, dt) => {
+    if (!outer.current || !tip.current) return
+    const target: [number, number, number] = pose
+      ? [pose.x * MM, (pose.y + pivot) * MM, pose.z * MM]
+      : [home[0] * MM, pivot * MM, home[1] * MM]
+    tiltQuaternion(pose?.dir.x ?? 1, pose?.dir.z ?? 0, pose?.tilt ?? 0, goalQ)
+    if (look.still) {
+      outer.current.position.set(...target)
+      tip.current.quaternion.copy(goalQ)
+      return
+    }
+    const moved = easing.damp3(outer.current.position, target, pose ? 0.05 : 0.16, dt)
+    const turned = easing.dampQ(tip.current.quaternion, goalQ, pose ? 0.06 : 0.14, dt)
+    if (moved || turned) st.invalidate()
+  })
+  return (
+    <group
+      ref={outer}
+      position={[home[0] * MM, pivot * MM, home[1] * MM]}
+      userData={{ bench: { kind: 'bottle', id: source.id } }}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+    >
+      {/* Tip about the middle so the spout swings over the target. */}
+      <group ref={tip}>
+        <group position={[0, -pivot * MM, 0]}>
+          <ItemShell item={item} look={look} outline={chosen && !pose ? 'chosen' : null} />
+          {source.liquid && spec.capacityMl > 0 && spec.receives && (
+            <SourceLiquid item={item} liquid={source.liquid} fill={0.55} segments={look.segments} />
+          )}
+        </group>
+      </group>
+    </group>
   )
 }

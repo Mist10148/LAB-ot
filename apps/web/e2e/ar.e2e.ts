@@ -91,9 +91,18 @@ test('camera overlay stays active across steps and pours into one cup at a time'
   await expect(page.getByText(/Cup B: purple/)).toHaveCount(0)
   await page.getByRole('button', { name: 'Pour into Cup B' }).click()
   await expect(page.getByText(/Cup A: purple · Cup B: purple/)).toBeVisible()
-  const canvas = page.locator('canvas')
-  const bounds = await canvas.boundingBox()
-  if (!bounds) throw new Error('3D view is not visible')
-  await canvas.click({ position: { x: bounds.width / 2, y: bounds.height * 0.52 } })
+  // Tap cup C in the scene (the bench reports where its items are on screen).
+  await page.getByTestId('bench-3d').scrollIntoViewIfNeeded()
+  await page.waitForTimeout(300)
+  await page.waitForFunction(() => !!(window as unknown as { __bench3d?: unknown }).__bench3d)
+  const c = await page.evaluate(() =>
+    (
+      window as unknown as {
+        __bench3d: { screen: (id: string, lift: number) => { x: number; y: number } | null }
+      }
+    ).__bench3d.screen('cupC', -20),
+  )
+  if (!c) throw new Error('cup C is not on screen')
+  await page.mouse.click(c.x, c.y)
   await expect(page.getByText(/Cup C: purple/)).toBeVisible()
 })
