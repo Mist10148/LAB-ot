@@ -27,7 +27,7 @@ Pours still go only through `onPour(sourceId, cupId)`. Lesson content and the sc
 | P8-16 | **Runtime fallback.** `BenchBoundary` catches render errors, chunk failures after `lazyRetry`, canvas creation failures and `webglcontextlost`. It switches to 2D with the notice "3D isn't available on this device, showing 2D". | `components/ErrorBoundary.tsx`, `features/virtual/Bench.tsx`, `VirtualBench.tsx` | `ErrorBoundary.test.tsx`; e2e `bench2d.e2e.ts` (WebGL disabled by an init script: the lesson renders in 2D and can be completed) |
 | P8-17 | **Settings v2.** Adds `graphics` (`preset`, `sharpness`, `antialias`, `realisticGlass`, `labels3d`, `animations`), `benchView` and `arInteraction`. The persist version becomes 2. `migrate` fills defaults for v1 saves and keeps the `hil` → `fil` migration. | `lib/settings.ts` | `settings.test.ts` (v0/v1 → v2) |
 | P8-18 | **resolveGraphics.** A pure function `resolveGraphics(settings, caps, perf)` that returns the effective quality. Auto uses `deviceMemory`, `hardwareConcurrency`, WebGL and screen size, and the performance tier only ever lowers it. | `lib/graphics.ts` | `graphics.test.ts` (device profiles) |
-| P8-19 | **Apply graphics.** Sets Canvas `dpr`, `gl.antialias` and `frameloop` (`demand` on Low), physical or standard glass, 12 or 32 segments, and shared geometries. Html labels are off on Low, with DOM labels used instead. A `PerformanceMonitor` steps the tier down (session only, never up mid-lesson). Liquid and balloon animations call `invalidate()` and jump to the end state when animations or reduced motion are off. | `VirtualBench.tsx`, `lib/graphics.ts` | unit (perf store) |
+| P8-19 | **Apply graphics.** Sets Canvas `dpr`, `gl.antialias` and `frameloop` (`demand` on Low), physical or standard glass, 12 or 32 segments, and shared geometries. 3D labels are off on Low, with DOM labels used instead (the drei `<Html>` labels were later replaced by `Label3D`, B-104). A `PerformanceMonitor` steps the tier down (session only, never up mid-lesson). Liquid and balloon animations call `invalidate()` and jump to the end state when animations or reduced motion are off. | `VirtualBench.tsx`, `lib/graphics.ts` | unit (perf store) |
 | P8-20 | **Settings UI.** A Graphics section with a preset `Segmented`, a collapsible Advanced section (changing a toggle sets the preset to Custom), the bench view choice, and an "Auto chose: …" line. All text is in en and fil. | `pages/SettingsPage.tsx`, locales | `SettingsPage.test.tsx` (renders, saves) |
 | P8-21 | **Gesture maths.** Pinch scale, twist angle, clamping to 0.5×–2×, a tap-versus-drag threshold, and a tilt-to-pour threshold. | `lib/gestures.ts` | `gestures.test.ts` |
 | P8-22 | **Interaction mode.** An `arInteraction` setting (`direct`/`buttons`/`view`), selectable in Settings, on the bench and in the AR overlay. View only hides the pour controls and turns off the scene's handlers. | `lib/settings.ts`, `features/virtual/*`, `SettingsPage.tsx` | unit and e2e |
@@ -50,7 +50,7 @@ Docs are updated alongside the code: ARCHITECTURE §7 (new fallback order), the 
 3. Plain 3D view: needs WebGL 2.
 4. Interactive 2D bench: no WebGL 2, the compatibility preset, the user's choice, or a 3D failure at run time.
 
-Marker-anchored AR (P5-04) stays a separate planned row.
+Marker-anchored AR (P5-04) was built afterwards as its own row ([spikes/marker.md](../spikes/marker.md)).
 
 ## Rules
 
