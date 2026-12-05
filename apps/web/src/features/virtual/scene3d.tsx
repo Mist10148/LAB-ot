@@ -242,6 +242,17 @@ function PourStream({ from, to }: { from: Vector3; to: Vector3 }) {
 /** A colour per source, so bottles are told apart without labels. */
 const TINTS = ['#fecaca', '#fde68a', '#bfdbfe', '#bbf7d0', '#e9d5ff', '#fed7aa']
 
+/**
+ * The turn that tips a bottle `tiltDeg` towards the tray direction (ax, az). The axis is
+ * up × direction, so a positive angle swings the bottle's mouth towards the target
+ * (B-108: the sign was reversed and the mouth swung away from the cup).
+ */
+export function tiltQuaternion(ax: number, az: number, tiltDeg: number, out = new Quaternion()) {
+  const len = Math.hypot(ax, az)
+  if (len < 1e-9 || !tiltDeg) return out.identity()
+  return out.setFromAxisAngle(new Vector3(az / len, 0, -ax / len), (tiltDeg * Math.PI) / 180)
+}
+
 interface Drag {
   id: string
   /** Bottle base, in tray coordinates. */
@@ -351,7 +362,10 @@ export function BenchScene({
       }
       const tilt = best ? tiltFor(best.dist, REACH) : 0
       const target = best && tilt > 0 ? best.id : undefined
-      const len = best ? Math.hypot(best.dx, best.dz) || 1 : 1
+      // Right over a target the direction is undefined: keep the last one.
+      const len = best ? Math.hypot(best.dx, best.dz) : 0
+      const dir =
+        len > 1e-4 && best ? { ax: best.dx / len, az: best.dz / len } : { ax: d.ax, az: d.az }
       // Tilt past the threshold over a target pours once per target per drag.
       if (target !== undefined && pours(tilt) && !poured.current.has(key(target))) {
         poured.current.add(key(target))
@@ -362,8 +376,7 @@ export function BenchScene({
         x,
         z,
         tilt,
-        ax: best ? best.dx / len : 1,
-        az: best ? best.dz / len : 0,
+        ...dir,
         target,
       })
     },
@@ -424,10 +437,7 @@ export function BenchScene({
   let stream: { from: Vector3; to: Vector3 } | null = null
   const tiltQuat = new Quaternion()
   if (drag) {
-    tiltQuat.setFromAxisAngle(
-      new Vector3(drag.az, 0, -drag.ax).normalize(),
-      -(drag.tilt * Math.PI) / 180,
-    )
+    tiltQuaternion(drag.ax, drag.az, drag.tilt, tiltQuat)
     if (drag.target !== undefined && pours(drag.tilt)) {
       const centre = new Vector3(drag.x, LIFT + BOTTLE_H / 2, drag.z)
       const from = centre.clone().add(new Vector3(0, BOTTLE_H / 2, 0).applyQuaternion(tiltQuat))
