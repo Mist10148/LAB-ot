@@ -57,6 +57,13 @@ const PaperModePage =
         ),
       )
     : () => null
+// The bench gallery exists in development builds only (P8-39): the bundler drops it.
+const BenchGalleryPage = import.meta.env.DEV
+  ? lazy(() =>
+      import('@/pages/dev/BenchGalleryPage').then((m) => ({ default: m.BenchGalleryPage })),
+    )
+  : () => null
+
 const TeacherPage = lazy(
   lazyRetry(() => import('@/pages/TeacherPage').then((m) => ({ default: m.TeacherPage }))),
 )
@@ -97,6 +104,9 @@ export const router = createBrowserRouter([
       { path: 'settings', element: <SettingsPage /> },
       { path: 'join', element: <JoinPage /> },
       { path: 'print', element: <PrintPage /> },
+      ...(import.meta.env.DEV
+        ? [{ path: 'dev/bench-gallery', element: page(<BenchGalleryPage />) }]
+        : []),
       { path: '*', element: <NotFoundCard /> },
     ],
   },

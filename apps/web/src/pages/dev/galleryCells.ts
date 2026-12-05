@@ -1,0 +1,140 @@
+/**
+ * What the bench gallery shows (P8-39): every item in every state, in sections. Both
+ * the 2D and the 3D gallery draw these same cells. Development only.
+ */
+import type { ReactionEffect } from '@/content/types'
+import { ITEM_IDS, type ItemId } from '@/features/bench/catalog'
+import { BASE_LIQUIDS } from '@/features/bench/liquids'
+
+export interface Cell {
+  key: string
+  title: string
+  item: ItemId
+  /** Liquid state in the gallery's colour table. */
+  liquid?: string | null
+  volumeMl?: number
+  /** Balloon fill, 0–1. */
+  fill?: number
+  effects?: ReactionEffect[]
+  precipitate?: string
+  /** Show a pour stream falling into it. */
+  pouring?: boolean
+  highlight?: 'target' | 'chosen'
+}
+
+export interface Section {
+  id: string
+  title: string
+  cells: Cell[]
+}
+
+const BANDS = ['red', 'red_pink', 'violet', 'purple', 'blue', 'blue_green', 'green', 'yellow']
+
+export const SECTIONS: Section[] = [
+  {
+    id: 'items',
+    title: 'Every item, empty',
+    cells: ITEM_IDS.map((item) => ({
+      key: `item-${item}`,
+      title: item,
+      item,
+      fill: item === 'balloon' ? 0.25 : undefined,
+    })),
+  },
+  {
+    id: 'levels',
+    title: 'Levels from volume',
+    cells: [
+      { key: 'cup-0', title: 'cup 0 mL', item: 'cup', liquid: 'water', volumeMl: 0 },
+      { key: 'cup-50', title: 'cup 50 mL', item: 'cup', liquid: 'purple', volumeMl: 50 },
+      { key: 'cup-135', title: 'cup 135 mL', item: 'cup', liquid: 'purple', volumeMl: 135 },
+      { key: 'cup-270', title: 'cup full', item: 'cup', liquid: 'purple', volumeMl: 270 },
+      {
+        key: 'jar-150',
+        title: 'jar 150 mL',
+        item: 'jar',
+        liquid: 'cabbage_extract',
+        volumeMl: 150,
+      },
+      {
+        key: 'bottle-300',
+        title: 'bottle 300 mL',
+        item: 'bottle',
+        liquid: 'vinegar',
+        volumeMl: 300,
+      },
+      { key: 'beaker-150', title: 'beaker 150 mL', item: 'beaker', liquid: 'blue', volumeMl: 150 },
+      { key: 'flask-120', title: 'flask 120 mL', item: 'flask', liquid: 'green', volumeMl: 120 },
+      { key: 'tube-12', title: 'tube 12 mL', item: 'testTube', liquid: 'yellow', volumeMl: 12 },
+    ],
+  },
+  {
+    id: 'colours',
+    title: 'Every liquid state (50 mL in a cup)',
+    cells: [...BANDS, ...BASE_LIQUIDS.map((l) => l.id)].map((state) => ({
+      key: `colour-${state}`,
+      title: state,
+      item: 'cup' as ItemId,
+      liquid: state,
+      volumeMl: 50,
+    })),
+  },
+  {
+    id: 'effects',
+    title: 'Effects and highlights',
+    cells: [
+      {
+        key: 'pour',
+        title: 'pouring',
+        item: 'cup',
+        liquid: 'red_pink',
+        volumeMl: 50,
+        pouring: true,
+      },
+      {
+        key: 'bubbles',
+        title: 'bubbling',
+        item: 'bottle',
+        liquid: 'fizzing_mixture',
+        volumeMl: 90,
+        effects: ['bubbles', 'fizz'],
+      },
+      {
+        key: 'fizz',
+        title: 'fizz',
+        item: 'cup',
+        liquid: 'fizzing_mixture',
+        volumeMl: 80,
+        effects: ['fizz'],
+      },
+      {
+        key: 'precip',
+        title: 'precipitate',
+        item: 'beaker',
+        liquid: 'water',
+        volumeMl: 150,
+        effects: ['precipitate'],
+        precipitate: 'chalk',
+      },
+      { key: 'balloon-0', title: 'balloon 0%', item: 'balloon', fill: 0 },
+      { key: 'balloon-50', title: 'balloon 50%', item: 'balloon', fill: 0.5 },
+      { key: 'balloon-100', title: 'balloon 100%', item: 'balloon', fill: 1 },
+      {
+        key: 'target',
+        title: 'drop target',
+        item: 'cup',
+        liquid: 'purple',
+        volumeMl: 50,
+        highlight: 'target',
+      },
+      {
+        key: 'chosen',
+        title: 'chosen',
+        item: 'bottle',
+        liquid: 'vinegar',
+        volumeMl: 270,
+        highlight: 'chosen',
+      },
+    ],
+  },
+]
