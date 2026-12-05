@@ -1,0 +1,131 @@
+/**
+ * Materials for the 3D bench (P8-31, BENCH-ART §8). Draw order is fixed so cups,
+ * liquids and glass never flicker or show through in the wrong order:
+ *   High:       glass body (transmission pass) → liquid (1) → front shine (3)
+ *   Low/Medium: glass back faces (1) → liquid (2) → glass front faces (3)
+ * Glass never writes depth. Liquids are lit like any surface and keep the table colour.
+ */
+import { useMemo } from 'react'
+import {
+  BackSide,
+  Color,
+  FrontSide,
+  MeshPhysicalMaterial,
+  MeshStandardMaterial,
+  type Material,
+} from 'three'
+import type { Surface } from '@/features/bench/catalog'
+import type { RGB } from '@/features/bench/liquids'
+
+export const ORDER = { back: 1, liquid: 2, front: 3, label: 10 } as const
+
+/** Faint tint of each surface when it is see-through. */
+const TINT: Record<Surface, string> = {
+  pet: '#f4f9fc',
+  glass: '#eef7f6',
+  pp: '#f7f7f4',
+  steel: '#c9d1d8',
+  latex: '#f6ede4',
+}
+
+/**
+ * Adds a cheap fresnel rim to a standard material: edges facing away from the viewer get
+ * brighter and more opaque, which reads as glass without a transmission pass (Low).
+ */
+function withFresnel<M extends MeshStandardMaterial>(m: M, strength: number): M {
+  m.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <dithering_fragment>',
+      `#include <dithering_fragment>
+      float rim = pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 2.0);
+      gl_FragColor.rgb += vec3(${strength.toFixed(2)}) * rim;
+      gl_FragColor.a = clamp(gl_FragColor.a + rim * ${(strength * 0.9).toFixed(2)}, 0.0, 1.0);`,
+    )
+  }
+  m.customProgramCacheKey = () => `fresnel-${strength}`
+  return m
+}
+
+/** Glass and clear plastic. `part` picks which faces this mesh draws. */
+export function useGlassMaterials(
+  surface: Surface,
+  realistic: boolean,
+): { body: Material; back?: Material; front: Material } {
+  return useMemo(() => {
+    const tint = new Color(TINT[surface])
+    if (surface === 'steel')
+      return {
+        body: new MeshStandardMaterial({ color: tint, metalness: 0.85, roughness: 0.28 }),
+        front: new MeshStandardMaterial({ visible: false }),
+      }
+    if (surface === 'latex')
+      return {
+        body: new MeshPhysicalMaterial({
+          color: tint,
+          roughness: 0.45,
+          sheen: 0.6,
+          sheenRoughness: 0.5,
+        }),
+        front: new MeshStandardMaterial({ visible: false }),
+      }
+    if (realistic) {
+      // High: real transmission. Thin PET refracts less than glass.
+      const body = new MeshPhysicalMaterial({
+        color: tint,
+        transmission: 1,
+        thickness: surface === 'glass' ? 0.004 : 0.0012,
+        ior: surface === 'pet' ? 1.57 : 1.5,
+        roughness: 0.04,
+        metalness: 0,
+        specularIntensity: 1,
+        clearcoat: 1,
+        clearcoatRoughness: 0.08,
+        envMapIntensity: 1.1,
+        side: FrontSide,
+        // Glass never writes depth: the liquid behind the front wall must still draw.
+        depthWrite: false,
+      })
+      // The front shine is drawn after the liquid, so the liquid never hides the glass's
+      // highlights (transparent, no depth writes).
+      const front = new MeshPhysicalMaterial({
+        color: '#ffffff',
+        transparent: true,
+        opacity: 0.06,
+        roughness: 0.05,
+        clearcoat: 1,
+        clearcoatRoughness: 0.06,
+        specularIntensity: 1,
+        depthWrite: false,
+        side: FrontSide,
+      })
+      return { body, front }
+    }
+    const make = (side: typeof FrontSide | typeof BackSide, opacity: number) =>
+      withFresnel(
+        new MeshStandardMaterial({
+          color: tint,
+          transparent: true,
+          opacity,
+          roughness: 0.12,
+          metalness: 0,
+          depthWrite: false,
+          side,
+        }),
+        side === FrontSide ? 0.38 : 0.12,
+      )
+    return { body: make(BackSide, 0.18), back: make(BackSide, 0.18), front: make(FrontSide, 0.22) }
+  }, [surface, realistic])
+}
+
+/** A liquid in the table's colour. Cloudy liquids are less see-through and a touch rough. */
+export function makeLiquidMaterial(rgb: RGB, opacity: number, turbidity: number) {
+  const m = new MeshStandardMaterial({
+    color: new Color().setRGB(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, 'srgb'),
+    transparent: opacity < 0.999,
+    opacity: Math.min(1, opacity + turbidity * 0.25),
+    roughness: 0.12 + turbidity * 0.4,
+    metalness: 0,
+    depthWrite: true,
+  })
+  return m
+}
