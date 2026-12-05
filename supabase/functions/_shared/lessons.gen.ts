@@ -1201,5 +1201,143 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
         }
       }
     }
+  },
+  "starch-iodine-test": {
+    "version": 1,
+    "stages": [
+      {
+        "stage": "prepare",
+        "steps": [
+          {
+            "id": "prep-iodine",
+            "checks": [
+              {
+                "type": "ack",
+                "safetyNote": "adult"
+              },
+              {
+                "type": "ack",
+                "safetyNote": "stains"
+              },
+              {
+                "type": "absent"
+              }
+            ],
+            "safetyNotes": [
+              "adult",
+              "stains"
+            ]
+          },
+          {
+            "id": "prep-samples",
+            "checks": [
+              {
+                "type": "self_report"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "stage": "predict",
+        "steps": [
+          {
+            "id": "predict-all",
+            "checks": []
+          }
+        ]
+      },
+      {
+        "stage": "do",
+        "steps": [
+          {
+            "id": "do-drop",
+            "checks": [
+              {
+                "type": "ack",
+                "safetyNote": "no-drink"
+              },
+              {
+                "type": "ack",
+                "safetyNote": "eyes"
+              },
+              {
+                "type": "self_report"
+              }
+            ],
+            "safetyNotes": [
+              "no-drink",
+              "eyes"
+            ],
+            "compareWith": "pred-rice"
+          }
+        ]
+      },
+      {
+        "stage": "observe",
+        "steps": [
+          {
+            "id": "observe-all",
+            "checks": [
+              {
+                "type": "self_report"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "stage": "explain",
+        "steps": [
+          {
+            "id": "explain-all",
+            "checks": []
+          }
+        ]
+      }
+    ],
+    "predictions": [
+      {
+        "id": "pred-rice",
+        "type": "choice",
+        "answer": "blue_black"
+      },
+      {
+        "id": "pred-sugar",
+        "type": "choice",
+        "answer": "amber"
+      }
+    ],
+    "reflections": [
+      {
+        "id": "refl-which",
+        "type": "multi",
+        "answer": [
+          "rice",
+          "kamote"
+        ]
+      },
+      {
+        "id": "refl-control",
+        "type": "multi",
+        "answer": [
+          "compare"
+        ]
+      },
+      {
+        "id": "refl-food",
+        "type": "short"
+      }
+    ],
+    "safety": {
+      "notes": {
+        "adult": {
+          "teacherOnly": true
+        },
+        "no-drink": {},
+        "stains": {},
+        "eyes": {}
+      }
+    }
   }
 }
