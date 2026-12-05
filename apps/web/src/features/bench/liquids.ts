@@ -26,7 +26,8 @@ export interface LiquidState {
 }
 
 const OBSERVED = 'Observed household liquid in a clear cup against white'
-const STARCH = 'Standard iodine and iodine–starch test colours (reference only)'
+const STARCH =
+  'Iodine test for starch: povidone-iodine diluted about 1:10 is amber-brown; with starch it turns blue-black (RSC microscale starch practical; school worksheets)'
 
 /** Liquids that are not indicator bands. */
 export const BASE_LIQUIDS: readonly LiquidState[] = [
@@ -95,13 +96,23 @@ export const BASE_LIQUIDS: readonly LiquidState[] = [
     source: OBSERVED,
   },
   {
+    // One cloudy off-white for every milky liquid: chalk or limewater, and starchy water
+    // (rice washing water, kamote water) in the starch test.
     id: 'chalk',
-    name: { en: 'Chalky solid', fil: 'Parang tisa' },
+    name: { en: 'Cloudy white liquid', fil: 'Malabong puting likido' },
     rgb: [214, 208, 194],
     opacity: 1,
     turbidity: 1,
-    source: 'Calcium carbonate settling out, as when limewater turns milky (reference only)',
-    reference: true,
+    source:
+      'Calcium carbonate settling out, as when limewater turns milky; rice and kamote washing water look the same milky off-white',
+  },
+  {
+    id: 'sugar_water',
+    name: { en: 'Sugar water', fil: 'Tubig na may asukal' },
+    rgb: [228, 232, 236],
+    opacity: 0.26,
+    turbidity: 0.05,
+    source: `${OBSERVED}: clear, a little less blue than plain water`,
   },
   {
     id: 'iodine',
@@ -110,7 +121,6 @@ export const BASE_LIQUIDS: readonly LiquidState[] = [
     opacity: 0.8,
     turbidity: 0,
     source: STARCH,
-    reference: true,
   },
   {
     id: 'iodine_starch',
@@ -119,7 +129,6 @@ export const BASE_LIQUIDS: readonly LiquidState[] = [
     opacity: 0.95,
     turbidity: 0.1,
     source: STARCH,
-    reference: true,
   },
 ]
 
@@ -131,6 +140,9 @@ export const MATERIAL_LIQUIDS: Readonly<Record<string, string>> = {
   baking_soda: 'baking_soda_solution',
   soap: 'soapy_water',
   red_cabbage: 'cabbage_extract',
+  povidone_iodine: 'iodine',
+  rice: 'chalk',
+  cassava: 'chalk',
 }
 
 const BAND_SOURCE =

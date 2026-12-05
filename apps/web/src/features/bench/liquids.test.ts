@@ -29,11 +29,18 @@ describe('liquid colour table (P8-27)', () => {
       expect(l.opacity).toBeGreaterThan(0)
       expect(l.opacity).toBeLessThanOrEqual(1)
     }
-    expect(BASE_LIQUIDS.filter((l) => l.reference).map((l) => l.id)).toEqual([
-      'chalk',
-      'iodine',
-      'iodine_starch',
-    ])
+  })
+
+  it('marks a liquid "reference only" exactly when no lesson uses it', () => {
+    const used = new Set<string>()
+    for (const l of lessons) {
+      const v = l.virtual
+      if (!v) continue
+      for (const s of Object.values(v.sources)) used.add(s.liquid)
+      for (const x of Object.values(v.vessels)) if (x.start) used.add(x.start.liquid)
+      for (const r of v.reactions) [r.adds, r.result, ...r.needs].forEach((id) => used.add(id))
+    }
+    for (const l of BASE_LIQUIDS) expect(used.has(l.id), l.id).toBe(!l.reference)
   })
 
   it('keeps colours close to the table after the neutral tone curve (BENCH-ART §3)', () => {
