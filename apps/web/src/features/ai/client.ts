@@ -34,14 +34,28 @@ export async function askPicks(
     body: JSON.stringify({ kind: 'pick', ...payload }),
     signal,
   })
-  if (res.status === 429) throw new TutorUnavailableError('rate_limited')
-  if (res.status === 401 || res.status === 403) throw new TutorUnavailableError('unauthorized')
+  const refused = await refusal(res)
+  if (refused) throw refused
   if (!res.ok) throw new TutorUnavailableError('http', String(res.status))
   const body = (await res.json()) as { picks?: unknown }
   const sent = new Set(payload.candidates.map((c) => c.id))
   return Array.isArray(body.picks)
     ? (body.picks as Pick[]).filter((p) => typeof p?.id === 'string' && sent.has(p.id))
     : []
+}
+
+/**
+ * Why the server refused, from its status and body. A solo device that used up its limit
+ * gets `solo_limit` (the panel says so kindly and shows a prepared hint, no Retry).
+ */
+async function refusal(res: Response): Promise<TutorUnavailableError | null> {
+  if (res.status === 429) {
+    const body = (await res.json().catch(() => null)) as { error?: string } | null
+    return new TutorUnavailableError(body?.error === 'solo_limit' ? 'solo_limit' : 'rate_limited')
+  }
+  // 401/403: not signed in, or solo mode is off and the device has not joined a class.
+  if (res.status === 401 || res.status === 403) return new TutorUnavailableError('unauthorized')
+  return null
 }
 
 export class TutorUnavailableError extends Error {
@@ -58,6 +72,8 @@ export type TutorFailure =
   | 'offline'
   | 'http'
   | 'rate_limited'
+  /** A solo device (no class) asked a lot today: stricter limits than a class (solo mode). */
+  | 'solo_limit'
   | 'provider'
   | 'timeout'
   | 'unauthorized'
@@ -111,9 +127,8 @@ export async function askTutor(
     body: JSON.stringify(payload),
     signal,
   })
-  if (res.status === 429) throw new TutorUnavailableError('rate_limited')
-  // 401/403: not signed in, or the group has not joined a class yet.
-  if (res.status === 401 || res.status === 403) throw new TutorUnavailableError('unauthorized')
+  const refused = await refusal(res)
+  if (refused) throw refused
   if (!res.ok || !res.body) throw new TutorUnavailableError('http', String(res.status))
 
   const reader = res.body.getReader()
@@ -176,7 +191,9 @@ export async function askSecondOpinion(
     body: JSON.stringify({ kind: 'second_opinion', ...payload }),
     signal,
   })
-  if (res.status === 429) throw new TutorUnavailableError('rate_limited')
+  // 401/403 now count as "unauthorized" here too, as in the other two calls (B-129).
+  const refused = await refusal(res)
+  if (refused) throw refused
   if (!res.ok) throw new TutorUnavailableError('http', String(res.status))
   const body = (await res.json()) as Partial<SecondOpinion>
   const verdict = body.verdict === 'agree' || body.verdict === 'disagree' ? body.verdict : 'unsure'
