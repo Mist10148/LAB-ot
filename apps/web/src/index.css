@@ -216,3 +216,16 @@ h3 {
     display: none !important;
   }
 }
+
+/* The bench's backdrop (BENCH-ART §2): warm and light, so liquids read clearly. The tray
+   stays light in the dark theme too; only the backdrop darkens. */
+.bench-backdrop {
+  background:
+    radial-gradient(120% 90% at 30% 0%, #fffaf3 0%, transparent 60%),
+    linear-gradient(180deg, #f8efe4 0%, #efe3d5 100%);
+}
+.dark .bench-backdrop {
+  background:
+    radial-gradient(120% 90% at 30% 0%, #2a2f55 0%, transparent 60%),
+    linear-gradient(180deg, #1b2040 0%, #141831 100%);
+}
