@@ -99,7 +99,7 @@ export const BASE_LIQUIDS: readonly LiquidState[] = [
     // One cloudy off-white for every milky liquid: chalk or limewater, and starchy water
     // (rice washing water, kamote water) in the starch test.
     id: 'chalk',
-    name: { en: 'Cloudy white liquid', fil: 'Malabong puting likido' },
+    name: { en: 'Cloudy white', fil: 'Malabong puti' },
     rgb: [214, 208, 194],
     opacity: 1,
     turbidity: 1,

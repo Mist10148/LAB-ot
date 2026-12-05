@@ -27,10 +27,10 @@
   "virtual": {
     "$comment": "The virtual bench (LESSON-SPEC §16): four cups already holding the samples and one dropper of diluted iodine. Starchy water (rice, kamote) shows as the cloudy white liquid ('chalk'); iodine turns it blue-black slowly. Plain and sugar water only take the iodine's amber colour. Nothing reacts without iodine.",
     "vessels": {
-      "cupA": { "item": "cup", "label": { "en": "A: rice water", "fil": "A: rice water" }, "start": { "liquid": "chalk", "ml": 40 } },
-      "cupB": { "item": "cup", "label": { "en": "B: kamote water", "fil": "B: kamote water" }, "start": { "liquid": "chalk", "ml": 40 } },
-      "cupC": { "item": "cup", "label": { "en": "C: plain water", "fil": "C: plain water" }, "start": { "liquid": "water", "ml": 40 } },
-      "cupD": { "item": "cup", "label": { "en": "D: sugar water", "fil": "D: sugar water" }, "start": { "liquid": "sugar_water", "ml": 40 } }
+      "cupA": { "item": "cup", "label": { "en": "A rice", "fil": "A rice" }, "start": { "liquid": "chalk", "ml": 40 } },
+      "cupB": { "item": "cup", "label": { "en": "B kamote", "fil": "B kamote" }, "start": { "liquid": "chalk", "ml": 40 } },
+      "cupC": { "item": "cup", "label": { "en": "C water", "fil": "C water" }, "start": { "liquid": "water", "ml": 40 } },
+      "cupD": { "item": "cup", "label": { "en": "D sugar", "fil": "D sugar" }, "start": { "liquid": "sugar_water", "ml": 40 } }
     },
     "sources": {
       "iodine": { "liquid": "iodine", "pourMl": 2, "item": "dropper" }

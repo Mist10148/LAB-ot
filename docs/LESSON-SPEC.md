@@ -381,9 +381,9 @@ An optional block that says what the virtual bench holds and what each mix makes
 | `effects` | Any of `fizz`, `bubbles`, `precipitate` (with `precipitate`: the state of the solid that settles) and `inflate`. They play once, when the reaction first happens. |
 | `timing` | `delayMs` before it shows, `durationMs` for the colour fade, fizz or balloon, `settleMs` for bubbles to die down and solids to settle. The benches never hard-code these. |
 
-Liquid states are the lesson's `colorTable` labels plus the base liquids in `features/bench/liquids.ts` (water, vinegar, calamansi, baking-soda solution, soapy water, red-cabbage extract, baking-soda powder, fizzing mixture, cloudy white liquid (`chalk`), sugar water, iodine and iodine–starch). The validator checks that sources are lesson materials and that every liquid is known; a unit test checks that every state the engine can return has a colour and a name.
+Liquid states are the lesson's `colorTable` labels plus the base liquids in `features/bench/liquids.ts` (water, vinegar, calamansi, baking-soda solution, soapy water, red-cabbage extract, baking-soda powder, fizzing mixture, cloudy white (`chalk`), sugar water, iodine and iodine–starch). The validator checks that sources are lesson materials and that every liquid is known; a unit test checks that every state the engine can return has a colour and a name.
 
-**Example: a lesson where the vessels start full.** The starch test (`lessons/starch-iodine-test`) fills four cups with samples through `start` and has a single source, a dropper of iodine. Starchy water uses the cloudy white liquid; the reaction with iodine fades slowly to blue-black, and plain or sugar water only take the iodine's amber:
+**Example: a lesson where the vessels start full.** The starch test (`lessons/starch-iodine-test`) fills four cups with samples through `start` and has a single source, a dropper of iodine. Starchy water uses the cloudy white (`chalk`); the reaction with iodine fades slowly to blue-black, and plain or sugar water only take the iodine's amber:
 
 ```jsonc
 "vessels": { "cupA": { "item": "cup", "start": { "liquid": "chalk", "ml": 40 } },
