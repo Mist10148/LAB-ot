@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Canvas, useFrame, type ThreeEvent } from '@react-three/fiber'
-import { Html, OrbitControls } from '@react-three/drei'
+import { OrbitControls } from '@react-three/drei'
 import {
   createXRStore,
   XR,
@@ -29,6 +29,7 @@ import { useCapabilities } from '@/lib/capabilities'
 import { flags } from '@/lib/flags'
 import { useCamera } from '@/features/camera/useCamera'
 import { BenchControls } from './BenchControls'
+import { Label3D } from './Label3D'
 import { useBenchPour, type BenchCup, type BenchPour, type BenchProps } from './bench-shared'
 
 export type { BenchCup, BenchSource } from './bench-shared'
@@ -82,11 +83,7 @@ function Cup({
         <meshStandardMaterial color="#f1f5f9" transparent opacity={0.55} />
       </mesh>
       {cup.colorName && <Liquid color={cup.color} />}
-      <Html position={[0, 0.11, 0]} center distanceFactor={0.6}>
-        <span className="rounded bg-sun-300 px-1.5 text-xs font-extrabold text-ink">
-          {cup.label}
-        </span>
-      </Html>
+      <Label3D text={cup.label} position={[0, 0.11, 0]} highlight={selected} />
     </group>
   )
 }
