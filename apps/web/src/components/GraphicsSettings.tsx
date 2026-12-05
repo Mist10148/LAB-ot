@@ -82,6 +82,19 @@ export function GraphicsSettings() {
         <p className="text-xs text-ink-soft">{t('settings.interactionHint')}</p>
       </div>
 
+      <label className="flex min-h-11 items-start gap-3">
+        <input
+          type="checkbox"
+          className="mt-1 size-6 shrink-0 accent-brand-700"
+          checked={graphics.fitToMat}
+          onChange={(e) => update({ graphics: { ...graphics, fitToMat: e.target.checked } })}
+        />
+        <span>
+          <span className="block font-semibold">{t('settings.fitToMat')}</span>
+          <span className="block text-xs text-ink-soft">{t('settings.fitToMatHint')}</span>
+        </span>
+      </label>
+
       <details className="group rounded-2xl bg-surface-2 p-3">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-semibold">
           {t('settings.advanced')}

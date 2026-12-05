@@ -24,6 +24,9 @@ export interface GraphicsSettings {
   labels3d: boolean
   /** Liquid colour fades and the balloon animation. */
   animations: boolean
+  /** On the printed mat, draw the bench smaller so it fits the paper (Job A). Not part of
+   *  the presets: changing it keeps the chosen preset. */
+  fitToMat: boolean
 }
 
 /** Persisted settings version; see `migrateSettings`. */
@@ -36,6 +39,7 @@ export const DEFAULT_GRAPHICS: GraphicsSettings = {
   realisticGlass: true,
   labels3d: true,
   animations: true,
+  fitToMat: true,
 }
 
 interface SettingsState {
