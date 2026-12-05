@@ -141,9 +141,8 @@ export function liquidTable(lesson?: Pick<Lesson, 'colorTable'>): Map<string, Li
 /** CSS colour for a liquid state. */
 export const cssRgb = (rgb: RGB) => `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`
 
-/** A darker shade (for the bottom of a liquid), by `k` (0–1). */
-export const shade = (rgb: RGB, k: number): RGB => [
-  Math.round(rgb[0] * (1 - k)),
-  Math.round(rgb[1] * (1 - k)),
-  Math.round(rgb[2] * (1 - k)),
-]
+/** A darker shade (k > 0) or a lighter tint (k < 0) of a colour, clamped to 0–255. */
+export const shade = (rgb: RGB, k: number): RGB => {
+  const c = (v: number) => Math.max(0, Math.min(255, Math.round(v * (1 - k))))
+  return [c(rgb[0]), c(rgb[1]), c(rgb[2])]
+}

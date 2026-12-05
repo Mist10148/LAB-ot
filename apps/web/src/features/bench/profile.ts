@@ -135,17 +135,19 @@ export function liquidOutline(spec: ItemSpec, level: number, inset = 0.6): Pt[] 
 export function balloonOutline(spec: ItemSpec, fill: number): Pt[] {
   const f = Math.max(0, Math.min(1, fill))
   const neckTop = 14
-  const R = 12 + (70 - 12) * f // body radius, mm (a part-filled 9″ balloon on a bottle)
-  const L = 55 + (165 - 55) * f // tip height, mm
+  const neckR = 5.5
+  const R = 12 + (70 - 12) * f // widest radius, mm (a part-filled 9″ balloon on a bottle)
+  const H = 41 + (150 - 41) * f // body height above the neck, mm
   const pts: Pt[] = spec.outer.filter((p) => p[1] <= neckTop).map((p) => [p[0], p[1]] as Pt)
-  const n = 14
+  // An egg: an ellipse squeezed toward the neck, joined smoothly to the neck.
+  const n = 16
   for (let i = 1; i <= n; i++) {
-    const t = i / n // 0 at the neck, 1 at the tip
-    // A teardrop: narrow at the neck, widest about 60% up, round at the tip.
-    const a = t * Math.PI
-    const bulge = Math.sin(a) ** (0.8 - 0.3 * f) * (0.85 + 0.15 * t)
-    const r = Math.max(5.5 * (1 - t), R * bulge)
-    pts.push([i === n ? 0 : r, neckTop + (L - neckTop) * (1 - Math.cos(a)) * 0.5])
+    const t = i / n
+    const a = t * Math.PI // 0 at the neck, π at the tip
+    const egg = Math.sin(a) * (1 - 0.18 * Math.cos(a))
+    const join = Math.exp(-((a / 0.5) ** 2)) // keeps the start on the neck
+    const r = i === n ? 0 : Math.max(neckR * (1 - t), R * egg * (1 - join) + neckR * join)
+    pts.push([r, neckTop + (H * (1 - Math.cos(a))) / 2])
   }
   return dedupe(pts)
 }
