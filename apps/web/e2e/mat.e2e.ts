@@ -3,7 +3,7 @@
 import { expect, test } from '@playwright/test'
 import { fileURLToPath } from 'node:url'
 import { trackErrors } from './helpers'
-import { FAKE_CAMERA, SOFTWARE_GL } from './browserArgs'
+import { FAKE_CAMERA } from './browserArgs'
 import { startVirtual } from './lesson'
 
 const video = fileURLToPath(new URL('./fixtures/mat.y4m', import.meta.url))
@@ -14,7 +14,7 @@ test.describe.configure({ timeout: 90_000 })
 test.use({
   permissions: ['camera'],
   launchOptions: {
-    args: [...SOFTWARE_GL, ...FAKE_CAMERA, `--use-file-for-fake-video-capture=${video}`],
+    args: [...FAKE_CAMERA, `--use-file-for-fake-video-capture=${video}`],
   },
 })
 

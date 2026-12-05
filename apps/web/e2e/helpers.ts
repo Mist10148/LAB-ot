@@ -31,15 +31,23 @@ export function trackErrors() {
  * at random, when many WebGL tests ran at once). The notice itself is tested on its own
  * (app.e2e.ts), which navigates without this helper.
  */
-export async function open(page: Page, path: string) {
-  await page.addInitScript(() => {
+export async function open(page: Page, path: string, opts: { bench3d?: boolean } = {}) {
+  await page.addInitScript((bench3d) => {
     const raw = localStorage.getItem('sinag-settings')
     const saved = raw ? JSON.parse(raw) : { state: {}, version: 2 }
+    let changed = false
     if (!saved.state?.privacyAccepted) {
       saved.state = { ...saved.state, privacyAccepted: true }
-      localStorage.setItem('sinag-settings', JSON.stringify(saved))
+      changed = true
     }
-  })
+    // A test that needs the 3D bench asks for it: Auto picks 2D on a machine it takes for
+    // a low-end phone (a 2-core CI runner, B-123). Set once, so a test can still switch.
+    if (bench3d && saved.state.benchView === undefined) {
+      saved.state.benchView = '3d'
+      changed = true
+    }
+    if (changed) localStorage.setItem('sinag-settings', JSON.stringify(saved))
+  }, !!opts.bench3d)
   await page.goto(path)
 }
 

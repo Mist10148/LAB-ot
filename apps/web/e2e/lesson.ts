@@ -3,7 +3,8 @@ import { expect, type Page } from '@playwright/test'
 import { open } from './helpers'
 
 export async function startVirtual(page: Page) {
-  await open(page, '/lessons/red-cabbage-ph')
+  // The 3D bench where WebGL works (without it the bench is 2D whatever the setting).
+  await open(page, '/lessons/red-cabbage-ph', { bench3d: true })
   await page.getByRole('radio', { name: /Virtual/ }).click()
   await page.getByRole('button', { name: 'Start' }).click()
   await expect(page).toHaveURL(/\/play\//)

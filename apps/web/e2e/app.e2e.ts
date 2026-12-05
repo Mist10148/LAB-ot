@@ -30,7 +30,7 @@ test('home, missions and badges', async ({ page }, info) => {
 })
 
 test('virtual lesson: start and check the first step', async ({ page }, info) => {
-  await open(page, '/lessons/red-cabbage-ph')
+  await open(page, '/lessons/red-cabbage-ph', { bench3d: true })
   await page.getByRole('radio', { name: /Virtual/ }).click()
   await page.getByRole('button', { name: 'Start' }).click()
   await expect(page).toHaveURL(/\/play\//)
@@ -54,7 +54,7 @@ test('shows a useful message when an AR session cannot start', async ({ page }) 
       },
     })
   })
-  await open(page, '/lessons/red-cabbage-ph')
+  await open(page, '/lessons/red-cabbage-ph', { bench3d: true })
   await page.getByRole('radio', { name: /Virtual/ }).click()
   await page.getByRole('button', { name: 'Start' }).click()
   await page.getByRole('button', { name: 'Place on desk (AR)' }).click({ timeout: 20_000 })

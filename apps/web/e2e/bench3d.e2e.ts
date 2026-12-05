@@ -1,7 +1,7 @@
 // Direct manipulation on the 3D bench and the interaction modes (P8-22, P8-23).
 import { expect, test, type Page } from '@playwright/test'
 import { trackErrors } from './helpers'
-import { FAKE_CAMERA, SOFTWARE_GL } from './browserArgs'
+import { FAKE_CAMERA } from './browserArgs'
 import { goToStep, startVirtual } from './lesson'
 
 trackErrors()
@@ -10,7 +10,7 @@ test.describe.configure({ timeout: 90_000 })
 test.use({
   permissions: ['camera'],
   launchOptions: {
-    args: [...SOFTWARE_GL, ...FAKE_CAMERA],
+    args: [...FAKE_CAMERA],
   },
 })
 

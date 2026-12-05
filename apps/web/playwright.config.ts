@@ -2,7 +2,6 @@
 //   npm run build && npm run test:e2e          (CI installs Chromium)
 //   PW_CHANNEL=msedge npm run test:e2e         (local: use an installed Edge/Chrome)
 import { defineConfig, devices } from '@playwright/test'
-import { SOFTWARE_GL } from './e2e/browserArgs'
 
 const channel = process.env.PW_CHANNEL || undefined
 
@@ -21,8 +20,6 @@ export default defineConfig({
     trace: 'retain-on-failure',
     serviceWorkers: 'block',
     channel,
-    // Software WebGL on GPU-less CI runners (B-123).
-    launchOptions: { args: SOFTWARE_GL },
   },
   projects: [
     { name: 'phone', use: { ...devices['Pixel 7'], channel } },

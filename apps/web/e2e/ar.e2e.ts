@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { open, trackErrors } from './helpers'
-import { FAKE_CAMERA, SOFTWARE_GL } from './browserArgs'
+import { FAKE_CAMERA } from './browserArgs'
 
 trackErrors()
 // Software WebGL on parallel workers is slow: give every 3D test room.
@@ -8,12 +8,12 @@ test.describe.configure({ timeout: 90_000 })
 test.use({
   permissions: ['camera'],
   launchOptions: {
-    args: [...SOFTWARE_GL, ...FAKE_CAMERA],
+    args: [...FAKE_CAMERA],
   },
 })
 
 test('camera overlay starts a live stream and stops it when closed', async ({ page }) => {
-  await open(page, '/lessons/red-cabbage-ph')
+  await open(page, '/lessons/red-cabbage-ph', { bench3d: true })
   await page.getByRole('radio', { name: /Virtual/ }).click()
   await page.getByRole('button', { name: 'Start' }).click()
   await page.getByRole('button', { name: 'Show 3D over camera' }).click()
@@ -57,7 +57,7 @@ test('falls back to a live camera overlay when tracked AR is unavailable', async
       },
     })
   })
-  await open(page, '/lessons/red-cabbage-ph')
+  await open(page, '/lessons/red-cabbage-ph', { bench3d: true })
   await page.getByRole('radio', { name: /Virtual/ }).click()
   await page.getByRole('button', { name: 'Start' }).click()
   await page.getByRole('button', { name: 'Place on desk (AR)' }).click({ timeout: 20_000 })
@@ -75,7 +75,7 @@ test('falls back to a live camera overlay when tracked AR is unavailable', async
 test('camera overlay stays active across steps and pours into one cup at a time', async ({
   page,
 }) => {
-  await open(page, '/lessons/red-cabbage-ph')
+  await open(page, '/lessons/red-cabbage-ph', { bench3d: true })
   await page.getByRole('radio', { name: /Virtual/ }).click()
   await page.getByRole('button', { name: 'Start' }).click()
   await page.getByRole('button', { name: 'Show 3D over camera' }).click()
