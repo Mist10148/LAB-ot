@@ -18,6 +18,7 @@ import { CATALOG, itemHeight } from '@/features/bench/catalog'
 import { PourDrag, type Target } from '@/features/bench/interaction'
 import { BALLOON_HEIGHT, layoutBench, type BenchLayout } from '@/features/bench/layout'
 import { liquidTable } from '@/features/bench/liquids'
+import { isMoving, poseAt, type Pose } from '@/features/bench/motion'
 import { levelForVolume, rimY } from '@/features/bench/profile'
 import { isTap } from '@/lib/gestures'
 import { usePrefersReducedMotion } from '@/lib/motion'
@@ -28,6 +29,7 @@ import { Item2D, Stream2D, useEased } from './items2d'
 import {
   labelText,
   useBenchPour,
+  vesselSpot,
   type BenchPour,
   type BenchProps,
   type BenchVessel,
@@ -76,6 +78,8 @@ export function Bench2D({
   vessels,
   sources,
   onPour,
+  onKnock,
+  onStandUp,
   event,
   stepId,
   pour: shared,
@@ -88,7 +92,7 @@ export function Bench2D({
   showControls?: boolean
 }) {
   const { t } = useTranslation()
-  const own = useBenchPour({ vessels, sources, onPour, stepId, t })
+  const own = useBenchPour({ vessels, sources, onPour, onKnock, onStandUp, stepId, t })
   const bench = shared ?? own
   const reduced = usePrefersReducedMotion()
   const animations = useSettings((s) => s.graphics.animations)
@@ -106,8 +110,8 @@ export function Bench2D({
       vessels.map((v) => ({ id: v.id, x: place.get(v.id)?.x ?? 0, z: row, spec: CATALOG[v.item] })),
     [vessels, place, row],
   )
-  const latest = useRef({ targets, bench, sources })
-  latest.current = { targets, bench, sources }
+  const latest = useRef({ targets, bench, sources, vessels })
+  latest.current = { targets, bench, sources, vessels }
   const drag = useMemo(
     () =>
       new PourDrag(
@@ -120,6 +124,24 @@ export function Bench2D({
   )
   // A pour after the spout rests over a mouth happens between pointer moves: redraw.
   drag.onChange = () => setTick((n) => n + 1)
+  // A fast drag over a standing vessel wobbles or tips it (Job D, motion.ts).
+  drag.knocks = {
+    standing: () =>
+      latest.current.vessels
+        .filter((v) => !v.tipped)
+        .map((v) => ({
+          id: v.id,
+          x: place.get(v.id)?.x ?? 0,
+          z: row,
+          r: CATALOG[v.item].footprint,
+        })),
+    radius: (id) =>
+      CATALOG[latest.current.sources.find((s) => s.id === id)?.item ?? 'bottle'].footprint,
+    onKnock: (id, kind, dir) => {
+      latest.current.bench.knock(id, kind, dir)
+      setTick((n) => n + 1)
+    },
+  }
   const press = useRef<Press | null>(null)
   const [, setTick] = useState(0)
   const redraw = () => setTick((n) => n + 1)
@@ -127,6 +149,14 @@ export function Bench2D({
     drag.end()
     press.current = null
   }, [stepId, drag])
+  // Redraw every frame while a vessel sways or falls; stop when all are at rest.
+  const now = Date.now()
+  const moving = !still && vessels.some((v) => isMoving(bench.motion(v.id), now))
+  useEffect(() => {
+    if (!moving) return
+    const id = requestAnimationFrame(() => setTick((n) => n + 1))
+    return () => cancelAnimationFrame(id)
+  })
 
   /** Pointer position in view units (the drawing is letterboxed: use its matrix, B-107). */
   function toView(e: { clientX: number; clientY: number }) {
@@ -170,7 +200,8 @@ export function Bench2D({
       bench.setSource(p.id)
       drag.begin(p.id, { x: place.get(p.id)?.x ?? 0, z: row })
     }
-    const w = layout.tray.width / 2
+    // The held item may go a little past the tray's edge; let go there, it drops back.
+    const w = layout.tray.width / 2 + 60
     const at = fromView2D(f, toView(e).x, row)
     drag.move({ x: Math.max(-w, Math.min(w, at.x)), z: row })
     redraw()
@@ -187,6 +218,11 @@ export function Bench2D({
   }
 
   function onVesselTap(id: string) {
+    // A knocked-over vessel stands back up when tapped (Job D), in any mode that acts.
+    if (vessels.find((v) => v.id === id)?.tipped) {
+      if (pointerOn) bench.standUp(id)
+      return
+    }
     // Tapping a vessel pours only in Direct mode, as in 3D (B-118).
     if (direct && !drag.active) bench.pour(id, undefined, 'tap')
   }
@@ -247,8 +283,8 @@ export function Bench2D({
 
           {/* Back row: vessels (pour targets). */}
           {vessels.map((v) => {
-            const p = place.get(v.id)
-            if (!p) return null
+            if (!place.get(v.id)) return null
+            const p = vesselSpot(v, place, vessels, layout.tray)
             return (
               <Vessel2D
                 key={v.id}
@@ -259,8 +295,9 @@ export function Bench2D({
                 last={bench.lastCup === v.id}
                 event={event && event.vessel === v.id ? event : null}
                 still={still}
-                tappable={pointerOn && bench.canPour}
+                tappable={pointerOn && (bench.canPour || !!v.tipped)}
                 onTap={() => onVesselTap(v.id)}
+                pose={poseAt(bench.motion(v.id), now, still)}
               />
             )
           })}
@@ -384,7 +421,10 @@ function Vessel2D({
   still,
   tappable,
   onTap,
+  pose,
 }: {
+  /** Wobble or tip (Job D): a lean about the base edge. */
+  pose?: Pose
   vessel: BenchVessel
   at: { x: number; y: number }
   scale: number
@@ -416,6 +456,11 @@ function Vessel2D({
   const state = vessel.stateName?.toLowerCase() ?? null
   const pillW = Math.max(22, Math.max(name.length * 5.4, (state?.length ?? 0) * 4.4) + 12)
   const pillH = state ? 22 : 15
+  // The 2D bench is a front view: a lean shows to the left or right, about the base edge
+  // on that side (a lean towards or away from the viewer shows to the right).
+  const lean = Math.sign(pose?.dir.x || 1)
+  const tilt = (pose?.tilt ?? 0) * lean
+  const pivotX = lean * spec.outer[0][0] * scale
   return (
     <g
       data-testid={vessel.balloon ? 'balloon-bottle' : `cup-${vessel.id}`}
@@ -424,6 +469,7 @@ function Vessel2D({
       onClick={onTap}
       className={cn(tappable && 'cursor-pointer')}
       transform={`translate(${at.x} ${at.y})`}
+      data-tipped={vessel.tipped ? 'true' : undefined}
     >
       <rect
         x={-spec.footprint * scale - 6}
@@ -432,32 +478,46 @@ function Vessel2D({
         height={itemHeight(spec) * scale + 26}
         fill="transparent"
       />
-      <Item2D
-        item={vessel.item}
-        scale={scale}
-        liquid={vessel.liquid}
-        volumeMl={volume}
-        highlight={target ? 'target' : last ? 'chosen' : null}
-        effects={event?.effects}
-        timing={event?.timing}
-        seq={event?.seq}
-        precipitate={precipitate}
-        still={still}
-      />
-      {vessel.balloon && (
-        <g transform={`translate(0 ${-(rimY(spec) - 2) * scale})`}>
-          <g data-testid="balloon" data-inflated={vessel.balloon.inflated ? 'true' : 'false'}>
-            <Item2D
-              item="balloon"
-              scale={scale}
-              liquid={null}
-              volumeMl={0}
-              fill={fill}
-              still={still}
-            />
-          </g>
-        </g>
+      {/* What spilled lies on the tray where the mouth fell (Job D). */}
+      {vessel.tipped && vessel.tipped.spilledMl > 0 && vessel.tipped.spill && (
+        <ellipse
+          data-testid={`spill-${vessel.id}`}
+          cx={lean * (itemHeight(spec) + 12) * scale}
+          cy={1}
+          rx={(10 + Math.sqrt(vessel.tipped.spilledMl) * 3) * scale}
+          ry={(3 + Math.sqrt(vessel.tipped.spilledMl) * 0.6) * scale}
+          fill={`rgb(${vessel.tipped.spill.rgb.join(',')})`}
+          fillOpacity={0.55}
+        />
       )}
+      <g transform={tilt ? `rotate(${tilt} ${pivotX} 0)` : undefined}>
+        <Item2D
+          item={vessel.item}
+          scale={scale}
+          liquid={vessel.liquid}
+          volumeMl={volume}
+          highlight={target ? 'target' : last ? 'chosen' : null}
+          effects={event?.effects}
+          timing={event?.timing}
+          seq={event?.seq}
+          precipitate={precipitate}
+          still={still}
+        />
+        {vessel.balloon && (
+          <g transform={`translate(0 ${-(rimY(spec) - 2) * scale})`}>
+            <g data-testid="balloon" data-inflated={vessel.balloon.inflated ? 'true' : 'false'}>
+              <Item2D
+                item="balloon"
+                scale={scale}
+                liquid={null}
+                volumeMl={0}
+                fill={fill}
+                still={still}
+              />
+            </g>
+          </g>
+        )}
+      </g>
       {/* Label pill: --surface at 92% with a --line border (BENCH-ART §6). */}
       <g transform={`translate(0 ${-top - pillH + 2})`} aria-label={labelText(name, state)}>
         <rect

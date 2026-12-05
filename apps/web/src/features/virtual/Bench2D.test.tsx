@@ -41,6 +41,56 @@ function drag(id: string, path: { x: number; y: number }[], offsetX = 0) {
 }
 
 describe('Bench2D (P8-14, P8-37)', () => {
+  it('shows a still picture of bubbles instead of rising ones with reduced motion (B-127)', () => {
+    window.matchMedia = vi.fn().mockReturnValue({
+      matches: true, // prefers-reduced-motion
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }) as unknown as typeof window.matchMedia
+    setup({
+      event: {
+        vessel: 'A',
+        source: 'soap',
+        addedMl: 5,
+        state: 'pink_red',
+        volumeMl: 55,
+        effects: ['fizz', 'bubbles'],
+        timing: { delayMs: 250, durationMs: 6000, settleMs: 2500 },
+        seq: 3,
+      },
+    })
+    expect(screen.getByTestId('bubbles-still')).toBeInTheDocument()
+    window.matchMedia = vi.fn().mockReturnValue({
+      matches: false,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }) as unknown as typeof window.matchMedia
+  })
+
+  it('a tipped cup lies down, can be stood up by tap or button, and refuses pours (Job D)', () => {
+    const onStandUp = vi.fn()
+    const onPour = vi.fn()
+    const tipped = vessel('A', 'A', null, {
+      tipped: { dir: { x: 1, z: 0 }, spilledMl: 50, spill: null },
+    })
+    render(
+      <Bench2D
+        vessels={[tipped, vessel('B')]}
+        sources={sources}
+        onPour={onPour}
+        onStandUp={onStandUp}
+        stepId="s1"
+      />,
+    )
+    expect(screen.getByTestId('cup-A')).toHaveAttribute('data-tipped', 'true')
+    expect(screen.getByText(/Cup A: tipped over/)).toBeInTheDocument()
+    fireEvent.click(screen.getByTestId('cup-A'))
+    expect(onStandUp).toHaveBeenCalledWith('A')
+    expect(onPour).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Stand Cup A up' }))
+    expect(onStandUp).toHaveBeenCalledTimes(2)
+  })
+
   it('starts the colour fade after the reaction delay, as the 3D bench does (B-125)', () => {
     window.matchMedia = vi.fn().mockReturnValue({
       matches: false,
