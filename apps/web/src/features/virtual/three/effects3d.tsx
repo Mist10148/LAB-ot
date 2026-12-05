@@ -1,0 +1,303 @@
+/**
+ * Effects the reaction engine asked for (P8-35, BENCH-ART §9): a pour stream that
+ * narrows as it falls, bubbles that rise and pop, fizz at the surface, precipitate that
+ * settles, and the balloon stretching as it fills. Each one runs on the event's own
+ * timing and asks for frames only while it moves (`frameloop="demand"`). With reduced
+ * motion or animations off, they jump to their end state.
+ */
+import { useEffect, useMemo, useRef } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
+import {
+  Color,
+  CylinderGeometry,
+  InstancedMesh,
+  Matrix4,
+  MeshStandardMaterial,
+  Quaternion,
+  SphereGeometry,
+  Vector3,
+  type Mesh,
+} from 'three'
+import type { ReactionEvent } from '@/features/rules/reactions'
+import { balloonGeometry, MM } from './geometry'
+
+/** Seeded random, so the same pour always looks the same (screenshots stay stable). */
+function rng(seed: number) {
+  let s = seed >>> 0 || 1
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0
+    return s / 4294967296
+  }
+}
+
+/** Where an event is in its timing: 0 before it starts, 1 once it has settled. */
+export function eventPhase(e: Pick<ReactionEvent, 'timing'>, elapsedMs: number) {
+  const { delayMs, durationMs, settleMs } = e.timing
+  const t = elapsedMs - delayMs
+  return {
+    started: t >= 0,
+    /** 0…1 through the main part (fade, fizz, filling). */
+    main: durationMs > 0 ? Math.max(0, Math.min(1, t / durationMs)) : t >= 0 ? 1 : 0,
+    /** 0…1 through the settling after it. */
+    settle:
+      settleMs > 0
+        ? Math.max(0, Math.min(1, (t - durationMs) / settleMs))
+        : t >= durationMs
+          ? 1
+          : 0,
+    done: t >= durationMs + settleMs,
+  }
+}
+
+/** A clock that restarts on each new event (`seq`) and keeps frames coming until done. */
+export function useEventClock(seq: number | undefined, still: boolean) {
+  const start = useRef<number>(0)
+  const invalidate = useThree((s) => s.invalidate)
+  useEffect(() => {
+    start.current = performance.now()
+    invalidate()
+  }, [seq, invalidate])
+  return () => (still ? Number.POSITIVE_INFINITY : performance.now() - start.current)
+}
+
+// ---------------------------------------------------------------- pour stream
+
+const streamGeometry = new CylinderGeometry(1, 0.45, 1, 10, 1, true)
+streamGeometry.translate(0, -0.5, 0)
+const UP = new Vector3(0, 1, 0)
+
+/**
+ * A stream from `from` down to `to` (metres), narrowing as it falls (3 mm → 1.4 mm),
+ * in the poured liquid's colour.
+ */
+export function PourStream({
+  from,
+  to,
+  color,
+  opacity,
+}: {
+  from: Vector3
+  to: Vector3
+  color: Color
+  opacity: number
+}) {
+  const ref = useRef<Mesh>(null)
+  const q = useMemo(() => new Quaternion(), [])
+  useFrame(() => {
+    const m = ref.current
+    if (!m) return
+    const dir = to.clone().sub(from)
+    const len = dir.length()
+    q.setFromUnitVectors(UP, dir.clone().normalize().negate())
+    m.position.copy(from)
+    m.quaternion.copy(q)
+    m.scale.set(1.5 * MM, len, 1.5 * MM)
+  })
+  return (
+    <mesh ref={ref} geometry={streamGeometry} renderOrder={2}>
+      <meshStandardMaterial
+        color={color}
+        transparent
+        opacity={Math.max(0.55, opacity)}
+        roughness={0.1}
+        depthWrite={false}
+      />
+    </mesh>
+  )
+}
+
+// ---------------------------------------------------------------- bubbles and fizz
+
+const bubbleGeometry = new SphereGeometry(1, 8, 6)
+const bubbleMaterial = new MeshStandardMaterial({
+  color: '#ffffff',
+  transparent: true,
+  opacity: 0.55,
+  roughness: 0.05,
+  depthWrite: false,
+})
+const m4 = new Matrix4()
+const v = new Vector3()
+const qi = new Quaternion()
+const s3 = new Vector3()
+
+/**
+ * Bubbles rising through the liquid while the reaction runs (and thinning out as it
+ * settles), and small bubbles popping at the surface (fizz).
+ */
+export function Bubbles({
+  event,
+  radius,
+  floor,
+  level,
+  fizz,
+  bubbles,
+  still,
+}: {
+  event: ReactionEvent & { seq: number }
+  /** Liquid radius, mm. */
+  radius: number
+  floor: number
+  level: number
+  fizz: boolean
+  bubbles: boolean
+  still: boolean
+}) {
+  const N = 26
+  const ref = useRef<InstancedMesh>(null)
+  const clock = useEventClock(event.seq, still)
+  const seeds = useMemo(() => {
+    const r = rng(event.seq * 97 + 13)
+    return Array.from({ length: N }, () => ({
+      a: r() * Math.PI * 2,
+      d: Math.sqrt(r()) * 0.8,
+      speed: 0.6 + r() * 0.8,
+      offset: r(),
+      size: 0.8 + r() * 1.4,
+    }))
+  }, [event.seq])
+  useFrame((state) => {
+    const mesh = ref.current
+    if (!mesh) return
+    const ms = clock()
+    const p = eventPhase(event, ms)
+    const live = still ? 0 : p.started && !p.done ? 1 - p.settle : 0
+    const t = ms / 1000
+    for (let i = 0; i < N; i++) {
+      const sd = seeds[i]
+      const visible = i < Math.round(N * live) && (i % 2 === 0 ? bubbles : fizz || bubbles)
+      const rise = (sd.offset + t * sd.speed * 0.6) % 1
+      const atSurface = i % 2 === 1 && fizz
+      const y = atSurface ? level - 0.6 : floor + (level - floor) * rise
+      const pop = atSurface ? Math.abs(Math.sin((t * 4 + sd.offset * 10) % Math.PI)) : 1
+      v.set(Math.cos(sd.a) * radius * sd.d * MM, y * MM, Math.sin(sd.a) * radius * sd.d * MM)
+      const size = visible ? sd.size * (atSurface ? pop : 0.6 + rise * 0.5) * MM : 0
+      s3.setScalar(size)
+      m4.compose(v, qi, s3)
+      mesh.setMatrixAt(i, m4)
+    }
+    mesh.instanceMatrix.needsUpdate = true
+    if (live > 0) state.invalidate()
+  })
+  return (
+    <instancedMesh
+      ref={ref}
+      args={[bubbleGeometry, bubbleMaterial, N]}
+      renderOrder={2}
+      frustumCulled={false}
+    />
+  )
+}
+
+// ---------------------------------------------------------------- precipitate
+
+/** Specks that drift down after the reaction and gather in a layer on the bottom. */
+export function Precipitate({
+  event,
+  color,
+  radius,
+  floor,
+  level,
+  still,
+}: {
+  event: ReactionEvent & { seq: number }
+  color: Color
+  radius: number
+  floor: number
+  level: number
+  still: boolean
+}) {
+  const N = 40
+  const ref = useRef<InstancedMesh>(null)
+  const layer = useRef<Mesh>(null)
+  const clock = useEventClock(event.seq, still)
+  const material = useMemo(() => new MeshStandardMaterial({ color, roughness: 0.9 }), [color])
+  useEffect(() => () => material.dispose(), [material])
+  const seeds = useMemo(() => {
+    const r = rng(event.seq * 31 + 7)
+    return Array.from({ length: N }, () => ({
+      a: r() * Math.PI * 2,
+      d: Math.sqrt(r()) * 0.85,
+      delay: r() * 0.5,
+      size: 0.5 + r() * 0.7,
+    }))
+  }, [event.seq])
+  useFrame((state) => {
+    const mesh = ref.current
+    if (!mesh) return
+    const p = eventPhase(event, clock())
+    // Specks form during the reaction and fall while it settles.
+    const fall = still ? 1 : p.settle
+    for (let i = 0; i < N; i++) {
+      const sd = seeds[i]
+      const f = Math.max(0, Math.min(1, (fall - sd.delay * 0.5) / 0.6))
+      const y = level - (level - floor - 0.8) * f
+      v.set(Math.cos(sd.a) * radius * sd.d * MM, y * MM, Math.sin(sd.a) * radius * sd.d * MM)
+      s3.setScalar(p.started ? sd.size * MM : 0)
+      m4.compose(v, qi, s3)
+      mesh.setMatrixAt(i, m4)
+    }
+    mesh.instanceMatrix.needsUpdate = true
+    if (layer.current) layer.current.scale.y = Math.max(0.001, fall)
+    if (!p.done && !still) state.invalidate()
+  })
+  return (
+    <>
+      <instancedMesh
+        ref={ref}
+        args={[bubbleGeometry, material, N]}
+        renderOrder={2}
+        frustumCulled={false}
+      />
+      <mesh ref={layer} position={[0, (floor + 0.6) * MM, 0]} material={material}>
+        <cylinderGeometry args={[radius * 0.92 * MM, radius * 0.95 * MM, 1.2 * MM, 32]} />
+      </mesh>
+    </>
+  )
+}
+
+// ---------------------------------------------------------------- balloon
+
+const latex = new MeshStandardMaterial({ color: '#e94b3c', roughness: 0.35, metalness: 0 })
+
+/**
+ * The balloon on a bottle's mouth, stretching from flat to full over the reaction's
+ * timing (BENCH-ART §7). `inflated` is the engine's final word; the event only times it.
+ */
+export function Balloon3D({
+  inflated,
+  event,
+  topY,
+  segments,
+  still,
+}: {
+  inflated: boolean
+  event?: (ReactionEvent & { seq: number }) | null
+  /** The bottle's rim height, mm. */
+  topY: number
+  segments: number
+  still: boolean
+}) {
+  const ref = useRef<Mesh>(null)
+  const clock = useEventClock(event?.seq, still)
+  const shown = useRef(-1)
+  useFrame((state) => {
+    const mesh = ref.current
+    if (!mesh) return
+    let fill = inflated ? 1 : 0
+    if (inflated && event?.effects.includes('inflate') && !still) {
+      const p = eventPhase(event, clock())
+      const k = p.main
+      fill = 1 - (1 - k) ** 3 // eases out like a balloon slowing as it stretches
+      if (!p.done) state.invalidate()
+    }
+    const q = Math.round(fill * 60) / 60
+    if (q !== shown.current) {
+      shown.current = q
+      mesh.geometry.dispose()
+      mesh.geometry = balloonGeometry(q, segments)
+    }
+  })
+  const initial = useMemo(() => balloonGeometry(inflated ? 1 : 0, segments), [segments]) // eslint-disable-line react-hooks/exhaustive-deps
+  return <mesh ref={ref} geometry={initial} material={latex} position={[0, (topY - 2) * MM, 0]} />
+}
