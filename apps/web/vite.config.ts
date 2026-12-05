@@ -109,14 +109,16 @@ export default defineConfig({
             // queued by the service worker and replayed when the connection returns, even
             // if the app was closed (Chromium's SyncManager; elsewhere on the next start).
             // The page's own outbox keeps retrying too; upserts on client UUIDs make the
-            // duplicate harmless.
+            // duplicate harmless, and the server ignores a session row older than the one
+            // it has (B-114). Requests carry the ~1 h access token, so they are kept for an
+            // hour only: later replays would be refused anyway.
             urlPattern: ({ url }) => /\/rest\/v1\/(sessions|events)$/.test(url.pathname),
             method: 'POST',
             handler: 'NetworkOnly',
             options: {
               backgroundSync: {
                 name: 'lab-ot-outbox',
-                options: { maxRetentionTime: 24 * 60 },
+                options: { maxRetentionTime: 60 },
               },
             },
           },

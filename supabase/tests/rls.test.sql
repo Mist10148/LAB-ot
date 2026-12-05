@@ -3,7 +3,7 @@
 -- across classes. Spec: docs/DATA-MODEL.md, docs/PRIVACY-AND-SAFETY.md.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(15);
+select plan(17);
 
 -- ---------------------------------------------------------------- fixtures (as superuser)
 insert into auth.users (id, email) values
@@ -81,6 +81,16 @@ values ('20000000-0000-0000-0000-0000000000a4', '00000000-0000-0000-0000-0000000
         now(), now(), now(), '{"total": 100, "stars": ["safety", "scientist"]}');
 select is((select score_source from public.sessions where id = '20000000-0000-0000-0000-0000000000a4'), 'client',
   'a group''s own score is stored as an advisory client score');
+
+-- Stale replays (B-114): an older upload does not roll the session back.
+update public.sessions set current_step_id = 'step-3', updated_at = now() + interval '1 minute'
+  where id = '20000000-0000-0000-0000-0000000000a3';
+select is((select current_step_id from public.sessions where id = '20000000-0000-0000-0000-0000000000a3'),
+  'step-3', 'a newer upload updates the session');
+update public.sessions set current_step_id = 'step-1', updated_at = now() - interval '1 hour'
+  where id = '20000000-0000-0000-0000-0000000000a3';
+select is((select current_step_id from public.sessions where id = '20000000-0000-0000-0000-0000000000a3'),
+  'step-3', 'an older replayed upload is ignored');
 
 -- join_class (audit B-29): a wrong code returns null and the failed try is kept.
 select is(public.join_class('ZZZZZZ', 'Grupo 1'), null, 'a wrong join code returns null');

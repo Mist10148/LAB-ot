@@ -193,7 +193,7 @@ create policy "teacher reads class sessions" on public.sessions
   );
 ```
 
-Events are **insert-only** for groups, which keeps the process log honest. pgTAP tests in `supabase/tests/rls.test.sql` cover cross-class reads and writes, the score guard and the join limit (`supabase test db`).
+Events are **insert-only** for groups, which keeps the process log honest. A second trigger, `ignore_stale_session` (before update), keeps the stored row when a group's upload carries an older `updated_at`, so a late Background Sync replay can't roll a session back (B-114). pgTAP tests in `supabase/tests/rls.test.sql` cover cross-class reads and writes, the score guard, stale replays and the join limit (`supabase test db`).
 
 ## 6. Local storage (device, Dexie)
 
