@@ -171,3 +171,4 @@ A second pass over the whole app while reframing it for the revised proposal. Ev
 | ID | Sev. | Area | Symptom | Fix |
 |----|------|------|---------|-----|
 | B-92 | High | Finder | One substitute counted for a whole quantity: a single plastic bottle made red-cabbage-ph (five clear containers) "Ready", and the lesson's own count check then failed it. | A substitute covers the role only when there are enough of it; otherwise it is *partial*, weighted by quality and count. |
+| B-93 | Medium | Sync | Every upload error counted toward the 8-attempt limit, including "Failed to fetch" and 5xx. An hour of captive-portal Wi-Fi dead-lettered every queued session, and the teacher dashboard silently missed that work until someone pressed Retry in Settings. | Only real PostgREST/Postgres rejections use up attempts; outages retry after a minute. Dead rows get another round when the device comes back online. |

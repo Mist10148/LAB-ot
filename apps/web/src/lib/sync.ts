@@ -132,7 +132,31 @@ async function uploadSession(rows: Rows): Promise<UploadError> {
   return error
 }
 
-async function markFailed(items: readonly OutboxItem[]) {
+/** Wait before retrying after a network blip or server outage (does not use up attempts). */
+const TRANSIENT_RETRY_MS = 60_000
+
+/**
+ * A failure that says nothing about the rows themselves (B-93): no connection, a captive
+ * portal, a timeout or a 5xx. Only real rejections (a PostgREST/Postgres error code)
+ * count toward MAX_ATTEMPTS, so an hour of bad Wi-Fi can't dead-letter a class's work.
+ */
+export function isTransient(error: UploadError): boolean {
+  if (!error) return false
+  const code = error.code ?? ''
+  if (!code) return true
+  return /^5\d\d$/.test(code) || /fetch|network|timeout|timed out|abort/i.test(error.message ?? '')
+}
+
+async function markFailed(items: readonly OutboxItem[], error: UploadError) {
+  if (isTransient(error)) {
+    await db.outbox.bulkUpdate(
+      items.map((i) => ({
+        key: i.id,
+        changes: { nextAttemptAt: Date.now() + TRANSIENT_RETRY_MS },
+      })),
+    )
+    return
+  }
   await db.transaction('rw', db.outbox, db.deadletter, async () => {
     for (const i of items) {
       const attempts = i.attempts + 1
@@ -214,7 +238,7 @@ export async function flushOutbox(): Promise<{ sent: number; failed: number }> {
       const rows = toRows(g)
       const error = groups.length === 1 && g === ready ? null : await uploadSession(rows)
       if (error) {
-        await markFailed(g)
+        await markFailed(g, error)
         failed += g.length
         continue
       }
@@ -254,12 +278,14 @@ export async function retryDeadLetters(): Promise<number> {
 export function startSync(): () => void {
   if (!supabase) return () => undefined
   const run = () => void flushOutbox()
-  window.addEventListener('online', run)
+  // Coming back online also gives dead rows another round, in case they died offline (B-93).
+  const online = () => void retryDeadLetters().then(run, run)
+  window.addEventListener('online', online)
   window.addEventListener('focus', run)
   const timer = window.setInterval(run, 30_000)
   run()
   return () => {
-    window.removeEventListener('online', run)
+    window.removeEventListener('online', online)
     window.removeEventListener('focus', run)
     window.clearInterval(timer)
   }

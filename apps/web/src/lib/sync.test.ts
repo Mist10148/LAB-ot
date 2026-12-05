@@ -5,6 +5,7 @@ import {
   deletableIds,
   groupBySession,
   isSendable,
+  isTransient,
   MAX_ATTEMPTS,
   sessionIdOf,
   toRows,
@@ -117,5 +118,18 @@ describe('groupBySession (B-31)', () => {
       ['s1', 's1'],
       ['s2', 's2'],
     ])
+  })
+})
+
+describe('isTransient (B-93)', () => {
+  it('treats network and server outages as transient', () => {
+    expect(isTransient({ message: 'TypeError: Failed to fetch' })).toBe(true)
+    expect(isTransient({ code: '', message: 'NetworkError when attempting to fetch' })).toBe(true)
+    expect(isTransient({ code: '503', message: 'Service Unavailable' })).toBe(true)
+  })
+  it('counts real rejections toward the attempt limit', () => {
+    expect(isTransient({ code: '23503', message: 'violates foreign key' })).toBe(false)
+    expect(isTransient({ code: '42501', message: 'permission denied' })).toBe(false)
+    expect(isTransient(null)).toBe(false)
   })
 })
