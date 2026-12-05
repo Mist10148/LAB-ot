@@ -6,12 +6,14 @@ import { Badge } from '@/components/ui/badge'
 import { ButtonLink } from '@/components/ui/button'
 import { flags } from '@/lib/flags'
 import { PageHeader } from '@/components/ui/page'
-import { lessons, materialById, tr } from '@/content'
+import { lessons, materialById, tr, useLessonsVersion } from '@/content'
 import { db } from '@/lib/db'
 import { useClassroom, assignmentFor } from '@/features/classroom/store'
 import { useSettings } from '@/lib/settings'
 
 export function LessonsPage() {
+  // Custom lessons may finish loading after the first render (B-99).
+  useLessonsVersion()
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
   const assignments = useClassroom((s) => s.assignments)

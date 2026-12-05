@@ -2,6 +2,7 @@
  * Content registry. Lessons, the experiment catalog and the material ontology are
  * bundled at build time so they work fully offline.
  */
+import { useSyncExternalStore } from 'react'
 import materialsJson from '@content/materials.json'
 import catalogJson from '@content/catalog.json'
 import redCabbage from '@content/red-cabbage-ph/lesson.json'
@@ -54,6 +55,28 @@ export const isBundledLesson = (id: string) => bundled.some((l) => l.id === id)
 export function registerCustomLessons(custom: readonly Lesson[]): void {
   const extra = custom.filter((l) => !isBundledLesson(l.id))
   lessons.splice(0, lessons.length, ...bundled, ...extra)
+  lessonsVersion++
+  for (const fn of listeners) fn()
+}
+
+let lessonsVersion = 0
+const listeners = new Set<() => void>()
+const subscribe = (fn: () => void) => {
+  listeners.add(fn)
+  return () => listeners.delete(fn)
+}
+
+/**
+ * Re-render when the lesson registry changes (B-99): custom lessons can finish loading
+ * from IndexedDB after the first render on a slow phone. Returns a version number to use
+ * as a memo dependency.
+ */
+export function useLessonsVersion(): number {
+  return useSyncExternalStore(
+    subscribe,
+    () => lessonsVersion,
+    () => lessonsVersion,
+  )
 }
 
 export const materialById: ReadonlyMap<string, Material> = new Map(

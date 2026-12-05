@@ -3,7 +3,7 @@
  * events, persists progress for pause/resume, and computes the final score.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { flattenSteps, getLesson, materialById } from '@/content'
+import { flattenSteps, getLesson, materialById, useLessonsVersion } from '@/content'
 import type { Lesson, Step } from '@/content/types'
 import { makeEvent, type EventType } from '@/features/assessment/events'
 import { predictionCorrect, reflectionCorrect, scoreSession } from '@/features/assessment/scoring'
@@ -81,9 +81,11 @@ export function usePlayer(sessionId: string) {
     }
   }, [sessionId])
 
+  const lessonsVersion = useLessonsVersion()
   const lesson: Lesson | undefined = useMemo(
     () => (session ? getLesson(session.lessonId) : undefined),
-    [session],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-read when custom lessons load (B-99)
+    [session, lessonsVersion],
   )
   const steps = useMemo(() => (lesson ? flattenSteps(lesson) : []), [lesson])
   const step = steps[progress.stepIndex] as (Step & { stage: string }) | undefined

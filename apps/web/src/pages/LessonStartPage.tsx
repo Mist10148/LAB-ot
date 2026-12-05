@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { PageHeader } from '@/components/ui/page'
-import { getLesson, materialById, tr } from '@/content'
+import { getLesson, materialById, tr, useLessonsVersion } from '@/content'
 import type { Mode } from '@/content/types'
 import { createSession } from '@/features/lesson/session'
 import { useAssignment } from '@/features/classroom/store'
@@ -35,6 +35,8 @@ const ICONS: Record<Mode, typeof FlaskConical> = {
 
 /** Lesson overview + mode selection (FR-01, FR-02, PRD §8.2). */
 export function LessonStartPage() {
+  // Custom lessons may finish loading after the first render (B-99).
+  useLessonsVersion()
   const { lessonId = '' } = useParams()
   const [params] = useSearchParams()
   const navigate = useNavigate()
