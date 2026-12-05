@@ -41,6 +41,29 @@ function drag(id: string, path: { x: number; y: number }[], offsetX = 0) {
 }
 
 describe('Bench2D (P8-14, P8-37)', () => {
+  it('starts the colour fade after the reaction delay, as the 3D bench does (B-125)', () => {
+    window.matchMedia = vi.fn().mockReturnValue({
+      matches: false,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }) as unknown as typeof window.matchMedia
+    setup({
+      event: {
+        vessel: 'A',
+        source: 'soap',
+        addedMl: 2,
+        state: 'pink_red',
+        volumeMl: 42,
+        effects: [],
+        timing: { delayMs: 300, durationMs: 4000, settleMs: 600 },
+        seq: 1,
+      },
+    })
+    const g = screen.getByTestId('cup-A').querySelector('[data-item]') as HTMLElement
+    expect(g.style.getPropertyValue('--bench-fade')).toBe('4000ms')
+    expect(g.style.getPropertyValue('--bench-fade-delay')).toBe('300ms')
+  })
+
   it('pours once the dragged source rests tipped over a cup, not on the way past cup A', () => {
     vi.useFakeTimers()
     const onPour = setup()

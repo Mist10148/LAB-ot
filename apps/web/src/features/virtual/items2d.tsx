@@ -82,7 +82,7 @@ export function DrawingLayers({ d, only }: { d: Drawing; only?: (l: Layer) => bo
                 // Liquid colours fade with the reaction (BENCH-ART §9).
                 style={{
                   transition:
-                    'stop-color var(--bench-fade, 0ms) ease, stop-opacity var(--bench-fade, 0ms) ease',
+                    'stop-color var(--bench-fade, 0ms) ease var(--bench-fade-delay, 0ms), stop-opacity var(--bench-fade, 0ms) ease var(--bench-fade-delay, 0ms)',
                 }}
               />
             ))}
@@ -194,7 +194,11 @@ export function Item2D({
   return (
     <g
       data-item={item}
-      style={{ ['--bench-fade' as string]: still ? '0ms' : `${timing?.durationMs ?? 600}ms` }}
+      style={{
+        ['--bench-fade' as string]: still ? '0ms' : `${timing?.durationMs ?? 600}ms`,
+        // The colour starts changing after the reaction's delay, as in 3D (B-125).
+        ['--bench-fade-delay' as string]: still ? '0ms' : `${timing?.delayMs ?? 0}ms`,
+      }}
     >
       <DrawingLayers d={d} />
       {showBubbles && (
