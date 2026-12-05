@@ -395,8 +395,10 @@ export function PlayerPage() {
                     sources={sources}
                     balloon={!lesson.colorGuide ? { inflated: balloonInflated } : undefined}
                     onPour={onPour}
-                    cameraOverlay={benchCameraOverlay}
+                    // The lesson camera owns the rear camera on its steps (B-102).
+                    cameraOverlay={benchCameraOverlay && !usesCamera}
                     onCameraOverlayChange={setBenchCameraOverlay}
+                    cameraAvailable={!usesCamera}
                   />
                 )}
               </Suspense>

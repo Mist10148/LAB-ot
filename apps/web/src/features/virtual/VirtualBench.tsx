@@ -237,6 +237,7 @@ export function VirtualBench({
   stepId,
   cameraOverlay,
   onCameraOverlayChange,
+  cameraAvailable = true,
 }: {
   cups: BenchCup[]
   sources: BenchSource[]
@@ -245,6 +246,8 @@ export function VirtualBench({
   stepId: string
   cameraOverlay: boolean
   onCameraOverlayChange: (active: boolean) => void
+  /** False while the lesson's own camera is running: a second rear stream fails on many phones. */
+  cameraAvailable?: boolean
 }) {
   const { t } = useTranslation()
   // VITE_FEATURE_WEBXR=false hides AR even on capable phones.
@@ -435,7 +438,7 @@ export function VirtualBench({
             onCameraOverlayChange(false)
             void xrStore.enterAR().catch(() => {
               setArError(true)
-              onCameraOverlayChange(true)
+              if (cameraAvailable) onCameraOverlayChange(true)
             })
           }}
         >
@@ -447,16 +450,18 @@ export function VirtualBench({
           {t('player.arError')}
         </p>
       )}
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => {
-          setArError(false)
-          onCameraOverlayChange(!cameraOverlay)
-        }}
-      >
-        {t(cameraOverlay ? 'player.cameraOverlayStop' : 'player.cameraOverlayStart')}
-      </Button>
+      {cameraAvailable && (
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            setArError(false)
+            onCameraOverlayChange(!cameraOverlay)
+          }}
+        >
+          {t(cameraOverlay ? 'player.cameraOverlayStop' : 'player.cameraOverlayStart')}
+        </Button>
+      )}
       {cameraOverlay && <p className="text-sm text-ink-soft">{t('player.cameraOverlayHint')}</p>}
       {cameraOverlay && (
         <div className="flex flex-wrap gap-2" role="group" aria-label={t('player.overlayAdjust')}>
