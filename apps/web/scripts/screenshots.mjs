@@ -1,6 +1,11 @@
 // README screenshots (P9-05) from the production build, at phone size.
 //   npm run build -w apps/web && node apps/web/scripts/screenshots.mjs
 // Starts `vite preview`, captures each screen into docs/img/, then stops the server.
+// With --bench: the bench gallery and lesson benches into docs/images/bench/ (P8-39).
+if (process.argv.includes('--bench')) {
+  await import('./bench-screenshots.mjs')
+  process.exit(0)
+}
 import { spawn, spawnSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
