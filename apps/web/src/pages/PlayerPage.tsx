@@ -35,8 +35,11 @@ import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 
 // three.js + WebXR (~1 MB) load only when a step shows the virtual bench (P8-07).
-const CircuitBuilder = lazy(() =>
-  import('@/features/circuits/CircuitBuilder').then((m) => ({ default: m.CircuitBuilder })),
+// Both go through lazyRetry: after a deploy the old chunk is gone and a plain lazy() crashes (B-96).
+const CircuitBuilder = lazy(
+  lazyRetry(() =>
+    import('@/features/circuits/CircuitBuilder').then((m) => ({ default: m.CircuitBuilder })),
+  ),
 )
 const VirtualBench = lazy(
   lazyRetry(() =>
