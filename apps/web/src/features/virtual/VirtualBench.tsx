@@ -34,6 +34,7 @@ import { applyPinch, clamp, GestureTracker } from '@/lib/gestures'
 import { useGraphicsQuality, usePerfCap } from '@/lib/graphics'
 import { useSettings, type ArInteraction } from '@/lib/settings'
 import { useCamera } from '@/features/camera/useCamera'
+import { ArPanel } from './ArPanel'
 import { BenchControls } from './BenchControls'
 import { useBenchPour, type BenchPour, type BenchProps } from './bench-shared'
 import { BenchScene, QualityContext, RedrawOnResize, type BottleDragApi } from './scene3d'
@@ -79,7 +80,6 @@ function Placement({
   apiRef: { current: BottleDragApi | null }
   trayRef: { current: Group | null }
 }) {
-  const { t } = useTranslation()
   const ref = useRef<Group>(null)
   const camera = useThree((s) => s.camera)
   const session = useXR((s) => s.session)
@@ -254,23 +254,20 @@ function Placement({
             onPointerUp={(e) => tracker.up(e.pointerId, { x: e.clientX, y: e.clientY })}
             onPointerCancel={() => tracker.cancel()}
           />
-          <div className="absolute inset-x-3 top-4 rounded-xl bg-slate-950/85 p-3 text-center text-sm font-semibold text-white">
-            {placing
-              ? t(surface ? 'player.arTapToPlace' : 'player.arFindSurface')
-              : t(direct ? 'player.arPlacedDirect' : 'player.arPlaced')}
-          </div>
-          <div className="pointer-events-auto absolute inset-x-3 bottom-4 max-h-[55vh] space-y-2 overflow-y-auto rounded-xl bg-surface/95 p-3 text-ink shadow-lg">
-            {placing ? (
-              <Button block disabled={!surface} onClick={() => setPlaced(true)}>
-                {t('player.arPlace')}
-              </Button>
-            ) : (
-              controls
-            )}
-            <Button block variant="outline" onClick={() => void session.end()}>
-              {t('player.arExit')}
-            </Button>
-          </div>
+          <ArPanel
+            placing={placing}
+            surface={surface}
+            direct={direct}
+            controls={controls}
+            onPlace={() => setPlaced(true)}
+            // Move tray: hit-testing follows the surface again; the next tap places it.
+            onMoveTray={() => setPlaced(false)}
+            onResetTray={() => {
+              ref.current?.scale.setScalar(1)
+              ref.current?.rotation.set(0, 0, 0)
+            }}
+            onExit={() => void session.end()}
+          />
         </XRDomOverlay>
       )}
     </>

@@ -36,6 +36,13 @@ Pours still go only through `onPour(sourceId, cupId)`. Lesson content and the sc
 
 Docs are updated alongside the code: ARCHITECTURE §7 (new fallback order), the settings in ARCHITECTURE/DATA-MODEL, TESTING (new tests), and PHASE-TASKS (tasks ticked).
 
+## Notes from building it
+
+- **AR session tests.** Headless Chromium cannot run a real `immersive-ar` session, and a fake `XRSession` with layers, reference spaces and hit-test sources would test the mock more than the app. The AR overlay panel (Place here, Move tray, Reset, Exit, mode picker) is a plain component (`ArPanel`) with unit tests; the gesture maths (`GestureTracker`, pinch, twist, clamping, tap slop) are unit-tested; and e2e covers the mocked `navigator.xr` fallback to the camera overlay, the interaction modes, View only hiding the pour controls, and dragging a bottle to pour in 3D. The real-phone checklist below covers the rest.
+- **AR touch handling.** Every touch on the AR overlay goes to one gesture layer, and `beforexrselect` stays blocked, so a touch never also becomes an XR select. The layer raycasts taps itself (pour, pick a bottle, place the tray) and drives the same bottle-drag logic as the mouse.
+- **View only** keeps orbiting the camera in the plain 3D view (it moves the viewer, not the apparatus); nothing in the scene pours or moves.
+- **Bottles** stand in a row at the front of the tray, tinted per source, with a ring under the chosen one.
+
 ## Fallback order (ARCHITECTURE §7)
 
 1. WebXR `immersive-ar` with hit-test: Android Chrome on ARCore phones, when the WebXR flag is on.
