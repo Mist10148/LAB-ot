@@ -19,6 +19,8 @@ export interface Capabilities {
 }
 
 interface CapState extends Capabilities {
+  /** False until the WebGL probe has run. */
+  webglChecked: boolean
   detect: () => Promise<void>
 }
 
@@ -76,14 +78,12 @@ function loadVoices(timeoutMs = 1500): Promise<string[]> {
   })
 }
 
-export async function detectCapabilities(): Promise<Capabilities> {
+export async function detectCapabilities(): Promise<Omit<Capabilities, 'webgl' | 'webglVersion'>> {
   const nav = navigator as Navigator & {
     gpu?: { requestAdapter: () => Promise<unknown> }
     xr?: { isSessionSupported: (mode: string) => Promise<boolean> }
   }
   const camera = !!nav.mediaDevices?.getUserMedia
-  // jsdom (unit tests) has a getContext stub that only logs "not implemented".
-  const webglVersion = /jsdom/i.test(nav.userAgent) ? 0 : detectWebGL()
   const safe = async (fn: () => Promise<unknown>) => {
     try {
       return !!(await fn())
@@ -101,8 +101,6 @@ export async function detectCapabilities(): Promise<Capabilities> {
   const voices = speechSynthesis ? await loadVoices() : []
   return {
     camera,
-    webgl: webglVersion === 2,
-    webglVersion,
     webgpu,
     webxrAR,
     speechRecognition,
@@ -112,7 +110,41 @@ export async function detectCapabilities(): Promise<Capabilities> {
   }
 }
 
+const isJsdom = () => typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent)
+
+let webglCached: WebGLVersion | null = null
+/**
+ * The WebGL version, probed once and remembered. Creating a WebGL context is one of the
+ * most expensive things a page can do at start-up (about a second on a slowed phone in
+ * Lighthouse), so it is done only when a bench or Settings first needs the answer.
+ */
+export function webglVersionNow(): WebGLVersion {
+  // jsdom (unit tests) has a getContext stub that only logs "not implemented".
+  webglCached ??= isJsdom() ? 0 : detectWebGL()
+  return webglCached
+}
+
+/** Records the probe in the store (after render, never during it). */
+function publishWebgl() {
+  const v = webglVersionNow()
+  const s = useCapabilities.getState()
+  if (s.webglChecked && s.webglVersion === v) return
+  useCapabilities.setState({ webgl: v === 2, webglVersion: v, webglChecked: true })
+}
+
+/** Whether WebGL 2 works: probed now if the idle probe has not run yet. */
+export function useWebgl(): boolean {
+  const checked = useCapabilities((s) => s.webglChecked)
+  const stored = useCapabilities((s) => s.webgl)
+  if (checked) return stored
+  const now = webglVersionNow() === 2
+  queueMicrotask(publishWebgl)
+  return now
+}
+
 export const useCapabilities = create<CapState>()((set) => ({
+  /** False until the WebGL probe ran (tests: true, their values are set by hand). */
+  webglChecked: isJsdom(),
   camera: false,
   // Assume 3D until detection says otherwise, so capable devices never flash the 2D bench.
   webgl: true,
@@ -123,5 +155,6 @@ export const useCapabilities = create<CapState>()((set) => ({
   speechSynthesis: false,
   voices: [],
   checked: false,
+  // WebGL is probed only when a bench or Settings first needs it (useWebgl).
   detect: async () => set(await detectCapabilities()),
 }))

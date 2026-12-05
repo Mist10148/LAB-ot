@@ -5,7 +5,7 @@
  */
 import { useMemo } from 'react'
 import { create } from 'zustand'
-import { useCapabilities } from './capabilities'
+import { useWebgl } from './capabilities'
 import { usePrefersReducedMotion } from './motion'
 import { useSettings, type BenchView, type GraphicsSettings } from './settings'
 
@@ -186,7 +186,7 @@ export const usePerfCap = create<{ cap: Tier | null; decline: (from: Tier) => vo
  */
 export function useGraphicsQuality(): Quality {
   const graphics = useSettings((s) => s.graphics)
-  const webgl = useCapabilities((s) => s.webgl)
+  const webgl = useWebgl()
   const cap = usePerfCap((s) => s.cap)
   const reduced = usePrefersReducedMotion()
   return useMemo(() => {

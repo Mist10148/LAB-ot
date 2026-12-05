@@ -26,7 +26,7 @@ import { Segmented } from '@/components/ui/segmented'
 import { LOCALES } from '@/content/types'
 import { LANGUAGE_NAMES } from '@/i18n'
 import { useAuth } from '@/lib/auth'
-import { useCapabilities } from '@/lib/capabilities'
+import { useCapabilities, useWebgl } from '@/lib/capabilities'
 import { db } from '@/lib/db'
 import { useSettings, type HintLevel, type ThemePref } from '@/lib/settings'
 import { flushOutbox, retryDeadLetters } from '@/lib/sync'
@@ -136,6 +136,7 @@ function SyncCard() {
 }
 
 export function SettingsPage() {
+  const webgl = useWebgl()
   const { t } = useTranslation()
   const s = useSettings()
   const caps = useCapabilities()
@@ -252,7 +253,7 @@ export function SettingsPage() {
               {(
                 [
                   [t('settings.capCamera'), caps.camera],
-                  [t('settings.capWebgl'), caps.webgl],
+                  [t('settings.capWebgl'), webgl],
                   ['WebGPU', caps.webgpu],
                   [t('settings.capAr'), caps.webxrAR],
                   [t('settings.capVoice'), caps.speechRecognition],

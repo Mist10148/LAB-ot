@@ -10,7 +10,7 @@ import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { InteractionPicker } from '@/components/InteractionPicker'
 import { Segmented } from '@/components/ui/segmented'
 import { lazyRetry } from '@/app/lazyRetry'
-import { useCapabilities } from '@/lib/capabilities'
+import { useWebgl } from '@/lib/capabilities'
 import { chooseBenchView, readDevice } from '@/lib/graphics'
 import { useSettings } from '@/lib/settings'
 import { Bench2D } from './Bench2D'
@@ -48,7 +48,7 @@ export function Bench(props: BenchHostProps) {
   const graphics = useSettings((s) => s.graphics)
   const interaction = useSettings((s) => s.arInteraction)
   const update = useSettings((s) => s.update)
-  const webgl = useCapabilities((s) => s.webgl)
+  const webgl = useWebgl()
   const device = useMemo(() => readDevice(webgl), [webgl])
   const [failed, setFailed] = useState(failedThisSession)
   const fail = () => {
