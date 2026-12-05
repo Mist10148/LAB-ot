@@ -246,6 +246,7 @@ export function SettingsPage() {
               {(
                 [
                   [t('settings.capCamera'), caps.camera],
+                  [t('settings.capWebgl'), caps.webgl],
                   ['WebGPU', caps.webgpu],
                   [t('settings.capAr'), caps.webxrAR],
                   [t('settings.capVoice'), caps.speechRecognition],
