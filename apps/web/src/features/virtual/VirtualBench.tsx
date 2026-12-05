@@ -35,6 +35,7 @@ import { useGraphicsQuality, usePerfCap } from '@/lib/graphics'
 import { useSettings, type ArInteraction } from '@/lib/settings'
 import { useCamera } from '@/features/camera/useCamera'
 import { ArPanel } from './ArPanel'
+import { watchContextLoss } from './contextLoss'
 import { BenchControls } from './BenchControls'
 import { useBenchPour, type BenchPour, type BenchProps } from './bench-shared'
 import { BenchScene, QualityContext, RedrawOnResize, type BottleDragApi } from './scene3d'
@@ -315,9 +316,16 @@ export function VirtualBench({
   // VITE_FEATURE_WEBXR=false hides AR even on capable phones.
   const webxrAR = useCapabilities((s) => s.webxrAR) && flags.webxr
   const onFailureRef = useRef(onFailure)
+  const live = useRef(true)
   useEffect(() => {
     onFailureRef.current = onFailure
   })
+  useEffect(() => {
+    live.current = true
+    return () => {
+      live.current = false
+    }
+  }, [])
   const quality = useGraphicsQuality()
   const decline = usePerfCap((s) => s.decline)
   const graphicsPreset = useSettings((s) => s.graphics.preset)
@@ -467,14 +475,12 @@ export function VirtualBench({
           frameloop={inXR ? 'always' : quality.frameloop}
           fallback={<span className="sr-only">{t('player.bench3dFailed')}</span>}
           onCreated={({ gl }) => {
-            // A GPU reset or memory pressure can drop the context at any time (P8-16).
-            gl.domElement.addEventListener(
-              'webglcontextlost',
-              (e) => {
-                e.preventDefault()
-                onFailureRef.current?.()
-              },
-              { once: true },
+            // A GPU reset or memory pressure can drop the context at any time (P8-16);
+            // the loss R3F forces on unmount is not a failure (B-105).
+            watchContextLoss(
+              gl.domElement,
+              () => live.current,
+              () => onFailureRef.current?.(),
             )
           }}
         >

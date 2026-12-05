@@ -183,3 +183,9 @@ A second pass over the whole app while reframing it for the revised proposal. Ev
 | B-103 | Medium | Virtual bench | React Three Fiber fires `onClick` even after the pointer moved, so turning the 3D view with a drag that ended over a cup also poured into it. | A click counts only when the pointer moved 6 px or less (`e.delta`). |
 | B-102 | Medium | Virtual bench | In improvised mode on a colour step with a virtually filled material, the lesson camera and the bench both show. Turning on the bench's camera overlay (or an AR failure falling back to it) opened a second rear-camera stream next to the running detector, which fails with NotReadableError on many Android phones. | The overlay toggle is hidden and the overlay stays off while the lesson camera runs (`cameraAvailable`). |
 | B-104 | Medium | Virtual bench | Cup labels used drei `<Html>`, which mounts a React root per cup and unmounted it during render whenever the bench left the screen ("Attempted to synchronously unmount a root…", and a `removeChild` crash on fast switches). DOM labels also never appear inside an immersive WebXR session. | Labels are canvas-texture sprites (`Label3D`): no extra React roots, visible in AR, one small texture each, disposed on unmount. |
+
+## 9. Fourth audit (bench overhaul, December 2026)
+
+| ID | Sev. | Area | Symptom | Fix |
+|----|------|------|---------|-----|
+| B-105 | High | Virtual bench | React Three Fiber calls `forceContextLoss()` when its canvas unmounts, which fires `webglcontextlost`. The bench treated that as a GPU failure, so tapping "2D", leaving a bench step or re-creating the renderer (an antialias change) switched every later bench to 2D with "3D isn't available on this device" and hid the 2D/3D toggle for the rest of the session. | `watchContextLoss` ignores losses from a canvas that left the page or a bench that unmounted, and the listener is removed with the canvas. |
