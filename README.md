@@ -181,6 +181,10 @@ supabase functions deploy score-session    # server-side score recompute
 
 For the complete steps, including the auth hook and anonymous sign-ins, see [supabase/README.md](supabase/README.md).
 
+### Using LAB-ot without a teacher
+
+A student alone can do every lesson with no class: the live AI Lab Guide answers under stricter limits (4 a minute, 40 a day per device, 200 a day per network, never the stronger model) and falls back to prepared hints; voice has a device switch; stars, medals and quests work offline with a personal weekly lantern; and S2 experiments ask "Is an adult with you?" first. On the server, set `AI_IP_SALT` (16+ random characters) to enable it, or `AI_SOLO_MODE=off` for class-only AI. Details: [AI-LAB-GUIDE §9.1](docs/AI-LAB-GUIDE.md#91-solo-mode-a-student-with-no-class).
+
 ### Switch the AI provider
 
 ```bash
@@ -245,7 +249,7 @@ Start at the [documentation index](docs/README.md) for the recommended reading o
 | P5 Virtual Mode and fill the gap (R3F, WebXR, marker-mat anchoring, reaction engine, real-size bench art in 2D and 3D) | 🟨 Implemented · real-device WebXR and mat validation pending |
 | P6 Assessment, sync, server score recompute, teacher sign-in, classes, assignments, live dashboard | 🟨 Implemented (incl. Background Sync) · live Supabase classroom flows pending |
 | P7 Stretch: simple circuits (with LED), Challenge Mode (quests, Limited Kit, Never Mix, almanac), lesson builder (text, materials, AI options), kit guide | 🟨 Mostly done · circuit detector classes pending; Paper Mode is a preview behind a flag |
-| P8 Quality: four code audits (145 logged fixes, see [BUGFIX-LOG](docs/BUGFIX-LOG.md)), accessibility, e2e under CSP incl. fake camera and a printed-mat camera, 2D bench with automatic fallback, graphics settings, direct manipulation in AR, bench art with a gallery, visual snapshots and frame-rate checks ([BENCH-ART](docs/BENCH-ART.md)), Lighthouse | 🟨 Partly done · device and field evaluations pending |
+| P8 Quality: four code audits (150 logged fixes, see [BUGFIX-LOG](docs/BUGFIX-LOG.md)), accessibility, e2e under CSP incl. fake camera and a printed-mat camera, 2D bench with automatic fallback, graphics settings, direct manipulation in AR, bench art with a gallery, visual snapshots and frame-rate checks ([BENCH-ART](docs/BENCH-ART.md)), Lighthouse | 🟨 Partly done · device and field evaluations pending |
 | P9 APK, release, submission | ⬜ Planned |
 
 [CI run 47143250912](https://github.com/Mist10148/sinag-lab/actions/runs/47143250912) passed on commit `96576bda64ca23760e6924d3882b6a74cc5c0f52`: 332 Vitest tests in 45 files, 45 Playwright executions, lesson validation, generated-file freshness, formatting, type checks, lint, production build, secret scan and Deno checks. It validated 40 AI fixture payloads without calling a model. At the last local run of this revision (5 December 2026): **617 Vitest tests in 85 files** and **27 Playwright cases (81 executions on phone, tablet and desktop)**, plus 12 bench snapshots and 2 frame-rate checks (`npm run test:visual`), including a full virtual lesson on the 2D bench with WebGL disabled, a WebGL context-loss fallback, and dragging a bottle to pour in 3D. The synthetic camera and blocked service workers do not establish physical-camera or offline PWA completion.

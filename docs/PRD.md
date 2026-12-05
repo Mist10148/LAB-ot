@@ -559,6 +559,14 @@ Design: [EXPERIMENT-FINDER](EXPERIMENT-FINDER.md) · Catalog: [EXPERIMENT-CATALO
 
 ### 11.2 Built beyond the MVP
 
+**Using LAB-ot without a teacher (solo mode).** A student alone, with no class, can do every lesson on the phone:
+- the live AI Lab Guide answers under stricter limits than a class (4 a minute, 40 a day per device, a daily cap per school network, never the stronger model), with the same safety rules, and falls back to prepared hints at the limit;
+- voice works with a device switch, and read-aloud covers replies, prepared hints and step text;
+- stars, points, medals and weekly quests work offline, with a personal weekly lantern instead of the class goal;
+- S2 experiments ask "Is an adult with you?" and suggest safe ones on No.
+
+Joining a class later keeps the student's progress. See [AI-LAB-GUIDE §9.1](AI-LAB-GUIDE.md#91-solo-mode-a-student-with-no-class) and [PRIVACY-AND-SAFETY §2.5](PRIVACY-AND-SAFETY.md#25-using-lab-ot-without-a-teacher-solo-mode).
+
 All earlier stretch items except Paper Mode are built: Challenge Mode (FR-90–95), common mistakes, competency mapping and CSV export (FR-74, FR-76, FR-77), teacher AI settings (FR-56), the lesson builder v0 (FR-80–84), the printable kit guide (FR-120), the vision-AI second opinion behind a flag (FR-23), and the simple-circuits lesson with its circuit board (FR-63, FR-64).
 
 ### 11.2.1 Future enhancements

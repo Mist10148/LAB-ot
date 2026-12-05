@@ -273,9 +273,9 @@ sequenceDiagram
     end
 ```
 
-- **Auth.** Any signed-in caller with a `groups` or `teachers` row is accepted (`AI_ALLOW_UNJOINED=true` skips this for testing). The client signs in anonymously when it needs a token.
-- **Rate limit.** A usage row is written **before** the provider call and removed if over `LLM_RATE_LIMIT_PER_GROUP_PER_MIN` (default 6), so failures are closed. Only token estimates are stored, never content.
-- **Escalation.** If `LLM_MODEL_ESCALATION` is set, the top hint rung may use the stronger model, at most `LLM_ESCALATIONS_PER_GROUP_PER_HOUR` (default 10) times.
+- **Auth.** A signed-in caller with a `groups` row (class group) or `teachers` row is accepted; with solo mode on (`AI_SOLO_MODE`, default on; the older `AI_ALLOW_UNJOINED=true` also turns it on) any other signed-in device is a **solo** caller (`access.ts`). The client signs in anonymously only when the student first taps Ask.
+- **Rate limit.** A usage row is written **before** the provider call and removed if over the limit, so failures are closed: `LLM_RATE_LIMIT_PER_GROUP_PER_MIN` (default 6) for groups and teachers; for solo callers 4 a minute and 40 a day per device, 200 a day per salted network hash, and an optional service cap (429 `solo_limit`). Only token estimates are stored, never content.
+- **Escalation.** If `LLM_MODEL_ESCALATION` is set, the top hint rung may use the stronger model, at most `LLM_ESCALATIONS_PER_GROUP_PER_HOUR` (default 10) times; never for solo callers.
 - **Providers.** `LLM_PROVIDER` picks the adapter (Gemini by default, Anthropic as the alternative); `LLM_MODEL` the model. If the student closes the panel, the upstream request is aborted.
 - **Offline or on error** (including a 20 s idle timeout), the client shows **prepared hints** from the lesson file instead.
 

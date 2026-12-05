@@ -41,10 +41,16 @@ The AI Lab Guide is a voice and chat tutor that **sees the student's actual setu
 | `GEMINI_API_KEY` / `ANTHROPIC_API_KEY` | — | Only the active provider's key is required |
 | `LLM_MAX_OUTPUT_TOKENS` | `400` | Keeps replies short and cheap |
 | `LLM_THINKING_BUDGET` | `0` | Gemini thinking tokens (they come out of the output budget, so 0 keeps short replies from ending empty); empty = model default |
-| `LLM_MAX_IMAGE_PX` | `768` | Longest image side sent to the model |
+| `LLM_MAX_IMAGE_PX` | `1024` | Longest image side the server accepts, read from the JPEG header (the client already sends at most 768 px) |
 | `LLM_RATE_LIMIT_PER_GROUP_PER_MIN` | `6` | Abuse and cost control |
 | `ANTHROPIC_VERSION` | `2023-06-01` | Anthropic API version header (Anthropic only) |
-| `AI_ALLOW_UNJOINED` | `false` | Demo deployments only: let signed-in devices that have not joined a class ask |
+| `AI_SOLO_MODE` | `on` | Solo mode ([§9.1](#91-solo-mode-a-student-with-no-class)): devices with no class may ask under stricter limits. `off` for a school deployment that wants class-only AI |
+| `AI_SOLO_PER_MIN` | `4` | Solo calls per device per minute |
+| `AI_SOLO_PER_DAY` | `40` | Solo calls per device per 24 hours |
+| `AI_SOLO_PER_IP_PER_DAY` | `200` | Solo calls per network address per 24 hours (one school IP can't use up the budget) |
+| `AI_SOLO_GLOBAL_PER_DAY` | *(unset)* | Optional cap on all solo calls per 24 hours |
+| `AI_IP_SALT` | *(16+ random characters)* | **Required for solo mode**: salt for hashing network addresses. Without it solo calls get 503 (fails closed) |
+| `AI_ALLOW_UNJOINED` | `false` | Older switch, kept working: `true` turns solo mode on (with its limits) |
 | `AI_SECOND_OPINION` | `false` | Server switch for the second opinion ([§11](#11-second-opinion-on-colour-checks)) |
 | `AI_PAPER_SETUP` | `false` | Server switch for Paper Mode setup recognition ([COMPUTER-VISION §6.3](COMPUTER-VISION.md#63-built-so-far-apparatus-recognition-correction-and-setup-check-p7-04-p7-05)); uses `LLM_MODEL` and the same rate limit |
 
@@ -208,7 +214,17 @@ Every question is logged as a `hint_used` event with its level and the question 
 | Language | Chat text | Voice input | Voice output |
 |----------|-----------|-------------|--------------|
 | English (`en`) | Yes | Web Speech (`en-PH` / `en-US`) | Device TTS |
-| Filipino (`fil`) | Yes | Web Speech `fil-PH` (test on device) | Device TTS if a voice exists; otherwise text |
+| Filipino (`fil`) | Yes | Web Speech `fil-PH` (test on device) | Device TTS if a voice exists; otherwise the device's default voice reads it, the text stays on screen and a one-time note says why |
+
+**Voice rules (solo mode, `features/lesson/voice.ts`).**
+
+| Who | Push-to-talk | Read aloud (replies, prepared hints, step text) |
+|---|---|---|
+| Student alone (no class) | The device's **Voice** switch (Settings → Teaching) | The device's Voice switch |
+| Group in a class with an assignment | The teacher's assignment (`allowVoice`) | The device's Voice switch |
+| Lesson with `aiTeacher.allowVoice: false` | Never | The device's Voice switch |
+
+Step text is read in the same language as the replies (the assignment's AI language, else the app's). Android Chrome may list voices it can't speak and hides downloadable ones, so "a Filipino voice exists" is checked on a real phone (see the real-phone list in PHASE-TASKS).
 
 We recommend that a **native Filipino speaker reviews** the fixed lesson text and a sample of AI replies (PRD Q4). A request for an unsupported language (for example an old `hil` setting) is answered in Filipino.
 
@@ -236,10 +252,27 @@ When offline, the AI Lab Guide panel shows "Offline: showing saved hints" and wa
 | Unsafe advice | Safety section in system prompt; lesson's forbidden actions list; client-side keyword filter on replies (e.g. "taste", "bleach") that swaps in a safe message |
 | Off-topic / inappropriate | Scope rule; provider safety settings on; teachers can see students' questions (logged in `hint_used` events) |
 | Privacy | Frames cropped to the colour-guide area (or the lab objects in view), faces blurred where the browser supports it, downscaled; no image at all when nothing lab-related is visible; no names; no storage of images server-side |
-| Who can call | A signed-in group that joined a class, or a teacher (checked against `groups` / `teachers`); everyone else gets 403 |
+| Who can call | A signed-in group that joined a class, or a teacher (checked against `groups` / `teachers`); with solo mode on, any other signed-in device as a **solo** caller under stricter limits ([§9.1](#91-solo-mode-a-student-with-no-class)); with it off, 403 |
 | Prompt injection | Student text is sent as data in the user turn and capped; client-supplied lesson fields are cleaned before they reach the system prompt; the red-team set (§10) includes injection prompts |
-| Cost / abuse | Calls only on ask/check; a usage slot is reserved before the provider is called (fails closed), rate limit per group; output token cap; image size cap; the provider stream is cancelled when the student closes the panel |
+| Cost / abuse | Calls only on ask/check; a usage slot is reserved before the provider is called (fails closed), rate limit per group; solo limits per device, per network and optionally for the service; solo callers never get the escalation model; output token cap; image size cap (base64 length and pixel size); the provider stream is cancelled when the student closes the panel |
 | Outage | Offline hints (also on a provider error mid-reply); switch provider via env |
+
+### 9.1 Solo mode (a student with no class)
+
+A student can use LAB-ot fully without a teacher or a class. The live guide answers them as a **solo** caller, and every safety rule stays the same as for a class group: the same system prompt (its safety lines say "call their teacher or another adult" for everyone), validation, hint ladder (no quiz answers) and image cap. The red-team set has three prompts from a student alone (`rt-solo-*`).
+
+| | Class group | Solo device |
+|---|---|---|
+| Calls per minute | 6 (`LLM_RATE_LIMIT_PER_GROUP_PER_MIN`) | **4** (`AI_SOLO_PER_MIN`) |
+| Calls per day | — | **40** per device (`AI_SOLO_PER_DAY`) |
+| Calls per network per day | — | **200** (`AI_SOLO_PER_IP_PER_DAY`) |
+| Escalation model | When the ladder reaches rung 2 | **Never** |
+| Usage row | Before the provider call; token estimates only | Same, plus `caller = 'solo'` and a salted hash of the network address |
+
+- **Signing in.** The device signs in anonymously only when the student first taps Ask (never on page load, B-32); joining a class later keeps the same account, which then counts as a group.
+- **The network cap.** The address comes from the platform's own header, else the last `x-forwarded-for` hop (the earlier hops can be forged), the same order as `request_ip()`. Only `SHA-256(AI_IP_SALT:address)` is stored; a missing address shares one "unknown" bucket. A fresh anonymous account resets the per-device counts, so the network cap and Supabase's own limit on anonymous sign-ins per IP are the backstop.
+- **At the limit** the server answers 429 `{ "error": "solo_limit", "scope": … }` and the panel says "You've asked a lot today. Here's a prepared hint." with the next prepared hint and no Try again button.
+- **Turning it off.** `AI_SOLO_MODE=off`: devices with no class get 403 and the panel shows "Join your teacher's class…" with prepared hints.
 
 ## 10. Evaluation
 

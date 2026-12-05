@@ -15,7 +15,7 @@ LAB-ot is used by minors, in classrooms, with a camera pointed at real materials
 | **Data Privacy Act of 2012 (RA 10173)** [R18] | Lawful processing, proportionality, and security of personal data. Minors need parental consent where consent is the legal basis. | Data minimization (group names, no student names), no biometrics, RLS, HTTPS, parental consent for pilots |
 | **NPC Advisory on child-oriented transparency (2024)** [R19] | Privacy notices that children can understand | A short, illustrated privacy notice in EN/FIL on first launch |
 | **DepEd Order No. 003, s. 2026: AI in basic education** (verify) [R14][R15] | Privacy Impact Assessment before deploying AI; human oversight; ban on high-risk uses such as **facial recognition**; disclosure of AI use | No face recognition, and faces are excluded from AI input. The teacher stays in charge (human in the loop). AI use is labelled in the app. A PIA template is prepared for school deployment |
-| **DepEd Order No. 006, s. 2026: learning environment / devices** (verify) [R16][R17] | Limits device use during class hours, with exceptions for teacher-directed academic use | Designed as a **teacher-directed** activity: the teacher assigns the lesson and controls when groups join |
+| **DepEd Order No. 006, s. 2026: learning environment / devices** (verify) [R16][R17] | Limits device use during class hours, with exceptions for teacher-directed academic use | Designed as a **teacher-directed** activity: the teacher assigns the lesson and controls when groups join. Outside class (solo mode, §2.5) a student can use it alone at home; S2 lessons then ask for an adult first |
 | **RA 12027 and DO 20, s. 2025: language of instruction** [R20][R21] | Filipino and English as primary media; regional languages as auxiliary support | Filipino and English are fully supported. Regional languages may be added later as **auxiliary** support |
 | **DepEd Child Protection Policy (DO 40, s. 2012)** and research guidelines (DO 16, s. 2017) [R35] | Protect learners; approvals and consent for research | Pilot follows school/division approval, parental consent, learner assent, and anonymized data |
 
@@ -36,6 +36,7 @@ LAB-ot is used by minors, in classrooms, with a camera pointed at real materials
 | Paper Mode sheet image sent to AI | Only when students tap **Send for AI analysis**: one straightened setup sheet, downscaled, not stored | Names the drawn apparatus so students can correct and check their setup (feature flag, off by default) |
 | Faces / biometrics | **No** | Prohibited by policy and design |
 | Location, contacts, device IDs | **No** | Not needed |
+| Solo AI usage (no class) | Yes, server-side: who called (`solo`), model, token estimates, and a **salted hash** of the network address, never the address or any content; deleted after 30 days | Daily limits per device and per network (§2.5) |
 | Challenge Mode progress (points, medals, science days, colour journal) | **On the device only** | Computed from local events; never uploaded |
 | Custom lessons from the lesson builder | **On the device only** | Shared only when the teacher exports the JSON file |
 
@@ -67,11 +68,18 @@ Before that step, the scan view says that finding the corners and straightening 
 
 The game layer follows children's design guidance [R79] and the rules in [ASSESSMENT §7.1](ASSESSMENT.md#71-design-rules):
 
-- **No leaderboards** and no comparison between groups; the class shares one goal, shown as a total.
+- **No leaderboards** and no comparison between groups; the class shares one goal, shown as a total. A student with no class lights a **personal** lantern each week ("Light 10 stars this week"), with no class or teacher wording.
 - **No loss mechanics:** points are never taken away, there are no lives, and missing a week does not break anything.
 - **No purchases, currency or random rewards.**
 - **No personal data:** groups use a team name; progress stays on the device.
 - **No time pressure:** nothing rewards speed.
+
+### 2.5 Using LAB-ot without a teacher (solo mode)
+
+- **AI Lab Guide.** A device with no class can ask the live guide under stricter limits: 4 calls a minute and 40 a day per device, 200 a day per network address, never the stronger model ([AI-LAB-GUIDE §9.1](AI-LAB-GUIDE.md#91-solo-mode-a-student-with-no-class)). Same system prompt, validation, hint ladder and image cap as a class. The device signs in anonymously only when the student first taps Ask. A school deployment can turn solo AI off (`AI_SOLO_MODE=off`).
+- **Data.** Usage rows hold token estimates and a salted SHA-256 of the network address (`AI_IP_SALT`), never the address, the question, the image or the reply; they are purged after 30 days with the other usage rows. Solo progress (stars, medals, quests) stays on the phone; joining a class later keeps it on the phone, and only lessons started in that class are sent to it, so nothing is counted twice in the class lantern.
+- **Lab safety.** S2 lessons (needing an adult, e.g. hot water) ask once per lesson "Is an adult with you?". Yes shows the lesson with the adult steps marked "An adult does this step"; No suggests fully safe (S1) lessons instead. S3 experiments never exist in LAB-ot. In a class, the Teacher supervision setting applies as before.
+- **Voice.** A device Voice switch turns push-to-talk and reading aloud on or off; in a class, the teacher's assignment decides push-to-talk.
 
 ## 3. AI safety
 

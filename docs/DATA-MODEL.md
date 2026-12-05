@@ -140,6 +140,8 @@ One row per **failed** `join_class` call (`user_id`, `ip`, `ts`), used to slow d
 | `ts` | timestamptz | |
 | `provider`, `model` | text | |
 | `tokens_in`, `tokens_out` | int | |
+| `caller` | text | `group` (default), `teacher` or `solo` (a device with no class, solo mode). Migration `20261211000000_ai_solo.sql` |
+| `ip_hash` | text | Solo calls only: first 16 bytes (hex) of `SHA-256(AI_IP_SALT:address)`; a check constraint refuses anything else, so a raw address can't be stored. Indexed with `ts` for the daily network cap |
 
 ### Functions (RPC)
 

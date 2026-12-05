@@ -65,6 +65,13 @@ supabase secrets set LLM_PROVIDER=anthropic LLM_MODEL=claude-haiku-5-5 \
 # Optional limits
 supabase secrets set LLM_MAX_OUTPUT_TOKENS=400 LLM_RATE_LIMIT_PER_GROUP_PER_MIN=6
 
+# Solo mode (students with no class; on by default). The salt is required for it:
+supabase secrets set AI_IP_SALT=$(openssl rand -hex 24)
+# Optional: stricter or looser solo limits, a service-wide cap, or solo AI off
+supabase secrets set AI_SOLO_PER_MIN=4 AI_SOLO_PER_DAY=40 AI_SOLO_PER_IP_PER_DAY=200
+# supabase secrets set AI_SOLO_GLOBAL_PER_DAY=2000
+# supabase secrets set AI_SOLO_MODE=off
+
 supabase functions deploy ai-teacher
 ```
 

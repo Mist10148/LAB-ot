@@ -14,6 +14,10 @@ When you translate a line, replace the placeholder and remove its row here.
 | `settings.fitToMat` | Job A |
 | `settings.fitToMatHint` | Job A |
 | `player.vesselTipped`, `player.standUp`, `player.tippedOver`, `player.tippedState` | Job D: wobble and tip |
+| `ai.soloLimit` | Solo mode: AI limit reached |
+| `settings.voice`, `settings.voiceHint`, `voice.noVoice_en`, `voice.noVoice_fil` | Solo mode: voice |
+| `challenge.soloGoal*`, `challenge.lanternSolo_*` | Solo mode: personal lantern |
+| `player.adultOnly`, `player.adultConfirm`, `adult.*` | Solo mode: adult check |
 
 ## Lessons
 
