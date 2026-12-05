@@ -1,7 +1,7 @@
 # TEMPORARY (Job C): makes the first Linux snapshots on the ci/visual-tests branch, because
 # "Update visual snapshots" (workflow_dispatch) can only be started once it is on main.
 # Same pinned image as visual.yml; commits the -linux.png files back to the branch.
-# Removed before the pull request is merged.
+# Removed before the pull request is merged (run 2: root test:visual script).
 name: Bootstrap visual snapshots
 
 on:
