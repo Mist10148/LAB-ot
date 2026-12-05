@@ -117,3 +117,98 @@ describe('2D and 3D send the same engine calls (P8-29)', () => {
     expect(three).toEqual(two)
   })
 })
+
+/**
+ * Knocks (Job D): a fast drag of the vinegar across cups A and B tips them, a slower one
+ * over C only wobbles it. 2D through its DOM, 3D through rays and the shared PourDrag.
+ */
+type Knocked = [string, string, string]
+const KNOCKS = [
+  { source: 'vinegar', over: 'A', path: [-160, -100, -40, 20, 80, 140, 200], ms: 10 },
+  { source: 'soap', over: 'C', path: [-70, -62, -54, -46, -38, -30, -22], ms: 10 },
+]
+
+function knock2D(): Knocked[] {
+  vi.useFakeTimers()
+  const calls: Knocked[] = []
+  render(
+    <Bench2D
+      vessels={vessels}
+      sources={sources}
+      onPour={(s, v, via) => void calls.push(['pour', `${s}>${v}`, via])}
+      onKnock={(v, kind) => void calls.push(['knock', v, kind])}
+      stepId="s1"
+    />,
+  )
+  const f = frame2D(layout)
+  for (const step of KNOCKS) {
+    const el = screen.getByTestId(`bottle-${step.source}`)
+    const home = toView2D(f, at(step.source).x, 40, at(step.source).z)
+    fireEvent.pointerDown(el, { pointerId: 1, clientX: home.x, clientY: home.y })
+    for (const dx of step.path) {
+      act(() => void vi.advanceTimersByTime(step.ms))
+      const p = toView2D(f, at(step.over).x + dx, 120, at(step.over).z)
+      fireEvent.pointerMove(el, { pointerId: 1, clientX: p.x, clientY: p.y })
+    }
+    fireEvent.pointerUp(el, { pointerId: 1 })
+    act(() => void vi.advanceTimersByTime(1000))
+  }
+  vi.useRealTimers()
+  return calls
+}
+
+function knock3D(): Knocked[] {
+  vi.useFakeTimers()
+  const calls: Knocked[] = []
+  const view = fitView(layout, 1.6)
+  const cam = new PerspectiveCamera(32, 1.6, 0.01, 20)
+  cam.position.set(...view.position)
+  cam.lookAt(...view.target)
+  cam.updateMatrixWorld()
+  const targets = vessels.map((v) => ({
+    id: v.id,
+    x: at(v.id).x,
+    z: at(v.id).z,
+    spec: CATALOG[v.item],
+  }))
+  const drag = new PourDrag(
+    () => targets,
+    (s, v, via) => void calls.push(['pour', `${s}>${v}`, via]),
+    (id) => itemHeight(CATALOG[sources.find((s) => s.id === id)!.item!]),
+  )
+  // As BenchScene sets it up.
+  drag.knocks = {
+    standing: () => vessels.map((v) => ({ ...at(v.id), r: CATALOG[v.item].footprint })),
+    radius: (id) => CATALOG[sources.find((s) => s.id === id)!.item!].footprint,
+    onKnock: (v, kind) => void calls.push(['knock', v, kind]),
+  }
+  const lift = Math.max(...targets.map((t) => rimY(t.spec))) + 30
+  const ray = new Raycaster()
+  for (const step of KNOCKS) {
+    drag.begin(step.source, { x: at(step.source).x, z: at(step.source).z })
+    for (const dx of step.path) {
+      vi.advanceTimersByTime(step.ms)
+      const ndc = new Vector3((at(step.over).x + dx) * MM, lift * MM, at(step.over).z * MM).project(
+        cam,
+      )
+      ray.setFromCamera(new Vector2(ndc.x, ndc.y), cam)
+      drag.move(rayToTray(ray.ray, new Matrix4(), lift, layout)!)
+    }
+    drag.end()
+    vi.advanceTimersByTime(1000)
+  }
+  vi.useRealTimers()
+  return calls
+}
+
+describe('2D and 3D knock the same items over (Job D)', () => {
+  it('a fast drag tips, a slower one wobbles, in both benches', () => {
+    const two = knock2D()
+    const three = knock3D()
+    const knocks = two.filter((c) => c[0] === 'knock')
+    expect(knocks).toContainEqual(['knock', 'A', 'tip'])
+    expect(knocks).toContainEqual(['knock', 'B', 'tip'])
+    expect(knocks).toContainEqual(['knock', 'C', 'wobble'])
+    expect(three).toEqual(two)
+  })
+})
