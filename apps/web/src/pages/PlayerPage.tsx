@@ -24,6 +24,7 @@ import { ReflectionPanel } from '@/features/lesson/components/ReflectionPanel'
 import { SafetyNotes } from '@/features/lesson/components/SafetyNotes'
 import { SelfReport } from '@/features/lesson/components/SelfReport'
 import { StepCard } from '@/features/lesson/components/StepCard'
+import { voiceAllowed } from '@/features/lesson/voice'
 import { usePlayer, withManual } from '@/features/lesson/usePlayer'
 import { cameraCanRuleOut, resolveMaterials } from '@/features/rules/engine'
 import { Bench } from '@/features/virtual/Bench'
@@ -196,6 +197,12 @@ export function PlayerPage() {
   // The teacher may fix the AI's language; voice and saved hints follow it.
   const replyLocale =
     assignment && assignment.aiLanguage !== 'auto' ? assignment.aiLanguage : locale
+  // Talking: the teacher's assignment decides in a class, the device's Voice switch alone.
+  const voice = voiceAllowed({
+    lessonAllows: lesson.aiTeacher.allowVoice,
+    assignmentAllows: assignment?.allowVoice,
+    deviceVoice: settings.voice,
+  })
   const issueHints = progress.issueHints[`${step.id}:${P.lastResult?.firstIssue?.id ?? ''}`] ?? 0
   const canRuleOut = (cls: string) => usesCamera && cameraCanRuleOut(cls, detector.health())
   // The model can't see bleach, but it sees bottles: point the group at that bottle's label.
@@ -396,7 +403,12 @@ export function PlayerPage() {
       >
         <div className="space-y-4 lg:col-start-2">
           {flags.challenge && <RoleChip stepIndex={progress.stepIndex} />}
-          <StepCard step={step} stage={step.stage} />
+          <StepCard
+            step={step}
+            stage={step.stage}
+            speechLocale={replyLocale}
+            readAloud={voice.readAloud}
+          />
 
           <SafetyNotes
             lesson={lesson}
@@ -641,7 +653,8 @@ export function PlayerPage() {
         open={aiOpen}
         onClose={() => setAiOpen(false)}
         step={step}
-        allowVoice={lesson.aiTeacher.allowVoice && (assignment?.allowVoice ?? true)}
+        allowVoice={voice.talk}
+        readAloud={voice.readAloud}
         issueId={P.lastResult?.firstIssue?.id}
         hintsUsed={hintsUsed}
         hintLevel={hintLevel}

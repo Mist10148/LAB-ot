@@ -1,3 +1,4 @@
+import { useAuth } from '@/lib/auth'
 import { ShieldAlert, ShieldCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -19,6 +20,7 @@ export function SafetyNotes({
   onAck: (id: string) => void
 }) {
   const { t } = useTranslation()
+  const inClass = !!useAuth((a) => a.classId)
   const locale = useSettings((s) => s.locale)
   if (!noteIds.length) return null
   return (
@@ -52,7 +54,9 @@ export function SafetyNotes({
                 variant={note.teacherOnly ? 'outline' : 'primary'}
                 onClick={() => onAck(id)}
               >
-                {note.teacherOnly ? t('player.teacherConfirm') : t('player.safetyAccept')}
+                {note.teacherOnly
+                  ? t(inClass ? 'player.teacherConfirm' : 'player.adultConfirm')
+                  : t('player.safetyAccept')}
               </Button>
             )}
           </div>

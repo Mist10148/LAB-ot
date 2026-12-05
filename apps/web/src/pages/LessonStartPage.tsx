@@ -16,9 +16,17 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { PageHeader } from '@/components/ui/page'
-import { getLesson, materialById, tr, useLessonsVersion } from '@/content'
+import { catalog, getLesson, materialById, tr, useLessonsVersion } from '@/content'
 import type { Mode } from '@/content/types'
 import { createSession } from '@/features/lesson/session'
+import {
+  lessonSafety,
+  needsAdultCheck,
+  safeAlternatives,
+  saveAdultAnswer,
+  savedAdultAnswer,
+  type AdultAnswer,
+} from '@/features/lesson/adult'
 import { useAssignment } from '@/features/classroom/store'
 import { useAuth } from '@/lib/auth'
 import { useCapabilities } from '@/lib/capabilities'
@@ -51,8 +59,15 @@ export function LessonStartPage() {
   const [picked, setPicked] = useState<Mode | null>(fromFinder === 'virtual' ? 'virtual' : null)
   const [busy, setBusy] = useState(false)
   const [startError, setStartError] = useState(false)
+  const [adult, setAdult] = useState<AdultAnswer | null>(() => savedAdultAnswer(lessonId))
 
   if (!lesson) return <NotFoundCard message={t('errors.lessonNotFound')} />
+  // A student alone asks once per lesson whether an adult is there (solo mode, S2 only).
+  const askAdult = needsAdultCheck(lessonSafety(lesson, catalog), !!classId)
+  const answer = (a: AdultAnswer) => {
+    saveAdultAnswer(lesson.id, a)
+    setAdult(a)
+  }
   // The teacher's assignment can narrow the modes (P6-05); the camera decides what this phone can do.
   const modes = lesson.modes.filter(
     (m) => (m === 'virtual' || camera) && (!assignment || assignment.allowedModes.includes(m)),
@@ -179,6 +194,54 @@ export function LessonStartPage() {
             )
           })}
         </div>
+        {askAdult && (
+          <div
+            role="group"
+            aria-labelledby="adult-q"
+            className="space-y-3 rounded-2xl border-2 border-sun-400 bg-sun-50 p-4 dark:bg-sun-950/40"
+          >
+            <p id="adult-q" className="font-bold">
+              {t('adult.question')}
+            </p>
+            <p className="text-sm text-ink-muted">{t('adult.why')}</p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                variant={adult === 'yes' ? 'primary' : 'outline'}
+                aria-pressed={adult === 'yes'}
+                onClick={() => answer('yes')}
+              >
+                {t('adult.yes')}
+              </Button>
+              <Button
+                size="sm"
+                variant={adult === 'no' ? 'primary' : 'outline'}
+                aria-pressed={adult === 'no'}
+                onClick={() => answer('no')}
+              >
+                {t('adult.no')}
+              </Button>
+            </div>
+            {adult === 'yes' && <p className="text-sm">{t('adult.yesNote')}</p>}
+            {adult === 'no' && (
+              <div className="space-y-2">
+                <p className="text-sm font-semibold">{t('adult.noNote')}</p>
+                <ul className="space-y-1">
+                  {safeAlternatives(lesson, catalog).map((e) => (
+                    <li key={e.id}>
+                      <Link
+                        to={`/lessons/${e.id}`}
+                        className="text-sm font-semibold text-accent-ink underline"
+                      >
+                        {tr(e.title, locale)}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
         {startError && (
           <p role="alert" className="text-sm font-semibold text-danger">
             {t('player.saveError')}
@@ -188,7 +251,7 @@ export function LessonStartPage() {
           size="lg"
           block
           onClick={() => void start()}
-          disabled={busy || !checked || !modes.length}
+          disabled={busy || !checked || !modes.length || (askAdult && adult !== 'yes')}
         >
           <Play className="size-5" aria-hidden /> {t('lessons.start')}
         </Button>
