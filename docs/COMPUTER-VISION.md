@@ -147,12 +147,12 @@ For count rules (e.g. "3 cups"), the app takes the **median count** across the w
 
 ### 5.1 Physical setup
 
-- A printed **LAB-ot reference mat** (A4 landscape, from `/print`) lies under the row of cups. It has a white reference strip, grey check patches, circles that show where cups A–E stand, the lesson's colour chart and four corner marks. ArUco markers for locating it are task P2-12.
+- A printed **LAB-ot reference mat** (A4 landscape, from `/print`, `npm run print:export`) lies under the row of cups. It has a white reference strip, grey check patches, circles that show where cups A–E stand, the lesson's colour chart and **four ArUco markers** (IDs 4–7, 20 mm, with quiet zones) in the corners. The mat *is* the camera frame of the lesson's colour guide (`features/print/matLayout.ts`): a guide region at x = 0.43 of the frame is printed at 0.43 × 297 mm.
 - Liquids are in **clear cups** with roughly the same depth of liquid.
 
 ### 5.2 Algorithm
 
-1. **Locate the card.** As built, the camera reads fixed guide regions (`colorGuide` in the lesson, in frame coordinates) that the on-screen overlay shows; locating the mat by its ArUco markers is task P3-05.
+1. **Locate the mat.** The ArUco markers are found in the frame (`features/markers`, at most 4 wrong bits), and a homography from mat millimetres to image pixels is fitted from every visible marker's corners (two markers are enough). The white strip and each cup circle are then sampled exactly where they are on the mat, whatever the framing or tilt (`features/color/matReader.ts`); a cup outside the photo is reported, not guessed. Without the markers, the reader falls back to the fixed guide boxes on screen, which line up when the mat fills the frame. The app says which one it used ("Mat found" or "Using the guide boxes").
 2. **Sample the white patch.** Take a 20% trimmed mean of each channel over the white strip → `(Rw, Gw, Bw)`.
 3. **White-patch correction.** For each pixel in a cup region: `R' = R × 255/Rw`, and the same for G and B (clamped).
 4. **Sample the liquid.** Take the central region of each cup slot (avoiding the rim and glare), trimmed mean of the pixels.
