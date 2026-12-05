@@ -23,6 +23,26 @@
     { "id": "spoon", "materialIds": ["spoon"], "name": { "en": "Spoon", "fil": "Kutsara" }, "quantity": 1, "required": true },
     { "id": "funnel", "materialIds": ["funnel"], "name": { "en": "Funnel (or rolled paper)", "fil": "Embudo (o inirolyong papel)" }, "quantity": 1, "required": false }
   ],
+  "virtual": {
+    "$comment": "The virtual bench (LESSON-SPEC §16): a bottle with a balloon. Vinegar goes in first; tipping the baking soda in from the balloon starts the fizz and fills the balloon with carbon dioxide.",
+    "vessels": {
+      "bottle": { "item": "bottle", "balloon": true, "label": { "en": "Bottle", "fil": "Bote" } }
+    },
+    "sources": {
+      "vinegar": { "liquid": "vinegar", "pourMl": 80, "item": "cup" },
+      "balloon": { "liquid": "baking_soda_powder", "pourMl": 10, "item": "balloon" }
+    },
+    "reactions": [
+      {
+        "id": "vinegar+baking-soda",
+        "needs": ["vinegar"],
+        "adds": "baking_soda_powder",
+        "result": "fizzing_mixture",
+        "effects": ["fizz", "bubbles", "inflate"],
+        "timing": { "delayMs": 250, "durationMs": 6000, "settleMs": 2500 }
+      }
+    ]
+  },
   "predictions": [
     {
       "id": "pred-balloon",

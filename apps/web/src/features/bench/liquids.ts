@@ -79,6 +79,14 @@ export const BASE_LIQUIDS: readonly LiquidState[] = [
     source: 'Unreacted red-cabbage extract is violet-purple, about neutral (R82, R92)',
   },
   {
+    id: 'baking_soda_powder',
+    name: { en: 'Baking soda (powder)', fil: 'Baking soda (pulbos)' },
+    rgb: [246, 246, 242],
+    opacity: 1,
+    turbidity: 1,
+    source: OBSERVED,
+  },
+  {
     id: 'fizzing_mixture',
     name: { en: 'Fizzing vinegar and baking soda', fil: 'Bumubulang suka at baking soda' },
     rgb: [236, 236, 228],

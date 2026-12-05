@@ -280,6 +280,65 @@ export interface Lesson {
   kitGuide?: { item: LStr; estimatedCostPHP: number }[]
   /** Bug hunts for Challenge Mode (P7-12). */
   challenges?: Challenge[]
+  /** What the virtual bench holds and what mixes make (P8-28, LESSON-SPEC §16). */
+  virtual?: LessonVirtual
+}
+
+// ---- Virtual bench (P8-28)
+
+/** What a reaction shows while it runs. */
+export type ReactionEffect = 'fizz' | 'bubbles' | 'precipitate' | 'inflate'
+
+/** How long a reaction takes, so the benches never hard-code it (BENCH-ART §9). */
+export interface ReactionTiming {
+  /** Before anything shows (a reaction that starts a moment after the pour). */
+  delayMs: number
+  /** The colour fade, the fizz or the filling balloon. */
+  durationMs: number
+  /** Bubbles dying down, precipitate settling. */
+  settleMs: number
+}
+
+export interface VirtualVessel {
+  /** Catalog item (BENCH-ART §7): cup, jar, bottle, beaker… */
+  item: string
+  /** Label when it is not a colour-guide region (those use the region's label). */
+  label?: LStr
+  /** A balloon sits on its mouth and fills when a reaction says `inflate`. */
+  balloon?: boolean
+  /** Liquid it already holds when the lesson starts. */
+  start?: { liquid: string; ml: number }
+}
+
+export interface VirtualSource {
+  /** Liquid (or powder) state in the bench's colour table. */
+  liquid: string
+  /** How much one pour adds, mL (a teaspoon is about 5 mL). */
+  pourMl: number
+  /** Catalog item it is poured from. */
+  item: string
+}
+
+export interface VirtualReaction {
+  id: string
+  /** Liquids that must already be in the vessel (empty: none). */
+  needs: string[]
+  /** The liquid whose pour starts it. Order does not matter: needs + adds must all be in. */
+  adds: string
+  /** The liquid state the vessel shows afterwards (a colour-table label or a liquid id). */
+  result: string
+  effects: ReactionEffect[]
+  timing: ReactionTiming
+  /** Colour-table state of a solid that settles (with the `precipitate` effect). */
+  precipitate?: string
+}
+
+export interface LessonVirtual {
+  /** Pour targets, keyed by colour-guide region id (cups) or another id (`bottle`). */
+  vessels: Record<string, VirtualVessel>
+  /** What can be poured, keyed by lesson material id. */
+  sources: Record<string, VirtualSource>
+  reactions: VirtualReaction[]
 }
 
 // ---- Challenge Mode (P7-12, P7-13)

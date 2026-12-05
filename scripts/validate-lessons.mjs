@@ -77,6 +77,21 @@ for (const e of catalog.experiments) {
     err(where, 'grades must be whole numbers from 1 to 12')
 }
 
+// Liquid states in apps/web/src/features/bench/liquids.ts (BASE_LIQUIDS). A unit test
+// (liquids.test.ts) checks this list against the table, so the two can't drift.
+const BASE_LIQUIDS = new Set([
+  'water',
+  'vinegar',
+  'calamansi',
+  'baking_soda_solution',
+  'soapy_water',
+  'cabbage_extract',
+  'baking_soda_powder',
+  'fizzing_mixture',
+  'iodine',
+  'iodine_starch',
+])
+
 // ---- lessons
 const lessonDirs = readdirSync(dir).filter(
   (d) => statSync(join(dir, d)).isDirectory() && existsSync(join(dir, d, 'lesson.json')),
@@ -127,6 +142,34 @@ for (const d of lessonDirs) {
     (lesson.colorGuide?.regions ?? []).map((r) => r.id),
     'region',
   )
+
+  // Virtual bench (LESSON-SPEC §16): sources are lesson materials, liquids are known
+  // states (base liquids in features/bench/liquids.ts, or this lesson's colour bands),
+  // and a vessel with a colour region keeps the region's id.
+  if (lesson.virtual) {
+    const v = lesson.virtual
+    const known = (l) => BASE_LIQUIDS.has(l) || labels.has(l)
+    for (const [id, src] of Object.entries(v.sources)) {
+      if (!lessonMaterials.has(id)) err(where, 'virtual source ' + id + ' is not a lesson material')
+      if (!known(src.liquid))
+        err(where, 'virtual source ' + id + ' has unknown liquid ' + src.liquid)
+    }
+    for (const [id, vessel] of Object.entries(v.vessels))
+      if (vessel.start && !known(vessel.start.liquid))
+        err(where, 'virtual vessel ' + id + ' starts with unknown liquid ' + vessel.start.liquid)
+    for (const r of regions)
+      if (!v.vessels[r]) warn(where, 'colour region ' + r + ' has no virtual vessel')
+    dupes(
+      v.reactions.map((r) => r.id),
+      'reaction',
+    )
+    for (const r of v.reactions) {
+      for (const l of [...r.needs, r.adds, r.result, ...(r.precipitate ? [r.precipitate] : [])])
+        if (!known(l)) err(where, 'reaction ' + r.id + ' uses unknown liquid ' + l)
+      if (r.effects.includes('precipitate') && !r.precipitate)
+        err(where, 'reaction ' + r.id + ' has the precipitate effect but no precipitate')
+    }
+  }
 
   for (const p of lesson.predictions) {
     if (!p.options.some((o) => o.id === p.answer))

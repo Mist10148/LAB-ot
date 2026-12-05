@@ -46,6 +46,32 @@
       { "id": "cupE", "label": { "en": "E" }, "x": 0.81, "y": 0.45, "w": 0.13, "h": 0.25 }
     ]
   },
+  "virtual": {
+    "$comment": "The virtual bench (LESSON-SPEC §16): five clear cups, the extract and five liquids. The extract alone reads as the neutral band; each liquid changes it only when the extract is in the cup.",
+    "vessels": {
+      "cupA": { "item": "cup" },
+      "cupB": { "item": "cup" },
+      "cupC": { "item": "cup" },
+      "cupD": { "item": "cup" },
+      "cupE": { "item": "cup" }
+    },
+    "sources": {
+      "extract": { "liquid": "cabbage_extract", "pourMl": 45, "item": "jar" },
+      "acid1": { "liquid": "calamansi", "pourMl": 5, "item": "bottle" },
+      "acid2": { "liquid": "vinegar", "pourMl": 5, "item": "bottle" },
+      "neutral": { "liquid": "water", "pourMl": 5, "item": "bottle" },
+      "base1": { "liquid": "baking_soda_solution", "pourMl": 5, "item": "bottle" },
+      "base2": { "liquid": "soapy_water", "pourMl": 5, "item": "bottle" }
+    },
+    "reactions": [
+      { "id": "extract", "needs": [], "adds": "cabbage_extract", "result": "purple", "effects": [], "timing": { "delayMs": 0, "durationMs": 700, "settleMs": 0 } },
+      { "id": "extract+calamansi", "needs": ["cabbage_extract"], "adds": "calamansi", "result": "red_pink", "effects": [], "timing": { "delayMs": 150, "durationMs": 1200, "settleMs": 400 } },
+      { "id": "extract+vinegar", "needs": ["cabbage_extract"], "adds": "vinegar", "result": "red_pink", "effects": [], "timing": { "delayMs": 150, "durationMs": 1200, "settleMs": 400 } },
+      { "id": "extract+water", "needs": ["cabbage_extract"], "adds": "water", "result": "purple", "effects": [], "timing": { "delayMs": 0, "durationMs": 700, "settleMs": 0 } },
+      { "id": "extract+baking-soda", "needs": ["cabbage_extract"], "adds": "baking_soda_solution", "result": "blue", "effects": [], "timing": { "delayMs": 150, "durationMs": 1200, "settleMs": 400 } },
+      { "id": "extract+soap", "needs": ["cabbage_extract"], "adds": "soapy_water", "result": "blue_green", "effects": [], "timing": { "delayMs": 150, "durationMs": 1200, "settleMs": 400 } }
+    ]
+  },
   "predictions": [
     {
       "id": "pred-A",

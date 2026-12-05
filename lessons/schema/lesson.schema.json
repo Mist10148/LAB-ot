@@ -307,6 +307,79 @@
         "required": ["item", "estimatedCostPHP"],
         "properties": { "item": { "$ref": "#/definitions/lstr" }, "estimatedCostPHP": { "type": "number" } }
       }
+    },
+    "virtual": {
+      "description": "What the virtual bench holds and what each mix makes (LESSON-SPEC §16). The rules engine alone decides results; the benches only animate them.",
+      "type": "object",
+      "required": ["vessels", "sources", "reactions"],
+      "additionalProperties": false,
+      "properties": {
+        "$comment": { "type": "string" },
+        "vessels": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "required": ["item"],
+            "additionalProperties": false,
+            "properties": {
+              "item": { "enum": ["cup", "jar", "bottle", "beaker", "flask", "testTube"] },
+              "label": { "$ref": "#/definitions/lstr" },
+              "balloon": { "type": "boolean" },
+              "start": {
+                "type": "object",
+                "required": ["liquid", "ml"],
+                "additionalProperties": false,
+                "properties": { "liquid": { "type": "string" }, "ml": { "type": "number", "exclusiveMinimum": 0 } }
+              }
+            }
+          }
+        },
+        "sources": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "required": ["liquid", "pourMl", "item"],
+            "additionalProperties": false,
+            "properties": {
+              "liquid": { "type": "string" },
+              "pourMl": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+              "item": { "enum": ["cup", "jar", "bottle", "spoon", "dropper", "balloon", "beaker", "flask", "testTube"] }
+            }
+          }
+        },
+        "reactions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "needs", "adds", "result", "effects", "timing"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "needs": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+              "adds": { "type": "string" },
+              "result": { "type": "string" },
+              "effects": {
+                "type": "array",
+                "items": { "enum": ["fizz", "bubbles", "precipitate", "inflate"] },
+                "uniqueItems": true
+              },
+              "timing": {
+                "type": "object",
+                "required": ["delayMs", "durationMs", "settleMs"],
+                "additionalProperties": false,
+                "properties": {
+                  "delayMs": { "type": "integer", "minimum": 0, "maximum": 20000 },
+                  "durationMs": { "type": "integer", "minimum": 0, "maximum": 60000 },
+                  "settleMs": { "type": "integer", "minimum": 0, "maximum": 60000 }
+                }
+              },
+              "precipitate": { "type": "string" }
+            }
+          }
+        }
+      }
     }
   },
   "additionalProperties": false

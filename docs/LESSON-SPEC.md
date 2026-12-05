@@ -348,3 +348,39 @@ Rules: every `bugs[].item` is a scene item, every `answer` is one of its `option
 ```
 
 A node opens when **any** node in its `after` list is done (default: the node before it), so a unit can branch and groups choose their path. Each node may carry its own short `story`. `soon` nodes point at catalog entries without a full lesson yet and show as "coming soon".
+
+## 16. Virtual bench (`virtual`)
+
+An optional block that says what the virtual bench holds and what each mix makes ([BENCH-ART §1](BENCH-ART.md#1-the-main-rule-chemistry-and-visuals-are-separate)). The rules engine (`features/rules/reactions.ts`) reads it and alone decides every result; the 2D and 3D benches only animate the result it returns.
+
+```jsonc
+"virtual": {
+  "vessels": {                       // pour targets; a cup keeps its colour-guide region id
+    "cupA": { "item": "cup" },
+    "bottle": { "item": "bottle", "balloon": true, "label": { "en": "Bottle", "fil": "Bote" } }
+  },
+  "sources": {                       // keyed by lesson material id
+    "extract": { "liquid": "cabbage_extract", "pourMl": 45, "item": "jar" },
+    "acid1":   { "liquid": "calamansi", "pourMl": 5, "item": "bottle" }
+  },
+  "reactions": [
+    { "id": "extract+calamansi", "needs": ["cabbage_extract"], "adds": "calamansi",
+      "result": "red_pink", "effects": [],
+      "timing": { "delayMs": 150, "durationMs": 1200, "settleMs": 400 } }
+  ]
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `vessels.*.item` | A catalog item ([BENCH-ART §7](BENCH-ART.md#7-real-objects)): `cup`, `jar`, `bottle`, `beaker`, `flask` or `testTube`. Its fill line is the most a pour may fill it to: a pour that would overflow is refused ("Cup A is full"). |
+| `vessels.*.balloon` | A balloon sits on the mouth and fills when a reaction has the `inflate` effect. |
+| `vessels.*.start` | `{ liquid, ml }` already in the vessel when the lesson starts. |
+| `sources.*` | What one pour adds: a liquid state, its volume in mL (a teaspoon is about 5 mL) and the item it is poured from. |
+| `reactions[]` | Applies when every liquid in `needs` and the one in `adds` are in the vessel, **in any order**. The most specific match wins, then the reagent there is more of, then the latest pour. `result` is the state the vessel shows: a `colorTable` label or a base liquid. |
+| `effects` | Any of `fizz`, `bubbles`, `precipitate` (with `precipitate`: the state of the solid that settles) and `inflate`. They play once, when the reaction first happens. |
+| `timing` | `delayMs` before it shows, `durationMs` for the colour fade, fizz or balloon, `settleMs` for bubbles to die down and solids to settle. The benches never hard-code these. |
+
+Liquid states are the lesson's `colorTable` labels plus the base liquids in `features/bench/liquids.ts` (water, vinegar, calamansi, baking-soda solution, soapy water, red-cabbage extract, baking-soda powder, fizzing mixture, and the reference-only iodine and iodine–starch). The validator checks that sources are lesson materials and that every liquid is known; a unit test checks that every state the engine can return has a colour and a name.
+
+**Without a `virtual` block**, the engine derives one: colour-guide regions become cups, materials that are liquids become sources, and for an indicator lesson each step's `result.regions` becomes a reaction with the indicator (the indicator alone shows the `neutral` band). Colour always needs the indicator in the cup.
