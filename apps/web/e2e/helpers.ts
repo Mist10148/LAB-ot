@@ -15,7 +15,8 @@ export function trackErrors() {
     errors.set(page, list)
     page.on('pageerror', (e) => list.push(e.message))
     page.on('console', (m) => {
-      if (m.type() === 'error' && !/serviceworker|favicon|net::ERR/i.test(m.text()))
+      // A 429 is the browser's own log of an answered limit (solo-ai.e2e.ts), not a bug.
+      if (m.type() === 'error' && !/serviceworker|favicon|net::ERR|status of 429/i.test(m.text()))
         list.push(m.text())
     })
   })
@@ -31,23 +32,37 @@ export function trackErrors() {
  * at random, when many WebGL tests ran at once). The notice itself is tested on its own
  * (app.e2e.ts), which navigates without this helper.
  */
-export async function open(page: Page, path: string, opts: { bench3d?: boolean } = {}) {
-  await page.addInitScript((bench3d) => {
-    const raw = localStorage.getItem('sinag-settings')
-    const saved = raw ? JSON.parse(raw) : { state: {}, version: 2 }
-    let changed = false
-    if (!saved.state?.privacyAccepted) {
-      saved.state = { ...saved.state, privacyAccepted: true }
-      changed = true
-    }
-    // A test that needs the 3D bench asks for it: Auto picks 2D on a machine it takes for
-    // a low-end phone (a 2-core CI runner, B-123). Set once, so a test can still switch.
-    if (bench3d && saved.state.benchView === undefined) {
-      saved.state.benchView = '3d'
-      changed = true
-    }
-    if (changed) localStorage.setItem('sinag-settings', JSON.stringify(saved))
-  }, !!opts.bench3d)
+export async function open(
+  page: Page,
+  path: string,
+  opts: { bench3d?: boolean; adultAsked?: boolean } = {},
+) {
+  await page.addInitScript(
+    ({ bench3d, adultAsked }) => {
+      const raw = localStorage.getItem('sinag-settings')
+      const saved = raw ? JSON.parse(raw) : { state: {}, version: 2 }
+      let changed = false
+      if (!saved.state?.privacyAccepted) {
+        saved.state = { ...saved.state, privacyAccepted: true }
+        changed = true
+      }
+      // A test that needs the 3D bench asks for it: Auto picks 2D on a machine it takes for
+      // a low-end phone (a 2-core CI runner, B-123). Set once, so a test can still switch.
+      if (bench3d && saved.state.benchView === undefined) {
+        saved.state.benchView = '3d'
+        changed = true
+      }
+      if (changed) localStorage.setItem('sinag-settings', JSON.stringify(saved))
+      // A student alone is asked once per S2 lesson whether an adult is there (solo mode):
+      // answered "yes" up front, like the privacy notice; adult.e2e.ts tests the question.
+      if (!adultAsked && !localStorage.getItem('sinag-adult-check'))
+        localStorage.setItem(
+          'sinag-adult-check',
+          JSON.stringify({ 'red-cabbage-ph': 'yes', 'starch-iodine-test': 'yes' }),
+        )
+    },
+    { bench3d: !!opts.bench3d, adultAsked: !!opts.adultAsked },
+  )
   await page.goto(path)
 }
 

@@ -29,9 +29,25 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, channel },
     },
   ],
-  webServer: {
-    command: 'npx vite preview --port 4173 --strictPort',
-    url: 'http://localhost:4173',
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: [
+    {
+      command: 'npx vite preview --port 4173 --strictPort',
+      url: 'http://localhost:4173',
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      // A second build that knows a (fake) Supabase project, for the solo-mode AI test:
+      // the test answers every Supabase request itself (page.route), so nothing leaves the
+      // machine. The production build in dist/ stays without a project.
+      command:
+        'npx vite build --mode e2e --outDir dist-e2e --emptyOutDir && npx vite preview --outDir dist-e2e --port 4174 --strictPort --bypass-lock',
+      url: 'http://localhost:4174',
+      env: {
+        VITE_SUPABASE_URL: 'https://e2e-mock.supabase.co',
+        VITE_SUPABASE_ANON_KEY: 'e2e-mock-public-key',
+      },
+      reuseExistingServer: !process.env.CI,
+      timeout: 300_000,
+    },
+  ],
 })
