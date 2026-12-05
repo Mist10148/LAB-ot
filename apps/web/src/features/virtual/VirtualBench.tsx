@@ -4,7 +4,7 @@
  * available, otherwise a plain 3D view with orbit controls (fallback chain, ARCHITECTURE §6).
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, useFrame, type ThreeEvent } from '@react-three/fiber'
 import { Html, OrbitControls } from '@react-three/drei'
 import {
   createXRStore,
@@ -72,7 +72,7 @@ function Cup({
   onClick: () => void
 }) {
   return (
-    <group position={[x, 0, 0]} onClick={onClick}>
+    <group position={[x, 0, 0]} onClick={(e) => isTap(e) && onClick()}>
       <mesh position={[0, 0.04, 0]}>
         <cylinderGeometry args={[0.034, 0.028, 0.08, 32, 1, true]} />
         <meshPhysicalMaterial
@@ -124,6 +124,13 @@ function Balloon({ inflated }: { inflated: boolean }) {
     </group>
   )
 }
+
+/**
+ * R3F fires onClick even after the pointer moved, so an orbit drag that ends over a cup
+ * also poured (B-103). Only a press that stayed still (a few px) counts as a tap.
+ */
+const TAP_SLOP_PX = 6
+const isTap = (e: ThreeEvent<MouseEvent>) => e.delta <= TAP_SLOP_PX
 
 const m4 = new Matrix4()
 const v3 = new Vector3()
@@ -295,7 +302,7 @@ export function VirtualBench({
           />
         ))}
         {balloon && (
-          <group onClick={() => interactive && pour(null)}>
+          <group onClick={(e) => interactive && isTap(e) && pour(null)}>
             <Balloon inflated={balloon.inflated} />
           </group>
         )}
