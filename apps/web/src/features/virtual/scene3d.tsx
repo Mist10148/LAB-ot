@@ -454,10 +454,16 @@ export function BenchScene({
   // Tests drive the 3D bench by item position (navigator.webdriver is set by Playwright).
   const camera = useThree((s) => s.camera)
   const gl = useThree((s) => s.gl)
+  const frames = useRef(0)
+  useFrame(() => {
+    frames.current++
+  })
   useEffect(() => {
     if (!navigator.webdriver) return
     const w = window as unknown as { __bench3d?: unknown }
     w.__bench3d = {
+      /** Frames the scene has rendered (the frame-rate check counts real renders). */
+      frames: () => frames.current,
       /** Screen point above an item: a vessel's mouth, a source's middle; `lift` in mm. */
       screen(id: string, lift = 0) {
         const p = place.get(id)
