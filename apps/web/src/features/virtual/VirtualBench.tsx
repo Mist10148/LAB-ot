@@ -88,7 +88,10 @@ function Placement({
   const [surface, setSurface] = useState(false)
   const surfaceRef = useRef(false)
   const placedRef = useRef(false)
-  const overlayRef = useRef<HTMLDivElement>(null)
+  // XRDomOverlay renders its div in a separate React root after this component's effects
+  // have run, so a plain ref is still null there: a callback ref attaches the listener
+  // when the div really exists (B-110).
+  const [overlayEl, setOverlayEl] = useState<HTMLDivElement | null>(null)
   placedRef.current = placed
   // Leaving AR puts the tray back at the origin, upright and full size, for the 3D view.
   useEffect(() => {
@@ -101,11 +104,11 @@ function Placement({
     ref.current?.rotation.set(0, 0, 0)
   }, [session])
   useEffect(() => {
-    const overlay = overlayRef.current
+    if (!overlayEl) return
     const stopSelect = (event: Event) => event.preventDefault()
-    overlay?.addEventListener('beforexrselect', stopSelect)
-    return () => overlay?.removeEventListener('beforexrselect', stopSelect)
-  }, [session])
+    overlayEl.addEventListener('beforexrselect', stopSelect)
+    return () => overlayEl.removeEventListener('beforexrselect', stopSelect)
+  }, [overlayEl])
   useXRHitTest(
     (results, getWorldMatrix) => {
       if (!session || placedRef.current || !ref.current) return
@@ -210,6 +213,9 @@ function Placement({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reads the latest state through refs
     [],
   )
+  // A session that ends with a finger down never sends its pointerup: forget the touch
+  // so the next session's first finger is not taken for a second one (B-110).
+  useEffect(() => () => tracker.cancel(), [session, tracker])
   const onDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     e.currentTarget.setPointerCapture?.(e.pointerId)
     const g = ref.current
@@ -243,7 +249,7 @@ function Placement({
       </group>
       {session && (
         <XRDomOverlay
-          ref={overlayRef}
+          ref={setOverlayEl}
           style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
         >
           <div
