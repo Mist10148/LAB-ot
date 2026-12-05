@@ -1,5 +1,4 @@
 import { AlertOctagon, CheckCircle2, CircleHelp, Lightbulb, XCircle } from 'lucide-react'
-import { motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { tr } from '@/content'
@@ -57,12 +56,10 @@ export function CheckFeedback({
   const shown = list.slice(0, hintIndex)
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
+    <div
       role="status"
       aria-live="assertive"
-      className={cn('space-y-2 rounded-2xl border-2 p-4', s.cls)}
+      className={cn('animate-rise space-y-2 rounded-2xl border-2 p-4', s.cls)}
     >
       <p className={cn('flex items-center gap-2 text-lg font-extrabold', s.color)}>
         <s.Icon className="size-7" aria-hidden /> {t(s.key)}
@@ -85,6 +82,6 @@ export function CheckFeedback({
           <Lightbulb className="size-4" /> {t('player.hint')}
         </Button>
       )}
-    </motion.div>
+    </div>
   )
 }

@@ -35,6 +35,9 @@ const LAB_MODEL_HASH = createHash('sha256')
   .digest('hex')
   .slice(0, 8)
 
+/** node_modules packages (module ids use forward slashes on every OS). */
+const vendor = (names: string) => new RegExp(`node_modules/(${names})/`)
+
 export default defineConfig({
   define: {
     __ORT_VERSION__: JSON.stringify(ORT_VERSION),
@@ -113,16 +116,19 @@ export default defineConfig({
   },
   worker: { format: 'es' },
   build: {
-    rollupOptions: {
+    rolldownOptions: {
       output: {
         // Long-lived vendor chunks: an app update does not re-download the framework (P8-07).
-        manualChunks(id: string) {
-          if (!id.includes('node_modules')) return undefined
-          if (/node_modules\/(react|react-dom|react-router|scheduler)\//.test(id)) return 'react'
-          if (/node_modules\/(framer-motion|motion-dom|motion-utils)\//.test(id)) return 'motion'
-          if (/node_modules\/(dexie|dexie-react-hooks)\//.test(id)) return 'dexie'
-          if (/node_modules\/(i18next|react-i18next)\//.test(id)) return 'i18n'
-          return undefined
+        // React has the highest priority: with the old manualChunks, react and its JSX
+        // runtime were pulled into the dexie and motion chunks as dependencies, so the
+        // animation library loaded at start-up on every page.
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: vendor('react|react-dom|react-router|scheduler'), priority: 40 },
+            { name: 'i18n', test: vendor('i18next|react-i18next'), priority: 30 },
+            { name: 'dexie', test: vendor('dexie|dexie-react-hooks'), priority: 20 },
+            { name: 'motion', test: vendor('framer-motion|motion-dom|motion-utils'), priority: 10 },
+          ],
         },
       },
     },

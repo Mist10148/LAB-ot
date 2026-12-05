@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
-import { motion } from 'framer-motion'
+import { MotionConfig, motion } from 'framer-motion'
 import { Palette, Star, TrendingUp } from 'lucide-react'
 import { NotFoundCard } from '@/components/NotFoundCard'
 import { Badge } from '@/components/ui/badge'
@@ -17,7 +17,8 @@ import {
   useQuestChoices,
   withQuestBonus,
 } from '@/features/challenge/useChallenge'
-import { Medal, SunBurst } from '@/features/challenge/ui'
+import { SunBurst } from '@/features/challenge/SunBurst'
+import { Medal } from '@/features/challenge/ui'
 import { db } from '@/lib/db'
 import { flags } from '@/lib/flags'
 import { useSettings } from '@/lib/settings'
@@ -64,133 +65,138 @@ export function SummaryPage() {
   if (!session || !lesson || !score) return <NotFoundCard message={t('errors.sessionNotFound')} />
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <section className="bg-sinag relative overflow-hidden rounded-3xl px-6 py-10 text-center text-white shadow-lift">
-        <SunBurst />
-        <div className="relative space-y-2">
-          <motion.h1
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="text-3xl font-extrabold sm:text-4xl"
-          >
-            {t('summary.title')}
-          </motion.h1>
-          <p className="text-white/85">{tr(lesson.title, locale)}</p>
-          <ul className="flex flex-wrap justify-center gap-2 pt-3" aria-label={t('summary.stars')}>
-            {score.stars.map((s, i) => (
-              <motion.li
-                key={s}
-                initial={{ y: 12, opacity: 0, scale: 0.8 }}
-                animate={{ y: 0, opacity: 1, scale: 1 }}
-                transition={{ delay: 0.3 + 0.15 * i }}
-                className="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-sm font-semibold"
-              >
-                <Star className="size-5 fill-sun-300 text-sun-300" aria-hidden />{' '}
-                {t(`summary.star_${s}`)}
-              </motion.li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <div className="grid items-start gap-4 md:grid-cols-2">
-        {flags.challenge && gain && (
-          <Card className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="font-bold">{t('challenge.yourProgress')}</h2>
-              <Badge tone="sun" className="text-sm">
-                {t('challenge.gained', { n: gain.points })}
-              </Badge>
-            </div>
-            {gain.levelUp && (
-              <p className="flex items-center gap-2 rounded-2xl bg-sun-50 p-3 font-semibold text-sun-700 dark:bg-sun-700/15 dark:text-sun-200">
-                <TrendingUp className="size-5" aria-hidden />
-                {t('challenge.levelUp', { level: t(`challenge.level_${gain.levelUp}`) })}
-              </p>
-            )}
-            {gain.tiers.length > 0 && (
-              <ul className="space-y-2">
-                {gain.tiers.map(({ skill, tier }) => (
-                  <motion.li
-                    key={skill}
-                    initial={{ scale: 0.9, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    className="flex items-center gap-3"
-                  >
-                    <Medal skill={skill} tier={tier} size="sm" />
-                    <span className="text-sm font-semibold">
-                      {t('challenge.newMedal', {
-                        skill: t(`challenge.skill_${skill}`),
-                        tier: t(`challenge.tier_${tier}`),
-                      })}
-                    </span>
-                  </motion.li>
-                ))}
-              </ul>
-            )}
-            {gain.colors.length > 0 && (
-              <div className="space-y-2">
-                <p className="flex items-center gap-2 text-sm font-semibold">
-                  <Palette className="size-4 text-accent-ink" aria-hidden />{' '}
-                  {t('challenge.newColors')}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {gain.colors.map((label) => {
-                    const band = lesson.colorTable?.find((b) => b.label === label)
-                    return (
-                      <span
-                        key={label}
-                        className="flex items-center gap-1.5 rounded-full bg-surface-2 py-1 pl-1 pr-3 text-xs font-semibold"
-                      >
-                        <span
-                          className="size-5 rounded-full"
-                          style={band ? { background: `rgb(${band.rgb.join(' ')})` } : undefined}
-                          aria-hidden
-                        />
-                        {band ? tr(band.name, locale) : label}
-                      </span>
-                    )
-                  })}
-                </div>
-              </div>
-            )}
-          </Card>
-        )}
-
-        <Card className="space-y-3">
-          <div className="flex items-baseline justify-between">
-            <h2 className="font-bold">{t('summary.score')}</h2>
-            <p className="text-3xl font-extrabold text-accent-ink">{formatTotal(score.total)}</p>
+    <MotionConfig reducedMotion="user">
+      <div className="mx-auto max-w-4xl space-y-6">
+        <section className="bg-sinag relative overflow-hidden rounded-3xl px-6 py-10 text-center text-white shadow-lift">
+          <SunBurst />
+          <div className="relative space-y-2">
+            <motion.h1
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              className="text-3xl font-extrabold sm:text-4xl"
+            >
+              {t('summary.title')}
+            </motion.h1>
+            <p className="text-white/85">{tr(lesson.title, locale)}</p>
+            <ul
+              className="flex flex-wrap justify-center gap-2 pt-3"
+              aria-label={t('summary.stars')}
+            >
+              {score.stars.map((s, i) => (
+                <motion.li
+                  key={s}
+                  initial={{ y: 12, opacity: 0, scale: 0.8 }}
+                  animate={{ y: 0, opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.3 + 0.15 * i }}
+                  className="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-sm font-semibold"
+                >
+                  <Star className="size-5 fill-sun-300 text-sun-300" aria-hidden />{' '}
+                  {t(`summary.star_${s}`)}
+                </motion.li>
+              ))}
+            </ul>
           </div>
-          <p className="font-semibold">{t(`summary.level_${score.level}`)}</p>
-          {CRITERIA.map((c) => (
-            <div key={c.id} className="space-y-1">
-              <div className="flex justify-between text-sm">
-                <span>{t(`summary.criteria_${c.id}`)}</span>
-                <span className="font-semibold">
-                  {score.criteria[c.id]} / {c.max}
-                </span>
-              </div>
-              <Progress
-                value={(score.criteria[c.id] / c.max) * 100}
-                label={t(`summary.criteria_${c.id}`)}
-              />
-            </div>
-          ))}
-        </Card>
-      </div>
+        </section>
 
-      <div className="flex flex-col gap-2 sm:flex-row">
-        {flags.challenge && (
-          <ButtonLink to="/missions" size="lg" block className="sm:flex-1">
-            {t('challenge.next')}
+        <div className="grid items-start gap-4 md:grid-cols-2">
+          {flags.challenge && gain && (
+            <Card className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="font-bold">{t('challenge.yourProgress')}</h2>
+                <Badge tone="sun" className="text-sm">
+                  {t('challenge.gained', { n: gain.points })}
+                </Badge>
+              </div>
+              {gain.levelUp && (
+                <p className="flex items-center gap-2 rounded-2xl bg-sun-50 p-3 font-semibold text-sun-700 dark:bg-sun-700/15 dark:text-sun-200">
+                  <TrendingUp className="size-5" aria-hidden />
+                  {t('challenge.levelUp', { level: t(`challenge.level_${gain.levelUp}`) })}
+                </p>
+              )}
+              {gain.tiers.length > 0 && (
+                <ul className="space-y-2">
+                  {gain.tiers.map(({ skill, tier }) => (
+                    <motion.li
+                      key={skill}
+                      initial={{ scale: 0.9, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      className="flex items-center gap-3"
+                    >
+                      <Medal skill={skill} tier={tier} size="sm" />
+                      <span className="text-sm font-semibold">
+                        {t('challenge.newMedal', {
+                          skill: t(`challenge.skill_${skill}`),
+                          tier: t(`challenge.tier_${tier}`),
+                        })}
+                      </span>
+                    </motion.li>
+                  ))}
+                </ul>
+              )}
+              {gain.colors.length > 0 && (
+                <div className="space-y-2">
+                  <p className="flex items-center gap-2 text-sm font-semibold">
+                    <Palette className="size-4 text-accent-ink" aria-hidden />{' '}
+                    {t('challenge.newColors')}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {gain.colors.map((label) => {
+                      const band = lesson.colorTable?.find((b) => b.label === label)
+                      return (
+                        <span
+                          key={label}
+                          className="flex items-center gap-1.5 rounded-full bg-surface-2 py-1 pl-1 pr-3 text-xs font-semibold"
+                        >
+                          <span
+                            className="size-5 rounded-full"
+                            style={band ? { background: `rgb(${band.rgb.join(' ')})` } : undefined}
+                            aria-hidden
+                          />
+                          {band ? tr(band.name, locale) : label}
+                        </span>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
+            </Card>
+          )}
+
+          <Card className="space-y-3">
+            <div className="flex items-baseline justify-between">
+              <h2 className="font-bold">{t('summary.score')}</h2>
+              <p className="text-3xl font-extrabold text-accent-ink">{formatTotal(score.total)}</p>
+            </div>
+            <p className="font-semibold">{t(`summary.level_${score.level}`)}</p>
+            {CRITERIA.map((c) => (
+              <div key={c.id} className="space-y-1">
+                <div className="flex justify-between text-sm">
+                  <span>{t(`summary.criteria_${c.id}`)}</span>
+                  <span className="font-semibold">
+                    {score.criteria[c.id]} / {c.max}
+                  </span>
+                </div>
+                <Progress
+                  value={(score.criteria[c.id] / c.max) * 100}
+                  label={t(`summary.criteria_${c.id}`)}
+                />
+              </div>
+            ))}
+          </Card>
+        </div>
+
+        <div className="flex flex-col gap-2 sm:flex-row">
+          {flags.challenge && (
+            <ButtonLink to="/missions" size="lg" block className="sm:flex-1">
+              {t('challenge.next')}
+            </ButtonLink>
+          )}
+          <ButtonLink to="/" size="lg" variant="outline" block className="sm:flex-1">
+            {t('summary.home')}
           </ButtonLink>
-        )}
-        <ButtonLink to="/" size="lg" variant="outline" block className="sm:flex-1">
-          {t('summary.home')}
-        </ButtonLink>
+        </div>
       </div>
-    </div>
+    </MotionConfig>
   )
 }
 

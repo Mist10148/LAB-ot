@@ -1,11 +1,11 @@
 # Vendored: js-aruco2 (detector only)
 
-| | |
-|---|---|
+|          |                                                                                                                               |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | Upstream | [js-aruco2](https://github.com/damianofalcioni/js-aruco2) 2.0.0 (npm), by Damiano Falcioni, based on js-aruco by Juan Mellado |
-| Files | `aruco.js`, `cv.js` (marker dictionary, detector and the image routines it needs) |
-| Licence | MIT (see `LICENSE.txt`, which also carries the ArUco and OpenCV notices the code is derived from) |
-| Used by | Paper Mode sheet rendering and scanning (`src/features/paper/`) |
+| Files    | `aruco.js`, `cv.js` (marker dictionary, detector and the image routines it needs)                                             |
+| Licence  | MIT (see `LICENSE.txt`, which also carries the ArUco and OpenCV notices the code is derived from)                             |
+| Used by  | Paper Mode sheet rendering and scanning (`src/features/paper/`)                                                               |
 
 ## Why vendored
 

@@ -8,13 +8,16 @@ import { HomePage } from '@/pages/HomePage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { LessonsPage } from '@/pages/LessonsPage'
 import { LessonStartPage } from '@/pages/LessonStartPage'
-import { SummaryPage } from '@/pages/SummaryPage'
 import { JoinPage } from '@/pages/JoinPage'
 import { KitGuidePage } from '@/pages/KitGuidePage'
 import { PrintPage } from '@/pages/PrintPage'
 import { flags } from '@/lib/flags'
 
 // Heavy pages (camera/ONNX, three.js, charts) are code-split.
+// The summary is the only eager-route user of the animation library: lazy keeps it off start-up.
+const SummaryPage = lazy(
+  lazyRetry(() => import('@/pages/SummaryPage').then((m) => ({ default: m.SummaryPage }))),
+)
 const FinderPage = lazy(
   lazyRetry(() => import('@/pages/FinderPage').then((m) => ({ default: m.FinderPage }))),
 )
@@ -70,7 +73,7 @@ export const router = createBrowserRouter([
         ? [{ path: 'lessons/:lessonId/paper', element: page(<PaperModePage />) }]
         : []),
       { path: 'play/:sessionId', element: page(<PlayerPage />) },
-      { path: 'summary/:sessionId', element: <SummaryPage /> },
+      { path: 'summary/:sessionId', element: page(<SummaryPage />) },
       ...(flags.challenge
         ? [
             { path: 'missions', element: page(<MissionsPage />) },
