@@ -213,7 +213,7 @@ db.version(3).stores({
 })
 ```
 
-- **Settings** (language, theme, group name, hint level, privacy notice) are small and read at start-up, so they live in `localStorage` (`sinag-settings`).
+- **Settings** (language, theme, group name, hint level, privacy notice, and since v2 `graphics`, `benchView` and `arInteraction`) are small and read at start-up, so they live in `localStorage` (`sinag-settings`, persist version 2). `migrateSettings` fills the v2 defaults for older saves and still turns a saved Hiligaynon choice into Filipino.
 - **Classroom data** (the class's assignments and goal snapshot) is cached in `localStorage` (`sinag-classroom`) so assigned lessons and the lantern work offline.
 - **Built-in lessons** are bundled into the app and precached by the service worker; they are not copied into Dexie.
 - **Challenge Mode** keeps no store of its own: points, medals and science days are computed from `sessions` and `events`. Bug-hunt events use the session id `challenge:<lesson>:<challenge>` and are never queued in `outbox`.

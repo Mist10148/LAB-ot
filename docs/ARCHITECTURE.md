@@ -343,6 +343,16 @@ The virtual bench always works: each level falls back to the next one.
 | 4 | **Interactive 2D bench** (SVG side view: drag-and-tilt or tap to pour) | No WebGL 2 (three.js 0.187 needs it), the Low graphics preset, the user's choice, or a 3D failure at run time | Built (P8-14 to P8-16) |
 | – | **Marker-anchored AR** with a printed ArUco mat | No WebXR but a camera | Planned (P5-04), not built |
 
+**Graphics and touch settings** (`lib/settings.ts` v2, `lib/graphics.ts`, Settings › Graphics):
+
+| Setting | Values | Effect |
+|---------|--------|--------|
+| `graphics.preset` | Auto · Low · Medium · High · Custom | `resolveGraphics(settings, device, perfCap)` gives the canvas pixel ratio, antialiasing, glass (physical or plain), segments (12/24/32), 3D labels and frame loop. Low is the compatibility mode (pixel ratio 1, no antialiasing, plain glass, 12 segments, no 3D labels, suggests 2D). Auto picks a tier from `deviceMemory`, `hardwareConcurrency`, WebGL 2 and screen size; drei's `PerformanceMonitor` lowers it for the session while the frame rate stays under ~30, never raising it mid-lesson. Changing an advanced toggle switches to Custom. |
+| `benchView` | Auto · 2D · 3D | Which bench to show (see the rules below). |
+| `arInteraction` | Direct · Buttons only · View only | Direct: drag and tilt bottles to pour, tap-to-pour, and in AR slide/pinch/twist the tray (camera overlay: move/resize/turn the setup). Buttons only: the source radio and "Pour into …" buttons. View only: no pour controls and the scene ignores taps (teacher demos). Also selectable on the bench and in the AR overlay. |
+
+The 3D bench renders on demand (`frameloop="demand"`): animations ask for frames only while they move, and an immersive AR session renders every frame. In AR every overlay touch goes to one gesture layer (`beforexrselect` stays blocked), which raycasts taps and drives the same bottle-drag logic as the mouse; `GestureTracker` tells taps from drags so a gesture never pours. "Move tray" in the AR panel lets the tray follow the surface again.
+
 How the bench is chosen (`features/virtual/Bench.tsx`, `lib/graphics.ts` `chooseBenchView`):
 
 - `capabilities.webgl` is a WebGL 2 probe on throwaway canvases (webgl2, then webgl, then experimental-webgl; each context is released at once). Without WebGL 2 the 2D bench is used whatever the setting.
@@ -383,7 +393,7 @@ AR **labels** in Improvised mode do not need WebXR. They are 2D boxes drawn over
 | Store | Contents |
 |-------|----------|
 | Dexie `sinag-lab` | `sessions`, `events`, `outbox` (v1); `deadletter` (v2); custom `lessons` (v3) |
-| localStorage | `sinag-settings` (language, group name, grade, class code, hint level, theme), `sinag-classroom` (assignments, goal), `sinag-finder` (manual inventory, first-seen materials), `sinag-quests` (accepted weekly quests) |
+| localStorage | `sinag-settings` v2 (language, group name, grade, class code, hint level, theme, graphics, bench view, touch controls), `sinag-classroom` (assignments, goal), `sinag-finder` (manual inventory, first-seen materials), `sinag-quests` (accepted weekly quests) |
 | Postgres | `teachers`, `classes`, `groups`, `assignments`, `sessions`, `events`, `class_goals`, `join_attempts`, `ai_usage` (and a reserved, unused `lessons` table); RPCs `join_class`, `create_class`, `class_goal_progress` |
 
 Full schema and policies: [DATA-MODEL](DATA-MODEL.md).
@@ -482,7 +492,8 @@ sinag-lab/
 │        │  ├─ rules/          # rule engine, hazards
 │        │  └─ virtual/        # 3D / WebXR bench
 │        ├─ i18n/locales/      # en, fil
-│        ├─ lib/               # supabase, auth, dexie db, sync, settings, flags, capabilities, speech
+│        ├─ lib/               # supabase, auth, dexie db, sync, settings, flags, capabilities, speech,
+│        │                     #   graphics (quality tiers), gestures (pinch/twist/tap), motion
 │        └─ pages/             # one file per route
 ├─ supabase/
 │  ├─ migrations/              # schema, RLS, security fixes, realtime, scoring integrity
