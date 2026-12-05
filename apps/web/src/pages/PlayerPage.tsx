@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { lazyRetry } from '@/app/lazyRetry'
 import { useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, ArrowRight, Bot, LogOut, ScanEye } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Bot, ChevronLeft, ScanEye } from 'lucide-react'
 import { NotFoundCard } from '@/components/NotFoundCard'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
@@ -370,7 +370,7 @@ export function PlayerPage() {
       <div className={cn('flex items-center gap-3', !hasMedia && 'mx-auto max-w-3xl')}>
         {/* Back to the lesson page, where the students can pick another mode. */}
         <Button variant="ghost" size="sm" onClick={() => navigate(`/lessons/${lesson.id}`)}>
-          <LogOut className="size-5" aria-hidden />
+          <ArrowLeft className="size-5" aria-hidden />
           <span className="max-sm:sr-only">{t('player.leaveShort')}</span>
           <span className="sr-only">: {tr(lesson.title, locale)}</span>
         </Button>
@@ -611,14 +611,13 @@ export function PlayerPage() {
         <div
           className={cn('mx-auto flex items-center gap-2', hasMedia ? 'max-w-6xl' : 'max-w-3xl')}
         >
-          <Button
-            variant="ghost"
-            onClick={actions.back}
-            disabled={progress.stepIndex === 0}
-            aria-label={t('player.back')}
-          >
-            <ArrowLeft className="size-5" />
-          </Button>
+          {/* Previous step: hidden on the first step, where there is nothing to go back to. */}
+          {progress.stepIndex > 0 && (
+            <Button variant="ghost" onClick={actions.back}>
+              <ChevronLeft className="size-5" aria-hidden />
+              <span className="max-sm:sr-only">{t('player.back')}</span>
+            </Button>
+          )}
           <Button
             variant="outline"
             onClick={() => setAiOpen(true)}

@@ -40,6 +40,20 @@ test('virtual lesson: start and check the first step', async ({ page }, info) =>
   await page.screenshot({ path: info.outputPath('player.png') })
 })
 
+test('lesson player: no back button on the first step, and Leave returns to the lesson', async ({
+  page,
+}) => {
+  await open(page, '/lessons/red-cabbage-ph')
+  await page.getByRole('radio', { name: /Virtual/ }).click()
+  await page.getByRole('button', { name: 'Start' }).click()
+  await expect(page.getByRole('heading', { name: 'Set up five cups' })).toBeVisible()
+  // Nothing to go back to on step 1, so no inactive arrow is shown.
+  await expect(page.getByRole('button', { name: 'Previous step' })).toHaveCount(0)
+  await page.getByRole('button', { name: /^Leave/ }).click()
+  await expect(page).toHaveURL(/\/lessons\/red-cabbage-ph$/)
+  await expect(page.getByRole('heading', { name: /Red Cabbage/ })).toBeVisible()
+})
+
 test('shows a useful message when an AR session cannot start', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'xr', {
