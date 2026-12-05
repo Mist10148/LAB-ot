@@ -155,3 +155,15 @@ Notes:
 | R86 | Health Canada. Use household chemicals safely (never mix cleaning products; read labels; keep products in original containers) | https://www.canada.ca/en/health-canada/services/home-safety/household-chemical-safety.html |
 | R87 | Missouri Poison Center. Some things just don't mix (hydrogen peroxide + vinegar → peracetic acid; bleach + rubbing alcohol → chloroform) | https://missouripoisoncenter.org/some-things-just-dont-mix/ |
 | R88 | Nixon, M., Outlaw, F., & Leung, T. S. (2020). Accurate device-independent colorimetric measurements using smartphones. *PLOS ONE*, 15(3), e0230561. On white-reference and calibration approaches for phone colour readings | https://pmc.ncbi.nlm.nih.gov/articles/PMC7098568/ |
+
+## L. Bench art: real sizes, colours and rendering
+
+| ID | Source | URL |
+|----|--------|-----|
+| R92 | University of Warwick, Department of Chemistry outreach: red cabbage pH indicator experiment instructions (colour ranges) | https://warwick.ac.uk/fac/sci/chemistry/outreach/primary/cabbageindicator/cabbage_ph_indicator_experiment_instructions.pdf |
+| R93 | Royal Society of Chemistry, Education: red cabbage pH indicator practical | https://edu.rsc.org/download?ac=512305 |
+| R94 | Machado, G. M., Oliveira, M. M., & Fernandes, L. A. F. (2009). A physiologically-based model for simulation of color vision deficiency. *IEEE TVCG*, 15(6), 1291–1298 | https://doi.org/10.1109/TVCG.2009.113 |
+| R95 | Retail specifications of 9 oz clear PET squat cold cups (Ø 95.3 mm top, Ø 57.2 mm base, 73 mm high), used for the bench cup | https://www.webstaurantstore.com/dart-solo-ultraclear-tp9r-9-oz-clear-pet-plastic-squat-cold-cup-50-pack/999TP9R.html |
+| R96 | three.js documentation: MeshPhysicalMaterial (transmission, thickness, ior), LatheGeometry, tone mapping and colour management | https://threejs.org/docs/ |
+| R97 | W3C WebXR Lighting Estimation API Level 1 (working draft) and three.js `XREstimatedLight` | https://www.w3.org/TR/webxr-lighting-estimation-1/ |
+| R98 | W3C WAI-ARIA Authoring Practices: radio group pattern (one tab stop, arrow keys) | https://www.w3.org/WAI/ARIA/apg/patterns/radio/ |

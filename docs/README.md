@@ -17,6 +17,7 @@ If you are new to the project, read the documents in the order below.
 | 5 | [LESSON-SPEC.md](LESSON-SPEC.md) | How is a lesson (experiment) described in data? | Developers, content writers |
 | 6 | [modules/red-cabbage-ph.md](modules/red-cabbage-ph.md) | The first full experiment module | Content writers, developers, teachers |
 | 7 | [modules/simple-circuits.md](modules/simple-circuits.md) | The simple-circuits module (built, with a DC solver and circuit board); all seven built lessons are listed in [EXPERIMENT-CATALOG](EXPERIMENT-CATALOG.md) | Content writers, developers |
+| 7a | [BENCH-ART.md](BENCH-ART.md) | How every bench item looks and behaves in 2D and 3D: real sizes, colours, light, labels | Developers, designers |
 | 8 | [COMPUTER-VISION.md](COMPUTER-VISION.md) | How the camera recognizes materials and reads colors | CV/ML developers |
 | 9 | [AI-LAB-GUIDE.md](AI-LAB-GUIDE.md) | How the AI Lab Guide works, what it sees, and its guardrails | AI/backend developers, content writers |
 | 10 | [ASSESSMENT.md](ASSESSMENT.md) | How student process is recorded and scored | Developers, teachers |

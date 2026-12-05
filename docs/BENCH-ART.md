@@ -1,0 +1,149 @@
+# Bench Art Guide
+
+How every item on the virtual bench looks and behaves, in 2D and 3D. Read it before you add an item, a liquid state or an effect. The bench must look like one tidy, well-made educational app, never like placeholder shapes.
+
+> Related: [ARCHITECTURE §7](ARCHITECTURE.md#7-ar-and-3d-strategy-fallback-chain) · [plan: bench art (Step 1)](plans/bench-art-step1.md) · [LESSON-SPEC §16](LESSON-SPEC.md#16-virtual-bench-virtual) · [TESTING](TESTING-AND-EVALUATION.md)
+
+---
+
+## 1. The main rule: chemistry and visuals are separate
+
+```mermaid
+flowchart LR
+    U[Pour: drag, tilt, tap or button] --> I[interaction.ts<br/>pour zones, levels, collisions]
+    I -->|requestPour| E[reactions.ts<br/>the rules engine]
+    E -->|BenchEvent: state, volume, effects, timing| P[PlayerPage<br/>progress + colour checks]
+    P --> B2[2D bench: animates]
+    P --> B3[3D bench: animates]
+```
+
+- **The rules engine alone decides what a mix produces** (`features/rules/reactions.ts`, driven by the lesson's `virtual` block). It returns the new contents, the liquid state, the effects (fizz, bubbles, precipitate, inflate) and their timing.
+- **Both benches only animate the engine's result.** They never decide a colour, a level or a reaction, and they never show a result the engine didn't return. Colours come from the shared liquid table (`features/bench/liquids.ts`); sizes come from the shared item catalog (`features/bench/catalog.ts`).
+- **Every pour goes through one path** (`features/bench/interaction.ts` → `requestPour`), whether it came from a drag, a tilt, a tap or a button. A test checks that the 2D and 3D benches send the same engine calls for the same actions.
+
+## 2. The look
+
+Clean, friendly, slightly stylised realism. Real proportions and real materials (clear PET, glass, latex), but tidy: no scratches, labels or brand marks, no grime, no clutter. Bright and warm like the rest of LAB-ot ("sinag" is a ray of light), suitable for children.
+
+- The bench is a **light lab tray** on a soft, warm backdrop, so coloured liquids read clearly. Liquids on a dark background are hard to read, so even the dark theme keeps a light tray.
+- **Brand colours are for states, not objects.** Coral (`--color-brand-*`) marks the chosen source; sun (`--color-sun-*`) marks a drop target and the last cup poured into. Apparatus itself is neutral (clear plastic, glass, steel, white latex-free plastic).
+- **Motion is gentle and physical:** eased moves (no jumps), liquids that settle, bubbles that rise. Nothing bounces for show.
+
+## 3. Colours
+
+| What | Source | Rule |
+|---|---|---|
+| Tray, backdrop, labels, highlights | Theme tokens in `src/index.css` (`--surface`, `--surface-2`, `--line`, `--ink`, `--color-brand-*`, `--color-sun-*`) | Never hard-code a UI colour in a bench component. 3D reads the same values through `features/bench/palette.ts`. |
+| Liquids | **One table in code:** `features/bench/liquids.ts` | Every state the engine can return has an entry: a text name (EN/FIL), an sRGB colour, an opacity and a turbidity. Red-cabbage bands are taken from the lesson's `colorTable`, so the bench, the colour reader and the chart never drift. |
+| Apparatus | `features/bench/catalog.ts` (`material`) | Clear PET and glass are near-colourless with a faint cool tint; latex is warm white; steel is a light neutral grey. |
+
+**Reference colours and their sources** (in `liquids.ts`, with a note on each entry):
+
+| State | Colour | Source |
+|---|---|---|
+| Red-cabbage pH series: red, pink-red, violet, purple, blue, blue-green, green, yellow | The lesson's `colorTable` RGB values | RHS School Gardening colour chart [R82], University of Warwick outreach sheet [R92], RSC Education practical [R93]. *Placeholders until P3-06 calibrates them with our own extract under classroom light.* |
+| Raw red-cabbage extract | Deep violet-purple | Same sources: the unreacted extract is purple-violet (about neutral). |
+| Water, vinegar, calamansi juice, soapy water, baking-soda solution | Near-clear tints; soap and baking soda are slightly cloudy | Observed household liquids. |
+| Iodine (amber-brown) and iodine–starch (blue-black) | Reference only | Standard starch test colours. No lesson uses them yet; kept so a future lesson has agreed colours. |
+
+**Colour management.** All table colours are sRGB. three.js converts them to linear for lighting (`ColorManagement` on), renders with `NeutralToneMapping` (chosen on purpose: it keeps mid-range hues close to the input, where ACES shifts reds and blues) and outputs sRGB. A unit test checks that each table colour, after the tone curve at the bench's exposure, stays within ΔE00 6 of the table value. 2D uses the table colour directly.
+
+## 4. Light and shadow
+
+One light setup for both benches, so a student switching views sees the same scene:
+
+| Light | Direction | Strength | 3D | 2D |
+|---|---|---|---|---|
+| **Key** | From the upper left, in front: azimuth −35°, elevation 50° | 1 | Directional light, soft | Highlights on the upper-left of every item |
+| **Fill** | From the right | 0.35 × key | Directional light, no shadow | Right side of glass slightly darker |
+| **Rim** | From behind, above | 0.5 × key | Directional light | Thin bright edge on the back rim |
+| **Environment** | Studio softbox shapes | — | drei `Environment` with `Lightformer`s built in code (no HDRI file, works offline) | — |
+
+- **Shadows fall down and to the right**, soft, and always touch the item's base: nothing floats. 3D uses `ContactShadows` (High and Medium) or a baked radial shadow image (Low). 2D uses a blurred ellipse under each item, offset 2 px right.
+- In **AR**, WebXR light estimation replaces the key and environment when the phone supports it, so items match the room.
+
+## 5. 2D drawing rules
+
+The 2D bench is drawn like `StepIllustration.tsx`, scaled up:
+
+| Rule | Value |
+|---|---|
+| Outline | `currentColor`, **2.5 px** at the bench's 360-unit view box, `stroke-linecap` and `stroke-linejoin` **round** |
+| Corner rounding | Rims and bases have a 1.5–3 px radius; no sharp 90° corners on apparatus |
+| Layers, back to front | shadow → back wall → liquid → meniscus → front wall → highlight → outline → label |
+| Glass and plastic | A light vertical gradient (`--surface` at 35% → 15%), so the liquid shows through |
+| Liquid | The table colour with a slight top-to-bottom darkening; a curved (meniscus) top edge |
+| Highlight | One **1.5 px** stroke at 60% white along the upper-left side, plus a short rim glint |
+| Vector only | No bitmaps, so it stays sharp at every size and in print |
+
+Gradient and filter ids are scoped per item (`useId`), so several items never share or override each other's paint.
+
+## 6. Labels
+
+- **Font:** Inter (the app font), weight 600, **13 px** in 2D at phone size; 3D labels are drawn in Inter on a canvas once the font has loaded.
+- **Backing pill:** every label sits on a rounded pill of `--surface` at 92% opacity with a 1 px `--line` border (dark theme: `--surface-2`). The pill keeps text at **WCAG AA (≥ 4.5:1)** over any scene and over the camera feed.
+- **Placement:** centred above the item's rim, never over the liquid. The chosen item's pill turns sun-yellow; the text stays `--ink`.
+- **Never colour alone:** each liquid state also has a text name, shown in the aria-live summary ("Cup A: pink-red") and on the label ("A · pink-red" when space allows).
+
+## 7. Real objects
+
+All sizes are real, in millimetres, in **one catalog** (`features/bench/catalog.ts`) that both benches read. 3D is in metres (1 unit = 1 m); 2D draws the same profile at a fixed px-per-mm scale. Round items are built from their outline profile (`LatheGeometry` in 3D, the same outline in 2D): rim lip, base thickness, taper, shoulder and neck, with edges bevelled slightly so they catch light.
+
+| Item | Real reference | Size (mm) | Capacity |
+|---|---|---|---|
+| Clear plastic cup | 9 oz PET squat cup [R95] | Ø 95 top, Ø 57 base, 73 high | 270 mL to the fill line |
+| Glass jar | Small jam jar | Ø 68, 90 high, Ø 58 threaded mouth | 250 mL |
+| Plastic bottle | 500 mL PET water bottle | Ø 65, 205 high, Ø 25 neck | 500 mL |
+| Spoon | Teaspoon | 135 long, 40 × 26 bowl | 5 mL |
+| Funnel | Small kitchen funnel | Ø 75 mouth, 85 high, Ø 10 stem | — |
+| Dropper | 3 mL plastic pipette | 150 long, Ø 15 bulb | 3 mL |
+| Balloon | 9″ latex balloon | Ø 24 × 55 flat; grows as it fills | — |
+| Beaker | 250 mL low-form beaker | Ø 70, 95 high | 250 mL |
+| Erlenmeyer flask | 250 mL flask | Ø 85 base, Ø 34 neck, 140 high | 250 mL |
+| Test tube | 16 × 150 mm | Ø 16, 150 high, round bottom | 25 mL |
+
+**Liquids** sit 0.6 mm inside the inner wall, have a curved meniscus (about 1.5 mm rise at the glass), and their height comes from the tracked volume through the item's inner profile. For example, **50 mL in the cup is about 2 cm deep**. The surface stays level when a container tilts.
+
+## 8. Materials by preset
+
+| | High | Medium | Low |
+|---|---|---|---|
+| Glass and plastic | `MeshPhysicalMaterial`: transmission 1, thickness from the wall, ior 1.5, roughness 0.04, soft specular edge | `MeshStandardMaterial`, fake see-through (rim-brightened, opacity 0.25) | Same as Medium |
+| Segments around | 48 | 32 | 16 |
+| Shadows | `ContactShadows`, re-rendered only when something moves | Same | A baked radial shadow image |
+| Environment | Lightformer studio (256 px) | Same | Same, 128 px |
+
+**Draw order** (so cups, liquids and glass never flicker or show through in the wrong order): opaque things first, then liquid (render order 1, writes depth), then glass back faces (2), then glass front faces (3). Glass never writes depth. Low keeps the same shapes, colours and layout: it must look tidy and deliberate, not broken.
+
+## 9. Interaction feel
+
+- **Pour zones:** a pour counts only when the spout is inside a cylinder above the target's rim (radius = rim + 8 mm snap) and the item is tilted past 70°. A slight snap pulls a near-miss onto the rim.
+- **Levels:** pours raise the level. A container never overflows: a pour that would is refused and the summary says "Cup A is full".
+- **Collisions:** items are simple circles on the tray (from the catalog's footprint); they push apart and stay on the tray. We do **not** use a physics engine: nothing on the bench needs rigid-body dynamics (no falling or stacking), and @react-three/rapier would add about 2 MB of WebAssembly. No liquid simulation either.
+- **Real size:** items stay at real size. In AR, resizing changes the tray only, never the items on it.
+- **Timing:** how long a fizz or a balloon takes comes from the lesson's reaction data, not from numbers in the components.
+- **Easing:** every move eases (critically damped); picked items get a soft outline (3D) or a sun-coloured stroke (2D); drop targets glow.
+- **Reduced motion** (system setting or Settings › Graphics › Animations off): colours and levels change at once; bubbles and fizz are replaced by a short static badge.
+
+## 10. Accessibility
+
+- Liquid states are never shown by colour alone (section 6).
+- **Colour-blind check** (`features/bench/cvd.ts`, Machado, Oliveira & Fernandes 2009 [R94], severity 1): see section 12 for the result.
+- Labels meet AA on the scene and on the camera feed (backing pill).
+- Keyboard and screen-reader users pour with the same source radiogroup and "Pour into …" buttons in 2D, 3D and AR.
+
+## 11. Example drawings (style lock-in)
+
+One drawing per item type, made from the catalog before the benches were rebuilt, in `docs/images/bench/examples/`:
+
+| Cup | Jar | Bottle | Spoon | Funnel |
+|---|---|---|---|---|
+| ![cup](images/bench/examples/cup.svg) | ![jar](images/bench/examples/jar.svg) | ![bottle](images/bench/examples/bottle.svg) | ![spoon](images/bench/examples/spoon.svg) | ![funnel](images/bench/examples/funnel.svg) |
+| **Dropper** | **Balloon** | **Beaker** | **Flask** | **Test tube** |
+| ![dropper](images/bench/examples/dropper.svg) | ![balloon](images/bench/examples/balloon.svg) | ![beaker](images/bench/examples/beaker.svg) | ![flask](images/bench/examples/flask.svg) | ![test tube](images/bench/examples/test-tube.svg) |
+
+Regenerate with `npm run bench:examples`.
+
+## 12. Checks and results
+
+*Filled in as the work lands: the colour-blind table, the screenshots and the review rounds.*

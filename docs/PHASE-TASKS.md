@@ -343,6 +343,23 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 - [x] **P8-23** Direct manipulation in 3D, camera overlay and AR: drag-and-tilt pour, pinch/twist/drag the tray. *Owner:* FE · *Effort:* L
 - [x] **P8-24** "Move tray" and "Reset size/rotation" in AR. *Owner:* FE · *Effort:* S
 
+- [ ] **P8-25** Bench art style guide and one example drawing per item type ([BENCH-ART](BENCH-ART.md)). *Owner:* DD · *Effort:* S · *Plan: [bench art](plans/bench-art-step1.md)*
+- [ ] **P8-26** Item catalog in real millimetres and profile maths (volume ↔ height, meniscus), shared by 2D and 3D. *Owner:* FE · *Effort:* M
+- [ ] **P8-27** Liquid colour table with sources and text names, plus a colour-blind check. *Owner:* FE/DD · *Effort:* S
+- [ ] **P8-28** Reaction engine and the lesson `virtual` block: the engine alone decides what a mix makes. *Owner:* FE/CP · *Effort:* M
+- [ ] **P8-29** Shared interaction module: pour zones, tilt threshold, levels and overflow, collisions, timing. *Owner:* FE · *Effort:* M
+- [ ] **P8-30** Lesson player on the engine, with the bench contents saved in the session. *Owner:* FE · *Effort:* S
+- [ ] **P8-31** 3D items from lathe profiles, glass per preset and a fixed draw order. *Owner:* FE · *Effort:* M
+- [ ] **P8-32** 3D liquid: inset, meniscus, level from volume, level when tilted. *Owner:* FE · *Effort:* M
+- [ ] **P8-33** Studio lighting without HDRI files, neutral tone mapping, AR light estimation. *Owner:* FE · *Effort:* S
+- [ ] **P8-34** Contact shadows (baked on Low) and a real lab tray. *Owner:* FE · *Effort:* S
+- [ ] **P8-35** 3D effects from engine events: tapered stream, bubbles, fizz, precipitate, balloon. *Owner:* FE · *Effort:* M
+- [ ] **P8-36** Picking polish, Inter label pills and real-size items in AR. *Owner:* FE · *Effort:* S
+- [ ] **P8-37** 2D items as layered SVG from the same profiles, with shadows, a tray and label pills. *Owner:* FE/DD · *Effort:* M
+- [ ] **P8-38** 2D animations from engine events, reduced motion respected. *Owner:* FE · *Effort:* S
+- [ ] **P8-39** Developer bench gallery, bench screenshots and the visual review loop. *Owner:* FE/DD · *Effort:* M
+- [ ] **P8-40** Visual-regression snapshots and frame-rate checks on Low. *Owner:* FE · *Effort:* S
+
 **Exit criteria**
 
 - Every quality-gate item in [TESTING §7](TESTING-AND-EVALUATION.md#7-release-checklist-quality-gate) is checked, or a gap is documented with a reason.
