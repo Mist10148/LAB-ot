@@ -96,6 +96,36 @@ describe('GestureTracker (P8-23)', () => {
     expect(events.at(-1)).toEqual({ type: 'end' })
   })
 
+  it('does not jump when a third finger lands or lifts (B-112)', () => {
+    const { events, g } = track()
+    g.down(1, p(0, 0))
+    g.down(2, p(100, 0))
+    g.move(2, p(200, 0)) // scale 2
+    g.down(3, p(50, 300))
+    g.move(2, p(200, 0))
+    expect(events.at(-1)).toMatchObject({ type: 'transform', scale: 2 })
+    g.up(1) // the pair is now fingers 2 and 3: carry on from scale 2
+    g.move(3, p(50, 300))
+    const t = events.at(-1)
+    expect(t).toMatchObject({ type: 'transform' })
+    expect(t && 'scale' in t && t.scale).toBeCloseTo(2)
+    g.move(3, p(200, 300 * 2 - 0)) // pull finger 3 away: grows from 2, not from 1
+    const u = events.at(-1)
+    expect(u && 'scale' in u && u.scale).toBeGreaterThan(2)
+  })
+
+  it('starts a fresh pinch after one finger of the pair lifts', () => {
+    const { events, g } = track()
+    g.down(1, p(0, 0))
+    g.down(2, p(100, 0))
+    g.move(2, p(200, 0))
+    g.up(2)
+    expect(g.count).toBe(1)
+    g.down(4, p(100, 0))
+    g.move(4, p(100, 0))
+    expect(events.at(-1)).toMatchObject({ type: 'transform', scale: 1 })
+  })
+
   it('ends an interrupted gesture on cancel', () => {
     const { events, g } = track()
     g.down(1, p(0, 0))

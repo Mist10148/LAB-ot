@@ -234,7 +234,7 @@ function Placement({
   }
   // A second finger re-bases the pinch on the tray's current size and turn.
   const onDownMulti = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (tracker.active && ref.current) {
+    if (tracker.count === 1 && ref.current) {
       gesture.current.scale = ref.current.scale.x
       gesture.current.rot = ref.current.rotation.y
     }
@@ -343,6 +343,10 @@ export function VirtualBench({
   const direct = interaction === 'direct'
   const [arError, setArError] = useState(false)
   const [overlay, setOverlay] = useState<OverlayTransform>(OVERLAY_HOME)
+  const overlayNow = useRef(overlay)
+  useEffect(() => {
+    overlayNow.current = overlay
+  }, [overlay])
   const [dragging, setDragging] = useState(false)
   const measuring = inXR || dragging || quality.frameloop === 'always'
   const apiRef = useRef<BottleDragApi | null>(null)
@@ -397,10 +401,9 @@ export function VirtualBench({
     ? {
         onPointerDown: (e: ReactPointerEvent<HTMLDivElement>) => {
           if (e.pointerId === grabbedPointer.current) return
-          setOverlay((o) => {
-            overlayBase.current = o
-            return o
-          })
+          // The first and second finger start from where the setup is now; a third
+          // finger keeps the running pinch (B-112).
+          if (overlayTracker.count <= 1) overlayBase.current = overlayNow.current
           e.currentTarget.setPointerCapture?.(e.pointerId)
           overlayTracker.down(e.pointerId, { x: e.clientX, y: e.clientY })
         },

@@ -82,7 +82,12 @@ export class GestureTracker {
   private start = new Map<number, Point>()
   private moved = false
   private multi = false
+  /** The two fingers the pinch follows, and where they were when it (re)started. */
+  private pairIds: [number, number] | null = null
   private pairStart: [Point, Point] | null = null
+  /** The transform already reported before the pair last changed (B-112). */
+  private base = { scale: 1, twist: 0, dx: 0, dy: 0 }
+  private last = { scale: 1, twist: 0, dx: 0, dy: 0 }
 
   constructor(private emit: (e: GestureEvent) => void) {}
 
@@ -90,29 +95,37 @@ export class GestureTracker {
     return this.pointers.size > 0
   }
 
+  /** Fingers down now. */
+  get count() {
+    return this.pointers.size
+  }
+
   down(id: number, at: Point) {
     this.pointers.set(id, at)
     this.start.set(id, at)
     if (this.pointers.size >= 2) {
       this.multi = true
-      this.pairStart = this.pair()
+      // A third finger does not change the pair, so the tray doesn't jump.
+      if (!this.pairIds) this.rebase()
     }
   }
 
   move(id: number, at: Point) {
     if (!this.pointers.has(id)) return
     this.pointers.set(id, at)
-    if (this.pointers.size >= 2 && this.pairStart) {
-      const now = this.pair()!
+    if (this.pairIds && this.pairStart) {
+      const now = this.pair()
+      if (!now) return
       const m0 = midpoint(...this.pairStart)
       const m1 = midpoint(...now)
-      this.emit({
-        type: 'transform',
-        scale: pinchScale(this.pairStart, now),
-        twist: twistAngle(this.pairStart, now),
-        dx: m1.x - m0.x,
-        dy: m1.y - m0.y,
-      })
+      const b = this.base
+      this.last = {
+        scale: b.scale * pinchScale(this.pairStart, now),
+        twist: b.twist + twistAngle(this.pairStart, now),
+        dx: b.dx + m1.x - m0.x,
+        dy: b.dy + m1.y - m0.y,
+      }
+      this.emit({ type: 'transform', ...this.last })
       return
     }
     if (this.multi) return
@@ -129,13 +142,18 @@ export class GestureTracker {
     this.start.delete(id)
     if (this.pointers.size === 0) {
       const wasTap = !this.moved && !this.multi
-      this.moved = false
-      this.multi = false
-      this.pairStart = null
+      this.reset()
       this.emit(wasTap ? { type: 'tap', at: last } : { type: 'end' })
     } else if (this.pointers.size === 1) {
-      // One finger left after a pinch: keep it from panning until all fingers lift.
+      // One finger left after a pinch: keep it from panning until all fingers lift. A new
+      // second finger starts a fresh pinch (callers re-base on the tray's size then).
+      this.pairIds = null
       this.pairStart = null
+      this.base = { scale: 1, twist: 0, dx: 0, dy: 0 }
+      this.last = { ...this.base }
+    } else if (this.pairIds?.includes(id)) {
+      // Three fingers down to two: follow the remaining pair from where the gesture is.
+      this.rebase()
     }
   }
 
@@ -143,14 +161,30 @@ export class GestureTracker {
     const was = this.active
     this.pointers.clear()
     this.start.clear()
-    this.moved = false
-    this.multi = false
-    this.pairStart = null
+    this.reset()
     if (was) this.emit({ type: 'end' })
   }
 
+  private reset() {
+    this.moved = false
+    this.multi = false
+    this.pairIds = null
+    this.pairStart = null
+    this.base = { scale: 1, twist: 0, dx: 0, dy: 0 }
+    this.last = { ...this.base }
+  }
+
+  private rebase() {
+    const ids = [...this.pointers.keys()].slice(0, 2) as [number, number]
+    this.pairIds = ids
+    this.base = { ...this.last }
+    this.pairStart = this.pair()
+  }
+
   private pair(): [Point, Point] | null {
-    const [a, b] = [...this.pointers.values()]
+    if (!this.pairIds) return null
+    const a = this.pointers.get(this.pairIds[0])
+    const b = this.pointers.get(this.pairIds[1])
     return a && b ? [a, b] : null
   }
 }
