@@ -10,6 +10,7 @@ describe('content registry', () => {
       'magnet-properties',
       'refraction-water',
       'simple-circuits',
+      'starch-iodine-test',
     ])
     expect(catalog.length).toBeGreaterThanOrEqual(26)
     expect(materialById.get('container_clear')?.detectClasses).toContain('cup')

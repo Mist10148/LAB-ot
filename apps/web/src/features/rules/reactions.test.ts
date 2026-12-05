@@ -15,6 +15,7 @@ import {
 const capacity = (item: string) => CATALOG[item as ItemId].capacityMl
 const cabbage = lessons.find((l) => l.id === 'red-cabbage-ph')!
 const balloon = lessons.find((l) => l.id === 'baking-soda-balloon')!
+const starch = lessons.find((l) => l.id === 'starch-iodine-test')!
 
 function run(lesson: Lesson, pours: [string, string][]) {
   const setup = virtualSetup(lesson)
@@ -157,5 +158,53 @@ describe('colour table and engine agree (P8-27, P8-28)', () => {
     const list = /const BASE_LIQUIDS = new Set\(\[([^\]]+)\]/.exec(script)![1]
     const ids = [...list.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]).sort()
     expect(ids).toEqual(BASE_LIQUIDS.map((l) => l.id).sort())
+  })
+})
+
+describe('starch test with iodine (Job B)', () => {
+  it('starts each cup as its sample, with no reaction before iodine', () => {
+    const c = initialContents(virtualSetup(starch))
+    expect(Object.fromEntries(Object.entries(c).map(([k, v]) => [k, v.state]))).toEqual({
+      cupA: 'chalk',
+      cupB: 'chalk',
+      cupC: 'water',
+      cupD: 'sugar_water',
+    })
+    expect(totalMl(c.cupA)).toBe(40)
+  })
+
+  it('turns starchy water blue-black with a slow fade', () => {
+    const { contents, events } = run(starch, [
+      ['iodine', 'cupA'],
+      ['iodine', 'cupB'],
+    ])
+    expect(contents.cupA.state).toBe('iodine_starch')
+    expect(contents.cupB.state).toBe('iodine_starch')
+    expect(events[0].timing.durationMs).toBeGreaterThanOrEqual(3000)
+    expect(events[0].timing.delayMs).toBeGreaterThan(0)
+    expect(totalMl(contents.cupA)).toBe(42)
+  })
+
+  it('leaves plain water and sugar water amber: no starch', () => {
+    const { contents } = run(starch, [
+      ['iodine', 'cupC'],
+      ['iodine', 'cupD'],
+    ])
+    expect(contents.cupC.state).toBe('iodine')
+    expect(contents.cupD.state).toBe('iodine')
+  })
+
+  it('keeps the blue-black after more drops (the reaction plays once)', () => {
+    const { events } = run(starch, [
+      ['iodine', 'cupA'],
+      ['iodine', 'cupA'],
+    ])
+    expect(events[1].state).toBe('iodine_starch')
+    expect(events[1].reaction).toBe(events[0].reaction)
+  })
+
+  it('has a colour for every state the bench can reach', () => {
+    const table = liquidTable(starch)
+    for (const s of reachableStates(virtualSetup(starch))) expect(table.has(s), s).toBe(true)
   })
 })
