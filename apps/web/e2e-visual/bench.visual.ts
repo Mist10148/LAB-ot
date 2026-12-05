@@ -1,7 +1,24 @@
 // The bench must not quietly look worse (P8-40): gallery snapshots in 2D and 3D, Low and
 // High, light and dark; and the Low preset holds about 30 fps or better with the CPU
 // slowed 4× (a mid-range Android phone), High reported against its 60 fps target.
+import { appendFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
+
+/**
+ * The hard "Low ≥ 30 fps" check runs locally only (Job C): GitHub runners vary in speed,
+ * so CI reports the figure without failing. BENCH_FPS_GATE=1 or 0 overrides.
+ */
+/** CPU slow-down for the frame-rate checks (4 = a mid-range Android phone). */
+const CPU_RATE = Number(process.env.CPU_RATE ?? 4)
+
+const FPS_GATE = process.env.BENCH_FPS_GATE ? process.env.BENCH_FPS_GATE === '1' : !process.env.CI
+
+/** Print a frame rate and add it to the GitHub job summary when there is one. */
+function reportFps(line: string) {
+  console.log(line)
+  const summary = process.env.GITHUB_STEP_SUMMARY
+  if (summary) appendFileSync(summary, `- ${line}\n`)
+}
 
 async function settings(page: Page, s: Record<string, unknown>) {
   await page.addInitScript((v) => {
@@ -94,7 +111,7 @@ async function reactionFps(page: Page, preset: 'low' | 'high') {
   await page.getByTestId('bench-3d').scrollIntoViewIfNeeded()
   await page.waitForTimeout(2500)
   const cdp = await page.context().newCDPSession(page)
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.CPU_RATE ?? 4) })
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU_RATE })
   await page
     .locator('main')
     .getByRole('radio', { name: /Balloon/ })
@@ -114,16 +131,17 @@ async function reactionFps(page: Page, preset: 'low' | 'high') {
   return fps
 }
 
-test('Low holds about 30 fps or better with the CPU slowed 4×', async ({ page }, info) => {
+test('Low holds 30 fps or better with the CPU slowed 4×', async ({ page }, info) => {
   const fps = await reactionFps(page, 'low')
   info.annotations.push({ type: 'fps', description: `Low: ${fps.toFixed(1)} fps` })
-  console.log(`Low preset, CPU ×4: ${fps.toFixed(1)} fps`)
-  expect(fps).toBeGreaterThanOrEqual(28)
+  reportFps(`Low preset, CPU ×${CPU_RATE}: ${fps.toFixed(1)} fps (local gate at ×4: ≥ 30)`)
+  // CI only reports (runner speed varies); locally Low must hold 30 fps.
+  if (FPS_GATE) expect(fps).toBeGreaterThanOrEqual(30)
 })
 
 test('High is reported against its 60 fps target', async ({ page }, info) => {
   const fps = await reactionFps(page, 'high')
   info.annotations.push({ type: 'fps', description: `High: ${fps.toFixed(1)} fps` })
-  console.log(`High preset, CPU ×4: ${fps.toFixed(1)} fps (target 60 on a modern phone)`)
-  expect(fps).toBeGreaterThan(0)
+  reportFps(`High preset, CPU ×${CPU_RATE}: ${fps.toFixed(1)} fps (target 60 on a modern phone)`)
+  if (FPS_GATE) expect(fps).toBeGreaterThan(0)
 })

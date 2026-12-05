@@ -45,7 +45,8 @@ npm test                      # unit, component and accessibility (Vitest)
 npm run build && npm run test:e2e        # Playwright (CI installs Chromium)
 PW_CHANNEL=msedge npm run test:e2e      # locally, with an installed Edge or Chrome
 npm run check:secrets         # after a build
-npm run test:visual -w apps/web          # bench snapshots and frame rate (local, dev server)
+npm run test:visual                      # bench snapshots (-win32 locally) and frame rate, dev server
+npm run test:visual -- --update-snapshots   # after an intended visual change
 node apps/web/scripts/screenshots.mjs --bench   # bench screenshots into docs/images/bench/
 supabase test db              # pgTAP RLS tests against a local stack
 deno run -A supabase/functions/ai-teacher/eval/run.ts   # AI eval (validates only without a key)
@@ -62,9 +63,15 @@ The bench's look has its own checks ([BENCH-ART §12](BENCH-ART.md#12-checks-and
 | Colour table ↔ engine states, tone curve ΔE, colour-blind report | `features/bench/liquids.test.ts`, `features/rules/reactions.test.ts` | Every state the engine returns has a colour and a name |
 | Reaction engine (indicator needed, any order, overflow refused, balloon timing) | `features/rules/reactions.test.ts` | The rules engine alone decides a mix |
 | 2D and 3D send the same engine calls | `features/virtual/bench-parity.test.tsx` | The 2D DOM path and the 3D ray path give identical `onPour` calls |
-| Gallery snapshots (12) and frame rate | `npm run test:visual` (`e2e-visual/`) | Nothing quietly looks worse; Low holds ≥ 30 fps with the CPU slowed 4× |
+| Gallery snapshots (12 per platform) and frame rate | `npm run test:visual` (`e2e-visual/`); in CI, `.github/workflows/visual.yml` | Nothing quietly looks worse; Low holds ≥ 30 fps with the CPU slowed 4× (gated locally, reported in CI) |
 
-The visual suite runs against the dev server (the gallery is development-only) with software WebGL, and is **not in CI**: WebGL pixels and frame rates differ between machines, so the snapshots are kept for one machine family. Measured on 5 December 2026 (Windows, SwiftShader, CPU slowed 4× with `Emulation.setCPUThrottlingRate`, the balloon reaction animating): **Low 47 fps**, **High 19 fps**. High targets 60 fps on a phone GPU; software rendering of real glass is much slower than a GPU, so High is reported, not asserted.
+The visual suite runs against the dev server (the gallery is development-only) with pinned software WebGL (SwiftShader through ANGLE, device scale 1, sRGB). WebGL pixels differ between machines, so **snapshots are kept per platform**: `gallery-…-win32.png` for local Windows runs and `gallery-…-linux.png` for CI.
+
+**How CI runs it.** `.github/workflows/visual.yml` runs on pull requests and pushes to `main` that touch `features/bench`, `features/virtual`, `pages/dev`, `e2e-visual` or the visual config. It renders **only inside the official Playwright Docker image pinned to the exact `@playwright/test` version** (`mcr.microsoft.com/playwright:v1.65.2-noble`), so every run and the `-linux` snapshots come from the same environment. On failure it uploads the HTML report and the diff images as the `visual-report` artifact. Frame rates are **reported, not gated**, in CI (printed and added to the job summary, measured without the extra CPU slow-down because a 2-core runner is already slower than the throttled desktop), because runner speed varies; `BENCH_FPS_GATE` (default on locally, off when `CI` is set) keeps the hard **Low ≥ 30 fps** check for local runs. A cell that stays flaky after three CI runs gets its own `maxDiffPixelRatio` with a comment; the global threshold (1%) is never loosened.
+
+**Refreshing the snapshots.** After an intended visual change: for Linux, run **Actions → Update visual snapshots** (`visual-update.yml`, manual). It renders in the same pinned image with `--update-snapshots` and opens a pull request with the new `-linux.png` files; check the images there before merging. For Windows, run `npm run test:visual -- --update-snapshots` locally. When `@playwright/test` is upgraded, change the image tag in both workflows to the same version and refresh the Linux set.
+
+Measured on 5 December 2026 (Windows, SwiftShader, CPU slowed 4× with `Emulation.setCPUThrottlingRate`, the balloon reaction animating): **Low 47 fps**, **High 19 fps**. High targets 60 fps on a phone GPU; software rendering of real glass is much slower than a GPU, so High is reported, not asserted.
 
 ### 1.5 Build and start-up size (revision 3, 5 December 2026)
 

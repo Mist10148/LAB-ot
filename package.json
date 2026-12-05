@@ -13,6 +13,7 @@
     "preview": "npm run preview -w apps/web",
     "test": "npm run test -w apps/web",
     "test:e2e": "npm run test:e2e -w apps/web",
+    "test:visual": "npm run test:visual -w apps/web --",
     "lint": "npm run lint -w apps/web",
     "typecheck": "npm run typecheck -w apps/web",
     "lessons:validate": "node scripts/validate-lessons.mjs",

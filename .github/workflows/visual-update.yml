@@ -1,0 +1,46 @@
+# "Update visual snapshots" (Job C): renders the bench gallery in the same pinned image as
+# visual.yml with --update-snapshots and opens a pull request with the new -linux.png
+# files. Run it from the Actions tab after an intended visual change; review the images
+# in the pull request before merging.
+name: Update visual snapshots
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    container:
+      # Keep in step with visual.yml and "@playwright/test" in apps/web/package.json.
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      options: --ipc=host --init
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Render new snapshots
+        run: npm run test:visual -- --update-snapshots
+        env:
+          CI: 'true'
+          BENCH_FPS_GATE: '0'
+      - name: Open a pull request with the new snapshots
+        # peter-evans/create-pull-request v8.1.3, pinned to its commit.
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1
+        with:
+          add-paths: apps/web/e2e-visual/__snapshots__/*-linux.png
+          branch: visual-snapshots/${{ github.run_id }}
+          commit-message: 'test(visual): refresh the Linux bench snapshots'
+          title: 'test(visual): refresh the Linux bench snapshots'
+          body: |
+            New `-linux.png` bench snapshots rendered by the "Update visual snapshots"
+            workflow (run ${{ github.run_id }}) in the pinned Playwright image.
+            Check every changed image before merging.
+          delete-branch: true
