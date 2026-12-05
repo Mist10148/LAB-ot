@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // Packages the production web build for the hackathon submission (P9-03):
-//   npm run build && npm run package            -> release/SinagLab.zip
+//   npm run build && npm run package            -> release/LAB-ot.zip
 //   TEAM_NAME=Code99 npm run package             -> release/Code99.zip
-// The zip holds apps/web/dist (open index.html through any static server, e.g.
-// `npx serve dist`) plus a short README. No dependencies: a minimal ZIP writer
-// (stored + deflate, CRC-32) is below.
+//   APK=path/to/app.apk npm run package          -> also puts the Android APK in the zip
+// The zip holds apps/web/dist, HOW-TO-RUN.txt (school PC steps) and a short README.
+// No dependencies: a minimal ZIP writer (stored + deflate, CRC-32) is below.
 import { deflateRawSync } from 'node:zlib'
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
@@ -12,7 +12,8 @@ import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'apps/web/dist')
-const team = (process.env.TEAM_NAME || 'SinagLab').replace(/[^A-Za-z0-9_-]/g, '')
+const team = (process.env.TEAM_NAME || 'LAB-ot').replace(/[^A-Za-z0-9_-]/g, '')
+const apk = process.env.APK ? resolve(process.env.APK) : null
 const outDir = join(root, 'release')
 const out = join(outDir, `${team}.zip`)
 
@@ -39,19 +40,80 @@ function walk(dir) {
   })
 }
 
-const readme = `Sinag Lab: production web build (${new Date().toISOString().slice(0, 10)})
+if (apk && !existsSync(apk)) {
+  console.error(`✖ APK not found: ${apk}`)
+  process.exit(1)
+}
 
-Run it:
-  1. Unzip this folder.
-  2. In the unzipped folder run:  npx serve -s dist   (or any static web server)
-  3. Open the address it prints in Chrome or Edge.
-The camera, WebXR and offline install need https or localhost.
+const date = new Date().toISOString().slice(0, 10)
+const readme = `LAB-ot: production web build (${date})
 
+See HOW-TO-RUN.txt to start it on a school computer or phone.
 Source code and full documentation: see the repository README.
+`
+
+const howTo = `HOW TO RUN LAB-ot (${date})
+=================================
+
+LAB-ot is a web app (a PWA). This zip holds the finished app in the "dist" folder${
+  apk
+    ? `
+and the Android app (${team}.apk)`
+    : ''
+}. It works offline after the first visit.
+
+A. ON A SCHOOL COMPUTER (Windows, macOS or Linux)
+-------------------------------------------------
+The app must be opened through a small local web server, not by double-clicking
+index.html (browsers block camera and offline features on file:// pages).
+
+Option 1, with Node.js 18 or newer (https://nodejs.org):
+  1. Unzip this file.
+  2. Open a terminal (Windows: PowerShell) in the unzipped folder.
+  3. Run:   npx serve -s dist -l 8080
+  4. Open   http://localhost:8080   in Chrome or Edge.
+
+Option 2, with Python 3:
+  1. Unzip this file.
+  2. Open a terminal in the unzipped folder.
+  3. Run:   python -m http.server 8080 --directory dist
+  4. Open   http://localhost:8080   in Chrome or Edge, and start from the home page
+     (Python's server does not send deep links like /lessons/... back to the app).
+
+The camera, AR and "Install app" need http://localhost or https. On another
+computer in the room, use the https address of a hosted copy instead.
+
+B. ON A PHONE
+-------------${
+  apk
+    ? `
+Android: copy ${team}.apk to the phone, open it and allow installing from this
+source. Or open a hosted https copy in Chrome and choose "Install app".`
+    : `
+Open a hosted https copy in Chrome (Android) or Safari (iPhone) and choose
+"Install app" / "Add to Home Screen".`
+}
+
+C. TIPS FOR OLDER COMPUTERS AND PHONES
+--------------------------------------
+- Settings > Graphics > Quality: choose Low (the compatibility mode), or
+  Bench view: 2D. LAB-ot also switches to the 2D bench by itself when 3D
+  can't run.
+- Without internet, lessons, the camera checks, the Experiment Finder and the
+  offline hints all still work. The AI Lab Guide's online answers and class
+  sync need a connection; results upload by themselves later.
+- Use Chrome or Edge from 2023 or newer. Allow the camera when asked.
+
+D. TEACHERS
+-----------
+The Teacher page has a demo dashboard that works offline. Live class
+dashboards need the hosted version with Supabase configured (see the README).
 `
 
 const entries = [
   { name: 'README.txt', data: Buffer.from(readme) },
+  { name: 'HOW-TO-RUN.txt', data: Buffer.from(howTo.replace(/\n/g, '\r\n')) },
+  ...(apk ? [{ name: `${team}.apk`, data: readFileSync(apk) }] : []),
   ...walk(dist).map((p) => ({
     name: 'dist/' + relative(dist, p).split('\\').join('/'),
     data: readFileSync(p),

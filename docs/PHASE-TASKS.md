@@ -356,7 +356,7 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 
 - [ ] **P9-01** Production deploy (HTTPS) with the production Supabase project and secrets. *Owner:* BE/FE · *Effort:* S
 - [ ] **P9-02** Build the signed APK with Bubblewrap, serve `assetlinks.json`, and test the install on two phones. *Owner:* FE · *Effort:* M · *Depends:* P0-16
-- [ ] **P9-03** Package the web build (`dist/`) as a `.zip`, plus the APK, named per the rules (`TeamName.zip`). *Owner:* FE · *Effort:* S · *Partly done: `TEAM_NAME=… npm run package` writes a web-only `release/<TeamName>.zip` with `dist/` and `README.txt`; the final ZIP still needs the APK and `HOW-TO-RUN.txt`.*
+- [ ] **P9-03** Package the web build (`dist/`) as a `.zip`, plus the APK, named per the rules (`TeamName.zip`). *Owner:* FE · *Effort:* S · *Partly done: `npm run package` writes `release/LAB-ot.zip` (or `TEAM_NAME=…`) with `dist/`, `README.txt` and `HOW-TO-RUN.txt` (school PC with Node or Python, phone, low-end tips); `APK=path` adds the Android app. Only the signed APK itself (P9-02) is left.*
 - [ ] **P9-04** Create a GitHub Release with the APK, the web zip, the ONNX model, and release notes. *Owner:* FE · *Effort:* S
 - [ ] **P9-05** Finalize the README (setup, features, screenshots, demo GIF, links) and update the docs with the actual results. *Owner:* DD · *Effort:* M · *README reframed for revision 2 with screenshots in `docs/img/`; the demo GIF and final actual-results update remain.*
 - [x] **P9-06** Complete [CREDITS](../CREDITS.md): every dataset, library, model, font, icon, and 3D asset, plus the AI-use disclosure. *Owner:* DD · *Effort:* S
