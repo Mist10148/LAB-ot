@@ -189,8 +189,10 @@ export function Item2D({
   const level = levelForVolume(spec, volumeMl)
   const r = Math.max(0, outerRadiusAt(spec, level) - spec.wall - 1.5) * scale
   const dots = useMemo(() => seeded(seq ?? 1, 10), [seq])
-  const showBubbles =
-    running && liquid && (effects?.includes('bubbles') || effects?.includes('fizz'))
+  const fizzy = !!(effects?.includes('bubbles') || effects?.includes('fizz'))
+  // Reduced motion: no rising bubbles, a still picture of a few instead (B-127).
+  const frozenFizz = still && seq !== undefined && fizzy && !!liquid
+  const showBubbles = (running && liquid && fizzy) || frozenFizz
   return (
     <g
       data-item={item}
@@ -202,7 +204,11 @@ export function Item2D({
     >
       <DrawingLayers d={d} />
       {showBubbles && (
-        <g aria-hidden className="bench-bubbles">
+        <g
+          aria-hidden
+          className={frozenFizz ? undefined : 'bench-bubbles'}
+          data-testid={frozenFizz ? 'bubbles-still' : undefined}
+        >
           {dots.map((b, i) => (
             <circle
               key={i}
@@ -215,7 +221,7 @@ export function Item2D({
               strokeOpacity={0.55}
               strokeWidth={0.4}
               transform={
-                frozen
+                frozen || frozenFizz
                   ? `translate(0 ${-((i + 1) / 11) * (level - spec.base - 2) * scale})`
                   : undefined
               }

@@ -168,8 +168,10 @@ export function Bubbles({
     if (!mesh) return
     const ms = clock()
     const p = eventPhase(event, ms)
-    const live = still && at === undefined ? 0 : p.started && !p.done ? 1 - p.settle : 0
-    const t = ms / 1000
+    // Reduced motion: a still picture of a few bubbles instead of rising ones (B-127).
+    const frozen = still && at === undefined
+    const live = frozen ? 0.35 : p.started && !p.done ? 1 - p.settle : 0
+    const t = frozen ? 0.5 : ms / 1000
     for (let i = 0; i < N; i++) {
       const sd = seeds[i]
       const visible = i < Math.round(N * live) && (i % 2 === 0 ? bubbles : fizz || bubbles)
@@ -184,7 +186,7 @@ export function Bubbles({
       mesh.setMatrixAt(i, m4)
     }
     mesh.instanceMatrix.needsUpdate = true
-    if (live > 0) state.invalidate()
+    if (live > 0 && !frozen) state.invalidate()
   })
   return (
     <instancedMesh
