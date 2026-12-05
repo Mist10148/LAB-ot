@@ -1,7 +1,7 @@
 # TEMPORARY (Job C): makes the first Linux snapshots on the ci/visual-tests branch, because
 # "Update visual snapshots" (workflow_dispatch) can only be started once it is on main.
 # Same pinned image as visual.yml; commits the -linux.png files back to the branch.
-# Removed before the pull request is merged (run 2: root test:visual script).
+# Removed before the pull request is merged (run 3: with reports).
 name: Bootstrap visual snapshots
 
 on:
@@ -31,6 +31,16 @@ jobs:
         env:
           CI: 'true'
           BENCH_FPS_GATE: '0'
+      - name: Upload the report and the screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: bootstrap-report
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+            apps/web/e2e-visual/__snapshots__
+          retention-days: 7
       - name: Commit them to the branch
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
