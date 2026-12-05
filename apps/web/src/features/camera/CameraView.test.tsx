@@ -47,3 +47,40 @@ describe('CameraView', () => {
     expect(onStart).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('CameraView detection labels', () => {
+  const box = { x1: 10, y1: 10, x2: 50, y2: 50, score: 0.6, classId: 0 }
+  function show(labels: string[], confirmed?: string[]) {
+    const view = render(
+      <MemoryRouter>
+        <CameraView
+          videoRef={createRef()}
+          status="on"
+          onStart={() => {}}
+          detections={labels.map((label) => ({ ...box, label }))}
+          frameSize={{ width: 100, height: 100 }}
+          confirmedLabels={confirmed ? new Set(confirmed) : undefined}
+        />
+      </MemoryRouter>,
+    )
+    return view.container
+  }
+
+  it('marks unconfirmed matches as guesses and confirmed ones as counted', () => {
+    const c = show(['cup'], [])
+    expect(c.querySelector('[data-guess]')).not.toBeNull()
+    expect(c.querySelector('[data-guess] span')?.textContent).toMatch(/Clear cup or glass\?/)
+    expect(screen.getByText(/still checking/)).toBeInTheDocument()
+  })
+
+  it('draws confirmed matches solid, without a question mark', () => {
+    const c = show(['cup'], ['cup'])
+    expect(c.querySelector('[data-guess]')).toBeNull()
+    expect(c.querySelector('.absolute.rounded-lg span')?.textContent).not.toMatch(/\?/)
+  })
+
+  it('always draws safety warnings solid', () => {
+    const c = show(['bleach_bottle'], [])
+    expect(c.querySelector('[data-guess]')).toBeNull()
+  })
+})

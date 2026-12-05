@@ -13,6 +13,7 @@ import {
   resolveMaterials,
   type ColorState,
   type DetectorTrust,
+  type MaterialState,
   type StepResult,
 } from '@/features/rules/engine'
 import { db, recordEvent, saveSession, type SessionRecord } from '@/lib/db'
@@ -48,6 +49,32 @@ export function withManual(
     if (seen < lm.quantity) inv.set(mid, { materialId: mid, count: lm.quantity, source: 'manual' })
   }
   return inv
+}
+
+/**
+ * Drop camera matches the group marked as wrong ("Not right"), for example an earphone
+ * case read as a clear cup. Only camera sources are dropped: an item the group then
+ * confirms by hand, or fills virtually, still counts.
+ */
+export function withoutRejected(
+  lesson: Lesson,
+  states: Record<string, MaterialState>,
+  rejected: readonly string[],
+  manual: readonly string[] = [],
+): Record<string, MaterialState> {
+  if (!rejected.length) return states
+  const out = { ...states }
+  for (const id of rejected) {
+    const st = out[id]
+    if (!st || (st.source !== 'detected' && st.source !== 'substitute')) continue
+    const lm = lesson.materials.find((m) => m.id === id)
+    // "We have it" still counts the full quantity; otherwise the item is missing.
+    out[id] =
+      manual.includes(id) && lm
+        ? { count: lm.quantity, source: 'manual' }
+        : { count: 0, source: 'none' }
+  }
+  return out
 }
 
 export function usePlayer(sessionId: string) {
@@ -203,6 +230,17 @@ export function usePlayer(sessionId: string) {
     [log, step, update],
   )
 
+  /** The group says the camera is wrong about this material: stop counting the camera's match. */
+  const rejectDetection = useCallback(
+    (materialId: string) => {
+      update((p) => ({
+        ...p,
+        rejected: [...new Set([...(p.rejected ?? []), materialId])],
+      }))
+    },
+    [update],
+  )
+
   /** Apply the expected virtual result for this step's regions (mixed reality / Virtual Mode). */
   const applyVirtualResult = useCallback(() => {
     const regions = step?.result?.regions
@@ -271,7 +309,12 @@ export function usePlayer(sessionId: string) {
       if (!lesson || !step || !session) return null
       const p = progressRef.current
       const inv = withManual(lesson, inputs.inventory, p.manual)
-      const materials = resolveMaterials(lesson, inv, materialById, new Set(p.virtual))
+      const materials = withoutRejected(
+        lesson,
+        resolveMaterials(lesson, inv, materialById, new Set(p.virtual)),
+        p.rejected ?? [],
+        p.manual,
+      )
       // Fresh camera readings replace the old ones; remember what they replaced so
       // color_changed checks compare against the right reading.
       const { colors, previousColors, colorBaselineStep } = applyReadings(
@@ -465,6 +508,7 @@ export function usePlayer(sessionId: string) {
       predict,
       fillVirtual,
       confirmManual,
+      rejectDetection,
       applyVirtualResult,
       setBench,
       setColors,

@@ -25,7 +25,7 @@ import { SafetyNotes } from '@/features/lesson/components/SafetyNotes'
 import { SelfReport } from '@/features/lesson/components/SelfReport'
 import { StepCard } from '@/features/lesson/components/StepCard'
 import { voiceAllowed } from '@/features/lesson/voice'
-import { usePlayer, withManual } from '@/features/lesson/usePlayer'
+import { usePlayer, withManual, withoutRejected } from '@/features/lesson/usePlayer'
 import { cameraCanRuleOut, resolveMaterials } from '@/features/rules/engine'
 import { Bench } from '@/features/virtual/Bench'
 import type {
@@ -132,11 +132,17 @@ export function PlayerPage() {
     () => buildInventory(detector.confirmed, materialsFile.materials),
     [detector.confirmed],
   )
+  const confirmedLabels = useMemo(() => new Set(detector.confirmed.keys()), [detector.confirmed])
   const materialStates = useMemo(() => {
     if (!lesson) return {}
     const inv = withManual(lesson, inventory, progress.manual)
-    return resolveMaterials(lesson, inv, materialById, new Set(progress.virtual))
-  }, [lesson, inventory, progress.manual, progress.virtual])
+    return withoutRejected(
+      lesson,
+      resolveMaterials(lesson, inv, materialById, new Set(progress.virtual)),
+      progress.rejected ?? [],
+      progress.manual,
+    )
+  }, [lesson, inventory, progress.manual, progress.virtual, progress.rejected])
 
   // The virtual bench: the lesson's setup (or one derived from it), its colour table,
   // and what the bench holds now (saved with the session, P8-30).
@@ -422,6 +428,7 @@ export function PlayerPage() {
               states={materialStates}
               onHaveIt={actions.confirmManual}
               onVirtual={actions.fillVirtual}
+              onNotRight={actions.rejectDetection}
             />
           )}
         </div>
@@ -435,6 +442,7 @@ export function PlayerPage() {
                   onStart={() => void startCameraAndDetector()}
                   otherModesHref={`/lessons/${lesson.id}`}
                   detections={detector.detections}
+                  confirmedLabels={confirmedLabels}
                   frameSize={detector.frameSize}
                   overlay={
                     lesson.colorGuide && colorRegions.length > 0 ? (

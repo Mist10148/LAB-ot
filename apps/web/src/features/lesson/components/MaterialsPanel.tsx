@@ -1,4 +1,4 @@
-import { Check, Sparkles, X } from 'lucide-react'
+import { Check, Sparkles, Undo2, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { materialById, tr } from '@/content'
@@ -17,12 +17,15 @@ export function MaterialsPanel({
   states,
   onHaveIt,
   onVirtual,
+  onNotRight,
 }: {
   lesson: Lesson
   materialIds: string[]
   states: Record<string, MaterialState>
   onHaveIt: (id: string) => void
   onVirtual: (id: string) => void
+  /** The camera matched the wrong object: stop counting it (the group can still vouch by hand). */
+  onNotRight?: (id: string) => void
 }) {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
@@ -65,7 +68,16 @@ export function MaterialsPanel({
                 )}
               </span>
               {ok ? (
-                <Check className="size-5 text-ok" aria-label={t('player.found')} />
+                <>
+                  <Check className="size-5 text-ok" aria-label={t('player.found')} />
+                  {short && onNotRight && (
+                    <Button size="sm" variant="ghost" onClick={() => onNotRight(id)}>
+                      <Undo2 className="size-4" aria-hidden />
+                      {t('player.notRight')}
+                      <span className="sr-only">: {name}</span>
+                    </Button>
+                  )}
+                </>
               ) : (
                 <>
                   {st.source === 'none' ? (

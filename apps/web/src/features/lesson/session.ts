@@ -33,6 +33,8 @@ export interface PlayerProgress {
   virtual: string[]
   /** Lesson material ids the group confirmed by hand ("We have it"). */
   manual: string[]
+  /** Lesson material ids the group said the camera got wrong ("Not right"). */
+  rejected: string[]
   hintsUsed: Record<string, number>
   /** Offline hints shown per `${stepId}:${checkId}` so each issue has its own ladder. */
   issueHints: Record<string, number>
@@ -55,6 +57,7 @@ export const emptyProgress = (): PlayerProgress => ({
   previousColors: {},
   virtual: [],
   manual: [],
+  rejected: [],
   hintsUsed: {},
   issueHints: {},
   attempts: {},

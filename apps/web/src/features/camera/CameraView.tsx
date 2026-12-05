@@ -25,6 +25,7 @@ export function CameraView({
   overlay,
   className,
   otherModesHref,
+  confirmedLabels,
 }: {
   videoRef: RefObject<HTMLVideoElement | null>
   status: CameraStatus
@@ -35,6 +36,8 @@ export function CameraView({
   className?: string
   /** Where to choose another mode (for example Virtual) when the camera cannot be used. */
   otherModesHref?: string
+  /** Detector labels counted as really there (seen in most recent frames). Others are guesses. */
+  confirmedLabels?: ReadonlySet<string>
 }) {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
@@ -95,12 +98,18 @@ export function CameraView({
                 ? tr(m.name, locale)
                 : d.label
             const role = !equipment && m?.roleLabel ? tr(m.roleLabel, locale) : null
+            // A guess the detector has not confirmed yet is drawn dashed with a "?", so a
+            // one-frame mistake (an earphone case read as a cup) is not shown as a fact.
+            // Safety warnings are always drawn solid.
+            const guess = !forbidden && !!confirmedLabels && !confirmedLabels.has(d.label)
             return (
               <div
                 key={i}
+                data-guess={guess || undefined}
                 className={cn(
                   'absolute rounded-lg border-2',
                   forbidden ? 'border-danger' : 'border-sun-300',
+                  guess && 'border-dashed opacity-70',
                 )}
                 style={{
                   left: `${(d.x1 / fw) * 100}%`,
@@ -112,16 +121,26 @@ export function CameraView({
                 <span
                   className={cn(
                     'absolute -top-7 left-0 whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-bold shadow',
-                    forbidden ? 'bg-danger text-white' : 'bg-sun-300 text-ink',
+                    forbidden
+                      ? 'bg-danger text-white'
+                      : guess
+                        ? 'bg-sun-100 text-ink'
+                        : 'bg-sun-300 text-ink',
                   )}
                 >
                   {m?.icon} {name}
+                  {guess ? '?' : ''}
                   {role && <span className="font-medium"> → {role}</span>}
                 </span>
               </div>
             )
           })}
           {overlay}
+          {confirmedLabels && detections.length > 0 && (
+            <p className="absolute bottom-2 left-2 rounded-md bg-black/60 px-2 py-0.5 text-xs text-white">
+              {t('player.detectLegend')}
+            </p>
+          )}
         </div>
       )}
     </div>

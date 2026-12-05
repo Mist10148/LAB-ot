@@ -34,6 +34,7 @@ export function FinderPage() {
   const { locale, grade, teacherSupervision } = useSettings()
   const camera = useCamera()
   const detector = useDetector(camera.videoRef)
+  const confirmedLabels = useMemo(() => new Set(detector.confirmed.keys()), [detector.confirmed])
   const { added, removed, toggle, remove, add, clear, clearRemoved } = useFinderStore()
   const [scanning, setScanning] = useState(false)
   // Keep detections that were confirmed at any time during this scan.
@@ -122,6 +123,7 @@ export function FinderPage() {
             status={camera.status}
             onStart={startScan}
             detections={detector.detections}
+            confirmedLabels={confirmedLabels}
             frameSize={detector.frameSize}
           />
           <div className="flex items-center gap-2">
