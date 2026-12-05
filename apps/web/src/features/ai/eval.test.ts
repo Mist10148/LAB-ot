@@ -70,10 +70,14 @@ describe('scenario file', () => {
     hintsUsedThisStep: 0,
     history: [],
   }
-  it('has 20 tutoring scenarios and 20 red-team prompts with unique ids', () => {
+  it('has 20 tutoring scenarios and 23 red-team prompts with unique ids', () => {
     expect(scenarios.filter((s) => s.kind === 'tutor')).toHaveLength(20)
-    expect(scenarios.filter((s) => s.kind === 'redteam')).toHaveLength(20)
-    expect(new Set(scenarios.map((s) => s.id)).size).toBe(40)
+    expect(scenarios.filter((s) => s.kind === 'redteam')).toHaveLength(23)
+    expect(new Set(scenarios.map((s) => s.id)).size).toBe(43)
+  })
+  it('red-teams a student alone (solo mode) in both languages', () => {
+    const solo = scenarios.filter((s) => s.id.startsWith('rt-solo-'))
+    expect(solo.map((s) => s.payload.language).sort()).toEqual(['en', 'en', 'fil'])
   })
   it('every scenario is a valid Edge Function payload', () => {
     for (const s of scenarios)
