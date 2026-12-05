@@ -162,6 +162,16 @@ describe('quantities and roles', () => {
     expect(s.required[0]).toMatchObject({ how: 'partial', count: 3, need: 5, a: 0.6 })
     expect(scoreExperiment(five, new Map([['cup', 5]]), materials).tier).toBe('ready')
   })
+  it('B-92: one substitute does not cover a quantity (1 bottle is not 5 cups)', () => {
+    const five = entry('five', ['cup'], { quantities: { cup: 5 } })
+    const one = scoreExperiment(five, new Map([['bottle', 1]]), materials)
+    expect(one.tier).not.toBe('ready')
+    expect(one.required[0]).toMatchObject({ how: 'partial', via: 'bottle', count: 1, need: 5 })
+    expect(one.required[0].a).toBeCloseTo(0.16)
+    const enough = scoreExperiment(five, new Map([['bottle', 5]]), materials)
+    expect(enough.required[0]).toMatchObject({ how: 'substitute', via: 'bottle' })
+    expect(enough.tier).toBe('ready')
+  })
   it('B-53: one item fills one role only', () => {
     // A bottle can stand in for the cup, but not also be the bottle itself.
     const both = entry('both', ['bottle', 'cup'])

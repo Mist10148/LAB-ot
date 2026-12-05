@@ -165,3 +165,9 @@ A second pass over the whole app while reframing it for the revised proposal. Ev
 | B-89 | Low | Language | After Hiligaynon was removed, the almanac still said "three languages" and lesson comments said "FIL/HIL". | Updated. |
 | B-90 | Medium | Accessibility | On phones the teacher dashboard's "Load demo data" and "Export CSV" buttons hid their text (`hidden sm:inline`) and had no `aria-label`, so screen readers announced unnamed buttons. jsdom's axe check could not see it (no Tailwind CSS there); found while scripting the README screenshots. | `aria-label` and `title` on both. |
 | B-91 | Low | Tests | The camera journey timed out on the phone viewport under parallel load (the detector warm-up), so the e2e suite failed intermittently. | 60 s budget for that journey; new journeys scope pressed-state buttons to `main` so the EN/FIL switch is never toggled. |
+
+## 8. Third audit (revision 3, 5 December 2026)
+
+| ID | Sev. | Area | Symptom | Fix |
+|----|------|------|---------|-----|
+| B-92 | High | Finder | One substitute counted for a whole quantity: a single plastic bottle made red-cabbage-ph (five clear containers) "Ready", and the lesson's own count check then failed it. | A substitute covers the role only when there are enough of it; otherwise it is *partial*, weighted by quality and count. |

@@ -96,7 +96,9 @@ export function availability(
     return { materialId, a: 1, how: 'have', need }
   }
   const subs = substitutesFor(materialId, materials, opts.entry)
-  const owned = subs.find((s) => (left.get(s.id) ?? 0) >= 1)
+  // A substitute covers the role only if there is enough of it (B-92): one bottle is not five cups.
+  const owned = subs.find((s) => (left.get(s.id) ?? 0) >= need)
+  const some = subs.find((s) => (left.get(s.id) ?? 0) > 0)
   const m = materials.get(materialId)
   const suggestion = cheapestSubstitute(
     subs.map((s) => s.id),
@@ -108,13 +110,28 @@ export function availability(
     return { materialId, a: own / need, how: 'partial', need, count: own, suggestion }
   }
   if (owned) {
-    left.set(owned.id, (left.get(owned.id) ?? 1) - 1)
+    left.set(owned.id, (left.get(owned.id) ?? need) - need)
     return {
       materialId,
       a: owned.quality,
       how: 'substitute',
       via: owned.id,
       quality: owned.quality,
+    }
+  }
+  if (some) {
+    // Some of a substitute, not enough (1 bottle for 5 cups): partial, weighted by its quality.
+    const count = left.get(some.id) ?? 0
+    left.set(some.id, 0)
+    return {
+      materialId,
+      a: (some.quality * count) / need,
+      how: 'partial',
+      need,
+      count,
+      via: some.id,
+      quality: some.quality,
+      suggestion,
     }
   }
   if (m?.virtual) return { materialId, a: VIRTUAL_AVAILABILITY, how: 'virtual', suggestion }
