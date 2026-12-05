@@ -161,6 +161,14 @@ export default defineConfig({
             { name: 'i18n', test: vendor('i18next|react-i18next'), priority: 30 },
             { name: 'dexie', test: vendor('dexie|dexie-react-hooks'), priority: 20 },
             { name: 'motion', test: vendor('framer-motion|motion-dom|motion-utils'), priority: 10 },
+            // Lessons, catalog and materials (bundled for offline use) in their own chunk:
+            // a lesson edit no longer changes the app's code chunk and the other way round,
+            // so a school's phones download only what changed; it still loads at start-up.
+            {
+              name: 'content',
+              test: /[\\/]lessons[\\/][^\\/]+(?:[\\/]lesson)?\.json$/,
+              priority: 5,
+            },
           ],
         },
       },
