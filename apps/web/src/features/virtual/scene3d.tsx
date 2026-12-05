@@ -84,6 +84,9 @@ function Liquid({ color }: { color: string }) {
   const q = useQuality()
   const ref = useRef<Mesh>(null)
   const target = useMemo(() => new Color(color), [color])
+  // The material starts at the first colour only: binding `color` as a prop would set
+  // every new colour at once and leave the fade nothing to do (B-109).
+  const [initial] = useState(color)
   useKick(color)
   useFrame((state, dt) => {
     const mat = ref.current?.material as MeshStandardMaterial | undefined
@@ -99,7 +102,7 @@ function Liquid({ color }: { color: string }) {
   return (
     <mesh ref={ref} position={[0, 0.03, 0]}>
       <cylinderGeometry args={[0.029, 0.025, 0.05, q.segments]} />
-      <meshStandardMaterial color={color} transparent opacity={0.88} roughness={0.18} />
+      <meshStandardMaterial color={initial} transparent opacity={0.88} roughness={0.18} />
     </mesh>
   )
 }
