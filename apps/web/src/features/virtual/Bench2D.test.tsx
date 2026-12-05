@@ -124,6 +124,25 @@ describe('Bench2D (P8-14)', () => {
     expect(onPour).not.toHaveBeenCalled()
   })
 
+  it('Buttons only: tapping a cup does not pour, as in 3D (B-118)', () => {
+    const onPour = setup({ interaction: 'buttons' })
+    fireEvent.click(screen.getByTestId('cup-A'))
+    expect(onPour).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: /Pour into Cup A/ }))
+    expect(onPour).toHaveBeenCalledWith('vinegar', 'A')
+  })
+
+  it('moves through the sources with the arrow keys, one tab stop (B-118)', () => {
+    setup()
+    const radios = screen.getAllByRole('radio')
+    expect(radios.map((r) => r.tabIndex)).toEqual([0, -1])
+    fireEvent.keyDown(radios[0], { key: 'ArrowRight' })
+    expect(screen.getAllByRole('radio')[1]).toHaveAttribute('aria-checked', 'true')
+    expect(document.activeElement).toBe(screen.getAllByRole('radio')[1])
+    fireEvent.keyDown(screen.getAllByRole('radio')[1], { key: 'ArrowRight' })
+    expect(screen.getAllByRole('radio')[0]).toHaveAttribute('aria-checked', 'true')
+  })
+
   it('finds targets only above the rim', () => {
     const spots = [{ id: 'A', x: 100 }]
     expect(targetAt({ x: 100, y: 120 }, spots, null)).toBe('A')

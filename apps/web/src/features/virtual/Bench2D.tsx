@@ -186,8 +186,10 @@ export function Bench2D({
     setDrag(null)
   }
 
+  // Tapping a cup pours only in Direct mode, as in 3D: Buttons only means the buttons
+  // below are the way to pour (B-118).
   function onTargetTap(cupId: string | null) {
-    if (pointerOn && !drag) bench.pour(cupId)
+    if (direct && !drag) bench.pour(cupId)
   }
 
   const fade = reduced ? undefined : 'fill 700ms ease, transform 700ms ease'
