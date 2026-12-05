@@ -11,6 +11,28 @@ import { CanvasTexture, LinearFilter, SRGBColorSpace } from 'three'
 const W = 128
 const H = 64
 
+/**
+ * A rounded rectangle path. `CanvasRenderingContext2D.roundRect` needs Chrome 99 or
+ * Safari 16; iOS 15 has WebGL 2 but not roundRect, and the TypeError knocked the whole
+ * bench into 2D (B-111).
+ */
+export function roundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+) {
+  const k = Math.min(r, w / 2, h / 2)
+  ctx.moveTo(x + k, y)
+  ctx.arcTo(x + w, y, x + w, y + h, k)
+  ctx.arcTo(x + w, y + h, x, y + h, k)
+  ctx.arcTo(x, y + h, x, y, k)
+  ctx.arcTo(x, y, x + w, y, k)
+  ctx.closePath()
+}
+
 function drawLabel(text: string, highlight: boolean): CanvasTexture | null {
   const canvas = document.createElement('canvas')
   canvas.width = W
@@ -19,7 +41,7 @@ function drawLabel(text: string, highlight: boolean): CanvasTexture | null {
   if (!ctx) return null
   ctx.fillStyle = highlight ? '#fbbf24' : '#fde68a'
   ctx.beginPath()
-  ctx.roundRect(8, 8, W - 16, H - 16, 14)
+  roundedRect(ctx, 8, 8, W - 16, H - 16, 14)
   ctx.fill()
   ctx.fillStyle = '#1c1917'
   ctx.font = `800 ${text.length > 3 ? 22 : 30}px system-ui, sans-serif`

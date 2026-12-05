@@ -17,8 +17,11 @@ import { Bench2D } from './Bench2D'
 import { useBenchPour, type BenchProps } from './bench-shared'
 
 // three.js + WebXR (~1 MB) load only when the 3D bench is shown (P8-07).
+// A chunk that will not load falls back to 2D instead of reloading mid-lesson (B-111).
 const VirtualBench = lazy(
-  lazyRetry(() => import('./VirtualBench').then((m) => ({ default: m.VirtualBench }))),
+  lazyRetry(() => import('./VirtualBench').then((m) => ({ default: m.VirtualBench })), {
+    reload: false,
+  }),
 )
 
 /**

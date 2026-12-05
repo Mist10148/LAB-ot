@@ -4,14 +4,21 @@
  */
 const KEY = 'sinag-chunk-reload'
 
-export function lazyRetry<T>(load: () => Promise<T>): () => Promise<T> {
+export function lazyRetry<T>(
+  load: () => Promise<T>,
+  /**
+   * `reload: false` for a chunk that has its own fallback (the 3D bench drops to 2D):
+   * the failure is thrown to the error boundary instead of interrupting the lesson.
+   */
+  { reload = true }: { reload?: boolean } = {},
+): () => Promise<T> {
   return async () => {
     try {
       const mod = await load()
       sessionStorage.removeItem(KEY)
       return mod
     } catch (err) {
-      if (!sessionStorage.getItem(KEY)) {
+      if (reload && !sessionStorage.getItem(KEY)) {
         sessionStorage.setItem(KEY, '1')
         window.location.reload()
         return new Promise<T>(() => undefined) // page is reloading
