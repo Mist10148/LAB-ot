@@ -1,95 +1,82 @@
 /**
- * Interactive 2D bench (P8-14): a side view drawn in SVG, for devices without WebGL 2,
- * the compatibility preset, or anyone who prefers it. Same props and the same pours as
- * the 3D bench (`onPour` only), and no three.js import, so it never loads the 3D chunk.
+ * Interactive 2D bench (P8-14, P8-37, P8-38): the same tray, items, colours and states as
+ * the 3D bench, drawn as layered SVG from the item catalog (BENCH-ART §5). No three.js,
+ * so it never loads the 3D chunk; it is the bench on devices without WebGL 2, on the
+ * compatibility preset, or by choice.
  *
- * - Drag a bottle: it tilts as it moves, a cup under its mouth lights up as the target,
- *   and letting go over that cup pours (with a stream).
- * - Tap a bottle to choose it, then tap a cup (tap-to-pour).
+ * - Drag a source: it leans towards the nearest vessel and pours once its spout is over
+ *   that vessel's mouth (the shared `PourDrag`, exactly as in 3D); letting go just short
+ *   of a mouth still pours.
+ * - Tap a source to choose it, then tap a vessel (tap-to-pour).
  * - Keyboard and screen readers use the shared BenchControls below the drawing.
- * Spec: docs/plans/bench-modes-graphics-ar.md
+ * The view is a front view of the tray with a little depth: the front row (sources)
+ * sits slightly lower than the back row (vessels).
  */
-import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { clamp, isTap } from '@/lib/gestures'
+import { CATALOG, itemHeight } from '@/features/bench/catalog'
+import { PourDrag, type Target } from '@/features/bench/interaction'
+import { BALLOON_HEIGHT, layoutBench, type BenchLayout } from '@/features/bench/layout'
+import { liquidTable } from '@/features/bench/liquids'
+import { levelForVolume, rimY } from '@/features/bench/profile'
+import { isTap } from '@/lib/gestures'
 import { usePrefersReducedMotion } from '@/lib/motion'
+import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
-import { cssRgb } from '@/features/bench/liquids'
 import { BenchControls } from './BenchControls'
-import { useBenchPour, type BenchPour, type BenchProps } from './bench-shared'
+import { Item2D, Stream2D, useEased } from './items2d'
+import {
+  labelText,
+  useBenchPour,
+  type BenchPour,
+  type BenchProps,
+  type BenchVessel,
+} from './bench-shared'
 
 export const VIEW_W = 360
-export const VIEW_H = 220
-const TABLE_Y = 196
-const CUP_W = 38
-const CUP_H = 48
-const BOTTLE_W = 26
-const BOTTLE_H = 56
-const SHELF_Y = 18
-/** How far (viewBox units) beside a cup the bottle's mouth may be and still pour into it. */
-const DROP_SLOP = 16
-/** Tilt of a bottle that is pouring, and the most a moving bottle leans. */
-export const POUR_TILT = 105
-const MAX_LEAN = 20
+export const VIEW_H = 240
+/** How much lower the front of the tray is drawn than the back, per mm of depth. */
+const DEPTH = 0.32
+const BASE_TABLE = liquidTable()
 
 type Interaction = 'direct' | 'buttons' | 'view'
+type Frame = ReturnType<typeof frame2D>
 
-interface Drag {
+/** Fits the tray in the view: px per mm, the tray's centre and the back row's base line. */
+export function frame2D(layout: BenchLayout) {
+  const headroom = 70 // mm above the tallest item for a held source and the labels
+  const s = Math.min(
+    (VIEW_W - 24) / layout.tray.width,
+    (VIEW_H - 30) / (layout.height + headroom + layout.tray.depth * DEPTH),
+  )
+  // Centre the drawing (items, headroom and the tray's depth) in the view's height.
+  const content = (layout.height + headroom + layout.tray.depth * DEPTH) * s
+  const top = Math.max(8, (VIEW_H - content) / 2)
+  return { s, ox: VIEW_W / 2, back: top + (layout.height + headroom) * s }
+}
+
+/** Tray mm (x across, y up, z towards the viewer) to view units. */
+export const toView2D = (f: Frame, x: number, y: number, z: number) => ({
+  x: f.ox + x * f.s,
+  y: f.back + (z + 30) * DEPTH * f.s - y * f.s,
+})
+
+/** View units back to the tray, on the vessel row (a front view can't show depth). */
+export const fromView2D = (f: Frame, vx: number, row: number) => ({ x: (vx - f.ox) / f.s, z: row })
+
+interface Press {
   id: string
   pointerId: number
-  startX: number
-  startY: number
-  /** Where the pointer went down on screen, for the tap-versus-drag slop (px). */
   clientX: number
   clientY: number
-  /** Pointer offset from the bottle's centre when it was picked up. */
-  grabX: number
-  grabY: number
-  x: number
-  y: number
-  moved: boolean
-}
-
-/** Where things sit in the drawing, from the number of cups and sources. */
-export function layout(cupCount: number, sourceCount: number, balloon: boolean) {
-  const targets = cupCount + (balloon ? 1 : 0)
-  const span = VIEW_W - 120
-  const cupX = (i: number) => (targets <= 1 ? VIEW_W / 2 + 40 : 80 + (i * span) / (targets - 1))
-  const bottleX = (i: number) => 30 + i * (BOTTLE_W + 14)
-  return {
-    cups: Array.from({ length: cupCount }, (_, i) => cupX(i)),
-    balloonX: balloon ? cupX(cupCount) : null,
-    bottles: Array.from({ length: sourceCount }, (_, i) => bottleX(i)),
-  }
-}
-
-/** Mouth of a bottle centred at (x, y) and tilted `deg` clockwise. */
-export function mouthOf(x: number, y: number, deg: number) {
-  const r = (deg * Math.PI) / 180
-  const d = BOTTLE_H / 2
-  return { x: x + Math.sin(r) * d, y: y - Math.cos(r) * d }
-}
-
-/**
- * The target under a bottle's mouth: a cup id, `null` for the balloon bottle, or
- * `undefined` for none. The mouth must be beside the opening and above the rim.
- */
-export function targetAt(
-  mouth: { x: number; y: number },
-  cups: readonly { id: string; x: number }[],
-  balloonX: number | null,
-): string | null | undefined {
-  const rim = TABLE_Y - CUP_H
-  if (mouth.y > rim + 6) return undefined
-  for (const c of cups) if (Math.abs(mouth.x - c.x) <= CUP_W / 2 + DROP_SLOP) return c.id
-  if (balloonX !== null && Math.abs(mouth.x - balloonX) <= CUP_W / 2 + DROP_SLOP) return null
-  return undefined
+  dragging: boolean
 }
 
 export function Bench2D({
   vessels,
   sources,
   onPour,
+  event,
   stepId,
   pour: shared,
   interaction = 'direct',
@@ -102,42 +89,46 @@ export function Bench2D({
 }) {
   const { t } = useTranslation()
   const own = useBenchPour({ vessels, sources, onPour, stepId, t })
-  // Vessels as the drawing's cups and balloon bottle (the drawing is rebuilt in P8-37).
-  const cups = vessels
-    .filter((v) => !v.balloon)
-    .map((v) => ({
-      id: v.id,
-      label: v.label,
-      color: v.liquid ? cssRgb(v.liquid.rgb) : 'rgb(226,232,240)',
-      colorName: v.state,
-    }))
-  const balloonVessel = vessels.find((v) => v.balloon)
-  const balloon = balloonVessel ? { inflated: !!balloonVessel.balloon?.inflated } : undefined
-
   const bench = shared ?? own
   const reduced = usePrefersReducedMotion()
+  const animations = useSettings((s) => s.graphics.animations)
+  const still = reduced || !animations
   const svgRef = useRef<SVGSVGElement>(null)
-  const [drag, setDrag] = useState<Drag | null>(null)
   const direct = interaction === 'direct' && bench.canPour
   const pointerOn = interaction !== 'view'
 
-  const pos = layout(cups.length, sources.length, !!balloon)
-  const cupSpots = cups.map((c, i) => ({ id: c.id, x: pos.cups[i] }))
-  const homeY = SHELF_Y + BOTTLE_H / 2
+  const layout = useMemo(() => layoutBench(vessels, sources), [vessels, sources])
+  const f = useMemo(() => frame2D(layout), [layout])
+  const place = useMemo(() => new Map(layout.items.map((i) => [i.id, i])), [layout])
+  const row = layout.items.find((i) => i.kind === 'vessel')?.z ?? 0
+  const targets = useMemo<Target[]>(
+    () =>
+      vessels.map((v) => ({ id: v.id, x: place.get(v.id)?.x ?? 0, z: row, spec: CATALOG[v.item] })),
+    [vessels, place, row],
+  )
+  const latest = useRef({ targets, bench, sources })
+  latest.current = { targets, bench, sources }
+  const drag = useMemo(
+    () =>
+      new PourDrag(
+        () => latest.current.targets,
+        (s, v, via) => latest.current.bench.pour(v, s, via),
+        (id) =>
+          itemHeight(CATALOG[latest.current.sources.find((s) => s.id === id)?.item ?? 'bottle']),
+      ),
+    [],
+  )
+  // A pour after the spout rests over a mouth happens between pointer moves: redraw.
+  drag.onChange = () => setTick((n) => n + 1)
+  const press = useRef<Press | null>(null)
+  const [, setTick] = useState(0)
+  const redraw = () => setTick((n) => n + 1)
+  useEffect(() => {
+    drag.end()
+    press.current = null
+  }, [stepId, drag])
 
-  // Where the dragged bottle is, how much it leans and what it would pour into.
-  let dragTarget: string | null | undefined
-  let tilt = 0
-  if (drag?.moved) {
-    const lean = clamp((drag.x - drag.startX) * 0.2, -MAX_LEAN, MAX_LEAN)
-    dragTarget = targetAt(mouthOf(drag.x, drag.y, POUR_TILT), cupSpots, pos.balloonX)
-    tilt = dragTarget !== undefined ? POUR_TILT : lean
-  }
-
-  /**
-   * Pointer position in viewBox units. The drawing keeps its aspect ratio inside the box
-   * (letterboxed), so the screen-to-drawing matrix is used, not the box size (B-107).
-   */
+  /** Pointer position in view units (the drawing is letterboxed: use its matrix, B-107). */
   function toView(e: { clientX: number; clientY: number }) {
     const ctm = svgRef.current?.getScreenCTM?.()
     if (ctm) {
@@ -156,59 +147,58 @@ export function Bench2D({
     }
   }
 
-  function onBottleDown(e: ReactPointerEvent<SVGGElement>, id: string, x: number) {
+  function onSourceDown(e: ReactPointerEvent<SVGGElement>, id: string) {
     if (!pointerOn || !bench.canPour) return
     e.preventDefault()
     e.currentTarget.setPointerCapture?.(e.pointerId)
-    const p = toView(e)
-    setDrag({
+    press.current = {
       id,
       pointerId: e.pointerId,
-      startX: p.x,
-      startY: p.y,
       clientX: e.clientX,
       clientY: e.clientY,
-      grabX: p.x - x,
-      grabY: p.y - homeY,
-      x,
-      y: homeY,
-      moved: false,
-    })
+      dragging: false,
+    }
   }
 
-  function onBottleMove(e: ReactPointerEvent<SVGGElement>) {
-    if (!drag || e.pointerId !== drag.pointerId) return
-    const p = toView(e)
-    const moved = drag.moved || !isTap(e.clientX - drag.clientX, e.clientY - drag.clientY)
-    // Buttons only: a bottle can be chosen by tapping but not dragged.
-    if (!direct) return
-    setDrag({
-      ...drag,
-      moved,
-      x: clamp(p.x - drag.grabX, BOTTLE_W / 2, VIEW_W - BOTTLE_W / 2),
-      y: clamp(p.y - drag.grabY, BOTTLE_H / 2, TABLE_Y - BOTTLE_H / 2),
-    })
+  function onSourceMove(e: ReactPointerEvent<SVGGElement>) {
+    const p = press.current
+    if (!p || e.pointerId !== p.pointerId) return
+    if (!p.dragging) {
+      // Buttons only: a source can be chosen by tapping but not dragged.
+      if (!direct || isTap(e.clientX - p.clientX, e.clientY - p.clientY)) return
+      p.dragging = true
+      bench.setSource(p.id)
+      drag.begin(p.id, { x: place.get(p.id)?.x ?? 0, z: row })
+    }
+    const w = layout.tray.width / 2
+    const at = fromView2D(f, toView(e).x, row)
+    drag.move({ x: Math.max(-w, Math.min(w, at.x)), z: row })
+    redraw()
   }
 
-  function onBottleUp(e: ReactPointerEvent<SVGGElement>) {
-    if (!drag || e.pointerId !== drag.pointerId) return
+  function onSourceUp(e: ReactPointerEvent<SVGGElement>) {
+    const p = press.current
+    if (!p || e.pointerId !== p.pointerId) return
     e.currentTarget.releasePointerCapture?.(e.pointerId)
-    if (!drag.moved) bench.setSource(drag.id)
-    else if (dragTarget !== undefined) bench.pour(dragTarget, drag.id, 'drag')
-    setDrag(null)
+    if (p.dragging) drag.end()
+    else bench.setSource(p.id)
+    press.current = null
+    redraw()
   }
 
-  // Tapping a cup pours only in Direct mode, as in 3D: Buttons only means the buttons
-  // below are the way to pour (B-118).
-  function onTargetTap(cupId: string | null) {
-    if (direct && !drag) bench.pour(cupId, undefined, 'tap')
+  function onVesselTap(id: string) {
+    // Tapping a vessel pours only in Direct mode, as in 3D (B-118).
+    if (direct && !drag.active) bench.pour(id, undefined, 'tap')
   }
 
-  const fade = reduced ? undefined : 'fill 700ms ease, transform 700ms ease'
+  const pose = drag.pose()
+  const heldSource = drag.source ? sources.find((s) => s.id === drag.source) : undefined
+  const trayL = toView2D(f, -layout.tray.width / 2, 0, -layout.tray.depth / 2)
+  const trayR = toView2D(f, layout.tray.width / 2, 0, layout.tray.depth / 2)
 
   return (
     <div className="space-y-2">
-      <div className="overflow-hidden rounded-2xl bg-gradient-to-b from-sky-100 to-slate-200 text-slate-700 dark:from-slate-800 dark:to-slate-900 dark:text-slate-200">
+      <div className="bench-backdrop overflow-hidden rounded-2xl text-[#3d3530] dark:text-[#e8e2da]">
         <svg
           ref={svgRef}
           viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
@@ -217,217 +207,158 @@ export function Bench2D({
           className="block h-64 w-full select-none"
           data-testid="bench-2d"
         >
-          {/* Shelf and table */}
-          <line
-            x1="10"
-            x2={VIEW_W - 10}
-            y1={SHELF_Y + BOTTLE_H + 2}
-            y2={SHELF_Y + BOTTLE_H + 2}
-            stroke="currentColor"
-            strokeWidth="3"
-            strokeLinecap="round"
-            opacity="0.35"
+          <defs>
+            <linearGradient id="bench-tray" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#fdf9f4" />
+              <stop offset="1" stopColor="#efe6dc" />
+            </linearGradient>
+            <filter id="bench-tray-soft" x="-20%" y="-50%" width="140%" height="200%">
+              <feGaussianBlur stdDeviation="3" />
+            </filter>
+          </defs>
+          {/* The tray: a soft shadow, the top face and its rounded front edge. */}
+          <rect
+            x={trayL.x + 4}
+            y={trayL.y + 4}
+            width={trayR.x - trayL.x}
+            height={trayR.y - trayL.y + 6}
+            rx="10"
+            fill="#3b2a1f"
+            opacity="0.16"
+            filter="url(#bench-tray-soft)"
           />
           <rect
-            x="0"
-            y={TABLE_Y}
-            width={VIEW_W}
-            height={VIEW_H - TABLE_Y}
-            fill="var(--color-sun-200, #fde68a)"
-            opacity="0.55"
-          />
-          <line
-            x1="0"
-            x2={VIEW_W}
-            y1={TABLE_Y}
-            y2={TABLE_Y}
+            x={trayL.x}
+            y={trayL.y}
+            width={trayR.x - trayL.x}
+            height={trayR.y - trayL.y}
+            rx="10"
+            fill="url(#bench-tray)"
             stroke="currentColor"
+            strokeOpacity="0.25"
+            strokeWidth="1.2"
+          />
+          <path
+            d={`M ${trayL.x + 10} ${trayR.y + 0.5} L ${trayR.x - 10} ${trayR.y + 0.5}`}
+            stroke="#d9cbbb"
             strokeWidth="3"
+            strokeLinecap="round"
           />
 
-          {/* Cups (pour targets) */}
-          {cups.map((c, i) => {
-            const x = pos.cups[i]
-            const hot = drag?.moved && dragTarget === c.id
-            const last = bench.lastCup === c.id
-            const top = TABLE_Y - CUP_H
-            const glass = `M ${x - CUP_W / 2} ${top} L ${x - CUP_W / 2 + 5} ${TABLE_Y} L ${x + CUP_W / 2 - 5} ${TABLE_Y} L ${x + CUP_W / 2} ${top}`
+          {/* Back row: vessels (pour targets). */}
+          {vessels.map((v) => {
+            const p = place.get(v.id)
+            if (!p) return null
             return (
-              <g
-                key={c.id}
-                data-testid={`cup-${c.id}`}
-                data-target={hot ? 'true' : undefined}
-                onClick={() => onTargetTap(c.id)}
-                className={cn(pointerOn && bench.canPour && 'cursor-pointer')}
-              >
-                <rect
-                  x={x - CUP_W / 2 - 6}
-                  y={top - 30}
-                  width={CUP_W + 12}
-                  height={CUP_H + 30}
-                  fill="transparent"
-                />
-                {c.colorName && (
-                  <path
-                    d={`M ${x - CUP_W / 2 + 3} ${top + 14} L ${x - CUP_W / 2 + 6} ${TABLE_Y - 2} L ${x + CUP_W / 2 - 6} ${TABLE_Y - 2} L ${x + CUP_W / 2 - 3} ${top + 14} Z`}
-                    style={{ fill: c.color, transition: fade }}
-                    opacity="0.9"
-                  />
-                )}
-                <path
-                  d={glass}
-                  fill="var(--surface, #fff)"
-                  fillOpacity="0.25"
-                  stroke={hot ? 'var(--color-sun-500, #f59e0b)' : 'currentColor'}
-                  strokeWidth={hot ? 5 : last ? 3.5 : 2.5}
-                  strokeLinejoin="round"
-                />
-                {/* Label above the cup */}
-                <rect
-                  x={x - 16}
-                  y={top - 24}
-                  width="32"
-                  height="16"
-                  rx="5"
-                  fill={hot || last ? 'var(--color-sun-300, #fcd34d)' : 'var(--surface, #fff)'}
-                  stroke="currentColor"
-                  strokeWidth="1"
-                />
-                <text
-                  x={x}
-                  y={top - 12}
-                  textAnchor="middle"
-                  fontSize="11"
-                  fontWeight="800"
-                  fill="currentColor"
-                >
-                  {c.label.length <= 3 ? c.label : c.label.slice(0, 3)}
-                </text>
-              </g>
+              <Vessel2D
+                key={v.id}
+                vessel={v}
+                at={toView2D(f, p.x, 0, p.z)}
+                scale={f.s}
+                target={drag.target === v.id}
+                last={bench.lastCup === v.id}
+                event={event && event.vessel === v.id ? event : null}
+                still={still}
+                tappable={pointerOn && bench.canPour}
+                onTap={() => onVesselTap(v.id)}
+              />
             )
           })}
 
-          {/* Balloon bottle (pour target for the balloon lesson) */}
-          {balloon && pos.balloonX !== null && (
-            <g
-              data-testid="balloon-bottle"
-              data-target={drag?.moved && dragTarget === null ? 'true' : undefined}
-              onClick={() => onTargetTap(null)}
-              className={cn(pointerOn && bench.canPour && 'cursor-pointer')}
-            >
-              <rect
-                x={pos.balloonX - 30}
-                y={TABLE_Y - 130}
-                width="60"
-                height="130"
-                fill="transparent"
-              />
-              <path
-                d={`M ${pos.balloonX - 16} ${TABLE_Y} L ${pos.balloonX - 16} ${TABLE_Y - 40} Q ${pos.balloonX - 16} ${TABLE_Y - 52} ${pos.balloonX - 7} ${TABLE_Y - 58} L ${pos.balloonX - 7} ${TABLE_Y - 68} L ${pos.balloonX + 7} ${TABLE_Y - 68} L ${pos.balloonX + 7} ${TABLE_Y - 58} Q ${pos.balloonX + 16} ${TABLE_Y - 52} ${pos.balloonX + 16} ${TABLE_Y - 40} L ${pos.balloonX + 16} ${TABLE_Y} Z`}
-                fill="var(--color-brand-300, #7dd3fc)"
-                fillOpacity="0.35"
-                stroke={
-                  drag?.moved && dragTarget === null
-                    ? 'var(--color-sun-500, #f59e0b)'
-                    : 'currentColor'
-                }
-                strokeWidth={drag?.moved && dragTarget === null ? 5 : 2.5}
-                strokeLinejoin="round"
-              />
-              <g
-                data-testid="balloon"
-                data-inflated={balloon.inflated ? 'true' : 'false'}
-                style={{
-                  transform: `translate(${pos.balloonX}px, ${TABLE_Y - 68}px) scale(${balloon.inflated ? 1 : 0.35})`,
-                  transformBox: 'view-box',
-                  transformOrigin: '0 0',
-                  transition: fade,
-                }}
-              >
-                <ellipse
-                  cx="0"
-                  cy="-30"
-                  rx="24"
-                  ry="30"
-                  fill="#ef4444"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                />
-              </g>
-            </g>
+          {/* A short stream after a tap or button pour. */}
+          {event && !drag.active && (
+            <ButtonStream
+              key={event.seq}
+              vessels={vessels}
+              event={event}
+              place={place}
+              f={f}
+              still={still}
+            />
           )}
 
-          {/* Pour stream while a bottle is tilted over a target */}
-          {drag?.moved &&
-            dragTarget !== undefined &&
-            (() => {
-              const m = mouthOf(drag.x, drag.y, POUR_TILT)
-              const tx =
-                dragTarget === null
-                  ? (pos.balloonX ?? m.x)
-                  : (cupSpots.find((c) => c.id === dragTarget)?.x ?? m.x)
-              return (
-                <path
-                  data-testid="pour-stream"
-                  d={`M ${m.x} ${m.y} Q ${m.x + 4} ${m.y + 20} ${tx} ${TABLE_Y - CUP_H + 16}`}
-                  fill="none"
-                  stroke="var(--color-brand-400, #38bdf8)"
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                  opacity="0.8"
-                />
-              )
-            })()}
-
-          {/* Source bottles: drag to pour, tap to choose */}
-          {sources.map((s, i) => {
-            const homeX = pos.bottles[i]
-            const dragging = drag?.id === s.id && drag.moved
-            const x = dragging ? drag.x : homeX
-            const y = dragging ? drag.y : homeY
-            const rot = dragging ? tilt : 0
+          {/* Front row: sources. The held one is tipped about its middle. */}
+          {sources.map((s) => {
+            const p = place.get(s.id)
+            if (!p) return null
+            const held = drag.source === s.id ? pose : null
+            const item = s.item ?? 'bottle'
+            const spec = CATALOG[item]
+            const pivot = itemHeight(spec) / 2
+            const at = held ? toView2D(f, held.x, held.y, row) : toView2D(f, p.x, 0, p.z)
+            const rot = held ? held.tilt * Math.sign(held.dir.x || 1) : 0
             const chosen = bench.source === s.id
             return (
               <g
                 key={s.id}
                 data-testid={`bottle-${s.id}`}
                 data-chosen={chosen ? 'true' : undefined}
-                onPointerDown={(e) => onBottleDown(e, s.id, homeX)}
-                onPointerMove={onBottleMove}
-                onPointerUp={onBottleUp}
-                onPointerCancel={() => setDrag(null)}
+                onPointerDown={(e) => onSourceDown(e, s.id)}
+                onPointerMove={onSourceMove}
+                onPointerUp={onSourceUp}
+                onPointerCancel={() => {
+                  drag.end()
+                  press.current = null
+                  redraw()
+                }}
                 style={{
-                  transform: `translate(${x}px, ${y}px) rotate(${rot}deg)`,
+                  transform: `translate(${at.x}px, ${at.y - pivot * f.s}px) rotate(${rot}deg) translate(0px, ${pivot * f.s}px)`,
                   transformBox: 'view-box',
                   transformOrigin: '0 0',
-                  transition: dragging || reduced ? undefined : 'transform 250ms ease',
+                  transition:
+                    held || still ? undefined : 'transform 260ms cubic-bezier(.2,.8,.2,1)',
                   touchAction: 'none',
                 }}
                 className={cn(
                   pointerOn && bench.canPour && (direct ? 'cursor-grab' : 'cursor-pointer'),
-                  dragging && 'cursor-grabbing',
+                  held && 'cursor-grabbing',
                 )}
               >
                 <rect
-                  x={-BOTTLE_W / 2 - 6}
-                  y={-BOTTLE_H / 2 - 6}
-                  width={BOTTLE_W + 12}
-                  height={BOTTLE_H + 12}
+                  x={-spec.footprint * f.s - 6}
+                  y={-itemHeight(spec) * f.s - 6}
+                  width={spec.footprint * 2 * f.s + 12}
+                  height={itemHeight(spec) * f.s + 12}
                   fill="transparent"
                 />
-                <path
-                  d={`M ${-BOTTLE_W / 2} ${BOTTLE_H / 2} L ${-BOTTLE_W / 2} ${-BOTTLE_H / 2 + 22} Q ${-BOTTLE_W / 2} ${-BOTTLE_H / 2 + 12} -5 ${-BOTTLE_H / 2 + 8} L -5 ${-BOTTLE_H / 2} L 5 ${-BOTTLE_H / 2} L 5 ${-BOTTLE_H / 2 + 8} Q ${BOTTLE_W / 2} ${-BOTTLE_H / 2 + 12} ${BOTTLE_W / 2} ${-BOTTLE_H / 2 + 22} L ${BOTTLE_W / 2} ${BOTTLE_H / 2} Z`}
-                  fill={chosen ? 'var(--color-sun-200, #fef08a)' : 'var(--surface, #fff)'}
-                  stroke={chosen ? 'var(--color-brand-700, #b53418)' : 'currentColor'}
-                  strokeWidth={chosen ? 3.5 : 2.5}
-                  strokeLinejoin="round"
+                <Item2D
+                  item={item}
+                  scale={f.s}
+                  liquid={s.liquid && spec.receives && spec.capacityMl > 0 ? s.liquid : null}
+                  volumeMl={spec.capacityMl * 0.55}
+                  highlight={chosen && !held ? 'chosen' : null}
+                  still={still}
                 />
-                <text y="10" textAnchor="middle" fontSize="14" aria-hidden>
-                  {s.icon ?? '🧴'}
-                </text>
               </g>
             )
           })}
+
+          {/* The stream while a held source pours. */}
+          {pose &&
+            drag.target &&
+            heldSource &&
+            (() => {
+              const tg = targets.find((x) => x.id === drag.target)!
+              const spec = CATALOG[heldSource.item ?? 'bottle']
+              const pivot = itemHeight(spec) / 2
+              const a = (pose.tilt * Math.PI) / 180
+              const sign = Math.sign(pose.dir.x || 1)
+              const spout = toView2D(
+                f,
+                pose.x + sign * Math.sin(a) * pivot,
+                pose.y + pivot + Math.cos(a) * pivot,
+                row,
+              )
+              const mouth = toView2D(f, tg.x, rimY(tg.spec) - 6, row)
+              return (
+                <Stream2D
+                  from={spout}
+                  to={mouth}
+                  liquid={heldSource.liquid ?? null}
+                  width={Math.max(2, 4 * f.s)}
+                />
+              )
+            })()}
         </svg>
       </div>
       {showControls && (
@@ -440,4 +371,157 @@ export function Bench2D({
       )}
     </div>
   )
+}
+
+/** A vessel with its liquid, effects, balloon and label pill. */
+function Vessel2D({
+  vessel,
+  at,
+  scale,
+  target,
+  last,
+  event,
+  still,
+  tappable,
+  onTap,
+}: {
+  vessel: BenchVessel
+  at: { x: number; y: number }
+  scale: number
+  target: boolean
+  last: boolean
+  event: NonNullable<BenchProps['event']> | null
+  still: boolean
+  tappable: boolean
+  onTap: () => void
+}) {
+  const spec = CATALOG[vessel.item]
+  // The level rises with the pour; the balloon fills on the reaction's timing.
+  const volume = useEased(
+    vessel.volumeMl,
+    event ? Math.max(350, event.timing.durationMs * 0.5) : 0,
+    still,
+  )
+  const inflating = !!event?.effects.includes('inflate')
+  const fill = useEased(
+    vessel.balloon?.inflated ? 1 : 0,
+    inflating ? event!.timing.durationMs : 0,
+    still,
+    inflating ? event!.timing.delayMs : 0,
+  )
+  const precipitate = event?.precipitate ? (BASE_TABLE.get(event.precipitate) ?? null) : null
+  const top = (vessel.balloon ? rimY(spec) + 30 + BALLOON_HEIGHT * fill : itemHeight(spec)) * scale
+  // Two short lines fit above a cup: the name, then the liquid's name (BENCH-ART §6).
+  const name = vessel.label
+  const state = vessel.stateName?.toLowerCase() ?? null
+  const pillW = Math.max(22, Math.max(name.length * 5.4, (state?.length ?? 0) * 4.4) + 12)
+  const pillH = state ? 22 : 15
+  return (
+    <g
+      data-testid={vessel.balloon ? 'balloon-bottle' : `cup-${vessel.id}`}
+      data-target={target ? 'true' : undefined}
+      data-level={Math.round(levelForVolume(spec, vessel.volumeMl))}
+      onClick={onTap}
+      className={cn(tappable && 'cursor-pointer')}
+      transform={`translate(${at.x} ${at.y})`}
+    >
+      <rect
+        x={-spec.footprint * scale - 6}
+        y={-itemHeight(spec) * scale - 24}
+        width={spec.footprint * 2 * scale + 12}
+        height={itemHeight(spec) * scale + 26}
+        fill="transparent"
+      />
+      <Item2D
+        item={vessel.item}
+        scale={scale}
+        liquid={vessel.liquid}
+        volumeMl={volume}
+        highlight={target ? 'target' : last ? 'chosen' : null}
+        effects={event?.effects}
+        timing={event?.timing}
+        seq={event?.seq}
+        precipitate={precipitate}
+        still={still}
+      />
+      {vessel.balloon && (
+        <g transform={`translate(0 ${-(rimY(spec) - 2) * scale})`}>
+          <g data-testid="balloon" data-inflated={vessel.balloon.inflated ? 'true' : 'false'}>
+            <Item2D
+              item="balloon"
+              scale={scale}
+              liquid={null}
+              volumeMl={0}
+              fill={fill}
+              still={still}
+            />
+          </g>
+        </g>
+      )}
+      {/* Label pill: --surface at 92% with a --line border (BENCH-ART §6). */}
+      <g transform={`translate(0 ${-top - pillH + 2})`} aria-label={labelText(name, state)}>
+        <rect
+          x={-pillW / 2}
+          y={-8}
+          width={pillW}
+          height={pillH}
+          rx={7.5}
+          fill={target || last ? 'var(--color-sun-300, #ffcb4a)' : 'var(--surface, #ffffff)'}
+          fillOpacity={0.92}
+          stroke="var(--line, #ebe1d6)"
+          strokeWidth={0.8}
+        />
+        <text
+          y={3.1}
+          textAnchor="middle"
+          fontSize={8.6}
+          fontWeight={700}
+          fill="var(--ink, #1f1510)"
+          style={{ fontFamily: 'inherit' }}
+        >
+          {name}
+        </text>
+        {state && (
+          <text
+            y={11.4}
+            textAnchor="middle"
+            fontSize={6.8}
+            fontWeight={600}
+            fill="var(--ink, #1f1510)"
+            style={{ fontFamily: 'inherit' }}
+          >
+            {state}
+          </text>
+        )}
+      </g>
+    </g>
+  )
+}
+
+/** A short stream falling into a vessel after a tap or button pour (650 ms). */
+function ButtonStream({
+  vessels,
+  event,
+  place,
+  f,
+  still,
+}: {
+  vessels: BenchVessel[]
+  event: NonNullable<BenchProps['event']>
+  place: Map<string, { x: number; z: number }>
+  f: Frame
+  still: boolean
+}) {
+  const [on, setOn] = useState(!still)
+  useEffect(() => {
+    const id = window.setTimeout(() => setOn(false), 650)
+    return () => window.clearTimeout(id)
+  }, [])
+  const v = vessels.find((x) => x.id === event.vessel)
+  const p = v && place.get(v.id)
+  if (!on || !v || !p) return null
+  const spec = CATALOG[v.item]
+  const from = toView2D(f, p.x, rimY(spec) + 55, p.z)
+  const to = toView2D(f, p.x, levelForVolume(spec, v.volumeMl) + 1, p.z)
+  return <Stream2D from={from} to={to} liquid={v.liquid} width={Math.max(2, 4 * f.s)} />
 }

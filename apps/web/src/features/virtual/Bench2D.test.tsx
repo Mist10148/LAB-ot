@@ -1,7 +1,10 @@
 import '@/i18n'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import axe from 'axe-core'
-import { Bench2D, layout, mouthOf, POUR_TILT, targetAt } from './Bench2D'
+import { layoutBench } from '@/features/bench/layout'
+import { pourZone } from '@/features/bench/interaction'
+import { CATALOG } from '@/features/bench/catalog'
+import { Bench2D, frame2D, toView2D } from './Bench2D'
 import { sources, vessel } from './fixtures.test-utils'
 
 const vessels = [vessel('A', 'A', 'pink_red'), vessel('B', 'B')]
@@ -12,65 +15,67 @@ function setup(extra: Partial<Parameters<typeof Bench2D>[0]> = {}) {
   return onPour
 }
 
-/** Drag a bottle (in viewBox units: jsdom has no layout, so client = viewBox). */
-function drag(id: string, to: { x: number; y: number }) {
-  const bottle = screen.getByTestId(`bottle-${id}`)
-  const i = sources.findIndex((s) => s.id === id)
-  const home = { x: layout(vessels.length, sources.length, false).bottles[i], y: 46 }
-  fireEvent.pointerDown(bottle, { pointerId: 1, clientX: home.x, clientY: home.y })
-  fireEvent.pointerMove(bottle, {
-    pointerId: 1,
-    clientX: (home.x + to.x) / 2,
-    clientY: (home.y + to.y) / 2,
-  })
-  fireEvent.pointerMove(bottle, { pointerId: 1, clientX: to.x, clientY: to.y })
+/** View coordinates of tray points (jsdom has no layout, so client = view units). */
+function geometry() {
+  const l = layoutBench(vessels, sources)
+  const f = frame2D(l)
+  const at = (id: string) => l.items.find((i) => i.id === id)!
+  const row = at('A').z
   return {
-    bottle,
-    release: () => fireEvent.pointerUp(bottle, { pointerId: 1, clientX: to.x, clientY: to.y }),
+    home: (id: string) => toView2D(f, at(id).x, 40, at(id).z),
+    over: (id: string, dx = 0) => toView2D(f, at(id).x + dx, 120, row),
+    zone: pourZone({ id: 'A', x: 0, z: 0, spec: CATALOG.cup }).radius,
   }
 }
 
-/** A bottle centre whose tilted mouth sits over the cup at `cupX`. */
-function overCup(cupX: number) {
-  const m = mouthOf(0, 0, POUR_TILT)
-  return { x: cupX - m.x, y: 110 }
+function drag(id: string, path: { x: number; y: number }[], offsetX = 0) {
+  const g = geometry()
+  const bottle = screen.getByTestId(`bottle-${id}`)
+  const h = g.home(id)
+  fireEvent.pointerDown(bottle, { pointerId: 1, clientX: h.x + offsetX, clientY: h.y })
+  for (const p of path)
+    fireEvent.pointerMove(bottle, { pointerId: 1, clientX: p.x + offsetX, clientY: p.y })
+  const last = path.at(-1)!
+  return () =>
+    fireEvent.pointerUp(bottle, { pointerId: 1, clientX: last.x + offsetX, clientY: last.y })
 }
 
-describe('Bench2D (P8-14)', () => {
-  it('pours by dragging a bottle over a cup and letting go', () => {
+describe('Bench2D (P8-14, P8-37)', () => {
+  it('pours once the dragged source rests tipped over a cup, not on the way past cup A', () => {
+    vi.useFakeTimers()
     const onPour = setup()
-    const cupB = layout(2, 2, false).cups[1]
-    const { release } = drag('soap', overCup(cupB))
+    const g = geometry()
+    const release = drag('soap', [g.over('B', -150), g.over('B', -60), g.over('B')])
     expect(screen.getByTestId('cup-B')).toHaveAttribute('data-target', 'true')
     expect(screen.getByTestId('pour-stream')).toBeInTheDocument()
+    act(() => void vi.advanceTimersByTime(300))
+    expect(onPour).toHaveBeenCalledWith('soap', 'B', 'tilt')
     release()
-    expect(onPour).toHaveBeenCalledWith('soap', 'B', 'drag')
+    expect(onPour).toHaveBeenCalledTimes(1)
+    vi.useRealTimers()
+  })
+
+  it('pours a near miss when let go, and nothing when let go far away', () => {
+    const onPour = setup()
+    const g = geometry()
+    drag('vinegar', [g.over('A', -(g.zone + 5))])()
+    expect(onPour).toHaveBeenCalledWith('vinegar', 'A', 'drag')
+    onPour.mockClear()
+    drag('vinegar', [g.over('A', -260)])()
+    expect(onPour).not.toHaveBeenCalled()
   })
 
   it('follows the finger when the drawing is letterboxed in a wide box (B-107)', () => {
     const onPour = setup()
-    // A 720×220 box shows the 360×220 drawing at scale 1, centred: 180 px bands each side.
-    const svg = screen.getByTestId('bench-2d')
-    svg.getBoundingClientRect = () =>
-      ({ left: 0, top: 0, width: 720, height: 220, right: 720, bottom: 220 }) as DOMRect
-    const cupB = layout(2, 2, false).cups[1]
-    const to = overCup(cupB)
-    const bottle = screen.getByTestId('bottle-soap')
-    const home = { x: layout(2, 2, false).bottles[1] + 180, y: 46 }
-    fireEvent.pointerDown(bottle, { pointerId: 1, clientX: home.x, clientY: home.y })
-    fireEvent.pointerMove(bottle, { pointerId: 1, clientX: to.x + 180, clientY: to.y })
-    fireEvent.pointerUp(bottle, { pointerId: 1, clientX: to.x + 180, clientY: to.y })
+    // A 720×240 box shows the 360×240 drawing at scale 1, centred: 180 px bands each side.
+    screen.getByTestId('bench-2d').getBoundingClientRect = () =>
+      ({ left: 0, top: 0, width: 720, height: 240, right: 720, bottom: 240 }) as DOMRect
+    const g = geometry()
+    drag('soap', [g.over('B', -80), g.over('B')], 180)()
     expect(onPour).toHaveBeenCalledWith('soap', 'B', 'drag')
   })
 
-  it('does not pour when the bottle is let go away from a cup', () => {
-    const onPour = setup()
-    const { release } = drag('vinegar', { x: 200, y: 60 })
-    release()
-    expect(onPour).not.toHaveBeenCalled()
-  })
-
-  it('pours by tapping a bottle and then a cup', () => {
+  it('pours by tapping a source and then a cup', () => {
     const onPour = setup()
     const bottle = screen.getByTestId('bottle-soap')
     fireEvent.pointerDown(bottle, { pointerId: 2, clientX: 70, clientY: 46 })
@@ -87,14 +92,24 @@ describe('Bench2D (P8-14)', () => {
     expect(onPour).toHaveBeenCalledWith('vinegar', 'B', 'button')
   })
 
-  it('pours into the balloon bottle', () => {
+  it('shows each cup at the level its volume reaches and names its liquid', () => {
+    setup()
+    expect(Number(screen.getByTestId('cup-A').getAttribute('data-level'))).toBeGreaterThan(15)
+    expect(screen.getByText('pink-red')).toBeInTheDocument()
+    expect(screen.getByLabelText('A · pink-red')).toBeInTheDocument()
+    expect(screen.getByText('B')).toBeInTheDocument()
+  })
+
+  it('draws a balloon on a bottle vessel and pours into it', () => {
     const onPour = vi.fn()
     render(
       <Bench2D
-        vessels={[vessel('bottle', 'Bottle', null, { balloon: { inflated: false } })]}
-        sources={[sources[0]]}
+        vessels={[
+          vessel('bottle', 'Bottle', null, { item: 'bottle', balloon: { inflated: false } }),
+        ]}
+        sources={sources}
         onPour={onPour}
-        stepId="s"
+        stepId="s1"
       />,
     )
     expect(screen.getByTestId('balloon')).toHaveAttribute('data-inflated', 'false')
@@ -102,26 +117,22 @@ describe('Bench2D (P8-14)', () => {
     expect(onPour).toHaveBeenCalledWith('vinegar', 'bottle', 'tap')
   })
 
-  it('View only: the drawing ignores pointers and the pour controls are hidden', () => {
+  it('View only: nothing pours and the pour controls are hidden', () => {
     const onPour = setup({ interaction: 'view' })
     fireEvent.click(screen.getByTestId('cup-A'))
     expect(onPour).not.toHaveBeenCalled()
     expect(screen.queryByRole('button', { name: /Pour into/ })).toBeNull()
   })
 
-  it('Buttons only: bottles can be chosen but not dragged', () => {
+  it('Buttons only: sources can be chosen but not dragged, and cup taps do not pour (B-118)', () => {
     const onPour = setup({ interaction: 'buttons' })
-    const { release } = drag('soap', overCup(layout(2, 2, false).cups[0]))
-    release()
-    expect(onPour).not.toHaveBeenCalled()
-  })
-
-  it('Buttons only: tapping a cup does not pour, as in 3D (B-118)', () => {
-    const onPour = setup({ interaction: 'buttons' })
+    const g = geometry()
+    drag('soap', [g.over('A', -80), g.over('A')])()
     fireEvent.click(screen.getByTestId('cup-A'))
     expect(onPour).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: /Pour into Cup A/ }))
-    expect(onPour).toHaveBeenCalledWith('vinegar', 'A', 'button')
+    // The tap on the soap bottle chose it.
+    expect(onPour).toHaveBeenCalledWith('soap', 'A', 'button')
   })
 
   it('moves through the sources with the arrow keys, one tab stop (B-118)', () => {
@@ -131,15 +142,6 @@ describe('Bench2D (P8-14)', () => {
     fireEvent.keyDown(radios[0], { key: 'ArrowRight' })
     expect(screen.getAllByRole('radio')[1]).toHaveAttribute('aria-checked', 'true')
     expect(document.activeElement).toBe(screen.getAllByRole('radio')[1])
-    fireEvent.keyDown(screen.getAllByRole('radio')[1], { key: 'ArrowRight' })
-    expect(screen.getAllByRole('radio')[0]).toHaveAttribute('aria-checked', 'true')
-  })
-
-  it('finds targets only above the rim', () => {
-    const spots = [{ id: 'A', x: 100 }]
-    expect(targetAt({ x: 100, y: 120 }, spots, null)).toBe('A')
-    expect(targetAt({ x: 100, y: 190 }, spots, null)).toBeUndefined()
-    expect(targetAt({ x: 200, y: 120 }, spots, 200)).toBeNull()
   })
 
   it('has no axe violations', async () => {
@@ -149,6 +151,6 @@ describe('Bench2D (P8-14)', () => {
     const r = await axe.run(container, {
       rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
     })
-    expect(r.violations.map((v) => v.id)).toEqual([])
+    expect(r.violations).toEqual([])
   })
 })

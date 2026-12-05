@@ -34,9 +34,7 @@ export function roundedRect(
   ctx.closePath()
 }
 
-/** The label text: "A", or "A · pink-red" once there is a liquid. */
-export const labelText = (label: string, state?: string | null) =>
-  state ? `${label} · ${state.toLowerCase()}` : label
+export { labelText } from './bench-shared'
 
 function drawLabel(
   text: string,

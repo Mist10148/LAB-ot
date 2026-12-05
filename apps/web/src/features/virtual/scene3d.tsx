@@ -120,6 +120,27 @@ export function ResetViewOn({
  */
 const isTap = (e: ThreeEvent<MouseEvent>) => e.delta <= TAP_SLOP_PX
 
+/**
+ * Where a world-space ray meets the plane a held item is steered on (`liftMm` above the
+ * tray), in tray millimetres, kept on the tray. The tray may be moved and turned (AR).
+ */
+export function rayToTray(
+  worldRay: Ray,
+  trayMatrixWorld: Matrix4,
+  liftMm: number,
+  layout: Pick<BenchLayout, 'tray'>,
+): { x: number; z: number } | null {
+  const local = worldRay.clone().applyMatrix4(new Matrix4().copy(trayMatrixWorld).invert())
+  const hit = local.intersectPlane(new Plane(new Vector3(0, 1, 0), -liftMm * MM), new Vector3())
+  if (!hit) return null
+  const w = layout.tray.width / 2
+  const d = layout.tray.depth / 2
+  return {
+    x: Math.max(-w, Math.min(w, hit.x / MM)),
+    z: Math.max(-d, Math.min(d, hit.z / MM)),
+  }
+}
+
 /** Imperative drag API, so AR (which raycasts touches itself) drives the same logic. */
 export interface BottleDragApi {
   begin: (sourceId: string) => void
@@ -340,6 +361,8 @@ export function BenchScene({
       ),
     [],
   )
+  // A pour after the spout rests over a mouth happens between pointer moves: redraw.
+  drag.onChange = () => update()
   const update = () => {
     const pose = drag.pose()
     setHeld(pose && drag.source ? { ...pose, id: drag.source, target: drag.target } : null)
@@ -363,16 +386,9 @@ export function BenchScene({
     move(worldRay) {
       const tray = trayRef.current
       if (!drag.active || !tray) return
-      // Into tray coordinates (the tray may be moved and turned in AR).
-      const local = worldRay.clone().applyMatrix4(new Matrix4().copy(tray.matrixWorld).invert())
-      const hit = local.intersectPlane(new Plane(new Vector3(0, 1, 0), -liftPlane()), new Vector3())
-      if (!hit) return
-      const w = layout.tray.width / 2
-      const d = layout.tray.depth / 2
-      drag.move({
-        x: Math.max(-w, Math.min(w, hit.x / MM)),
-        z: Math.max(-d, Math.min(d, hit.z / MM)),
-      })
+      const at = rayToTray(worldRay, tray.matrixWorld, liftPlane() / MM, layout)
+      if (!at) return
+      drag.move(at)
       update()
     },
     end() {

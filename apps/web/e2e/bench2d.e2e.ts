@@ -52,13 +52,15 @@ test('pours by dragging a bottle on the 2D bench', async ({ page }) => {
   await page.getByRole('button', { name: /^Next/ }).click()
   await expect(page.getByText(/Step 2 of/)).toBeVisible()
 
+  await page.getByTestId('bench-2d').scrollIntoViewIfNeeded()
   const bottle = page.getByTestId('bottle-extract')
   const cup = page.getByTestId('cup-cupA')
   const from = (await bottle.boundingBox())!
   const to = (await cup.boundingBox())!
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
   await page.mouse.down()
-  await page.mouse.move(to.x, to.y - 30, { steps: 8 })
+  // Over the middle of cup A: the bottle tips and its spout reaches the mouth.
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 3, { steps: 8 })
   await expect(cup).toHaveAttribute('data-target', 'true')
   await page.mouse.up()
   await expect(page.getByText('Cup A: purple')).toBeVisible()

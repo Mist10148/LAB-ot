@@ -130,3 +130,7 @@ export function colorSummary(t: TFunction, vessels: readonly BenchVessel[]): str
     )
     .join(' · ')
 }
+
+/** A vessel's label: "A", or "A · pink-red" once there is a liquid (BENCH-ART §6). */
+export const labelText = (label: string, state?: string | null) =>
+  state ? `${label} · ${state.toLowerCase()}` : label
