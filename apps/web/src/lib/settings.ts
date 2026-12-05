@@ -6,6 +6,38 @@ import i18n from '@/i18n'
 export type HintLevel = 'strict' | 'balanced' | 'supportive'
 export type ThemePref = 'system' | 'light' | 'dark'
 
+/** Graphics preset (P8-17). Low is the compatibility mode; Custom means a toggle was changed. */
+export type GraphicsPreset = 'auto' | 'low' | 'medium' | 'high' | 'custom'
+/** Which bench to show: Auto picks 2D without WebGL 2 or on the Low preset. */
+export type BenchView = 'auto' | '3d' | '2d'
+/** How the bench responds to touch: drag and gestures, the pour buttons only, or nothing. */
+export type ArInteraction = 'direct' | 'buttons' | 'view'
+
+export interface GraphicsSettings {
+  preset: GraphicsPreset
+  /** Device pixel ratio cap for the 3D canvas (1 = fastest, 2 = sharpest). Used by Custom. */
+  sharpness: number
+  antialias: boolean
+  /** Physical (transmissive) glass instead of plain transparent material. */
+  realisticGlass: boolean
+  /** Floating 3D labels above the cups (otherwise labels are plain page text). */
+  labels3d: boolean
+  /** Liquid colour fades and the balloon animation. */
+  animations: boolean
+}
+
+/** Persisted settings version; see `migrateSettings`. */
+export const SETTINGS_VERSION = 2
+
+export const DEFAULT_GRAPHICS: GraphicsSettings = {
+  preset: 'auto',
+  sharpness: 1.5,
+  antialias: true,
+  realisticGlass: true,
+  labels3d: true,
+  animations: true,
+}
+
 interface SettingsState {
   locale: Locale
   groupName: string
@@ -16,6 +48,9 @@ interface SettingsState {
   hintLevel: HintLevel
   privacyAccepted: boolean
   theme: ThemePref
+  graphics: GraphicsSettings
+  benchView: BenchView
+  arInteraction: ArInteraction
   setLocale: (l: Locale) => void
   update: (patch: Partial<Omit<SettingsState, 'setLocale' | 'update'>>) => void
 }
@@ -32,6 +67,9 @@ export const useSettings = create<SettingsState>()(
       hintLevel: 'balanced',
       privacyAccepted: false,
       theme: 'system',
+      graphics: DEFAULT_GRAPHICS,
+      benchView: 'auto',
+      arInteraction: 'direct',
       setLocale: (locale) => {
         void i18n.changeLanguage(locale)
         document.documentElement.lang = locale
@@ -42,12 +80,12 @@ export const useSettings = create<SettingsState>()(
     {
       name: 'sinag-settings',
       storage: createJSONStorage(() => localStorage),
-      // v1 removed Hiligaynon: a saved 'hil' choice becomes Filipino.
-      version: 1,
-      migrate: (persisted) => {
-        const s = (persisted ?? {}) as Partial<SettingsState> & { locale?: string }
-        if (s.locale !== 'en' && s.locale !== 'fil') s.locale = s.locale === 'hil' ? 'fil' : 'en'
-        return s as SettingsState
+      version: SETTINGS_VERSION,
+      migrate: (persisted, version) => migrateSettings(persisted, version) as SettingsState,
+      // A newer app may add graphics fields: keep the defaults for any a save lacks.
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<SettingsState>
+        return { ...current, ...p, graphics: { ...current.graphics, ...p.graphics } }
       },
       onRehydrateStorage: () => (state) => {
         if (state) {
@@ -58,6 +96,24 @@ export const useSettings = create<SettingsState>()(
     },
   ),
 )
+
+type Persisted = Partial<Omit<SettingsState, 'setLocale' | 'update'>> & { locale?: string }
+
+/**
+ * Bring a saved settings object up to the current version.
+ * - v1 removed Hiligaynon: a saved 'hil' choice becomes Filipino.
+ * - v2 added graphics, bench view and AR interaction (P8-17): defaults are filled in.
+ */
+export function migrateSettings(persisted: unknown, version: number): Persisted {
+  const s = { ...((persisted ?? {}) as Persisted) }
+  if (s.locale !== 'en' && s.locale !== 'fil') s.locale = s.locale === 'hil' ? 'fil' : 'en'
+  if (version < 2) {
+    s.graphics = { ...DEFAULT_GRAPHICS, ...s.graphics }
+    s.benchView ??= 'auto'
+    s.arInteraction ??= 'direct'
+  }
+  return s
+}
 
 export function maxSafetyFor(teacherSupervision: boolean): SafetyLevel {
   return teacherSupervision ? 'S2' : 'S1'
