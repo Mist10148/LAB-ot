@@ -7,6 +7,8 @@ import {
   initialContents,
   pour,
   reachableStates,
+  standUp,
+  tip,
   totalMl,
   virtualSetup,
   type BenchContents,
@@ -206,5 +208,55 @@ describe('starch test with iodine (Job B)', () => {
   it('has a colour for every state the bench can reach', () => {
     const table = liquidTable(starch)
     for (const s of reachableStates(virtualSetup(starch))) expect(table.has(s), s).toBe(true)
+  })
+})
+
+describe('knocks (Job D)', () => {
+  const keepNone = () => 0
+  it('a tipped cup spills everything; the engine, not the bench, changes the volume', () => {
+    const { contents } = run(cabbage, [
+      ['extract', 'cupA'],
+      ['acid1', 'cupA'],
+    ])
+    const out = tip(contents, 'cupA', { x: 1, z: 0 }, keepNone)!
+    expect(out.event).toEqual({ vessel: 'cupA', dir: { x: 1, z: 0 }, spilledMl: 50, volumeMl: 0 })
+    expect(totalMl(out.contents.cupA)).toBe(0)
+    expect(out.contents.cupA.state).toBeNull()
+    expect(contents.cupA.state).toBe('red_pink') // not mutated
+  })
+
+  it('a vessel that keeps some liquid keeps its mixture in proportion', () => {
+    const { contents } = run(cabbage, [
+      ['extract', 'cupA'],
+      ['acid1', 'cupA'],
+    ])
+    const out = tip(contents, 'cupA', { x: 0, z: 1 }, (ml) => ml / 2)!
+    expect(out.event.spilledMl).toBe(25)
+    expect(out.contents.cupA.contents).toEqual({ cabbage_extract: 22.5, calamansi: 2.5 })
+    expect(out.contents.cupA.state).toBe('red_pink')
+  })
+
+  it('refuses pours into a tipped vessel, and tipping it again does nothing', () => {
+    const setup = virtualSetup(cabbage)
+    const { contents } = run(cabbage, [['extract', 'cupA']])
+    const tipped = tip(contents, 'cupA', { x: 1, z: 0 }, keepNone)!.contents
+    expect(pour(setup, tipped, { source: 'extract', vessel: 'cupA' }, capacity)).toEqual({
+      ok: false,
+      vessel: 'cupA',
+      reason: 'tipped',
+    })
+    expect(tip(tipped, 'cupA', { x: 1, z: 0 }, keepNone)).toBeNull()
+  })
+
+  it('standing it back up sets it as it was, so a lesson never gets stuck', () => {
+    const setup = virtualSetup(cabbage)
+    const { contents } = run(cabbage, [['extract', 'cupB']])
+    const tipped = tip(contents, 'cupB', { x: -1, z: 0 }, keepNone)!.contents
+    const up = standUp(tipped, 'cupB')
+    expect(up.cupB).toEqual(contents.cupB)
+    const next = pour(setup, up, { source: 'acid2', vessel: 'cupB' }, capacity)
+    expect(next.ok && next.contents.cupB.state).toBe('red_pink')
+    // Standing up a vessel that is not tipped changes nothing.
+    expect(standUp(up, 'cupB')).toBe(up)
   })
 })

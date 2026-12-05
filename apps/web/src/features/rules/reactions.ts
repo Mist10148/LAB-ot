@@ -36,6 +36,11 @@ export interface VesselState {
   pours?: number
   /** Last pour number for each liquid. */
   lastAdded?: Record<string, number>
+  /**
+   * Knocked over (Job D): which way it lies, how much spilled and what it held before,
+   * so standing it back up can set it as it was and a lesson never gets stuck.
+   */
+  tipped?: { dir: { x: number; z: number }; spilledMl: number; before: Omit<VesselState, 'tipped'> }
 }
 
 /** Everything on the bench, by vessel id. Saved with the session. */
@@ -57,7 +62,7 @@ export interface ReactionEvent {
 
 export type PourOutcome =
   | { ok: true; contents: BenchContents; event: ReactionEvent }
-  | { ok: false; vessel: string; reason: 'full' | 'unknown_source' | 'unknown_vessel' }
+  | { ok: false; vessel: string; reason: 'full' | 'tipped' | 'unknown_source' | 'unknown_vessel' }
 
 /** A plain pour with no reaction: the liquid's colour settles into the vessel. */
 export const POUR_TIMING: ReactionTiming = { delayMs: 0, durationMs: 700, settleMs: 0 }
@@ -124,6 +129,8 @@ export function pour(
   if (!vesselDef) return { ok: false, vessel: req.vessel, reason: 'unknown_vessel' }
   if (!src) return { ok: false, vessel: req.vessel, reason: 'unknown_source' }
   const before = contents[req.vessel] ?? { contents: {}, state: null, pours: 0 }
+  // A vessel lying on its side holds nothing poured into it: stand it up first.
+  if (before.tipped) return { ok: false, vessel: req.vessel, reason: 'tipped' }
   if (totalMl(before) + src.pourMl > capacityOf(vesselDef.item) + 1e-9)
     return { ok: false, vessel: req.vessel, reason: 'full' }
 
@@ -156,6 +163,63 @@ export function pour(
       precipitate: isNew ? reaction.precipitate : undefined,
     },
   }
+}
+
+// ---------------------------------------------------------------- knocks (Job D)
+
+/** What a knock did, for the benches to animate. */
+export interface TipEvent {
+  vessel: string
+  dir: { x: number; z: number }
+  spilledMl: number
+  /** Total left in the vessel, mL. */
+  volumeMl: number
+}
+
+/**
+ * A vessel tips over (Job D): everything above what it keeps on its side spills. The
+ * bench says which way and how much the vessel can keep (`retainedMl` from its shape,
+ * features/bench/motion.ts); the engine alone changes the volume. The mixture keeps its
+ * state while any is left. Never mutates `contents`.
+ */
+export function tip(
+  contents: BenchContents,
+  vessel: string,
+  dir: { x: number; z: number },
+  keepMl: (volumeMl: number) => number,
+): { contents: BenchContents; event: TipEvent } | null {
+  const before = contents[vessel]
+  if (!before || before.tipped) return null
+  const total = totalMl(before)
+  const kept = Math.max(0, Math.min(total, keepMl(total)))
+  const k = total > 0 ? kept / total : 0
+  const left = Object.fromEntries(
+    Object.entries(before.contents)
+      .map(([l, ml]) => [l, ml * k] as const)
+      .filter(([, ml]) => ml > 1e-6),
+  )
+  const after: VesselState = {
+    ...before,
+    contents: left,
+    state: kept > 1e-6 ? before.state : null,
+    reaction: kept > 1e-6 ? before.reaction : undefined,
+    tipped: { dir, spilledMl: total - kept, before: { ...before } },
+  }
+  return {
+    contents: { ...contents, [vessel]: after },
+    event: { vessel, dir, spilledMl: total - kept, volumeMl: kept },
+  }
+}
+
+/**
+ * Stand a tipped vessel back up (Job D). The spill is wiped up and the vessel is set
+ * back as it was before the knock, so a knock can never block a lesson (the step's
+ * liquids may not be on the bench any more). Never mutates `contents`.
+ */
+export function standUp(contents: BenchContents, vessel: string): BenchContents {
+  const v = contents[vessel]
+  if (!v?.tipped) return contents
+  return { ...contents, [vessel]: { ...v.tipped.before } }
 }
 
 // ---------------------------------------------------------------- derived setups
