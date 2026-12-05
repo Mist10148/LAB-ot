@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { assignmentFromRow, classFromRow, goalFromRow, isOpen, sessionFromRow } from './api'
+import {
+  allPages,
+  assignmentFromRow,
+  chunks,
+  classFromRow,
+  goalFromRow,
+  isOpen,
+  sessionFromRow,
+} from './api'
 
 describe('row mappers', () => {
   it('maps a class row', () => {
@@ -66,5 +74,29 @@ describe('isOpen', () => {
     expect(isOpen({ opensAt: null, closesAt: null }, now)).toBe(true)
     expect(isOpen({ opensAt: '2026-12-04T00:00:00Z', closesAt: null }, now)).toBe(false)
     expect(isOpen({ opensAt: null, closesAt: '2026-12-02T00:00:00Z' }, now)).toBe(false)
+  })
+})
+
+describe('paging (B-94)', () => {
+  it('reads every page until a short one', async () => {
+    const calls: [number, number][] = []
+    const all = await allPages(async (from, to) => {
+      calls.push([from, to])
+      const n = from < 2000 ? 1000 : 3
+      return { data: Array.from({ length: n }, (_, i) => ({ id: from + i })), error: null }
+    })
+    expect(all).toHaveLength(2003)
+    expect(calls).toEqual([
+      [0, 999],
+      [1000, 1999],
+      [2000, 2999],
+    ])
+  })
+  it('throws on an error instead of returning a partial list', async () => {
+    await expect(allPages(async () => ({ data: null, error: new Error('x') }))).rejects.toThrow()
+  })
+  it('chunks session ids for the in() filter', () => {
+    expect(chunks([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]])
+    expect(chunks([], 200)).toEqual([])
   })
 })

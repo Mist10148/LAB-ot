@@ -213,27 +213,52 @@ export async function goalProgress(goalId: string): Promise<number> {
   return typeof data === 'number' ? data : 0
 }
 
+const PAGE = 1000
+const MAX_PAGES = 20
+/** Session ids per `in.(…)` filter, so the request URL stays short. */
+const IDS_PER_QUERY = 200
+
+/**
+ * Read every page of a query: PostgREST returns at most 1000 rows per request, which
+ * silently cut off big classes (B-35, B-94). `query(from, to)` builds one page.
+ */
+export async function allPages(
+  query: (from: number, to: number) => PromiseLike<{ data: Row[] | null; error: unknown }>,
+): Promise<Row[]> {
+  const out: Row[] = []
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const batch = await rows(query(page * PAGE, page * PAGE + PAGE - 1))
+    out.push(...batch)
+    if (batch.length < PAGE) break
+  }
+  return out
+}
+
+/** Split a list into chunks of `size`. */
+export function chunks<T>(list: readonly T[], size: number): T[][] {
+  const out: T[][] = []
+  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size))
+  return out
+}
+
+/** Every session of a class, newest first (the score CSV must not stop at 200, B-94). */
 export async function fetchClassSessions(classId: string): Promise<SessionRecord[]> {
-  if (!supabase) return []
+  const client = supabase
+  if (!client) return []
   return (
-    await rows(
-      supabase
+    await allPages((from, to) =>
+      client
         .from('sessions')
         .select('*')
         .eq('class_id', classId)
         .order('updated_at', { ascending: false })
-        .limit(200),
+        .order('id')
+        .range(from, to),
     )
   ).map(sessionFromRow)
 }
 
-const PAGE = 1000
-const MAX_PAGES = 20
-
-/**
- * Events of some types for a set of sessions, read page by page: PostgREST returns at
- * most 1000 rows per request, which silently cut off "common mistakes" in big classes.
- */
+/** Events of some types for a set of sessions, oldest first, for any number of sessions. */
 export async function fetchClassEvents(
   sessionIds: string[],
   types: readonly string[] = ['check_attempt'],
@@ -241,20 +266,20 @@ export async function fetchClassEvents(
   const client = supabase
   if (!client || !sessionIds.length) return []
   const out: LabEvent[] = []
-  for (let page = 0; page < MAX_PAGES; page++) {
-    const batch = await rows(
+  for (const ids of chunks(sessionIds, IDS_PER_QUERY)) {
+    const batch = await allPages((from, to) =>
       client
         .from('events')
         .select('*')
         .in('type', [...types])
-        .in('session_id', sessionIds.slice(0, 200))
+        .in('session_id', ids)
         .order('client_ts', { ascending: true })
-        .range(page * PAGE, page * PAGE + PAGE - 1),
+        .order('id')
+        .range(from, to),
     )
     out.push(...batch.map(eventFromRow))
-    if (batch.length < PAGE) break
   }
-  return out
+  return out.sort((a, b) => a.clientTs - b.clientTs)
 }
 
 /** @deprecated use fetchClassEvents */
@@ -262,15 +287,17 @@ export const fetchCheckEvents = (ids: string[]) => fetchClassEvents(ids, ['check
 
 /** Every event of one session, oldest first (group timeline, P6-11). */
 export async function fetchSessionEvents(sessionId: string): Promise<LabEvent[]> {
-  if (!supabase) return []
+  const client = supabase
+  if (!client) return []
   return (
-    await rows(
-      supabase
+    await allPages((from, to) =>
+      client
         .from('events')
         .select('*')
         .eq('session_id', sessionId)
         .order('client_ts', { ascending: true })
-        .limit(PAGE),
+        .order('id')
+        .range(from, to),
     )
   ).map(eventFromRow)
 }
