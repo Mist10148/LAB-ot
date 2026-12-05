@@ -16,7 +16,8 @@ import { Button } from '@/components/ui/button'
 import { Sheet } from '@/components/ui/sheet'
 import type { Locale, Step } from '@/content/types'
 import type { HintLevel } from '@/lib/settings'
-import { canListen, listen, speak, stopSpeaking } from '@/lib/speech'
+import { canListen, listen, stopSpeaking } from '@/lib/speech'
+import { useReadAloud } from '@/features/lesson/useReadAloud'
 import { cn } from '@/lib/utils'
 import { hintRung } from '../../../../../supabase/functions/ai-teacher/prompt.ts'
 import { askTutor, TutorUnavailableError, type TutorFailure } from './client'
@@ -61,6 +62,10 @@ export function nextOfflineHint(
 }
 
 /** The note shown above the chat when the AI could not answer. */
+/** Retrying helps a passing failure, never a limit or a missing class or setup. */
+export const canRetry = (reason: TutorFailure) =>
+  !['not_configured', 'solo_limit', 'unauthorized'].includes(reason)
+
 export function failureNoteKey(reason: TutorFailure): string {
   switch (reason) {
     case 'not_configured':
@@ -69,6 +74,8 @@ export function failureNoteKey(reason: TutorFailure): string {
       return 'ai.offlineBadge'
     case 'rate_limited':
       return 'ai.rateLimited'
+    case 'solo_limit':
+      return 'ai.soloLimit'
     case 'unauthorized':
       return 'ai.joinClass'
     default:
@@ -86,6 +93,7 @@ export function AiTeacherPanel({
   onClose,
   step,
   allowVoice,
+  readAloud = true,
   buildPayload,
   issueId,
   hintsUsed,
@@ -99,6 +107,8 @@ export function AiTeacherPanel({
   onClose: () => void
   step: Step
   allowVoice: boolean
+  /** The device's Voice switch: read replies and prepared hints aloud (solo mode). */
+  readAloud?: boolean
   buildPayload: (
     question: string,
     history: TutorTurn[],
@@ -120,6 +130,7 @@ export function AiTeacherPanel({
   onReport?: (text: string) => void
 }) {
   const { t } = useTranslation()
+  const reader = useReadAloud(replyLocale)
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
@@ -220,7 +231,7 @@ export function AiTeacherPanel({
           : 'http'
       setNote(t(failureNoteKey(reason)))
       const hint = nextOfflineHint(step, replyLocale, issueId, hintsUsed) ?? t('ai.error')
-      show(hint, { offline: true, retry: reason === 'not_configured' ? undefined : q })
+      show(hint, { offline: true, retry: canRetry(reason) ? q : undefined })
     } finally {
       window.clearTimeout(timer)
       if (abortRef.current === ctrl) abortRef.current = null
@@ -273,6 +284,11 @@ export function AiTeacherPanel({
         <Badge tone="warn" className="mb-3">
           <WifiOff className="size-3.5" aria-hidden /> {note}
         </Badge>
+      )}
+      {reader.note && (
+        <p role="status" className="mb-3 text-xs text-ink-soft">
+          {reader.note}
+        </p>
       )}
       <div
         ref={listRef}
@@ -340,13 +356,15 @@ export function AiTeacherPanel({
                 {m.cut && <p className="mt-1 text-xs text-ink-soft">{t('ai.cut')}</p>}
                 {m.text && !(busy && last) && (
                   <span className="mt-2 flex flex-wrap items-center gap-3 text-ink-soft">
-                    <button
-                      onClick={() => speak(stripMarkdown(m.text), replyLocale)}
-                      aria-label={t('ai.speak')}
-                      className="grid min-h-11 min-w-11 place-items-center rounded-full hover:bg-surface hover:text-ink"
-                    >
-                      <Volume2 className="size-4" aria-hidden />
-                    </button>
+                    {readAloud && (
+                      <button
+                        onClick={() => reader.read(stripMarkdown(m.text))}
+                        aria-label={t('ai.speak')}
+                        className="grid min-h-11 min-w-11 place-items-center rounded-full hover:bg-surface hover:text-ink"
+                      >
+                        <Volume2 className="size-4" aria-hidden />
+                      </button>
+                    )}
                     {m.retry && (
                       <button
                         onClick={() => void ask(m.retry!)}

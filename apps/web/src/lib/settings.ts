@@ -50,6 +50,9 @@ interface SettingsState {
   /** Teacher supervision on -> S2 experiments allowed. */
   teacherSupervision: boolean
   hintLevel: HintLevel
+  /** Talk to LAB-ot and read aloud on this device (solo mode). A teacher's assignment
+   *  still decides talking when a class is joined (`voiceAllowed`). */
+  voice: boolean
   privacyAccepted: boolean
   theme: ThemePref
   graphics: GraphicsSettings
@@ -69,6 +72,7 @@ export const useSettings = create<SettingsState>()(
       // Lessons are teacher-directed (DepEd DO 006 s. 2026), so S2 experiments are shown by default.
       teacherSupervision: true,
       hintLevel: 'balanced',
+      voice: true,
       privacyAccepted: false,
       theme: 'system',
       graphics: DEFAULT_GRAPHICS,

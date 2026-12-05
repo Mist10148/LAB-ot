@@ -228,6 +228,18 @@ export function SettingsPage() {
               />
               <span className="font-semibold">{t('settings.teacherMode')}</span>
             </label>
+            <label className="flex items-start gap-3 rounded-2xl bg-surface-2 p-3">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-6 shrink-0 accent-brand-700"
+                checked={s.voice}
+                onChange={(e) => s.update({ voice: e.target.checked })}
+              />
+              <span>
+                <span className="block font-semibold">{t('settings.voice')}</span>
+                <span className="block text-xs text-ink-soft">{t('settings.voiceHint')}</span>
+              </span>
+            </label>
             <Field label={t('settings.hintLevel')} group>
               <Segmented
                 options={HINTS.map((h) => ({ value: h, label: t(`settings.hint_${h}`) }))}
