@@ -7,6 +7,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
+import { InteractionPicker } from '@/components/InteractionPicker'
 import { Segmented } from '@/components/ui/segmented'
 import { lazyRetry } from '@/app/lazyRetry'
 import { useCapabilities } from '@/lib/capabilities'
@@ -70,23 +71,26 @@ export function Bench(props: BenchHostProps) {
           {t('player.bench3dFailed')}
         </p>
       )}
-      {webgl && !failed && (
-        <div className="flex items-center justify-end gap-2">
-          <span id="bench-view-label" className="text-sm font-semibold text-ink-soft">
-            {t('player.benchView')}
-          </span>
-          <Segmented
-            className="w-36"
-            aria-labelledby="bench-view-label"
-            options={[
-              { value: '2d', label: '2D' },
-              { value: '3d', label: '3D' },
-            ]}
-            value={view}
-            onChange={(v) => update({ benchView: v })}
-          />
-        </div>
-      )}
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <InteractionPicker className="min-w-0 flex-1 sm:max-w-sm" />
+        {webgl && !failed && (
+          <div className="flex items-center justify-end gap-2">
+            <span id="bench-view-label" className="text-sm font-semibold text-ink-soft">
+              {t('player.benchView')}
+            </span>
+            <Segmented
+              className="w-36"
+              aria-labelledby="bench-view-label"
+              options={[
+                { value: '2d', label: '2D' },
+                { value: '3d', label: '3D' },
+              ]}
+              value={view}
+              onChange={(v) => update({ benchView: v })}
+            />
+          </div>
+        )}
+      </div>
       {view === '2d' ? (
         <Bench2D {...props} pour={pour} interaction={interaction} />
       ) : (
@@ -98,7 +102,7 @@ export function Bench(props: BenchHostProps) {
               </div>
             }
           >
-            <VirtualBench {...props} pour={pour} onFailure={fail} />
+            <VirtualBench {...props} pour={pour} onFailure={fail} interaction={interaction} />
           </Suspense>
         </ErrorBoundary>
       )}

@@ -39,7 +39,8 @@ import { Button } from '@/components/ui/button'
 import { useCapabilities } from '@/lib/capabilities'
 import { flags } from '@/lib/flags'
 import { useGraphicsQuality, usePerfCap, type Quality } from '@/lib/graphics'
-import { useSettings } from '@/lib/settings'
+import { useSettings, type ArInteraction } from '@/lib/settings'
+import { InteractionPicker } from '@/components/InteractionPicker'
 import { useCamera } from '@/features/camera/useCamera'
 import { BenchControls } from './BenchControls'
 import { Label3D } from './Label3D'
@@ -291,7 +292,10 @@ export function VirtualBench({
   cameraAvailable = true,
   pour: shared,
   onFailure,
+  interaction = 'direct',
 }: BenchProps & {
+  /** Direct: tap and drag in the scene. Buttons only: the DOM controls. View only: nothing pours. */
+  interaction?: ArInteraction
   /** 3D stopped working (WebGL context lost, renderer could not start): show 2D (P8-16). */
   onFailure?: () => void
   /** Pour state from the bench host, shared with the 2D bench. */
@@ -340,45 +344,54 @@ export function VirtualBench({
   const spacing = 0.09
   const offset = ((cups.length - 1) * spacing) / 2
 
-  const scene = (interactive: boolean) => (
-    <>
-      <ambientLight intensity={0.8} />
-      <directionalLight position={[0.5, 1, 0.5]} intensity={1.2} />
-      <group
-        position={cameraOverlay ? [overlayPosition.x, overlayPosition.y, 0] : [0, 0, 0]}
-        scale={cameraOverlay ? overlayScale : 1}
-      >
-        {cups.map((c, i) => (
-          <Cup
-            key={c.id}
-            cup={c}
-            x={i * spacing - offset}
-            selected={lastCup === c.id}
-            onClick={() => interactive && pour(c.id)}
-          />
-        ))}
-        {balloon && (
-          <group onClick={(e) => interactive && isTap(e) && pour(null)}>
-            <Balloon inflated={balloon.inflated} />
-          </group>
-        )}
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.001, 0]}>
-          <planeGeometry args={[0.6, 0.3]} />
-          <meshStandardMaterial color="#fff7ed" transparent opacity={0.18} />
-        </mesh>
-      </group>
-    </>
-  )
+  // Only Direct lets the scene itself pour; the other modes use the controls (or nothing).
+  const sceneTaps = interaction === 'direct'
+  const scene = (placedOrNotAR: boolean) => {
+    const interactive = placedOrNotAR && sceneTaps
+    return (
+      <>
+        <ambientLight intensity={0.8} />
+        <directionalLight position={[0.5, 1, 0.5]} intensity={1.2} />
+        <group
+          position={cameraOverlay ? [overlayPosition.x, overlayPosition.y, 0] : [0, 0, 0]}
+          scale={cameraOverlay ? overlayScale : 1}
+        >
+          {cups.map((c, i) => (
+            <Cup
+              key={c.id}
+              cup={c}
+              x={i * spacing - offset}
+              selected={lastCup === c.id}
+              onClick={() => interactive && pour(c.id)}
+            />
+          ))}
+          {balloon && (
+            <group onClick={(e) => interactive && isTap(e) && pour(null)}>
+              <Balloon inflated={balloon.inflated} />
+            </group>
+          )}
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.001, 0]}>
+            <planeGeometry args={[0.6, 0.3]} />
+            <meshStandardMaterial color="#fff7ed" transparent opacity={0.18} />
+          </mesh>
+        </group>
+      </>
+    )
+  }
 
   const arControls = (
-    <BenchControls
-      cups={cups}
-      sources={sources}
-      balloon={balloon}
-      pour={bench}
-      variant="overlay"
-      showSummary={false}
-    />
+    <>
+      <InteractionPicker />
+      <BenchControls
+        cups={cups}
+        sources={sources}
+        balloon={balloon}
+        pour={bench}
+        variant="overlay"
+        showSummary={false}
+        showPour={interaction !== 'view'}
+      />
+    </>
   )
 
   return (
@@ -451,7 +464,13 @@ export function VirtualBench({
           </Button>
         </p>
       )}
-      <BenchControls cups={cups} sources={sources} balloon={balloon} pour={bench} />
+      <BenchControls
+        cups={cups}
+        sources={sources}
+        balloon={balloon}
+        pour={bench}
+        showPour={interaction !== 'view'}
+      />
       {webxrAR && (
         <Button
           variant="outline"

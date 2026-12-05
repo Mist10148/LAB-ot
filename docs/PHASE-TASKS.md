@@ -339,7 +339,7 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 - [x] **P8-19** Apply graphics in the 3D bench (pixel ratio, antialias, demand frames, materials, segments, labels). *Owner:* FE · *Effort:* M
 - [x] **P8-20** Graphics section in Settings (presets, advanced toggles, bench view, "Auto chose"). *Owner:* FE · *Effort:* S
 - [x] **P8-21** Gesture maths: pinch, twist, clamping, tap-versus-drag, tilt-to-pour. *Owner:* FE · *Effort:* S
-- [ ] **P8-22** Interaction mode setting: Direct, Buttons only, View only. *Owner:* FE · *Effort:* S
+- [x] **P8-22** Interaction mode setting: Direct, Buttons only, View only. *Owner:* FE · *Effort:* S
 - [ ] **P8-23** Direct manipulation in 3D, camera overlay and AR: drag-and-tilt pour, pinch/twist/drag the tray. *Owner:* FE · *Effort:* L
 - [ ] **P8-24** "Move tray" and "Reset size/rotation" in AR. *Owner:* FE · *Effort:* S
 

@@ -5,6 +5,7 @@
  */
 import { ChevronDown } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { InteractionPicker } from '@/components/InteractionPicker'
 import { Segmented } from '@/components/ui/segmented'
 import { useGraphicsQuality } from '@/lib/graphics'
 import {
@@ -73,6 +74,12 @@ export function GraphicsSettings() {
           onChange={(v) => update({ benchView: v })}
         />
         <p className="text-xs text-ink-soft">{t('settings.benchViewHint')}</p>
+      </div>
+
+      <div className="space-y-1.5">
+        <span className="block text-sm font-bold">{t('settings.interaction')}</span>
+        <InteractionPicker />
+        <p className="text-xs text-ink-soft">{t('settings.interactionHint')}</p>
       </div>
 
       <details className="group rounded-2xl bg-surface-2 p-3">

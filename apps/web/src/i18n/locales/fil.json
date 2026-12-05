@@ -333,7 +333,12 @@
     "antialias": "Makinis na gilid (antialiasing)",
     "realisticGlass": "Makatotohanang salamin",
     "labels3d": "Mga label sa 3D",
-    "animations": "Mga animasyon"
+    "animations": "Mga animasyon",
+    "interaction": "Kontrol sa pagpindot",
+    "interaction_direct": "Direkta",
+    "interaction_buttons": "Mga button lang",
+    "interaction_view": "Tingin lang",
+    "interactionHint": "Direkta: hilahin ang bote para ibuhos at ilipat ang tray. Mga button lang: ibuhos gamit ang mga button (pinakamainam kasama ang screen reader). Tingin lang: walang gumagalaw (para sa demo)."
   },
   "privacy": {
     "title": "Bago tayo magsimula",

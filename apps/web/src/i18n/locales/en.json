@@ -333,7 +333,12 @@
     "antialias": "Smooth edges (antialiasing)",
     "realisticGlass": "Realistic glass",
     "labels3d": "Labels in 3D",
-    "animations": "Animations"
+    "animations": "Animations",
+    "interaction": "Touch controls",
+    "interaction_direct": "Direct",
+    "interaction_buttons": "Buttons only",
+    "interaction_view": "View only",
+    "interactionHint": "Direct: drag bottles to pour and move the tray. Buttons only: pour with the buttons (best with a screen reader). View only: nothing moves (for demos)."
   },
   "privacy": {
     "title": "Before we start",
