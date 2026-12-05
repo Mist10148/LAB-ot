@@ -8,6 +8,9 @@ import { expect, test, type Page } from '@playwright/test'
  * The hard "Low ≥ 30 fps" check runs locally only (Job C): GitHub runners vary in speed,
  * so CI reports the figure without failing. BENCH_FPS_GATE=1 or 0 overrides.
  */
+/** CPU slow-down for the frame-rate checks (4 = a mid-range Android phone). */
+const CPU_RATE = Number(process.env.CPU_RATE ?? 4)
+
 const FPS_GATE = process.env.BENCH_FPS_GATE ? process.env.BENCH_FPS_GATE === '1' : !process.env.CI
 
 /** Print a frame rate and add it to the GitHub job summary when there is one. */
@@ -108,7 +111,7 @@ async function reactionFps(page: Page, preset: 'low' | 'high') {
   await page.getByTestId('bench-3d').scrollIntoViewIfNeeded()
   await page.waitForTimeout(2500)
   const cdp = await page.context().newCDPSession(page)
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.CPU_RATE ?? 4) })
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU_RATE })
   await page
     .locator('main')
     .getByRole('radio', { name: /Balloon/ })
@@ -131,7 +134,7 @@ async function reactionFps(page: Page, preset: 'low' | 'high') {
 test('Low holds 30 fps or better with the CPU slowed 4×', async ({ page }, info) => {
   const fps = await reactionFps(page, 'low')
   info.annotations.push({ type: 'fps', description: `Low: ${fps.toFixed(1)} fps` })
-  reportFps(`Low preset, CPU ×4: ${fps.toFixed(1)} fps (local gate: ≥ 30)`)
+  reportFps(`Low preset, CPU ×${CPU_RATE}: ${fps.toFixed(1)} fps (local gate at ×4: ≥ 30)`)
   // CI only reports (runner speed varies); locally Low must hold 30 fps.
   if (FPS_GATE) expect(fps).toBeGreaterThanOrEqual(30)
 })
@@ -139,6 +142,6 @@ test('Low holds 30 fps or better with the CPU slowed 4×', async ({ page }, info
 test('High is reported against its 60 fps target', async ({ page }, info) => {
   const fps = await reactionFps(page, 'high')
   info.annotations.push({ type: 'fps', description: `High: ${fps.toFixed(1)} fps` })
-  reportFps(`High preset, CPU ×4: ${fps.toFixed(1)} fps (target 60 on a modern phone)`)
+  reportFps(`High preset, CPU ×${CPU_RATE}: ${fps.toFixed(1)} fps (target 60 on a modern phone)`)
   if (FPS_GATE) expect(fps).toBeGreaterThan(0)
 })

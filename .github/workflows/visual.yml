@@ -52,6 +52,9 @@ jobs:
           CI: 'true'
           # Report the frame rate, don't fail on it: runner speed varies (Job C).
           BENCH_FPS_GATE: '0'
+          # No extra CPU slow-down: a 2-core runner is already slower than the 4x-slowed
+          # desktop the local gate uses, and at 4x a software frame takes seconds.
+          CPU_RATE: '1'
       - name: Upload the report and the diff images
         if: failure()
         uses: actions/upload-artifact@v7
