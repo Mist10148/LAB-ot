@@ -235,13 +235,17 @@ export function AiTeacherPanel({
   })
 
   function startListening() {
+    // "Listening" goes on first, so a recognition that fails to start (and calls onEnd at
+    // once) turns it off again instead of leaving the mic stuck on (B-95).
+    setListening(true)
     try {
-      stopRef.current = listen(
+      const stop = listen(
         replyLocale,
         (text) => void askRef.current(text),
         () => setListening(false),
       )
-      setListening(true)
+      // Keep the stop function of a recognition that may still be running.
+      if (stop) stopRef.current = stop
     } catch {
       setListening(false)
     }

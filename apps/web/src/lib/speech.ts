@@ -57,12 +57,15 @@ export function canListen(): boolean {
   return !!(w.SpeechRecognition || w.webkitSpeechRecognition)
 }
 
-/** Start push-to-talk recognition. Returns a stop function. */
+/**
+ * Start push-to-talk recognition. Returns a stop function, or `null` when recognition
+ * could not start (then `onEnd` has already been called with the reason).
+ */
 export function listen(
   locale: Locale,
   onText: (text: string) => void,
   onEnd: (error?: string) => void,
-): () => void {
+): (() => void) | null {
   const w = window as unknown as {
     SpeechRecognition?: new () => RecognitionLike
     webkitSpeechRecognition?: new () => RecognitionLike
@@ -70,7 +73,7 @@ export function listen(
   const Ctor = w.SpeechRecognition ?? w.webkitSpeechRecognition
   if (!Ctor) {
     onEnd('unsupported')
-    return () => undefined
+    return null
   }
   const rec = new Ctor()
   rec.lang = SPEECH_LANG[locale]
@@ -90,7 +93,7 @@ export function listen(
   } catch (e) {
     // InvalidStateError when a previous recognition is still running.
     onEnd(e instanceof Error ? e.name : 'start-failed')
-    return () => undefined
+    return null
   }
   return () => rec.stop()
 }
