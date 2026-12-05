@@ -16,13 +16,14 @@ export default defineConfig({
   testMatch: /.*\.visual\.ts$/,
   fullyParallel: false,
   workers: 1,
-  timeout: 180_000,
+  // CI runners (2 cores, software WebGL) take about 20 s per High screenshot: more room.
+  timeout: process.env.CI ? 1_200_000 : 180_000,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   // One set per platform: local Windows and the pinned Linux image never share pixels.
   snapshotPathTemplate: '{testDir}/__snapshots__/{arg}-{platform}{ext}',
   expect: {
     // Software WebGL takes a while to settle three canvases.
-    timeout: 45_000,
+    timeout: process.env.CI ? 240_000 : 45_000,
     toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: 'disabled', caret: 'hide' },
   },
   use: {

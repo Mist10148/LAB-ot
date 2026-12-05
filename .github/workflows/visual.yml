@@ -34,7 +34,7 @@ concurrency:
 jobs:
   visual:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 75
     container:
       # Keep in step with "@playwright/test" in apps/web/package.json.
       image: mcr.microsoft.com/playwright:v1.65.2-noble
