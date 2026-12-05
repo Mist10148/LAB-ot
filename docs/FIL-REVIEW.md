@@ -1,0 +1,20 @@
+# Filipino text waiting for team review
+
+Some new text was added with the **English text in the Filipino slot** as a placeholder.
+It is not machine-translated on purpose: a native speaker on the team writes the final
+Filipino (P1-04). Until then, Filipino users see these lines in English.
+
+When you translate a line, replace the placeholder and remove its row here.
+
+## UI strings (`apps/web/src/i18n/locales/fil.json`)
+
+| Key | Added for |
+|-----|-----------|
+| `player.matScaled` | Job A: bench fits the printed mat |
+| `settings.fitToMat` | Job A |
+| `settings.fitToMatHint` | Job A |
+
+## Lessons
+
+| Lesson | Fields | Added for |
+|--------|--------|-----------|
