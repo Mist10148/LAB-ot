@@ -147,19 +147,19 @@ For count rules (e.g. "3 cups"), the app takes the **median count** across the w
 
 ### 5.1 Physical setup
 
-- A printed **LAB-ot reference card** (A5) is placed behind the row of cups. It has a large **white patch**, a **grey patch**, an **ArUco marker** for locating it, and **slots** that show where cups A–E should stand.
+- A printed **LAB-ot reference mat** (A4 landscape, from `/print`) lies under the row of cups. It has a white reference strip, grey check patches, circles that show where cups A–E stand, the lesson's colour chart and four corner marks. ArUco markers for locating it are task P2-12.
 - Liquids are in **clear cups** with roughly the same depth of liquid.
 
 ### 5.2 Algorithm
 
-1. **Locate the card.** Use its ArUco marker (js-aruco2) to find the card and get its corners, or fall back to the `reference_card` detection box.
-2. **Sample the white patch.** Take the median RGB over the patch → `(Rw, Gw, Bw)`.
+1. **Locate the card.** As built, the camera reads fixed guide regions (`colorGuide` in the lesson, in frame coordinates) that the on-screen overlay shows; locating the mat by its ArUco markers is task P3-05.
+2. **Sample the white patch.** Take a 20% trimmed mean of each channel over the white strip → `(Rw, Gw, Bw)`.
 3. **White-patch correction.** For each pixel in a cup region: `R' = R × 255/Rw`, and the same for G and B (clamped).
 4. **Sample the liquid.** Take the central region of each cup slot (avoiding the rim and glare), trimmed mean of the pixels.
 5. **Convert** sRGB → CIELAB.
 6. **Classify.** Find the nearest reference color using **ΔE (CIEDE2000)** against the lesson's calibrated color table → label + pH range.
 7. **Confidence.** If the nearest ΔE is greater than a threshold, or the white patch is over- or under-exposed, return *uncertain* and ask the student to adjust the light or angle.
-8. **Guards added in the December 2026 audit.** Each channel gain is capped at 2.5, so a dim card cannot blow up noise. A card whose channels differ by more than 1.6× (strongly tinted light) or that is partly clipped returns `white_tinted` / `white_clipped` with a message telling the group what to fix. When the two nearest bands are adjacent and within 3 ΔE of each other (for example violet and purple), the reading is reported as both ("Violet / Purple") with the merged pH range. *Uncertain* readings are never logged as observations and never pass a colour check.
+8. **Guards added in the December 2026 audit.** Each channel gain is capped at 2.5, so a dim card cannot blow up noise. A card whose channels differ by more than 1.6× (strongly tinted light) or that is partly clipped returns `white_tinted` / `white_too_bright` with a message telling the group what to fix. When the two nearest bands are adjacent and within 3 ΔE of each other (for example violet and purple), the reading is reported as both ("Violet / Purple") with the merged pH range. *Uncertain* readings are never logged as observations and never pass a colour check.
 
 A single white reference in every image is a simple, widely used way to correct for lighting; per-phone calibration and ambient-light subtraction improve accuracy further, especially for small colour ranges [R88]. LAB-ot reports honest pH *ranges* rather than exact values for that reason.
 
@@ -169,7 +169,7 @@ The lesson file stores Lab reference values for each color band (see [modules/re
 
 ### 5.4 Camera settings
 
-- Where supported, lock white balance and exposure (`applyConstraints`) after the card is found.
+- Where supported, lock white balance and exposure (`applyConstraints`) after the card is found. *As built, `useCamera.lockColors` exists but is not called yet; the white-patch correction handles the drift.*
 - Use the rear camera at 720p. Higher resolution is not needed.
 
 ---

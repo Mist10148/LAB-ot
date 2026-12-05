@@ -338,7 +338,7 @@ The virtual bench always works: each level falls back to the next one.
 | Level | Technique | When used | Status |
 |-------|-----------|-----------|--------|
 | 1 | **WebXR `immersive-ar` + hit-test** (tap to place on the desk) | Android Chrome on ARCore devices, with the WebXR flag on | Built |
-| 2 | **Camera overlay**: the 3D scene over the live camera feed, without tracking; placed by hand (arrow buttons or gestures) | A camera but no WebXR AR, or an AR session that fails to start | Built |
+| 2 | **Camera overlay**: the 3D scene over the live camera feed, without tracking; placed by hand (arrow buttons or gestures) | Turned on with the bench's camera button when there is a camera; it also starts by itself when an AR session fails to start | Built |
 | 3 | **Plain 3D view** (React Three Fiber canvas, orbit controls) | WebGL 2 available: laptops, iOS, phones without AR | Built |
 | 4 | **Interactive 2D bench** (SVG side view: drag-and-tilt or tap to pour) | No WebGL 2 (three.js 0.187 needs it), the Low graphics preset, the user's choice, or a 3D failure at run time | Built (P8-14 to P8-16) |
 | – | **Marker-anchored AR** with a printed ArUco mat | No WebXR but a camera | Planned (P5-04), not built |
@@ -361,13 +361,6 @@ How the bench is chosen (`features/virtual/Bench.tsx`, `lib/graphics.ts` `choose
 - Both benches take the same props and share `bench-shared.ts` (`useBenchPour`) and `BenchControls` (source radiogroup, "Pour into …" buttons, aria-live colour summary), so keyboard and screen-reader users get the same pours in 2D, 3D and AR. Pours reach the lesson only through `onPour(sourceId, cupId)`. The 2D bench and the host never import three.js; the 3D bench is a lazy chunk.
 
 AR **labels** in Improvised mode do not need WebXR. They are 2D boxes drawn over the video at the detection positions. The app checks `navigator.xr?.isSessionSupported('immersive-ar')` at startup and offers "Enter AR" only when it is supported. Bench apparatus is procedural (no 3D model files), and 3D cup labels are canvas-texture sprites, so they also show inside an immersive AR session.
-
--------|-----------|-----------|--------|
-| 1 | **WebXR `immersive-ar` + hit-test** (tap to place on the desk) | Android Chrome on ARCore devices, with the WebXR flag on | Built |
-| 2 | **Marker-anchored AR** with a printed ArUco mat | No WebXR but a camera | **Planned (P5-04), not built** |
-| 3 | **Plain 3D view** (React Three Fiber canvas, orbit controls) | Everything else: no WebXR, laptops, iOS | Built |
-
-AR **labels** in Improvised mode do not need WebXR. They are 2D boxes drawn over the video at the detection positions. The app checks `navigator.xr?.isSessionSupported('immersive-ar')` at startup and offers "Enter AR" only when it is supported. Bench apparatus is procedural (no 3D model files).
 
 ---
 
