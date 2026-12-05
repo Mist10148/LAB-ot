@@ -7,6 +7,7 @@ import { Card, CardText, CardTitle, Eyebrow } from '@/components/ui/card'
 import { EmptyState, PageHeader } from '@/components/ui/page'
 import { Segmented } from '@/components/ui/segmented'
 import { isBundledLesson, lessons, tr } from '@/content'
+import { MaterialsEditor } from '@/features/builder/MaterialsEditor'
 import type { Lesson, Locale, LStr } from '@/content/types'
 import {
   checkLesson,
@@ -245,6 +246,8 @@ export function BuilderPage() {
                 />
               </label>
             </Card>
+
+            <MaterialsEditor draft={draft} lang={lang} edit={edit} />
 
             <Card className="space-y-3">
               <CardTitle as="h2">{t('builder.ai')}</CardTitle>

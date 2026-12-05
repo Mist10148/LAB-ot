@@ -3,13 +3,17 @@ import 'fake-indexeddb/auto'
 import { describe, expect, it } from 'vitest'
 import { getLesson, lessons } from '@/content'
 import {
+  addMaterial,
   checkLesson,
   customId,
   deleteCustomLesson,
   duplicateLesson,
   exportJson,
   loadCustomLessons,
+  materialErrors,
+  materialUsedBy,
   parseImport,
+  removeMaterial,
   saveCustomLesson,
   setText,
 } from './custom'
@@ -69,5 +73,47 @@ describe('lesson builder', () => {
     await deleteCustomLesson(copy.id)
     expect(getLesson(copy.id)).toBeUndefined()
     await expect(saveCustomLesson(base, null)).rejects.toThrow()
+  })
+})
+
+describe('material editing (P7-16)', () => {
+  it('adds a library item as an optional material with a free id', () => {
+    const l = structuredClone(base)
+    const m = addMaterial(l, 'vinegar')!
+    expect(m).toMatchObject({
+      id: 'vinegar',
+      materialIds: ['vinegar'],
+      quantity: 1,
+      required: false,
+    })
+    expect(addMaterial(l, 'vinegar')!.id).toBe('vinegar-2')
+    expect(addMaterial(l, 'not-a-thing')).toBeNull()
+    expect(checkLesson(l).ok).toBe(true)
+  })
+
+  it('removes an unused material but never one a step checks for', () => {
+    const l = structuredClone(base)
+    expect(materialUsedBy(l, 'acid1')).toContain('do-a')
+    expect(removeMaterial(l, 'acid1')).toBe(false)
+    addMaterial(l, 'salt')
+    expect(removeMaterial(l, 'salt')).toBe(true)
+    expect(l.materials.some((m) => m.id === 'salt')).toBe(false)
+  })
+
+  it('rejects bad amounts, unknown items and dangling references', () => {
+    const l = structuredClone(base)
+    l.materials[0].quantity = 0
+    l.materials[1].materialIds = ['unicorn']
+    l.stages[0].steps[0].materials = ['ghost']
+    const errors = materialErrors(l)
+    expect(errors.some((e) => e.includes('amount from 1'))).toBe(true)
+    expect(errors.some((e) => e.includes('unknown item "unicorn"'))).toBe(true)
+    expect(errors.some((e) => e.includes('missing material "ghost"'))).toBe(true)
+  })
+
+  it('needs an English name for every material', () => {
+    const l = structuredClone(base)
+    l.materials[0].name = { en: ' ' }
+    expect(materialErrors(l).some((e) => e.includes('English name'))).toBe(true)
   })
 })
