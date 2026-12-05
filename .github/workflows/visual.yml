@@ -1,0 +1,63 @@
+# Bench screenshot and frame-rate checks (Job C, TESTING §1.4). They render WebGL in
+# software (SwiftShader), and its pixels differ between machines: so every run, and the
+# Linux snapshots it compares against, come from ONE pinned image, the official
+# Playwright image at the exact @playwright/test version in apps/web/package.json.
+# Refresh the snapshots with the "Update visual snapshots" workflow.
+name: Visual
+
+on:
+  pull_request:
+    paths:
+      - apps/web/src/features/bench/**
+      - apps/web/src/features/virtual/**
+      - apps/web/src/pages/dev/**
+      - apps/web/e2e-visual/**
+      - apps/web/playwright.visual.config.ts
+      - .github/workflows/visual.yml
+  push:
+    branches: [main]
+    paths:
+      - apps/web/src/features/bench/**
+      - apps/web/src/features/virtual/**
+      - apps/web/src/pages/dev/**
+      - apps/web/e2e-visual/**
+      - apps/web/playwright.visual.config.ts
+      - .github/workflows/visual.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: visual-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    container:
+      # Keep in step with "@playwright/test" in apps/web/package.json.
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      options: --ipc=host --init
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Bench snapshots and frame rates
+        run: npm run test:visual
+        env:
+          CI: 'true'
+          # Report the frame rate, don't fail on it: runner speed varies (Job C).
+          BENCH_FPS_GATE: '0'
+      - name: Upload the report and the diff images
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-report
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+          retention-days: 7
