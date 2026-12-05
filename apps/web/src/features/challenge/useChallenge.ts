@@ -18,6 +18,7 @@ import {
 import {
   questBonus,
   weekKey,
+  weekStartOf,
   weekQuests,
   type AcceptedAt,
   type QuestId,
@@ -150,6 +151,8 @@ export interface ChallengeView extends ChallengeProgress {
   week: string
   /** Process stars earned on this phone by every group (the offline class lantern). */
   stars: number
+  /** Stars earned on this phone this week (the personal lantern with no class). */
+  weekStars: number
   /** Material id -> first time found (Lab Almanac). */
   almanac: Map<string, number>
 }
@@ -210,6 +213,7 @@ function buildView(
     ready,
     week,
     stars: deviceStars(sessions),
+    weekStars: weekStars(sessions, now),
     quests: weekQuests(
       mine.sessions,
       mine.events,
@@ -222,6 +226,18 @@ function buildView(
 }
 
 /** Stars on every completed (non-demo) session on this phone: the whole class's light. */
+/**
+ * Stars finished this week (Monday to Sunday) on this phone: a student alone lights a
+ * personal lantern with these (solo mode). A week that starts again begins a new
+ * lantern; nothing is ever taken away from the stars and points already earned.
+ */
+export function weekStars(sessions: readonly SessionRecord[], now: number): number {
+  const start = weekStartOf(now)
+  return sessions
+    .filter((s) => !s.demo && s.status === 'completed' && (s.completedAt ?? s.updatedAt) >= start)
+    .reduce((n, s) => n + (s.score?.stars.length ?? 0), 0)
+}
+
 export function deviceStars(sessions: readonly SessionRecord[]): number {
   return sessions
     .filter((s) => !s.demo && s.status === 'completed')

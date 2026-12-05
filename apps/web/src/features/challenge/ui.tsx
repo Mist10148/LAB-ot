@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { useClassroom } from '@/features/classroom/store'
+import { useAuth } from '@/lib/auth'
 import { Progress } from '@/components/ui/progress'
 import { cn } from '@/lib/utils'
 import type { SkillId, SkillProgress, Tier } from './progress'
@@ -85,6 +86,8 @@ export function SkillCard({ skill, p }: { skill: SkillId; p: SkillProgress }) {
 
 /** Stars this phone's groups light together before a class goal is set (offline lantern). */
 export const CLASS_GOAL_DEFAULT = 30
+/** A student alone lights a personal lantern each week (solo mode). */
+export const SOLO_WEEKLY_GOAL = 10
 
 /** Shared milestones for the class lantern: everyone's light adds up. */
 export function lanternMilestone(pct: number): 'start' | 'quarter' | 'half' | 'almost' | 'lit' {
@@ -103,15 +106,21 @@ export function lanternMilestone(pct: number): 'start' | 'quarter' | 'half' | 'a
  */
 export function ClassGoal({
   stars,
+  weekStars,
   target = CLASS_GOAL_DEFAULT,
 }: {
   stars: number
+  /** This week's stars: with no class, the lantern is the student's own (solo mode). */
+  weekStars?: number
   target?: number
 }) {
   const { t } = useTranslation()
   const goal = useClassroom((s) => s.goal)
-  const value = goal ? goal.progress : stars
-  const max = goal ? goal.target : target
+  const inClass = !!useAuth((a) => a.classId)
+  // No class and no teacher: a personal weekly lantern, with no class or teacher words.
+  const solo = !inClass && !goal && weekStars !== undefined
+  const value = goal ? goal.progress : solo ? weekStars : stars
+  const max = goal ? goal.target : solo ? SOLO_WEEKLY_GOAL : target
   const pct = Math.min(100, Math.round((value / Math.max(1, max)) * 100))
   return (
     <Card className="relative overflow-hidden">
@@ -138,24 +147,32 @@ export function ClassGoal({
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-xs font-bold uppercase tracking-wider text-accent-ink">
-            {t('challenge.classGoal')}
+            {t(solo ? 'challenge.soloGoal' : 'challenge.classGoal')}
           </p>
-          <p className="font-bold">{goal ? goal.title : t('challenge.classGoalTitle')}</p>
+          <p className="font-bold">
+            {goal
+              ? goal.title
+              : solo
+                ? t('challenge.soloGoalTitle', { target: SOLO_WEEKLY_GOAL })
+                : t('challenge.classGoalTitle')}
+          </p>
           <p className="text-sm text-ink-muted">
             {goal
               ? `${goal.progress} / ${goal.target} · ${t(`teacherx.metric_${goal.metric}`)}`
-              : t('challenge.classGoalProgress', {
-                  stars: stars.toLocaleString(),
-                  target: target.toLocaleString(),
+              : t(solo ? 'challenge.soloGoalProgress' : 'challenge.classGoalProgress', {
+                  stars: value.toLocaleString(),
+                  target: max.toLocaleString(),
                 })}
           </p>
           {pct > 0 && (
             <p className="mt-1 text-xs font-semibold text-sun-700 dark:text-sun-300">
-              {t(`challenge.lantern_${lanternMilestone(pct)}`)}
+              {t(`challenge.${solo ? 'lanternSolo' : 'lantern'}_${lanternMilestone(pct)}`)}
             </p>
           )}
           {!goal && (
-            <p className="mt-1 text-[11px] text-ink-soft">{t('challenge.classGoalLocal')}</p>
+            <p className="mt-1 text-[11px] text-ink-soft">
+              {t(solo ? 'challenge.soloGoalNote' : 'challenge.classGoalLocal')}
+            </p>
           )}
         </div>
       </div>
