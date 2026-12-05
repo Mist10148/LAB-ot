@@ -335,7 +335,7 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 - [ ] **P8-15** Bench view setting (Auto/2D/3D) and a 2D/3D toggle on the bench. *Owner:* FE · *Effort:* S
 - [ ] **P8-16** Runtime fallback to 2D on render errors, chunk failures, canvas failures and WebGL context loss. *Owner:* FE · *Effort:* S
 - [x] **P8-17** Settings v2: graphics, bench view and interaction mode, with migration. *Owner:* FE · *Effort:* S
-- [ ] **P8-18** `resolveGraphics`: Auto tier from the device, stepping down on low frame rate. *Owner:* FE · *Effort:* S
+- [x] **P8-18** `resolveGraphics`: Auto tier from the device, stepping down on low frame rate. *Owner:* FE · *Effort:* S
 - [ ] **P8-19** Apply graphics in the 3D bench (pixel ratio, antialias, demand frames, materials, segments, labels). *Owner:* FE · *Effort:* M
 - [ ] **P8-20** Graphics section in Settings (presets, advanced toggles, bench view, "Auto chose"). *Owner:* FE · *Effort:* S
 - [ ] **P8-21** Gesture maths: pinch, twist, clamping, tap-versus-drag, tilt-to-pour. *Owner:* FE · *Effort:* S
