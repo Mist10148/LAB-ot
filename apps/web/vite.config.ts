@@ -7,7 +7,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
-import vercel from '../../vercel.json'
+import vercel from '../../vercel.json' with { type: 'json' }
 
 /**
  * The production security headers (CSP, Permissions-Policy, …) from vercel.json, so
