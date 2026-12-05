@@ -87,22 +87,26 @@ export function PlayerPage() {
   // Camera + detector follow the step.
   const { start: startCam, stop: stopCam } = camera
   const { load, start: startDet, stop: stopDet } = detector
+  // The detector (two ONNX models and a 100 ms loop) only starts once the camera runs (B-97).
+  const startCameraAndDetector = useCallback(
+    async (cancelled: () => boolean = () => false) => {
+      if (!(await startCam()) || cancelled()) return
+      await load()
+      if (!cancelled()) startDet()
+    },
+    [startCam, load, startDet],
+  )
   useEffect(() => {
     if (!usesCamera) return
     let cancelled = false
-    void (async () => {
-      await startCam()
-      if (cancelled) return
-      await load()
-      if (!cancelled) startDet()
-    })()
+    void startCameraAndDetector(() => cancelled)
     return () => {
       // Leaving a camera step (or the page) releases the camera and stops detection.
       cancelled = true
       stopDet()
       stopCam()
     }
-  }, [usesCamera, startCam, load, startDet, stopDet, stopCam])
+  }, [usesCamera, startCameraAndDetector, stopDet, stopCam])
   // Old detections must not leak into the next step's checks.
   const resetDet = detector.reset
   useEffect(() => resetDet(), [step?.id, resetDet])
@@ -331,7 +335,7 @@ export function PlayerPage() {
                 <CameraView
                   videoRef={camera.videoRef}
                   status={camera.status}
-                  onStart={() => void camera.start()}
+                  onStart={() => void startCameraAndDetector()}
                   detections={detector.detections}
                   frameSize={detector.frameSize}
                   overlay={
