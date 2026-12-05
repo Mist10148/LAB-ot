@@ -1,6 +1,7 @@
 // Sinag Lab AI Lab Guide Edge Function (Deno).
-// - verifies the caller's Supabase JWT and that it is a group in a class (or a teacher)
-// - rate-limits per group (ai_usage table; no content stored), reserving the slot first
+// - verifies the caller's Supabase JWT: a group in a class, a teacher, or (solo mode) any
+//   other signed-in device, which gets stricter limits and never the escalation model
+// - rate-limits per caller (ai_usage table; no content stored), reserving the slot first
 // - builds the system prompt (hint ladder, language, safety) and streams the reply
 // - provider/model come from env: LLM_PROVIDER, LLM_MODEL, LLM_MODEL_ESCALATION
 // - JSON request kinds besides tutoring: pick, second_opinion and paper_setup (Paper Mode, P7-04)
@@ -34,6 +35,15 @@ import {
 } from './paper-setup.ts'
 import { parseSetupReply, SETUP_LIMITS } from '../_shared/paper-setups.ts'
 import { normalizeLanguage, type LLMAdapter, type TutorPayload } from './types.ts'
+import {
+  checkSoloQuota,
+  classifyCaller,
+  clientIp,
+  hashIp,
+  mayEscalate,
+  soloConfig,
+} from './access.ts'
+import { imageTooLarge } from './image.ts'
 
 const env = (k: string) => Deno.env.get(k) ?? undefined
 const MAX_TOKENS = Number(env('LLM_MAX_OUTPUT_TOKENS') ?? 400)
@@ -44,8 +54,11 @@ const THINKING_BUDGET =
 const RATE_PER_MIN = Number(env('LLM_RATE_LIMIT_PER_GROUP_PER_MIN') ?? 6)
 /** Explanations on the stronger model, per group per hour (cost guard). */
 const ESCALATIONS_PER_HOUR = Number(env('LLM_ESCALATIONS_PER_GROUP_PER_HOUR') ?? 10)
-// Demo deployments may allow signed-in devices that have not joined a class yet.
-const ALLOW_UNJOINED = env('AI_ALLOW_UNJOINED') === 'true'
+// Solo mode: devices with no class (AI_SOLO_MODE=on|off, default on; the older
+// AI_ALLOW_UNJOINED=true also turns it on). Stricter limits, see access.ts.
+const SOLO = soloConfig(env)
+/** Longest image side the server accepts, px (the client sends 768). */
+const MAX_IMAGE_PX = Number(env('LLM_MAX_IMAGE_PX') ?? 1024)
 // Second opinion on low-confidence colour checks (P4-12): off unless enabled server-side too.
 const SECOND_OPINION = env('AI_SECOND_OPINION') === 'true'
 // Paper Mode setup recognition (P7-04): off unless enabled server-side too.
@@ -73,7 +86,18 @@ Deno.serve(async (req) => {
       admin.from('groups').select('id').eq('id', user.id).maybeSingle(),
       admin.from('teachers').select('id').eq('id', user.id).maybeSingle(),
     ])
-    if (!group && !teacher && !ALLOW_UNJOINED) return json(403, { error: 'join a class first' })
+    const caller = classifyCaller({ isGroup: !!group, isTeacher: !!teacher }, SOLO)
+    if (!caller) return json(403, { error: 'join a class first' })
+    // Solo calls are counted per network too; without a salt the hash can't be made
+    // safely, so solo mode fails closed rather than storing addresses or skipping the cap.
+    let ipHash: string | null = null
+    if (caller === 'solo') {
+      if (!SOLO.salt) {
+        console.error('ai-teacher: AI_IP_SALT is not set (solo mode needs it)')
+        return json(503, { error: 'solo mode not configured' })
+      }
+      ipHash = await hashIp(clientIp(req.headers), SOLO.salt)
+    }
 
     // ---- payload
     let body: unknown
@@ -95,20 +119,46 @@ Deno.serve(async (req) => {
     const reserve = async (model: string): Promise<string | Response> => {
       const { data: slot, error: slotErr } = await admin
         .from('ai_usage')
-        .insert({ group_id: user.id, provider: adapter.provider, model })
+        .insert({ group_id: user.id, provider: adapter.provider, model, caller, ip_hash: ipHash })
         .select('id')
         .single()
       if (slotErr || !slot) return json(503, { error: 'try again' })
-      const since = new Date(Date.now() - 60_000).toISOString()
+      const minute = new Date(Date.now() - 60_000).toISOString()
+      const release = async (body: Record<string, string>) => {
+        await admin.from('ai_usage').delete().eq('id', slot.id)
+        return json(429, body)
+      }
+      if (caller === 'solo') {
+        // Every count includes the slot just reserved; a failed count fails closed.
+        const day = new Date(Date.now() - 24 * 60 * 60_000).toISOString()
+        const rows = () => admin.from('ai_usage').select('id', { count: 'exact', head: true })
+        const [m, d, n, s] = await Promise.all([
+          rows().eq('group_id', user.id).gte('ts', minute),
+          rows().eq('group_id', user.id).gte('ts', day),
+          rows().eq('caller', 'solo').eq('ip_hash', ipHash!).gte('ts', day),
+          SOLO.globalPerDay !== null
+            ? rows().eq('caller', 'solo').gte('ts', day)
+            : Promise.resolve({ count: 0, error: null }),
+        ])
+        const verdict = checkSoloQuota(
+          {
+            deviceMinute: m.error ? undefined : (m.count ?? undefined),
+            deviceDay: d.error ? undefined : (d.count ?? undefined),
+            networkDay: n.error ? undefined : (n.count ?? undefined),
+            serviceDay: s.error ? undefined : (s.count ?? undefined),
+          },
+          SOLO,
+        )
+        if (!verdict.ok) return release({ error: 'solo_limit', scope: verdict.scope })
+        return slot.id as string
+      }
       const { count, error: countErr } = await admin
         .from('ai_usage')
         .select('id', { count: 'exact', head: true })
         .eq('group_id', user.id)
-        .gte('ts', since)
-      if (countErr || count === null || count > RATE_PER_MIN) {
-        await admin.from('ai_usage').delete().eq('id', slot.id)
-        return json(429, { error: 'rate limited' })
-      }
+        .gte('ts', minute)
+      if (countErr || count === null || count > RATE_PER_MIN)
+        return release({ error: 'rate limited' })
       return slot.id as string
     }
 
@@ -161,7 +211,8 @@ Deno.serve(async (req) => {
       if (slotId instanceof Response) return slotId
       let text = ''
       const upstream = new AbortController()
-      req.signal.addEventListener('abort', () => upstream.abort())
+      const onAbort = () => upstream.abort()
+      req.signal.addEventListener('abort', onAbort)
       try {
         for await (const chunk of adapter.stream({
           system: buildPaperSetupPrompt(ps),
@@ -185,6 +236,7 @@ Deno.serve(async (req) => {
           return json(502, { error: 'provider_error' })
         }
       } finally {
+        req.signal.removeEventListener('abort', onAbort)
         // Usage counters only; the image and the reply are never stored.
         await admin
           .from('ai_usage')
@@ -237,6 +289,9 @@ Deno.serve(async (req) => {
     const payload = body as TutorPayload
     const invalid = validatePayload(payload)
     if (invalid) return json(400, { error: invalid })
+    // The client sends at most 768 px; check the JPEG's own size too (LLM_MAX_IMAGE_PX).
+    if (payload.image && imageTooLarge(payload.image.base64, MAX_IMAGE_PX))
+      return json(400, { error: 'image too large' })
 
     // ---- model selection (escalate to a stronger model for explanations)
     // `hintsUsedThisStep` comes from the client, so a crafted request could ask for the
@@ -246,7 +301,8 @@ Deno.serve(async (req) => {
     const rung = hintRung(claimed, payload.hintLevel)
     const escalationModel = env('LLM_MODEL_ESCALATION')
     let escalate = false
-    if (rung === 2 && escalationModel) {
+    // Solo callers never get the stronger (dearer) model.
+    if (rung === 2 && escalationModel && mayEscalate(caller)) {
       const needed = payload.hintLevel === 'supportive' ? 1 : payload.hintLevel === 'strict' ? 3 : 2
       const [recent, escalated] = await Promise.all([
         admin
