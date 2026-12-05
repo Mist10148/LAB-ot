@@ -45,6 +45,8 @@ npm test                      # unit, component and accessibility (Vitest)
 npm run build && npm run test:e2e        # Playwright (CI installs Chromium)
 PW_CHANNEL=msedge npm run test:e2e      # locally, with an installed Edge or Chrome
 npm run check:secrets         # after a build
+npm run test:visual -w apps/web          # bench snapshots and frame rate (local, dev server)
+node apps/web/scripts/screenshots.mjs --bench   # bench screenshots into docs/images/bench/
 supabase test db              # pgTAP RLS tests against a local stack
 deno run -A supabase/functions/ai-teacher/eval/run.ts   # AI eval (validates only without a key)
 ```
@@ -61,6 +63,21 @@ Measured with `npm run build` before and after the performance commits of this r
 | 3D bench rendering | 60 frames per second all the time | on demand: only while something moves (immersive AR still renders every frame) |
 | Challenge Mode data | 2–3 full reads of `events` per page and after every write | one shared live query and a reused computed view |
 | Sync loop (every 30 s) | read every session with its state and the whole outbox | indexed reads (Dexie v4: sessions by class, outbox by session) |
+
+### 1.4 Bench art checks (P8-25 to P8-40)
+
+The bench's look has its own checks ([BENCH-ART §12](BENCH-ART.md#12-checks-and-results)):
+
+| Check | Where | What it proves |
+|---|---|---|
+| Item sizes, capacities, 50 mL ≈ 2 cm | `features/bench/profile.test.ts` | Real proportions; volume ↔ height round-trips |
+| Pour zones, snap, tilt threshold, dwell, levels and overflow, collisions | `features/bench/interaction.test.ts` | One interaction model for both benches |
+| Colour table ↔ engine states, tone curve ΔE, colour-blind report | `features/bench/liquids.test.ts`, `features/rules/reactions.test.ts` | Every state the engine returns has a colour and a name |
+| Reaction engine (indicator needed, any order, overflow refused, balloon timing) | `features/rules/reactions.test.ts` | The rules engine alone decides a mix |
+| 2D and 3D send the same engine calls | `features/virtual/bench-parity.test.tsx` | The 2D DOM path and the 3D ray path give identical `onPour` calls |
+| Gallery snapshots (12) and frame rate | `npm run test:visual` (`e2e-visual/`) | Nothing quietly looks worse; Low holds ≥ 30 fps with the CPU slowed 4× |
+
+The visual suite runs against the dev server (the gallery is development-only) with software WebGL, and is **not in CI**: WebGL pixels and frame rates differ between machines, so the snapshots are kept for one machine family. Measured on 5 December 2026 (Windows, SwiftShader, CPU slowed 4× with `Emulation.setCPUThrottlingRate`, the balloon reaction animating): **Low 47 fps**, **High 19 fps**. High targets 60 fps on a phone GPU; software rendering of real glass is much slower than a GPU, so High is reported, not asserted.
 
 ## 2. Device test matrix
 

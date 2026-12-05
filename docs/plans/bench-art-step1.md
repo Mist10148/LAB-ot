@@ -1,6 +1,6 @@
 # Plan: accurate, polished bench items in 2D and 3D (Step 1)
 
-**Status:** in progress (December 2026) · **Tasks:** P8-25 to P8-40, plus P2-12, P3-05 and P5-04 · **Style guide:** [BENCH-ART](../BENCH-ART.md)
+**Status:** built 5 December 2026 (real-device checks below are left to the team) · **Tasks:** P8-25 to P8-40, plus P2-12, P3-05 and P5-04 · **Style guide:** [BENCH-ART](../BENCH-ART.md)
 
 > Related: [ARCHITECTURE §7](../ARCHITECTURE.md#7-ar-and-3d-strategy-fallback-chain) · [PHASE-TASKS](../PHASE-TASKS.md) · [bench modes plan](bench-modes-graphics-ar.md) · [TESTING](../TESTING-AND-EVALUATION.md)
 
@@ -54,12 +54,12 @@ The virtual bench is the most visual part of the demo, but its items were placeh
 
 ## Bundle size
 
-Measured on the production build (raw, not gzipped). This table is filled in when the 3D work lands.
+Measured on the production build (raw, not gzipped).
 
 | Chunk | Before | After |
 |---|---|---|
-| 3D bench (lazy) | 1,098,692 B | *pending* |
-| Entry (`index-*.js`) | 282 kB | *pending* |
+| 3D bench (lazy) | 1,098,692 B | 1,184,426 B (+85.7 kB) |
+| Lesson player with the 2D bench | ≈ 48 kB | 81.9 kB raw (28.7 kB gzip) |
 | Gallery | — | 0 (dev only) |
 
 ## Real-device checks (for the team)

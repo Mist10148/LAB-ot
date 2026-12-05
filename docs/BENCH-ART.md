@@ -57,7 +57,7 @@ One light setup for both benches, so a student switching views sees the same sce
 | **Key** | From the upper left, in front: azimuth −35°, elevation 50° | 1 | Directional light, soft | Highlights on the upper-left of every item |
 | **Fill** | From the right | 0.35 × key | Directional light, no shadow | Right side of glass slightly darker |
 | **Rim** | From behind, above | 0.5 × key | Directional light | Thin bright edge on the back rim |
-| **Environment** | Studio softbox shapes | — | drei `Environment` with `Lightformer`s built in code (no HDRI file, works offline) | — |
+| **Environment** | Studio softbox shapes in a warm room | — | drei `Environment` with `Lightformer`s built in code (no HDRI file, works offline) over a warm base colour, so glass never reflects black | — |
 
 - **Shadows fall down and to the right**, soft, and always touch the item's base: nothing floats. 3D uses `ContactShadows` (High and Medium) or a baked radial shadow image (Low). 2D uses a blurred ellipse under each item, offset 2 px right.
 - In **AR**, WebXR light estimation replaces the key and environment when the phone supports it, so items match the room.
@@ -117,7 +117,7 @@ All sizes are real, in millimetres, in **one catalog** (`features/bench/catalog.
 
 ## 9. Interaction feel
 
-- **Pour zones:** a pour counts only when the spout is inside a cylinder above the target's rim (radius = rim + 8 mm snap) and the item is tilted past 70°. A slight snap pulls a near-miss onto the rim.
+- **Pour zones:** a pour counts only when the spout is inside a cylinder above the target's rim (radius = rim + 8 mm snap) and the item is tilted past 70°, and the spout has stayed there for 250 ms (so a bottle carried past cup A to cup B does not pour into A on the way). Letting go just short of a mouth still pours: a slight snap pulls a near miss onto the rim. The user steers the spout; the item tips about its middle so the spout stays under the finger.
 - **Levels:** pours raise the level. A container never overflows: a pour that would is refused and the summary says "Cup A is full".
 - **Collisions:** items are simple circles on the tray (from the catalog's footprint); they push apart and stay on the tray. We do **not** use a physics engine: nothing on the bench needs rigid-body dynamics (no falling or stacking), and @react-three/rapier would add about 2 MB of WebAssembly. No liquid simulation either.
 - **Real size:** items stay at real size. In AR, resizing changes the tray only, never the items on it.
@@ -161,4 +161,39 @@ Regenerate with `npm run bench:examples`.
 
 **Result:** the lesson's neighbouring bands (violet, purple, blue) are hard to tell apart for protanopes and deuteranopes, and violet / purple is close even with normal vision (which is why the colour reader reports them as "Violet / Purple"). That is the nature of the indicator, so we do not change the colours. Instead, the text name is always shown: on the cup's label, in the aria-live summary and in the results table. The cups the lesson puts side by side (pink-red, purple, blue, blue-green) are all at least 13 apart with normal vision.
 
-*The screenshots and the review rounds are added when the gallery lands.*
+### 12.2 Screenshots
+
+From the developer gallery (`/dev/bench-gallery`, development builds only) and a real lesson, with `node apps/web/scripts/screenshots.mjs --bench`:
+
+| | |
+|---|---|
+| Red-cabbage bench, 3D, desktop | ![3D desktop](images/bench/lesson-3d-desktop.png) |
+| Red-cabbage bench, 2D, desktop | ![2D desktop](images/bench/lesson-2d-desktop.png) |
+| Phone (360 × 800), 3D and 2D | ![3D phone](images/bench/lesson-3d-phone.png) ![2D phone](images/bench/lesson-2d-phone.png) |
+| Every item (High, light) | ![items](images/bench/gallery-items-high-light.png) |
+| Levels from volume (Low) | ![levels low](images/bench/gallery-levels-low-light.png) |
+| Every liquid state (dark) | ![colours dark](images/bench/gallery-colours-high-dark.png) |
+| Effects and highlights | ![effects](images/bench/gallery-effects-high-light.png) |
+
+All 13 gallery captures (four sections × High/Low/dark, plus a phone capture) are in [`images/bench/`](images/bench/).
+
+### 12.3 Review rounds
+
+Each round was screenshotted, looked at and judged against this checklist: proportions look real; no flicker or wrong see-through; shadows ground the items; colours match the table; labels are readable; 2D and 3D match; Low still looks tidy; nothing is clipped or overlapping.
+
+| Bench | Rounds | What the rounds found and fixed |
+|---|---|---|
+| 3D lesson bench | **8** | Outlines drawn in metres (giant coral shapes); camera fitted to a portrait aspect (tiny scene); transmission glass with nothing behind it (milky cups: the backdrop is now drawn in the scene); glass writing depth (liquid hidden); keystone lean (a narrower, lower camera); silhouette outlines showing through glass (glow rings instead); tray bevel above y = 0 (buried shadows); labels too small on phones (two-line pills that grow on narrow screens). |
+| 2D lesson bench | **3** | Label pills overlapping their neighbours (two-line labels); empty space under the drawing (centred). |
+| Gallery (2D and 3D, Low and High, light and dark) | **7** | Balloon off-white in 2D but red in 3D; invisible bubbles and precipitate; no spoon handle in 3D; dark patches in glass floors (the environment was black where there was no light panel); contact shadows inside glass bases; the sticky header over captures; long labels overlapping in long rows. |
+
+**Result:** every item passes the checklist on the final round. Twelve gallery snapshots guard it (`npm run test:visual`), and the Low preset holds **47 fps** with the CPU slowed 4× (target ≥ 30).
+
+### 12.4 Bundle size
+
+| Chunk | Before | After |
+|---|---|---|
+| 3D bench (`VirtualBench-*.js`, lazy) | 1,098,692 B | 1,184,426 B (+85.7 kB raw, 320.7 kB gzip) |
+| Lesson player with the 2D bench (`PlayerPage-*.js`) | ≈ 48 kB | 81.9 kB raw (28.7 kB gzip): the catalog, profile maths, colour table, engine and the layered 2D drawing |
+| Gallery | — | 0 (development builds only) |
+| Physics engine | — | not added (@react-three/rapier would be about 2 MB of WebAssembly) |
