@@ -24,8 +24,15 @@ import { PourDrag, pourZone, type HeldPose, type Target } from '@/features/bench
 import type { BenchLayout } from '@/features/bench/layout'
 import { liquidTable } from '@/features/bench/liquids'
 import { levelForVolume, rimY } from '@/features/bench/profile'
+import { isMoving, poseAt, type MotionState } from '@/features/bench/motion'
 import { Label3D, labelText } from './Label3D'
-import type { BenchEvent, BenchPour, BenchSource, BenchVessel } from './bench-shared'
+import {
+  vesselSpot,
+  type BenchEvent,
+  type BenchPour,
+  type BenchSource,
+  type BenchVessel,
+} from './bench-shared'
 import {
   Balloon3D,
   Bubbles,
@@ -151,6 +158,7 @@ export interface BottleDragApi {
 }
 
 const BASE_TABLE = liquidTable()
+const AXIS = new Vector3()
 const rgbColor = (rgb: readonly number[]) =>
   new Color().setRGB(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, 'srgb')
 
@@ -165,9 +173,12 @@ function Vessel({
   showLabel,
   labelHeight,
   onTap,
+  motion,
 }: {
   /** One label line's height, metres (larger on small screens). */
   labelHeight: number
+  /** Wobble or tip (Job D): drawn as a lean about the base edge. */
+  motion: MotionState
   vessel: BenchVessel
   x: number
   z: number
@@ -187,11 +198,23 @@ function Vessel({
     return st ? rgbColor(st.rgb) : null
   }, [mine?.precipitate])
   const g = useRef<Group>(null)
+  const lean = useRef<Group>(null)
+  const body = useRef<Group>(null)
+  const baseR = spec.outer[0][0]
   // Ease into place when the layout changes (a step brings different sources).
   useFrame((st, dt) => {
     if (!g.current) return
     if (look.still) g.current.position.set(x * MM, 0, z * MM)
     else if (easing.damp3(g.current.position, [x * MM, 0, z * MM], 0.12, dt)) st.invalidate()
+    // Wobble or tip: turn about the base edge on the side it leans to (motion.ts).
+    if (!lean.current || !body.current) return
+    const now = Date.now()
+    const pose = poseAt(motion, now, look.still)
+    const d = pose.dir
+    lean.current.position.set(d.x * baseR * MM, 0, d.z * baseR * MM)
+    body.current.position.set(-d.x * baseR * MM, 0, -d.z * baseR * MM)
+    lean.current.quaternion.setFromAxisAngle(AXIS.set(d.z, 0, -d.x), (pose.tilt * Math.PI) / 180)
+    if (isMoving(motion, now, look.still)) st.invalidate()
   })
   const labelY =
     (vessel.balloon ? rim + (vessel.balloon.inflated ? 165 : 60) : itemHeight(spec)) +
@@ -204,44 +227,69 @@ function Vessel({
       userData={{ bench: { kind: vessel.balloon ? 'balloon' : 'cup', id: vessel.id } }}
       onClick={onTap && ((e) => isTap(e) && onTap())}
     >
-      <ItemShell item={vessel.item} look={look} outline={outline} />
-      <Liquid3D
-        item={vessel.item}
-        volumeMl={vessel.volumeMl}
-        liquid={vessel.liquid}
-        event={mine}
-        look={look}
-      />
-      {mine && (mine.effects.includes('bubbles') || mine.effects.includes('fizz')) && (
-        <Bubbles
-          event={mine}
-          radius={radius}
-          floor={spec.base + 1}
-          level={level}
-          fizz={mine.effects.includes('fizz')}
-          bubbles={mine.effects.includes('bubbles')}
-          still={look.still}
-        />
+      {vessel.tipped && vessel.tipped.spilledMl > 0 && vessel.tipped.spill && (
+        // The spill: a thin pool on the tray where the mouth fell.
+        <mesh
+          position={[
+            vessel.tipped.dir.x * (itemHeight(spec) + 10) * MM,
+            0.0006,
+            vessel.tipped.dir.z * (itemHeight(spec) + 10) * MM,
+          ]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          scale={[1, 0.6, 1]}
+        >
+          <circleGeometry args={[(10 + Math.sqrt(vessel.tipped.spilledMl) * 3) * MM, 24]} />
+          <meshStandardMaterial
+            color={rgbColor(vessel.tipped.spill.rgb)}
+            transparent
+            opacity={0.55}
+            roughness={0.15}
+            depthWrite={false}
+          />
+        </mesh>
       )}
-      {mine?.effects.includes('precipitate') && precipitate && (
-        <Precipitate
-          event={mine}
-          color={precipitate}
-          radius={radius}
-          floor={spec.base}
-          level={level}
-          still={look.still}
-        />
-      )}
-      {vessel.balloon && (
-        <Balloon3D
-          inflated={vessel.balloon.inflated}
-          event={mine}
-          topY={rim}
-          segments={look.segments}
-          still={look.still}
-        />
-      )}
+      <group ref={lean}>
+        <group ref={body}>
+          <ItemShell item={vessel.item} look={look} outline={outline} />
+          <Liquid3D
+            item={vessel.item}
+            volumeMl={vessel.volumeMl}
+            liquid={vessel.liquid}
+            event={mine}
+            look={look}
+          />
+          {mine && (mine.effects.includes('bubbles') || mine.effects.includes('fizz')) && (
+            <Bubbles
+              event={mine}
+              radius={radius}
+              floor={spec.base + 1}
+              level={level}
+              fizz={mine.effects.includes('fizz')}
+              bubbles={mine.effects.includes('bubbles')}
+              still={look.still}
+            />
+          )}
+          {mine?.effects.includes('precipitate') && precipitate && (
+            <Precipitate
+              event={mine}
+              color={precipitate}
+              radius={radius}
+              floor={spec.base}
+              level={level}
+              still={look.still}
+            />
+          )}
+          {vessel.balloon && (
+            <Balloon3D
+              inflated={vessel.balloon.inflated}
+              event={mine}
+              topY={rim}
+              segments={look.segments}
+              still={look.still}
+            />
+          )}
+        </group>
+      </group>
       {showLabel && (
         <Label3D
           text={labelText(vessel.label, vessel.stateName)}
@@ -307,7 +355,11 @@ export function BenchScene({
   seeThrough = true,
   labelHeight = 0.03,
   hideTray = false,
+  canChoose = interactive,
 }: {
+  /** Taps choose a source and stand a tipped vessel up (Direct and Buttons only, not View
+   *  only): the same as on the 2D bench. */
+  canChoose?: boolean
   /** No tray (on the printed mat the paper is the tray). */
   hideTray?: boolean
   /** One label line's height, metres: the bench makes labels larger on small screens. */
@@ -360,8 +412,8 @@ export function BenchScene({
       }),
     [vessels, place],
   )
-  const latest = useRef({ targets, bench, sources })
-  latest.current = { targets, bench, sources }
+  const latest = useRef({ targets, bench, sources, vessels })
+  latest.current = { targets, bench, sources, vessels }
 
   const drag = useMemo(
     () =>
@@ -375,6 +427,22 @@ export function BenchScene({
   )
   // A pour after the spout rests over a mouth happens between pointer moves: redraw.
   drag.onChange = () => update()
+  // A fast drag over a standing vessel wobbles or tips it (Job D, motion.ts), as in 2D.
+  drag.knocks = {
+    standing: () =>
+      latest.current.vessels
+        .filter((v) => !v.tipped)
+        .map((v) => {
+          const p = place.get(v.id)
+          return { id: v.id, x: p?.x ?? 0, z: p?.z ?? 0, r: CATALOG[v.item].footprint }
+        }),
+    radius: (id) =>
+      CATALOG[latest.current.sources.find((s) => s.id === id)?.item ?? 'bottle'].footprint,
+    onKnock: (id, kind, dir) => {
+      latest.current.bench.knock(id, kind, dir)
+      invalidate()
+    },
+  }
   const update = () => {
     const pose = drag.pose()
     setHeld(pose && drag.source ? { ...pose, id: drag.source, target: drag.target } : null)
@@ -415,7 +483,7 @@ export function BenchScene({
 
   // R3F pointer handlers for sources (mouse/touch on the canvas; AR uses the API directly).
   const onDown = (id: string) => (e: ThreeEvent<PointerEvent>) => {
-    if (!interactive) return
+    if (!interactive && !canChoose) return
     e.stopPropagation()
     if (controls) {
       controlsWere.current = controls.enabled
@@ -533,8 +601,9 @@ export function BenchScene({
         />
       )}
       {vessels.map((v) => {
-        const p = place.get(v.id)
-        if (!p) return null
+        if (!place.get(v.id)) return null
+        // A tipped vessel shifts so its lying body stays on the tray (Job D).
+        const p = vesselSpot(v, place, vessels, layout.tray)
         const outline = held?.target === v.id ? 'target' : bench.lastCup === v.id ? 'chosen' : null
         return (
           <Vessel
@@ -547,7 +616,16 @@ export function BenchScene({
             event={event ?? null}
             showLabel={q.labels3d}
             labelHeight={labelHeight}
-            onTap={interactive ? () => bench.pour(v.id, undefined, 'tap') : undefined}
+            motion={bench.motion(v.id)}
+            onTap={
+              v.tipped
+                ? canChoose
+                  ? () => bench.standUp(v.id)
+                  : undefined
+                : interactive
+                  ? () => bench.pour(v.id, undefined, 'tap')
+                  : undefined
+            }
           />
         )
       })}

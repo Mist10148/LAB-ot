@@ -357,6 +357,8 @@ export function VirtualBench({
   vessels,
   sources,
   onPour,
+  onKnock,
+  onStandUp,
   event,
   stepId,
   cameraOverlay,
@@ -398,7 +400,7 @@ export function VirtualBench({
   const update = useSettings((s) => s.update)
   // An immersive session draws every frame of the camera feed itself.
   const inXR = useSyncExternalStore(subscribeXR, xrActive, () => false)
-  const own = useBenchPour({ vessels, sources, onPour, stepId, t })
+  const own = useBenchPour({ vessels, sources, onPour, onKnock, onStandUp, stepId, t })
 
   const bench = shared ?? own
   const direct = interaction === 'direct'
@@ -560,6 +562,8 @@ export function VirtualBench({
             bench={bench}
             // In AR, the overlay's gesture layer handles every touch (see Placement).
             interactive={placedOrNotAR && direct && !inXR}
+            // Buttons only still lets a tap choose a source, as in 2D (B-126).
+            canChoose={placedOrNotAR && interaction !== 'view' && !inXR}
             dragEnabled={direct && bench.canPour}
             onDragChange={setDragging}
             grabbedPointer={grabbedPointer}
