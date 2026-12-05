@@ -64,3 +64,93 @@ export function tiltFor(distance: number, reach: number, maxTilt = 110): number 
 
 /** Whether a bottle tilted `tilt` degrees over a target pours now. */
 export const pours = (tilt: number) => tilt >= POUR_TILT_DEG
+
+export type GestureEvent =
+  | { type: 'tap'; at: Point }
+  | { type: 'pan'; dx: number; dy: number; at: Point }
+  | { type: 'transform'; scale: number; twist: number; dx: number; dy: number }
+  | { type: 'end' }
+
+/**
+ * Turns raw pointers into gestures (P8-23). One finger that moves past the tap slop pans
+ * (deltas since the press); two fingers pinch and twist (relative to when the second
+ * finger landed). A press that never moved and lifts with no other finger down is a tap,
+ * so a gesture never also counts as a tap (and never pours).
+ */
+export class GestureTracker {
+  private pointers = new Map<number, Point>()
+  private start = new Map<number, Point>()
+  private moved = false
+  private multi = false
+  private pairStart: [Point, Point] | null = null
+
+  constructor(private emit: (e: GestureEvent) => void) {}
+
+  get active() {
+    return this.pointers.size > 0
+  }
+
+  down(id: number, at: Point) {
+    this.pointers.set(id, at)
+    this.start.set(id, at)
+    if (this.pointers.size >= 2) {
+      this.multi = true
+      this.pairStart = this.pair()
+    }
+  }
+
+  move(id: number, at: Point) {
+    if (!this.pointers.has(id)) return
+    this.pointers.set(id, at)
+    if (this.pointers.size >= 2 && this.pairStart) {
+      const now = this.pair()!
+      const m0 = midpoint(...this.pairStart)
+      const m1 = midpoint(...now)
+      this.emit({
+        type: 'transform',
+        scale: pinchScale(this.pairStart, now),
+        twist: twistAngle(this.pairStart, now),
+        dx: m1.x - m0.x,
+        dy: m1.y - m0.y,
+      })
+      return
+    }
+    if (this.multi) return
+    const s = this.start.get(id)!
+    if (!this.moved && isTap(at.x - s.x, at.y - s.y)) return
+    this.moved = true
+    this.emit({ type: 'pan', dx: at.x - s.x, dy: at.y - s.y, at })
+  }
+
+  up(id: number, at?: Point) {
+    if (!this.pointers.has(id)) return
+    const last = at ?? this.pointers.get(id)!
+    this.pointers.delete(id)
+    this.start.delete(id)
+    if (this.pointers.size === 0) {
+      const wasTap = !this.moved && !this.multi
+      this.moved = false
+      this.multi = false
+      this.pairStart = null
+      this.emit(wasTap ? { type: 'tap', at: last } : { type: 'end' })
+    } else if (this.pointers.size === 1) {
+      // One finger left after a pinch: keep it from panning until all fingers lift.
+      this.pairStart = null
+    }
+  }
+
+  cancel() {
+    const was = this.active
+    this.pointers.clear()
+    this.start.clear()
+    this.moved = false
+    this.multi = false
+    this.pairStart = null
+    if (was) this.emit({ type: 'end' })
+  }
+
+  private pair(): [Point, Point] | null {
+    const [a, b] = [...this.pointers.values()]
+    return a && b ? [a, b] : null
+  }
+}

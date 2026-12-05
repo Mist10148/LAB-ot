@@ -1,6 +1,7 @@
 // The 2D bench and the fallback from 3D (P8-14 to P8-16).
 import { expect, test, type Page } from '@playwright/test'
-import { open, trackErrors } from './helpers'
+import { trackErrors } from './helpers'
+import { completeStep, startVirtual, stepNumber } from './lesson'
 
 trackErrors()
 
@@ -17,53 +18,6 @@ async function disableWebGL(page: Page) {
       return (original as (...a: unknown[]) => RenderingContext | null).call(this, id, ...rest)
     } as typeof original
   })
-}
-
-async function startVirtual(page: Page) {
-  await open(page, '/lessons/red-cabbage-ph')
-  await page.getByRole('radio', { name: /Virtual/ }).click()
-  await page.getByRole('button', { name: 'Start' }).click()
-  await expect(page).toHaveURL(/\/play\//)
-}
-
-/** Cups each red-cabbage step pours into (step number → cup letters). */
-const POURS: Record<number, string[]> = {
-  2: ['A', 'B', 'C', 'D', 'E'],
-  5: ['A'],
-  6: ['B'],
-  7: ['C'],
-  8: ['D'],
-  9: ['E'],
-}
-
-async function stepNumber(page: Page) {
-  const text = await page
-    .getByText(/Step \d+ of \d+/)
-    .first()
-    .textContent()
-  return Number(/Step (\d+)/.exec(text ?? '')?.[1])
-}
-
-/** Do what one step asks, the way a group would with the keyboard-friendly controls. */
-async function completeStep(page: Page, n: number) {
-  const main = page.locator('main')
-  for (const name of [/I understand/, /confirm done/]) {
-    const buttons = main.getByRole('button', { name })
-    for (let i = await buttons.count(); i > 0; i--) await buttons.first().click()
-  }
-  // Self-reports, predictions and reflection options are pressed-state toggles. Press
-  // each one that starts unpressed once: every picker ends with an answer.
-  // Element handles, not nth() locators: a pressed toggle drops out of the selector.
-  for (const toggle of await main.locator('button[aria-pressed="false"]').elementHandles())
-    if (await toggle.isVisible()) await toggle.click()
-  for (const box of await main.locator('textarea').all())
-    await box.fill('The colour shows if a liquid is an acid or a base.')
-  const submit = main.getByRole('button', { name: 'Submit answers' })
-  if (await submit.isVisible()) await submit.click()
-  for (const cup of POURS[n] ?? [])
-    await main.getByRole('button', { name: `Pour into Cup ${cup}` }).click()
-  const read = main.getByRole('button', { name: /Read colours/ })
-  if (await read.isVisible()) await read.click()
 }
 
 test('without WebGL the virtual lesson runs on the 2D bench to the end', async ({ page }) => {

@@ -2,20 +2,19 @@
  * Virtual Mode / mixed-reality bench (P5). Procedural low-poly apparatus (no external
  * assets) rendered with React Three Fiber. Uses WebXR immersive-ar with hit-test when
  * available, otherwise a plain 3D view with orbit controls (fallback chain, ARCHITECTURE §7).
- * Quality follows the graphics settings (P8-19): pixel ratio, antialiasing, glass
- * material, segments, 3D labels, and frames rendered only when something changes.
+ * Quality follows the graphics settings (P8-19); direct manipulation (drag and tilt a
+ * bottle, move/resize/turn the tray) follows the interaction setting (P8-22, P8-23).
  */
 import {
-  createContext,
-  useContext,
   useEffect,
   useMemo,
   useRef,
   useState,
   useSyncExternalStore,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react'
-import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
+import { Canvas, useThree } from '@react-three/fiber'
 import { OrbitControls, PerformanceMonitor } from '@react-three/drei'
 import {
   createXRStore,
@@ -25,26 +24,19 @@ import {
   useXRHitTest,
   useXRInputSourceEvent,
 } from '@react-three/xr'
-import {
-  Color,
-  DoubleSide,
-  Matrix4,
-  Vector3,
-  type Group,
-  type Mesh,
-  type MeshStandardMaterial,
-} from 'three'
+import { Matrix4, Plane, Raycaster, Vector2, Vector3, type Group, type Object3D } from 'three'
 import { useTranslation } from 'react-i18next'
+import { InteractionPicker } from '@/components/InteractionPicker'
 import { Button } from '@/components/ui/button'
 import { useCapabilities } from '@/lib/capabilities'
 import { flags } from '@/lib/flags'
-import { useGraphicsQuality, usePerfCap, type Quality } from '@/lib/graphics'
+import { applyPinch, clamp, GestureTracker } from '@/lib/gestures'
+import { useGraphicsQuality, usePerfCap } from '@/lib/graphics'
 import { useSettings, type ArInteraction } from '@/lib/settings'
-import { InteractionPicker } from '@/components/InteractionPicker'
 import { useCamera } from '@/features/camera/useCamera'
 import { BenchControls } from './BenchControls'
-import { Label3D } from './Label3D'
-import { useBenchPour, type BenchCup, type BenchPour, type BenchProps } from './bench-shared'
+import { useBenchPour, type BenchPour, type BenchProps } from './bench-shared'
+import { BenchScene, QualityContext, RedrawOnResize, type BottleDragApi } from './scene3d'
 
 export type { BenchCup, BenchSource } from './bench-shared'
 
@@ -52,167 +44,60 @@ const xrStore = createXRStore({ emulate: false, hitTest: 'required' })
 const subscribeXR = (fn: () => void) => xrStore.subscribe(fn)
 const xrActive = () => !!xrStore.getState().session
 
-/** Quality for the scene's meshes (segments, glass, labels, animations). */
-const QualityContext = createContext<Quality | null>(null)
-const useQuality = () => useContext(QualityContext)!
+const m4 = new Matrix4()
+const v3 = new Vector3()
+const UP = new Vector3(0, 1, 0)
 
-/**
- * With `frameloop="demand"` nothing renders unless asked: a change asks for one frame,
- * and an animation keeps asking (`invalidate`) until it has arrived, then the GPU rests.
- */
-function useKick(dep: unknown) {
-  const invalidate = useThree((s) => s.invalidate)
-  useEffect(() => invalidate(), [dep, invalidate])
-}
+type BenchHit = { kind: 'cup' | 'balloon' | 'bottle'; id?: string }
 
-/**
- * On-demand rendering must still draw the first frame and redraw after a resize (the
- * canvas can mount at 0 px inside a lazy, animating layout).
- */
-function RedrawOnResize() {
-  const invalidate = useThree((s) => s.invalidate)
-  const width = useThree((s) => s.size.width)
-  const height = useThree((s) => s.size.height)
-  useEffect(() => {
-    invalidate()
-    const id = window.setTimeout(() => invalidate(), 150)
-    return () => window.clearTimeout(id)
-  }, [width, height, invalidate])
+/** The bench object a raycast hit, from the `userData.bench` tag on its group. */
+function benchTag(obj: Object3D | null): BenchHit | null {
+  for (let o = obj; o; o = o.parent) if (o.userData?.bench) return o.userData.bench as BenchHit
   return null
 }
 
-function Liquid({ color }: { color: string }) {
-  const q = useQuality()
-  const ref = useRef<Mesh>(null)
-  const target = useMemo(() => new Color(color), [color])
-  useKick(color)
-  useFrame((state, dt) => {
-    const mat = ref.current?.material as MeshStandardMaterial | undefined
-    if (!mat) return
-    if (!q.animations) return void mat.color.copy(target)
-    mat.color.lerp(target, Math.min(1, dt * 3))
-    const d =
-      Math.abs(mat.color.r - target.r) +
-      Math.abs(mat.color.g - target.g) +
-      Math.abs(mat.color.b - target.b)
-    if (d > 0.003) state.invalidate()
-  })
-  return (
-    <mesh ref={ref} position={[0, 0.03, 0]}>
-      <cylinderGeometry args={[0.029, 0.025, 0.05, q.segments]} />
-      <meshStandardMaterial color={color} transparent opacity={0.88} roughness={0.18} />
-    </mesh>
-  )
-}
-
-function Cup({
-  cup,
-  x,
-  selected,
-  onClick,
-}: {
-  cup: BenchCup
-  x: number
-  selected: boolean
-  onClick: () => void
-}) {
-  const q = useQuality()
-  const glassColor = selected ? '#fde68a' : '#e8f4ff'
-  return (
-    <group position={[x, 0, 0]} onClick={(e) => isTap(e) && onClick()}>
-      <mesh position={[0, 0.04, 0]}>
-        <cylinderGeometry args={[0.034, 0.028, 0.08, q.segments, 1, true]} />
-        {q.glass === 'physical' ? (
-          <meshPhysicalMaterial
-            color={glassColor}
-            transparent
-            opacity={0.28}
-            roughness={0.12}
-            side={DoubleSide}
-          />
-        ) : (
-          <meshStandardMaterial color={glassColor} transparent opacity={0.3} side={DoubleSide} />
-        )}
-      </mesh>
-      <mesh position={[0, 0.08, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.034, 0.0018, 6, q.segments]} />
-        <meshStandardMaterial color={selected ? '#fbbf24' : '#f8fafc'} roughness={0.2} />
-      </mesh>
-      <mesh position={[0, 0.002, 0]}>
-        <cylinderGeometry args={[0.028, 0.028, 0.004, q.segments]} />
-        <meshStandardMaterial color="#f1f5f9" transparent opacity={0.55} />
-      </mesh>
-      {cup.colorName && <Liquid color={cup.color} />}
-      {q.labels3d && <Label3D text={cup.label} position={[0, 0.11, 0]} highlight={selected} />}
-    </group>
-  )
-}
-
-function Balloon({ inflated }: { inflated: boolean }) {
-  const q = useQuality()
-  const ref = useRef<Group>(null)
-  useKick(inflated)
-  useFrame((state, dt) => {
-    const g = ref.current
-    if (!g) return
-    const goal = inflated ? 1 : 0.25
-    if (!q.animations) return void g.scale.setScalar(goal)
-    const s = g.scale.x + (goal - g.scale.x) * Math.min(1, dt * 1.5)
-    g.scale.setScalar(s)
-    if (Math.abs(goal - s) > 0.002) state.invalidate()
-  })
-  return (
-    <group>
-      <mesh position={[0, 0.06, 0]}>
-        <cylinderGeometry args={[0.03, 0.035, 0.12, q.segments]} />
-        <meshStandardMaterial color="#bae6fd" transparent opacity={0.5} />
-      </mesh>
-      <group ref={ref} position={[0, 0.17, 0]} scale={0.25}>
-        <mesh>
-          <sphereGeometry args={[0.07, q.segments, Math.max(8, Math.round(q.segments * 0.75))]} />
-          <meshStandardMaterial color="#ef4444" />
-        </mesh>
-      </group>
-    </group>
-  )
-}
-
 /**
- * R3F fires onClick even after the pointer moved, so an orbit drag that ends over a cup
- * also poured (B-103). Only a press that stayed still (a few px) counts as a tap.
- */
-const TAP_SLOP_PX = 6
-const isTap = (e: ThreeEvent<MouseEvent>) => e.delta <= TAP_SLOP_PX
-
-const m4 = new Matrix4()
-const v3 = new Vector3()
-
-/**
- * AR placement: in an immersive session the tray follows the hit-test point until the
- * first tap places it. Only that tap places it (it never also pours), and nothing is
- * placed by taps in the normal 3D view. `children` gets whether taps should act.
+ * AR placement and interaction. The tray follows the hit-test point until the first tap
+ * places it; only that tap places it (it never also pours). Every touch on the overlay is
+ * handled here (`beforexrselect` is blocked so overlay touches never become XR selects):
+ * in Direct mode a tap pours or picks a bottle, a drag from a bottle pours by tilting, a
+ * one-finger drag elsewhere slides the tray on the surface, and two fingers pinch to
+ * resize (0.5x-2x) and twist to turn it (P8-23).
  */
 function Placement({
   children,
   controls,
+  direct,
+  bench,
+  apiRef,
+  trayRef,
 }: {
   children: (interactive: boolean) => ReactNode
   controls: ReactNode
+  direct: boolean
+  bench: BenchPour
+  apiRef: { current: BottleDragApi | null }
+  trayRef: { current: Group | null }
 }) {
   const { t } = useTranslation()
   const ref = useRef<Group>(null)
+  const camera = useThree((s) => s.camera)
   const session = useXR((s) => s.session)
   const [placed, setPlaced] = useState(false)
   const [surface, setSurface] = useState(false)
   const surfaceRef = useRef(false)
+  const placedRef = useRef(false)
   const overlayRef = useRef<HTMLDivElement>(null)
-  // Leaving AR puts the tray back at the origin for the 3D view.
+  placedRef.current = placed
+  // Leaving AR puts the tray back at the origin, upright and full size, for the 3D view.
   useEffect(() => {
     if (session) return
     setPlaced(false)
     setSurface(false)
     surfaceRef.current = false
     ref.current?.position.set(0, 0, 0)
+    ref.current?.scale.setScalar(1)
+    ref.current?.rotation.set(0, 0, 0)
   }, [session])
   useEffect(() => {
     const overlay = overlayRef.current
@@ -222,7 +107,7 @@ function Placement({
   }, [session])
   useXRHitTest(
     (results, getWorldMatrix) => {
-      if (!session || placed || !ref.current) return
+      if (!session || placedRef.current || !ref.current) return
       const found = results.length > 0
       if (surfaceRef.current !== found) {
         surfaceRef.current = found
@@ -240,10 +125,115 @@ function Placement({
     'all',
     'select',
     () => {
-      if (session && !placed && surfaceRef.current) setPlaced(true)
+      if (session && !placedRef.current && surfaceRef.current) setPlaced(true)
     },
-    [session, placed],
+    [session],
   )
+
+  // --- Touch handling on the overlay ---
+  const raycaster = useMemo(() => new Raycaster(), [])
+  const rayAt = (x: number, y: number) => {
+    raycaster.setFromCamera(
+      new Vector2((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1),
+      camera,
+    )
+    return raycaster.ray
+  }
+  const hitAt = (x: number, y: number): BenchHit | null => {
+    if (!trayRef.current) return null
+    rayAt(x, y)
+    for (const h of raycaster.intersectObject(trayRef.current, true)) {
+      const tag = benchTag(h.object)
+      if (tag) return tag
+    }
+    return null
+  }
+  /** Where a touch meets the horizontal plane through the tray (the detected surface). */
+  const surfaceAt = (x: number, y: number) => {
+    const g = ref.current
+    if (!g) return null
+    return rayAt(x, y).intersectPlane(new Plane(UP, -g.position.y), new Vector3())
+  }
+  const gesture = useRef<{
+    mode: 'none' | 'bottle' | 'tray'
+    bottle?: string
+    start?: Vector3 | null
+    pos: Vector3
+    scale: number
+    rot: number
+  }>({ mode: 'none', pos: new Vector3(), scale: 1, rot: 0 })
+  const latest = useRef({ direct, bench })
+  latest.current = { direct, bench }
+
+  const tracker = useMemo(
+    () =>
+      new GestureTracker((ev) => {
+        const g = ref.current
+        const s = gesture.current
+        const { direct: isDirect, bench: b } = latest.current
+        if (!g) return
+        if (ev.type === 'tap') {
+          if (!placedRef.current) {
+            if (surfaceRef.current) setPlaced(true)
+            return
+          }
+          if (!isDirect) return
+          const hit = hitAt(ev.at.x, ev.at.y)
+          if (hit?.kind === 'cup' && hit.id) b.pour(hit.id)
+          else if (hit?.kind === 'balloon') b.pour(null)
+          else if (hit?.kind === 'bottle' && hit.id) b.setSource(hit.id)
+          return
+        }
+        if (ev.type === 'end') {
+          if (apiRef.current?.dragging()) apiRef.current.end()
+          s.mode = 'none'
+          return
+        }
+        if (!placedRef.current || !isDirect) return
+        if (ev.type === 'pan') {
+          if (s.mode === 'bottle' && s.bottle) {
+            if (!apiRef.current?.dragging()) apiRef.current?.begin(s.bottle)
+            apiRef.current?.move(rayAt(ev.at.x, ev.at.y).clone())
+          } else if (s.mode === 'tray' && s.start) {
+            const now = surfaceAt(ev.at.x, ev.at.y)
+            if (now) g.position.copy(s.pos).add(now.sub(s.start).setY(0))
+          }
+          return
+        }
+        if (ev.type === 'transform' && !apiRef.current?.dragging()) {
+          g.scale.setScalar(applyPinch(s.scale, ev.scale))
+          // Screen y points down, so a clockwise twist turns the tray clockwise from above.
+          g.rotation.y = s.rot - ev.twist
+        }
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reads the latest state through refs
+    [],
+  )
+  const onDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+    const g = ref.current
+    if (!tracker.active && g) {
+      const hit = placedRef.current && latest.current.direct ? hitAt(e.clientX, e.clientY) : null
+      gesture.current = {
+        mode: hit?.kind === 'bottle' ? 'bottle' : 'tray',
+        bottle: hit?.kind === 'bottle' ? hit.id : undefined,
+        start: surfaceAt(e.clientX, e.clientY),
+        pos: g.position.clone(),
+        scale: g.scale.x,
+        rot: g.rotation.y,
+      }
+    }
+    tracker.down(e.pointerId, { x: e.clientX, y: e.clientY })
+  }
+  // A second finger re-bases the pinch on the tray's current size and turn.
+  const onDownMulti = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (tracker.active && ref.current) {
+      gesture.current.scale = ref.current.scale.x
+      gesture.current.rot = ref.current.rotation.y
+    }
+    onDown(e)
+  }
+
   const placing = !!session && !placed
   return (
     <>
@@ -255,12 +245,21 @@ function Placement({
           ref={overlayRef}
           style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
         >
+          <div
+            data-testid="ar-gesture-layer"
+            className="absolute inset-0"
+            style={{ pointerEvents: 'auto', touchAction: 'none' }}
+            onPointerDown={onDownMulti}
+            onPointerMove={(e) => tracker.move(e.pointerId, { x: e.clientX, y: e.clientY })}
+            onPointerUp={(e) => tracker.up(e.pointerId, { x: e.clientX, y: e.clientY })}
+            onPointerCancel={() => tracker.cancel()}
+          />
           <div className="absolute inset-x-3 top-4 rounded-xl bg-slate-950/85 p-3 text-center text-sm font-semibold text-white">
             {placing
               ? t(surface ? 'player.arTapToPlace' : 'player.arFindSurface')
-              : t('player.arPlaced')}
+              : t(direct ? 'player.arPlacedDirect' : 'player.arPlaced')}
           </div>
-          <div className="pointer-events-auto absolute inset-x-3 bottom-4 space-y-2 rounded-xl bg-surface/95 p-3 text-ink shadow-lg">
+          <div className="pointer-events-auto absolute inset-x-3 bottom-4 max-h-[55vh] space-y-2 overflow-y-auto rounded-xl bg-surface/95 p-3 text-ink shadow-lg">
             {placing ? (
               <Button block disabled={!surface} onClick={() => setPlaced(true)}>
                 {t('player.arPlace')}
@@ -278,8 +277,18 @@ function Placement({
   )
 }
 
+interface OverlayTransform {
+  x: number
+  y: number
+  scale: number
+  rot: number
+}
+const OVERLAY_HOME: OverlayTransform = { x: 0, y: 0, scale: 1, rot: 0 }
+
 /**
- * Tap a source, then tap a cup to "pour". For the balloon lesson, tap the bottle.
+ * The 3D bench. In Direct mode, drag a bottle over a cup and tilt it to pour (or tap a
+ * bottle, then a cup); orbiting pauses while a bottle is held. Over the camera feed the
+ * same touches move, resize and turn the setup instead of orbiting.
  */
 export function VirtualBench({
   cups,
@@ -320,10 +329,14 @@ export function VirtualBench({
   const inXR = useSyncExternalStore(subscribeXR, xrActive, () => false)
   const own = useBenchPour({ sources, onPour, stepId })
   const bench = shared ?? own
-  const { pour, lastCup } = bench
+  const direct = interaction === 'direct'
   const [arError, setArError] = useState(false)
-  const [overlayPosition, setOverlayPosition] = useState({ x: 0, y: 0 })
-  const [overlayScale, setOverlayScale] = useState(1)
+  const [overlay, setOverlay] = useState<OverlayTransform>(OVERLAY_HOME)
+  const [dragging, setDragging] = useState(false)
+  const apiRef = useRef<BottleDragApi | null>(null)
+  const trayRef = useRef<Group | null>(null)
+  const grabbedPointer = useRef<number | null>(null)
+  const boxRef = useRef<HTMLDivElement>(null)
   const {
     videoRef: cameraVideoRef,
     status: cameraStatus,
@@ -341,43 +354,78 @@ export function VirtualBench({
     },
     [],
   )
-  const spacing = 0.09
-  const offset = ((cups.length - 1) * spacing) / 2
 
-  // Only Direct lets the scene itself pour; the other modes use the controls (or nothing).
-  const sceneTaps = interaction === 'direct'
-  const scene = (placedOrNotAR: boolean) => {
-    const interactive = placedOrNotAR && sceneTaps
-    return (
-      <>
-        <ambientLight intensity={0.8} />
-        <directionalLight position={[0.5, 1, 0.5]} intensity={1.2} />
-        <group
-          position={cameraOverlay ? [overlayPosition.x, overlayPosition.y, 0] : [0, 0, 0]}
-          scale={cameraOverlay ? overlayScale : 1}
-        >
-          {cups.map((c, i) => (
-            <Cup
-              key={c.id}
-              cup={c}
-              x={i * spacing - offset}
-              selected={lastCup === c.id}
-              onClick={() => interactive && pour(c.id)}
-            />
-          ))}
-          {balloon && (
-            <group onClick={(e) => interactive && isTap(e) && pour(null)}>
-              <Balloon inflated={balloon.inflated} />
-            </group>
-          )}
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.001, 0]}>
-            <planeGeometry args={[0.6, 0.3]} />
-            <meshStandardMaterial color="#fff7ed" transparent opacity={0.18} />
-          </mesh>
-        </group>
-      </>
-    )
-  }
+  // Camera overlay gestures (Direct): one finger moves the setup, two fingers resize and
+  // turn it. A finger that grabbed a bottle is left to the bottle.
+  const overlayBase = useRef(OVERLAY_HOME)
+  const overlayTracker = useMemo(
+    () =>
+      new GestureTracker((ev) => {
+        const h = boxRef.current?.clientHeight || 300
+        const k = 0.9 / h // screen px to scene units, roughly, at the default zoom
+        const b = overlayBase.current
+        if (ev.type === 'pan')
+          setOverlay((o) => ({
+            ...o,
+            x: clamp(b.x + ev.dx * k, -0.3, 0.3),
+            y: clamp(b.y - ev.dy * k, -0.3, 0.3),
+          }))
+        else if (ev.type === 'transform')
+          setOverlay({
+            x: clamp(b.x + ev.dx * k, -0.3, 0.3),
+            y: clamp(b.y - ev.dy * k, -0.3, 0.3),
+            scale: applyPinch(b.scale, ev.scale),
+            rot: b.rot - ev.twist,
+          })
+      }),
+    [],
+  )
+  const overlayGestures = cameraOverlay && direct && !inXR
+  const gestureProps = overlayGestures
+    ? {
+        onPointerDown: (e: ReactPointerEvent<HTMLDivElement>) => {
+          if (e.pointerId === grabbedPointer.current) return
+          setOverlay((o) => {
+            overlayBase.current = o
+            return o
+          })
+          e.currentTarget.setPointerCapture?.(e.pointerId)
+          overlayTracker.down(e.pointerId, { x: e.clientX, y: e.clientY })
+        },
+        onPointerMove: (e: ReactPointerEvent<HTMLDivElement>) =>
+          overlayTracker.move(e.pointerId, { x: e.clientX, y: e.clientY }),
+        onPointerUp: (e: ReactPointerEvent<HTMLDivElement>) =>
+          overlayTracker.up(e.pointerId, { x: e.clientX, y: e.clientY }),
+        onPointerCancel: () => overlayTracker.cancel(),
+      }
+    : {}
+
+  const scene = (placedOrNotAR: boolean) => (
+    <>
+      <ambientLight intensity={0.8} />
+      <directionalLight position={[0.5, 1, 0.5]} intensity={1.2} />
+      <group
+        ref={trayRef}
+        position={cameraOverlay ? [overlay.x, overlay.y, 0] : [0, 0, 0]}
+        rotation={[0, cameraOverlay ? overlay.rot : 0, 0]}
+        scale={cameraOverlay ? overlay.scale : 1}
+      >
+        <BenchScene
+          cups={cups}
+          sources={sources}
+          balloon={balloon}
+          bench={bench}
+          // In AR, the overlay's gesture layer handles every touch (see Placement).
+          interactive={placedOrNotAR && direct && !inXR}
+          dragEnabled={direct && bench.canPour}
+          onDragChange={setDragging}
+          grabbedPointer={grabbedPointer}
+          apiRef={apiRef}
+          trayRef={trayRef}
+        />
+      </group>
+    </>
+  )
 
   const arControls = (
     <>
@@ -397,7 +445,11 @@ export function VirtualBench({
   return (
     <div className="space-y-2">
       <div
+        ref={boxRef}
         className={`relative overflow-hidden rounded-2xl bg-gradient-to-b from-sky-100 to-slate-200 ${cameraOverlay ? 'h-[min(55vh,420px)]' : 'h-64'}`}
+        style={overlayGestures ? { touchAction: 'none' } : undefined}
+        data-testid="bench-3d"
+        {...gestureProps}
       >
         {cameraOverlay && (
           <video
@@ -432,7 +484,19 @@ export function VirtualBench({
           <RedrawOnResize />
           <QualityContext.Provider value={quality}>
             <XR store={xrStore}>
-              {webxrAR ? <Placement controls={arControls}>{scene}</Placement> : scene(true)}
+              {webxrAR ? (
+                <Placement
+                  controls={arControls}
+                  direct={direct}
+                  bench={bench}
+                  apiRef={apiRef}
+                  trayRef={trayRef}
+                >
+                  {scene}
+                </Placement>
+              ) : (
+                scene(true)
+              )}
             </XR>
           </QualityContext.Provider>
           {/* Auto steps down a tier while the frame rate stays under ~30 (never up). */}
@@ -443,7 +507,11 @@ export function VirtualBench({
               onDecline={() => decline(quality.tier as 'medium' | 'high')}
             />
           )}
+          {/* Orbiting pauses while a bottle is held, and over the camera feed touches move
+              the setup instead. */}
           <OrbitControls
+            makeDefault
+            enabled={!dragging && !overlayGestures}
             target={[0, 0.05, 0]}
             enablePan={false}
             minDistance={0.25}
@@ -464,6 +532,9 @@ export function VirtualBench({
           </Button>
         </p>
       )}
+      {direct && bench.canPour && (
+        <p className="text-sm text-ink-soft">{t('player.benchDragHint')}</p>
+      )}
       <BenchControls
         cups={cups}
         sources={sources}
@@ -475,6 +546,7 @@ export function VirtualBench({
         <Button
           variant="outline"
           size="sm"
+          className="min-h-11"
           onClick={() => {
             setArError(false)
             stopCamera()
@@ -497,6 +569,7 @@ export function VirtualBench({
         <Button
           variant="outline"
           size="sm"
+          className="min-h-11"
           onClick={() => {
             setArError(false)
             onCameraOverlayChange(!cameraOverlay)
@@ -505,57 +578,58 @@ export function VirtualBench({
           {t(cameraOverlay ? 'player.cameraOverlayStop' : 'player.cameraOverlayStart')}
         </Button>
       )}
-      {cameraOverlay && <p className="text-sm text-ink-soft">{t('player.cameraOverlayHint')}</p>}
+      {cameraOverlay && (
+        <p className="text-sm text-ink-soft">
+          {t(direct ? 'player.cameraOverlayHintDirect' : 'player.cameraOverlayHint')}
+        </p>
+      )}
       {cameraOverlay && (
         <div className="flex flex-wrap gap-2" role="group" aria-label={t('player.overlayAdjust')}>
-          <Button
-            variant="outline"
-            size="sm"
-            aria-label={t('player.overlayLeft')}
-            onClick={() => setOverlayPosition((p) => ({ ...p, x: Math.max(-0.3, p.x - 0.03) }))}
-          >
-            ←
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            aria-label={t('player.overlayRight')}
-            onClick={() => setOverlayPosition((p) => ({ ...p, x: Math.min(0.3, p.x + 0.03) }))}
-          >
-            →
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            aria-label={t('player.overlayUp')}
-            onClick={() => setOverlayPosition((p) => ({ ...p, y: Math.min(0.3, p.y + 0.03) }))}
-          >
-            ↑
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            aria-label={t('player.overlayDown')}
-            onClick={() => setOverlayPosition((p) => ({ ...p, y: Math.max(-0.3, p.y - 0.03) }))}
-          >
-            ↓
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            aria-label={t('player.overlaySmaller')}
-            onClick={() => setOverlayScale((s) => Math.max(0.5, s - 0.1))}
-          >
-            −
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            aria-label={t('player.overlayLarger')}
-            onClick={() => setOverlayScale((s) => Math.min(1.5, s + 0.1))}
-          >
-            +
-          </Button>
+          {(
+            [
+              [
+                'overlayLeft',
+                '←',
+                (o: OverlayTransform) => ({ ...o, x: clamp(o.x - 0.03, -0.3, 0.3) }),
+              ],
+              [
+                'overlayRight',
+                '→',
+                (o: OverlayTransform) => ({ ...o, x: clamp(o.x + 0.03, -0.3, 0.3) }),
+              ],
+              [
+                'overlayUp',
+                '↑',
+                (o: OverlayTransform) => ({ ...o, y: clamp(o.y + 0.03, -0.3, 0.3) }),
+              ],
+              [
+                'overlayDown',
+                '↓',
+                (o: OverlayTransform) => ({ ...o, y: clamp(o.y - 0.03, -0.3, 0.3) }),
+              ],
+              [
+                'overlaySmaller',
+                '−',
+                (o: OverlayTransform) => ({ ...o, scale: applyPinch(o.scale, 1 / 1.1) }),
+              ],
+              [
+                'overlayLarger',
+                '+',
+                (o: OverlayTransform) => ({ ...o, scale: applyPinch(o.scale, 1.1) }),
+              ],
+            ] as const
+          ).map(([key, glyph, next]) => (
+            <Button
+              key={key}
+              variant="outline"
+              size="sm"
+              className="min-h-11 min-w-11"
+              aria-label={t(`player.${key}`)}
+              onClick={() => setOverlay(next)}
+            >
+              {glyph}
+            </Button>
+          ))}
         </div>
       )}
       {cameraOverlay && ['denied', 'unsupported', 'error'].includes(cameraStatus) && (

@@ -184,7 +184,10 @@
     "bottle": "Bote",
     "pourTargets": "Ibuhos sa",
     "pourInto": "Ibuhos sa {{target}}",
-    "pourIntoBottle": "Ibuhos sa bote"
+    "pourIntoBottle": "Ibuhos sa bote",
+    "arPlacedDirect": "Hilahin ang bote sa ibabaw ng baso para ibuhos. Hilahin ang mesa para ilipat ang tray; ipitin o pihitin gamit ang dalawang daliri para palakihin o paikutin ito.",
+    "benchDragHint": "Hilahin ang bote sa ibabaw ng baso at ikiling para ibuhos, o pindutin ang bote at saka ang baso.",
+    "cameraOverlayHintDirect": "Nananatili sa screen ang 3D na setup; hindi nito sinusundan ang mesa. Hilahin para ilipat, ipitin para palakihin, pihitin para paikutin."
   },
   "summary": {
     "title": "Tapos ang aralin!",

@@ -1,5 +1,7 @@
 import {
   applyPinch,
+  GestureTracker,
+  type GestureEvent,
   isTap,
   MAX_SCALE,
   MIN_SCALE,
@@ -52,5 +54,53 @@ describe('gesture maths (P8-21)', () => {
     expect(tiltFor(0.05, 0.1)).toBe(55)
     expect(pours(tiltFor(0.05, 0.1))).toBe(false)
     expect(pours(tiltFor(0.02, 0.1))).toBe(true)
+  })
+})
+
+describe('GestureTracker (P8-23)', () => {
+  const track = () => {
+    const events: GestureEvent[] = []
+    return { events, g: new GestureTracker((e) => events.push(e)) }
+  }
+
+  it('reports a still press as a tap', () => {
+    const { events, g } = track()
+    g.down(1, p(10, 10))
+    g.move(1, p(12, 11))
+    g.up(1)
+    expect(events).toEqual([{ type: 'tap', at: p(12, 11) }])
+  })
+
+  it('pans with one finger past the slop and never taps after it', () => {
+    const { events, g } = track()
+    g.down(1, p(0, 0))
+    g.move(1, p(30, 5))
+    g.up(1)
+    expect(events[0]).toMatchObject({ type: 'pan', dx: 30, dy: 5 })
+    expect(events.at(-1)).toEqual({ type: 'end' })
+    expect(events.some((e) => e.type === 'tap')).toBe(false)
+  })
+
+  it('pinches and twists with two fingers, without a tap or pan', () => {
+    const { events, g } = track()
+    g.down(1, p(0, 0))
+    g.down(2, p(100, 0))
+    g.move(2, p(0, 200))
+    g.up(2)
+    g.move(1, p(50, 50)) // the remaining finger must not pan
+    g.up(1)
+    const t = events.find((e) => e.type === 'transform')
+    expect(t).toMatchObject({ type: 'transform', scale: 2 })
+    expect(t && 'twist' in t && t.twist).toBeCloseTo(Math.PI / 2)
+    expect(events.some((e) => e.type === 'tap' || e.type === 'pan')).toBe(false)
+    expect(events.at(-1)).toEqual({ type: 'end' })
+  })
+
+  it('ends an interrupted gesture on cancel', () => {
+    const { events, g } = track()
+    g.down(1, p(0, 0))
+    g.cancel()
+    expect(events).toEqual([{ type: 'end' }])
+    expect(g.active).toBe(false)
   })
 })
