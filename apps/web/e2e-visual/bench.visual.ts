@@ -8,9 +8,7 @@ import { expect, test, type Page } from '@playwright/test'
  * The hard "Low ≥ 30 fps" check runs locally only (Job C): GitHub runners vary in speed,
  * so CI reports the figure without failing. BENCH_FPS_GATE=1 or 0 overrides.
  */
-const FPS_GATE = process.env.BENCH_FPS_GATE
-  ? process.env.BENCH_FPS_GATE === '1'
-  : !process.env.CI
+const FPS_GATE = process.env.BENCH_FPS_GATE ? process.env.BENCH_FPS_GATE === '1' : !process.env.CI
 
 /** Print a frame rate and add it to the GitHub job summary when there is one. */
 function reportFps(line: string) {
