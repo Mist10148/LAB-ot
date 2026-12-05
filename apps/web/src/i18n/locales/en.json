@@ -193,7 +193,13 @@
     "balloonFull": "balloon filled",
     "matFound": "Mat found: reading the cups on the printed mat.",
     "matGuide": "Mat not found: reading the guide boxes. Keep the four black corner squares in view for a better reading.",
-    "out_of_view": "That cup is outside the camera view. Move back so the whole mat shows."
+    "out_of_view": "That cup is outside the camera view. Move back so the whole mat shows.",
+    "matSearching": "Looking for the printed reference mat. Print it from Print mat and keep its four black corner squares in view.",
+    "matAnchored": "On the printed mat: the bench stands on it at real size. Hold the phone back to see all of it.",
+    "matLost": "Point the camera at the printed mat again.",
+    "matOff": "Placed by hand: drag, pinch and twist to move the setup.",
+    "matPlaceByHand": "Place by hand",
+    "matUse": "Use the printed mat"
   },
   "summary": {
     "title": "Lesson complete!",

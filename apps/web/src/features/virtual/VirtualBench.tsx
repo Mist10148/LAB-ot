@@ -24,7 +24,16 @@ import {
   useXRHitTest,
   useXRInputSourceEvent,
 } from '@react-three/xr'
-import { Matrix4, Plane, Raycaster, Vector2, Vector3, type Group, type Object3D } from 'three'
+import {
+  Matrix4,
+  Plane,
+  Raycaster,
+  Vector2,
+  Vector3,
+  type Group,
+  type Object3D,
+  type PerspectiveCamera,
+} from 'three'
 import { useTranslation } from 'react-i18next'
 import { InteractionPicker } from '@/components/InteractionPicker'
 import { Button } from '@/components/ui/button'
@@ -34,6 +43,7 @@ import { applyPinch, clamp, GestureTracker, isTap } from '@/lib/gestures'
 import { useGraphicsQuality, usePerfCap } from '@/lib/graphics'
 import { useSettings, type ArInteraction } from '@/lib/settings'
 import { useCamera } from '@/features/camera/useCamera'
+import { useMatTracking, type MatTrack } from './useMatTracking'
 import { layoutBench, type BenchLayout } from '@/features/bench/layout'
 import { useIsDark } from '@/features/bench/palette'
 import { MM } from './three/geometry'
@@ -425,6 +435,15 @@ export function VirtualBench({
     start: startCamera,
     stop: stopCamera,
   } = useCamera()
+  // Marker-anchored AR (P5-04): over the camera feed, the tray sits on the printed
+  // reference mat when its markers are in view; "Place by hand" turns this off.
+  const [useMat, setUseMat] = useState(true)
+  const tracking = cameraOverlay && useMat && !inXR
+  const mat = useMatTracking(
+    tracking && cameraStatus === 'on' ? cameraVideoRef.current : null,
+    tracking && cameraStatus === 'on',
+  )
+  const anchored = tracking && mat.matrix !== null
   useEffect(() => {
     if (cameraOverlay) void startCamera()
     else stopCamera()
@@ -463,7 +482,7 @@ export function VirtualBench({
       }),
     [],
   )
-  const overlayGestures = cameraOverlay && direct && !inXR
+  const overlayGestures = cameraOverlay && direct && !inXR && !anchored
   const gestureProps = overlayGestures
     ? {
         onPointerDown: (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -501,32 +520,35 @@ export function VirtualBench({
       <StudioLights envResolution={quality.tier === 'low' ? 128 : 256} estimated={estimated} />
       {!cameraOverlay && !inXR && <Backdrop dark={dark} />}
       {inXR && <ArLightEstimation onActive={setEstimated} />}
-      <group
-        ref={trayRef}
-        position={cameraOverlay ? [overlay.x, overlay.y, 0] : [0, 0, 0]}
-        rotation={[0, cameraOverlay ? overlay.rot : 0, 0]}
-        scale={cameraOverlay ? overlay.scale : 1}
-      >
-        <BenchScene
-          vessels={vessels}
-          sources={sources}
-          layout={layout}
-          // Real glass needs the in-scene backdrop behind it (not the camera feed).
-          seeThrough={!cameraOverlay && !inXR}
-          // Labels keep about 11 px text: larger in metres when the bench is narrow.
-          labelHeight={Math.min(0.06, Math.max(0.026, (0.03 * 560) / Math.max(240, boxWidth)))}
-          event={event ?? null}
-          dark={dark}
-          trayScaleRef={trayScaleRef}
-          bench={bench}
-          // In AR, the overlay's gesture layer handles every touch (see Placement).
-          interactive={placedOrNotAR && direct && !inXR}
-          dragEnabled={direct && bench.canPour}
-          onDragChange={setDragging}
-          grabbedPointer={grabbedPointer}
-          apiRef={apiRef}
-          trayRef={trayRef}
-        />
+      <AnchorToMat mat={anchored ? mat : null} box={boxRef} />
+      <group name="bench-tray-anchor">
+        <group
+          ref={trayRef}
+          position={cameraOverlay && !anchored ? [overlay.x, overlay.y, 0] : [0, 0, 0]}
+          rotation={[0, cameraOverlay && !anchored ? overlay.rot : 0, 0]}
+          scale={cameraOverlay && !anchored ? overlay.scale : 1}
+        >
+          <BenchScene
+            vessels={vessels}
+            sources={sources}
+            layout={layout}
+            // Real glass needs the in-scene backdrop behind it (not the camera feed).
+            seeThrough={!cameraOverlay && !inXR}
+            // Labels keep about 11 px text: larger in metres when the bench is narrow.
+            labelHeight={Math.min(0.06, Math.max(0.026, (0.03 * 560) / Math.max(240, boxWidth)))}
+            event={event ?? null}
+            dark={dark}
+            trayScaleRef={trayScaleRef}
+            bench={bench}
+            // In AR, the overlay's gesture layer handles every touch (see Placement).
+            interactive={placedOrNotAR && direct && !inXR}
+            dragEnabled={direct && bench.canPour}
+            onDragChange={setDragging}
+            grabbedPointer={grabbedPointer}
+            apiRef={apiRef}
+            trayRef={trayRef}
+          />
+        </group>
       </group>
     </>
   )
@@ -584,7 +606,7 @@ export function VirtualBench({
         >
           <RedrawOnResize />
           <ResetViewOn
-            when={`${cameraOverlay}-${view.key}`}
+            when={`${cameraOverlay}-${anchored}-${view.key}`}
             position={view.position}
             target={view.target}
           />
@@ -621,7 +643,7 @@ export function VirtualBench({
               the setup instead. */}
           <OrbitControls
             makeDefault
-            enabled={!dragging && !overlayGestures}
+            enabled={!dragging && !overlayGestures && !anchored}
             target={view.target}
             enablePan={false}
             minDistance={view.distance * 0.45}
@@ -689,11 +711,35 @@ export function VirtualBench({
         </Button>
       )}
       {cameraOverlay && (
+        <div className="flex flex-wrap items-center gap-2">
+          <p role="status" className="min-w-0 flex-1 text-sm font-semibold text-ink">
+            {t(
+              !useMat
+                ? 'player.matOff'
+                : mat.status === 'tracking'
+                  ? 'player.matAnchored'
+                  : mat.status === 'lost'
+                    ? 'player.matLost'
+                    : 'player.matSearching',
+            )}
+          </p>
+          <Button
+            variant="outline"
+            size="sm"
+            className="min-h-11"
+            aria-pressed={useMat}
+            onClick={() => setUseMat((v) => !v)}
+          >
+            {t(useMat ? 'player.matPlaceByHand' : 'player.matUse')}
+          </Button>
+        </div>
+      )}
+      {cameraOverlay && !anchored && (
         <p className="text-sm text-ink-soft">
           {t(direct ? 'player.cameraOverlayHintDirect' : 'player.cameraOverlayHint')}
         </p>
       )}
-      {cameraOverlay && (
+      {cameraOverlay && !anchored && (
         <div className="flex flex-wrap gap-2" role="group" aria-label={t('player.overlayAdjust')}>
           {(
             [
@@ -749,4 +795,56 @@ export function VirtualBench({
       )}
     </div>
   )
+}
+
+/**
+ * Puts the tray on the printed mat (P5-04): the 3D camera becomes the phone's camera
+ * (at the origin, looking ahead, with its field of view across the cropped video on
+ * screen) and the tray's parent takes the mat's pose. Without a mat, both are left to
+ * the plain view.
+ */
+function AnchorToMat({
+  mat,
+  box,
+}: {
+  mat: MatTrack | null
+  box: { current: HTMLDivElement | null }
+}) {
+  const camera = useThree((s) => s.camera) as PerspectiveCamera
+  const scene = useThree((s) => s.scene)
+  const invalidate = useThree((s) => s.invalidate)
+  const fovWas = useRef(camera.fov)
+  useEffect(() => {
+    const tray = scene.getObjectByName('bench-tray-anchor')
+    if (!tray) return
+    if (!mat?.matrix) {
+      tray.matrixAutoUpdate = true
+      tray.position.set(0, 0, 0)
+      tray.quaternion.identity()
+      tray.scale.setScalar(1)
+      if (camera.fov !== fovWas.current) {
+        camera.fov = fovWas.current
+        camera.updateProjectionMatrix()
+      }
+      invalidate()
+      return
+    }
+    tray.matrixAutoUpdate = false
+    tray.matrix.copy(mat.matrix)
+    tray.matrixWorldNeedsUpdate = true
+    camera.position.set(0, 0, 0)
+    camera.quaternion.identity()
+    // The video is cropped to cover the box: the field of view across the box follows
+    // from the camera's focal length and that crop.
+    const bw = box.current?.clientWidth || 1
+    const bh = box.current?.clientHeight || 1
+    const { width: vw, height: vh } = mat.video
+    const f = vh / 2 / Math.tan((mat.vfovDeg * Math.PI) / 360)
+    const k = Math.max(bw / (vw || bw), bh / (vh || bh))
+    camera.fov = (2 * Math.atan(bh / (2 * f * k)) * 180) / Math.PI
+    camera.updateProjectionMatrix()
+    camera.updateMatrixWorld()
+    invalidate()
+  }, [mat, camera, scene, box, invalidate])
+  return null
 }
