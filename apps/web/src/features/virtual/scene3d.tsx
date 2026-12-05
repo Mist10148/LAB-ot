@@ -30,7 +30,15 @@ import {
 import type { Quality } from '@/lib/graphics'
 import { isTap as isTapPx, pours, tiltFor, TAP_SLOP_PX } from '@/lib/gestures'
 import { Label3D } from './Label3D'
-import type { BenchCup, BenchPour, BenchSource } from './bench-shared'
+import type { BenchPour, BenchSource } from './bench-shared'
+
+/** A cup as the scene draws it (rebuilt from the catalog in P8-31). */
+export interface BenchCup {
+  id: string
+  label: string
+  color: string
+  colorName?: string | null
+}
 
 /** Quality for the scene's meshes (segments, glass, labels, animations). */
 export const QualityContext = createContext<Quality | null>(null)
@@ -75,16 +83,38 @@ export function RedrawOnResize() {
 }
 
 /**
- * Puts the orbit camera back where it started whenever `when` changes: over the camera
- * feed the setup is placed by hand, and an earlier orbit made it start tilted (B-116).
+ * Puts the orbit camera back at the bench's own view whenever `when` changes (not on
+ * mount): over the camera feed the setup is placed by hand, and an earlier orbit made
+ * it start tilted (B-116). OrbitControls.reset() is not used: it restores the target
+ * from before drei applied the `target` prop, which shifted the view.
  */
-export function ResetViewOn({ when }: { when: unknown }) {
-  const controls = useThree((s) => s.controls) as { reset?: () => void } | null
+export function ResetViewOn({
+  when,
+  position,
+  target,
+}: {
+  when: unknown
+  position: [number, number, number]
+  target: [number, number, number]
+}) {
+  const controls = useThree((s) => s.controls) as {
+    target: Vector3
+    update: () => void
+  } | null
+  const camera = useThree((s) => s.camera)
   const invalidate = useThree((s) => s.invalidate)
+  const first = useRef(true)
   useEffect(() => {
-    controls?.reset?.()
+    if (first.current) {
+      first.current = false
+      return
+    }
+    camera.position.set(...position)
+    controls?.target.set(...target)
+    controls?.update()
     invalidate()
-  }, [when, controls, invalidate])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when `when` changes
+  }, [when])
   return null
 }
 

@@ -56,7 +56,7 @@ export function Bench(props: BenchHostProps) {
     setFailed(true)
   }
   const view = failed ? '2d' : chooseBenchView(benchView, graphics, device)
-  const pour = useBenchPour(props)
+  const pour = useBenchPour({ ...props, t })
   const { cameraOverlay, onCameraOverlayChange } = props
 
   // The camera overlay belongs to the 3D bench: leaving 3D turns it off.

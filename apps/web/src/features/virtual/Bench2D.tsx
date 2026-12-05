@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next'
 import { clamp, isTap } from '@/lib/gestures'
 import { usePrefersReducedMotion } from '@/lib/motion'
 import { cn } from '@/lib/utils'
+import { cssRgb } from '@/features/bench/liquids'
 import { BenchControls } from './BenchControls'
 import { useBenchPour, type BenchPour, type BenchProps } from './bench-shared'
 
@@ -86,9 +87,8 @@ export function targetAt(
 }
 
 export function Bench2D({
-  cups,
+  vessels,
   sources,
-  balloon,
   onPour,
   stepId,
   pour: shared,
@@ -101,7 +101,19 @@ export function Bench2D({
   showControls?: boolean
 }) {
   const { t } = useTranslation()
-  const own = useBenchPour({ sources, onPour, stepId })
+  const own = useBenchPour({ vessels, sources, onPour, stepId, t })
+  // Vessels as the drawing's cups and balloon bottle (the drawing is rebuilt in P8-37).
+  const cups = vessels
+    .filter((v) => !v.balloon)
+    .map((v) => ({
+      id: v.id,
+      label: v.label,
+      color: v.liquid ? cssRgb(v.liquid.rgb) : 'rgb(226,232,240)',
+      colorName: v.state,
+    }))
+  const balloonVessel = vessels.find((v) => v.balloon)
+  const balloon = balloonVessel ? { inflated: !!balloonVessel.balloon?.inflated } : undefined
+
   const bench = shared ?? own
   const reduced = usePrefersReducedMotion()
   const svgRef = useRef<SVGSVGElement>(null)
@@ -182,14 +194,14 @@ export function Bench2D({
     if (!drag || e.pointerId !== drag.pointerId) return
     e.currentTarget.releasePointerCapture?.(e.pointerId)
     if (!drag.moved) bench.setSource(drag.id)
-    else if (dragTarget !== undefined) bench.pour(dragTarget, drag.id)
+    else if (dragTarget !== undefined) bench.pour(dragTarget, drag.id, 'drag')
     setDrag(null)
   }
 
   // Tapping a cup pours only in Direct mode, as in 3D: Buttons only means the buttons
   // below are the way to pour (B-118).
   function onTargetTap(cupId: string | null) {
-    if (direct && !drag) bench.pour(cupId)
+    if (direct && !drag) bench.pour(cupId, undefined, 'tap')
   }
 
   const fade = reduced ? undefined : 'fill 700ms ease, transform 700ms ease'
@@ -420,9 +432,8 @@ export function Bench2D({
       </div>
       {showControls && (
         <BenchControls
-          cups={cups}
+          vessels={vessels}
           sources={sources}
-          balloon={balloon}
           pour={bench}
           showPour={interaction !== 'view'}
         />

@@ -36,6 +36,7 @@ import { useSettings, type ArInteraction } from '@/lib/settings'
 import { useCamera } from '@/features/camera/useCamera'
 import { ArPanel } from './ArPanel'
 import { watchContextLoss } from './contextLoss'
+import { cssRgb } from '@/features/bench/liquids'
 import { BenchControls } from './BenchControls'
 import { useBenchPour, type BenchPour, type BenchProps } from './bench-shared'
 import {
@@ -46,11 +47,15 @@ import {
   type BottleDragApi,
 } from './scene3d'
 
-export type { BenchCup, BenchSource } from './bench-shared'
+export type { BenchVessel, BenchSource } from './bench-shared'
 
 const xrStore = createXRStore({ emulate: false, hitTest: 'required' })
 const subscribeXR = (fn: () => void) => xrStore.subscribe(fn)
 const xrActive = () => !!xrStore.getState().session
+
+/** The plain 3D view: where the camera starts and what it orbits around. */
+const CAMERA_HOME: [number, number, number] = [0, 0.4, 0.75]
+const ORBIT_TARGET: [number, number, number] = [0, 0.05, 0]
 
 const m4 = new Matrix4()
 const v3 = new Vector3()
@@ -301,9 +306,8 @@ const OVERLAY_HOME: OverlayTransform = { x: 0, y: 0, scale: 1, rot: 0 }
  * same touches move, resize and turn the setup instead of orbiting.
  */
 export function VirtualBench({
-  cups,
+  vessels,
   sources,
-  balloon,
   onPour,
   stepId,
   cameraOverlay,
@@ -344,7 +348,19 @@ export function VirtualBench({
   const update = useSettings((s) => s.update)
   // An immersive session draws every frame of the camera feed itself.
   const inXR = useSyncExternalStore(subscribeXR, xrActive, () => false)
-  const own = useBenchPour({ sources, onPour, stepId })
+  const own = useBenchPour({ vessels, sources, onPour, stepId, t })
+  // Vessels as the drawing's cups and balloon bottle (the drawing is rebuilt in P8-37).
+  const cups = vessels
+    .filter((v) => !v.balloon)
+    .map((v) => ({
+      id: v.id,
+      label: v.label,
+      color: v.liquid ? cssRgb(v.liquid.rgb) : 'rgb(226,232,240)',
+      colorName: v.state,
+    }))
+  const balloonVessel = vessels.find((v) => v.balloon)
+  const balloon = balloonVessel ? { inflated: !!balloonVessel.balloon?.inflated } : undefined
+
   const bench = shared ?? own
   const direct = interaction === 'direct'
   const [arError, setArError] = useState(false)
@@ -452,9 +468,8 @@ export function VirtualBench({
     <>
       <InteractionPicker />
       <BenchControls
-        cups={cups}
+        vessels={vessels}
         sources={sources}
-        balloon={balloon}
         pour={bench}
         variant="overlay"
         showSummary={false}
@@ -485,7 +500,7 @@ export function VirtualBench({
           // gl options apply when the renderer is created: a new key re-creates it.
           key={quality.antialias ? 'aa' : 'no-aa'}
           style={{ position: 'relative' }}
-          camera={{ position: [0, 0.4, 0.75], fov: 45 }}
+          camera={{ position: CAMERA_HOME, fov: 45 }}
           dpr={quality.dpr}
           gl={{ antialias: quality.antialias, powerPreference: 'default' }}
           frameloop={inXR ? 'always' : quality.frameloop}
@@ -501,7 +516,7 @@ export function VirtualBench({
           }}
         >
           <RedrawOnResize />
-          <ResetViewOn when={cameraOverlay} />
+          <ResetViewOn when={cameraOverlay} position={CAMERA_HOME} target={ORBIT_TARGET} />
           <QualityContext.Provider value={quality}>
             <XR store={xrStore}>
               {webxrAR ? (
@@ -534,7 +549,7 @@ export function VirtualBench({
           <OrbitControls
             makeDefault
             enabled={!dragging && !overlayGestures}
-            target={[0, 0.05, 0]}
+            target={ORBIT_TARGET}
             enablePan={false}
             minDistance={0.25}
             maxDistance={0.9}
@@ -558,9 +573,8 @@ export function VirtualBench({
         <p className="text-sm text-ink-soft">{t('player.benchDragHint')}</p>
       )}
       <BenchControls
-        cups={cups}
+        vessels={vessels}
         sources={sources}
-        balloon={balloon}
         pour={bench}
         showPour={interaction !== 'view'}
       />

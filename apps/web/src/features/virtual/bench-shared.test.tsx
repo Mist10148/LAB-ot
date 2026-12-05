@@ -2,47 +2,47 @@ import '@/i18n'
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react'
 import i18n from '@/i18n'
 import { BenchControls } from './BenchControls'
-import { colorSummary, cupName, useBenchPour, type BenchCup } from './bench-shared'
+import { colorSummary, cupName, useBenchPour } from './bench-shared'
+import { vessel } from './fixtures.test-utils'
 
 const t = i18n.t.bind(i18n)
 const sources = [
   { id: 'vinegar', label: 'Vinegar' },
   { id: 'soap', label: 'Soap' },
 ]
-const cups: BenchCup[] = [
-  { id: 'A', label: 'A', color: 'rgb(1,2,3)', colorName: 'pink_red' },
-  { id: 'B', label: 'B', color: 'rgb(1,2,3)', colorName: null },
-]
+const vessels = [vessel('A', 'A', 'pink_red'), vessel('B', 'B')]
 
 describe('useBenchPour (P8-13)', () => {
   it('pours from the chosen source and remembers the cup', () => {
     const onPour = vi.fn()
-    const { result } = renderHook(() => useBenchPour({ sources, onPour, stepId: 's1' }))
+    const { result } = renderHook(() => useBenchPour({ vessels, sources, onPour, stepId: 's1' }))
     act(() => result.current.setSource('soap'))
     act(() => result.current.pour('B'))
-    expect(onPour).toHaveBeenCalledWith('soap', 'B')
+    expect(onPour).toHaveBeenCalledWith('soap', 'B', 'button')
     expect(result.current.lastCup).toBe('B')
   })
   it('pours from a dragged source and selects it', () => {
     const onPour = vi.fn()
-    const { result } = renderHook(() => useBenchPour({ sources, onPour, stepId: 's1' }))
-    act(() => result.current.pour('A', 'soap'))
-    expect(onPour).toHaveBeenCalledWith('soap', 'A')
+    const { result } = renderHook(() => useBenchPour({ vessels, sources, onPour, stepId: 's1' }))
+    act(() => result.current.pour('A', 'soap', 'drag'))
+    expect(onPour).toHaveBeenCalledWith('soap', 'A', 'drag')
     expect(result.current.source).toBe('soap')
   })
   it('falls back to the first source when the step changes its sources', () => {
     const onPour = vi.fn()
     const { result, rerender } = renderHook((p) => useBenchPour(p), {
-      initialProps: { sources, onPour, stepId: 's1' },
+      initialProps: { vessels, sources, onPour, stepId: 's1' },
     })
     act(() => result.current.setSource('soap'))
-    rerender({ sources: [sources[0]], onPour, stepId: 's2' })
+    rerender({ vessels, sources: [sources[0]], onPour, stepId: 's2' })
     expect(result.current.source).toBe('vinegar')
     expect(result.current.lastCup).toBeNull()
   })
   it('never pours when the step has no liquid', () => {
     const onPour = vi.fn()
-    const { result } = renderHook(() => useBenchPour({ sources: [], onPour, stepId: 's1' }))
+    const { result } = renderHook(() =>
+      useBenchPour({ vessels, sources: [], onPour, stepId: 's1' }),
+    )
     act(() => result.current.pour('A'))
     expect(onPour).not.toHaveBeenCalled()
   })
@@ -53,8 +53,35 @@ describe('labels', () => {
     expect(cupName(t, 'A')).toBe('Cup A')
     expect(cupName(t, 'Water')).toBe('Water')
   })
-  it('summarises only coloured cups', () => {
-    expect(colorSummary(t, cups)).toBe('Cup A: pink red')
+  it('summarises only filled vessels, by name', () => {
+    expect(colorSummary(t, vessels)).toBe('Cup A: pink-red')
+  })
+})
+
+describe('full vessels (P8-30)', () => {
+  it('announces a refused pour and clears it on the next one', () => {
+    const onPour = vi
+      .fn()
+      .mockReturnValueOnce({ ok: false, reason: 'full' })
+      .mockReturnValue({ ok: true })
+    const { result } = renderHook(() => useBenchPour({ vessels, sources, onPour, stepId: 's1', t }))
+    act(() => result.current.pour('A'))
+    expect(result.current.notice).toBe('Cup A is full')
+    act(() => result.current.pour('B'))
+    expect(result.current.notice).toBeNull()
+  })
+
+  it('pours into the balloon vessel for a null target', () => {
+    const onPour = vi.fn()
+    const withBalloon = [
+      ...vessels,
+      vessel('bottle', 'Bottle', null, { balloon: { inflated: false } }),
+    ]
+    const { result } = renderHook(() =>
+      useBenchPour({ vessels: withBalloon, sources, onPour, stepId: 's1' }),
+    )
+    act(() => result.current.pour(null))
+    expect(onPour).toHaveBeenCalledWith('vinegar', 'bottle', 'button')
   })
 })
 
@@ -62,15 +89,15 @@ describe('BenchControls', () => {
   it('pours with the keyboard controls and hides them in View only', () => {
     const onPour = vi.fn()
     function Harness({ showPour }: { showPour: boolean }) {
-      const pour = useBenchPour({ sources, onPour, stepId: 's1' })
-      return <BenchControls cups={cups} sources={sources} pour={pour} showPour={showPour} />
+      const pour = useBenchPour({ vessels, sources, onPour, stepId: 's1' })
+      return <BenchControls vessels={vessels} sources={sources} pour={pour} showPour={showPour} />
     }
     const { rerender } = render(<Harness showPour />)
     fireEvent.click(screen.getByRole('radio', { name: /Soap/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Pour into Cup B' }))
-    expect(onPour).toHaveBeenCalledWith('soap', 'B')
+    expect(onPour).toHaveBeenCalledWith('soap', 'B', 'button')
     rerender(<Harness showPour={false} />)
     expect(screen.queryByRole('button', { name: /Pour into/ })).toBeNull()
-    expect(screen.getByText('Cup A: pink red')).toBeInTheDocument()
+    expect(screen.getByText('Cup A: pink-red')).toBeInTheDocument()
   })
 })

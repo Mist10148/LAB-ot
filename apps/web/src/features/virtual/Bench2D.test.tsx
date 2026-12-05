@@ -2,20 +2,13 @@ import '@/i18n'
 import { fireEvent, render, screen } from '@testing-library/react'
 import axe from 'axe-core'
 import { Bench2D, layout, mouthOf, POUR_TILT, targetAt } from './Bench2D'
-import type { BenchCup, BenchSource } from './bench-shared'
+import { sources, vessel } from './fixtures.test-utils'
 
-const sources: BenchSource[] = [
-  { id: 'vinegar', label: 'Vinegar', icon: '🧪' },
-  { id: 'soap', label: 'Soap', icon: '🧼' },
-]
-const cups: BenchCup[] = [
-  { id: 'A', label: 'A', color: 'rgb(200,40,90)', colorName: 'pink_red' },
-  { id: 'B', label: 'B', color: 'rgb(226,232,240)', colorName: null },
-]
+const vessels = [vessel('A', 'A', 'pink_red'), vessel('B', 'B')]
 
 function setup(extra: Partial<Parameters<typeof Bench2D>[0]> = {}) {
   const onPour = vi.fn()
-  render(<Bench2D cups={cups} sources={sources} onPour={onPour} stepId="s1" {...extra} />)
+  render(<Bench2D vessels={vessels} sources={sources} onPour={onPour} stepId="s1" {...extra} />)
   return onPour
 }
 
@@ -23,7 +16,7 @@ function setup(extra: Partial<Parameters<typeof Bench2D>[0]> = {}) {
 function drag(id: string, to: { x: number; y: number }) {
   const bottle = screen.getByTestId(`bottle-${id}`)
   const i = sources.findIndex((s) => s.id === id)
-  const home = { x: layout(cups.length, sources.length, false).bottles[i], y: 46 }
+  const home = { x: layout(vessels.length, sources.length, false).bottles[i], y: 46 }
   fireEvent.pointerDown(bottle, { pointerId: 1, clientX: home.x, clientY: home.y })
   fireEvent.pointerMove(bottle, {
     pointerId: 1,
@@ -51,7 +44,7 @@ describe('Bench2D (P8-14)', () => {
     expect(screen.getByTestId('cup-B')).toHaveAttribute('data-target', 'true')
     expect(screen.getByTestId('pour-stream')).toBeInTheDocument()
     release()
-    expect(onPour).toHaveBeenCalledWith('soap', 'B')
+    expect(onPour).toHaveBeenCalledWith('soap', 'B', 'drag')
   })
 
   it('follows the finger when the drawing is letterboxed in a wide box (B-107)', () => {
@@ -67,7 +60,7 @@ describe('Bench2D (P8-14)', () => {
     fireEvent.pointerDown(bottle, { pointerId: 1, clientX: home.x, clientY: home.y })
     fireEvent.pointerMove(bottle, { pointerId: 1, clientX: to.x + 180, clientY: to.y })
     fireEvent.pointerUp(bottle, { pointerId: 1, clientX: to.x + 180, clientY: to.y })
-    expect(onPour).toHaveBeenCalledWith('soap', 'B')
+    expect(onPour).toHaveBeenCalledWith('soap', 'B', 'drag')
   })
 
   it('does not pour when the bottle is let go away from a cup', () => {
@@ -84,30 +77,29 @@ describe('Bench2D (P8-14)', () => {
     fireEvent.pointerUp(bottle, { pointerId: 2, clientX: 71, clientY: 47 })
     expect(bottle).toHaveAttribute('data-chosen', 'true')
     fireEvent.click(screen.getByTestId('cup-A'))
-    expect(onPour).toHaveBeenCalledWith('soap', 'A')
+    expect(onPour).toHaveBeenCalledWith('soap', 'A', 'tap')
   })
 
   it('pours with the keyboard controls', () => {
     const onPour = setup()
     fireEvent.click(screen.getByRole('radio', { name: /Vinegar/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Pour into Cup B' }))
-    expect(onPour).toHaveBeenCalledWith('vinegar', 'B')
+    expect(onPour).toHaveBeenCalledWith('vinegar', 'B', 'button')
   })
 
   it('pours into the balloon bottle', () => {
     const onPour = vi.fn()
     render(
       <Bench2D
-        cups={[]}
+        vessels={[vessel('bottle', 'Bottle', null, { balloon: { inflated: false } })]}
         sources={[sources[0]]}
-        balloon={{ inflated: false }}
         onPour={onPour}
         stepId="s"
       />,
     )
     expect(screen.getByTestId('balloon')).toHaveAttribute('data-inflated', 'false')
     fireEvent.click(screen.getByTestId('balloon-bottle'))
-    expect(onPour).toHaveBeenCalledWith('vinegar', null)
+    expect(onPour).toHaveBeenCalledWith('vinegar', 'bottle', 'tap')
   })
 
   it('View only: the drawing ignores pointers and the pour controls are hidden', () => {
@@ -129,7 +121,7 @@ describe('Bench2D (P8-14)', () => {
     fireEvent.click(screen.getByTestId('cup-A'))
     expect(onPour).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: /Pour into Cup A/ }))
-    expect(onPour).toHaveBeenCalledWith('vinegar', 'A')
+    expect(onPour).toHaveBeenCalledWith('vinegar', 'A', 'button')
   })
 
   it('moves through the sources with the arrow keys, one tab stop (B-118)', () => {
@@ -152,7 +144,7 @@ describe('Bench2D (P8-14)', () => {
 
   it('has no axe violations', async () => {
     const { container } = render(
-      <Bench2D cups={cups} sources={sources} onPour={() => undefined} stepId="s1" />,
+      <Bench2D vessels={vessels} sources={sources} onPour={() => undefined} stepId="s1" />,
     )
     const r = await axe.run(container, {
       rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },

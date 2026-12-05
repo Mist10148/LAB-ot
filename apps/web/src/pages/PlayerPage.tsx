@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { lazyRetry } from '@/app/lazyRetry'
 import { useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
@@ -28,7 +28,21 @@ import { StepCard } from '@/features/lesson/components/StepCard'
 import { usePlayer, withManual } from '@/features/lesson/usePlayer'
 import { cameraCanRuleOut, resolveMaterials } from '@/features/rules/engine'
 import { Bench } from '@/features/virtual/Bench'
-import type { BenchCup } from '@/features/virtual/bench-shared'
+import type {
+  BenchEvent,
+  BenchSource,
+  BenchVessel,
+  PourResult,
+} from '@/features/virtual/bench-shared'
+import { CATALOG, type ItemId } from '@/features/bench/catalog'
+import { liquidTable } from '@/features/bench/liquids'
+import {
+  initialContents,
+  pour as pourInto,
+  totalMl,
+  virtualSetup,
+  type BenchContents,
+} from '@/features/rules/reactions'
 import { RoleChip } from '@/features/challenge/RoleChip'
 import { flags } from '@/lib/flags'
 import { useClassroom } from '@/features/classroom/store'
@@ -45,7 +59,7 @@ const CircuitBuilder = lazy(
 )
 
 const CAMERA_CHECKS: Check['type'][] = ['present', 'count', 'absent', 'color_in', 'color_changed']
-const EMPTY_CUP = 'rgb(226,232,240)'
+const capacityOf = (item: string) => CATALOG[item as ItemId]?.capacityMl ?? 0
 const NON_SOURCE = new Set(['container', 'card', 'stirrer', 'bottle', 'spoon', 'funnel'])
 
 export function PlayerPage() {
@@ -61,6 +75,9 @@ export function PlayerPage() {
   const [aiOpen, setAiOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [benchCameraOverlay, setBenchCameraOverlay] = useState(false)
+  const [benchEvent, setBenchEvent] = useState<BenchEvent | null>(null)
+  const benchSeq = useRef(0)
+  const benchRef = useRef<{ session: string; contents: BenchContents } | null>(null)
 
   // A teacher assignment overrides the device's AI hint level, voice and language (P6-05).
   const assignment = useClassroom((c) =>
@@ -118,13 +135,15 @@ export function PlayerPage() {
     return resolveMaterials(lesson, inv, materialById, new Set(progress.virtual))
   }, [lesson, inventory, progress.manual, progress.virtual])
 
-  const bandColor = useCallback(
-    (label: string | null | undefined) => {
-      const band = lesson?.colorTable?.find((b) => b.label === label)
-      return band ? `rgb(${band.rgb.join(',')})` : EMPTY_CUP
-    },
-    [lesson],
-  )
+  // The virtual bench: the lesson's setup (or one derived from it), its colour table,
+  // and what the bench holds now (saved with the session, P8-30).
+  const benchSetup = useMemo(() => (lesson ? virtualSetup(lesson) : null), [lesson])
+  const liquids = useMemo(() => liquidTable(lesson ?? undefined), [lesson])
+  const benchNow = (): BenchContents => {
+    const mine = benchRef.current
+    if (mine && mine.session === sessionId) return mine.contents
+    return progress.bench ?? (benchSetup ? initialContents(benchSetup) : {})
+  }
 
   const readColorsNow = useCallback(() => {
     if (!lesson?.colorGuide || !lesson.colorTable || !camera.videoRef.current) return undefined
@@ -167,13 +186,6 @@ export function PlayerPage() {
     const m = materialsFile.materials.find((x) => x.detectClasses.includes(seen))
     return m ? tr(m.name, locale).toLowerCase() : seen
   }
-  // Pour results learned from the lesson: which colour each liquid makes in the indicator.
-  const pourColor = new Map<string, string>()
-  for (const s of P.steps) {
-    const src = s.materials?.find((m) => !NON_SOURCE.has(m))
-    const label = s.result?.regions ? Object.values(s.result.regions)[0] : undefined
-    if (src && label && !pourColor.has(src)) pourColor.set(src, label)
-  }
   const stepMaterials = step.materials ?? []
   const hasVirtualPart = stepMaterials.some(
     (m) => progress.virtual.includes(m) && !NON_SOURCE.has(m),
@@ -208,31 +220,37 @@ export function PlayerPage() {
     setTimeout(() => actions.recordObservations(step?.observe ?? []), 0)
   }
 
-  function onPour(sourceId: string | null, cupId: string | null) {
-    if (!lesson || !step) return
-    if (!lesson.colorGuide) {
-      // Non-color lesson (balloon): a virtual action completes the step's self-reports.
+  // The reaction engine alone decides what each pour makes (BENCH-ART §1, P8-30); the
+  // bench only animates the event it returns. The latest contents live in a ref, so two
+  // quick pours never both start from the same contents.
+  function onPour(sourceId: string, vesselId: string): PourResult {
+    if (!lesson || !step || !benchSetup) return { ok: false, reason: 'unknown_vessel' }
+    const out = pourInto(benchSetup, benchNow(), { source: sourceId, vessel: vesselId }, capacityOf)
+    if (!out.ok) return { ok: false, reason: out.reason }
+    benchRef.current = { session: sessionId, contents: out.contents }
+    actions.setBench(out.contents)
+    setBenchEvent({ ...out.event, seq: ++benchSeq.current })
+    // A cup on the colour guide reports its colour to the checks, as the camera would.
+    // A state that is not an indicator band (acid with no extract) reads as no colour.
+    if (lesson.colorGuide?.regions.some((r) => r.id === vesselId)) {
+      const band = lesson.colorTable?.find((b) => b.label === out.event.state)
+      actions.setColors(
+        {
+          [vesselId]: band
+            ? { label: band.label, uncertain: false, phRange: band.phRange }
+            : { label: null, uncertain: false },
+        },
+        'virtual',
+      )
+    }
+    // Non-colour lesson (balloon): the virtual action completes the step's self-reports
+    // when it did what the step asks (a step that inflates needs the engine to inflate).
+    const did = step.bench?.inflates
+      ? out.event.effects.includes('inflate')
+      : (step.materials ?? []).includes(sourceId)
+    if (!lesson.colorGuide && did)
       for (const c of step.checks) if (c.type === 'self_report') actions.setSelfReport(c.id, true)
-      return
-    }
-    const isExtract = lesson.materials
-      .find((m) => m.id === sourceId)
-      ?.materialIds.includes('red_cabbage')
-    if (isExtract) {
-      const neutral = lesson.colorTable?.find((b) => b.class === 'neutral')
-      if (neutral && cupId)
-        actions.setColors(
-          { [cupId]: { label: neutral.label, uncertain: false, phRange: neutral.phRange } },
-          'virtual',
-        )
-      return
-    }
-    // The liquid decides the colour, wherever it is poured (so a wrong pour shows a wrong colour).
-    const label = cupId && sourceId ? pourColor.get(sourceId) : undefined
-    if (cupId && label) {
-      const band = lesson.colorTable?.find((b) => b.label === label)
-      actions.setColors({ [cupId]: { label, uncertain: false, phRange: band?.phRange } }, 'virtual')
-    }
+    return { ok: true }
   }
 
   async function onNext() {
@@ -240,28 +258,39 @@ export function PlayerPage() {
     if (r === 'done') navigate(`/summary/${session!.id}`)
   }
 
-  const cups: BenchCup[] = (lesson.colorGuide?.regions ?? []).map((r) => ({
-    id: r.id,
-    label: tr(r.label, locale),
-    color: bandColor(progress.colors[r.id]?.label),
-    colorName: progress.colors[r.id]?.label ?? null,
-  }))
-  const sources = stepMaterials
-    .filter((m) => !NON_SOURCE.has(m) || (isVirtual && m === 'bottle' && !lesson.colorGuide))
+  const contents = benchNow()
+  const vessels: BenchVessel[] = benchSetup
+    ? Object.entries(benchSetup.vessels).map(([id, v]) => {
+        const st = contents[id]
+        const region = lesson.colorGuide?.regions.find((r) => r.id === id)
+        const liquid = st?.state ? (liquids.get(st.state) ?? null) : null
+        const item = v.item as ItemId
+        return {
+          id,
+          label: tr(region?.label ?? v.label ?? CATALOG[item].name, locale),
+          item,
+          volumeMl: totalMl(st),
+          capacityMl: CATALOG[item].capacityMl,
+          state: st?.state ?? null,
+          liquid,
+          stateName: liquid ? tr(liquid.name, locale) : null,
+          balloon: v.balloon ? { inflated: !!st?.inflated } : undefined,
+        }
+      })
+    : []
+  const sources: BenchSource[] = stepMaterials
+    .filter((m) => benchSetup?.sources[m])
     .map((id) => {
       const lm = lesson.materials.find((m) => m.id === id)!
-      return { id, label: tr(lm.name, locale), icon: materialById.get(lm.materialIds[0])?.icon }
+      const src = benchSetup!.sources[id]
+      return {
+        id,
+        label: tr(lm.name, locale),
+        icon: materialById.get(lm.materialIds[0])?.icon,
+        item: src.item as ItemId,
+        liquid: liquids.get(src.liquid) ?? null,
+      }
     })
-  // A step marked `bench.inflates` keeps the balloon up once its virtual action ran (or the step was completed).
-  const balloonInflated = lesson.stages
-    .flatMap((st) => st.steps)
-    .some(
-      (s) =>
-        s.bench?.inflates &&
-        (progress.completedSteps.includes(s.id) ||
-          (s.id === step.id &&
-            s.checks.some((c) => c.type === 'self_report' && progress.selfReports.includes(c.id)))),
-    )
   const comparePred = step.compareWith
     ? lesson.predictions.find((p) => p.id === step.compareWith)
     : undefined
@@ -392,9 +421,9 @@ export function PlayerPage() {
                 ) : (
                   <Bench
                     stepId={step.id}
-                    cups={cups}
+                    vessels={vessels}
                     sources={sources}
-                    balloon={!lesson.colorGuide ? { inflated: balloonInflated } : undefined}
+                    event={benchEvent}
                     onPour={onPour}
                     // The lesson camera owns the rear camera on its steps (B-102).
                     cameraOverlay={benchCameraOverlay && !usesCamera}

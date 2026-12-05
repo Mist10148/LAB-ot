@@ -184,12 +184,13 @@
     "bottle": "Bottle",
     "pourTargets": "Pour into",
     "pourInto": "Pour into {{target}}",
-    "pourIntoBottle": "Pour into the bottle",
     "arPlacedDirect": "Drag a bottle over a cup to pour. Drag the desk to slide the tray; pinch or twist with two fingers to resize or turn it.",
     "benchDragHint": "Drag a bottle over a cup and tilt it to pour, or tap a bottle and then a cup.",
     "cameraOverlayHintDirect": "The 3D setup stays on your screen; it does not track the desk. Drag to move it, pinch to resize, twist to turn.",
     "arMoveTray": "Move tray",
-    "arResetTray": "Reset size and turn"
+    "arResetTray": "Reset size and turn",
+    "vesselFull": "{{target}} is full",
+    "balloonFull": "balloon filled"
   },
   "summary": {
     "title": "Lesson complete!",

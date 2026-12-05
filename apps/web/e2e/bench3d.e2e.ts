@@ -43,7 +43,7 @@ test('drags the calamansi bottle over cup A and tilts it to pour', async ({ page
   await page.mouse.move(bottle.x, bottle.y)
   await page.mouse.down()
   await page.mouse.move(overA.x, overA.y, { steps: 12 })
-  await expect(page.getByText(/Cup A: red pink/)).toBeVisible()
+  await expect(page.getByText(/Cup A: pink-red/)).toBeVisible()
   await page.mouse.up()
   // The other cups were not touched by the drag.
   await expect(page.getByText(/Cup B: purple/)).toBeVisible()

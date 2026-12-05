@@ -5,6 +5,7 @@
 import type { Lesson, Mode } from '@/content/types'
 import { makeEvent, newId } from '@/features/assessment/events'
 import { db, recordEvent, saveSession, type SessionRecord } from '@/lib/db'
+import type { BenchContents } from '@/features/rules/reactions'
 
 export interface PlayerProgress {
   stepIndex: number
@@ -40,6 +41,8 @@ export interface PlayerProgress {
   reflections: Record<string, string[] | string>
   /** Materials already logged as detected (avoid duplicate events). */
   loggedMaterials: string[]
+  /** What the virtual bench holds, as the reaction engine left it (P8-30). */
+  bench?: BenchContents
 }
 
 export const emptyProgress = (): PlayerProgress => ({

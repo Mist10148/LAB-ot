@@ -9,14 +9,13 @@ import { cn } from '@/lib/utils'
 import { colorSummary, cupName, type BenchPour, type BenchProps } from './bench-shared'
 
 export function BenchControls({
-  cups,
+  vessels,
   sources,
-  balloon,
   pour,
   variant = 'page',
   showPour = true,
   showSummary = true,
-}: Pick<BenchProps, 'cups' | 'sources' | 'balloon'> & {
+}: Pick<BenchProps, 'vessels' | 'sources'> & {
   pour: BenchPour
   /** `overlay` is the compact style used inside the AR overlay. */
   variant?: 'page' | 'overlay'
@@ -25,7 +24,7 @@ export function BenchControls({
   showSummary?: boolean
 }) {
   const { t } = useTranslation()
-  const summary = colorSummary(t, cups)
+  const summary = [pour.notice, colorSummary(t, vessels)].filter(Boolean).join(' · ')
   const overlay = variant === 'overlay'
   return (
     <>
@@ -75,29 +74,19 @@ export function BenchControls({
           ))}
         </div>
       )}
-      {showPour && pour.canPour && (cups.length > 0 || balloon) && (
+      {showPour && pour.canPour && vessels.length > 0 && (
         <div className="flex flex-wrap gap-2" role="group" aria-label={t('player.pourTargets')}>
-          {cups.map((c) => (
+          {vessels.map((v) => (
             <Button
-              key={c.id}
+              key={v.id}
               variant="outline"
               size="sm"
               className="min-h-11"
-              onClick={() => pour.pour(c.id)}
+              onClick={() => pour.pour(v.id, undefined, 'button')}
             >
-              {t('player.pourInto', { target: cupName(t, c.label) })}
+              {t('player.pourInto', { target: cupName(t, v.label) })}
             </Button>
           ))}
-          {balloon && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="min-h-11"
-              onClick={() => pour.pour(null)}
-            >
-              {t('player.pourIntoBottle')}
-            </Button>
-          )}
         </div>
       )}
       {showPour && !pour.canPour && (

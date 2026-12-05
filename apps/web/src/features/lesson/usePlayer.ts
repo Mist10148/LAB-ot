@@ -17,6 +17,7 @@ import {
 } from '@/features/rules/engine'
 import { db, recordEvent, saveSession, type SessionRecord } from '@/lib/db'
 import { applyReadings, emptyProgress, loadSession, type PlayerProgress } from './session'
+import type { BenchContents } from '@/features/rules/reactions'
 
 export interface CheckInputs {
   inventory: Inventory
@@ -215,6 +216,9 @@ export function usePlayer(sessionId: string) {
       return { ...p, colors }
     })
   }, [lesson, step, update])
+
+  /** Save what the virtual bench holds after a pour (P8-30). */
+  const setBench = useCallback((bench: BenchContents) => update((p) => ({ ...p, bench })), [update])
 
   const setColors = useCallback(
     (
@@ -462,6 +466,7 @@ export function usePlayer(sessionId: string) {
       fillVirtual,
       confirmManual,
       applyVirtualResult,
+      setBench,
       setColors,
       recordObservations,
       answerReflection,

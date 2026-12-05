@@ -2,10 +2,11 @@ import '@/i18n'
 import { act, render, screen } from '@testing-library/react'
 import { useCapabilities } from '@/lib/capabilities'
 import { DEFAULT_GRAPHICS, useSettings } from '@/lib/settings'
+import { vessel } from './fixtures.test-utils'
 import { Bench } from './Bench'
 
 const props = {
-  cups: [{ id: 'A', label: 'A', color: 'rgb(1,1,1)', colorName: null }],
+  vessels: [vessel('A')],
   sources: [{ id: 'vinegar', label: 'Vinegar' }],
   onPour: () => undefined,
   stepId: 's1',
