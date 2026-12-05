@@ -10,7 +10,7 @@ How every item on the virtual bench looks and behaves, in 2D and 3D. Read it bef
 
 ```mermaid
 flowchart LR
-    U[Pour: drag, tilt, tap or button] --> I[interaction.ts<br/>pour zones, levels, collisions]
+    U[Pour: drag, tilt, tap or button] --> I[interaction.ts + motion.ts<br/>pour zones, levels, knocks]
     I -->|requestPour| E[reactions.ts<br/>the rules engine]
     E -->|BenchEvent: state, volume, effects, timing| P[PlayerPage<br/>progress + colour checks]
     P --> B2[2D bench: animates]
@@ -122,11 +122,12 @@ All sizes are real, in millimetres, in **one catalog** (`features/bench/catalog.
 
 - **Pour zones:** a pour counts only when the spout is inside a cylinder above the target's rim (radius = rim + 8 mm snap) and the item is tilted past 70°, and the spout has stayed there for 250 ms (so a bottle carried past cup A to cup B does not pour into A on the way). Letting go just short of a mouth still pours: a slight snap pulls a near miss onto the rim. The user steers the spout; the item tips about its middle so the spout stays under the finger.
 - **Levels:** pours raise the level. A container never overflows: a pour that would is refused and the summary says "Cup A is full".
-- **Collisions:** items are simple circles on the tray (from the catalog's footprint); they push apart and stay on the tray. We do **not** use a physics engine: nothing on the bench needs rigid-body dynamics (no falling or stacking), and @react-three/rapier would add about 2 MB of WebAssembly. No liquid simulation either.
+- **Collisions, wobbles and tipping (Job D, `features/bench/motion.ts`):** items are simple circles on the tray (the catalog's footprint). A dragged item that passes over a standing vessel **fast enough** knocks it: from **500 mm/s** it **wobbles** (a damped sway of up to 9° for 0.9 s); from **1500 mm/s** it **tips over** in the direction the dragged item was moving, with an eased 450 ms fall and a small bounce. Speed comes from the last 90 ms of drag samples, so a slow drag to pour never knocks anything, and a knocked item ignores further hits for 0.7 s. A tipped vessel **spills**: what it keeps on its side follows from its shape (the liquid below its mouth's lowest point: a cup or beaker keeps nothing, a narrow-necked bottle about a quarter), and the **rules engine** (`tip` in `reactions.ts`) alone changes the volume and refuses pours into it ("Cup A tipped over. Stand it up first."). A pool of the spilled liquid lies where the mouth fell, kept on the tray. **Stand it back up** with a tap or click on the vessel, or the keyboard-reachable "Stand Cup A up" button in the bench controls; the engine sets it back as it was before the knock, so a knock can never block a lesson. A source let go past the tray's edge drops back onto the tray. Both benches feed the same `PourDrag` and draw the same pose (`poseAt`), and a parity test checks that a fast and a slow drag knock the same items in 2D and 3D.
+- **Why no physics library:** the bench needs only these three behaviours, which plain maths covers. @react-three/rapier would add about **2 MB** of WebAssembly to a bench that targets cheap school phones, and a full rigid-body simulation would make results depend on frame rate. No liquid simulation either.
 - **Real size:** items stay at real size. In AR, resizing changes the tray only, never the items on it.
 - **Timing:** how long a fizz or a balloon takes comes from the lesson's reaction data, not from numbers in the components.
 - **Easing:** every move eases (critically damped); picked items get a soft outline (3D) or a sun-coloured stroke (2D); drop targets glow.
-- **Reduced motion** (system setting or Settings › Graphics › Animations off): colours and levels change at once; bubbles and fizz are replaced by a short static badge.
+- **Reduced motion** (system setting or Settings › Graphics › Animations off): colours and levels change at once; bubbles and fizz become a still picture of a few bubbles; a knocked item does not sway, and a tipped one snaps straight onto its side.
 
 ## 10. Accessibility
 

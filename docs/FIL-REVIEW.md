@@ -13,6 +13,7 @@ When you translate a line, replace the placeholder and remove its row here.
 | `player.matScaled` | Job A: bench fits the printed mat |
 | `settings.fitToMat` | Job A |
 | `settings.fitToMatHint` | Job A |
+| `player.vesselTipped`, `player.standUp`, `player.tippedOver`, `player.tippedState` | Job D: wobble and tip |
 
 ## Lessons
 
