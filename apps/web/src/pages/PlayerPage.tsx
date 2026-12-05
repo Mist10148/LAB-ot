@@ -13,7 +13,6 @@ import { SecondOpinion } from '@/features/ai/SecondOpinion'
 import { buildPayload, captureForTutor, type TutorTurn } from '@/features/ai/context'
 import { CameraView } from '@/features/camera/CameraView'
 import { grabFrame, useCamera } from '@/features/camera/useCamera'
-import { readRegions } from '@/features/color/color'
 import { useDetector } from '@/features/detection/useDetector'
 import { buildInventory } from '@/features/finder/inventory'
 import { CheckFeedback } from '@/features/lesson/components/CheckFeedback'
@@ -145,14 +144,19 @@ export function PlayerPage() {
     return progress.bench ?? (benchSetup ? initialContents(benchSetup) : {})
   }
 
-  const readColorsNow = useCallback(() => {
+  // Colours are read on the printed mat when its corner markers are in view (P3-05),
+  // otherwise in the fixed guide boxes. The marker detector loads on first use.
+  const [matStatus, setMatStatus] = useState<'found' | 'guide' | null>(null)
+  const readColorsNow = useCallback(async () => {
     if (!lesson?.colorGuide || !lesson.colorTable || !camera.videoRef.current) return undefined
     const frame = grabFrame(camera.videoRef.current)
     if (!frame) return undefined
-    const regions = lesson.colorGuide.regions.filter(
-      (r) => colorRegions.includes(r.id) && progress.colors[r.id]?.source !== 'virtual',
-    )
-    const readings = readRegions(frame, lesson.colorGuide.white, regions, lesson.colorTable)
+    const ids = lesson.colorGuide.regions
+      .filter((r) => colorRegions.includes(r.id) && progress.colors[r.id]?.source !== 'virtual')
+      .map((r) => r.id)
+    const { readMatColors } = await import('@/features/color/matReader')
+    const { located, readings } = readMatColors(frame, lesson.colorGuide, ids, lesson.colorTable)
+    setMatStatus(located ? 'found' : 'guide')
     return Object.fromEntries(
       Object.entries(readings).map(([k, r]) => [
         k,
@@ -204,7 +208,7 @@ export function PlayerPage() {
     // The check itself is synchronous: give the "Checking…" label one frame to paint
     // first (it used to be set and cleared in the same task, so it never showed, B-116).
     await new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r, 0)))
-    const colors = usesCamera && colorRegions.length ? readColorsNow() : undefined
+    const colors = usesCamera && colorRegions.length ? await readColorsNow() : undefined
     actions.check({
       inventory,
       detectedClasses: new Set(detector.confirmed.keys()),
@@ -214,8 +218,8 @@ export function PlayerPage() {
     setBusy(false)
   }
 
-  function onReadColors() {
-    const colors = isVirtual ? undefined : readColorsNow()
+  async function onReadColors() {
+    const colors = isVirtual ? undefined : await readColorsNow()
     if (colors) actions.setColors(colors)
     setTimeout(() => actions.recordObservations(step?.observe ?? []), 0)
   }
@@ -386,10 +390,11 @@ export function PlayerPage() {
                   <p className="text-sm text-ink-muted">{t('player.alignCups')}</p>
                 )}
                 {(() => {
-                  // Say exactly what is wrong with the white card, so the group can fix it.
+                  // Say exactly what is wrong (the white card, or a cup out of view), so the
+                  // group can fix it.
                   const reason = colorRegions
                     .map((r) => progress.colors[r]?.reason)
-                    .find((x) => x?.startsWith('white_'))
+                    .find((x) => x?.startsWith('white_') || x === 'out_of_view')
                   return reason ? (
                     <p
                       className="text-sm font-semibold text-amber-800 dark:text-amber-200"
@@ -462,9 +467,14 @@ export function PlayerPage() {
 
           {step.observe && (
             <div className="space-y-2">
-              <Button variant="secondary" block onClick={onReadColors}>
+              <Button variant="secondary" block onClick={() => void onReadColors()}>
                 <ScanEye className="size-5" /> {t('player.readColors')}
               </Button>
+              {matStatus && usesCamera && (
+                <p role="status" className="text-sm text-ink-soft">
+                  {t(matStatus === 'found' ? 'player.matFound' : 'player.matGuide')}
+                </p>
+              )}
               <ObservePanel lesson={lesson} regions={step.observe} progress={progress} />
             </div>
           )}

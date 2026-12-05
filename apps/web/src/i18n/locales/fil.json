@@ -190,7 +190,10 @@
     "arMoveTray": "Ilipat ang tray",
     "arResetTray": "Ibalik ang laki at ikot",
     "vesselFull": "Puno na ang {{target}}",
-    "balloonFull": "napuno ang lobo"
+    "balloonFull": "napuno ang lobo",
+    "matFound": "Nakita ang mat: binabasa ang mga baso sa naka-print na mat.",
+    "matGuide": "Hindi nakita ang mat: binabasa ang mga gabay na kahon. Ipakita ang apat na itim na parisukat sa sulok para mas tumpak.",
+    "out_of_view": "Wala sa view ng camera ang basong iyon. Umatras para makita ang buong mat."
   },
   "summary": {
     "title": "Tapos ang aralin!",

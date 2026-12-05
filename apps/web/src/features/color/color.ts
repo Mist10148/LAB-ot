@@ -148,7 +148,7 @@ export interface ColorReading {
   deltaE: number
   uncertain: boolean
   rgb: RGB
-  reason?: WhiteProblem | 'too_far' | 'too_pale'
+  reason?: WhiteProblem | 'too_far' | 'too_pale' | 'out_of_view'
 }
 
 /**
@@ -237,18 +237,43 @@ export function readRegions(
   regions: readonly ({ id: string } & Rect)[],
   table: readonly ColorBand[],
 ): Record<string, ColorReading> {
-  const w = sampleRegion(buf, white, 0.1)
-  const quality = whiteQuality(w)
-  const gains = whiteGains(w)
+  return readSamples(
+    sampleRegion(buf, white, 0.1),
+    regions.map((r) => ({ id: r.id, rgb: sampleRegion(buf, r) })),
+    table,
+  )
+}
+
+/**
+ * Classifies already-sampled colours against the white reference (white-patch
+ * correction, then the colour table). A region with no sample (out of view) is
+ * uncertain. Shared by the fixed guide boxes and the located mat (P3-05).
+ */
+export function readSamples(
+  white: RGB,
+  samples: readonly { id: string; rgb: RGB | null }[],
+  table: readonly ColorBand[],
+): Record<string, ColorReading> {
+  const quality = whiteQuality(white)
+  const gains = whiteGains(white)
   const out: Record<string, ColorReading> = {}
-  for (const r of regions) {
-    const corrected = applyGains(sampleRegion(buf, r), gains)
-    const reading = classifyColor(corrected, table)
+  for (const s of samples) {
+    if (!s.rgb) {
+      out[s.id] = {
+        label: null,
+        uncertain: true,
+        deltaE: Infinity,
+        rgb: [0, 0, 0],
+        reason: 'out_of_view',
+      }
+      continue
+    }
+    const reading = classifyColor(applyGains(s.rgb, gains), table)
     if (quality !== 'ok') {
       reading.uncertain = true
       reading.reason = quality
     }
-    out[r.id] = reading
+    out[s.id] = reading
   }
   return out
 }

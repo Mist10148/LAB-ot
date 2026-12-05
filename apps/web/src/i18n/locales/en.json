@@ -190,7 +190,10 @@
     "arMoveTray": "Move tray",
     "arResetTray": "Reset size and turn",
     "vesselFull": "{{target}} is full",
-    "balloonFull": "balloon filled"
+    "balloonFull": "balloon filled",
+    "matFound": "Mat found: reading the cups on the printed mat.",
+    "matGuide": "Mat not found: reading the guide boxes. Keep the four black corner squares in view for a better reading.",
+    "out_of_view": "That cup is outside the camera view. Move back so the whole mat shows."
   },
   "summary": {
     "title": "Lesson complete!",
