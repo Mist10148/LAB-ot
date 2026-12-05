@@ -338,6 +338,7 @@ export function VirtualBench({
   const [arError, setArError] = useState(false)
   const [overlay, setOverlay] = useState<OverlayTransform>(OVERLAY_HOME)
   const [dragging, setDragging] = useState(false)
+  const measuring = inXR || dragging || quality.frameloop === 'always'
   const apiRef = useRef<BottleDragApi | null>(null)
   const trayRef = useRef<Group | null>(null)
   const grabbedPointer = useRef<number | null>(null)
@@ -502,8 +503,10 @@ export function VirtualBench({
               )}
             </XR>
           </QualityContext.Provider>
-          {/* Auto steps down a tier while the frame rate stays under ~30 (never up). */}
-          {graphicsPreset === 'auto' && quality.tier !== 'low' && (
+          {/* Auto steps down a tier while the frame rate stays under ~30 (never up). It
+              only measures while frames are continuous (AR, a held bottle): with
+              on-demand rendering an idle gap reads as a near-zero frame rate (B-106). */}
+          {graphicsPreset === 'auto' && quality.tier !== 'low' && measuring && (
             <PerformanceMonitor
               bounds={() => [30, 60]}
               flipflops={2}
