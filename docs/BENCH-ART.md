@@ -46,7 +46,7 @@ Clean, friendly, slightly stylised realism. Real proportions and real materials 
 | Water, vinegar, calamansi juice, soapy water, baking-soda solution | Near-clear tints; soap and baking soda are slightly cloudy | Observed household liquids. |
 | Iodine (amber-brown) and iodine–starch (blue-black) | Reference only | Standard starch test colours. No lesson uses them yet; kept so a future lesson has agreed colours. |
 
-**Colour management.** All table colours are sRGB. three.js converts them to linear for lighting (`ColorManagement` on), renders with `NeutralToneMapping` (chosen on purpose: it keeps mid-range hues close to the input, where ACES shifts reds and blues) and outputs sRGB. A unit test checks that each table colour, after the tone curve at the bench's exposure, stays within ΔE00 6 of the table value. 2D uses the table colour directly.
+**Colour management.** All table colours are sRGB. three.js converts them to linear for lighting (`ColorManagement` on), renders with `NeutralToneMapping` (chosen on purpose: it keeps mid-range hues close to the input, where ACES shifts reds and blues) and outputs sRGB. A unit test checks that each table colour, after the tone curve at the bench's exposure (1.1), stays within ΔE00 7 of the table value (most are under 5; the darkest, raw extract and iodine–starch, are the furthest). 2D uses the table colour directly.
 
 ## 4. Light and shadow
 
@@ -146,4 +146,19 @@ Regenerate with `npm run bench:examples`.
 
 ## 12. Checks and results
 
-*Filled in as the work lands: the colour-blind table, the screenshots and the review rounds.*
+### 12.1 Colour-blind check
+
+`cvdReport` (in `features/bench/liquids.test.ts`) measures CIEDE2000 between every pair of red-cabbage states as seen with each deficiency (Machado 2009, severity 1, linear RGB). Under about 5 is hard to tell apart; under about 10 is unreliable at a glance. The closest pairs:
+
+| Pair | Normal | Protanopia | Deuteranopia | Tritanopia |
+|---|---|---|---|---|
+| Violet / Blue | 19.3 | **2.6** | 8.3 | 44.9 |
+| Purple / Blue | 13.1 | **4.9** | **3.4** | 35.7 |
+| Violet / Purple | 8.4 | **4.2** | 7.4 | 13.0 |
+| Pink-red / Blue-green | 52.1 | 5.5 | 20.6 | 59.5 |
+| Blue-green / Green | 30.7 | 32.9 | 33.9 | 6.7 |
+| Red / Green | 67.2 | 25.3 | 6.8 | 58.9 |
+
+**Result:** the lesson's neighbouring bands (violet, purple, blue) are hard to tell apart for protanopes and deuteranopes, and violet / purple is close even with normal vision (which is why the colour reader reports them as "Violet / Purple"). That is the nature of the indicator, so we do not change the colours. Instead, the text name is always shown: on the cup's label, in the aria-live summary and in the results table. The cups the lesson puts side by side (pink-red, purple, blue, blue-green) are all at least 13 apart with normal vision.
+
+*The screenshots and the review rounds are added when the gallery lands.*
