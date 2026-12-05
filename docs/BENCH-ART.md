@@ -94,7 +94,7 @@ All sizes are real, in millimetres, in **one catalog** (`features/bench/catalog.
 | Clear plastic cup | 9 oz PET squat cup [R95] | Ø 95 top, Ø 57 base, 73 high | 270 mL to the fill line |
 | Glass jar | Small jam jar | Ø 68, 90 high, Ø 58 threaded mouth | 250 mL |
 | Plastic bottle | 500 mL PET water bottle | Ø 65, 205 high, Ø 25 neck | 500 mL |
-| Spoon | Teaspoon | 135 long, 40 × 26 bowl | 5 mL |
+| Spoon | Teaspoon | 135 long, 40 × 28 bowl | 5 mL |
 | Funnel | Small kitchen funnel | Ø 75 mouth, 85 high, Ø 10 stem | — |
 | Dropper | 3 mL plastic pipette | 150 long, Ø 15 bulb | 3 mL |
 | Balloon | 9″ latex balloon | Ø 24 × 55 flat; grows as it fills | — |
