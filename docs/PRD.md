@@ -8,7 +8,7 @@
 |-------|-------|
 | Product | LAB-ot |
 | Document | Product Requirements Document |
-| Version | 2.1 |
+| Version | 2.2 |
 | Status | Approved for hackathon build |
 | Event | Code 99: CSS Hackathon 2027 |
 | Track | EdTech (Educational Technology), with AI & Automation components |
@@ -22,8 +22,8 @@
 | 1.0 | First complete PRD based on the project proposal and background research |
 | 1.1 | Challenge Mode defined in full (points, medals, missions, bug hunts, roles, class goal) with research-based design rules; lesson builder v0 scope; responsive layout for phone, tablet and desktop (NFR); status of FR-80–FR-95 updated to match the build |
 | 2.0 | Second proposal revision: **safe improvisation first**. The Experiment Finder and Safety-First Improvisation lead; three modes focused on resource scarcity (Improvised as the main mode, Mixed Reality "fill the gap", Virtual), with standard lab equipment recognized when present; "AI Teacher" renamed **AI Lab Guide**; updated problem evidence (PISA 2022, PNU 2026 policy brief, EDCOM 2); Paper Mode moved to future enhancements; languages are Filipino and English; counts updated (26 catalog experiments, 7 lessons) |
-| 2.2 | Paper Mode centers on **chemistry setups** (drawn apparatus, starting with separating mixtures) to match the rest of LAB-ot; circuit diagrams on paper become a possible later extension (FR-60–FR-62, FR-65, US-12) |
 | 2.1 | Product renamed from Sinag Lab to **LAB-ot**, including the AI Lab Guide and Challenge Mode points; technical identifiers such as the repository, model files and storage keys keep their earlier names |
+| 2.2 | Paper Mode centers on **chemistry setups** (drawn apparatus, starting with separating mixtures) to match the rest of LAB-ot; circuit diagrams on paper become a possible later extension (FR-60–FR-62, FR-65, US-12) |
 
 ---
 
@@ -326,7 +326,7 @@ flowchart LR
     Q4 -->|No| TD[Plain 3D view]
 ```
 
-Marker-anchored AR with a printed mat, between WebXR and the plain 3D view, is planned but not built (§11.2.1).
+Marker-anchored AR with a printed mat sits between WebXR and the plain 3D view: the camera overlay finds the four ArUco markers of the printed reference mat and stands the bench on it (P5-04, [spikes/marker.md](spikes/marker.md)).
 
 **Future enhancement: Paper Mode.** Students would draw a lab setup (for example filtering a mixture through cloth) on paper, and the app would name each piece of apparatus, check the arrangement and show the result in AR. It is not part of the hackathon build; the printable setup sheet, page scan, on-request apparatus recognition, correction and setup check exist behind a flag, and the AR overlay is not built (§9.7).
 
@@ -565,7 +565,7 @@ All earlier stretch items except Paper Mode are built: Challenge Mode (FR-90–9
 
 1. **Paper Mode** (FR-60–62): draw a lab setup on paper and see it labelled and checked in AR. Sheet, scan, recognition, correction and setup check are built behind a flag; the AR overlay and field testing remain.
 2. A detector trained on our own photos of local household items (P2-02), and INT8 static quantization once that calibration set exists.
-3. Marker-anchored AR (ArUco mat) for phones without WebXR.
+3. Real-phone validation of marker-anchored AR on the printed mat (built in P5-04).
 
 ### 11.3 Roadmap (after the hackathon)
 
@@ -671,7 +671,7 @@ All earlier stretch items except Paper Mode are built: Challenge Mode (FR-90–9
 | Q2 | Does `fil-PH` speech recognition and TTS work on the team's test phones? | Frontend | Spike in P0 |
 | Q3 | Can we run a small pilot (with consent) before Demo Day, or only a simulated pilot? | Content/Pedagogy | Open |
 | Q4 | Do we need a native Filipino reviewer for lesson text? | Content/Pedagogy | Recommended |
-| Q5 | Printed marker mat design: ArUco marker IDs and size | CV/ML | Decide in P5 |
+| Q5 | Printed marker mat design: ArUco marker IDs and size | CV/ML | Decided: ArUco 4×4 IDs 4–7 at the corners, 20 mm, on an A4 landscape mat ([spikes/marker.md](spikes/marker.md)) |
 | Q6 | Exact MATATAG competency wording — confirm against the official DepEd curriculum guide | Content/Pedagogy | Open (verify) |
 
 ---
