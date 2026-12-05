@@ -1,54 +1,54 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210" font-family="Inter, Arial, sans-serif">
 <rect width="297" height="210" fill="#fff"/>
-<path d="M 12 26 L 12 12 L 26 12" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="square"/>
-<path d="M 285 26 L 285 12 L 271 12" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="square"/>
-<path d="M 12 184 L 12 198 L 26 198" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="square"/>
-<path d="M 285 184 L 285 198 L 271 198" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="square"/>
-<rect x="22" y="20" width="253" height="34" rx="3" fill="#fff" stroke="#bbb" stroke-width="0.4"/>
-<text x="25" y="63" font-size="7" font-weight="800" fill="#0c6a60">Natural pH Indicator: Red Cabbage</text>
-<text x="25" y="70" font-size="4" fill="#444">Keep all four corner marks in the camera view</text>
-<rect x="207" y="58" width="14" height="9" fill="rgb(255,255,255)" stroke="#999" stroke-width="0.3"/>
-<text x="214" y="71" font-size="3" text-anchor="middle" fill="#666">W</text>
-<rect x="224" y="58" width="14" height="9" fill="rgb(204,204,204)" stroke="#999" stroke-width="0.3"/>
-<text x="231" y="71" font-size="3" text-anchor="middle" fill="#666">80</text>
-<rect x="241" y="58" width="14" height="9" fill="rgb(128,128,128)" stroke="#999" stroke-width="0.3"/>
-<text x="248" y="71" font-size="3" text-anchor="middle" fill="#666">50</text>
-<rect x="258" y="58" width="14" height="9" fill="rgb(51,51,51)" stroke="#999" stroke-width="0.3"/>
-<text x="265" y="71" font-size="3" text-anchor="middle" fill="#666">20</text>
-<circle cx="51.095" cy="112" r="19" fill="none" stroke="#0c6a60" stroke-width="0.8" stroke-dasharray="3 2"/>
-<text x="51.095" y="118" font-size="18" font-weight="800" text-anchor="middle" fill="#0c6a60" opacity="0.35">A</text>
-<circle cx="99.16499999999999" cy="112" r="19" fill="none" stroke="#0c6a60" stroke-width="0.8" stroke-dasharray="3 2"/>
-<text x="99.16499999999999" y="118" font-size="18" font-weight="800" text-anchor="middle" fill="#0c6a60" opacity="0.35">B</text>
-<circle cx="147.235" cy="112" r="19" fill="none" stroke="#0c6a60" stroke-width="0.8" stroke-dasharray="3 2"/>
-<text x="147.235" y="118" font-size="18" font-weight="800" text-anchor="middle" fill="#0c6a60" opacity="0.35">C</text>
-<circle cx="195.305" cy="112" r="19" fill="none" stroke="#0c6a60" stroke-width="0.8" stroke-dasharray="3 2"/>
-<text x="195.305" y="118" font-size="18" font-weight="800" text-anchor="middle" fill="#0c6a60" opacity="0.35">D</text>
-<circle cx="243.375" cy="112" r="19" fill="none" stroke="#0c6a60" stroke-width="0.8" stroke-dasharray="3 2"/>
-<text x="243.375" y="118" font-size="18" font-weight="800" text-anchor="middle" fill="#0c6a60" opacity="0.35">E</text>
-<text x="148.5" y="140" font-size="4.2" text-anchor="middle" fill="#444">Put each cup on its letter</text>
-<rect x="23" y="166" width="29.625" height="14" rx="2" fill="rgb(190,30,60)"/>
-<text x="37.8125" y="185" font-size="3.4" text-anchor="middle" fill="#222">Red</text>
-<text x="37.8125" y="189.5" font-size="3" text-anchor="middle" fill="#666">pH 1-2</text>
-<rect x="54.625" y="166" width="29.625" height="14" rx="2" fill="rgb(215,70,130)"/>
-<text x="69.4375" y="185" font-size="3.4" text-anchor="middle" fill="#222">Pink-red</text>
-<text x="69.4375" y="189.5" font-size="3" text-anchor="middle" fill="#666">pH 3-4</text>
-<rect x="86.25" y="166" width="29.625" height="14" rx="2" fill="rgb(140,60,150)"/>
-<text x="101.0625" y="185" font-size="3.4" text-anchor="middle" fill="#222">Violet</text>
-<text x="101.0625" y="189.5" font-size="3" text-anchor="middle" fill="#666">pH 5-6</text>
-<rect x="117.875" y="166" width="29.625" height="14" rx="2" fill="rgb(100,55,140)"/>
-<text x="132.6875" y="185" font-size="3.4" text-anchor="middle" fill="#222">Purple</text>
-<text x="132.6875" y="189.5" font-size="3" text-anchor="middle" fill="#666">pH 7</text>
-<rect x="149.5" y="166" width="29.625" height="14" rx="2" fill="rgb(55,75,165)"/>
-<text x="164.3125" y="185" font-size="3.4" text-anchor="middle" fill="#222">Blue</text>
-<text x="164.3125" y="189.5" font-size="3" text-anchor="middle" fill="#666">pH 8</text>
-<rect x="181.125" y="166" width="29.625" height="14" rx="2" fill="rgb(40,125,140)"/>
-<text x="195.9375" y="185" font-size="3.4" text-anchor="middle" fill="#222">Blue-green</text>
-<text x="195.9375" y="189.5" font-size="3" text-anchor="middle" fill="#666">pH 9-10</text>
-<rect x="212.75" y="166" width="29.625" height="14" rx="2" fill="rgb(70,145,70)"/>
-<text x="227.5625" y="185" font-size="3.4" text-anchor="middle" fill="#222">Green</text>
-<text x="227.5625" y="189.5" font-size="3" text-anchor="middle" fill="#666">pH 11-12</text>
-<rect x="244.375" y="166" width="29.625" height="14" rx="2" fill="rgb(205,195,70)"/>
-<text x="259.1875" y="185" font-size="3.4" text-anchor="middle" fill="#222">Yellow</text>
-<text x="259.1875" y="189.5" font-size="3" text-anchor="middle" fill="#666">pH 13-14</text>
-<text x="283" y="205" font-size="2.8" text-anchor="end" fill="#888">LAB-ot · red-cabbage-ph · print at 100% (actual size)</text>
+<g class="marker" data-corner="tl" data-id="4" fill="#000" shape-rendering="crispEdges"><rect x="5.000" y="5.000" width="20.000" height="2.500"/><rect x="5.000" y="7.500" width="2.500" height="2.500"/><rect x="10.000" y="7.500" width="10.000" height="2.500"/><rect x="22.500" y="7.500" width="2.500" height="2.500"/><rect x="5.000" y="10.000" width="5.000" height="2.500"/><rect x="17.500" y="10.000" width="2.500" height="2.500"/><rect x="22.500" y="10.000" width="2.500" height="2.500"/><rect x="5.000" y="12.500" width="2.500" height="2.500"/><rect x="10.000" y="12.500" width="2.500" height="2.500"/><rect x="15.000" y="12.500" width="2.500" height="2.500"/><rect x="20.000" y="12.500" width="5.000" height="2.500"/><rect x="5.000" y="15.000" width="5.000" height="2.500"/><rect x="15.000" y="15.000" width="2.500" height="2.500"/><rect x="22.500" y="15.000" width="2.500" height="2.500"/><rect x="5.000" y="17.500" width="2.500" height="2.500"/><rect x="12.500" y="17.500" width="7.500" height="2.500"/><rect x="22.500" y="17.500" width="2.500" height="2.500"/><rect x="5.000" y="20.000" width="7.500" height="2.500"/><rect x="15.000" y="20.000" width="5.000" height="2.500"/><rect x="22.500" y="20.000" width="2.500" height="2.500"/><rect x="5.000" y="22.500" width="20.000" height="2.500"/></g>
+<g class="marker" data-corner="tr" data-id="5" fill="#000" shape-rendering="crispEdges"><rect x="272.000" y="5.000" width="20.000" height="2.500"/><rect x="272.000" y="7.500" width="2.500" height="2.500"/><rect x="277.000" y="7.500" width="2.500" height="2.500"/><rect x="284.500" y="7.500" width="2.500" height="2.500"/><rect x="289.500" y="7.500" width="2.500" height="2.500"/><rect x="272.000" y="10.000" width="10.000" height="2.500"/><rect x="287.000" y="10.000" width="5.000" height="2.500"/><rect x="272.000" y="12.500" width="10.000" height="2.500"/><rect x="287.000" y="12.500" width="5.000" height="2.500"/><rect x="272.000" y="15.000" width="2.500" height="2.500"/><rect x="277.000" y="15.000" width="2.500" height="2.500"/><rect x="289.500" y="15.000" width="2.500" height="2.500"/><rect x="272.000" y="17.500" width="2.500" height="2.500"/><rect x="282.000" y="17.500" width="2.500" height="2.500"/><rect x="287.000" y="17.500" width="5.000" height="2.500"/><rect x="272.000" y="20.000" width="5.000" height="2.500"/><rect x="284.500" y="20.000" width="7.500" height="2.500"/><rect x="272.000" y="22.500" width="20.000" height="2.500"/></g>
+<g class="marker" data-corner="br" data-id="6" fill="#000" shape-rendering="crispEdges"><rect x="272.000" y="185.000" width="20.000" height="2.500"/><rect x="272.000" y="187.500" width="5.000" height="2.500"/><rect x="282.000" y="187.500" width="2.500" height="2.500"/><rect x="289.500" y="187.500" width="2.500" height="2.500"/><rect x="272.000" y="190.000" width="5.000" height="2.500"/><rect x="282.000" y="190.000" width="2.500" height="2.500"/><rect x="289.500" y="190.000" width="2.500" height="2.500"/><rect x="272.000" y="192.500" width="5.000" height="2.500"/><rect x="279.500" y="192.500" width="2.500" height="2.500"/><rect x="284.500" y="192.500" width="7.500" height="2.500"/><rect x="272.000" y="195.000" width="5.000" height="2.500"/><rect x="289.500" y="195.000" width="2.500" height="2.500"/><rect x="272.000" y="197.500" width="2.500" height="2.500"/><rect x="282.000" y="197.500" width="10.000" height="2.500"/><rect x="272.000" y="200.000" width="5.000" height="2.500"/><rect x="279.500" y="200.000" width="5.000" height="2.500"/><rect x="289.500" y="200.000" width="2.500" height="2.500"/><rect x="272.000" y="202.500" width="20.000" height="2.500"/></g>
+<g class="marker" data-corner="bl" data-id="7" fill="#000" shape-rendering="crispEdges"><rect x="5.000" y="185.000" width="20.000" height="2.500"/><rect x="5.000" y="187.500" width="5.000" height="2.500"/><rect x="12.500" y="187.500" width="2.500" height="2.500"/><rect x="17.500" y="187.500" width="7.500" height="2.500"/><rect x="5.000" y="190.000" width="2.500" height="2.500"/><rect x="10.000" y="190.000" width="5.000" height="2.500"/><rect x="17.500" y="190.000" width="7.500" height="2.500"/><rect x="5.000" y="192.500" width="2.500" height="2.500"/><rect x="10.000" y="192.500" width="7.500" height="2.500"/><rect x="22.500" y="192.500" width="2.500" height="2.500"/><rect x="5.000" y="195.000" width="10.000" height="2.500"/><rect x="17.500" y="195.000" width="2.500" height="2.500"/><rect x="22.500" y="195.000" width="2.500" height="2.500"/><rect x="5.000" y="197.500" width="5.000" height="2.500"/><rect x="12.500" y="197.500" width="12.500" height="2.500"/><rect x="5.000" y="200.000" width="5.000" height="2.500"/><rect x="22.500" y="200.000" width="2.500" height="2.500"/><rect x="5.000" y="202.500" width="20.000" height="2.500"/></g>
+<rect x="29.700000000000003" y="16.8" width="237.60000000000002" height="29.400000000000002" rx="3" fill="#fff" stroke="#bbb" stroke-width="0.4"/>
+<text x="32.7" y="55.2" font-size="7" font-weight="800" fill="#0c6a60">Natural pH Indicator: Red Cabbage</text>
+<text x="32.7" y="62.2" font-size="4" fill="#444">Keep the four black corner squares in the camera view</text>
+<rect x="199.3" y="50.2" width="14" height="9" fill="rgb(255,255,255)" stroke="#999" stroke-width="0.3"/>
+<text x="206.3" y="63.2" font-size="3" text-anchor="middle" fill="#666">W</text>
+<rect x="216.3" y="50.2" width="14" height="9" fill="rgb(204,204,204)" stroke="#999" stroke-width="0.3"/>
+<text x="223.3" y="63.2" font-size="3" text-anchor="middle" fill="#666">80</text>
+<rect x="233.3" y="50.2" width="14" height="9" fill="rgb(128,128,128)" stroke="#999" stroke-width="0.3"/>
+<text x="240.3" y="63.2" font-size="3" text-anchor="middle" fill="#666">50</text>
+<rect x="250.3" y="50.2" width="14" height="9" fill="rgb(51,51,51)" stroke="#999" stroke-width="0.3"/>
+<text x="257.3" y="63.2" font-size="3" text-anchor="middle" fill="#666">20</text>
+<circle cx="34.155" cy="120.75" r="17.3745" fill="none" stroke="#0c6a60" stroke-width="0.8" stroke-dasharray="3 2"/>
+<text x="34.155" y="126.75" font-size="18" font-weight="800" text-anchor="middle" fill="#0c6a60" opacity="0.35">A</text>
+<circle cx="90.58500000000001" cy="120.75" r="17.3745" fill="none" stroke="#0c6a60" stroke-width="0.8" stroke-dasharray="3 2"/>
+<text x="90.58500000000001" y="126.75" font-size="18" font-weight="800" text-anchor="middle" fill="#0c6a60" opacity="0.35">B</text>
+<circle cx="147.015" cy="120.75" r="17.3745" fill="none" stroke="#0c6a60" stroke-width="0.8" stroke-dasharray="3 2"/>
+<text x="147.015" y="126.75" font-size="18" font-weight="800" text-anchor="middle" fill="#0c6a60" opacity="0.35">C</text>
+<circle cx="203.445" cy="120.75" r="17.3745" fill="none" stroke="#0c6a60" stroke-width="0.8" stroke-dasharray="3 2"/>
+<text x="203.445" y="126.75" font-size="18" font-weight="800" text-anchor="middle" fill="#0c6a60" opacity="0.35">D</text>
+<circle cx="259.875" cy="120.75" r="17.3745" fill="none" stroke="#0c6a60" stroke-width="0.8" stroke-dasharray="3 2"/>
+<text x="259.875" y="126.75" font-size="18" font-weight="800" text-anchor="middle" fill="#0c6a60" opacity="0.35">E</text>
+<text x="148.5" y="146.1245" font-size="4.2" text-anchor="middle" fill="#444">Put each cup on its letter</text>
+<rect x="32" y="151.1245" width="27.375" height="14" rx="2" fill="rgb(190,30,60)"/>
+<text x="45.6875" y="170.1245" font-size="3.4" text-anchor="middle" fill="#222">Red</text>
+<text x="45.6875" y="174.6245" font-size="3" text-anchor="middle" fill="#666">pH 1-2</text>
+<rect x="61.375" y="151.1245" width="27.375" height="14" rx="2" fill="rgb(215,70,130)"/>
+<text x="75.0625" y="170.1245" font-size="3.4" text-anchor="middle" fill="#222">Pink-red</text>
+<text x="75.0625" y="174.6245" font-size="3" text-anchor="middle" fill="#666">pH 3-4</text>
+<rect x="90.75" y="151.1245" width="27.375" height="14" rx="2" fill="rgb(140,60,150)"/>
+<text x="104.4375" y="170.1245" font-size="3.4" text-anchor="middle" fill="#222">Violet</text>
+<text x="104.4375" y="174.6245" font-size="3" text-anchor="middle" fill="#666">pH 5-6</text>
+<rect x="120.125" y="151.1245" width="27.375" height="14" rx="2" fill="rgb(100,55,140)"/>
+<text x="133.8125" y="170.1245" font-size="3.4" text-anchor="middle" fill="#222">Purple</text>
+<text x="133.8125" y="174.6245" font-size="3" text-anchor="middle" fill="#666">pH 7</text>
+<rect x="149.5" y="151.1245" width="27.375" height="14" rx="2" fill="rgb(55,75,165)"/>
+<text x="163.1875" y="170.1245" font-size="3.4" text-anchor="middle" fill="#222">Blue</text>
+<text x="163.1875" y="174.6245" font-size="3" text-anchor="middle" fill="#666">pH 8</text>
+<rect x="178.875" y="151.1245" width="27.375" height="14" rx="2" fill="rgb(40,125,140)"/>
+<text x="192.5625" y="170.1245" font-size="3.4" text-anchor="middle" fill="#222">Blue-green</text>
+<text x="192.5625" y="174.6245" font-size="3" text-anchor="middle" fill="#666">pH 9-10</text>
+<rect x="208.25" y="151.1245" width="27.375" height="14" rx="2" fill="rgb(70,145,70)"/>
+<text x="221.9375" y="170.1245" font-size="3.4" text-anchor="middle" fill="#222">Green</text>
+<text x="221.9375" y="174.6245" font-size="3" text-anchor="middle" fill="#666">pH 11-12</text>
+<rect x="237.625" y="151.1245" width="27.375" height="14" rx="2" fill="rgb(205,195,70)"/>
+<text x="251.3125" y="170.1245" font-size="3.4" text-anchor="middle" fill="#222">Yellow</text>
+<text x="251.3125" y="174.6245" font-size="3" text-anchor="middle" fill="#666">pH 13-14</text>
+<text x="148.5" y="204" font-size="2.8" text-anchor="middle" fill="#888">LAB-ot · red-cabbage-ph · print at 100% (actual size)</text>
 </svg>

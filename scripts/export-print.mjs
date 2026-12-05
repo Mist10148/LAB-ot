@@ -19,7 +19,7 @@ for (const id of readdirSync(join(root, 'lessons'))) {
     title: lesson.title.en,
     lessonId: lesson.id,
     cupHint: 'Put each cup on its letter',
-    cornerHint: 'Keep all four corner marks in the camera view',
+    cornerHint: 'Keep the four black corner squares in the camera view',
     bands: (lesson.colorTable ?? []).map((band) => ({ band, name: band.name.en })),
   })
   writeFileSync(join(out, `${lesson.id}-reference-mat.svg`), svg + '\n')

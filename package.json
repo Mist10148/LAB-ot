@@ -20,7 +20,8 @@
     "check:secrets": "node scripts/check-secrets.mjs",
     "package": "node scripts/package-build.mjs",
     "lint:fix": "npm run lint -w apps/web -- --fix",
-    "bench:examples": "node scripts/bench-examples.mjs"
+    "bench:examples": "node scripts/bench-examples.mjs",
+    "print:export": "node scripts/export-print.mjs"
   },
   "engines": {
     "node": ">=22"
