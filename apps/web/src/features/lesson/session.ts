@@ -26,6 +26,8 @@ export interface PlayerProgress {
     }
   >
   previousColors: Record<string, string | null>
+  /** Step in which each region's `previousColors` baseline was taken (B-101). */
+  colorBaselineStep?: Record<string, string>
   /** Lesson material ids filled virtually ("fill the gap"). */
   virtual: string[]
   /** Lesson material ids the group confirmed by hand ("We have it"). */
@@ -57,6 +59,32 @@ export const emptyProgress = (): PlayerProgress => ({
   reflections: {},
   loggedMaterials: [],
 })
+
+type ColorReading = PlayerProgress['colors'][string]
+
+/**
+ * Apply new colour readings. The `color_changed` baseline is the colour a region had
+ * before its first reading in this step (B-101): a second Check in the same step must
+ * not compare against the first Check's reading, or a step that failed on another rule
+ * could never pass.
+ */
+export function applyReadings(
+  p: PlayerProgress,
+  readings: Record<string, ColorReading>,
+  stepId: string,
+): Pick<PlayerProgress, 'colors' | 'previousColors' | 'colorBaselineStep'> {
+  const colors = { ...p.colors }
+  const previousColors = { ...p.previousColors }
+  const colorBaselineStep = { ...p.colorBaselineStep }
+  for (const [region, r] of Object.entries(readings)) {
+    if (colorBaselineStep[region] !== stepId) {
+      previousColors[region] = p.colors[region]?.label ?? null
+      colorBaselineStep[region] = stepId
+    }
+    colors[region] = r
+  }
+  return { colors, previousColors, colorBaselineStep }
+}
 
 export async function createSession(
   lesson: Lesson,

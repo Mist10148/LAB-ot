@@ -16,7 +16,7 @@ import {
   type StepResult,
 } from '@/features/rules/engine'
 import { db, recordEvent, saveSession, type SessionRecord } from '@/lib/db'
-import { emptyProgress, loadSession, type PlayerProgress } from './session'
+import { applyReadings, emptyProgress, loadSession, type PlayerProgress } from './session'
 
 export interface CheckInputs {
   inventory: Inventory
@@ -221,16 +221,15 @@ export function usePlayer(sessionId: string) {
       readings: Record<string, ColorState & { phRange?: string }>,
       source: 'camera' | 'virtual' = 'camera',
     ) =>
-      update((p) => {
-        const previousColors = { ...p.previousColors }
-        const colors = { ...p.colors }
-        for (const [region, r] of Object.entries(readings)) {
-          previousColors[region] = p.colors[region]?.label ?? null
-          colors[region] = { ...r, source }
-        }
-        return { ...p, colors, previousColors }
-      }),
-    [update],
+      update((p) => ({
+        ...p,
+        ...applyReadings(
+          p,
+          Object.fromEntries(Object.entries(readings).map(([k, r]) => [k, { ...r, source }])),
+          step?.id ?? '',
+        ),
+      })),
+    [update, step?.id],
   )
 
   const recordObservations = useCallback(
@@ -271,12 +270,16 @@ export function usePlayer(sessionId: string) {
       const materials = resolveMaterials(lesson, inv, materialById, new Set(p.virtual))
       // Fresh camera readings replace the old ones; remember what they replaced so
       // color_changed checks compare against the right reading.
-      const colors = { ...p.colors }
-      const previousColors = { ...p.previousColors }
-      for (const [region, r] of Object.entries(inputs.colors ?? {})) {
-        previousColors[region] = p.colors[region]?.label ?? null
-        colors[region] = { ...r, source: 'camera' as const }
-      }
+      const { colors, previousColors, colorBaselineStep } = applyReadings(
+        p,
+        Object.fromEntries(
+          Object.entries(inputs.colors ?? {}).map(([k, r]) => [
+            k,
+            { ...r, source: 'camera' as const },
+          ]),
+        ),
+        step.id,
+      )
       const result = evaluateStep(step, {
         materials,
         detectedClasses: inputs.detectedClasses,
@@ -325,6 +328,7 @@ export function usePlayer(sessionId: string) {
           ...prev,
           colors,
           previousColors,
+          colorBaselineStep,
           attempts: { ...prev.attempts, [step.id]: attempt },
           failedSinceHint: {
             ...prev.failedSinceHint,
