@@ -40,7 +40,8 @@ export function PrintPage() {
   // The setup sheet needs the marker dictionary, so its code loads only when it is chosen.
   const [sheetSvg, setSheetSvg] = useState('')
   useEffect(() => {
-    if (!isSheet) return
+    // The raw env comparison lets the bundler drop the sheet chunk when Paper Mode is off.
+    if (!isSheet || import.meta.env.VITE_FEATURE_PAPER_MODE !== 'true') return
     let live = true
     void import('@/features/paper/sheet').then(({ setupSheetSvg }) => {
       if (!live) return

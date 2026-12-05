@@ -47,9 +47,16 @@ const AlmanacPage = lazy(
 const BuilderPage = lazy(
   lazyRetry(() => import('@/pages/BuilderPage').then((m) => ({ default: m.BuilderPage }))),
 )
-const PaperModePage = lazy(
-  lazyRetry(() => import('@/pages/PaperModePage').then((m) => ({ default: m.PaperModePage }))),
-)
+// Compared with the raw env value so the bundler drops the import (and Paper Mode's
+// chunks never reach the service worker's precache) when the flag is off (B-119).
+const PaperModePage =
+  import.meta.env.VITE_FEATURE_PAPER_MODE === 'true'
+    ? lazy(
+        lazyRetry(() =>
+          import('@/pages/PaperModePage').then((m) => ({ default: m.PaperModePage })),
+        ),
+      )
+    : () => null
 const TeacherPage = lazy(
   lazyRetry(() => import('@/pages/TeacherPage').then((m) => ({ default: m.TeacherPage }))),
 )
