@@ -154,6 +154,9 @@ for (const d of lessonDirs) {
       if (!lessonMaterials.has(id)) err(where, 'virtual source ' + id + ' is not a lesson material')
       if (!known(src.liquid))
         err(where, 'virtual source ' + id + ' has unknown liquid ' + src.liquid)
+      for (const sid of src.steps ?? [])
+        if (!steps.some((st) => st.id === sid))
+          err(where, 'virtual source ' + id + ' names unknown step ' + sid)
     }
     for (const [id, vessel] of Object.entries(v.vessels))
       if (vessel.start && !known(vessel.start.liquid))

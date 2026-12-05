@@ -345,7 +345,13 @@
             "properties": {
               "liquid": { "type": "string" },
               "pourMl": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
-              "item": { "enum": ["cup", "jar", "bottle", "spoon", "dropper", "balloon", "beaker", "flask", "testTube"] }
+              "item": { "enum": ["cup", "jar", "bottle", "spoon", "dropper", "balloon", "beaker", "flask", "testTube"] },
+              "steps": {
+                "description": "Only these steps offer it (default: every step that lists the material).",
+                "type": "array",
+                "items": { "type": "string" },
+                "minItems": 1
+              }
             }
           }
         },

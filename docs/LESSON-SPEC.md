@@ -376,7 +376,7 @@ An optional block that says what the virtual bench holds and what each mix makes
 | `vessels.*.item` | A catalog item ([BENCH-ART §7](BENCH-ART.md#7-real-objects)): `cup`, `jar`, `bottle`, `beaker`, `flask` or `testTube`. Its fill line is the most a pour may fill it to: a pour that would overflow is refused ("Cup A is full"). |
 | `vessels.*.balloon` | A balloon sits on the mouth and fills when a reaction has the `inflate` effect. |
 | `vessels.*.start` | `{ liquid, ml }` already in the vessel when the lesson starts. |
-| `sources.*` | What one pour adds: a liquid state, its volume in mL (a teaspoon is about 5 mL) and the item it is poured from. |
+| `sources.*` | What one pour adds: a liquid state, its volume in mL (a teaspoon is about 5 mL) and the item it is poured from. Optional `steps` limits which steps offer it (the balloon lesson offers the balloon only on the step that attaches it). |
 | `reactions[]` | Applies when every liquid in `needs` and the one in `adds` are in the vessel, **in any order**. The most specific match wins, then the reagent there is more of, then the latest pour. `result` is the state the vessel shows: a `colorTable` label or a base liquid. |
 | `effects` | Any of `fizz`, `bubbles`, `precipitate` (with `precipitate`: the state of the solid that settles) and `inflate`. They play once, when the reaction first happens. |
 | `timing` | `delayMs` before it shows, `durationMs` for the colour fade, fizz or balloon, `settleMs` for bubbles to die down and solids to settle. The benches never hard-code these. |

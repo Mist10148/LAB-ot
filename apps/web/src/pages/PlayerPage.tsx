@@ -279,7 +279,10 @@ export function PlayerPage() {
       })
     : []
   const sources: BenchSource[] = stepMaterials
-    .filter((m) => benchSetup?.sources[m])
+    .filter((m) => {
+      const src = benchSetup?.sources[m]
+      return !!src && (!src.steps || src.steps.includes(step.id))
+    })
     .map((id) => {
       const lm = lesson.materials.find((m) => m.id === id)!
       const src = benchSetup!.sources[id]

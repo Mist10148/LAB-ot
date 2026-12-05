@@ -30,7 +30,7 @@
     },
     "sources": {
       "vinegar": { "liquid": "vinegar", "pourMl": 80, "item": "cup" },
-      "balloon": { "liquid": "baking_soda_powder", "pourMl": 10, "item": "balloon" }
+      "balloon": { "liquid": "baking_soda_powder", "pourMl": 10, "item": "balloon", "steps": ["do-attach"] }
     },
     "reactions": [
       {

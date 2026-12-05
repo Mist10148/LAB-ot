@@ -317,6 +317,8 @@ export interface VirtualSource {
   pourMl: number
   /** Catalog item it is poured from. */
   item: string
+  /** Only these steps offer it (the balloon is tipped in on the attach step only). */
+  steps?: string[]
 }
 
 export interface VirtualReaction {
