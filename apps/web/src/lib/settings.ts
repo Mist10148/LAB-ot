@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import type { Locale, SafetyLevel } from '@/content/types'
-import i18n from '@/i18n'
+import { switchLanguage } from '@/i18n'
 
 export type HintLevel = 'strict' | 'balanced' | 'supportive'
 export type ThemePref = 'system' | 'light' | 'dark'
@@ -71,7 +71,7 @@ export const useSettings = create<SettingsState>()(
       benchView: 'auto',
       arInteraction: 'direct',
       setLocale: (locale) => {
-        void i18n.changeLanguage(locale)
+        void switchLanguage(locale)
         document.documentElement.lang = locale
         set({ locale })
       },
@@ -89,7 +89,7 @@ export const useSettings = create<SettingsState>()(
       },
       onRehydrateStorage: () => (state) => {
         if (state) {
-          void i18n.changeLanguage(state.locale)
+          void switchLanguage(state.locale)
           document.documentElement.lang = state.locale
         }
       },

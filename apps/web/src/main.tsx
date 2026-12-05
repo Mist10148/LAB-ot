@@ -3,7 +3,8 @@ import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router/dom'
 import '@fontsource-variable/inter'
 import './index.css'
-import './i18n'
+import { ensureLocale } from './i18n'
+import { useSettings } from './lib/settings'
 import { router } from './app/router'
 import { flags } from './lib/flags'
 
@@ -15,9 +16,11 @@ async function loadCustom() {
   await Promise.race([loadCustomLessons(), new Promise((r) => setTimeout(r, 800))])
 }
 
-void loadCustom()
-  .catch(() => undefined)
-  .finally(render)
+// A saved Filipino (or other non-English) choice loads its strings before the first
+// render, so the app never flashes English first.
+const firstLanguage = ensureLocale(useSettings.getState().locale).catch(() => undefined)
+
+void Promise.all([loadCustom().catch(() => undefined), firstLanguage]).finally(render)
 
 function render() {
   createRoot(document.getElementById('root')!).render(
