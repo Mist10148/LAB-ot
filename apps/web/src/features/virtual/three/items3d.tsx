@@ -1,0 +1,269 @@
+/**
+ * Catalog items in 3D (P8-31, P8-32): the wall spun from the real outline, the liquid
+ * inside at the height its volume reaches (with a meniscus), fading to the engine's
+ * colour on the reaction's timing, and the liquid in a tipped bottle kept level by a
+ * world-space clipping plane. Spec: docs/BENCH-ART.md §7, §8
+ */
+import { useEffect, useMemo, useRef } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
+import {
+  CanvasTexture,
+  Color,
+  Plane,
+  Vector3,
+  type BufferGeometry,
+  type Mesh,
+  type MeshStandardMaterial,
+} from 'three'
+import { CATALOG, type ItemId } from '@/features/bench/catalog'
+import type { LiquidState } from '@/features/bench/liquids'
+import { innerRadiusAt, levelForVolume, outerRadiusAt, rimY } from '@/features/bench/profile'
+import type { ReactionEvent } from '@/features/rules/reactions'
+import { eventPhase, useEventClock } from './effects3d'
+import { liquidGeometry, MM, skinGeometry, wallGeometry } from './geometry'
+import { makeLiquidMaterial, ORDER, useGlassMaterials } from './materials3d'
+
+export interface ItemLook {
+  segments: number
+  /** Real glass (High) or the fake see-through look (Low, Medium). */
+  realistic: boolean
+  still: boolean
+}
+
+/** An item's wall in the fixed draw order (BENCH-ART §8), with an optional glow. */
+export function ItemShell({
+  item,
+  look,
+  outline,
+}: {
+  item: ItemId
+  look: ItemLook
+  /** A sun-coloured glow (drop target) or a coral one (chosen). */
+  outline?: 'target' | 'chosen' | null
+}) {
+  const spec = CATALOG[item]
+  const wall = wallGeometry(item, look.segments)
+  const skin = skinGeometry(item, look.segments)
+  const mats = useGlassMaterials(spec.surface, look.realistic)
+  const opaque = spec.surface === 'steel' || spec.surface === 'latex'
+  return (
+    <group>
+      {opaque ? (
+        <mesh geometry={wall} material={mats.body} />
+      ) : look.realistic ? (
+        <>
+          <mesh geometry={wall} material={mats.body} />
+          <mesh geometry={skin} material={mats.front} renderOrder={ORDER.front} />
+        </>
+      ) : (
+        <>
+          <mesh geometry={wall} material={mats.back!} renderOrder={ORDER.back} />
+          <mesh geometry={skin} material={mats.front} renderOrder={ORDER.front} />
+        </>
+      )}
+      {outline && <SelectionGlow item={item} kind={outline} />}
+    </group>
+  )
+}
+
+let glowTexture: CanvasTexture | null = null
+/** A soft ring, drawn once: the glow under a chosen or targeted item. */
+function ringTexture() {
+  if (glowTexture) return glowTexture
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const ctx = c.getContext('2d')!
+  const g = ctx.createRadialGradient(64, 64, 30, 64, 64, 64)
+  g.addColorStop(0, 'rgba(255,255,255,0)')
+  g.addColorStop(0.55, 'rgba(255,255,255,0.95)')
+  g.addColorStop(1, 'rgba(255,255,255,0)')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, 128, 128)
+  glowTexture = new CanvasTexture(c)
+  return glowTexture
+}
+
+/**
+ * A gentle glow for the chosen item (coral) or the drop target (sun yellow): a soft ring
+ * on the tray around the base, plus a bright ring on a target's rim (BENCH-ART §9).
+ * Flat rings, so they never show through glass the way a silhouette outline would.
+ */
+export function SelectionGlow({ item, kind }: { item: ItemId; kind: 'target' | 'chosen' }) {
+  const spec = CATALOG[item]
+  const r = Math.max(spec.footprint, 14)
+  const color = kind === 'target' ? '#ffb420' : '#f2592a'
+  const rimR = outerRadiusAt(spec, rimY(spec))
+  return (
+    <>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.0012, 0]} renderOrder={ORDER.back}>
+        <planeGeometry args={[r * 2.9 * MM, r * 2.9 * MM]} />
+        <meshBasicMaterial
+          map={ringTexture()}
+          color={color}
+          transparent
+          opacity={0.85}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
+      {kind === 'target' && spec.receives && (
+        <mesh
+          position={[0, (rimY(spec) + spec.lip) * MM, 0]}
+          rotation={[Math.PI / 2, 0, 0]}
+          renderOrder={ORDER.front}
+        >
+          <torusGeometry args={[rimR * MM, 1.6 * MM, 8, 48]} />
+          <meshBasicMaterial color={color} toneMapped={false} />
+        </mesh>
+      )}
+    </>
+  )
+}
+
+/**
+ * The liquid in a vessel: level from the volume, colour from the table, both easing to
+ * the engine's result on the event's timing (BENCH-ART §9).
+ */
+export function Liquid3D({
+  item,
+  volumeMl,
+  liquid,
+  event,
+  look,
+}: {
+  item: ItemId
+  volumeMl: number
+  liquid: LiquidState | null
+  /** The engine's last event for this vessel, if any. */
+  event?: (ReactionEvent & { seq: number }) | null
+  look: ItemLook
+}) {
+  const spec = CATALOG[item]
+  const ref = useRef<Mesh>(null)
+  const clock = useEventClock(event?.seq, look.still)
+  const invalidate = useThree((s) => s.invalidate)
+  const target = useMemo(() => levelForVolume(spec, volumeMl), [spec, volumeMl])
+  const color = useMemo(
+    () =>
+      liquid
+        ? new Color().setRGB(liquid.rgb[0] / 255, liquid.rgb[1] / 255, liquid.rgb[2] / 255, 'srgb')
+        : null,
+    [liquid],
+  )
+  const material = useMemo(
+    () =>
+      makeLiquidMaterial(
+        liquid?.rgb ?? [255, 255, 255],
+        liquid?.opacity ?? 0.3,
+        liquid?.turbidity ?? 0,
+      ),
+    // The material is made once; colour and opacity then ease in the frame loop.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  )
+  useEffect(() => () => material.dispose(), [material])
+  const state = useRef({
+    level: target,
+    from: target,
+    shownLevel: -1,
+    fromColor: color?.clone() ?? new Color(1, 1, 1),
+  })
+  // A new target: ease from where the surface is now.
+  useEffect(() => {
+    state.current.from = state.current.level
+    state.current.fromColor =
+      (ref.current?.material as MeshStandardMaterial | undefined)?.color.clone() ??
+      color?.clone() ??
+      new Color()
+    invalidate()
+  }, [target, color, invalidate])
+  useFrame((st) => {
+    const mesh = ref.current
+    if (!mesh) return
+    const s = state.current
+    const timing =
+      event && !look.still
+        ? event
+        : { timing: { delayMs: 0, durationMs: look.still ? 0 : 500, settleMs: 0 } }
+    const p = eventPhase(timing, clock())
+    const k = look.still ? 1 : p.main * p.main * (3 - 2 * p.main)
+    // The level rises with the pour (it starts at once); the colour waits for the delay.
+    const pourK = look.still
+      ? 1
+      : Math.min(1, clock() / Math.max(300, timing.timing.durationMs * 0.6))
+    s.level = s.from + (target - s.from) * pourK
+    if (Math.abs(s.level - s.shownLevel) > 0.15) {
+      s.shownLevel = s.level
+      const g = liquidGeometry(spec, s.level, look.segments)
+      const old = mesh.geometry as BufferGeometry
+      if (g) {
+        mesh.geometry = g
+        mesh.visible = true
+      } else mesh.visible = false
+      if (old) old.dispose()
+    }
+    const mat = mesh.material as MeshStandardMaterial
+    if (color) mat.color.copy(s.fromColor).lerp(color, k)
+    mat.opacity = Math.min(1, (liquid?.opacity ?? 0.3) + (liquid?.turbidity ?? 0) * 0.25)
+    mat.transparent = mat.opacity < 0.999
+    if (!look.still && (pourK < 1 || !p.done)) st.invalidate()
+  })
+  if (!liquid) return null
+  return <mesh ref={ref} material={material} renderOrder={ORDER.liquid} visible={false} />
+}
+
+const worldUp = new Vector3(0, 1, 0)
+const tmp = new Vector3()
+
+/**
+ * The liquid in a source item. Its geometry fills the inside to the rim and a plane in
+ * world space cuts it at the surface, so the surface stays level when the item tips
+ * (BENCH-ART §7). `fill` is the share of the capacity it holds.
+ */
+export function SourceLiquid({
+  item,
+  liquid,
+  fill,
+  segments,
+}: {
+  item: ItemId
+  liquid: LiquidState
+  fill: number
+  segments: number
+}) {
+  const spec = CATALOG[item]
+  const ref = useRef<Mesh>(null)
+  const gl = useThree((s) => s.gl)
+  const plane = useMemo(() => new Plane(new Vector3(0, -1, 0), 0), [])
+  const level = useMemo(() => levelForVolume(spec, spec.capacityMl * fill), [spec, fill])
+  const geometry = useMemo(() => liquidGeometry(spec, rimY(spec) - 1, segments), [spec, segments])
+  const material = useMemo(() => {
+    const m = makeLiquidMaterial(liquid.rgb, liquid.opacity, liquid.turbidity)
+    m.clippingPlanes = [plane]
+    return m
+  }, [liquid, plane])
+  useEffect(() => {
+    gl.localClippingEnabled = true
+  }, [gl])
+  useEffect(
+    () => () => {
+      material.dispose()
+      geometry?.dispose()
+    },
+    [material, geometry],
+  )
+  useFrame(() => {
+    const mesh = ref.current
+    if (!mesh) return
+    // The surface: the item's axis at the fill height, in world space; keep below it.
+    mesh.updateWorldMatrix(true, false)
+    tmp.set(0, level * MM, 0).applyMatrix4(mesh.matrixWorld)
+    plane.setFromNormalAndCoplanarPoint(worldUp.clone().negate(), tmp)
+  })
+  if (!geometry || spec.capacityMl <= 0) return null
+  return <mesh ref={ref} geometry={geometry} material={material} renderOrder={ORDER.liquid} />
+}
+
+/** Radius of the liquid inside an item at a height, mm (effects stay inside the glass). */
+export const liquidRadiusAt = (item: ItemId, y: number) =>
+  Math.max(0, innerRadiusAt(CATALOG[item], y) - 0.6)
