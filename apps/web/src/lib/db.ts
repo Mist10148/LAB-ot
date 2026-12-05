@@ -46,6 +46,8 @@ export interface OutboxItem {
   rev?: number
   /** Earliest time the next upload may be tried (exponential backoff). */
   nextAttemptAt?: number
+  /** Session the row belongs to (indexed, so sync never scans the whole outbox). */
+  sessionId?: string
 }
 
 /** A lesson made or imported with the lesson builder (P7-16). Local to this device. */
@@ -81,6 +83,22 @@ db.version(3).stores({
   lessons: 'id, updatedAt',
 })
 
+// v4 indexes rows by session/class so the 30 s sync loop reads only what it needs.
+db.version(4)
+  .stores({
+    sessions: 'id, lessonId, status, updatedAt, classId',
+    outbox: 'id, table, createdAt, sessionId',
+    deadletter: 'id, table, createdAt, sessionId',
+  })
+  .upgrade(async (tx) => {
+    const fill = (i: OutboxItem) => {
+      i.sessionId =
+        i.table === 'sessions' ? (i.payload as SessionRecord).id : (i.payload as LabEvent).sessionId
+    }
+    await tx.table<OutboxItem>('outbox').toCollection().modify(fill)
+    await tx.table<OutboxItem>('deadletter').toCollection().modify(fill)
+  })
+
 /** Save an event locally and queue it for sync, atomically. */
 export async function recordEvent(event: LabEvent): Promise<void> {
   await db.transaction('rw', db.events, db.outbox, async () => {
@@ -89,6 +107,7 @@ export async function recordEvent(event: LabEvent): Promise<void> {
       id: event.id,
       table: 'events',
       payload: event,
+      sessionId: event.sessionId,
       createdAt: Date.now(),
       attempts: 0,
       rev: 1,
@@ -106,6 +125,7 @@ export async function saveSession(session: SessionRecord): Promise<void> {
       id,
       table: 'sessions',
       payload: session,
+      sessionId: session.id,
       // Keep the original queue time so the session row is always sent before its events.
       createdAt: prev?.createdAt ?? Date.now(),
       attempts: 0,

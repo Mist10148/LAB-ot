@@ -204,10 +204,9 @@ export async function flushOutbox(): Promise<{ sent: number; failed: number }> {
     const token = data.session?.access_token
     const { role, classId } = useAuth.getState()
     if (!token || role !== 'group' || !classId) return { sent: 0, failed: 0 }
-    const classOf = new Map(
-      (await db.sessions.toArray()).map((s) => [s.id, s.classId ?? null] as const),
-    )
-    const belongs = (i: OutboxItem) => classOf.get(sessionIdOf(i)) === classId
+    // Indexed: only this class's session ids, not every session with its whole state.
+    const inClass = new Set(await db.sessions.where('classId').equals(classId).primaryKeys())
+    const belongs = (i: OutboxItem) => inClass.has(sessionIdOf(i))
 
     const now = Date.now()
     const batch = await db.outbox
@@ -250,7 +249,14 @@ export async function flushOutbox(): Promise<{ sent: number; failed: number }> {
     // score when none of the session's rows are still waiting in the outbox.
     // A session's last events may travel in a later batch than its completed row, so
     // check every session this flush touched.
-    const pending = new Set((await db.outbox.toArray()).map(sessionIdOf))
+    const pending = new Set(
+      (
+        await db.outbox
+          .where('sessionId')
+          .anyOf([...touched])
+          .toArray()
+      ).map(sessionIdOf),
+    )
     const done = (await db.sessions.bulkGet([...touched])).filter(
       (x) => x?.status === 'completed' && !x.demo && !pending.has(x.id),
     )
