@@ -102,6 +102,8 @@ All sizes are real, in millimetres, in **one catalog** (`features/bench/catalog.
 | Erlenmeyer flask | 250 mL flask | Ø 85 base, Ø 34 neck, 140 high | 250 mL |
 | Test tube | 16 × 150 mm | Ø 16, 150 high, round bottom | 25 mL |
 
+**On the printed mat ("mat fit", Job A).** When the camera overlay finds the printed reference mat, the bench is drawn smaller by **one uniform factor** so all of it fits the A4 paper (`features/bench/matFit.ts`). Cups A–E stand exactly on the printed cup circles (positions from `features/print/matLayout.ts`, the single source of truth for the mat), sources stand in a row along the mat's near edge, clear of the corner markers, and the paper replaces the tray. The factor is the smallest one that fits every source of the lesson (so it stays the same from step to step), never below **0.5**: about 56% for red cabbage and 78% for the balloon lesson. The status line says so ("Shown at 56% size to fit the mat"). Volumes, levels and the reaction engine stay in real mL: only the drawing is smaller. The free 3D view, the 2D bench and WebXR stay at real size. **Settings → Graphics → Fit bench to mat** (on by default) turns it off.
+
 **Liquids** sit 0.6 mm inside the inner wall, have a curved meniscus (about 1.5 mm rise at the glass), and their height comes from the tracked volume through the item's inner profile. For example, **50 mL in the cup is about 2 cm deep**. The surface stays level when a container tilts.
 
 ## 8. Materials by preset

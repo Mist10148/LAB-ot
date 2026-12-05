@@ -216,7 +216,7 @@ flowchart LR
 - [x] **P5-01** 3D assets: cup, beaker, dropper, extract jar, liquid sources (calamansi, vinegar, water, baking soda, soap). Low-poly GLB, ≤ 300 KB each, original or CC-licensed (record in CREDITS). *Owner:* DD/FE · *Effort:* L · *Different route: the apparatus is procedural three.js geometry (no GLB files, nothing to license).*
 - [x] **P5-02** Liquid color shader/material that animates between the colors in the lesson's color table. *Owner:* FE · *Effort:* M
 - [x] **P5-03** WebXR scene: enter AR, place the experiment tray with hit-test, and handle session start/end. *Owner:* FE · *Effort:* M · *Depends:* P0-11
-- [x] **P5-04** Marker-mat fallback: anchor the tray to the ArUco mat over the camera feed. *Owner:* FE · *Effort:* M · *Depends:* P0-12 · *`useMatTracking`: worker detection, homography pose and focal length, one-euro smoothing; the tray stands on the mat at real size; "Place by hand" goes back to the manual overlay; e2e with a rendered mat as the fake camera ([spike](spikes/marker.md)).*
+- [x] **P5-04** Marker-mat fallback: anchor the tray to the ArUco mat over the camera feed. *Owner:* FE · *Effort:* M · *Depends:* P0-12 · *`useMatTracking`: worker detection, homography pose and focal length, one-euro smoothing; the tray stands on the mat (drawn smaller to fit the paper since P8-41); "Place by hand" goes back to the manual overlay; e2e with a rendered mat as the fake camera ([spike](spikes/marker.md)).*
 - [x] **P5-05** Plain 3D fallback: R3F canvas with orbit controls and the same interactions. *Owner:* FE · *Effort:* S
 - [x] **P5-06** Interactions: drag the dropper from a source to a cup, play the pour animation, and get the result from the lesson's result table. *Owner:* FE · *Effort:* M · *Depends:* P5-02 · *Different route: tap a source, then tap a cup (easier on small screens).*
 - [x] **P5-07** "Fill the gap" flow: when a required material is missing, offer substitute / add virtual / skip, and place the virtual item next to the real setup. *Owner:* FE · *Effort:* M · *Depends:* P2-11
@@ -328,7 +328,7 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 - [x] **P8-08** Accessibility pass: contrast, focus order, labels, reduced motion, and text size. *Owner:* DD/FE · *Effort:* S · *axe on nine pages (unit) plus colour contrast in e2e; focus-trapped sheets; reduced motion honoured.*
 - [ ] **P8-09** Usability test with 5–8 groups (or volunteer stand-ins), then fix the top issues. *Owner:* CP/DD · *Effort:* M
 - [ ] **P8-10** Security check: no secrets in the bundle, RLS tests, rate limits, and CSP headers. *Owner:* BE · *Effort:* S · *Build secret scan passed in CI; pgTAP RLS tests exist in source, with execution evidence still needed. Per-group AI rate limit and CSP configuration exist.*
-- [ ] **P8-11** Bug bash and fixes. Freeze new features after this. *Owner:* all · *Effort:* M · *Partly done: four code audits found and fixed 140 logged issues ([BUGFIX-LOG](BUGFIX-LOG.md), B-01 to B-123 and C-01 to C-17); a bug bash on real devices is left.*
+- [ ] **P8-11** Bug bash and fixes. Freeze new features after this. *Owner:* all · *Effort:* M · *Partly done: four code audits found and fixed 141 logged issues ([BUGFIX-LOG](BUGFIX-LOG.md), B-01 to B-124 and C-01 to C-17); a bug bash on real devices is left.*
 - [x] **P8-12** WebGL detection: `webgl` (WebGL 2, which three.js needs) and `webglVersion` in the capabilities, shown in Settings. *Owner:* FE · *Effort:* S · *Plan: [bench modes](plans/bench-modes-graphics-ar.md)*
 - [x] **P8-13** Shared bench module and controls so the 2D and 3D benches can't drift. *Owner:* FE · *Effort:* S
 - [x] **P8-14** Interactive 2D bench (SVG): drag-and-tilt pour, tap-to-pour, colour fade, balloon, keyboard parity. *Owner:* FE · *Effort:* M
@@ -359,6 +359,10 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 - [x] **P8-38** 2D animations from engine events, reduced motion respected. *Owner:* FE · *Effort:* S
 - [x] **P8-39** Developer bench gallery, bench screenshots and the visual review loop. *Owner:* FE/DD · *Effort:* M · *`/dev/bench-gallery` (dev builds only), `screenshots.mjs --bench`; 8 rounds for the 3D bench, 3 for 2D, 7 for the gallery ([BENCH-ART §12](BENCH-ART.md#12-checks-and-results)).*
 - [x] **P8-40** Visual-regression snapshots and frame-rate checks on Low. *Owner:* FE · *Effort:* S · *`npm run test:visual`: 12 gallery snapshots; Low 47 fps with the CPU slowed 4× (local, not CI).*
+
+**Bench follow-ups (December 2026)**
+
+- [x] **P8-41** Mat fit: on the printed mat the bench is drawn smaller by one uniform factor (≥ 0.5) so the cups stand on the printed circles and the sources along the near edge; "Shown at N% size to fit the mat"; Settings → Graphics → Fit bench to mat. *Owner:* FE · *Effort:* M · *`matFit.ts` and tests (every lesson with a bench fits, cups within 1 mm, scale ≥ 0.5); `mat.e2e.ts` checks every item is inside the mat in the camera image ([BENCH-ART §7](BENCH-ART.md#7-real-objects)). Real-phone check left: "bench fits the mat at arm's length" ([spike](spikes/marker.md)).*
 
 **Exit criteria**
 

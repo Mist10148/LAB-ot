@@ -23,17 +23,19 @@ Can a phone find a printed ArUco marker in the browser, quickly enough to locate
 | Synthetic photo, mat tilted and off-centre, warm light | Found with all 4 markers; all 5 cups read correctly (`matReader.test.ts`) |
 | Half the mat covered by a hand | Found from the 2 visible markers (`matLayout.test.ts`) |
 | Focal length and pose from a known synthetic camera | Focal length within 1 px; axes within 0.001; position within 1 mm (`pose.test.ts`) |
-| Chrome's fake camera showing a rendered mat (`e2e/fixtures/mat.y4m`) | Overlay anchored within a few frames on phone, tablet and desktop profiles (`e2e/mat.e2e.ts`) |
+| Chrome's fake camera showing a rendered mat (`e2e/fixtures/mat.y4m`) | Overlay anchored within a few frames on phone, tablet and desktop profiles; every item's footprint lies inside the mat's outline in the image (`e2e/mat.e2e.ts`) |
+| Mat fit for every lesson with a bench | Fits the A4 page, cups within 1 mm of their circles, scale ≥ 0.5, no overlaps, sources clear of the markers (`matFit.test.ts`) |
 
 ## Decisions
 
 - **One dictionary everywhere**, with distinct IDs per printout, so the mat and the Paper Mode sheet can never be mistaken for each other.
 - **The mat is the camera frame.** Its regions are the lesson's guide regions times A4. Filling the frame with the mat makes the fixed guide boxes line up even without markers; with markers, the reading is exact at any framing.
-- **Real size wins over fitting the mat.** The anchored tray stands at real size, so a five-cup bench (about 73 cm) is wider than the A4 mat. Students hold the phone back to see all of it.
+- **The bench fits the mat.** At real size a five-cup bench is about 73 cm wide, far wider than the A4 mat. On the mat the whole bench is drawn smaller by one uniform factor (never below half size) so the cups stand on the printed circles and the sources stand along the near edge ("mat fit", [BENCH-ART §7](../BENCH-ART.md#7-real-objects)). Volumes stay in real mL. The free 3D view, the 2D bench and WebXR stay at real size, and **Settings → Graphics → Fit bench to mat** turns it off.
 
 ## Left for the team (real phones)
 
 - [ ] Print the mat at 100% on A4, place it on a desk, and check that "Read colours" says "Mat found" at 30–60 cm under classroom light.
 - [ ] Camera overlay: "On the printed mat" appears within a second, and the tray stays put while the phone moves slowly.
+- [ ] The bench fits the mat at arm's length: all five cups stand on their printed circles and every bottle is on the paper, with the phone held normally (about 40 cm away).
 - [ ] Measure detection time per frame in the worker on the demo phone (target under 60 ms at 640 px).
 - [ ] Try glossy paper and a phone in landscape: does glare on the markers stop detection?
