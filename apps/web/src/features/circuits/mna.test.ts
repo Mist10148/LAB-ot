@@ -172,4 +172,29 @@ describe('LED (P7-06)', () => {
     expect(goalMet('closed', 3, parts)).toBe(true)
     expect(goalMet('closed', 3, [cell('c1', 0, 1), led('l', 1, 0)])).toBe(false)
   })
+
+  it('needs more voltage only when the LED is what keeps the loop open (B-113)', () => {
+    // One cell, closed loop: the LED itself is the problem.
+    expect(solve(2, [cell('c', 0, 1), led('l', 1, 0)]).leds[0].needsMore).toBe(true)
+    // Two cells but an open switch: the loop is open, not short of voltage.
+    const open = solve(4, [
+      cell('c1', 0, 1),
+      cell('c2', 1, 2),
+      led('l', 2, 3),
+      sw('s', 3, 0, false),
+    ])
+    expect(open.leds[0]).toMatchObject({ lit: false, needsMore: false })
+    // Lit and backwards LEDs never ask for more.
+    expect(solve(3, [cell('c1', 0, 1), cell('c2', 1, 2), led('l', 2, 0)]).leds[0].needsMore).toBe(
+      false,
+    )
+    expect(solve(3, [cell('c1', 0, 1), cell('c2', 1, 2), led('l', 0, 2)]).leds[0].needsMore).toBe(
+      false,
+    )
+  })
+
+  it('counts an LED for the "open" goal (B-113)', () => {
+    const parts = [cell('c1', 0, 1), cell('c2', 1, 2), led('l', 2, 3), sw('s', 3, 0, false)]
+    expect(goalMet('open', 4, parts)).toBe(true)
+  })
 })

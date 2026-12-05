@@ -60,6 +60,11 @@ export interface LedState {
   reversed: boolean
   /** More current than a real LED takes without a resistor. */
   overdriven: boolean
+  /**
+   * Off, the right way round, in a loop that is otherwise closed: the cells can't push
+   * past the LED's 1.8 V. False when the loop is open somewhere else (B-113).
+   */
+  needsMore: boolean
 }
 
 export interface Solution {
@@ -131,13 +136,17 @@ export function solve(nodes: number, parts: readonly Part[]): Solution {
     })
   const ledStates = leds.map((l) => {
     const a = on.has(l.id) ? Math.max(0, amps[l.id] ?? 0) : 0
-    return {
-      id: l.id,
-      amps: a,
-      lit: a >= LED_LIT_AMPS,
-      reversed: v(l.b) - v(l.a) > 0.5,
-      overdriven: a > LED_MAX_AMPS,
+    const lit = a >= LED_LIT_AMPS
+    const reversed = v(l.b) - v(l.a) > 0.5
+    // Would current flow if this LED were a plain wire? Only then is it the LED itself
+    // that stops the loop.
+    let needsMore = false
+    if (!lit && !reversed) {
+      const wired = parts.map((p) => (p === l ? { ...p, kind: 'wire' as const } : p))
+      const loop = solveWith(nodes, wired, on)
+      needsMore = (loop.amps[l.id] ?? 0) > 1e-4
     }
+    return { id: l.id, amps: a, lit, reversed, overdriven: a > LED_MAX_AMPS, needsMore }
   })
   return {
     amps,
@@ -253,11 +262,13 @@ export function goalMet(goal: CircuitGoal, nodes: number, parts: readonly Part[]
       // A glowing bulb or LED both show a closed loop.
       return !s.short && (lit.length > 0 || s.leds.some((l) => l.lit))
     case 'open': {
-      // A switch is open, nothing glows, and closing it would light a bulb.
+      // A switch is open, nothing glows, and closing it would light a bulb or an LED.
       const open = parts.some((p) => p.kind === 'switch' && !p.closed)
       const closedAll = parts.map((p) => (p.kind === 'switch' ? { ...p, closed: true } : p))
       const s2 = solve(nodes, closedAll)
-      return open && hasCell && lit.length === 0 && !s2.short && s2.bulbs.some((b) => b.lit)
+      const dark = lit.length === 0 && !s.leds.some((l) => l.lit)
+      const wouldGlow = s2.bulbs.some((b) => b.lit) || s2.leds.some((l) => l.lit)
+      return open && hasCell && dark && !s2.short && wouldGlow
     }
     case 'test': {
       // A test material sits in the loop: swapping it for a wire would light a bulb.

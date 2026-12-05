@@ -100,7 +100,7 @@ export function CircuitBuilder({
     ? t('circuit.ledBackwards')
     : sol.leds.some((l) => l.overdriven)
       ? t('circuit.ledTooMuch')
-      : sol.leds.length && !sol.leds.some((l) => l.lit) && list.some((p) => p.kind === 'cell')
+      : sol.leds.some((l) => l.needsMore)
         ? t('circuit.ledNeedsMore')
         : null
   const status = sol.short
