@@ -7,14 +7,21 @@ export function Segmented<T extends string | number>({
   value,
   onChange,
   className,
+  'aria-labelledby': labelledBy,
+  'aria-label': label,
 }: {
   options: readonly { value: T; label: ReactNode }[]
   value: T
   onChange: (v: T) => void
   className?: string
+  'aria-labelledby'?: string
+  'aria-label'?: string
 }) {
   return (
     <div
+      role={labelledBy || label ? 'group' : undefined}
+      aria-labelledby={labelledBy}
+      aria-label={label}
       className={cn('grid gap-1 rounded-2xl bg-surface-2 p-1', className)}
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
     >

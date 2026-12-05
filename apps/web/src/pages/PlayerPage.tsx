@@ -27,7 +27,8 @@ import { SelfReport } from '@/features/lesson/components/SelfReport'
 import { StepCard } from '@/features/lesson/components/StepCard'
 import { usePlayer, withManual } from '@/features/lesson/usePlayer'
 import { cameraCanRuleOut, resolveMaterials } from '@/features/rules/engine'
-import type { BenchCup } from '@/features/virtual/VirtualBench'
+import { Bench } from '@/features/virtual/Bench'
+import type { BenchCup } from '@/features/virtual/bench-shared'
 import { RoleChip } from '@/features/challenge/RoleChip'
 import { flags } from '@/lib/flags'
 import { useClassroom } from '@/features/classroom/store'
@@ -35,15 +36,11 @@ import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 
 // three.js + WebXR (~1 MB) load only when a step shows the virtual bench (P8-07).
-// Both go through lazyRetry: after a deploy the old chunk is gone and a plain lazy() crashes (B-96).
+// Through lazyRetry: after a deploy the old chunk is gone and a plain lazy() crashes (B-96).
+// The 3D bench is lazy inside features/virtual/Bench (P8-07).
 const CircuitBuilder = lazy(
   lazyRetry(() =>
     import('@/features/circuits/CircuitBuilder').then((m) => ({ default: m.CircuitBuilder })),
-  ),
-)
-const VirtualBench = lazy(
-  lazyRetry(() =>
-    import('@/features/virtual/VirtualBench').then((m) => ({ default: m.VirtualBench })),
   ),
 )
 
@@ -389,7 +386,7 @@ export function PlayerPage() {
                     }}
                   />
                 ) : (
-                  <VirtualBench
+                  <Bench
                     stepId={step.id}
                     cups={cups}
                     sources={sources}

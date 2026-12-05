@@ -29,7 +29,7 @@ import { useCapabilities } from '@/lib/capabilities'
 import { flags } from '@/lib/flags'
 import { useCamera } from '@/features/camera/useCamera'
 import { BenchControls } from './BenchControls'
-import { useBenchPour, type BenchCup, type BenchProps } from './bench-shared'
+import { useBenchPour, type BenchCup, type BenchPour, type BenchProps } from './bench-shared'
 
 export type { BenchCup, BenchSource } from './bench-shared'
 
@@ -228,7 +228,10 @@ export function VirtualBench({
   cameraOverlay,
   onCameraOverlayChange,
   cameraAvailable = true,
+  pour: shared,
 }: BenchProps & {
+  /** Pour state from the bench host, shared with the 2D bench. */
+  pour?: BenchPour
   cameraOverlay: boolean
   onCameraOverlayChange: (active: boolean) => void
   /** False while the lesson's own camera is running: a second rear stream fails on many phones. */
@@ -237,7 +240,8 @@ export function VirtualBench({
   const { t } = useTranslation()
   // VITE_FEATURE_WEBXR=false hides AR even on capable phones.
   const webxrAR = useCapabilities((s) => s.webxrAR) && flags.webxr
-  const bench = useBenchPour({ sources, onPour, stepId })
+  const own = useBenchPour({ sources, onPour, stepId })
+  const bench = shared ?? own
   const { pour, lastCup } = bench
   const [arError, setArError] = useState(false)
   const [overlayPosition, setOverlayPosition] = useState({ x: 0, y: 0 })

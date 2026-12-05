@@ -332,7 +332,7 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 - [x] **P8-12** WebGL detection: `webgl` (WebGL 2, which three.js needs) and `webglVersion` in the capabilities, shown in Settings. *Owner:* FE · *Effort:* S · *Plan: [bench modes](plans/bench-modes-graphics-ar.md)*
 - [x] **P8-13** Shared bench module and controls so the 2D and 3D benches can't drift. *Owner:* FE · *Effort:* S
 - [x] **P8-14** Interactive 2D bench (SVG): drag-and-tilt pour, tap-to-pour, colour fade, balloon, keyboard parity. *Owner:* FE · *Effort:* M
-- [ ] **P8-15** Bench view setting (Auto/2D/3D) and a 2D/3D toggle on the bench. *Owner:* FE · *Effort:* S
+- [x] **P8-15** Bench view setting (Auto/2D/3D) and a 2D/3D toggle on the bench. *Owner:* FE · *Effort:* S
 - [ ] **P8-16** Runtime fallback to 2D on render errors, chunk failures, canvas failures and WebGL context loss. *Owner:* FE · *Effort:* S
 - [x] **P8-17** Settings v2: graphics, bench view and interaction mode, with migration. *Owner:* FE · *Effort:* S
 - [x] **P8-18** `resolveGraphics`: Auto tier from the device, stepping down on low frame rate. *Owner:* FE · *Effort:* S
