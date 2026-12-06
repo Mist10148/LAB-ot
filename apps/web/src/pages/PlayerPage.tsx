@@ -41,21 +41,20 @@ import { virtualForMode } from '@/features/lesson/session'
 import { useCapabilities } from '@/lib/capabilities'
 import { cameraCanRuleOut, resolveMaterials } from '@/features/rules/engine'
 import { Bench } from '@/features/virtual/Bench'
+import { benchVessels, capacityOf, knockOver } from '@/features/virtual/benchModel'
 import type {
   BenchEvent,
   BenchSource,
   BenchVessel,
   PourResult,
 } from '@/features/virtual/bench-shared'
-import { CATALOG, type ItemId } from '@/features/bench/catalog'
+import type { ItemId } from '@/features/bench/catalog'
 import { liquidTable } from '@/features/bench/liquids'
-import { retainedMl, type Dir, type Knock } from '@/features/bench/motion'
+import type { Dir, Knock } from '@/features/bench/motion'
 import {
   initialContents,
   pour as pourInto,
   standUp as standUpVessel,
-  tip as tipVessel,
-  totalMl,
   virtualSetup,
   type BenchContents,
 } from '@/features/rules/reactions'
@@ -75,7 +74,6 @@ const CircuitBuilder = lazy(
 )
 
 const CAMERA_CHECKS: Check['type'][] = ['present', 'count', 'absent', 'color_in', 'color_changed']
-const capacityOf = (item: string) => CATALOG[item as ItemId]?.capacityMl ?? 0
 
 export function PlayerPage() {
   const { sessionId = '' } = useParams()
@@ -415,9 +413,7 @@ export function PlayerPage() {
   // keeps on its side (its shape); the rules engine alone spills. A wobble changes nothing.
   function onKnock(vesselId: string, kind: Exclude<Knock, 'none'>, dir: Dir) {
     if (kind !== 'tip' || !benchSetup) return
-    const item = benchSetup.vessels[vesselId]?.item as ItemId | undefined
-    if (!item) return
-    const out = tipVessel(benchNow(), vesselId, dir, (ml) => retainedMl(item, ml))
+    const out = knockOver(benchSetup, benchNow(), vesselId, dir)
     if (!out) return
     benchRef.current = { session: sessionId, contents: out.contents }
     actions.setBench(out.contents)
@@ -438,32 +434,13 @@ export function PlayerPage() {
 
   const contents = benchNow()
   const vessels: BenchVessel[] = benchSetup
-    ? Object.entries(benchSetup.vessels).map(([id, v]) => {
-        const st = contents[id]
-        const region = lesson.colorGuide?.regions.find((r) => r.id === id)
-        const liquid = st?.state ? (liquids.get(st.state) ?? null) : null
-        const item = v.item as ItemId
-        return {
-          id,
-          label: tr(region?.label ?? v.label ?? CATALOG[item].name, locale),
-          item,
-          volumeMl: totalMl(st),
-          capacityMl: CATALOG[item].capacityMl,
-          state: st?.state ?? null,
-          liquid,
-          stateName: liquid ? tr(liquid.name, locale) : null,
-          balloon: v.balloon ? { inflated: !!st?.inflated } : undefined,
-          tipped: st?.tipped
-            ? {
-                dir: st.tipped.dir,
-                spilledMl: st.tipped.spilledMl,
-                spill: st.tipped.before.state
-                  ? (liquids.get(st.tipped.before.state) ?? null)
-                  : null,
-              }
-            : null,
-        }
-      })
+    ? benchVessels(
+        benchSetup,
+        contents,
+        liquids,
+        locale,
+        (id) => lesson.colorGuide?.regions.find((r) => r.id === id)?.label,
+      )
     : []
   const sources: BenchSource[] = stepMaterials
     .filter((m) => {

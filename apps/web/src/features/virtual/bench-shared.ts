@@ -43,7 +43,8 @@ export interface BenchSource {
 }
 
 /** Why a pour did not happen (BENCH-ART §9). */
-export type PourRefusal = 'full' | 'tipped' | 'unknown_source' | 'unknown_vessel'
+/** `blocked`: the sandbox's hazard gate stopped it and shows its own stop card. */
+export type PourRefusal = 'full' | 'tipped' | 'unknown_source' | 'unknown_vessel' | 'blocked'
 export type PourResult = { ok: true } | { ok: false; reason: PourRefusal }
 
 /** The last thing the engine did, for the benches to animate. `seq` changes every pour. */
