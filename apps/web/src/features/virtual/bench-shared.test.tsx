@@ -105,9 +105,7 @@ describe('BenchControls', () => {
 describe('pour state fixes', () => {
   it('a refused pour does not mark the cup as poured into (B-144)', () => {
     const onPour = vi.fn(() => ({ ok: false as const, reason: 'full' as const }))
-    const { result } = renderHook(() =>
-      useBenchPour({ vessels, sources, onPour, stepId: 's1', t }),
-    )
+    const { result } = renderHook(() => useBenchPour({ vessels, sources, onPour, stepId: 's1', t }))
     act(() => result.current.pour('A'))
     expect(result.current.lastCup).toBeNull()
     expect(result.current.notice).toBe('Cup A is full')
