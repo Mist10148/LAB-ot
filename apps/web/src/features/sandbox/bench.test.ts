@@ -96,3 +96,22 @@ describe('sandbox bench state (P8-67)', () => {
     expect(s.log.length).toBeLessThanOrEqual(MAX_LOG)
   })
 })
+
+describe('real-lab start and the table', () => {
+  it('starts the Real lab with cups A to D and an empty log', async () => {
+    const { startSandbox, sawOnTable } = await import('./bench')
+    const s = startSandbox('real')
+    expect(Object.values(s.vessels).map((v) => v.label?.en)).toEqual([
+      'Clear plastic cup A',
+      'Clear plastic cup B',
+      'Clear plastic cup C',
+      'Clear plastic cup D',
+    ])
+    expect(s.log).toEqual([])
+    expect(startSandbox('virtual').vessels).toEqual({})
+    const seen = sawOnTable(s, ['vinegar', 'vinegar', 'red_cabbage'])
+    expect(seen.explored).toEqual(['vinegar', 'red_cabbage'])
+    expect(seen.log.map((a) => a.kind)).toEqual(['scan', 'scan'])
+    expect(sawOnTable(seen, ['vinegar'])).toBe(seen)
+  })
+})

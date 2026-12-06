@@ -63,6 +63,29 @@ export function emptySandbox(kind: SandboxKind): SandboxState {
   }
 }
 
+/**
+ * A new sandbox. The Real lab starts with four cups (A to D) for the group to report
+ * into, since its bench is the group's own table; the others start empty.
+ */
+export function startSandbox(kind: SandboxKind, now = Date.now()): SandboxState {
+  let s = emptySandbox(kind)
+  if (kind === 'real') for (let i = 0; i < 4; i++) s = addVessel(s, 'cup', false, now) ?? s
+  return { ...s, log: [] }
+}
+
+/** The group's table changed: newly seen materials count as explored (logged once). */
+export function sawOnTable(s: SandboxState, ids: Iterable<string>, now = Date.now()): SandboxState {
+  let next = s
+  for (const id of ids)
+    if (!next.explored.includes(id))
+      next = {
+        ...next,
+        explored: [...next.explored, id],
+        log: [...next.log, { t: now, kind: 'scan' as const, id }].slice(-MAX_LOG),
+      }
+  return next
+}
+
 const logged = (s: SandboxState, a: Omit<SandboxAction, 't'>, now: number): SandboxAction[] =>
   [...s.log, { ...a, t: now }].slice(-MAX_LOG)
 

@@ -5,7 +5,7 @@
  * Guide only offers help once it can tell what they are trying to do.
  * Routed only when VITE_FEATURE_SANDBOX is on.
  */
-import { useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ChevronLeft, Trash2, X } from 'lucide-react'
@@ -22,7 +22,8 @@ import {
   addSource,
   addVessel,
   clearBench,
-  emptySandbox,
+  sawOnTable,
+  startSandbox,
   knockSandbox,
   pourSandbox,
   removeItem,
@@ -35,7 +36,11 @@ import { MaterialCardSheet } from '@/features/sandbox/MaterialCardSheet'
 import { adultAccess, SANDBOX_ADULT_KEY } from '@/features/sandbox/safety'
 import { cardIdOf, SandboxShelf } from '@/features/sandbox/SandboxShelf'
 import type { ShelfEntry } from '@/features/sandbox/shelf'
+import { RealReporter } from '@/features/sandbox/RealReporter'
+import { hazardLiquid } from '@/features/sandbox/table'
+import { useFinderStore } from '@/features/finder/store'
 import { StopCard } from '@/features/sandbox/StopCard'
+import { TableScan } from '@/features/sandbox/TableScan'
 import { Bench } from '@/features/virtual/Bench'
 import { benchVessels } from '@/features/virtual/benchModel'
 import type { BenchEvent, BenchSource, PourResult } from '@/features/virtual/bench-shared'
@@ -57,7 +62,9 @@ function SandboxLab({ kind }: { kind: SandboxKind }) {
   const locale = useSettings((s) => s.locale)
   const teacherSupervision = useSettings((s) => s.teacherSupervision)
   const classId = useAuth((s) => s.classId)
-  const [state, setState] = useState<SandboxState>(() => emptySandbox(kind))
+  const [state, setState] = useState<SandboxState>(() => startSandbox(kind))
+  const [have, setHave] = useState<ReadonlySet<string>>(() => new Set())
+  const nearby = useFinderStore((s) => s.nearby)
   const [adult, setAdult] = useState<AdultAnswer | null>(() => savedAdultAnswer(SANDBOX_ADULT_KEY))
   const [card, setCard] = useState<string | null>(null)
   const [stop, setStop] = useState<{ warning?: ComboWarning; keepAlone?: boolean } | null>(null)
@@ -72,6 +79,16 @@ function SandboxLab({ kind }: { kind: SandboxKind }) {
     latest.current = next
     setState(next)
   }
+
+  // What the group has on its table (Real lab and Mixed) counts as explored.
+  const onHave = useCallback((ids: ReadonlySet<string>) => {
+    setHave(ids)
+    const next = sawOnTable(latest.current, ids)
+    if (next !== latest.current) {
+      latest.current = next
+      setState(next)
+    }
+  }, [])
 
   const access = adultAccess({ inClass: !!classId, teacherSupervision, answer: adult })
   const blockedReason = (e: ShelfEntry) => {
@@ -142,6 +159,33 @@ function SandboxLab({ kind }: { kind: SandboxKind }) {
     }
   })
   const ready = vessels.length > 0 && sources.length > 0
+  // Liquids the group can report pouring for real: on its table, adult rule respected.
+  const reportable = Object.values(sandboxTable.sources)
+    .filter((src) => !src.hazardId && !!src.materialId && have.has(src.materialId))
+    .filter((src) => access === 'allowed' || !sandboxAdult.has(src.materialId!))
+    .map((src) => src.liquid)
+    // Household chemicals the group says are nearby (Finder safety card): a report of
+    // pouring one gets the stop warning before it is recorded.
+    .concat(nearby.map(hazardLiquid))
+  const reporter = (
+    <RealReporter
+      state={state}
+      table={sandboxTable}
+      liquids={reportable}
+      locale={locale}
+      commit={commit}
+    />
+  )
+  const explored = state.explored.length > 0 && (
+    <p className="text-sm text-ink-muted">
+      {t('sandbox.explored', {
+        list: state.explored
+          .map((id) => tr(cardFor(id)?.name, locale))
+          .filter(Boolean)
+          .join(', '),
+      })}
+    </p>
+  )
 
   return (
     <div className="space-y-5">
@@ -167,83 +211,94 @@ function SandboxLab({ kind }: { kind: SandboxKind }) {
           }}
         />
       )}
-      <div className="grid gap-5 lg:grid-cols-[minmax(18rem,24rem)_1fr]">
-        <Card className="h-fit p-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
-          <SandboxShelf
-            entries={sandboxShelf}
-            locale={locale}
-            onPut={put}
-            onWhat={setCard}
-            blockedReason={blockedReason}
-            onBench={onBench}
-          />
-        </Card>
-        <div className="min-w-0 space-y-4">
-          <StopCard
-            warning={stop?.warning}
-            keepAlone={stop?.keepAlone}
-            blocked
-            locale={locale}
-            onDismiss={() => setStop(null)}
-          />
-          <section aria-labelledby="sandbox-bench-h" className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 id="sandbox-bench-h" className="text-lg font-bold">
-                {t('sandbox.bench')}
-              </h2>
-              {(vessels.length > 0 || sources.length > 0) && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => commit(clearBench(latest.current))}
-                >
-                  <Trash2 className="size-4" aria-hidden /> {t('sandbox.clear')}
-                </Button>
-              )}
-            </div>
-            <BenchItems
-              state={state}
-              liquidName={liquidName}
-              nameOfVessel={nameOfVessel}
-              onRemove={(id) => commit(removeItem(latest.current, id))}
-            />
-            {ready ? (
-              <Bench
-                stepId="sandbox"
-                vessels={vessels}
-                sources={sources}
-                event={event}
-                onPour={onPour}
-                onKnock={onKnock}
-                onStandUp={(v) => commit(standUpSandbox(latest.current, v))}
-                cameraOverlay={overlay}
-                onCameraOverlayChange={setOverlay}
-              />
-            ) : (
-              <p className="rounded-2xl border-2 border-dashed border-line p-6 text-center text-ink-muted">
-                {!vessels.length && !sources.length
-                  ? t('sandbox.emptyBench')
-                  : !vessels.length
-                    ? t('sandbox.needVessel')
-                    : t('sandbox.needSource')}
-              </p>
-            )}
-            <p aria-live="polite" role="status" className="min-h-6 text-sm font-semibold">
-              {notice}
-            </p>
-          </section>
-          {state.explored.length > 0 && (
-            <p className="text-sm text-ink-muted">
-              {t('sandbox.explored', {
-                list: state.explored
-                  .map((id) => tr(cardFor(id)?.name, locale))
-                  .filter(Boolean)
-                  .join(', '),
-              })}
-            </p>
-          )}
+      {kind === 'real' ? (
+        <div className="grid gap-5 lg:grid-cols-[minmax(18rem,26rem)_1fr]">
+          <TableScan locale={locale} title={t('sandbox.realTable')} onHave={onHave} />
+          <Card className="h-fit space-y-4 p-4">
+            {reporter}
+            {explored}
+          </Card>
         </div>
-      </div>
+      ) : (
+        <div className="grid gap-5 lg:grid-cols-[minmax(18rem,24rem)_1fr]">
+          <Card className="h-fit p-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
+            {kind === 'mixed' && (
+              <details open className="mb-4">
+                <summary className="cursor-pointer py-2 font-bold">
+                  {t('sandbox.realTable')}
+                </summary>
+                <TableScan locale={locale} title={t('sandbox.realTable')} onHave={onHave} />
+              </details>
+            )}
+            <SandboxShelf
+              entries={sandboxShelf}
+              locale={locale}
+              onPut={put}
+              onWhat={setCard}
+              blockedReason={blockedReason}
+              onBench={onBench}
+              have={kind === 'mixed' ? have : undefined}
+            />
+          </Card>
+          <div className="min-w-0 space-y-4">
+            <StopCard
+              warning={stop?.warning}
+              keepAlone={stop?.keepAlone}
+              blocked
+              locale={locale}
+              onDismiss={() => setStop(null)}
+            />
+            <section aria-labelledby="sandbox-bench-h" className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="sandbox-bench-h" className="text-lg font-bold">
+                  {t('sandbox.bench')}
+                </h2>
+                {(vessels.length > 0 || sources.length > 0) && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => commit(clearBench(latest.current))}
+                  >
+                    <Trash2 className="size-4" aria-hidden /> {t('sandbox.clear')}
+                  </Button>
+                )}
+              </div>
+              <BenchItems
+                state={state}
+                liquidName={liquidName}
+                nameOfVessel={nameOfVessel}
+                onRemove={(id) => commit(removeItem(latest.current, id))}
+              />
+              {ready ? (
+                <Bench
+                  stepId="sandbox"
+                  vessels={vessels}
+                  sources={sources}
+                  event={event}
+                  onPour={onPour}
+                  onKnock={onKnock}
+                  onStandUp={(v) => commit(standUpSandbox(latest.current, v))}
+                  cameraOverlay={overlay}
+                  onCameraOverlayChange={setOverlay}
+                />
+              ) : (
+                <p className="rounded-2xl border-2 border-dashed border-line p-6 text-center text-ink-muted">
+                  {!vessels.length && !sources.length
+                    ? t('sandbox.emptyBench')
+                    : !vessels.length
+                      ? t('sandbox.needVessel')
+                      : t('sandbox.needSource')}
+                </p>
+              )}
+              <p aria-live="polite" role="status" className="min-h-6 text-sm font-semibold">
+                {notice}
+              </p>
+            </section>
+            {kind === 'mixed' && vessels.length > 0 && reporter}
+            {explored}
+          </div>
+        </div>
+      )}
       <MaterialCardSheet
         card={card ? cardFor(card) : null}
         locale={locale}

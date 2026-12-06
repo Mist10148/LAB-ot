@@ -1038,6 +1038,21 @@
     "start": "Open the sandbox",
     "homeTitle": "Sandbox: free play",
     "homeBody": "Try any material, mix things and see what happens. The AI Lab Guide helps once it sees what you're trying.",
-    "open": "Sandbox"
+    "open": "Sandbox",
+    "realDid": "What did you do?",
+    "realNeedItems": "Scan your table or add your materials by hand first. Then tell LAB-ot what you pour.",
+    "realPoured": "I poured",
+    "realPick": "Choose…",
+    "realInto": "into",
+    "realRecord": "Record it",
+    "realExpect": "From the lesson data, this usually turns {{state}}. What did you see?",
+    "realUnknown": "LAB-ot's lessons don't cover this mix, so it can't say what to expect. What did you see?",
+    "realFirst": "Saved. Pour something else into the same cup to see if it changes.",
+    "realSame": "The same",
+    "realDifferent": "Something else",
+    "realChanged": "Something changed",
+    "realNothing": "Nothing changed",
+    "realHonest": "LAB-ot only names what the camera recognises. It never claims to have seen a colour change: you tell it what you saw.",
+    "realTable": "On your table"
   }
 }

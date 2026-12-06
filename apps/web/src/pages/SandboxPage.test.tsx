@@ -5,6 +5,7 @@ import axe from 'axe-core'
 import '@/i18n'
 import { useCapabilities } from '@/lib/capabilities'
 import { useSettings } from '@/lib/settings'
+import { useFinderStore } from '@/features/finder/store'
 import { SandboxPage } from './SandboxPage'
 
 function renderAt(path: string) {
@@ -66,7 +67,9 @@ describe('Virtual sandbox page (P8-67)', () => {
   it('keeps extract greyed out when no adult is with a student alone', () => {
     renderAt('/sandbox/virtual')
     fireEvent.click(screen.getByRole('button', { name: 'No' }))
-    expect(screen.getByRole('button', { name: 'Put Red cabbage extract on the bench' })).toBeDisabled()
+    expect(
+      screen.getByRole('button', { name: 'Put Red cabbage extract on the bench' }),
+    ).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Put Vinegar on the bench' })).toBeEnabled()
   })
 
@@ -79,5 +82,45 @@ describe('Virtual sandbox page (P8-67)', () => {
   it('says so for an unknown sandbox', () => {
     renderAt('/sandbox/nope')
     expect(screen.getByText(/That sandbox doesn't exist/)).toBeInTheDocument()
+  })
+})
+
+describe('Real-lab sandbox page (P8-69)', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    useFinderStore.setState({ added: [], removed: [], nearby: [] })
+  })
+
+  it('reports pours by hand and says what the lesson data expects, never what it saw', () => {
+    useFinderStore.setState({ added: ['red_cabbage', 'vinegar'] })
+    renderAt('/sandbox/real')
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, an adult is here' }))
+    expect(screen.getByText(/Explored:/)).toHaveTextContent('Red cabbage')
+    const poured = screen.getByRole('combobox', { name: 'I poured' })
+    fireEvent.change(poured, { target: { value: 'cabbage_extract' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Record it' }))
+    // The extract alone is a lesson reaction too: it shows purple.
+    expect(screen.getByText(/this usually turns Purple/i)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'The same' }))
+    fireEvent.change(poured, { target: { value: 'vinegar' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Record it' }))
+    expect(
+      screen.getByText(/From the lesson data, this usually turns Pink-red/i),
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'The same' }))
+    expect(screen.queryByText(/From the lesson data/)).toBeNull()
+    expect(screen.getByText(/never claims to have seen/)).toBeInTheDocument()
+  })
+
+  it('gives a stop warning before a report of bleach going into vinegar', () => {
+    useFinderStore.setState({ added: ['vinegar'], nearby: ['bleach'] })
+    renderAt('/sandbox/real')
+    const poured = screen.getByRole('combobox', { name: 'I poured' })
+    fireEvent.change(poured, { target: { value: 'vinegar' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Record it' }))
+    fireEvent.change(poured, { target: { value: 'hazard_bleach' } })
+    const alerts = screen.getAllByRole('alert')
+    expect(alerts.some((a) => /Stop: never mix these/.test(a.textContent ?? ''))).toBe(true)
+    expect(screen.getByRole('button', { name: 'Record it' })).toBeDisabled()
   })
 })

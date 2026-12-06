@@ -1038,6 +1038,21 @@
     "start": "Buksan ang sandbox",
     "homeTitle": "Sandbox: malayang laro",
     "homeBody": "Subukan ang anumang materyales, maghalo at tingnan ang mangyayari. Tutulong ang AI Lab Guide kapag nakita nito ang sinusubukan mo.",
-    "open": "Sandbox"
+    "open": "Sandbox",
+    "realDid": "Ano ang ginawa ninyo?",
+    "realNeedItems": "I-scan muna ang mesa o idagdag nang mano-mano ang inyong materyales. Saka sabihin sa LAB-ot ang ibinubuhos ninyo.",
+    "realPoured": "Nagbuhos ako ng",
+    "realPick": "Pumili…",
+    "realInto": "sa",
+    "realRecord": "Itala ito",
+    "realExpect": "Ayon sa datos ng aralin, karaniwang nagiging {{state}} ito. Ano ang nakita ninyo?",
+    "realUnknown": "Hindi saklaw ng mga aralin ng LAB-ot ang halong ito, kaya hindi nito masasabi ang aasahan. Ano ang nakita ninyo?",
+    "realFirst": "Naitala. Magbuhos ng iba sa parehong baso para makita kung may magbabago.",
+    "realSame": "Ganoon nga",
+    "realDifferent": "Iba ang nakita namin",
+    "realChanged": "May nagbago",
+    "realNothing": "Walang nagbago",
+    "realHonest": "Ang nakikilala lang ng camera ang pinapangalanan ng LAB-ot. Hindi nito sinasabing nakita nito ang pagbabago ng kulay: kayo ang magsasabi kung ano ang nakita ninyo.",
+    "realTable": "Nasa inyong mesa"
   }
 }
