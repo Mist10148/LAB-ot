@@ -50,10 +50,12 @@ export default defineConfig({
       timeout: 300_000,
     },
     {
-      // A build with Sandbox mode and Paper Mode on, for sandbox.e2e.ts. Both stay off by
-      // default in production until every check passes.
+      // A build with Sandbox mode and Paper Mode on, for the sandbox e2e tests. Both stay off
+      // by default in production until every check passes. `vite build` skips `prebuild`, so
+      // copy the detector runtime and lessons first, as `npm run build` does (a fresh CI
+      // checkout has no public/ort, and the Real-lab scan needs it).
       command:
-        'npx vite build --mode e2e-sandbox --outDir dist-sandbox --emptyOutDir && npx vite preview --outDir dist-sandbox --port 4175 --strictPort --bypass-lock',
+        'node ../../scripts/sync-assets.mjs && npx vite build --mode e2e-sandbox --outDir dist-sandbox --emptyOutDir && npx vite preview --outDir dist-sandbox --port 4175 --strictPort --bypass-lock',
       url: 'http://localhost:4175',
       env: { VITE_FEATURE_SANDBOX: 'true', VITE_FEATURE_PAPER_MODE: 'true' },
       reuseExistingServer: !process.env.CI,
