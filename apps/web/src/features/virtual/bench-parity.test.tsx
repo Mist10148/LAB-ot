@@ -10,7 +10,9 @@ import { Matrix4, PerspectiveCamera, Raycaster, Vector2, Vector3 } from 'three'
 import { CATALOG, itemHeight } from '@/features/bench/catalog'
 import { PourDrag, type PourVia } from '@/features/bench/interaction'
 import { layoutBench } from '@/features/bench/layout'
+import { retainedMl } from '@/features/bench/motion'
 import { rimY } from '@/features/bench/profile'
+import { tip, totalMl, type BenchContents } from '@/features/rules/reactions'
 import { Bench2D, frame2D, toView2D } from './Bench2D'
 import { sources, vessel } from './fixtures.test-utils'
 import { rayToTray } from './scene3d'
@@ -123,12 +125,13 @@ describe('2D and 3D send the same engine calls (P8-29)', () => {
  * over C only wobbles it. 2D through its DOM, 3D through rays and the shared PourDrag.
  */
 type Knocked = [string, string, string]
+type Tip = [string, { x: number; z: number }]
 const KNOCKS = [
   { source: 'vinegar', over: 'A', path: [-160, -100, -40, 20, 80, 140, 200], ms: 10 },
   { source: 'soap', over: 'C', path: [-70, -62, -54, -46, -38, -30, -22], ms: 10 },
 ]
 
-function knock2D(): Knocked[] {
+function knock2D(tips: Tip[] = []): Knocked[] {
   vi.useFakeTimers()
   const calls: Knocked[] = []
   render(
@@ -136,7 +139,10 @@ function knock2D(): Knocked[] {
       vessels={vessels}
       sources={sources}
       onPour={(s, v, via) => void calls.push(['pour', `${s}>${v}`, via])}
-      onKnock={(v, kind) => void calls.push(['knock', v, kind])}
+      onKnock={(v, kind, dir) => {
+        calls.push(['knock', v, kind])
+        if (kind === 'tip') tips.push([v, dir])
+      }}
       stepId="s1"
     />,
   )
@@ -157,7 +163,7 @@ function knock2D(): Knocked[] {
   return calls
 }
 
-function knock3D(): Knocked[] {
+function knock3D(tips: Tip[] = []): Knocked[] {
   vi.useFakeTimers()
   const calls: Knocked[] = []
   const view = fitView(layout, 1.6)
@@ -180,7 +186,10 @@ function knock3D(): Knocked[] {
   drag.knocks = {
     standing: () => vessels.map((v) => ({ ...at(v.id), r: CATALOG[v.item].footprint })),
     radius: (id) => CATALOG[sources.find((s) => s.id === id)!.item!].footprint,
-    onKnock: (v, kind) => void calls.push(['knock', v, kind]),
+    onKnock: (v, kind, dir) => {
+      calls.push(['knock', v, kind])
+      if (kind === 'tip') tips.push([v, dir])
+    },
   }
   const lift = Math.max(...targets.map((t) => rimY(t.spec))) + 30
   const ray = new Raycaster()
@@ -210,5 +219,47 @@ describe('2D and 3D knock the same items over (Job D)', () => {
     expect(knocks).toContainEqual(['knock', 'B', 'tip'])
     expect(knocks).toContainEqual(['knock', 'C', 'wobble'])
     expect(three).toEqual(two)
+  })
+})
+
+/**
+ * The rules engine's outcome (P8-60): the same scripted drag on the simple (Quirky)
+ * backend tips the same vessels and spills the same amounts in 2D and 3D. Real physics
+ * may differ in exact poses, never in what the rules engine is asked.
+ */
+describe('2D and 3D give the rules engine the same outcome (P8-60)', () => {
+  const start: BenchContents = {
+    A: { contents: { water: 60 }, state: 'water' },
+    B: { contents: { water: 40 }, state: 'water' },
+    C: { contents: { water: 20 }, state: 'water' },
+  }
+  /** Applies each tip as the lesson player does (`tipVessel` → `tip`). */
+  function outcome(tips: Tip[]) {
+    let c = start
+    for (const [id, dir] of tips) {
+      const out = tip(c, id, dir, (ml) => retainedMl('cup', ml))
+      if (out) c = out.contents
+    }
+    return Object.fromEntries(
+      Object.entries(c).map(([id, v]) => [
+        id,
+        v.tipped ? { tipped: true, spilledMl: v.tipped.spilledMl, left: totalMl(v) } : null,
+      ]),
+    )
+  }
+
+  it('the same vessels tip and the same liquid spills', () => {
+    const two: Tip[] = []
+    const three: Tip[] = []
+    knock2D(two)
+    knock3D(three)
+    const o2 = outcome(two)
+    expect(o2).toEqual({
+      A: { tipped: true, spilledMl: 60, left: 0 },
+      B: { tipped: true, spilledMl: 40, left: 0 },
+      // The fast drag runs on past B over C too.
+      C: { tipped: true, spilledMl: 20, left: 0 },
+    })
+    expect(outcome(three)).toEqual(o2)
   })
 })
