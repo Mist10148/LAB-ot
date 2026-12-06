@@ -28,7 +28,7 @@ import { StepCard } from '@/features/lesson/components/StepCard'
 import { voiceAllowed } from '@/features/lesson/voice'
 import { usePlayer, withManual, withoutRejected } from '@/features/lesson/usePlayer'
 import { kitStatus, needsKitCheck } from '@/features/lesson/kitGate'
-import { availableModes } from '@/features/lesson/modes'
+import { availableModes, switchTargets } from '@/features/lesson/modes'
 import { useCapabilities } from '@/lib/capabilities'
 import { cameraCanRuleOut, resolveMaterials } from '@/features/rules/engine'
 import { Bench } from '@/features/virtual/Bench'
@@ -226,10 +226,11 @@ export function PlayerPage() {
       progress.manual,
       resolveMaterials(lesson, inventory, materialById, new Set()),
     )
-    const otherModes = availableModes(lesson, {
+    const allowedModes = availableModes(lesson, {
       camera: deviceCamera,
       allowed: assignment?.allowedModes,
-    }).filter((m) => m !== 'full_kit')
+    })
+    const otherModes = switchTargets(mode, allowedModes)
     return (
       <div className="mx-auto max-w-6xl space-y-4 pb-10">
         <div className="flex items-center gap-3">
@@ -264,6 +265,9 @@ export function PlayerPage() {
             onStopScan={() => setKitScan(false)}
             onStart={() => {
               if (actions.finishKitCheck()) setKitScan(false)
+            }}
+            onSwitch={(m) => {
+              if (actions.switchMode(m, allowedModes)) setKitScan(false)
             }}
           />
         </div>

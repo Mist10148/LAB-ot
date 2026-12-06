@@ -98,6 +98,24 @@ export function applyReadings(
   return { colors, previousColors, colorBaselineStep }
 }
 
+/**
+ * Progress after the group switches an open session to another mode (P5-11). Everything
+ * the group did is kept (step, confirmations, rejected camera matches, safety
+ * acknowledgements, predictions, observations, bench). Virtual fills every lesson
+ * material, as a new Virtual session does; leaving Full Kit drops its kit check.
+ */
+export function progressForMode(
+  lesson: Pick<Lesson, 'materials'>,
+  p: PlayerProgress,
+  mode: Mode,
+): PlayerProgress {
+  const next: PlayerProgress = { ...p }
+  if (mode === 'virtual')
+    next.virtual = [...new Set([...p.virtual, ...lesson.materials.map((m) => m.id)])]
+  if (mode !== 'full_kit') delete next.kitReady
+  return next
+}
+
 export async function createSession(
   lesson: Lesson,
   mode: Mode,

@@ -17,6 +17,7 @@ function renderKit(confirmed: string[], otherModes: Mode[] = ['improvised']) {
     onToggle: vi.fn(),
     onAcceptSeen: vi.fn(),
     onStart: vi.fn(),
+    onSwitch: vi.fn(),
   }
   render(
     <MemoryRouter>
@@ -38,23 +39,62 @@ function renderKit(confirmed: string[], otherModes: Mode[] = ['improvised']) {
 }
 
 describe('KitCheck', () => {
-  it('blocks the start and names what is missing, with the quantity', () => {
+  it('blocks the start and names each missing item with its quantity', () => {
     renderKit([])
     expect(screen.getByRole('button', { name: 'Start the lesson' })).toBeDisabled()
     const status = screen.getByRole('status')
     expect(status).toHaveTextContent('Still to confirm:')
-    expect(status).toHaveTextContent(/Two clear cups.*×2/)
-    expect(status).toHaveTextContent(/tick it to confirm it/)
+    expect(status).toHaveTextContent('Clean sand (1 teaspoon): 1 needed, not confirmed yet.')
+    expect(status).toHaveTextContent(/the camera missed it or counted too few, tick it/)
     expect(status).not.toHaveTextContent(/Funnel/) // optional
+    expect(status).not.toHaveTextContent(/virtual/i)
   })
 
-  it('offers only the other modes it is given, linking back to the lesson page', () => {
-    renderKit([], ['improvised'])
-    expect(screen.getByRole('link', { name: 'Switch to Improvised' })).toHaveAttribute(
-      'href',
-      '/lessons/separating-mixtures?mode=improvised',
+  it('says when the camera saw fewer than the lesson needs', () => {
+    render(
+      <MemoryRouter>
+        <KitCheck
+          lesson={lesson}
+          status={kitStatus(lesson, [], { cups: { count: 1, source: 'detected' } })}
+          scanning={false}
+          cameraAvailable
+          otherModes={[]}
+          onToggle={() => {}}
+          onAcceptSeen={() => {}}
+          onScan={() => {}}
+          onStopScan={() => {}}
+          onStart={() => {}}
+          onSwitch={() => {}}
+        />
+      </MemoryRouter>,
     )
-    expect(screen.queryByRole('link', { name: 'Switch to Virtual' })).not.toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent(
+      /Two clear cups.*: 2 needed, but the camera sees only 1\./,
+    )
+  })
+
+  it('offers only the modes it is given, and switching keeps the session', () => {
+    const h = renderKit([], ['improvised'])
+    expect(
+      screen.getByText(/Switching keeps this lesson and your group’s progress/),
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to Improvised' }))
+    expect(h.onSwitch).toHaveBeenCalledWith('improvised')
+    expect(screen.queryByRole('button', { name: 'Switch to Virtual' })).not.toBeInTheDocument()
+  })
+
+  it('keeps the group at the check with next steps when no other mode is possible', () => {
+    renderKit([], [])
+    expect(screen.queryByRole('button', { name: /Switch to/ })).not.toBeInTheDocument()
+    expect(
+      screen.getByText('There is no other mode you can use for this lesson here.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/ask your teacher about the plan for this lesson/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Open the kit guide' })).toHaveAttribute(
+      'href',
+      '/lessons/separating-mixtures/kit',
+    )
+    expect(screen.getByRole('button', { name: 'Start the lesson' })).toBeDisabled()
   })
 
   it('confirms by checklist tick or by accepting the camera suggestion', () => {
@@ -69,7 +109,7 @@ describe('KitCheck', () => {
   it('lets the group start once every needed item is confirmed', () => {
     const h = renderKit(required)
     expect(screen.getByText(/Every needed item is confirmed/)).toBeInTheDocument()
-    expect(screen.queryByText(/Switch to/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Switch to/ })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Start the lesson' }))
     expect(h.onStart).toHaveBeenCalledTimes(1)
   })

@@ -57,11 +57,7 @@ export function LessonStartPage() {
   const assignment = useAssignment(lesson?.id)
   const classId = useAuth((s) => s.classId)
   const fromFinder = params.get('tier')
-  // ?mode= comes from the Full Kit check's "choose another mode" (P5-10).
-  const askedMode = params.get('mode') as Mode | null
-  const [picked, setPicked] = useState<Mode | null>(
-    askedMode ?? (fromFinder === 'virtual' ? 'virtual' : null),
-  )
+  const [picked, setPicked] = useState<Mode | null>(fromFinder === 'virtual' ? 'virtual' : null)
   const [busy, setBusy] = useState(false)
   const [startError, setStartError] = useState(false)
   const [adult, setAdult] = useState<AdultAnswer | null>(() => savedAdultAnswer(lessonId))

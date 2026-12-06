@@ -25,19 +25,22 @@ export function KitCheck({
   onScan,
   onStopScan,
   onStart,
+  onSwitch,
 }: {
   lesson: Lesson
   status: KitStatus
   scanning: boolean
   /** This device can use a camera (the scan is offered only then). */
   cameraAvailable: boolean
-  /** Other modes the group may switch to (lesson support, teacher assignment, device). */
+  /** Modes this session may continue in (lesson support, teacher assignment, device). */
   otherModes: Mode[]
   onToggle: (id: string, confirmed: boolean) => void
   onAcceptSeen: (id: string) => void
   onScan: () => void
   onStopScan: () => void
   onStart: () => void
+  /** Continue this session in another mode, keeping its progress (P5-11). */
+  onSwitch: (mode: Mode) => void
 }) {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
@@ -143,7 +146,13 @@ export function KitCheck({
             <ul className="list-disc space-y-0.5 pl-5">
               {status.missing.map((i) => (
                 <li key={i.id}>
-                  {nameOf(i.id)} ({t('kitCheck.qty', { n: i.quantity })})
+                  {i.seen > 0 && i.seen < i.quantity
+                    ? t('kitCheck.missingShort', {
+                        item: nameOf(i.id),
+                        n: i.quantity,
+                        seen: i.seen,
+                      })
+                    : t('kitCheck.missingItem', { item: nameOf(i.id), n: i.quantity })}
                 </li>
               ))}
             </ul>
@@ -152,20 +161,32 @@ export function KitCheck({
         )}
       </div>
 
-      {!status.ready && otherModes.length > 0 && (
+      {!status.ready && (
         <div className="space-y-2 rounded-2xl bg-surface-2 p-3">
-          <p className="text-sm font-semibold">{t('kitCheck.otherModes')}</p>
-          <div className="flex flex-wrap gap-2">
-            {otherModes.map((m) => (
+          {otherModes.length > 0 ? (
+            <>
+              <p className="text-sm font-semibold">{t('kitCheck.otherModes')}</p>
+              <p className="text-sm">{t('kitCheck.switchKeeps')}</p>
+              <div className="flex flex-wrap gap-2">
+                {otherModes.map((m) => (
+                  <Button key={m} variant="outline" size="sm" onClick={() => onSwitch(m)}>
+                    {t('kitCheck.switchTo', { mode: t(`lessons.mode_${m}`) })}
+                  </Button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="text-sm font-semibold">{t('kitCheck.noOtherMode')}</p>
+              <p className="text-sm">{t('kitCheck.noOtherModeHelp')}</p>
               <Link
-                key={m}
-                to={`/lessons/${lesson.id}?mode=${m}`}
-                className="inline-flex min-h-10 items-center rounded-2xl border-2 border-line px-3 text-sm font-semibold hover:bg-surface"
+                to={`/lessons/${lesson.id}/kit`}
+                className="inline-block text-sm font-semibold text-accent-ink underline"
               >
-                {t('kitCheck.switchTo', { mode: t(`lessons.mode_${m}`) })}
+                {t('kitCheck.kitGuide')}
               </Link>
-            ))}
-          </div>
+            </>
+          )}
         </div>
       )}
 

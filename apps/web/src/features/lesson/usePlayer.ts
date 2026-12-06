@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { flattenSteps, getLesson, materialById, useLessonsVersion } from '@/content'
-import type { Lesson, Step } from '@/content/types'
+import type { Lesson, Mode, Step } from '@/content/types'
 import { makeEvent, type EventType } from '@/features/assessment/events'
 import { predictionCorrect, reflectionCorrect, scoreSession } from '@/features/assessment/scoring'
 import type { Inventory } from '@/features/finder/inventory'
@@ -18,7 +18,14 @@ import {
 } from '@/features/rules/engine'
 import { db, recordEvent, saveSession, type SessionRecord } from '@/lib/db'
 import { kitStatus } from './kitGate'
-import { applyReadings, emptyProgress, loadSession, type PlayerProgress } from './session'
+import { switchTargets } from './modes'
+import {
+  applyReadings,
+  emptyProgress,
+  loadSession,
+  progressForMode,
+  type PlayerProgress,
+} from './session'
 import type { BenchContents } from '@/features/rules/reactions'
 
 export interface CheckInputs {
@@ -243,6 +250,22 @@ export function usePlayer(sessionId: string) {
       update((p) => ({ ...p, manual: p.manual.filter((m) => m !== materialId) }))
     },
     [update],
+  )
+
+  /**
+   * Continue this session in another mode without restarting (P5-11). `allowed` is what
+   * the lesson, the device and the teacher's assignment permit; anything else is refused.
+   * The session id, its start event and the group's progress stay as they are.
+   */
+  const switchMode = useCallback(
+    (to: Mode, allowed: readonly Mode[]): boolean => {
+      const s = sessionRef.current
+      if (!s || !lesson || !switchTargets(s.mode, allowed).includes(to)) return false
+      if (!lesson.modes.includes(to)) return false
+      update((p) => progressForMode(lesson, p, to), { mode: to })
+      return true
+    },
+    [lesson, update],
   )
 
   /** Finish the Full Kit materials check; refused while a required material is unconfirmed. */
@@ -532,6 +555,7 @@ export function usePlayer(sessionId: string) {
       confirmManual,
       unconfirmManual,
       finishKitCheck,
+      switchMode,
       rejectDetection,
       applyVirtualResult,
       setBench,

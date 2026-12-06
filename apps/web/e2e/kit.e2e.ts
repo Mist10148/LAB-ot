@@ -30,7 +30,7 @@ test('Full Kit: the checklist gates the start, then steps run without virtual fi
   await expect(page.getByRole('status').filter({ hasText: 'Still to confirm' })).not.toContainText(
     'Funnel',
   )
-  await expect(page.getByRole('link', { name: 'Switch to Improvised' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Switch to Improvised' })).toBeVisible()
 
   for (const name of [/Two clear cups/, /Clean sand/, /Table salt/, /Clean water/, /cotton cloth/])
     await page.getByRole('checkbox', { name }).check()
@@ -49,16 +49,48 @@ test('Full Kit: the checklist gates the start, then steps run without virtual fi
   await expect(page.getByRole('heading', { name: 'Set up your cups and cloth' })).toBeVisible()
 })
 
-test('Full Kit: "Switch to Improvised" opens the lesson with Improvised chosen', async ({
+test('Full Kit: switching to Improvised keeps the same session and its progress', async ({
   page,
 }) => {
   await open(page, '/lessons/separating-mixtures')
   await page.getByRole('radio', { name: /Full Kit/ }).click()
   await page.getByRole('button', { name: 'Start' }).click()
-  await page.getByRole('link', { name: 'Switch to Improvised' }).click()
-  await expect(page).toHaveURL(/\/lessons\/separating-mixtures\?mode=improvised$/)
-  await expect(page.getByRole('radio', { name: /Improvised/ })).toHaveAttribute(
-    'aria-checked',
-    'true',
+  await expect(page.getByRole('heading', { name: 'Check your kit first' })).toBeVisible()
+  const url = page.url()
+  await page.getByRole('checkbox', { name: /Clean sand/ }).check()
+  await expect(page.getByRole('status').filter({ hasText: 'Still to confirm' })).toContainText(
+    'Two clear cups (Cup A for mixing, Cup B for the filtered water): 2 needed, not confirmed yet.',
   )
+  await page.getByRole('button', { name: 'Switch to Improvised' }).click()
+
+  // Same session, first step, no restart.
+  await expect(page.getByRole('heading', { name: 'Set up your cups and cloth' })).toBeVisible()
+  expect(page.url()).toBe(url)
+  const db = await page.evaluate(
+    () =>
+      new Promise<{ sessions: { mode: string; state: { manual: string[] } }[]; starts: number }>(
+        (resolve, reject) => {
+          const req = indexedDB.open('sinag-lab')
+          req.onerror = () => reject(req.error)
+          req.onsuccess = () => {
+            const tx = req.result.transaction(['sessions', 'events'], 'readonly')
+            const s = tx.objectStore('sessions').getAll()
+            const e = tx.objectStore('events').getAll()
+            tx.oncomplete = () =>
+              resolve({
+                sessions: s.result,
+                starts: e.result.filter((x: { type: string }) => x.type === 'session_started')
+                  .length,
+              })
+          }
+        },
+      ),
+  )
+  expect(db.sessions).toHaveLength(1)
+  expect(db.sessions[0].mode).toBe('improvised')
+  expect(db.sessions[0].state.manual).toContain('sand')
+  expect(db.starts).toBe(1)
+  // Improvised keeps its own options for missing items; the confirmed sand still counts.
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Set up your cups and cloth' })).toBeVisible()
 })

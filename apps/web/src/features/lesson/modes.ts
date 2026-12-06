@@ -13,3 +13,12 @@ export function availableModes(
     (m) => (m === 'virtual' || opts.camera) && (!opts.allowed || opts.allowed.includes(m)),
   )
 }
+
+/**
+ * Modes an open session may switch to (P5-11): another mode the group could start here
+ * (lesson, device and teacher assignment all allow it). Switching into Full Kit is not
+ * offered, because its kit check belongs before the first step.
+ */
+export function switchTargets(current: Mode, available: readonly Mode[]): Mode[] {
+  return available.filter((m) => m !== current && m !== 'full_kit')
+}

@@ -114,10 +114,16 @@
     "acceptSeen": "Oo, mayroon kami nito",
     "ready": "Nakumpirma na ang bawat kailangang item. Puwede na kayong magsimula.",
     "missingTitle": "Kailangan pang kumpirmahin:",
-    "missingHelp": "Kung nasa mesa ninyo ang isang item, lagyan ito ng tsek para kumpirmahin. Hindi bilang ang hula ng camera hangga’t hindi ito kinukumpirma ng grupo.",
-    "otherModes": "May kulang? Puwede kayong pumili ng ibang mode para sa araling ito:",
+    "missingHelp": "Kung nasa mesa ninyo ang isang item pero hindi ito nakita ng camera o kulang ang bilang nito, lagyan ito ng tsek para kayo mismo ang magkumpirma. Hindi bilang ang hula ng camera hangga’t hindi ito kinukumpirma ng grupo.",
+    "otherModes": "May kulang? Puwedeng ituloy ang araling ito sa ibang mode:",
     "switchTo": "Lumipat sa {{mode}}",
-    "start": "Simulan ang aralin"
+    "start": "Simulan ang aralin",
+    "missingItem": "{{item}}: {{n}} ang kailangan, hindi pa nakukumpirma.",
+    "missingShort": "{{item}}: {{n}} ang kailangan, pero {{seen}} lang ang nakikita ng camera.",
+    "switchKeeps": "Mananatili ang araling ito at ang progreso ng grupo: ang mga nakumpirmang item, mga paalala sa kaligtasan, at mga sagot.",
+    "noOtherMode": "Walang ibang mode na magagamit para sa araling ito rito.",
+    "noOtherModeHelp": "Ipunin ang mga kulang na item at lagyan ng tsek, o tanungin ang inyong guro tungkol sa plano para sa araling ito. Nakalista sa kit guide ang kailangan ng aralin.",
+    "kitGuide": "Buksan ang kit guide"
   },
   "stage": {
     "prepare": "Maghanda",
