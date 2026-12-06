@@ -1,11 +1,12 @@
 import 'fake-indexeddb/auto'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import axe from 'axe-core'
 import '@/i18n'
 import { useCapabilities } from '@/lib/capabilities'
 import { useSettings } from '@/lib/settings'
 import { useFinderStore } from '@/features/finder/store'
+import { db } from '@/lib/db'
 import { SandboxPage } from './SandboxPage'
 
 function renderAt(path: string) {
@@ -80,6 +81,14 @@ describe('Virtual sandbox page (P8-67)', () => {
       '/lessons/red-cabbage-ph',
     )
     expect(screen.getByText(/Found: Natural pH indicator/)).toBeInTheDocument()
+    // Saved like a lesson session, with an event per material and the found experiment.
+    await waitFor(async () => {
+      const saved = await db.sessions.where('lessonId').equals('sandbox').toArray()
+      expect(saved.at(-1)?.mode).toBe('virtual')
+      const events = await db.events.where('sessionId').equals(saved.at(-1)!.id).toArray()
+      expect(events.some((e) => e.type === 'sandbox_found')).toBe(true)
+      expect(events.filter((e) => e.type === 'sandbox_explored').length).toBeGreaterThan(1)
+    })
     fireEvent.click(within(guide).getByRole('button', { name: "Don't ask again" }))
     expect(screen.queryByText(/It looks like you're trying/)).toBeNull()
     expect(sessionStorage.getItem('sinag-sandbox-guide-off')).toBe('1')

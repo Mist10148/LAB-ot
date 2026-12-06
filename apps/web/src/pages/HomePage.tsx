@@ -25,7 +25,8 @@ export function HomePage() {
     () => db.sessions.where('status').equals('in_progress').reverse().sortBy('updatedAt'),
     [],
   )
-  const resume = active?.find((s) => !s.demo)
+  // A sandbox session has no lesson to continue: offer the latest lesson instead.
+  const resume = active?.find((s) => !s.demo && !!getLesson(s.lessonId))
   const resumeLesson = resume ? getLesson(resume.lessonId) : undefined
   const progress = useChallenge()
   const next = useMemo(() => nextMission(missions, missionStates(missions, progress)), [progress])

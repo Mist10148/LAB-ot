@@ -21,6 +21,9 @@ export type EventType =
   | 'challenge_fixed'
   | 'minigame_played'
   | 'kit_challenge_solved'
+  /** Sandbox mode (P8-74): a material explored, an experiment the guide recognised. */
+  | 'sandbox_explored'
+  | 'sandbox_found'
 
 export interface LabEvent {
   /** Client-generated UUID (idempotent sync). */

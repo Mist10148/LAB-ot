@@ -43,6 +43,7 @@ import {
 import { guessExperiment, type Guess } from '@/features/sandbox/guess'
 import { freeStep, guideLesson, logLines } from '@/features/sandbox/guide'
 import { SandboxGuide } from '@/features/sandbox/SandboxGuide'
+import { useSandboxSession } from '@/features/sandbox/useSandboxSession'
 import { AiTeacherPanel, nextOfflineHint } from '@/features/ai/AiTeacherPanel'
 import { buildPayload, type TutorTurn } from '@/features/ai/context'
 import { voiceAllowed } from '@/features/lesson/voice'
@@ -119,6 +120,9 @@ function SandboxLab({ kind }: { kind: SandboxKind }) {
     if (!guess || latest.current.found.includes(guess.experimentId)) return
     commit({ ...latest.current, found: [...latest.current.found, guess.experimentId] })
   }, [guess])
+
+  // Saved locally and synced like a lesson session (P8-74).
+  useSandboxSession(state)
 
   const access = adultAccess({ inClass: !!classId, teacherSupervision, answer: adult })
   const blockedReason = (e: ShelfEntry) => {
