@@ -347,7 +347,11 @@
     "result_correct": "tama",
     "result_not_yet": "hindi pa",
     "result_unsafe": "delikado",
-    "result_uncertain": "di sigurado ang camera"
+    "result_uncertain": "di sigurado ang camera",
+    "sandbox": "Sandbox (malayang laro)",
+    "sandboxSummary": "Nasubukan: {{explored}}; natuklasan: {{found}}",
+    "ev_sandbox_explored": "Sumubok ng materyales (sandbox)",
+    "ev_sandbox_found": "Nakilala ng gabay ang isang eksperimento (sandbox)"
   },
   "settings": {
     "title": "Mga setting",

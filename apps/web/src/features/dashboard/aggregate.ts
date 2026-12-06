@@ -124,6 +124,34 @@ export function competencyCoverage(
   return rows.sort((a, b) => b.started - a.started || a.lessonId.localeCompare(b.lessonId))
 }
 
+/**
+ * A group's sandbox session in one line for the teacher (P8-76): "explored: vinegar,
+ * baking soda, red cabbage; found: …", from the synced events of that session. Names
+ * are given by the caller (materials, household chemicals, catalog experiments).
+ */
+export function sandboxSummary(
+  sessionId: string,
+  events: readonly Pick<LabEvent, 'sessionId' | 'type' | 'payload'>[],
+  nameOf: { material: (id: string) => string; experiment: (id: string) => string },
+): { explored: string[]; found: string[] } {
+  const explored: string[] = []
+  const found: string[] = []
+  for (const e of events) {
+    if (e.sessionId !== sessionId) continue
+    const m = e.payload.materialId
+    const x = e.payload.experimentId
+    if (e.type === 'sandbox_explored' && typeof m === 'string') {
+      const name = nameOf.material(m)
+      if (!explored.includes(name)) explored.push(name)
+    }
+    if (e.type === 'sandbox_found' && typeof x === 'string') {
+      const name = nameOf.experiment(x)
+      if (!found.includes(name)) found.push(name)
+    }
+  }
+  return { explored, found }
+}
+
 /** Event types worth showing in a group's timeline (P6-11), in display order of interest. */
 export const TIMELINE_TYPES: ReadonlySet<LabEvent['type']> = new Set([
   'session_started',
@@ -139,6 +167,8 @@ export const TIMELINE_TYPES: ReadonlySet<LabEvent['type']> = new Set([
   'step_completed',
   'session_completed',
   'ai_reported',
+  'sandbox_explored',
+  'sandbox_found',
 ])
 
 /**

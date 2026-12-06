@@ -19,7 +19,14 @@ export interface ClassDashboard {
 const EMPTY: ClassDashboard = { sessions: [], events: [], loading: false, error: null, live: false }
 
 /** Event types the dashboard summarises (common mistakes, most-asked questions). */
-export const DASHBOARD_EVENT_TYPES = ['check_attempt', 'hint_used', 'safety_violation'] as const
+export const DASHBOARD_EVENT_TYPES = [
+  'check_attempt',
+  'hint_used',
+  'safety_violation',
+  // Sandbox mode (P8-76): what a group explored and found in free play.
+  'sandbox_explored',
+  'sandbox_found',
+] as const
 
 /** Upsert a session into a list kept newest-first. */
 export function mergeSession(list: readonly SessionRecord[], s: SessionRecord): SessionRecord[] {

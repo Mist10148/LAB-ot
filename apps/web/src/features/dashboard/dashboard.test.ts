@@ -118,3 +118,25 @@ describe('timeline (P6-11)', () => {
     expect(timelineLabelKey(makeEvent('s', 'hint_used', {}))).toBe('teacher.ev_hint_used')
   })
 })
+
+describe('sandbox summary for the teacher (P8-76)', () => {
+  it('says what a group explored and found, by name, from its synced events', async () => {
+    const { sandboxSummary } = await import('./aggregate')
+    const { buildDemoSandbox } = await import('./demo')
+    const { session, events } = buildDemoSandbox(1)
+    const names: Record<string, string> = {
+      vinegar: 'vinegar',
+      baking_soda: 'baking soda',
+      red_cabbage: 'red cabbage',
+      'red-cabbage-ph': 'acid–base test',
+    }
+    const other = { ...events[0], sessionId: 'someone-else', payload: { materialId: 'sand' } }
+    expect(
+      sandboxSummary(session.id, [...events, events[0], other], {
+        material: (id) => names[id] ?? id,
+        experiment: (id) => names[id] ?? id,
+      }),
+    ).toEqual({ explored: ['vinegar', 'baking soda', 'red cabbage'], found: ['acid–base test'] })
+    expect(session).toMatchObject({ lessonId: 'sandbox', status: 'in_progress', demo: true })
+  })
+})

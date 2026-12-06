@@ -347,7 +347,11 @@
     "result_correct": "correct",
     "result_not_yet": "not yet",
     "result_unsafe": "unsafe",
-    "result_uncertain": "camera unsure"
+    "result_uncertain": "camera unsure",
+    "sandbox": "Sandbox (free play)",
+    "sandboxSummary": "Explored: {{explored}}; found: {{found}}",
+    "ev_sandbox_explored": "Explored a material (sandbox)",
+    "ev_sandbox_found": "The guide recognised an experiment (sandbox)"
   },
   "settings": {
     "title": "Settings",

@@ -19,12 +19,21 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { EmptyState, PageHeader } from '@/components/ui/page'
 import { Sheet } from '@/components/ui/sheet'
-import { flattenSteps, getLesson, lessons, tr } from '@/content'
+import {
+  catalogById,
+  flattenSteps,
+  getLesson,
+  hazardsFile,
+  lessons,
+  materialById,
+  tr,
+} from '@/content'
 import type { LabEvent } from '@/features/assessment/events'
 import {
   classAverages,
   groupStatus,
   mostFailedChecks,
+  sandboxSummary,
   type GroupStatus,
 } from '@/features/dashboard/aggregate'
 import { downloadText, sessionsToCsv } from '@/features/dashboard/csv'
@@ -35,7 +44,7 @@ import { db, type SessionRecord } from '@/lib/db'
 import { isSupabaseConfigured } from '@/lib/supabase'
 import { useAuth } from '@/lib/auth'
 import { TeacherClassroom } from '@/features/classroom/TeacherClassroom'
-import { useClassDashboard } from '@/features/classroom/useClassDashboard'
+import { DASHBOARD_EVENT_TYPES, useClassDashboard } from '@/features/classroom/useClassDashboard'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 
@@ -104,7 +113,7 @@ export function TeacherPage() {
     [] as SessionRecord[],
   )
   const localEvents = useLiveQuery(
-    () => db.events.where('type').anyOf('check_attempt', 'hint_used', 'safety_violation').toArray(),
+    () => db.events.where('type').anyOf(DASHBOARD_EVENT_TYPES).toArray(),
     [],
     [] as LabEvent[],
   )
@@ -226,6 +235,18 @@ export function TeacherPage() {
               {sessions.map((s, i) => {
                 const st = statuses[i]
                 const lesson = getLesson(s.lessonId)
+                const sandbox =
+                  s.lessonId === 'sandbox'
+                    ? sandboxSummary(s.id, events, {
+                        material: (id) =>
+                          tr(
+                            materialById.get(id)?.name ??
+                              hazardsFile.hazards.find((h) => h.id === id)?.name,
+                            locale,
+                          ) || id,
+                        experiment: (id) => tr(catalogById.get(id)?.title, locale) || id,
+                      })
+                    : null
                 const step =
                   lesson && s.currentStepId
                     ? flattenSteps(lesson).find((x) => x.id === s.currentStepId)
@@ -244,9 +265,21 @@ export function TeacherPage() {
                         <Badge tone={STATUS_TONE[st]}>{t(STATUS_KEY[st])}</Badge>
                       </div>
                       <p className="mt-1 line-clamp-2 text-xs text-ink-soft">
-                        {lesson ? tr(lesson.title, locale) : s.lessonId}
+                        {lesson
+                          ? tr(lesson.title, locale)
+                          : sandbox
+                            ? t('teacher.sandbox')
+                            : s.lessonId}
                         {step && ` · ${tr(step.title, locale)}`}
                       </p>
+                      {sandbox && (sandbox.explored.length > 0 || sandbox.found.length > 0) && (
+                        <p className="mt-1 text-xs text-ink-muted">
+                          {t('teacher.sandboxSummary', {
+                            explored: sandbox.explored.join(', ') || '—',
+                            found: sandbox.found.join(', ') || '—',
+                          })}
+                        </p>
+                      )}
                       {s.score && (
                         <p className="mt-2 flex items-center gap-1 text-sm font-semibold text-accent-ink">
                           {s.score.total} / 100 ·

@@ -1,11 +1,5 @@
 import { emptySandbox } from './bench'
-import {
-  isSandboxSession,
-  SANDBOX_MODE,
-  sandboxEvents,
-  sandboxRecord,
-  sandboxSummaryIds,
-} from './session'
+import { isSandboxSession, SANDBOX_MODE, sandboxEvents, sandboxRecord } from './session'
 
 describe('sandbox sessions (P8-74)', () => {
   it('saves as a lesson-like session the server accepts: an existing mode, never completed', () => {
@@ -49,16 +43,5 @@ describe('sandbox sessions (P8-74)', () => {
     expect(
       sandboxEvents('s1', { explored: ['a'], found: ['b'] }, { explored: ['a'], found: ['b'] }),
     ).toEqual([])
-  })
-
-  it('summarises a session from its synced events, each id once', () => {
-    expect(
-      sandboxSummaryIds([
-        { type: 'sandbox_explored', payload: { materialId: 'vinegar' } },
-        { type: 'sandbox_explored', payload: { materialId: 'vinegar' } },
-        { type: 'sandbox_found', payload: { experimentId: 'red-cabbage-ph' } },
-        { type: 'check_attempt', payload: {} },
-      ]),
-    ).toEqual({ explored: ['vinegar'], found: ['red-cabbage-ph'] })
   })
 })

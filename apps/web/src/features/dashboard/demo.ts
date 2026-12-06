@@ -2,6 +2,7 @@
  * Demo data for the teacher dashboard (Demo Day / no backend). Generates plausible
  * group sessions with real event logs scored by the actual scoring module.
  */
+import { flags } from '@/lib/flags'
 import { getLesson } from '@/content'
 import { makeEvent, newId, type EventType, type LabEvent } from '@/features/assessment/events'
 import { scoreSession } from '@/features/assessment/scoring'
@@ -121,9 +122,39 @@ export function buildDemoSession(
   return { session, events }
 }
 
+/** One group in the sandbox (P8-76), so the demo shows what free play looks like. */
+export function buildDemoSandbox(n: number, now = Date.now()) {
+  const id = `demo-sandbox-${n}`
+  const start = now - 12 * 60_000
+  const events = [
+    ...['vinegar', 'baking_soda', 'red_cabbage'].map((materialId) =>
+      makeEvent(id, 'sandbox_explored', { materialId }),
+    ),
+    makeEvent(id, 'sandbox_found', { experimentId: 'red-cabbage-ph' }),
+  ].map((e, i) => ({ ...e, clientTs: start + (i + 1) * 60_000 }))
+  const session: SessionRecord = {
+    id,
+    lessonId: 'sandbox',
+    mode: 'virtual',
+    groupName: 'Grupo Sandbox',
+    classCode: 'DEMO01',
+    status: 'in_progress',
+    currentStepId: null,
+    flag: null,
+    startedAt: start,
+    updatedAt: now - 60_000,
+    completedAt: null,
+    state: null,
+    score: null,
+    demo: true,
+  }
+  return { session, events }
+}
+
 export async function loadDemoData(): Promise<void> {
   await clearDemoData()
   const all = PROFILES.map((p, i) => buildDemoSession(p, i + 1))
+  if (flags.sandbox) all.push(buildDemoSandbox(1))
   await db.transaction('rw', db.sessions, db.events, async () => {
     await db.sessions.bulkPut(all.map((a) => a.session))
     await db.events.bulkPut(all.flatMap((a) => a.events))

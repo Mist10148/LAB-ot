@@ -80,17 +80,3 @@ export function sandboxEvents(
       out.push(makeEvent(sessionId, 'sandbox_found', { experimentId: id }))
   return out
 }
-
-/** The explored and found ids of a session's events, in order, for the teacher. */
-export function sandboxSummaryIds(events: readonly Pick<LabEvent, 'type' | 'payload'>[]) {
-  const explored: string[] = []
-  const found: string[] = []
-  for (const e of events) {
-    const m = e.payload.materialId
-    const x = e.payload.experimentId
-    if (e.type === 'sandbox_explored' && typeof m === 'string' && !explored.includes(m))
-      explored.push(m)
-    if (e.type === 'sandbox_found' && typeof x === 'string' && !found.includes(x)) found.push(x)
-  }
-  return { explored, found }
-}
