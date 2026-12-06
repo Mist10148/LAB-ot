@@ -977,5 +977,19 @@
     "no": "No",
     "yesNote": "Good. The adult steps are marked \"An adult does this step\".",
     "noNote": "Try one of these safe experiments instead:"
+  },
+  "sandbox": {
+    "title": "Sandbox",
+    "cardTitle": "What is {{name}}?",
+    "cardRole": "What it does",
+    "cardFact": "How it is used",
+    "cardHandling": "Handle it safely",
+    "cardNeverMix": "Never mix with",
+    "cardSource": "Source {{source}}",
+    "cardUsedIn": "Used in",
+    "cardLesson": "Guided lesson",
+    "cardNoUses": "No lesson or experiment in LAB-ot uses it yet.",
+    "cardHazard": "Household chemical: never part of an experiment",
+    "needsAdult": "Needs an adult"
   }
 }

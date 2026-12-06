@@ -977,5 +977,19 @@
     "no": "No",
     "yesNote": "Good. The adult steps are marked \"An adult does this step\".",
     "noNote": "Try one of these safe experiments instead:"
+  },
+  "sandbox": {
+    "title": "Sandbox",
+    "cardTitle": "Ano ang {{name}}?",
+    "cardRole": "Ano ang gamit nito",
+    "cardFact": "Paano ito ginagamit",
+    "cardHandling": "Hawakan ito nang ligtas",
+    "cardNeverMix": "Huwag kailanman ihalo sa",
+    "cardSource": "Pinagmulan {{source}}",
+    "cardUsedIn": "Ginagamit sa",
+    "cardLesson": "Gabay na aralin",
+    "cardNoUses": "Wala pang aralin o eksperimento sa LAB-ot na gumagamit nito.",
+    "cardHazard": "Kemikal sa bahay: hindi kailanman bahagi ng eksperimento",
+    "needsAdult": "Kailangan ng nakatatanda"
   }
 }
