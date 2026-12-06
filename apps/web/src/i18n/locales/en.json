@@ -1027,6 +1027,17 @@
     "found": "Found: {{list}}",
     "notFound": "That sandbox doesn't exist. Choose Virtual, Real lab or Mixed.",
     "adultWhy": "Two materials, the cabbage extract and the iodine, need an adult: one is made with hot water and the other is diluted by an adult. Everything else is open.",
-    "youHaveThis": "You have this"
+    "youHaveThis": "You have this",
+    "pickTitle": "Choose your sandbox",
+    "kind_virtual_desc": "Every virtual material on the bench, in 2D or 3D. Pour, mix and knock things over.",
+    "kind_real_desc": "For groups with real materials: scan your table, fix the list, and LAB-ot follows along while you experiment.",
+    "kind_mixed_desc": "Scan the real things you have, and add the rest virtually.",
+    "paperTitle": "Or draw it on paper",
+    "paperBody": "Draw a setup on paper, scan the page, and the bench builds it (Paper Mode preview).",
+    "paperLink": "Paper Mode: {{lesson}}",
+    "start": "Open the sandbox",
+    "homeTitle": "Sandbox: free play",
+    "homeBody": "Try any material, mix things and see what happens. The AI Lab Guide helps once it sees what you're trying.",
+    "open": "Sandbox"
   }
 }

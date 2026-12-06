@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight, Clock, GraduationCap, PencilRuler } from 'lucide-react'
+import { ArrowRight, Clock, FlaskConical, GraduationCap, PencilRuler } from 'lucide-react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Badge } from '@/components/ui/badge'
 import { ButtonLink } from '@/components/ui/button'
@@ -37,11 +37,18 @@ export function LessonsPage() {
         title={t('lessons.title')}
         subtitle={t('lessons.subtitle')}
         actions={
-          flags.lessonBuilder && (
-            <ButtonLink to="/builder" size="sm" variant="ghost">
-              <PencilRuler className="size-4" aria-hidden /> {t('builder.open')}
-            </ButtonLink>
-          )
+          <>
+            {flags.sandbox && (
+              <ButtonLink to="/sandbox" size="sm" variant="outline">
+                <FlaskConical className="size-4" aria-hidden /> {t('sandbox.open')}
+              </ButtonLink>
+            )}
+            {flags.lessonBuilder && (
+              <ButtonLink to="/builder" size="sm" variant="ghost">
+                <PencilRuler className="size-4" aria-hidden /> {t('builder.open')}
+              </ButtonLink>
+            )}
+          </>
         }
       />
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

@@ -57,6 +57,19 @@ const PaperModePage =
         ),
       )
     : () => null
+// Sandbox mode (P8-63–79): compared with the raw env value like Paper Mode, so its pages,
+// shelf data and matcher are dropped from the build while the flag is off.
+const SANDBOX_ON = import.meta.env.VITE_FEATURE_SANDBOX === 'true'
+const SandboxStartPage = SANDBOX_ON
+  ? lazy(
+      lazyRetry(() =>
+        import('@/pages/SandboxStartPage').then((m) => ({ default: m.SandboxStartPage })),
+      ),
+    )
+  : () => null
+const SandboxPage = SANDBOX_ON
+  ? lazy(lazyRetry(() => import('@/pages/SandboxPage').then((m) => ({ default: m.SandboxPage }))))
+  : () => null
 // The bench gallery exists in development builds only (P8-39): the bundler drops it.
 const BenchGalleryPage = import.meta.env.DEV
   ? lazy(() =>
@@ -111,6 +124,12 @@ export const router = createBrowserRouter([
             { path: 'games/:gameId', element: page(<GamesPage />) },
             { path: 'kit', element: page(<KitChallengePage />) },
             { path: 'almanac', element: page(<AlmanacPage />) },
+          ]
+        : []),
+      ...(SANDBOX_ON
+        ? [
+            { path: 'sandbox', element: page(<SandboxStartPage />) },
+            { path: 'sandbox/:kind', element: page(<SandboxPage />) },
           ]
         : []),
       { path: 'teacher', element: page(<TeacherPage />) },

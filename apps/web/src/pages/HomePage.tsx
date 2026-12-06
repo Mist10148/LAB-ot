@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowRight, BookOpen, Play, ScanSearch, Users } from 'lucide-react'
+import { ArrowRight, BookOpen, FlaskConical, Play, ScanSearch, Users } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { ButtonLink } from '@/components/ui/button'
 import { Card, CardText, CardTitle } from '@/components/ui/card'
@@ -57,6 +57,18 @@ export function HomePage() {
             </ButtonLink>
           </div>
         </section>
+
+        {flags.sandbox && (
+          <Card className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <CardTitle>{t('sandbox.homeTitle')}</CardTitle>
+              <CardText>{t('sandbox.homeBody')}</CardText>
+            </div>
+            <ButtonLink to="/sandbox" variant="outline">
+              <FlaskConical className="size-4" aria-hidden /> {t('sandbox.start')}
+            </ButtonLink>
+          </Card>
+        )}
 
         {resume && resumeLesson && (
           <Card className="flex flex-wrap items-center justify-between gap-3">

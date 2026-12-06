@@ -1027,6 +1027,17 @@
     "found": "Natuklasan: {{list}}",
     "notFound": "Walang ganyang sandbox. Pumili ng Virtual, Totoong lab o Halo.",
     "adultWhy": "Dalawang materyales, ang katas ng repolyo at ang iodine, ang kailangan ng nakatatanda: ginagawa ang isa gamit ang mainit na tubig at tinutunaw ng nakatatanda ang isa pa. Bukas ang lahat ng iba pa.",
-    "youHaveThis": "Mayroon ka nito"
+    "youHaveThis": "Mayroon ka nito",
+    "pickTitle": "Piliin ang iyong sandbox",
+    "kind_virtual_desc": "Lahat ng virtual na materyales sa bench, sa 2D o 3D. Magbuhos, maghalo at magpatumba.",
+    "kind_real_desc": "Para sa grupong may totoong materyales: i-scan ang mesa, ayusin ang listahan, at sasabay ang LAB-ot habang nag-eeksperimento kayo.",
+    "kind_mixed_desc": "I-scan ang totoong gamit na mayroon kayo, at idagdag nang virtual ang iba.",
+    "paperTitle": "O iguhit ito sa papel",
+    "paperBody": "Gumuhit ng setup sa papel, i-scan ang pahina, at bubuuin ito ng bench (Paper Mode preview).",
+    "paperLink": "Paper Mode: {{lesson}}",
+    "start": "Buksan ang sandbox",
+    "homeTitle": "Sandbox: malayang laro",
+    "homeBody": "Subukan ang anumang materyales, maghalo at tingnan ang mangyayari. Tutulong ang AI Lab Guide kapag nakita nito ang sinusubukan mo.",
+    "open": "Sandbox"
   }
 }
