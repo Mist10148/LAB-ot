@@ -26,7 +26,7 @@ const put = (page: Page, name: string) =>
 async function pour(page: Page, source: RegExp, cup: string) {
   await page.getByRole('radiogroup').getByRole('radio', { name: source }).first().click()
   await page
-    .getByRole('button', { name: new RegExp(`Pour into Clear plastic cup ${cup}`) })
+    .getByRole('button', { name: new RegExp(`Pour into Cup ${cup}`) })
     .first()
     .click()
 }

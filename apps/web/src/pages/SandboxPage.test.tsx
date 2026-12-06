@@ -38,9 +38,9 @@ describe('Virtual sandbox page (P8-67)', () => {
     expect(await screen.findByTestId('bench-2d')).toBeInTheDocument()
     const sources = screen.getByRole('radiogroup')
     fireEvent.click(within(sources).getByRole('radio', { name: /Red cabbage extract/ }))
-    fireEvent.click(screen.getByRole('button', { name: /Pour into Clear plastic cup A/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Pour into Cup A/ }))
     fireEvent.click(within(sources).getByRole('radio', { name: /Vinegar/ }))
-    fireEvent.click(screen.getByRole('button', { name: /Pour into Clear plastic cup A/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Pour into Cup A/ }))
     expect(screen.getAllByText(/pink-red/i).length).toBeGreaterThan(0)
     const { violations } = await axe.run(container, {
       rules: { 'color-contrast': { enabled: false } },
@@ -61,9 +61,7 @@ describe('Virtual sandbox page (P8-67)', () => {
     await screen.findByTestId('bench-2d')
     const pour = (source: RegExp, cup: string) => {
       fireEvent.click(within(screen.getByRole('radiogroup')).getByRole('radio', { name: source }))
-      fireEvent.click(
-        screen.getByRole('button', { name: new RegExp(`Pour into Clear plastic cup ${cup}`) }),
-      )
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(`Pour into Cup ${cup}`) }))
     }
     pour(/Red cabbage extract/, 'A')
     // One pour is never enough to guess.
@@ -102,9 +100,9 @@ describe('Virtual sandbox page (P8-67)', () => {
     await screen.findByTestId('bench-2d')
     const sources = screen.getByRole('radiogroup')
     fireEvent.click(within(sources).getByRole('radio', { name: /Vinegar/ }))
-    fireEvent.click(screen.getByRole('button', { name: /Pour into Clear plastic cup A/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Pour into Cup A/ }))
     fireEvent.click(within(sources).getByRole('radio', { name: /Bleach/ }))
-    fireEvent.click(screen.getByRole('button', { name: /Pour into Clear plastic cup A/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Pour into Cup A/ }))
     const alert = screen.getByRole('alert')
     expect(alert).toHaveTextContent('Stop: never mix these')
     expect(alert).toHaveTextContent(/chlorine gas/)

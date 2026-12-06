@@ -27,8 +27,8 @@ describe('sandbox bench state (P8-67)', () => {
     let s = emptySandbox('virtual')
     for (let i = 0; i < MAX_VESSELS; i++) s = addVessel(s, 'cup', false)!
     expect(Object.keys(s.vessels)).toHaveLength(MAX_VESSELS)
-    expect(s.vessels.v1.label?.en).toBe('Clear plastic cup A')
-    expect(s.vessels.v2.label?.en).toBe('Clear plastic cup B')
+    expect(s.vessels.v1.label?.en).toBe('Cup A')
+    expect(s.vessels.v2.label?.en).toBe('Cup B')
     expect(addVessel(s, 'cup', false)).toBeNull()
     const withBalloon = addVessel(emptySandbox('virtual'), 'bottle', true)!
     expect(withBalloon.vessels.v1.balloon).toBe(true)
@@ -102,10 +102,10 @@ describe('real-lab start and the table', () => {
     const { startSandbox, sawOnTable } = await import('./bench')
     const s = startSandbox('real')
     expect(Object.values(s.vessels).map((v) => v.label?.en)).toEqual([
-      'Clear plastic cup A',
-      'Clear plastic cup B',
-      'Clear plastic cup C',
-      'Clear plastic cup D',
+      'Cup A',
+      'Cup B',
+      'Cup C',
+      'Cup D',
     ])
     expect(s.log).toEqual([])
     expect(startSandbox('virtual').vessels).toEqual({})

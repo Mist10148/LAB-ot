@@ -74,15 +74,21 @@ export function SandboxShelf({
         const list = shown.filter((e) => e.group === g)
         if (!list.length) return null
         return (
-          <div key={g} className="space-y-1">
-            <h3
+          // Look-only materials are folded until opened or searched: the bench stays near
+          // the top on a phone.
+          <details
+            key={`${g}-${query ? 'q' : ''}`}
+            open={g !== 'materials' || !!query.trim()}
+            className="space-y-1"
+          >
+            <summary
               className={cn(
-                'text-xs font-bold tracking-wider uppercase',
+                'flex min-h-11 cursor-pointer items-center text-xs font-bold tracking-wider uppercase',
                 g === 'household' ? 'text-danger' : 'text-ink-muted',
               )}
             >
-              {t(`sandbox.group_${g}`)}
-            </h3>
+              <h3>{t(`sandbox.group_${g}`)}</h3>
+            </summary>
             <ul className="space-y-1">
               {list.map((e) => {
                 const name = tr(e.name, locale)
@@ -136,7 +142,7 @@ export function SandboxShelf({
                 )
               })}
             </ul>
-          </div>
+          </details>
         )
       })}
     </section>

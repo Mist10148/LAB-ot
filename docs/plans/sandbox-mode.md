@@ -1,6 +1,6 @@
 # Plan: Sandbox mode (free-play lab)
 
-**Status:** being built December 2026, behind `VITE_FEATURE_SANDBOX` (off by default until every check passes) · **Branch:** main · **Tasks:** P8-63 to P8-79
+**Status:** built 7 December 2026 (P8-63 to P8-79), behind `VITE_FEATURE_SANDBOX`, **off by default** until a teacher has reviewed it and it has been tried on a real phone · **Branch:** main · **Tasks:** P8-63 to P8-79
 
 > Related: [PRD](../PRD.md) · [ARCHITECTURE](../ARCHITECTURE.md) · [LESSON-SPEC §16](../LESSON-SPEC.md) · [AI-LAB-GUIDE](../AI-LAB-GUIDE.md) · [PRIVACY-AND-SAFETY](../PRIVACY-AND-SAFETY.md) · [EXPERIMENT-FINDER](../EXPERIMENT-FINDER.md) · [PHASE-TASKS](../PHASE-TASKS.md)
 
@@ -73,11 +73,13 @@ The rules stay the same as everywhere else in LAB-ot:
 - **Matcher (`features/sandbox/guess.ts`):** pure and unit-tested. `guessExperiment(actions, candidates) → { experimentId, confidence, nextStep } | null`.
   - **Candidates:** the 8 lessons and the 27 catalog experiments. Each has its required and optional materials, and lessons also have their reaction ids.
   - **Score:** `0.55 · reactionHit + 0.35 · coverage + 0.10 · depth`.
-    - `reactionHit`: the share of the candidate's reactions that fired.
+    - `reactionHit`: the candidate's different reactions that fired, where three (or all of them, if it has fewer) count as full evidence.
     - `coverage`: the required materials the student touched, divided by the required materials.
     - `depth`: `min(1, pours / 3)`.
+    - A catalog experiment with no guided lesson has no reactions to see: it scores `0.75 · coverage + 0.25 · depth` once at least three of its required materials were touched (otherwise `0.5 · coverage`).
+    - "Touched" means poured, put on the bench (a container counts as its materials), or seen on the table; a removed or blocked item doesn't count.
   - **It suggests only when** confidence ≥ **0.6**, the lead over the next candidate is ≥ **0.15**, and the student has made at least **2 pours**. Otherwise it returns no guess.
-  - **`nextStep`** is the next reaction of that lesson not yet seen, or a missing required material, worded from the lesson data only.
+  - **`nextStep`** is the next reaction of that lesson not yet seen that the shelf can give, or a missing required material the shelf offers, worded from the lesson data only; when every reaction was seen, it points to the guided lesson.
 - **The prompt (`SandboxGuide`):** "It looks like you're testing acids and bases with red cabbage. Want help?" It offers:
   - **Hint** (a prepared hint, or the AI when online);
   - **Next step**;
@@ -107,8 +109,8 @@ The rules stay the same as everywhere else in LAB-ot:
 - **Session:** each sandbox is a local `SessionRecord` with `lessonId: 'sandbox'`. Its mode maps to an existing one (Virtual → `virtual`, Real lab → `full_kit`, Mixed → `improvised`), so the server's mode check is unchanged. Its state is `{ kind, explored, found, log }`. It is saved with `saveSession` and synced like any session.
 - **Events:** `sandbox_explored` and `sandbox_found` go through `recordEvent`. Migration `20261213000000_sandbox_events.sql` adds them to the server's `events.type` check.
 - **LAB-ot points** (`pointsKey`, awarded once):
-  - `sandbox|explore`: once ever, for the first sandbox with 3 or more materials;
-  - `sandbox|found|<id>`: once per experiment found.
+  - `sandbox|explored|<material>`: 2 points, once ever per material;
+  - `sandbox|found|<id>`: 15 points, once ever per experiment found.
 - **Curious scientist medal:** bronze, silver and gold at 1, 3 and 5 different experiments found. Nothing is scored right or wrong.
 - **Teacher dashboard:** the group row shows, for example, "explored: vinegar, baking soda, red cabbage; found: acid–base test".
 
@@ -134,6 +136,16 @@ The rules stay the same as everywhere else in LAB-ot:
   - Real lab with the fake camera (as in `camera.e2e.ts`);
   - Paper Mode entry with its flag on.
 - **Commands:** `npm run typecheck`, `lint`, `test`, `test:e2e`, `test:visual` and `build` in `apps/web`. The chunk sizes are reported below.
+
+## 10b. What building it taught us
+
+- **The engine needed no change.** `pour()` only reads a `LessonVirtual`, so one synthetic setup (every lesson's reactions, prefixed with the lesson id) gives free play the lessons' own results. The data agree: no two lessons define the same mix differently (a test keeps it so).
+- **Two forms of baking soda.** The balloon lesson tips in a powder and the cabbage lesson pours a solution. The shelf offers both, so each lesson's real reaction is reachable; a mix the lessons don't cover (vinegar with the solution) says "Nothing visible happens", and the message adds that the lessons don't cover it, so the bench never claims more than the data.
+- **The matcher's first formula was too strict.** With `reactionHit` as the share of all of a lesson's reactions, the canonical path (extract with vinegar and with baking soda) stayed below 0.6. Three different reactions now count as full evidence; the near-tie and wrong-guess tests keep it from guessing early.
+- **Household chemicals as liquids.** To block bleach + vinegar the bleach has to be on the bench, so household chemicals are display-only liquids: they may go only into an empty cup and are never part of a reaction.
+- **The Real lab can't block.** It reuses the same gate as a stop warning before a report is recorded, and includes the hazards the group marked as nearby on the Finder's safety card.
+- **Shared code instead of copies.** The player's bench mapping became `features/virtual/benchModel.ts`, and the Finder's scan became `useInventoryScan` with `ScanControls` and `InventoryCard`; both pages use them, and the full e2e suite passed after each refactor.
+- **Not built:** colour readings with the camera in the Real lab (the group reports what it saw instead) and voice commands for reporting pours (the AI panel's push-to-talk works). Heating is not offered because no lesson's virtual data defines it.
 
 ## Tasks
 

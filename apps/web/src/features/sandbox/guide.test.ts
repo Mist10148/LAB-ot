@@ -24,7 +24,7 @@ function session() {
 describe('sandbox guide helpers (P8-72, P8-73)', () => {
   it('turns the log into short lines of names and engine results only', () => {
     const lines = logLines(session(), table)
-    expect(lines).toContain('poured Vinegar into Clear plastic cup A → Pink-red')
+    expect(lines).toContain('poured Vinegar into Cup A → Pink-red')
     expect(lines.some((l) => l.startsWith('blocked: Bleach'))).toBe(true)
     expect(lines.every((l) => l.length <= 80)).toBe(true)
   })

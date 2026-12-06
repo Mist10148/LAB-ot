@@ -288,7 +288,7 @@ function SandboxLab({ kind }: { kind: SandboxKind }) {
         </div>
       ) : (
         <div className="grid gap-5 lg:grid-cols-[minmax(18rem,24rem)_1fr]">
-          <Card className="h-fit p-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
+          <Card className="h-fit max-h-[60vh] overflow-y-auto p-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)]">
             {kind === 'mixed' && (
               <details open className="mb-4">
                 <summary className="cursor-pointer py-2 font-bold">

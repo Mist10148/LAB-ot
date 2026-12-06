@@ -51,6 +51,14 @@ export const MAX_VESSELS = 6
 export const MAX_SOURCES = 6
 export const MAX_LOG = 60
 const LETTERS = 'ABCDEFGHIJKL'
+const SHORT_NAME: Partial<Record<ItemId, LStr>> = {
+  cup: { en: 'Cup', fil: 'Baso' },
+  beaker: { en: 'Beaker', fil: 'Beaker' },
+  jar: { en: 'Jar', fil: 'Garapon' },
+  testTube: { en: 'Test tube', fil: 'Test tube' },
+  flask: { en: 'Flask', fil: 'Flask' },
+  bottle: { en: 'Bottle', fil: 'Bote' },
+}
 
 export function emptySandbox(kind: SandboxKind): SandboxState {
   return {
@@ -104,8 +112,9 @@ export function addVessel(
   if (Object.keys(s.vessels).length >= MAX_VESSELS) return null
   const letter = LETTERS[s.nextVessel % LETTERS.length]
   const id = `v${s.nextVessel + 1}`
-  const name = CATALOG[item].name
-  const label: LStr = { en: `${name.en} ${letter}`, fil: `${name.fil} ${letter}` }
+  // Short names keep the bench's labels from overlapping ("Cup A", not "Clear plastic cup A").
+  const name = SHORT_NAME[item] ?? CATALOG[item].name
+  const label: LStr = { en: `${name.en} ${letter}`, fil: `${name.fil ?? name.en} ${letter}` }
   return {
     ...s,
     vessels: { ...s.vessels, [id]: { item, label, ...(balloon ? { balloon: true } : {}) } },
