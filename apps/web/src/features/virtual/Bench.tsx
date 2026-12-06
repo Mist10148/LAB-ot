@@ -58,6 +58,11 @@ export function Bench(props: BenchHostProps) {
   const view = failed ? '2d' : chooseBenchView(benchView, graphics, device)
   const pour = useBenchPour({ ...props, t })
   const { cameraOverlay, onCameraOverlayChange } = props
+  // Effects play once per engine event. A bench that mounts later (back from a step
+  // without a bench, or after switching 2D/3D) must not replay the last one (B-139).
+  const [seen, setSeen] = useState({ view, seq: props.event?.seq ?? 0 })
+  if (seen.view !== view) setSeen({ view, seq: props.event?.seq ?? 0 })
+  const event = props.event && props.event.seq > seen.seq ? props.event : null
 
   // The camera overlay belongs to the 3D bench: leaving 3D turns it off.
   useEffect(() => {
@@ -95,7 +100,7 @@ export function Bench(props: BenchHostProps) {
         )}
       </div>
       {view === '2d' ? (
-        <Bench2D {...props} pour={pour} interaction={interaction} />
+        <Bench2D {...props} event={event} pour={pour} interaction={interaction} />
       ) : (
         <ErrorBoundary fallback={null} onError={fail}>
           <Suspense
@@ -105,7 +110,13 @@ export function Bench(props: BenchHostProps) {
               </div>
             }
           >
-            <VirtualBench {...props} pour={pour} onFailure={fail} interaction={interaction} />
+            <VirtualBench
+              {...props}
+              event={event}
+              pour={pour}
+              onFailure={fail}
+              interaction={interaction}
+            />
           </Suspense>
         </ErrorBoundary>
       )}

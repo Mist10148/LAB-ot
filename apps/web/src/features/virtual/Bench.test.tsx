@@ -37,3 +37,25 @@ describe('Bench view choice (P8-15)', () => {
     expect(useSettings.getState().benchView).toBe('3d')
   })
 })
+
+describe('engine events play once (B-139)', () => {
+  const event = (seq: number) => ({
+    vessel: 'A',
+    source: 'vinegar',
+    addedMl: 10,
+    state: null,
+    volumeMl: 10,
+    effects: [],
+    timing: { delayMs: 0, durationMs: 300, settleMs: 0 },
+    seq,
+  })
+  afterEach(() => useCapabilities.setState({ webgl: true }))
+
+  it('a bench that mounts after a pour does not replay it, and shows the next one', () => {
+    useCapabilities.setState({ webgl: false })
+    const { rerender } = render(<Bench {...props} event={event(3)} />)
+    expect(screen.queryByTestId('pour-stream')).toBeNull()
+    rerender(<Bench {...props} event={event(4)} />)
+    expect(screen.getByTestId('pour-stream')).toBeInTheDocument()
+  })
+})
