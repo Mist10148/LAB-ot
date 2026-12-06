@@ -20,7 +20,7 @@ When you translate a line, replace the placeholder and remove its row here.
 | `player.adultOnly`, `player.adultConfirm`, `adult.*` | Solo mode: adult check |
 | `settings.modelDetail*`, `settings.physics*`, `settings.autoChoseBench`, `settings.checkingDevice`, `settings.retestDevice` | Physics and model detail (P8-49), machine-drafted Filipino |
 | `player.matUnavailable` | Mat tracking error (B-156), drafted Filipino |
-| `sandbox.*` | Sandbox mode (P8-63 to P8-79), drafted Filipino |
+| `sandbox.*`, `challenge.skill_curious*`, `teacher.sandbox*`, `teacher.ev_sandbox_*` | Sandbox mode (P8-63 to P8-79), drafted Filipino |
 
 ## Lessons
 
