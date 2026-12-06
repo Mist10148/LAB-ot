@@ -40,7 +40,11 @@ export interface BenchQuality {
   auto: BenchChoice
 }
 
-export function useBenchQuality(view: '2d' | '3d'): BenchQuality {
+export function useBenchQuality(
+  view: '2d' | '3d',
+  /** False where no bench is shown (Settings): only read what was measured. */
+  check = true,
+): BenchQuality {
   const graphics = useSettings((s) => s.graphics)
   const saved = useSettings((s) => s.deviceCheck)
   const update = useSettings((s) => s.update)
@@ -92,7 +96,7 @@ export function useBenchQuality(view: '2d' | '3d'): BenchQuality {
         choice.detail !== 'low' &&
         !hints.reducedMotion &&
         !(view === '3d' && hints.saveData)))
-  const needPhysics = candidate && measured === undefined
+  const needPhysics = check && candidate && measured === undefined
   useEffect(() => {
     if (!needPhysics) return
     const k = `${engine}:${key}`
@@ -114,7 +118,7 @@ export function useBenchQuality(view: '2d' | '3d'): BenchQuality {
 
   // The render check: Auto detail times the level it would use, once per level.
   const probe =
-    flags.physics && graphics.modelDetail === 'auto' && choice.detail !== 'low'
+    check && flags.physics && graphics.modelDetail === 'auto' && choice.detail !== 'low'
       ? measure?.fps[choice.detail] === undefined
         ? choice.detail
         : null
