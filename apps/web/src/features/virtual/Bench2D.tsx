@@ -20,11 +20,13 @@ import { BALLOON_HEIGHT, layoutBench, type BenchLayout } from '@/features/bench/
 import { liquidTable } from '@/features/bench/liquids'
 import { isMoving, poseAt, type Pose } from '@/features/bench/motion'
 import { levelForVolume, rimY } from '@/features/bench/profile'
+import type { BenchBackend } from '@/lib/graphics'
 import { isTap } from '@/lib/gestures'
 import { usePrefersReducedMotion } from '@/lib/motion'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 import { BenchControls } from './BenchControls'
+import { benchBodies, useBenchPhysics } from './bench-physics'
 import { Item2D, Stream2D, useEased } from './items2d'
 import {
   labelText,
@@ -85,11 +87,14 @@ export function Bench2D({
   pour: shared,
   interaction = 'direct',
   showControls = true,
+  physics = 'simple',
 }: BenchProps & {
   /** Pour state from a parent that switches between 2D and 3D (keeps the chosen source). */
   pour?: BenchPour
   interaction?: Interaction
   showControls?: boolean
+  /** Physics engine (P8-53): 'planck2d' for Realistic, else today's Quirky motion. */
+  physics?: BenchBackend
 }) {
   const { t } = useTranslation()
   const own = useBenchPour({ vessels, sources, onPour, onKnock, onStandUp, stepId, t })
@@ -105,11 +110,25 @@ export function Bench2D({
   const f = useMemo(() => frame2D(layout), [layout])
   const place = useMemo(() => new Map(layout.items.map((i) => [i.id, i])), [layout])
   const row = layout.items.find((i) => i.kind === 'vessel')?.z ?? 0
-  const targets = useMemo<Target[]>(
-    () =>
-      vessels.map((v) => ({ id: v.id, x: place.get(v.id)?.x ?? 0, z: row, spec: CATALOG[v.item] })),
-    [vessels, place, row],
-  )
+  // Real physics (P8-53): the world runs in tray millimetres; the drawing scale is separate.
+  const bodies = useMemo(() => benchBodies(vessels, sources, place), [vessels, sources, place])
+  const kick = useRef<() => void>(() => undefined)
+  const host = useBenchPhysics({
+    kind: physics,
+    bodies,
+    tray: layout.tray,
+    bench,
+    still,
+    onChange: () => kick.current(),
+  })
+  // Rebuilt every render: with real physics a cup that slid is poured into where it
+  // stands now (and the bench redraws every frame while anything moves).
+  const targets: Target[] = vessels.map((v) => ({
+    id: v.id,
+    x: (host.realistic ? host.pose(v.id)?.x : undefined) ?? place.get(v.id)?.x ?? 0,
+    z: row,
+    spec: CATALOG[v.item],
+  }))
   const latest = useRef({ targets, bench, sources, vessels })
   latest.current = { targets, bench, sources, vessels }
   const drag = useMemo(
@@ -124,34 +143,74 @@ export function Bench2D({
   )
   // A pour after the spout rests over a mouth happens between pointer moves: redraw.
   drag.onChange = () => setTick((n) => n + 1)
-  // A fast drag over a standing vessel wobbles or tips it (Job D, motion.ts).
-  drag.knocks = {
-    standing: () =>
-      latest.current.vessels
-        .filter((v) => !v.tipped)
-        .map((v) => ({
-          id: v.id,
-          x: place.get(v.id)?.x ?? 0,
-          z: row,
-          r: CATALOG[v.item].footprint,
-        })),
-    radius: (id) =>
-      CATALOG[latest.current.sources.find((s) => s.id === id)?.item ?? 'bottle'].footprint,
-    onKnock: (id, kind, dir) => {
-      latest.current.bench.knock(id, kind, dir)
-      setTick((n) => n + 1)
-    },
-  }
+  // A fast drag over a standing vessel wobbles or tips it (Job D, motion.ts). With real
+  // physics the contacts decide instead.
+  drag.knocks = host.realistic
+    ? undefined
+    : {
+        standing: () =>
+          latest.current.vessels
+            .filter((v) => !v.tipped)
+            .map((v) => ({
+              id: v.id,
+              x: place.get(v.id)?.x ?? 0,
+              z: row,
+              r: CATALOG[v.item].footprint,
+            })),
+        radius: (id) =>
+          CATALOG[latest.current.sources.find((s) => s.id === id)?.item ?? 'bottle'].footprint,
+        onKnock: (id, kind, dir) => {
+          latest.current.bench.knock(id, kind, dir)
+          setTick((n) => n + 1)
+        },
+      }
   const press = useRef<Press | null>(null)
   const [, setTick] = useState(0)
   const redraw = () => setTick((n) => n + 1)
   useEffect(() => {
     drag.cancel()
+    host.hold(null)
     press.current = null
-  }, [stepId, drag])
+  }, [stepId, drag, host])
+  // The physics loop: steps the world every frame while anything moves, then stops.
+  useEffect(() => {
+    if (!host.realistic) {
+      kick.current = () => undefined
+      return
+    }
+    let raf = 0
+    let running = false
+    let last = 0
+    const loop = (t: number) => {
+      const awake = host.frame(Math.min(100, t - last))
+      last = t
+      setTick((n) => n + 1)
+      if (awake) raf = requestAnimationFrame(loop)
+      else running = false
+    }
+    kick.current = () => {
+      if (running) return
+      running = true
+      last = performance.now()
+      raf = requestAnimationFrame(loop)
+    }
+    kick.current()
+    return () => {
+      cancelAnimationFrame(raf)
+      kick.current = () => undefined
+    }
+  }, [host, host.realistic])
+  /** The held source's kinematic target follows the pointer and tilt (P8-53). */
+  const holdNow = () => {
+    if (!host.realistic) return
+    const id = drag.source
+    const item = id ? (sources.find((s) => s.id === id)?.item ?? 'bottle') : undefined
+    host.hold(id, drag.pose(), item)
+    kick.current()
+  }
   // Redraw every frame while a vessel sways or falls; stop when all are at rest.
   const now = Date.now()
-  const moving = !still && vessels.some((v) => isMoving(bench.motion(v.id), now))
+  const moving = !still && !host.realistic && vessels.some((v) => isMoving(bench.motion(v.id), now))
   useEffect(() => {
     if (!moving) return
     const id = requestAnimationFrame(() => setTick((n) => n + 1))
@@ -204,6 +263,7 @@ export function Bench2D({
     const w = layout.tray.width / 2 + 60
     const at = fromView2D(f, toView(e).x, row)
     drag.move({ x: Math.max(-w, Math.min(w, at.x)), z: row })
+    holdNow()
     redraw()
   }
 
@@ -213,6 +273,8 @@ export function Bench2D({
     e.currentTarget.releasePointerCapture?.(e.pointerId)
     if (p.dragging) drag.end()
     else bench.setSource(p.id)
+    host.hold(null)
+    kick.current()
     press.current = null
     redraw()
   }
@@ -220,7 +282,11 @@ export function Bench2D({
   function onVesselTap(id: string) {
     // A knocked-over vessel stands back up when tapped (Job D), in any mode that acts.
     if (vessels.find((v) => v.id === id)?.tipped) {
-      if (pointerOn) bench.standUp(id)
+      if (pointerOn) {
+        bench.standUp(id)
+        host.standUp(id)
+        kick.current()
+      }
       return
     }
     // Tapping a vessel pours only in Direct mode, as in 3D (B-118).
@@ -284,12 +350,16 @@ export function Bench2D({
           {/* Back row: vessels (pour targets). */}
           {vessels.map((v) => {
             if (!place.get(v.id)) return null
-            const p = vesselSpot(v, place, vessels, layout.tray)
+            const body = host.realistic ? host.pose(v.id) : null
+            const spot = vesselSpot(v, place, vessels, layout.tray)
+            const rest = v.tipped ? { dx: 0, dz: 0 } : host.offset(v.id)
+            const p = body ?? { x: spot.x + rest.dx, y: 0, z: spot.z + rest.dz }
             return (
               <Vessel2D
                 key={v.id}
                 vessel={v}
-                at={toView2D(f, p.x, 0, p.z)}
+                at={toView2D(f, p.x, body?.y ?? 0, p.z)}
+                turn={body ? svgTurn(body.q) : undefined}
                 scale={f.s}
                 target={drag.target === v.id}
                 last={bench.lastCup === v.id}
@@ -321,9 +391,16 @@ export function Bench2D({
             const held = drag.source === s.id ? pose : null
             const item = s.item ?? 'bottle'
             const spec = CATALOG[item]
-            const pivot = itemHeight(spec) / 2
-            const at = held ? toView2D(f, held.x, held.y, row) : toView2D(f, p.x, 0, p.z)
-            const rot = held ? held.tilt * Math.sign(held.dir.x || 1) : 0
+            // With real physics the held item is drawn where the hand's body is (it can be
+            // stopped by a heavy cup), turned about its base.
+            const body = held && host.realistic ? host.pose(s.id) : null
+            const pivot = body ? 0 : itemHeight(spec) / 2
+            const at = body
+              ? toView2D(f, body.x, body.y, row)
+              : held
+                ? toView2D(f, held.x, held.y, row)
+                : toView2D(f, p.x, 0, p.z)
+            const rot = body ? svgTurn(body.q) : held ? held.tilt * Math.sign(held.dir.x || 1) : 0
             const chosen = bench.source === s.id
             return (
               <g
@@ -335,6 +412,8 @@ export function Bench2D({
                 onPointerUp={onSourceUp}
                 onPointerCancel={() => {
                   drag.end()
+                  host.hold(null)
+                  kick.current()
                   press.current = null
                   redraw()
                 }}
@@ -411,6 +490,10 @@ export function Bench2D({
 }
 
 /** A vessel with its liquid, effects, balloon and label pill. */
+/** SVG rotation (degrees, clockwise on screen) of a 2D body's quaternion about z. */
+const svgTurn = (q: readonly [number, number, number, number]) =>
+  (-2 * Math.atan2(q[2], q[3]) * 180) / Math.PI
+
 function Vessel2D({
   vessel,
   at,
@@ -422,9 +505,12 @@ function Vessel2D({
   tappable,
   onTap,
   pose,
+  turn,
 }: {
   /** Wobble or tip (Job D): a lean about the base edge. */
   pose?: Pose
+  /** Real physics (P8-53): the body's turn about its base centre, SVG degrees. */
+  turn?: number
   vessel: BenchVessel
   at: { x: number; y: number }
   scale: number
@@ -458,9 +544,10 @@ function Vessel2D({
   const pillH = state ? 22 : 15
   // The 2D bench is a front view: a lean shows to the left or right, about the base edge
   // on that side (a lean towards or away from the viewer shows to the right).
-  const lean = Math.sign(pose?.dir.x || 1)
-  const tilt = (pose?.tilt ?? 0) * lean
-  const pivotX = lean * spec.outer[0][0] * scale
+  const lean =
+    turn !== undefined ? Math.sign(vessel.tipped?.dir.x || turn || 1) : Math.sign(pose?.dir.x || 1)
+  const tilt = turn ?? (pose?.tilt ?? 0) * lean
+  const pivotX = turn !== undefined ? 0 : lean * spec.outer[0][0] * scale
   return (
     <g
       data-testid={vessel.balloon ? 'balloon-bottle' : `cup-${vessel.id}`}
