@@ -116,10 +116,13 @@ Deno.serve(async (req) => {
     }
 
     // ---- rate limit: reserve the slot first, then count (no race, fails closed)
-    const reserve = async (model: string): Promise<string | Response> => {
+    const reserve = async (
+      model: string,
+      kind: 'tutor' | 'pick' | 'second_opinion' | 'paper_setup',
+    ): Promise<string | Response> => {
       const { data: slot, error: slotErr } = await admin
         .from('ai_usage')
-        .insert({ group_id: user.id, provider: adapter.provider, model, caller, ip_hash: ipHash })
+        .insert({ group_id: user.id, provider: adapter.provider, model, caller, ip_hash: ipHash, kind })
         .select('id')
         .single()
       if (slotErr || !slot) return json(503, { error: 'try again' })
@@ -169,7 +172,7 @@ Deno.serve(async (req) => {
       if (bad) return json(400, { error: bad })
       const model = env('LLM_MODEL')
       if (!model) return json(500, { error: 'server not configured' })
-      const slotId = await reserve(model)
+      const slotId = await reserve(model, 'pick')
       if (slotId instanceof Response) return slotId
       let text = ''
       try {
@@ -209,7 +212,7 @@ Deno.serve(async (req) => {
       if (imageTooLarge(ps.image.base64, MAX_IMAGE_PX)) return json(400, { error: 'image too large' })
       const model = env('LLM_MODEL')
       if (!model) return json(500, { error: 'server not configured' })
-      const slotId = await reserve(model)
+      const slotId = await reserve(model, 'paper_setup')
       if (slotId instanceof Response) return slotId
       let text = ''
       const upstream = new AbortController()
@@ -262,7 +265,7 @@ Deno.serve(async (req) => {
       if (imageTooLarge(so.image.base64, MAX_IMAGE_PX)) return json(400, { error: 'image too large' })
       const model = env('LLM_MODEL')
       if (!model) return json(500, { error: 'server not configured' })
-      const slotId = await reserve(model)
+      const slotId = await reserve(model, 'second_opinion')
       if (slotId instanceof Response) return slotId
       let text = ''
       try {
@@ -308,10 +311,12 @@ Deno.serve(async (req) => {
     if (rung === 2 && escalationModel && mayEscalate(caller)) {
       const needed = payload.hintLevel === 'supportive' ? 1 : payload.hintLevel === 'strict' ? 3 : 2
       const [recent, escalated] = await Promise.all([
+        // Only tutor requests back the claim: picks and second opinions are not hints (B-155).
         admin
           .from('ai_usage')
           .select('id', { count: 'exact', head: true })
           .eq('group_id', user.id)
+          .eq('kind', 'tutor')
           .gte('ts', new Date(Date.now() - 15 * 60_000).toISOString()),
         admin
           .from('ai_usage')
@@ -323,13 +328,27 @@ Deno.serve(async (req) => {
       escalate =
         (recent.count ?? 0) >= needed && (escalated.count ?? Infinity) < ESCALATIONS_PER_HOUR
     }
-    const model = (escalate && escalationModel) || env('LLM_MODEL')
+    let model = (escalate && escalationModel) || env('LLM_MODEL')
     if (!model) {
       console.error('ai-teacher: LLM_MODEL is not set')
       return json(500, { error: 'server not configured' })
     }
-    const slotId = await reserve(model)
+    const slotId = await reserve(model, 'tutor')
     if (slotId instanceof Response) return slotId
+    // Parallel requests may all have read "under the limit": count again now that this slot
+    // is reserved, and fall back to the normal model past ESCALATIONS_PER_HOUR (B-155).
+    if (escalate && escalationModel && env('LLM_MODEL')) {
+      const { count } = await admin
+        .from('ai_usage')
+        .select('id', { count: 'exact', head: true })
+        .eq('group_id', user.id)
+        .eq('model', escalationModel)
+        .gte('ts', new Date(Date.now() - 60 * 60_000).toISOString())
+      if ((count ?? Infinity) > ESCALATIONS_PER_HOUR) {
+        model = env('LLM_MODEL')!
+        await admin.from('ai_usage').update({ model }).eq('id', slotId)
+      }
+    }
     const slot = { id: slotId }
 
     const question = clean(payload.question, LIMITS.question)
