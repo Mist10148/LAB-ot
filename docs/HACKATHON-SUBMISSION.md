@@ -44,11 +44,11 @@ Upload everything to our team folder in the official Google Drive (the link is i
 ## 4. Repository requirements
 
 - [ ] The repository is **public**.
-- [ ] The README includes the overview, features, setup/run instructions, tech stack, architecture summary, screenshots, team roles, credits, and license.
+- [x] The README includes the overview, features, setup/run instructions, tech stack, architecture summary, screenshots, team roles, credits, and license.
 - [ ] A **final build or executable** is included: a GitHub Release with the APK and web zip, linked from the README.
-- [ ] Credits for all external assets (libraries, APIs, datasets, models, icons, fonts, 3D models, media) are in [CREDITS.md](../CREDITS.md).
-- [ ] **AI-use disclosure** for the main project is in [CREDITS.md](../CREDITS.md#ai-use-disclosure).
-- [ ] No secrets committed (`.env` is ignored; only `.env.example` is tracked).
+- [x] Credits for all external assets (libraries, APIs, datasets, models, icons, fonts, 3D models, media) are in [CREDITS.md](../CREDITS.md).
+- [x] **AI-use disclosure** for the main project is in [CREDITS.md](../CREDITS.md#ai-use-disclosure).
+- [x] No secrets committed (`.env` is ignored; only `.env.example` is tracked).
 
 ## 5. Technical and content rules (summary)
 
