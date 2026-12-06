@@ -249,6 +249,7 @@
     "matAnchoredReal": "Nasa naka-print na mat: nakatayo rito ang bench sa tunay na laki.",
     "matScaled": "Shown at {{pct}}% size to fit the mat.",
     "matLost": "Itutok muli ang camera sa naka-print na mat.",
+    "matUnavailable": "Hindi gumagana ngayon ang pagsubaybay sa mat sa device na ito. Mananatili ang bench sa ibabaw ng camera.",
     "matOff": "Inilagay nang manu-mano: i-drag, i-pinch at i-twist para ilipat ang setup.",
     "matPlaceByHand": "Ilagay nang manu-mano",
     "matUse": "Gamitin ang naka-print na mat",

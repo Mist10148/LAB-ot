@@ -21,7 +21,8 @@ import {
 import { MAT, MAT_OUTLINE, matMarkerCorners } from '@/features/print/matLayout'
 import type { MarkerFrame, MarkerResult } from '@/features/markers/marker.worker'
 
-export type MatStatus = 'off' | 'searching' | 'tracking' | 'lost'
+/** `unavailable`: the marker worker failed (e.g. its chunk is not cached offline), B-156. */
+export type MatStatus = 'off' | 'searching' | 'tracking' | 'lost' | 'unavailable'
 
 export interface MatTrack {
   status: MatStatus
@@ -108,6 +109,17 @@ export function useMatTracking(video: HTMLVideoElement | null, enabled: boolean)
       }
       worker.postMessage(msg, [msg.data])
     }
+
+    // A worker that fails never answers, and only an answer schedules the next frame:
+    // say so instead of searching forever (B-156).
+    const fail = () => {
+      if (!live) return
+      live = false
+      window.clearTimeout(timer)
+      setTrack((t) => ({ ...t, status: 'unavailable', matrix: null }))
+    }
+    worker.onerror = fail
+    worker.onmessageerror = fail
 
     worker.onmessage = (e: MessageEvent<MarkerResult>) => {
       if (!live) return

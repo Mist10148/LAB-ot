@@ -249,6 +249,7 @@
     "matAnchoredReal": "On the printed mat: the bench stands on it at real size.",
     "matScaled": "Shown at {{pct}}% size to fit the mat.",
     "matLost": "Point the camera at the printed mat again.",
+    "matUnavailable": "Mat tracking isn't working on this device right now. The bench stays over the camera view.",
     "matOff": "Placed by hand: drag, pinch and twist to move the setup.",
     "matPlaceByHand": "Place by hand",
     "matUse": "Use the printed mat",

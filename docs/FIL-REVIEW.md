@@ -19,6 +19,7 @@ When you translate a line, replace the placeholder and remove its row here.
 | `challenge.soloGoal*`, `challenge.lanternSolo_*` | Solo mode: personal lantern |
 | `player.adultOnly`, `player.adultConfirm`, `adult.*` | Solo mode: adult check |
 | `settings.modelDetail*`, `settings.physics*`, `settings.autoChoseBench`, `settings.checkingDevice`, `settings.retestDevice` | Physics and model detail (P8-49), machine-drafted Filipino |
+| `player.matUnavailable` | Mat tracking error (B-156), drafted Filipino |
 
 ## Lessons
 

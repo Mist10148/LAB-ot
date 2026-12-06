@@ -786,7 +786,9 @@ export function VirtualBench({
                     : 'player.matAnchoredReal'
                   : mat.status === 'lost'
                     ? 'player.matLost'
-                    : 'player.matSearching',
+                    : mat.status === 'unavailable'
+                      ? 'player.matUnavailable'
+                      : 'player.matSearching',
             )}
             {useMat && mat.status === 'tracking' && matScale < 1 && (
               <> {t('player.matScaled', { pct: Math.round(matScale * 100) })}</>
