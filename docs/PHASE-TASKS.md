@@ -338,7 +338,7 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 - [x] **P8-08** Accessibility pass: contrast, focus order, labels, reduced motion, and text size. *Owner:* DD/FE · *Effort:* S · *axe on nine pages (unit) plus colour contrast in e2e; focus-trapped sheets; reduced motion honoured.*
 - [ ] **P8-09** Usability test with 5–8 groups (or volunteer stand-ins), then fix the top issues. *Owner:* CP/DD · *Effort:* M
 - [ ] **P8-10** Security check: no secrets in the bundle, RLS tests, rate limits, and CSP headers. *Owner:* BE · *Effort:* S · *Build secret scan passed in CI; pgTAP RLS tests exist in source, with execution evidence still needed. Per-group AI rate limit and CSP configuration exist.*
-- [ ] **P8-11** Bug bash and fixes. Freeze new features after this. *Owner:* all · *Effort:* M · *Partly done: four code audits found and fixed 151 logged issues ([BUGFIX-LOG](BUGFIX-LOG.md), B-01 to B-134 and C-01 to C-17); a bug bash on real devices is left.*
+- [ ] **P8-11** Bug bash and fixes. Freeze new features after this. *Owner:* all · *Effort:* M · *Partly done: six code audits found and fixed 177 logged issues ([BUGFIX-LOG](BUGFIX-LOG.md), B-01 to B-158 and C-01 to C-19); a bug bash on real devices is left.*
 - [x] **P8-12** WebGL detection: `webgl` (WebGL 2, which three.js needs) and `webglVersion` in the capabilities, shown in Settings. *Owner:* FE · *Effort:* S · *Plan: [bench modes](plans/bench-modes-graphics-ar.md)*
 - [x] **P8-13** Shared bench module and controls so the 2D and 3D benches can't drift. *Owner:* FE · *Effort:* S
 - [x] **P8-14** Interactive 2D bench (SVG): drag-and-tilt pour, tap-to-pour, colour fade, balloon, keyboard parity. *Owner:* FE · *Effort:* M
