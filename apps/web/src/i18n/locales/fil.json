@@ -571,7 +571,9 @@
     "role_recorder_tip": "Isulat ang nakikita bago magsalita ang iba.",
     "role_safety_tip": "Tingnan ang paalala sa kaligtasan at bantayan ang kamay at mukha.",
     "skill_steward": "Tagapag-ingat",
-    "skill_steward_desc": "Tapusin ang isang round ng Huwag Paghaluin nang walang mali, o tukuyin ang panganib sa lingguhang kit."
+    "skill_steward_desc": "Tapusin ang isang round ng Huwag Paghaluin nang walang mali, o tukuyin ang panganib sa lingguhang kit.",
+    "skill_curious": "Mausisang siyentipiko",
+    "skill_curious_desc": "Iba't ibang eksperimentong natuklasan ninyo nang kusa sa sandbox"
   },
   "join": {
     "title": "Sumali sa klase",

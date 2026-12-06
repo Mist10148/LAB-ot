@@ -10,7 +10,7 @@ import { getLesson, missions, tr } from '@/content'
 import { LevelCard } from '@/features/challenge/LevelCard'
 import { missionStates, nextMission } from '@/features/challenge/missions'
 import { nodeHref, nodeTitle } from '@/features/challenge/nodes'
-import { SKILLS } from '@/features/challenge/progress'
+import { skillsShown } from '@/features/challenge/progress'
 import { useChallenge } from '@/features/challenge/useChallenge'
 import { ClassGoal, Medal } from '@/features/challenge/ui'
 import { QuestsCard } from '@/features/challenge/QuestsCard'
@@ -129,7 +129,7 @@ export function HomePage() {
           >
             <span className="font-bold">{t('challenge.badgesTitle')}</span>
             <span className="flex -space-x-2">
-              {SKILLS.map((s) => (
+              {skillsShown(flags.sandbox).map((s) => (
                 <Medal key={s} skill={s} tier={progress.skills[s].tier} size="sm" />
               ))}
             </span>

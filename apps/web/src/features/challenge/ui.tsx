@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import {
   Compass,
   Eye,
+  FlaskConical,
   Lightbulb,
   MessageCircle,
   ShieldAlert,
@@ -25,6 +26,7 @@ export const SKILL_ICON: Record<SkillId, LucideIcon> = {
   independent: Compass,
   explainer: MessageCircle,
   steward: ShieldAlert,
+  curious: FlaskConical,
 }
 
 const TIER_RING: Record<Tier, string> = {

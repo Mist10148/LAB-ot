@@ -13,7 +13,14 @@ import type { Star } from '@/features/assessment/scoring'
 import type { SessionRecord } from '@/lib/db'
 
 export type SkillId =
-  'safety' | 'predictor' | 'observer' | 'fixer' | 'independent' | 'explainer' | 'steward'
+  | 'safety'
+  | 'predictor'
+  | 'observer'
+  | 'fixer'
+  | 'independent'
+  | 'explainer'
+  | 'steward'
+  | 'curious'
 export type Tier = 'bronze' | 'silver' | 'gold'
 
 export const SKILLS: readonly SkillId[] = [
@@ -25,6 +32,11 @@ export const SKILLS: readonly SkillId[] = [
   'explainer',
   'steward',
 ]
+/** Sandbox medals (P8-75): shown only while the sandbox is on. */
+export const SANDBOX_SKILLS: readonly SkillId[] = ['curious']
+/** The medals to show: the sandbox's join when its flag is on. */
+export const skillsShown = (sandbox: boolean): readonly SkillId[] =>
+  sandbox ? [...SKILLS, ...SANDBOX_SKILLS] : SKILLS
 export const TIERS: readonly Tier[] = ['bronze', 'silver', 'gold']
 /** Lessons (or fixed bugs, for the Fixer) needed for each tier. */
 export const TIER_AT: Record<Tier, number> = { bronze: 1, silver: 3, gold: 5 }
@@ -41,6 +53,9 @@ export const POINTS: Partial<Record<LabEvent['type'], number>> = {
   challenge_fixed: 20,
   minigame_played: 10,
   kit_challenge_solved: 20,
+  // Sandbox (P8-75): exploring and recognising, never right or wrong answers.
+  sandbox_explored: 2,
+  sandbox_found: 15,
 }
 
 /** Mastery levels: names follow the sun rising. Thresholds in LAB-ot points. */
@@ -158,6 +173,12 @@ export function pointsKey(e: LabEvent): string | null {
     case 'kit_challenge_solved':
       // The weekly kit counts once per week, however often it is retried.
       return `kit|${String(p.week)}`
+    case 'sandbox_explored':
+      // Each material once ever, however many sandboxes it is used in.
+      return `sandbox|explored|${String(p.materialId)}`
+    case 'sandbox_found':
+      // Each experiment recognised once ever.
+      return `sandbox|found|${String(p.experimentId)}`
     default:
       return null
   }
@@ -214,6 +235,8 @@ export function computeProgress(
   // Safety Steward: a Never Mix round with no mistakes (once a day) and a weekly kit
   // whose hazard was spotted (once a week).
   const stewardMoments = new Set<string>()
+  // Curious scientist: different experiments the sandbox guide recognised.
+  const sandboxFound = new Set<string>()
 
   for (const e of [...events].sort((a, b) => a.clientTs - b.clientTs)) {
     const key = pointsKey(e)
@@ -240,6 +263,8 @@ export function computeProgress(
       e.payload.correct === e.payload.total
     )
       stewardMoments.add(`mix|${k}`)
+    if (e.type === 'sandbox_found' && typeof e.payload.experimentId === 'string')
+      sandboxFound.add(e.payload.experimentId)
     if (e.type === 'kit_challenge_solved' && e.payload.hazardSpotted === true)
       stewardMoments.add(`kit|${String(e.payload.week)}`)
     if (e.type === 'reflection_answered' && typeof e.payload.reflectionId === 'string') {
@@ -258,6 +283,7 @@ export function computeProgress(
     independent: new Set(),
     explainer: new Set(),
     steward: new Set(),
+    curious: new Set(),
   }
   const completedLessons = new Set<string>()
   for (const s of sessions) {
@@ -277,10 +303,11 @@ export function computeProgress(
     independent: lessonsBySkill.independent.size,
     explainer: lessonsBySkill.explainer.size,
     steward: stewardMoments.size,
+    curious: sandboxFound.size,
   }
 
   const skills = Object.fromEntries(
-    SKILLS.map((id) => [
+    [...SKILLS, ...SANDBOX_SKILLS].map((id) => [
       id,
       { count: counts[id], tier: tierFor(counts[id]), next: nextFor(counts[id]) },
     ]),

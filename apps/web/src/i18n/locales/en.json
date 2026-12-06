@@ -571,7 +571,9 @@
     "role_recorder_tip": "Write down what you see before anyone talks.",
     "role_safety_tip": "Check the safety note and watch hands and faces.",
     "skill_steward": "Safety Steward",
-    "skill_steward_desc": "Finish a Never Mix round with no mistakes, or spot the danger in the weekly kit."
+    "skill_steward_desc": "Finish a Never Mix round with no mistakes, or spot the danger in the weekly kit.",
+    "skill_curious": "Curious scientist",
+    "skill_curious_desc": "Different experiments you discovered by yourselves in the sandbox"
   },
   "join": {
     "title": "Join your class",

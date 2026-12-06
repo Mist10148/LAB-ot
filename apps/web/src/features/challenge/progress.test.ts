@@ -219,3 +219,41 @@ describe('diffProgress', () => {
     expect(gain.levelUp).toBe('glow')
   })
 })
+
+describe('sandbox points and the Curious scientist medal (P8-75)', () => {
+  const sandbox = session('sb1', [], { lessonId: 'sandbox', status: 'in_progress', score: null })
+  const explored = (id: string, s = 'sb1') => ev(s, 'sandbox_explored', { materialId: id })
+  const found = (id: string, s = 'sb1') => ev(s, 'sandbox_found', { experimentId: id })
+
+  it('gives points for each material and experiment once ever, with no right or wrong', () => {
+    const p = computeProgress(
+      [sandbox, session('sb2', [], { lessonId: 'sandbox', status: 'in_progress', score: null })],
+      [
+        explored('vinegar'),
+        explored('vinegar'),
+        explored('vinegar', 'sb2'),
+        found('red-cabbage-ph'),
+        found('red-cabbage-ph', 'sb2'),
+      ],
+    )
+    expect(p.points).toBe(2 + 15)
+  })
+
+  it('counts different experiments found for the medal: bronze 1, silver 3, gold 5', () => {
+    const ids = ['red-cabbage-ph', 'baking-soda-balloon', 'starch-iodine-test', 'a', 'b']
+    const tierAfter = (k: number) =>
+      computeProgress(
+        [sandbox],
+        ids.slice(0, k).map((id) => found(id)),
+      ).skills.curious.tier
+    expect(tierAfter(0)).toBeNull()
+    expect(tierAfter(1)).toBe('bronze')
+    expect(tierAfter(3)).toBe('silver')
+    expect(tierAfter(5)).toBe('gold')
+  })
+
+  it('never counts a sandbox as a finished lesson', () => {
+    const p = computeProgress([sandbox], [found('red-cabbage-ph')])
+    expect(p.completedLessons.size).toBe(0)
+  })
+})

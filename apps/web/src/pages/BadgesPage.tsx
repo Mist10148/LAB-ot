@@ -5,7 +5,8 @@ import { PageHeader } from '@/components/ui/page'
 import { lessons, tr } from '@/content'
 import type { ColorBand } from '@/content/types'
 import { LevelCard } from '@/features/challenge/LevelCard'
-import { SKILLS } from '@/features/challenge/progress'
+import { skillsShown } from '@/features/challenge/progress'
+import { flags } from '@/lib/flags'
 import { useChallenge } from '@/features/challenge/useChallenge'
 import { ClassGoal, SkillCard } from '@/features/challenge/ui'
 import { ExtrasLinks } from '@/features/challenge/ExtrasLinks'
@@ -29,7 +30,7 @@ export function BadgesPage() {
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="space-y-6">
           <ul className="grid gap-3 sm:grid-cols-2">
-            {SKILLS.map((s) => (
+            {skillsShown(flags.sandbox).map((s) => (
               <li key={s}>
                 <SkillCard skill={s} p={p.skills[s]} />
               </li>
