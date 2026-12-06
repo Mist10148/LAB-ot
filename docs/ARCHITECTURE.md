@@ -379,7 +379,7 @@ AR **labels** in Improvised mode do not need WebXR. They are 2D boxes drawn over
 | ONNX models and runtime (`/models`, `/ort`) | Runtime cache-first (`sinag-models`, 60 days), not precached, so the first install stays small; both models are cached after first use |
 | 3D bench, WebXR and circuit board | Separate lazy chunks, loaded only when a step needs them |
 | Progress, assessment events | Written to IndexedDB first (Dexie), then synced |
-| Sync | Outbox rows with client UUIDs; ≤ 100 per batch; sessions before events; upsert on UUID; flush on `online`, focus and every 30 s; backoff 15 s × 2ⁿ up to 30 min; only real rejections count toward 8 attempts (network outages retry after a minute), then a row moves to a dead-letter store that is retried on `online` and from Settings. **Background Sync** (P6-07): the service worker queues outbox upserts that fail for lack of network (Workbox `BackgroundSyncPlugin`, queue `lab-ot-outbox`, kept 24 h) and replays them when the connection returns, even with the app closed on Chromium |
+| Sync | Outbox rows with client UUIDs; ≤ 100 per batch; sessions before events; upsert on UUID; flush on `online`, focus and every 30 s; backoff 15 s × 2ⁿ up to 30 min; only real rejections count toward 8 attempts (network outages retry after a minute), then a row moves to a dead-letter store that is retried on `online` and from Settings. **Background Sync** (P6-07): the service worker queues outbox upserts that fail for lack of network (Workbox `BackgroundSyncPlugin`, queue `lab-ot-outbox`, kept 60 minutes since B-114) and replays them when the connection returns, even with the app closed on Chromium |
 | Classroom data | Assignments and the class goal are cached in localStorage and refreshed when online |
 | Custom lessons | Dexie `lessons` store, loaded before the first render |
 | Challenge Mode | Computed from local events; never synced |
@@ -391,8 +391,8 @@ AR **labels** in Improvised mode do not need WebXR. They are 2D boxes drawn over
 
 | Store | Contents |
 |-------|----------|
-| Dexie `sinag-lab` | `sessions`, `events`, `outbox` (v1); `deadletter` (v2); custom `lessons` (v3) |
-| localStorage | `sinag-settings` v2 (language, group name, grade, class code, hint level, theme, graphics, bench view, touch controls), `sinag-classroom` (assignments, goal), `sinag-finder` (manual inventory, first-seen materials), `sinag-quests` (accepted weekly quests) |
+| Dexie `sinag-lab` | `sessions`, `events`, `outbox` (v1); `deadletter` (v2); custom `lessons` (v3); session and class indexes on `sessions`, `outbox` and `deadletter` (v4) |
+| localStorage | `sinag-settings` v3 (language, group name, grade, class code, hint level, theme, graphics, bench view, touch controls), `sinag-classroom` (assignments, goal), `sinag-finder` (manual inventory, first-seen materials), `sinag-quests` (accepted weekly quests) |
 | Postgres | `teachers`, `classes`, `groups`, `assignments`, `sessions`, `events`, `class_goals`, `join_attempts`, `ai_usage` (and a reserved, unused `lessons` table); RPCs `join_class`, `create_class`, `class_goal_progress` |
 
 Full schema and policies: [DATA-MODEL](DATA-MODEL.md).
