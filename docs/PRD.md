@@ -287,13 +287,13 @@ Every lesson is written once. The mode decides **where the materials come from**
 
 **Trade-offs.** Improvised Mode gives the most authentic hands-on experience. Mixed Reality keeps experiments going despite missing materials. Virtual Mode guarantees access but offers less physical practice. The app always encourages the most hands-on option available: the Finder ranks "Ready now" experiments first, and Virtual is offered only when nothing real is available.
 
-**Standard equipment, when present.** Schools that do have beakers, droppers or test tubes are not left out: the same lessons recognize standard lab equipment too (in the code this is the `full_kit` mode, kept for compatibility). Improvised materials are the focus; complete lab equipment is never required.
+**Standard equipment, when present.** Schools that do have beakers, droppers or test tubes are not left out: the same lessons recognize standard lab equipment too (in the code this is the `full_kit` mode, kept for compatibility). Improvised materials are the focus; complete lab equipment is never required. A group that chooses Full Kit first confirms every required material in the lesson's quantity (a checklist is enough; a camera scan is optional and only suggests items), and Full Kit offers no virtual stand-ins. If something is missing, the app names it and points to Improvised or Virtual when the lesson and the teacher allow them (P5-10).
 
 ### 8.1 Mixed reality: "fill the gap"
 
 Students can **combine real and virtual materials** in one experiment.
 
-- When a required material is not detected, the app offers three choices:
+- When a required material is not detected (Improvised; Full Kit checks the kit before starting instead, P5-10), the app offers three choices:
   1. **Use a substitute.** The app suggests safe household alternatives from the lesson's substitution list.
   2. **Add a virtual one.** A 3D model of the material appears next to the real setup, anchored to the table (WebXR), or shown in a plain 3D view (a printed marker mat is planned, §11.2.1).
   3. **Skip with explanation.** Allowed only for optional materials. The app shows the expected result as a short animation.

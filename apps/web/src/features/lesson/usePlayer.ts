@@ -17,6 +17,7 @@ import {
   type StepResult,
 } from '@/features/rules/engine'
 import { db, recordEvent, saveSession, type SessionRecord } from '@/lib/db'
+import { kitStatus } from './kitGate'
 import { applyReadings, emptyProgress, loadSession, type PlayerProgress } from './session'
 import type { BenchContents } from '@/features/rules/reactions'
 
@@ -211,16 +212,22 @@ export function usePlayer(sessionId: string) {
 
   const fillVirtual = useCallback(
     (materialId: string) => {
+      // Full Kit counts only real equipment: no virtual stand-ins (P5-10).
+      if (sessionRef.current?.mode === 'full_kit') return
       log('gap_filled', { materialId, how: 'virtual' }, step?.id)
       update((p) => ({ ...p, virtual: [...new Set([...p.virtual, materialId])] }))
     },
     [log, step, update],
   )
 
+  /**
+   * The group confirms it has a material: by hand ("We have it", the Full Kit checklist)
+   * or by accepting what the camera saw (`source: 'detected'`).
+   */
   const confirmManual = useCallback(
-    (materialId: string) => {
+    (materialId: string, source: 'manual' | 'detected' = 'manual') => {
       if (!progressRef.current.loggedMaterials.includes(materialId))
-        log('material_detected', { materialId, source: 'manual' }, step?.id)
+        log('material_detected', { materialId, source, confirmedBy: 'group' }, step?.id)
       update((p) => ({
         ...p,
         manual: [...new Set([...p.manual, materialId])],
@@ -229,6 +236,21 @@ export function usePlayer(sessionId: string) {
     },
     [log, step, update],
   )
+
+  /** Untick a Full Kit checklist item before the lesson starts. */
+  const unconfirmManual = useCallback(
+    (materialId: string) => {
+      update((p) => ({ ...p, manual: p.manual.filter((m) => m !== materialId) }))
+    },
+    [update],
+  )
+
+  /** Finish the Full Kit materials check; refused while a required material is unconfirmed. */
+  const finishKitCheck = useCallback((): boolean => {
+    if (!lesson || !kitStatus(lesson, progressRef.current.manual).ready) return false
+    update((p) => ({ ...p, kitReady: true }))
+    return true
+  }, [lesson, update])
 
   /** The group says the camera is wrong about this material: stop counting the camera's match. */
   const rejectDetection = useCallback(
@@ -508,6 +530,8 @@ export function usePlayer(sessionId: string) {
       predict,
       fillVirtual,
       confirmManual,
+      unconfirmManual,
+      finishKitCheck,
       rejectDetection,
       applyVirtualResult,
       setBench,

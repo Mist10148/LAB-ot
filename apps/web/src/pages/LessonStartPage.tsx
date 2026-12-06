@@ -19,6 +19,7 @@ import { PageHeader } from '@/components/ui/page'
 import { catalog, getLesson, materialById, tr, useLessonsVersion } from '@/content'
 import type { Mode } from '@/content/types'
 import { createSession } from '@/features/lesson/session'
+import { availableModes } from '@/features/lesson/modes'
 import {
   lessonSafety,
   needsAdultCheck,
@@ -56,7 +57,11 @@ export function LessonStartPage() {
   const assignment = useAssignment(lesson?.id)
   const classId = useAuth((s) => s.classId)
   const fromFinder = params.get('tier')
-  const [picked, setPicked] = useState<Mode | null>(fromFinder === 'virtual' ? 'virtual' : null)
+  // ?mode= comes from the Full Kit check's "choose another mode" (P5-10).
+  const askedMode = params.get('mode') as Mode | null
+  const [picked, setPicked] = useState<Mode | null>(
+    askedMode ?? (fromFinder === 'virtual' ? 'virtual' : null),
+  )
   const [busy, setBusy] = useState(false)
   const [startError, setStartError] = useState(false)
   const [adult, setAdult] = useState<AdultAnswer | null>(() => savedAdultAnswer(lessonId))
@@ -69,9 +74,7 @@ export function LessonStartPage() {
     setAdult(a)
   }
   // The teacher's assignment can narrow the modes (P6-05); the camera decides what this phone can do.
-  const modes = lesson.modes.filter(
-    (m) => (m === 'virtual' || camera) && (!assignment || assignment.allowedModes.includes(m)),
-  )
+  const modes = availableModes(lesson, { camera, allowed: assignment?.allowedModes })
   // Only ever start a mode that is actually offered on this device.
   const preferred: Mode = modes.includes('improvised') ? 'improvised' : (modes[0] ?? 'virtual')
   const mode: Mode = picked && modes.includes(picked) ? picked : preferred

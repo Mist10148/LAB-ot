@@ -17,6 +17,7 @@ import { useDetector } from '@/features/detection/useDetector'
 import { buildInventory } from '@/features/finder/inventory'
 import { CheckFeedback } from '@/features/lesson/components/CheckFeedback'
 import { ColorGuideOverlay } from '@/features/lesson/components/ColorGuide'
+import { KitCheck } from '@/features/lesson/components/KitCheck'
 import { MaterialsPanel } from '@/features/lesson/components/MaterialsPanel'
 import { ObservePanel } from '@/features/lesson/components/ObservePanel'
 import { PredictionCompare, PredictionPicker } from '@/features/lesson/components/PredictionPicker'
@@ -26,6 +27,9 @@ import { SelfReport } from '@/features/lesson/components/SelfReport'
 import { StepCard } from '@/features/lesson/components/StepCard'
 import { voiceAllowed } from '@/features/lesson/voice'
 import { usePlayer, withManual, withoutRejected } from '@/features/lesson/usePlayer'
+import { kitStatus, needsKitCheck } from '@/features/lesson/kitGate'
+import { availableModes } from '@/features/lesson/modes'
+import { useCapabilities } from '@/lib/capabilities'
 import { cameraCanRuleOut, resolveMaterials } from '@/features/rules/engine'
 import { Bench } from '@/features/virtual/Bench'
 import type {
@@ -89,6 +93,11 @@ export function PlayerPage() {
   const hintLevel = assignment?.hintLevel ?? settings.hintLevel
   const mode = session?.mode ?? 'improvised'
   const isVirtual = mode === 'virtual'
+  // Full Kit: the group confirms the kit before the first step (P5-10). Sessions saved
+  // before this check have no `kitReady` and start as before.
+  const kitGate = needsKitCheck(mode, progress)
+  const [kitScan, setKitScan] = useState(false)
+  const deviceCamera = useCapabilities((s) => s.camera)
   const colorRegions = useMemo(() => {
     if (!step) return []
     const fromChecks = step.checks.flatMap((c) =>
@@ -98,6 +107,7 @@ export function PlayerPage() {
   }, [step])
   const usesCamera =
     !isVirtual &&
+    !kitGate &&
     !!step &&
     (step.checks.some((c) => CAMERA_CHECKS.includes(c.type)) || colorRegions.length > 0)
 
@@ -124,6 +134,17 @@ export function PlayerPage() {
       stopCam()
     }
   }, [usesCamera, startCameraAndDetector, stopDet, stopCam])
+  // The Full Kit scan is optional: the camera starts only when the group asks for it.
+  useEffect(() => {
+    if (!kitGate || !kitScan) return
+    let cancelled = false
+    void startCameraAndDetector(() => cancelled)
+    return () => {
+      cancelled = true
+      stopDet()
+      stopCam()
+    }
+  }, [kitGate, kitScan, startCameraAndDetector, stopDet, stopCam])
   // Old detections must not leak into the next step's checks.
   const resetDet = detector.reset
   useEffect(() => resetDet(), [step?.id, resetDet])
@@ -197,6 +218,58 @@ export function PlayerPage() {
 
   if (!P.loaded) return <p className="p-4">…</p>
   if (!lesson || !step || !session) return <NotFoundCard message={t('errors.sessionNotFound')} />
+
+  if (kitGate) {
+    // Camera matches are suggestions; only the group's confirmations count (P5-10).
+    const kit = kitStatus(
+      lesson,
+      progress.manual,
+      resolveMaterials(lesson, inventory, materialById, new Set()),
+    )
+    const otherModes = availableModes(lesson, {
+      camera: deviceCamera,
+      allowed: assignment?.allowedModes,
+    }).filter((m) => m !== 'full_kit')
+    return (
+      <div className="mx-auto max-w-6xl space-y-4 pb-10">
+        <div className="flex items-center gap-3">
+          <Button variant="ghost" size="sm" onClick={() => navigate(`/lessons/${lesson.id}`)}>
+            <ArrowLeft className="size-5" aria-hidden />
+            <span className="max-sm:sr-only">{t('player.leaveShort')}</span>
+            <span className="sr-only">: {tr(lesson.title, locale)}</span>
+          </Button>
+          <p className="text-xs font-semibold text-ink-soft">{tr(lesson.title, locale)}</p>
+        </div>
+        <div className={cn('space-y-4', kitScan && 'lg:grid lg:grid-cols-2 lg:gap-6 lg:space-y-0')}>
+          {kitScan && (
+            <CameraView
+              videoRef={camera.videoRef}
+              status={camera.status}
+              onStart={() => void startCameraAndDetector()}
+              otherModesHref={`/lessons/${lesson.id}`}
+              detections={detector.detections}
+              confirmedLabels={confirmedLabels}
+              frameSize={detector.frameSize}
+            />
+          )}
+          <KitCheck
+            lesson={lesson}
+            status={kit}
+            scanning={kitScan}
+            cameraAvailable={deviceCamera}
+            otherModes={otherModes}
+            onToggle={(id, on) => (on ? actions.confirmManual(id) : actions.unconfirmManual(id))}
+            onAcceptSeen={(id) => actions.confirmManual(id, 'detected')}
+            onScan={() => setKitScan(true)}
+            onStopScan={() => setKitScan(false)}
+            onStart={() => {
+              if (actions.finishKitCheck()) setKitScan(false)
+            }}
+          />
+        </div>
+      </div>
+    )
+  }
 
   const total = P.steps.length
   const hintsUsed = progress.hintsUsed[step.id] ?? 0
@@ -427,7 +500,7 @@ export function PlayerPage() {
               materialIds={stepMaterials}
               states={materialStates}
               onHaveIt={actions.confirmManual}
-              onVirtual={actions.fillVirtual}
+              onVirtual={mode === 'full_kit' ? undefined : actions.fillVirtual}
               onNotRight={actions.rejectDetection}
             />
           )}

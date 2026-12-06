@@ -23,7 +23,8 @@ export function MaterialsPanel({
   materialIds: string[]
   states: Record<string, MaterialState>
   onHaveIt: (id: string) => void
-  onVirtual: (id: string) => void
+  /** Absent in Full Kit, which counts only real equipment (P5-10). */
+  onVirtual?: (id: string) => void
   /** The camera matched the wrong object: stop counting it (the group can still vouch by hand). */
   onNotRight?: (id: string) => void
 }) {
@@ -90,7 +91,7 @@ export function MaterialsPanel({
                   <Button size="sm" variant="outline" onClick={() => onHaveIt(id)}>
                     {t('player.haveIt')}
                   </Button>
-                  {st.source === 'none' && onto?.virtual !== false && (
+                  {st.source === 'none' && onVirtual && onto?.virtual !== false && (
                     <Button size="sm" variant="secondary" onClick={() => onVirtual(id)}>
                       <Sparkles className="size-4" /> {t('player.addVirtual', { item: name })}
                     </Button>

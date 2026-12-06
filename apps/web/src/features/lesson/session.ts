@@ -35,6 +35,12 @@ export interface PlayerProgress {
   manual: string[]
   /** Lesson material ids the group said the camera got wrong ("Not right"). */
   rejected: string[]
+  /**
+   * Full Kit materials check (P5-10): false until the group has confirmed every required
+   * material; true once done. Absent for other modes and for sessions saved before the
+   * check existed, which start as before.
+   */
+  kitReady?: boolean
   hintsUsed: Record<string, number>
   /** Offline hints shown per `${stepId}:${checkId}` so each issue has its own ladder. */
   issueHints: Record<string, number>
@@ -106,6 +112,8 @@ export async function createSession(
   const now = Date.now()
   const progress = emptyProgress()
   if (mode === 'virtual') progress.virtual = lesson.materials.map((m) => m.id)
+  // Full Kit starts with the materials check; nothing is filled virtually (P5-10).
+  if (mode === 'full_kit') progress.kitReady = false
   const session: SessionRecord = {
     id: newId(),
     lessonId: lesson.id,

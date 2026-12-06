@@ -29,7 +29,7 @@ Terms used across the LAB-ot documentation. Where it helps, the Filipino (FIL) w
 | **AI Lab Guide / "LAB-ot"** | The AI lab partner students talk or chat with |
 | **Experiment Finder** | Scans what the group has and suggests safe experiments from the curated catalog: ready now, almost (with substitutes), or virtual |
 | **Mode** | How materials are provided: Improvised (main), Mixed Reality ("fill the gap"), or Virtual. Standard equipment is recognized when present; Paper Mode is a future enhancement |
-| **Standard equipment** | Beakers, droppers, test tubes: recognized when a school has them (`full_kit` in the code) |
+| **Standard equipment** | Beakers, droppers, test tubes: recognized when a school has them (`full_kit` in the code). In Full Kit the group confirms the kit before the lesson starts (P5-10) |
 | **Improvised Mode** | Using household substitutes (cups, spoons, calamansi) |
 | **Paper Mode** | Future enhancement: drawing a lab setup on paper so the app labels it, checks it and shows it in AR |
 | **Virtual Mode** | Entire experiment in AR or 3D |
