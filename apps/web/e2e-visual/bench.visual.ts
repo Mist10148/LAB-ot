@@ -28,8 +28,10 @@ async function settings(page: Page, s: Record<string, unknown>) {
   }, s)
 }
 
+// High = High-poly, medium = Mid-poly, low = Low-poly (P8-60), in both benches.
 const COMBOS = [
   ['high', 'light'],
+  ['medium', 'light'],
   ['low', 'light'],
   ['high', 'dark'],
 ] as const
@@ -136,6 +138,60 @@ test('Low holds 30 fps or better with the CPU slowed 4×', async ({ page }, info
   info.annotations.push({ type: 'fps', description: `Low: ${fps.toFixed(1)} fps` })
   reportFps(`Low preset, CPU ×${CPU_RATE}: ${fps.toFixed(1)} fps (local gate at ×4: ≥ 30)`)
   // CI only reports (runner speed varies); locally Low must hold 30 fps.
+  if (FPS_GATE) expect(fps).toBeGreaterThanOrEqual(30)
+})
+
+test('Auto picks Low-poly and Quirky on a slowed CPU, and holds 30 fps (P8-60)', async ({
+  page,
+}, info) => {
+  test.setTimeout(150_000)
+  await settings(page, {
+    benchView: '3d',
+    deviceCheck: null,
+    graphics: {
+      preset: 'auto',
+      sharpness: 1.5,
+      antialias: true,
+      realisticGlass: true,
+      labels3d: true,
+      animations: true,
+      modelDetail: 'auto',
+      physics: 'auto',
+    },
+  })
+  await page.setViewportSize({ width: 412, height: 915 })
+  // A slow phone from the start: the device check runs on the slowed CPU.
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU_RATE })
+  await toBalloonReaction(page)
+  const bench = page.locator('[data-bench-detail]')
+  // The check times High-poly, then Mid-poly, and settles on Low-poly with Quirky physics.
+  await expect(bench).toHaveAttribute('data-bench-detail', 'low', { timeout: 60_000 })
+  await expect(bench).toHaveAttribute('data-bench-physics', 'simple')
+  // No physics engine was downloaded for it.
+  const engines = await page.evaluate(() =>
+    performance
+      .getEntriesByType('resource')
+      .map((e) => e.name)
+      .filter((n) => /rapier|planck/.test(n)),
+  )
+  expect(engines).toEqual([])
+  await page
+    .locator('main')
+    .getByRole('radio', { name: /Balloon/ })
+    .click()
+  await page.locator('main').getByRole('button', { name: 'Pour into Bottle' }).click()
+  await page.waitForTimeout(600)
+  const frames = () =>
+    page.evaluate(() =>
+      (window as unknown as { __bench3d: { frames: () => number } }).__bench3d.frames(),
+    )
+  const before = await frames()
+  await page.waitForTimeout(3000)
+  const fps = ((await frames()) - before) / 3
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+  info.annotations.push({ type: 'fps', description: `Auto: ${fps.toFixed(1)} fps` })
+  reportFps(`Auto (Low-poly, Quirky), CPU ×${CPU_RATE}: ${fps.toFixed(1)} fps (local gate: ≥ 30)`)
   if (FPS_GATE) expect(fps).toBeGreaterThanOrEqual(30)
 })
 

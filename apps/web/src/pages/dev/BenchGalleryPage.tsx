@@ -3,7 +3,8 @@
  * 2D and 3D side by side, under Low and High, in light and dark. Screenshots and the
  * visual-regression snapshots are taken here. Registered only in development builds.
  *
- *   /dev/bench-gallery?view=both|2d|3d&preset=high|low&theme=light|dark&still=1&section=…
+ *   /dev/bench-gallery?view=both|2d|3d&preset=high|medium|low&theme=light|dark&still=1&section=…
+ *   The preset sets the model detail (P8-56, P8-57): High-poly, Mid-poly or Low-poly.
  */
 import { lazy, Suspense, useEffect, useMemo } from 'react'
 import { useSearchParams } from 'react-router'
@@ -11,7 +12,7 @@ import { CATALOG, itemHeight } from '@/features/bench/catalog'
 import { liquidTable } from '@/features/bench/liquids'
 import { Item2D, Stream2D } from '@/features/virtual/items2d'
 import { rimY, levelForVolume } from '@/features/bench/profile'
-import { DEFAULT_GRAPHICS } from '@/lib/settings'
+import { DEFAULT_GRAPHICS, detailForPreset } from '@/lib/settings'
 import { resolveGraphics } from '@/lib/graphics'
 import { SECTIONS, type Cell } from './galleryCells'
 
@@ -40,7 +41,15 @@ const BANDS = liquidTable({
   })),
 })
 
-function Cell2D({ cell, still }: { cell: Cell; still: boolean }) {
+function Cell2D({
+  cell,
+  still,
+  detail,
+}: {
+  cell: Cell
+  still: boolean
+  detail: 'low' | 'mid' | 'high'
+}) {
   const spec = CATALOG[cell.item]
   const tall = cell.item === 'balloon' ? 210 : Math.max(60, rimY(spec) + 30)
   const wide =
@@ -82,6 +91,7 @@ function Cell2D({ cell, still }: { cell: Cell; still: boolean }) {
           <g transform={cell.tilt ? `rotate(${cell.tilt} ${spec.outer[0][0] * s} 0)` : undefined}>
             <Item2D
               item={cell.item}
+              detail={detail}
               scale={s}
               liquid={liquid}
               volumeMl={cell.volumeMl ?? 0}
@@ -113,14 +123,15 @@ function Cell2D({ cell, still }: { cell: Cell; still: boolean }) {
 export function BenchGalleryPage() {
   const [params, setParams] = useSearchParams()
   const view = params.get('view') ?? 'both'
-  const preset = params.get('preset') === 'low' ? 'low' : 'high'
+  const p = params.get('preset')
+  const preset = p === 'low' || p === 'medium' ? p : 'high'
   const theme = params.get('theme') === 'dark' ? 'dark' : 'light'
   const still = params.get('still') === '1'
   const only = params.get('section')
   const quality = useMemo(
     () => ({
       ...resolveGraphics(
-        { ...DEFAULT_GRAPHICS, preset },
+        { ...DEFAULT_GRAPHICS, preset, modelDetail: detailForPreset(preset) },
         {
           webgl: true,
           deviceMemory: 8,
@@ -153,7 +164,7 @@ export function BenchGalleryPage() {
             {v}
           </button>
         ))}
-        {(['high', 'low'] as const).map((v) => (
+        {(['high', 'medium', 'low'] as const).map((v) => (
           <button
             key={v}
             className="rounded-lg border px-2 py-1 text-sm aria-pressed:bg-sun-200"
@@ -180,7 +191,7 @@ export function BenchGalleryPage() {
           {view !== '3d' && (
             <div className="flex flex-wrap gap-2" data-gallery-2d>
               {section.cells.map((c) => (
-                <Cell2D key={c.key} cell={c} still={still} />
+                <Cell2D key={c.key} cell={c} still={still} detail={quality.detail} />
               ))}
             </div>
           )}

@@ -81,7 +81,12 @@ export function Bench(props: BenchHostProps) {
   }, [view, cameraOverlay, onCameraOverlayChange])
 
   return (
-    <div className="space-y-2" data-bench-view={view}>
+    <div
+      className="space-y-2"
+      data-bench-view={view}
+      data-bench-detail={quality.choice.detail}
+      data-bench-physics={quality.choice.backend}
+    >
       {checking && (
         <p role="status" className="text-sm text-ink-soft">
           {t('settings.checkingDevice')}

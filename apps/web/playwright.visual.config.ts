@@ -51,7 +51,9 @@ export default defineConfig({
     },
   ],
   webServer: {
+    // Physics on (P8-60): the slowed-CPU check sees what Auto picks with the feature live.
     command: 'npx vite --port 5182 --strictPort',
+    env: { VITE_FEATURE_PHYSICS: 'true' },
     url: 'http://localhost:5182',
     reuseExistingServer: true,
     timeout: 120_000,
