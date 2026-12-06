@@ -230,6 +230,19 @@ export const WOBBLE_DEG = 1
 /** Below this it counts as upright again, degrees. */
 export const UPRIGHT_DEG = 0.5
 
+const HEEL_MM = 2
+
+/**
+ * Radius of the flat foot an item stands on, mm: the widest point of its heel. The 3D
+ * engine adds a thin cylinder of this radius under the hull so the item stands square
+ * (a hull's triangulated base alone rested 0.1° crooked).
+ */
+export function footRadius(item: ItemId): number {
+  const spec = CATALOG[item]
+  const heel = spec.outer[0][1] + HEEL_MM
+  return Math.max(...spec.outer.filter((p) => p[1] <= heel).map((p) => p[0]))
+}
+
 /** Outline points of the item for a 3D convex hull, metres, base centre at the origin. */
 export function hullPoints(item: ItemId, sides = 16): Float32Array {
   const spec = CATALOG[item]
@@ -237,7 +250,16 @@ export function hullPoints(item: ItemId, sides = 16): Float32Array {
   const sx = spec.stretchX ?? 1
   const out: number[] = []
   const h = itemHeight(spec)
-  for (const [r, y] of [...prof, [prof[prof.length - 1][0], h] as const]) {
+  // The rounded heel (the first few millimetres) as one flat ring at its widest: a hull
+  // with many nearly flat facets there rested on one of them, 1.3° crooked.
+  const heel = spec.outer[0][1] + HEEL_MM
+  const foot = footRadius(item)
+  const pts: (readonly [number, number])[] = [
+    [foot, spec.outer[0][1]],
+    ...prof.filter((p) => p[1] > heel),
+    [prof[prof.length - 1][0], h],
+  ]
+  for (const [r, y] of pts) {
     if (r < 1e-6) {
       out.push(0, y * MM, 0)
       continue
