@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -9,6 +9,9 @@ import { useOnline } from '@/lib/useOnline'
 import { isSupabaseConfigured } from '@/lib/supabase'
 import { useSettings } from '@/lib/settings'
 import type { Suggestion } from './score'
+
+/** A pick that has not answered by then is given up (B-152). */
+export const PICK_TIMEOUT_MS = 20_000
 
 /**
  * Optional, online-only: ask Sinag (the AI) which of the Finder's own suggestions to try
@@ -29,31 +32,52 @@ export function AskSinagPick({
   const online = useOnline()
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState<string | null>(null)
+  const pending = useRef<AbortController | null>(null)
+  // Leaving the Finder cancels a pick still on its way, so it never lands on a page that left.
+  useEffect(
+    () => () => {
+      pending.current?.abort()
+      pending.current = null
+    },
+    [],
+  )
   if (!isSupabaseConfigured || suggestions.length < 2) return null
 
   async function ask() {
     setBusy(true)
     setNote(null)
+    const ctrl = new AbortController()
+    pending.current = ctrl
+    const timer = window.setTimeout(() => ctrl.abort(), PICK_TIMEOUT_MS)
     try {
-      const picks = await askPicks({
-        language: locale,
-        grade: grade ?? null,
-        inventory: inventoryIds.map((id) => tr(materialById.get(id)?.name, 'en')).slice(0, 40),
-        candidates: suggestions.slice(0, 12).map((s) => ({
-          id: s.entry.id,
-          title: tr(s.entry.title, 'en'),
-          tier: s.tier as 'ready' | 'almost' | 'virtual',
-          missing: s.missing.map((m) => tr(materialById.get(m.materialId)?.name, 'en')),
-          minutes: s.entry.durationMinutes,
-          grades: s.entry.grades,
-        })),
-      })
+      const picks = await askPicks(
+        {
+          language: locale,
+          grade: grade ?? null,
+          inventory: inventoryIds.map((id) => tr(materialById.get(id)?.name, 'en')).slice(0, 40),
+          candidates: suggestions.slice(0, 12).map((s) => ({
+            id: s.entry.id,
+            title: tr(s.entry.title, 'en'),
+            tier: s.tier as 'ready' | 'almost' | 'virtual',
+            missing: s.missing.map((m) => tr(materialById.get(m.materialId)?.name, 'en')),
+            minutes: s.entry.durationMinutes,
+            grades: s.entry.grades,
+          })),
+        },
+        ctrl.signal,
+      )
+      if (ctrl.signal.aborted) throw new TutorUnavailableError('http', 'timeout')
       onPicks(picks)
       if (!picks.length) setNote(t('finder.pickNone'))
     } catch (e) {
+      if (pending.current !== ctrl) return
       setNote(t(failureNoteKey(e instanceof TutorUnavailableError ? e.reason : 'http')))
     } finally {
-      setBusy(false)
+      window.clearTimeout(timer)
+      if (pending.current === ctrl) {
+        pending.current = null
+        setBusy(false)
+      }
     }
   }
 
