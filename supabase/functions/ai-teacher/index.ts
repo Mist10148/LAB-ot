@@ -205,6 +205,8 @@ Deno.serve(async (req) => {
       const ps = body as PaperSetupPayload
       const bad = validatePaperSetup(ps)
       if (bad) return json(400, { error: bad })
+      // The same pixel cap as the tutor path, not only the 1.5 MB length (B-154).
+      if (imageTooLarge(ps.image.base64, MAX_IMAGE_PX)) return json(400, { error: 'image too large' })
       const model = env('LLM_MODEL')
       if (!model) return json(500, { error: 'server not configured' })
       const slotId = await reserve(model)
@@ -257,6 +259,7 @@ Deno.serve(async (req) => {
       const so = body as SecondOpinionPayload
       const bad = validateSecondOpinion(so)
       if (bad) return json(400, { error: bad })
+      if (imageTooLarge(so.image.base64, MAX_IMAGE_PX)) return json(400, { error: 'image too large' })
       const model = env('LLM_MODEL')
       if (!model) return json(500, { error: 'server not configured' })
       const slotId = await reserve(model)
