@@ -1053,6 +1053,18 @@
     "realChanged": "May nagbago",
     "realNothing": "Walang nagbago",
     "realHonest": "Ang nakikilala lang ng camera ang pinapangalanan ng LAB-ot. Hindi nito sinasabing nakita nito ang pagbabago ng kulay: kayo ang magsasabi kung ano ang nakita ninyo.",
-    "realTable": "Nasa inyong mesa"
+    "realTable": "Nasa inyong mesa",
+    "guideGuess": "Mukhang sinusubukan mo: {{title}}. Gusto mo ng tulong?",
+    "guideHint": "Pahiwatig",
+    "guideNext": "Susunod na hakbang",
+    "guideLesson": "Simulan ang gabay na aralin",
+    "guideAsk": "Magtanong sa AI Lab Guide",
+    "guideLater": "Mamaya na",
+    "guideNever": "Huwag nang magtanong",
+    "nextReaction": "Subukan ang {{adds}} sa basong may {{needs}}.",
+    "nextReactionAlone": "Subukan ang {{adds}} sa basong walang laman.",
+    "nextMaterial": "Ilagay ang {{material}} sa bench.",
+    "nextDone": "Nasubukan mo na ang lahat ng halong alam ng LAB-ot para dito. Mas malalim pa ang gabay na aralin.",
+    "askAi": "Magtanong sa AI Lab Guide"
   }
 }

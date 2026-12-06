@@ -1053,6 +1053,18 @@
     "realChanged": "Something changed",
     "realNothing": "Nothing changed",
     "realHonest": "LAB-ot only names what the camera recognises. It never claims to have seen a colour change: you tell it what you saw.",
-    "realTable": "On your table"
+    "realTable": "On your table",
+    "guideGuess": "It looks like you're trying: {{title}}. Want help?",
+    "guideHint": "Hint",
+    "guideNext": "Next step",
+    "guideLesson": "Start the guided lesson",
+    "guideAsk": "Ask the AI Lab Guide",
+    "guideLater": "Not now",
+    "guideNever": "Don't ask again",
+    "nextReaction": "Try {{adds}} in a cup with {{needs}}.",
+    "nextReactionAlone": "Try {{adds}} in an empty cup.",
+    "nextMaterial": "Put {{material}} on the bench.",
+    "nextDone": "You've tried every mix LAB-ot knows for this. The guided lesson goes further.",
+    "askAi": "Ask the AI Lab Guide"
   }
 }

@@ -14,6 +14,7 @@ import {
 } from '@/content'
 import { CATALOG } from '@/features/bench/catalog'
 import { buildCard, type MaterialCard } from './card'
+import { buildCandidates } from './guess'
 import { adultMaterials } from './safety'
 import { buildShelf } from './shelf'
 import { buildSandboxTable } from './table'
@@ -38,3 +39,6 @@ const cardData = {
 }
 
 export const cardFor = (id: string): MaterialCard | null => buildCard(id, cardData)
+
+/** The experiments the guide can recognise: the catalog, with the bundled lessons' reactions. */
+export const sandboxCandidates = buildCandidates(catalog, sandboxLessons)

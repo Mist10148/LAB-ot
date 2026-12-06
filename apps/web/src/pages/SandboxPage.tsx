@@ -5,15 +5,16 @@
  * Guide only offers help once it can tell what they are trying to do.
  * Routed only when VITE_FEATURE_SANDBOX is on.
  */
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { ChevronLeft, Trash2, X } from 'lucide-react'
 import { NotFoundCard } from '@/components/NotFoundCard'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { PageHeader } from '@/components/ui/page'
-import { materialById, tr } from '@/content'
+import { catalog, catalogById, materialById, tr } from '@/content'
 import type { Dir, Knock } from '@/features/bench/motion'
 import type { ComboWarning } from '@/features/rules/hazards'
 import { savedAdultAnswer, saveAdultAnswer, type AdultAnswer } from '@/features/lesson/adult'
@@ -31,7 +32,20 @@ import {
   type SandboxKind,
   type SandboxState,
 } from '@/features/sandbox/bench'
-import { cardFor, sandboxAdult, sandboxShelf, sandboxTable } from '@/features/sandbox/data'
+import {
+  cardFor,
+  sandboxAdult,
+  sandboxCandidates,
+  sandboxLessons,
+  sandboxShelf,
+  sandboxTable,
+} from '@/features/sandbox/data'
+import { guessExperiment, type Guess } from '@/features/sandbox/guess'
+import { freeStep, guideLesson, logLines } from '@/features/sandbox/guide'
+import { SandboxGuide } from '@/features/sandbox/SandboxGuide'
+import { AiTeacherPanel, nextOfflineHint } from '@/features/ai/AiTeacherPanel'
+import { buildPayload, type TutorTurn } from '@/features/ai/context'
+import { voiceAllowed } from '@/features/lesson/voice'
 import { MaterialCardSheet } from '@/features/sandbox/MaterialCardSheet'
 import { adultAccess, SANDBOX_ADULT_KEY } from '@/features/sandbox/safety'
 import { cardIdOf, SandboxShelf } from '@/features/sandbox/SandboxShelf'
@@ -65,6 +79,12 @@ function SandboxLab({ kind }: { kind: SandboxKind }) {
   const [state, setState] = useState<SandboxState>(() => startSandbox(kind))
   const [have, setHave] = useState<ReadonlySet<string>>(() => new Set())
   const nearby = useFinderStore((s) => s.nearby)
+  const hintLevel = useSettings((s) => s.hintLevel)
+  const deviceVoice = useSettings((s) => s.voice)
+  const [aiOpen, setAiOpen] = useState(false)
+  const [hintsUsed, setHintsUsed] = useState(0)
+  const [later, setLater] = useState<string | null>(null)
+  const [guideOff, setGuideOff] = useState(() => readGuideOff())
   const [adult, setAdult] = useState<AdultAnswer | null>(() => savedAdultAnswer(SANDBOX_ADULT_KEY))
   const [card, setCard] = useState<string | null>(null)
   const [stop, setStop] = useState<{ warning?: ComboWarning; keepAlone?: boolean } | null>(null)
@@ -89,6 +109,16 @@ function SandboxLab({ kind }: { kind: SandboxKind }) {
       setState(next)
     }
   }, [])
+
+  // What the student seems to be trying (on the device, from the log only).
+  const guess = useMemo(
+    () => guessExperiment(state.log, sandboxCandidates, sandboxLessons, sandboxTable),
+    [state.log],
+  )
+  useEffect(() => {
+    if (!guess || latest.current.found.includes(guess.experimentId)) return
+    commit({ ...latest.current, found: [...latest.current.found, guess.experimentId] })
+  }, [guess])
 
   const access = adultAccess({ inClass: !!classId, teacherSupervision, answer: adult })
   const blockedReason = (e: ShelfEntry) => {
@@ -176,6 +206,13 @@ function SandboxLab({ kind }: { kind: SandboxKind }) {
       commit={commit}
     />
   )
+  const foundLine = state.found.length > 0 && (
+    <p className="text-sm font-semibold">
+      {t('sandbox.found', {
+        list: state.found.map((id) => tr(catalogById.get(id)?.title, locale)).join(', '),
+      })}
+    </p>
+  )
   const explored = state.explored.length > 0 && (
     <p className="text-sm text-ink-muted">
       {t('sandbox.explored', {
@@ -186,6 +223,30 @@ function SandboxLab({ kind }: { kind: SandboxKind }) {
       })}
     </p>
   )
+
+  const guessLesson = guess?.lessonId
+    ? sandboxLessons.find((l) => l.id === guess.lessonId)
+    : undefined
+  const step = freeStep(guess, guessLesson)
+  const guide =
+    guess && !guideOff && later !== guess.experimentId ? (
+      <SandboxGuide
+        title={tr(catalogById.get(guess.experimentId)?.title, locale)}
+        hint={nextOfflineHint(step, locale, undefined, 0)}
+        next={nextText(guess, locale, t)}
+        lessonId={guess.lessonId}
+        onAsk={() => setAiOpen(true)}
+        onLater={() => setLater(guess.experimentId)}
+        onNever={() => {
+          saveGuideOff()
+          setGuideOff(true)
+        }}
+      />
+    ) : null
+  const voice = voiceAllowed({
+    lessonAllows: guessLesson?.aiTeacher.allowVoice ?? false,
+    deviceVoice,
+  })
 
   return (
     <div className="space-y-5">
@@ -215,8 +276,10 @@ function SandboxLab({ kind }: { kind: SandboxKind }) {
         <div className="grid gap-5 lg:grid-cols-[minmax(18rem,26rem)_1fr]">
           <TableScan locale={locale} title={t('sandbox.realTable')} onHave={onHave} />
           <Card className="h-fit space-y-4 p-4">
+            {guide}
             {reporter}
             {explored}
+            {foundLine}
           </Card>
         </div>
       ) : (
@@ -241,6 +304,7 @@ function SandboxLab({ kind }: { kind: SandboxKind }) {
             />
           </Card>
           <div className="min-w-0 space-y-4">
+            {guide}
             <StopCard
               warning={stop?.warning}
               keepAlone={stop?.keepAlone}
@@ -296,9 +360,41 @@ function SandboxLab({ kind }: { kind: SandboxKind }) {
             </section>
             {kind === 'mixed' && vessels.length > 0 && reporter}
             {explored}
+            {foundLine}
           </div>
         </div>
       )}
+      <AiTeacherPanel
+        open={aiOpen}
+        onClose={() => setAiOpen(false)}
+        step={step}
+        allowVoice={voice.talk}
+        readAloud={voice.readAloud}
+        hintsUsed={hintsUsed}
+        hintLevel={hintLevel}
+        replyLocale={locale}
+        checkFailing={false}
+        onAsked={(_q, countsAsHint) => {
+          if (countsAsHint) setHintsUsed((n) => n + 1)
+        }}
+        buildPayload={async (question: string, history: TutorTurn[], countsAsHint: boolean) =>
+          buildPayload({
+            lesson: guideLesson(guess, sandboxLessons, catalog),
+            step,
+            mode: 'sandbox',
+            language: locale,
+            hintLevel,
+            question,
+            confirmed: new Map(),
+            virtual: latest.current.sources.map(liquidName),
+            failed: [],
+            colors: {},
+            hintsUsed: countsAsHint ? hintsUsed : 0,
+            history,
+            sandboxLog: logLines(latest.current, sandboxTable),
+          })
+        }
+      />
       <MaterialCardSheet
         card={card ? cardFor(card) : null}
         locale={locale}
@@ -342,4 +438,34 @@ function BenchItems({
       ))}
     </ul>
   )
+}
+
+const GUIDE_OFF_KEY = 'sinag-sandbox-guide-off'
+/** "Don't ask again" lasts for this browser session (sessionStorage). */
+function readGuideOff(): boolean {
+  try {
+    return sessionStorage.getItem(GUIDE_OFF_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+function saveGuideOff() {
+  try {
+    sessionStorage.setItem(GUIDE_OFF_KEY, '1')
+  } catch {
+    /* private mode: it asks again next time */
+  }
+}
+
+/** The guess's next useful step in words, from the lesson data only. */
+function nextText(guess: Guess, locale: 'en' | 'fil', t: TFunction) {
+  const liquid = (l: string) => tr(sandboxTable.liquids.get(l)?.name, locale)
+  const n = guess.nextStep
+  if (n.kind === 'reaction')
+    return n.needs.length
+      ? t('sandbox.nextReaction', { adds: liquid(n.adds), needs: n.needs.map(liquid).join(', ') })
+      : t('sandbox.nextReactionAlone', { adds: liquid(n.adds) })
+  if (n.kind === 'material')
+    return t('sandbox.nextMaterial', { material: tr(materialById.get(n.materialId)?.name, locale) })
+  return t('sandbox.nextDone')
 }
