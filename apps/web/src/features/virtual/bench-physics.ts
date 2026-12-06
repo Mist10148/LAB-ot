@@ -98,6 +98,8 @@ export function useBenchPhysics({
   const latest = useRef({ bodies, bench, still, onChange })
   latest.current = { bodies, bench, still, onChange }
   const trayKey = `${tray.width}x${tray.depth}`
+  /** The tray the current engine's walls were built for (engines build their walls once). */
+  const builtFor = useRef('')
 
   // Load the chosen engine; swap without losing positions or the tipped state.
   useEffect(() => {
@@ -112,10 +114,13 @@ export function useBenchPhysics({
       next.restore(old.snapshot())
       old.dispose()
       ref.current = next
+      builtFor.current = trayKey
       setVersion((n) => n + 1)
       latest.current.onChange?.()
     }
-    if (kind === ref.current.kind) return
+    // Same engine for the same tray: nothing to do. A wider tray (a step with more
+    // sources) needs an engine with new walls, or items land outside them (B-149).
+    if (kind === ref.current.kind && (kind === 'simple' || builtFor.current === trayKey)) return
     if (kind === 'simple') swap(new SimpleBackend())
     else {
       const loader =
@@ -127,7 +132,7 @@ export function useBenchPhysics({
     return () => {
       cancelled = true
     }
-    // The tray only changes with the lesson's items, which `bodies` follow.
+    // `tray` is read through `trayKey`; positions carry over through snapshot/restore.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kind, trayKey])
 

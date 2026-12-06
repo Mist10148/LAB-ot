@@ -75,4 +75,25 @@ describe('useBenchPhysics (P8-53, P8-59)', () => {
     // Tipped vessels lie where motion.ts puts them, as before.
     expect(result.current.offset('B')).toEqual({ dx: 0, dz: 0 })
   })
+
+  it('a new tray size rebuilds the engine so its walls follow (B-149)', async () => {
+    const knock = vi.fn()
+    const bench = { knock } as unknown as BenchPour
+    const load = vi.fn(async (_k: BenchBackend, t: { width: number; depth: number }) => new Planck2D(t))
+    const bodies = [cup('A', 0)]
+    const { result, rerender } = renderHook(
+      (p: { tray: { width: number; depth: number } }) =>
+        useBenchPhysics({ kind: 'planck2d', bodies, tray: p.tray, bench, still: false, load }),
+      { initialProps: { tray: TRAY } },
+    )
+    await waitFor(() => expect(result.current.realistic).toBe(true))
+    expect(load).toHaveBeenCalledTimes(1)
+    rerender({ tray: TRAY })
+    expect(load).toHaveBeenCalledTimes(1)
+    const wide = { width: 900, depth: 300 }
+    rerender({ tray: wide })
+    await waitFor(() => expect(load).toHaveBeenCalledTimes(2))
+    expect(load).toHaveBeenLastCalledWith('planck2d', wide)
+    await waitFor(() => expect(result.current.realistic).toBe(true))
+  })
 })
