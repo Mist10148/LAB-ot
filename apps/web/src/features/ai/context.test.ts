@@ -55,6 +55,32 @@ describe('buildPayload', () => {
   })
 })
 
+describe('buildPayload in the sandbox (P8-73)', () => {
+  it('sends at most the last 20 log lines of at most 80 characters, and no log otherwise', () => {
+    const lesson = getLesson('red-cabbage-ph')!
+    const args = {
+      lesson,
+      step: lesson.stages[2].steps[0],
+      mode: 'sandbox',
+      language: 'en' as const,
+      hintLevel: 'balanced' as const,
+      question: 'What is happening?',
+      confirmed: new Map<string, number>(),
+      virtual: [],
+      failed: [],
+      colors: {},
+      hintsUsed: 0,
+      history: [],
+    }
+    const lines = Array.from({ length: 30 }, (_, i) => `${i} `.padEnd(100, 'x'))
+    const p = buildPayload({ ...args, sandboxLog: lines })
+    expect(p.sandboxLog).toHaveLength(20)
+    expect(p.sandboxLog![0].startsWith('10 ')).toBe(true)
+    expect(p.sandboxLog!.every((l) => l.length <= 80)).toBe(true)
+    expect(buildPayload(args)).not.toHaveProperty('sandboxLog')
+  })
+})
+
 describe('guideArea', () => {
   it('merges the colour-guide rects into one pixel box', () => {
     const a = guideArea(

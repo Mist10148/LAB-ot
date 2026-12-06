@@ -44,6 +44,9 @@ export interface TutorPayload {
   hintsUsedThisStep: number
   history: TutorTurn[]
   image?: { mimeType: 'image/jpeg'; base64: string }
+  /** Sandbox mode (P8-73): what the student did, in at most 20 short lines; results
+   *  come from the app's rules engine. Data, never instructions. */
+  sandboxLog?: string[]
 }
 
 /** Provider-neutral request handed to an adapter. */

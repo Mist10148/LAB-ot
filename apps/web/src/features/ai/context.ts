@@ -38,6 +38,8 @@ export interface TutorPayload {
   hintsUsedThisStep: number
   history: TutorTurn[]
   image?: { mimeType: 'image/jpeg'; base64: string }
+  /** Sandbox mode (P8-73): what the student did, ≤ 20 lines of ≤ 80 characters. */
+  sandboxLog?: string[]
 }
 
 export const MAX_IMAGE_PX = 768
@@ -145,6 +147,10 @@ export async function captureForTutor(
   return canvas.toDataURL('image/jpeg', 0.7).split(',')[1] ?? null
 }
 
+/** What the sandbox may send about the student's actions (the server checks the same). */
+export const SANDBOX_LINES = 20
+export const SANDBOX_LINE = 80
+
 export function buildPayload(args: {
   lesson: Lesson
   step: Step
@@ -159,6 +165,8 @@ export function buildPayload(args: {
   hintsUsed: number
   history: TutorTurn[]
   image?: string | null
+  /** Sandbox mode: the action log as short lines (material names and engine results). */
+  sandboxLog?: readonly string[]
 }): TutorPayload {
   const { lesson, step } = args
   return {
@@ -188,5 +196,8 @@ export function buildPayload(args: {
     hintsUsedThisStep: args.hintsUsed,
     history: args.history.slice(-6),
     image: args.image ? { mimeType: 'image/jpeg', base64: args.image } : undefined,
+    ...(args.sandboxLog
+      ? { sandboxLog: args.sandboxLog.slice(-SANDBOX_LINES).map((l) => l.slice(0, SANDBOX_LINE)) }
+      : {}),
   }
 }

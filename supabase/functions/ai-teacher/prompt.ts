@@ -14,7 +14,12 @@ export const LIMITS = {
   listItems: 30,
   field: 300,
   imageBase64: 1_500_000,
+  sandboxLines: 20,
+  sandboxLine: 80,
 } as const
+
+/** The modes a request may name (lesson modes, and free play in the sandbox, P8-73). */
+export const MODES = ['full_kit', 'improvised', 'virtual', 'sandbox'] as const
 
 /** Which rung of the hint ladder the reply should use. */
 export function hintRung(hintsUsed: number, level: HintLevel): 0 | 1 | 2 {
@@ -113,6 +118,16 @@ export function buildSystemPrompt(p: TutorPayload): string {
     `Key concepts: ${list(p.lesson.keyConcepts.slice(0, LIMITS.listItems))}.`,
     `Common misconceptions to watch for: ${list(p.lesson.misconceptions.slice(0, LIMITS.listItems))}.`,
     `Lesson safety rules: ${list(p.lesson.safety.slice(0, LIMITS.listItems))}.`,
+    ...(p.mode === 'sandbox'
+      ? [
+          'Sandbox (free play, no steps). The app guessed the experiment above from what the student did; it may be wrong, so ask before assuming. Suggest only safe next steps that use materials from this experiment.',
+          `What the student did (results from the app's rules engine): ${list(
+            (p.sandboxLog ?? [])
+              .slice(0, LIMITS.sandboxLines)
+              .map((l) => clean(l, LIMITS.sandboxLine)),
+          )}.`,
+        ]
+      : []),
     p.image
       ? 'An image of their work area is attached. Describe only what is clearly visible; if unsure, ask.'
       : 'No image this time.',
@@ -144,6 +159,12 @@ export function validatePayload(p: Partial<TutorPayload>): string | null {
   if (!isStrArray(l.keyConcepts) || !isStrArray(l.misconceptions) || !isStrArray(l.safety))
     return 'invalid lesson lists'
   if (typeof p.mode !== 'string' || typeof p.stepTitle !== 'string') return 'invalid step context'
+  if (!(MODES as readonly string[]).includes(p.mode)) return 'invalid mode'
+  if (p.sandboxLog !== undefined) {
+    if (!isStrArray(p.sandboxLog) || p.sandboxLog.length > LIMITS.sandboxLines)
+      return 'invalid sandboxLog'
+    if (p.sandboxLog.some((l) => l.length > LIMITS.sandboxLine)) return 'invalid sandboxLog'
+  }
   if (
     !Array.isArray(p.detectedObjects) ||
     !p.detectedObjects.every((o) => o && typeof o.class === 'string' && typeof o.count === 'number')
