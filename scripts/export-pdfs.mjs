@@ -19,7 +19,7 @@ const team = (process.env.TEAM_NAME || '').replace(/[^A-Za-z0-9_-]/g, '') || 'LA
 const out = join(root, 'release')
 mkdirSync(out, { recursive: true })
 
-let repo = 'https://github.com/Mist10148/sinag-lab'
+let repo = 'https://github.com/Mist10148/LAB-ot'
 try {
   repo = execSync('git remote get-url origin', { cwd: root })
     .toString()

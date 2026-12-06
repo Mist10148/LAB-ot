@@ -15,7 +15,7 @@ Thanks for helping build LAB-ot! This guide explains how we work together: branc
 The app code is added in Phase 0 (see the [README](README.md#getting-started)). In short:
 
 ```bash
-git clone https://github.com/Mist10148/sinag-lab.git
+git clone https://github.com/Mist10148/LAB-ot.git
 cd sinag-lab
 cp .env.example apps/web/.env.local   # fill in public values only
 npm install

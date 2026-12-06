@@ -31,7 +31,7 @@ LAB-ot is an aid for teachers and students. It does not replace a teacher's expe
 A group points one phone at the materials on its table, and LAB-ot does six things:
 
 1. **Recognizes the materials.** Two on-device detectors run in the browser: a household model (cups, bottles, bowls, spoons, fruit, and more) and a 25-class lab equipment model (beakers, funnels, measuring cylinders, test tubes, and more). Labels show what an item stands in for, for example "cup → beaker". Groups can also tick items by hand when the camera cannot see them.
-2. **Suggests safe experiments with the Experiment Finder.** It ranks experiments from a curated, safety-reviewed library of **26 household experiments**, never from free-form AI answers. Results are grouped as ready now, almost (one or two items missing, with a safe substitute or a virtual item), or virtual only. An optional AI pick may only choose among the Finder's own suggestions.
+2. **Suggests safe experiments with the Experiment Finder.** It ranks experiments from a curated, safety-reviewed library of **27 household experiments**, never from free-form AI answers. Results are grouped as ready now, almost (one or two items missing, with a safe substitute or a virtual item), or virtual only. An optional AI pick may only choose among the Finder's own suggestions.
 3. **Builds safety into every step (Safety-First Improvisation).**
    - The library uses household-safe materials only. Open flames, strong chemicals, and mains electricity are excluded.
    - A hazard list based on health-agency guidance flags products that never belong in an experiment, such as bleach and ammonia cleaners, and pairs that must never be mixed (Health Canada, 2026; Washington State Department of Health, n.d.; Weber, 2025).
@@ -54,7 +54,7 @@ The app always steers groups toward the most hands-on option available.
 
 **Built in this repository:**
 
-- **Seven complete lessons:** the red-cabbage pH indicator (the main module), baking soda balloon, solubility rate, separating mixtures, magnet properties, refraction in water, and simple circuits with a circuit solver.
+- **Eight complete lessons:** the red-cabbage pH indicator (the main module), baking soda balloon, solubility rate, separating mixtures, magnet properties, refraction in water, simple circuits with a circuit solver, and the starch test with iodine.
 - **The Experiment Finder** with its dangerous-combination check.
 - **The AI Lab Guide**, with prepared offline hints.
 - **The teacher dashboard** and a **lesson builder** for copying a lesson and adapting its text, timing, and AI settings.
