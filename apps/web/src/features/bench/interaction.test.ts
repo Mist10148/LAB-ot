@@ -102,6 +102,15 @@ describe('PourDrag (P8-29)', () => {
     return { calls, drag }
   }
 
+  it('cancel drops the drag with no pour, even over a cup (B-142)', () => {
+    const { calls, drag } = setup()
+    drag.begin('vinegar', { x: -250, z: 100 })
+    drag.cancel()
+    expect(drag.active).toBe(false)
+    drag.end()
+    expect(calls).toEqual([])
+  })
+
   it('pours once as the spout tips into a cup, and not again for the same cup', () => {
     const { calls, drag } = setup()
     drag.begin('vinegar', { x: -250, z: 100 })

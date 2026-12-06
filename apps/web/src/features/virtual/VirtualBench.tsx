@@ -547,6 +547,7 @@ export function VirtualBench({
           scale={cameraOverlay && !anchored ? overlay.scale : anchored ? matScale : 1}
         >
           <BenchScene
+            stepId={stepId}
             vessels={vessels}
             sources={sources}
             layout={anchored ? matLayout : layout}

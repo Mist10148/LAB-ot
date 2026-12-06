@@ -267,6 +267,17 @@ export class PourDrag {
     this.target = null
   }
 
+  /**
+   * Drop the drag without pouring: the step changed or the scene went away mid-drag
+   * (B-142). A pending dwell pour is cancelled too.
+   */
+  cancel() {
+    this.clearDwell()
+    this.source = null
+    this.tilt = 0
+    this.target = null
+  }
+
   /** The held item's pose: tipped about its middle so the spout stays on the pointer. */
   pose(): HeldPose | null {
     if (!this.source) return null

@@ -356,7 +356,10 @@ export function BenchScene({
   labelHeight = 0.03,
   hideTray = false,
   canChoose = interactive,
+  stepId,
 }: {
+  /** The lesson step: a new step drops any drag in progress. */
+  stepId?: string
   /** Taps choose a source and stand a tipped vessel up (Direct and Buttons only, not View
    *  only): the same as on the 2D bench. */
   canChoose?: boolean
@@ -448,6 +451,25 @@ export function BenchScene({
     setHeld(pose && drag.source ? { ...pose, id: drag.source, target: drag.target } : null)
     invalidate()
   }
+  // A new step, or the scene going away mid-drag (a canvas remount when the quality
+  // steps down): drop the drag without pouring and give the camera back (B-142, B-143).
+  const dragChange = useRef(onDragChange)
+  dragChange.current = onDragChange
+  useEffect(() => {
+    if (!drag.active) return
+    drag.cancel()
+    setHeld(null)
+    dragChange.current(false)
+  }, [stepId, drag])
+  useEffect(
+    () => () => {
+      if (drag.active) {
+        drag.cancel()
+        dragChange.current(false)
+      }
+    },
+    [drag],
+  )
   const liftPlane = () => {
     const rims = latest.current.targets.map((t) => rimY(t.spec))
     return ((rims.length ? Math.max(...rims) : 80) + 30) * MM
