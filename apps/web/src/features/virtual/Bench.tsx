@@ -13,8 +13,10 @@ import { lazyRetry } from '@/app/lazyRetry'
 import { useWebgl } from '@/lib/capabilities'
 import { chooseBenchView, readDevice } from '@/lib/graphics'
 import { useSettings } from '@/lib/settings'
+import { useDeviceCheckStatus } from '@/lib/device-check'
 import { Bench2D } from './Bench2D'
 import { useBenchPour, type BenchProps } from './bench-shared'
+import { useBenchQuality } from './useBenchQuality'
 
 // three.js + WebXR (~1 MB) load only when the 3D bench is shown (P8-07).
 // A chunk that will not load falls back to 2D instead of reloading mid-lesson (B-111).
@@ -57,6 +59,15 @@ export function Bench(props: BenchHostProps) {
   }
   const view = failed ? '2d' : chooseBenchView(benchView, graphics, device)
   const pour = useBenchPour({ ...props, t })
+  // Model detail and physics for this device (P8-58): one decision for both benches.
+  const quality = useBenchQuality(view)
+  const checking = useDeviceCheckStatus((s) => s.running)
+  const tuned = {
+    physics: quality.choice.backend,
+    detail: quality.choice.detail,
+    probe: quality.probe,
+    onProbe: quality.report,
+  }
   const { cameraOverlay, onCameraOverlayChange } = props
   // Effects play once per engine event. A bench that mounts later (back from a step
   // without a bench, or after switching 2D/3D) must not replay the last one (B-139).
@@ -71,6 +82,11 @@ export function Bench(props: BenchHostProps) {
 
   return (
     <div className="space-y-2" data-bench-view={view}>
+      {checking && (
+        <p role="status" className="text-sm text-ink-soft">
+          {t('settings.checkingDevice')}
+        </p>
+      )}
       {failed && (
         <p
           role="status"
@@ -100,7 +116,7 @@ export function Bench(props: BenchHostProps) {
         )}
       </div>
       {view === '2d' ? (
-        <Bench2D {...props} event={event} pour={pour} interaction={interaction} />
+        <Bench2D {...props} {...tuned} event={event} pour={pour} interaction={interaction} />
       ) : (
         <ErrorBoundary fallback={null} onError={fail}>
           <Suspense
@@ -112,6 +128,7 @@ export function Bench(props: BenchHostProps) {
           >
             <VirtualBench
               {...props}
+              {...tuned}
               event={event}
               pour={pour}
               onFailure={fail}

@@ -14,7 +14,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react'
-import { Canvas, useThree } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls, PerformanceMonitor } from '@react-three/drei'
 import {
   createXRStore,
@@ -40,7 +40,13 @@ import { Button } from '@/components/ui/button'
 import { useCapabilities } from '@/lib/capabilities'
 import { flags } from '@/lib/flags'
 import { applyPinch, clamp, GestureTracker, isTap } from '@/lib/gestures'
-import { useGraphicsQuality, usePerfCap } from '@/lib/graphics'
+import {
+  DETAIL_SEGMENTS,
+  useGraphicsQuality,
+  usePerfCap,
+  type BenchBackend,
+  type Detail,
+} from '@/lib/graphics'
 import { useSettings, type ArInteraction } from '@/lib/settings'
 import { useCamera } from '@/features/camera/useCamera'
 import { useMatTracking, type MatTrack } from './useMatTracking'
@@ -368,7 +374,18 @@ export function VirtualBench({
   pour: shared,
   onFailure,
   interaction = 'direct',
+  physics = 'simple',
+  detail,
+  probe = null,
+  onProbe,
 }: BenchProps & {
+  /** Physics engine (P8-55): 'rapier3d' for Realistic, else Quirky. */
+  physics?: BenchBackend
+  /** Model detail from the device check (P8-56); the graphics settings' own otherwise. */
+  detail?: Detail
+  /** Time this detail level for the device check (P8-58), then report it. */
+  probe?: Detail | null
+  onProbe?: (detail: Detail, fps: number) => void
   /** Direct: tap and drag in the scene. Buttons only: the DOM controls. View only: nothing pours. */
   interaction?: ArInteraction
   /** 3D stopped working (WebGL context lost, renderer could not start): show 2D (P8-16). */
@@ -394,9 +411,21 @@ export function VirtualBench({
       live.current = false
     }
   }, [])
-  const quality = useGraphicsQuality()
-  const decline = usePerfCap((s) => s.decline)
+  const resolved = useGraphicsQuality()
+  // The device check may hold Auto detail lower than the preset's (P8-58). Physical glass
+  // belongs to High-poly only.
+  const quality = useMemo(() => {
+    if (!detail || detail === resolved.detail) return resolved
+    return {
+      ...resolved,
+      detail,
+      segments: DETAIL_SEGMENTS[detail],
+      glass: detail === 'high' ? resolved.glass : ('standard' as const),
+    }
+  }, [resolved, detail])
+  const declineBench = usePerfCap((s) => s.declineBench)
   const graphicsPreset = useSettings((s) => s.graphics.preset)
+  const physicsStyle = useSettings((s) => s.graphics.physics)
   const update = useSettings((s) => s.update)
   // An immersive session draws every frame of the camera feed itself.
   const inXR = useSyncExternalStore(subscribeXR, xrActive, () => false)
@@ -547,6 +576,7 @@ export function VirtualBench({
           scale={cameraOverlay && !anchored ? overlay.scale : anchored ? matScale : 1}
         >
           <BenchScene
+            physics={physics}
             stepId={stepId}
             vessels={vessels}
             sources={sources}
@@ -655,13 +685,24 @@ export function VirtualBench({
           {/* Auto steps down a tier while the frame rate stays under ~30 (never up). It
               only measures while frames are continuous (AR, a held bottle): with
               on-demand rendering an idle gap reads as a near-zero frame rate (B-106). */}
-          {graphicsPreset === 'auto' && quality.tier !== 'low' && measuring && (
-            <PerformanceMonitor
-              bounds={() => [30, 60]}
-              flipflops={2}
-              onDecline={() => decline(quality.tier as 'medium' | 'high')}
-            />
-          )}
+          {((graphicsPreset === 'auto' && quality.tier !== 'low') ||
+            (physicsStyle === 'auto' && physics !== 'simple')) &&
+            measuring && (
+              <PerformanceMonitor
+                bounds={() => [30, 60]}
+                flipflops={2}
+                // One step at a time: High-poly → Mid-poly → Low-poly, then Realistic →
+                // Quirky (P8-58). Never up mid-lesson.
+                onDecline={() =>
+                  declineBench({
+                    tier: quality.tier,
+                    autoPreset: graphicsPreset === 'auto',
+                    autoPhysics: physicsStyle === 'auto',
+                  })
+                }
+              />
+            )}
+          {probe && onProbe && <FpsProbe key={probe} detail={probe} onDone={onProbe} />}
           {/* Orbiting pauses while a bottle is held, and over the camera feed touches move
               the setup instead. */}
           <OrbitControls
@@ -874,5 +915,34 @@ function AnchorToMat({
     camera.updateMatrixWorld()
     invalidate()
   }, [mat, camera, scene, box, invalidate])
+  return null
+}
+
+/**
+ * The device check's render timing (P8-58): draws 30 frames back to back at the level
+ * being tried (after 3 to warm up) and reports the average frame rate.
+ */
+function FpsProbe({
+  detail,
+  onDone,
+}: {
+  detail: Detail
+  onDone: (detail: Detail, fps: number) => void
+}) {
+  const run = useRef({ n: 0, t0: 0, done: false })
+  const invalidate = useThree((s) => s.invalidate)
+  useEffect(() => invalidate(), [invalidate])
+  useFrame((st) => {
+    const r = run.current
+    if (r.done) return
+    r.n++
+    if (r.n === 3) r.t0 = performance.now()
+    if (r.n === 33) {
+      r.done = true
+      onDone(detail, 30000 / Math.max(1, performance.now() - r.t0))
+      return
+    }
+    st.invalidate()
+  })
   return null
 }

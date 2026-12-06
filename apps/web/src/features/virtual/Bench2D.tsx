@@ -20,7 +20,7 @@ import { BALLOON_HEIGHT, layoutBench, type BenchLayout } from '@/features/bench/
 import { liquidTable } from '@/features/bench/liquids'
 import { isMoving, poseAt, type Pose } from '@/features/bench/motion'
 import { levelForVolume, rimY } from '@/features/bench/profile'
-import type { BenchBackend } from '@/lib/graphics'
+import type { BenchBackend, Detail } from '@/lib/graphics'
 import { isTap } from '@/lib/gestures'
 import { usePrefersReducedMotion } from '@/lib/motion'
 import { useSettings } from '@/lib/settings'
@@ -88,7 +88,14 @@ export function Bench2D({
   interaction = 'direct',
   showControls = true,
   physics = 'simple',
+  probe = null,
+  onProbe,
 }: BenchProps & {
+  /** Model detail (P8-57): Low-poly is today's drawing. */
+  detail?: Detail
+  /** Time this detail level for the device check (P8-58), then report it. */
+  probe?: Detail | null
+  onProbe?: (detail: Detail, fps: number) => void
   /** Pour state from a parent that switches between 2D and 3D (keeps the chosen source). */
   pour?: BenchPour
   interaction?: Interaction
@@ -200,6 +207,22 @@ export function Bench2D({
       kick.current = () => undefined
     }
   }, [host, host.realistic])
+  // The device check's render timing (P8-58): 30 redraws back to back, after 3 to warm up.
+  useEffect(() => {
+    if (!probe || !onProbe) return
+    let raf = 0
+    let n = 0
+    let t0 = 0
+    const loop = (t: number) => {
+      n++
+      if (n === 3) t0 = t
+      setTick((k) => k + 1)
+      if (n === 33) onProbe(probe, 30000 / Math.max(1, t - t0))
+      else raf = requestAnimationFrame(loop)
+    }
+    raf = requestAnimationFrame(loop)
+    return () => cancelAnimationFrame(raf)
+  }, [probe, onProbe])
   /** The held source's kinematic target follows the pointer and tilt (P8-53). */
   const holdNow = () => {
     if (!host.realistic) return
