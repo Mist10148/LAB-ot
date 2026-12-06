@@ -12,6 +12,11 @@ export type GraphicsPreset = 'auto' | 'low' | 'medium' | 'high' | 'custom'
 export type BenchView = 'auto' | '3d' | '2d'
 /** How the bench responds to touch: drag and gestures, the pour buttons only, or nothing. */
 export type ArInteraction = 'direct' | 'buttons' | 'view'
+/** How detailed the bench items are drawn (P8-56). Auto follows the device check. */
+export type ModelDetail = 'auto' | 'low' | 'mid' | 'high'
+/** How items move when knocked (P8-49): Realistic runs a physics engine, Quirky is the
+ *  light hand-made motion. Auto: Realistic with Mid-poly and High-poly, Quirky with Low-poly. */
+export type PhysicsStyle = 'auto' | 'realistic' | 'quirky'
 
 export interface GraphicsSettings {
   preset: GraphicsPreset
@@ -27,10 +32,29 @@ export interface GraphicsSettings {
   /** On the printed mat, draw the bench smaller so it fits the paper (Job A). Not part of
    *  the presets: changing it keeps the chosen preset. */
   fitToMat: boolean
+  /** Low-poly, Mid-poly or High-poly (realistic). Changing it by hand sets the preset to Custom. */
+  modelDetail: ModelDetail
+  /** Realistic or Quirky physics. Always selectable; never changes the preset. */
+  physics: PhysicsStyle
+}
+
+/** What the device check measured (P8-58), kept per device so it runs once per release. */
+export interface DeviceCheck {
+  /** Version of the check; a release that changes it tests again. */
+  v: number
+  /** Static hints the result was measured with; when they change, test again. */
+  hintsKey: string
+  /** p90 time of one physics step, ms, per engine (absent: not measured). */
+  physics3dMs?: number
+  physics2dMs?: number
+  /** Average frames per second drawing the bench at a model detail level. */
+  fps: Partial<Record<'low' | 'mid' | 'high', number>>
+  /** When it ran (ms since epoch). */
+  at: number
 }
 
 /** Persisted settings version; see `migrateSettings`. */
-export const SETTINGS_VERSION = 2
+export const SETTINGS_VERSION = 3
 
 export const DEFAULT_GRAPHICS: GraphicsSettings = {
   preset: 'auto',
@@ -40,6 +64,8 @@ export const DEFAULT_GRAPHICS: GraphicsSettings = {
   labels3d: true,
   animations: true,
   fitToMat: true,
+  modelDetail: 'auto',
+  physics: 'auto',
 }
 
 interface SettingsState {
@@ -58,6 +84,8 @@ interface SettingsState {
   graphics: GraphicsSettings
   benchView: BenchView
   arInteraction: ArInteraction
+  /** Last device check (P8-58), or null before the first bench opens. */
+  deviceCheck: DeviceCheck | null
   setLocale: (l: Locale) => void
   update: (patch: Partial<Omit<SettingsState, 'setLocale' | 'update'>>) => void
 }
@@ -78,6 +106,7 @@ export const useSettings = create<SettingsState>()(
       graphics: DEFAULT_GRAPHICS,
       benchView: 'auto',
       arInteraction: 'direct',
+      deviceCheck: null,
       setLocale: (locale) => {
         void switchLanguage(locale)
         document.documentElement.lang = locale
@@ -111,6 +140,8 @@ type Persisted = Partial<Omit<SettingsState, 'setLocale' | 'update'>> & { locale
  * Bring a saved settings object up to the current version.
  * - v1 removed Hiligaynon: a saved 'hil' choice becomes Filipino.
  * - v2 added graphics, bench view and AR interaction (P8-17): defaults are filled in.
+ * - v3 added model detail and physics style (P8-49): model detail follows the saved preset
+ *   (Custom keeps High-poly when realistic glass was on, else Mid-poly); physics is Auto.
  */
 export function migrateSettings(persisted: unknown, version: number): Persisted {
   const s = { ...((persisted ?? {}) as Persisted) }
@@ -120,7 +151,34 @@ export function migrateSettings(persisted: unknown, version: number): Persisted 
     s.benchView ??= 'auto'
     s.arInteraction ??= 'direct'
   }
+  if (version < 3) {
+    // Read the save's own fields: the v2 step above already filled defaults in.
+    const g: Partial<GraphicsSettings> = s.graphics ?? {}
+    const saved: Partial<GraphicsSettings> = (persisted as Persisted | undefined)?.graphics ?? {}
+    s.graphics = {
+      ...DEFAULT_GRAPHICS,
+      ...g,
+      modelDetail: saved.modelDetail ?? detailForPreset(g.preset ?? 'auto', g.realisticGlass ?? true),
+      physics: saved.physics ?? 'auto',
+    }
+  }
   return s
+}
+
+/** The model detail a preset stands for: Low → Low-poly, Medium → Mid-poly, High → High-poly. */
+export function detailForPreset(preset: GraphicsPreset, realisticGlass = true): ModelDetail {
+  switch (preset) {
+    case 'low':
+      return 'low'
+    case 'medium':
+      return 'mid'
+    case 'high':
+      return 'high'
+    case 'custom':
+      return realisticGlass ? 'high' : 'mid'
+    default:
+      return 'auto'
+  }
 }
 
 export function maxSafetyFor(teacherSupervision: boolean): SafetyLevel {
