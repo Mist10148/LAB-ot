@@ -376,6 +376,24 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 - [x] **P8-42** Starch test with iodine (Grade 5–7): rice, kamote, plain and sugar water with diluted povidone-iodine; four cups start filled on the virtual bench; the engine fades starch to blue-black. *Owner:* CP/FE · *Effort:* M · *`lessons/starch-iodine-test`, catalog entry 27, three new materials, `sugar_water` liquid; chalk, iodine and iodine–starch no longer reference only; engine and e2e tests ([module](modules/starch-iodine-test.md)). Left for people: a teacher checks the science and safety text, and a native speaker writes the Filipino ([FIL-REVIEW](FIL-REVIEW.md)). One bug hunt ("Why didn't Lea's rice water turn blue-black?"); no mission yet.*
 - [x] **P8-43** Wobble and tip without a physics library: a fast drag over a standing vessel wobbles it (≥ 500 mm/s) or tips it (≥ 1500 mm/s) with an eased fall; the rules engine spills and refuses pours into a tipped vessel; "Stand it up" by tap, click or keyboard button sets it back; reduced motion snaps. *Owner:* FE · *Effort:* M · *`motion.ts` (thresholds, speed, spill share from shape, poses, lying place), `tip`/`standUp` in `reactions.ts`, both benches through `PourDrag`; unit tests, a 2D/3D knock parity test, e2e (fast swipe tips, Stand up restores); gallery "motion" section ([BENCH-ART §9](BENCH-ART.md#9-interaction-feel)). No @react-three/rapier (about 2 MB).*
 
+**Real physics and model detail (December 2026)** ([plan](plans/bench-physics.md))
+
+- [ ] **P8-48** Plan: physics backends, libraries, device check, model detail, real values with sources. *Owner:* FE · *Effort:* S
+- [ ] **P8-49** `VITE_FEATURE_PHYSICS` flag, settings v3 (Model detail, Physics style, device check), migration, English and Filipino strings. *Owner:* FE · *Effort:* S
+- [ ] **P8-50** Physics backend interface and the simple backend (Quirky = today's `motion.ts`), wired behind `useBenchPour`. *Owner:* FE · *Effort:* M
+- [ ] **P8-51** Physical model: masses from catalog shells and liquid volume, fill-dependent centre of mass, material pairs, tipping angle. *Owner:* FE · *Effort:* M
+- [ ] **P8-52** 2D engine (planck.js) backend, hand-stepped tests. *Owner:* FE · *Effort:* M
+- [ ] **P8-53** 2D bench on the backend: driver, poses, depth rows as collision categories. *Owner:* FE · *Effort:* M
+- [ ] **P8-54** Rapier 3D backend, hand-stepped tests. *Owner:* FE · *Effort:* M
+- [ ] **P8-55** 3D bench on the backend: driver, render on demand, AR. *Owner:* FE · *Effort:* M
+- [ ] **P8-56** Model detail in 3D: Low-poly, Mid-poly, High-poly (realistic), AR glass. *Owner:* FE · *Effort:* M
+- [ ] **P8-57** Model detail in 2D. *Owner:* FE/DD · *Effort:* S
+- [ ] **P8-58** Device hints, benchmark, `chooseBenchQuality`, step-down, Settings UI. *Owner:* FE · *Effort:* M
+- [ ] **P8-59** Live backend switching that keeps positions and the tipped state. *Owner:* FE · *Effort:* S
+- [ ] **P8-60** Visual snapshots per detail level; slowed-CPU Auto check. *Owner:* FE · *Effort:* S
+- [ ] **P8-61** Docs: ARCHITECTURE §7, BENCH-ART, motion.ts header, CREDITS. *Owner:* FE · *Effort:* S
+- [ ] **P8-62** Turn `VITE_FEATURE_PHYSICS` on by default once every check passes. *Owner:* FE · *Effort:* S
+
 **Using LAB-ot without a teacher (solo mode, December 2026)**
 
 - [x] **P8-44** Live AI Lab Guide in solo mode: devices with no class are solo callers with stricter limits (4/min, 40/day per device, 200/day per salted network hash, optional service cap), never the escalation model; usage row before the provider call; same prompt, validation, ladder and image cap; kind limit message with a prepared hint. *Owner:* BE/FE · *Effort:* M · *`access.ts`, `image.ts`, migration `20261211000000_ai_solo.sql`, `AI_SOLO_MODE` (default on); unit tests, 3 solo red-team prompts, pgTAP `ai_solo.test.sql` (written, not yet run: needs Docker), e2e with a mock provider ([AI-LAB-GUIDE §9.1](AI-LAB-GUIDE.md#91-solo-mode-a-student-with-no-class)).*
