@@ -100,10 +100,24 @@ export default defineConfig({
           '**/assets/*room*',
           '**/assets/emulate*',
           '**/assets/office*',
+          // Physics engines (P8-50+): only devices that run them may download them (B-137).
+          '**/assets/physics-*',
         ],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: '/index.html',
         runtimeCaching: [
+          {
+            // Physics engine chunks are left out of the precache (B-137): a phone on Quirky
+            // physics never downloads them. A device that loads one keeps it for offline use.
+            urlPattern: ({ url }) => /\/assets\/physics-[^/]+\.js$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'lab-ot-physics',
+              // Hashed file names: an app update brings a new name, the old one ages out.
+              expiration: { maxEntries: 6, maxAgeSeconds: 60 * 60 * 24 * 60 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
           {
             // Background Sync (P6-07): an outbox upload that fails for lack of network is
             // queued by the service worker and replayed when the connection returns, even

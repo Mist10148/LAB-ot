@@ -218,3 +218,10 @@ A second pass over the whole app while reframing it for the revised proposal. Ev
 | B-132 | Low | AI image cap | `LLM_MAX_IMAGE_PX` was documented as a server setting but only the client enforced it; the server checked the base64 length only. | The server reads the JPEG's frame header and refuses images larger than `LLM_MAX_IMAGE_PX` (default 1024) on the longest side. |
 | B-133 | Low | AI Paper Mode | The paper-setup request added an abort listener to the incoming request and never removed it. | The listener is removed when the provider call ends. |
 | B-134 | Low | Tests | On a busy 2-core CI runner the camera overlay test waited only the default 5 s for the fake camera's first frame and failed twice in a row on a pull request, though it passed on main just before. | The camera polls in `ar.e2e.ts` wait up to 20 s. |
+
+## 10. Fifth audit (physics and model detail, December 2026)
+
+| ID | Sev. | Area | Symptom | Fix |
+|----|------|------|---------|-----|
+| B-136 | Low | Build | `scene3d.tsx` imports `maath` for damping, but the package arrived only as a dependency of drei; a drei update that dropped or moved it would break the 3D bench build. | `maath` is a direct dependency at drei's version. |
+| B-137 | Medium | PWA | The service worker precached every JavaScript chunk, so any large lazy chunk (such as a physics engine) would be downloaded by every phone on install, including the ones that never use it. | Chunks named `physics-*` are left out of the precache and cached on first use instead (`lab-ot-physics`, CacheFirst). |
