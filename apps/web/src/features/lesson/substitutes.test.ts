@@ -37,6 +37,15 @@ describe('substituteOptions', () => {
     expect(substituteOptions(mixtures, 'cups', { ...data, catalog: none })).toEqual([])
   })
 
+  it('offers no sugar for salt or salt for sugar where the lesson depends on which (C-20)', () => {
+    // Evaporating sugar water leaves syrup, not the salt crystals the lesson checks for;
+    // the starch test needs sugar to show that sugar is not starch.
+    expect(substituteOptions(mixtures, 'salt', data)).toEqual([])
+    expect(substituteOptions(getLesson('starch-iodine-test')!, 'sugar', data)).toEqual([])
+    // Dissolving speed still works with salt: the general list applies there.
+    expect(ids(substituteOptions(getLesson('solubility-rate')!, 'sugar', data))).toContain('salt')
+  })
+
   it('never offers another material of the same lesson', () => {
     // Vinegar's documented substitute is citrus, but calamansi already has its own role here.
     expect(ids(substituteOptions(cabbage, 'acid2', data))).not.toContain('citrus')

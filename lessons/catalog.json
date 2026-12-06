@@ -53,6 +53,7 @@
       "required": ["container_clear", "sand", "salt", "water", "cloth"],
       "optional": ["funnel", "spoon"],
       "quantities": { "container_clear": 2 },
+      "substitutes": { "salt": [] },
       "competency": { "en": "Demonstrate techniques in separating mixtures such as decantation, evaporation, and filtering (G6 Q1)" },
       "summary": { "en": "Use decanting and filtering through cloth to separate a sand-salt-water mixture." },
       "hasLesson": true
@@ -377,6 +378,9 @@
       ],
       "quantities": {
         "container_clear": 4
+      },
+      "substitutes": {
+        "sugar": []
       },
       "competency": {
         "en": "Use a simple test to find out which everyday liquids contain starch (G5–G7, verify wording)"
