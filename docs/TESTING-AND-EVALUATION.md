@@ -112,6 +112,8 @@ Measured with `npm run build` before and after the performance commits of this r
 | Red-cabbage lesson, before | 73 | 100 | 100 | 92 | 3.4 s | 3.5 s | 430 ms | 0 |
 | Red-cabbage lesson, after | **79** | 100 | 100 | **100** | 3.5 s | 3.6 s | 230 ms | 0 |
 
+**Lighthouse 13 (6 December 2026, after the physics work).** Same setup (mobile, simulated slow 4G and 4× CPU, local `vite preview`). Home page: performance **64–70**, accessibility **100**, best practices **100**, SEO **92**, LCP 0.9–1.7 s, CLS 0.02. Total blocking time reads 1.9–5.9 s, almost all of it one "unattributable" task. The commit before today (`14d94ed`), measured the same way, gives the same: performance 67–69, TBT 4.4–4.9 s. So it is how Lighthouse 13 counts this headless setup, not a regression; the physics code adds nothing to the home page (engines are lazy chunks out of the precache). Deferring the start-up capability checks to idle made no difference and was not kept.
+
 A Lighthouse run on a real phone over the school network is still left (P8-07).
 
 ## 2. Device test matrix
