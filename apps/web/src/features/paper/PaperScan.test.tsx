@@ -1,7 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { createMemoryRouter, RouterProvider } from 'react-router'
 import '@/i18n'
-import { PaperModePage } from '@/pages/PaperModePage'
 import { PaperScan } from './PaperScan'
 import { syntheticPhoto } from './synthetic'
 
@@ -104,48 +102,5 @@ describe('PaperScan', () => {
     expect(stop).toHaveBeenCalled()
     play.mockRestore()
     Reflect.deleteProperty(navigator, 'mediaDevices')
-  })
-})
-
-describe('PaperModePage', () => {
-  function renderAt(path: string) {
-    const router = createMemoryRouter(
-      [{ path: '/lessons/:lessonId/paper', element: <PaperModePage /> }],
-      { initialEntries: [path] },
-    )
-    return render(<RouterProvider router={router} />)
-  }
-
-  it('links to the setup sheet and opens the offline setup checklist', () => {
-    renderAt('/lessons/separating-mixtures/paper')
-    expect(screen.getByRole('link', { name: 'Open the printable setup sheet' })).toHaveAttribute(
-      'href',
-      '/print?sheet=lab-setup',
-    )
-    expect(
-      screen.getByText(/draw Cup A pouring into the funnel lined with cloth/),
-    ).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Setup checklist' })).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Show the setup checklist' }))
-    expect(screen.getByRole('heading', { name: 'Setup checklist' })).toHaveFocus()
-    const funnel = screen.getByRole('checkbox', { name: /Funnel/ })
-    fireEvent.click(funnel)
-    expect(funnel).toBeChecked()
-    expect(screen.getByRole('link', { name: 'Do the lesson with real materials' })).toHaveAttribute(
-      'href',
-      '/lessons/separating-mixtures',
-    )
-  })
-
-  it('offers step 4 without sending anything before a scan', () => {
-    renderAt('/lessons/separating-mixtures/paper')
-    expect(screen.getByRole('heading', { name: '4. Name and check the setup' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Send for AI analysis' })).toBeDisabled()
-    expect(screen.getByText(/nothing is sent unless you choose AI analysis/)).toBeInTheDocument()
-  })
-
-  it('is not offered for lessons without Paper Mode', () => {
-    renderAt('/lessons/simple-circuits/paper')
-    expect(screen.queryByText('Paper Mode (preview)')).not.toBeInTheDocument()
   })
 })

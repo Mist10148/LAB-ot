@@ -252,7 +252,8 @@
     "matOff": "Inilagay nang manu-mano: i-drag, i-pinch at i-twist para ilipat ang setup.",
     "matPlaceByHand": "Ilagay nang manu-mano",
     "matUse": "Gamitin ang naka-print na mat",
-    "substituteTag": "Pamalit: {{name}}"
+    "substituteTag": "Pamalit: {{name}}",
+    "whatHappens": "Ang nangyayari"
   },
   "summary": {
     "title": "Tapos ang aralin!",
@@ -811,10 +812,19 @@
     "ledTooMuch": "Umiilaw ang LED, pero masisira ang tunay na LED kung walang resistor nang serye."
   },
   "paper": {
-    "entry": "Paper Mode (preview)",
     "title": "Paper Mode (preview)",
     "subtitle": "Iguhit ang inyong lab setup sa naka-print na sheet, i-scan ito, saka pangalanan at suriin ang mga kagamitan sa tulong ng AI o nang mano-mano.",
     "back": "Bumalik sa aralin",
+    "entryTitle": "Iguhit ang setup sa papel (preview)",
+    "entryBody": "Bahagi ng Virtual mode para sa leksiyong ito: i-print ang setup sheet, iguhit ang apparatus, i-scan ang pahina, saka pangalanan at suriin ito. Hindi magbabago ang progreso ninyo sa leksiyon.",
+    "entryOpen": "Buksan ang Paper Mode",
+    "pathLabel": "Paano ninyo ito gagawin sa Virtual mode?",
+    "pathScreen": "Sa screen",
+    "pathScreenBench": "Gamitin ang simulated bench (2D, 3D, o AR sa mga phone na kaya ito).",
+    "pathScreenSteps": "Sundan ang mga hakbang at basahin ang nangyayari. Wala pang simulated bench ang leksiyong ito.",
+    "pathPaper": "Iguhit ang setup sa papel (preview)",
+    "pathPaperDesc": "I-print ang setup sheet, iguhit at i-scan ang apparatus, saka suriin ang setup. Puwede kayong bumalik sa mga hakbang anumang oras.",
+    "overlayPlanned": "Nakaplano pa lang at hindi pa magagamit ang pagpapakita ng mga label at arrow sa papel gamit ang AR. Gumagana na ang pag-scan, pagpapangalan sa apparatus at pagsuri sa setup.",
     "step1": "1. I-print ang setup sheet",
     "step2": "2. Iguhit ang inyong setup",
     "step3": "3. I-scan ang pahina",
@@ -852,7 +862,7 @@
     "fallbackHint": "Walang printer o camera? Gamitin ang setup checklist. Gumagana ito offline.",
     "setupTitle": "Setup checklist",
     "setupIntro": "Ito ang mga materyales sa setup ng araling ito. Lagyan ng tsek ang bawat isa habang iginuguhit o inihahanda.",
-    "setupStart": "Gawin ang aralin gamit ang totoong materyales",
+    "setupStart": "Ituloy ang mga hakbang ng aralin",
     "printOption": "Lab setup sheet (Paper Mode)",
     "printTitle": "Lab setup sheet para sa Paper Mode",
     "printSubtitle": "Mag-print ng isa bawat grupo. Iguguhit dito ng mga estudyante ang kanilang lab setup at ii-scan gamit ang phone.",
@@ -865,6 +875,7 @@
     "recognizeNotice": "Kapag pinindot ang Ipadala, ang naituwid na pahina lang mula sa hakbang 3 ang ipapadala sa AI service para suriin, nang isang beses. Walang pangalan, code ng grupo, o detalye ng klase na kasama, at hindi sine-save ng LAB-ot ang larawan.",
     "recognizeSend": "Ipadala para sa AI analysis",
     "recognizeManual": "Ilagay nang mano-mano ang setup",
+    "recognizeUnavailable": "Hindi magagamit dito ang AI analysis. Ilagay ang setup nang mano-mano, o gamitin ang setup checklist.",
     "recognizeNeedsScan": "I-scan muna ang pahina sa hakbang 3. Naituwid na pahina lang ang maipapadala. Maaari pa ring ilagay nang mano-mano ang setup.",
     "recognizing": "Sinusuri ang guhit…",
     "cancel": "Kanselahin",

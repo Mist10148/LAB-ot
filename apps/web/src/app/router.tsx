@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ReactNode } from 'react'
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, Navigate, useParams } from 'react-router'
 import { AppLayout } from './AppLayout'
 import { lazyRetry } from './lazyRetry'
 import { RouteError } from './RouteError'
@@ -11,6 +11,7 @@ import { LessonStartPage } from '@/pages/LessonStartPage'
 import { JoinPage } from '@/pages/JoinPage'
 import { KitGuidePage } from '@/pages/KitGuidePage'
 import { flags } from '@/lib/flags'
+import { legacyPaperRedirect } from '@/features/paper/lessons'
 
 // Heavy pages (camera/ONNX, three.js, charts) are code-split.
 // The summary is the only eager-route user of the animation library: lazy keeps it off start-up.
@@ -72,6 +73,11 @@ const TeacherPage = lazy(
   lazyRetry(() => import('@/pages/TeacherPage').then((m) => ({ default: m.TeacherPage }))),
 )
 
+function LegacyPaperRedirect() {
+  const { lessonId = '' } = useParams()
+  return <Navigate to={legacyPaperRedirect(lessonId)} replace />
+}
+
 const page = (node: ReactNode) => (
   <Suspense fallback={<p className="p-4 text-ink-soft">…</p>}>{node}</Suspense>
 )
@@ -88,7 +94,11 @@ export const router = createBrowserRouter([
       { path: 'lessons/:lessonId', element: <LessonStartPage /> },
       { path: 'lessons/:lessonId/kit', element: <KitGuidePage /> },
       ...(flags.paperMode
-        ? [{ path: 'lessons/:lessonId/paper', element: page(<PaperModePage />) }]
+        ? [
+            // Old lesson-level link: now the Virtual lesson choice with Paper picked (P5-14).
+            { path: 'lessons/:lessonId/paper', element: <LegacyPaperRedirect /> },
+            { path: 'play/:sessionId/paper', element: page(<PaperModePage />) },
+          ]
         : []),
       { path: 'play/:sessionId', element: page(<PlayerPage />) },
       { path: 'summary/:sessionId', element: page(<SummaryPage />) },

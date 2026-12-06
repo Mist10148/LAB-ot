@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, Navigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, Printer } from 'lucide-react'
 import { Card } from '@/components/ui/card'
@@ -9,21 +9,46 @@ import { getLesson, tr } from '@/content'
 import { PaperScan } from '@/features/paper/PaperScan'
 import { SetupRecognition } from '@/features/paper/SetupRecognition'
 import type { PixelImage } from '@/features/paper/scan'
-import { PAPER_LESSON_IDS, PAPER_SHEET_PARAM } from '@/features/paper/lessons'
+import { PAPER_SHEET_PARAM, paperEligible } from '@/features/paper/lessons'
+import { useAssignment } from '@/features/classroom/store'
+import { loadSession } from '@/features/lesson/session'
+import type { SessionRecord } from '@/lib/db'
+import { isSupabaseConfigured } from '@/lib/supabase'
 import { useSettings } from '@/lib/settings'
 
 /**
- * Paper Mode preview for chemistry setups, starting with separating-mixtures: print the
- * setup sheet, draw the apparatus, scan and straighten the page (P7-02, P7-03), then name
- * the apparatus with AI on request or by hand, correct the diagram and check the setup
- * (P7-04, P7-05). The lesson's setup checklist stays available as the offline fallback.
+ * Paper Mode, an optional Virtual pathway for lessons that support it (P5-14), starting
+ * with the separating-mixtures chemistry setup: print the setup sheet, draw the
+ * apparatus, scan and straighten the page (P7-02, P7-03), then name the apparatus with AI
+ * on request or by hand, correct the diagram and check the setup (P7-04, P7-05). The
+ * lesson's setup checklist stays available as the offline fallback. The AR overlay on
+ * the paper (P7-07) is planned, not built.
+ *
+ * It opens inside an existing Virtual session (`/play/:sessionId/paper`): it never creates
+ * a session or changes its progress, and every way back returns to the same session.
  * Routed only when VITE_FEATURE_PAPER_MODE is on.
  */
 export function PaperModePage() {
+  const { sessionId = '' } = useParams()
+  // undefined while loading, null when there is no such session.
+  const [session, setSession] = useState<SessionRecord | null | undefined>(undefined)
+  useEffect(() => {
+    let alive = true
+    void loadSession(sessionId).then((s) => alive && setSession(s ?? null))
+    return () => {
+      alive = false
+    }
+  }, [sessionId])
+  if (session === undefined) return <p className="p-4 text-ink-soft">…</p>
+  if (!session) return <NotFoundCard />
+  return <PaperForSession session={session} />
+}
+
+function PaperForSession({ session }: { session: SessionRecord }) {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
-  const { lessonId = '' } = useParams()
-  const lesson = getLesson(lessonId)
+  const lesson = getLesson(session.lessonId)
+  const assignment = useAssignment(lesson?.id)
   const [checklist, setChecklist] = useState(false)
   const [page, setPage] = useState<PixelImage | null>(null)
   const checklistHeading = useRef<HTMLHeadingElement | null>(null)
@@ -32,12 +57,20 @@ export function PaperModePage() {
     if (checklist) checklistHeading.current?.focus()
   }, [checklist])
 
-  if (!lesson || !PAPER_LESSON_IDS.includes(lesson.id)) return <NotFoundCard />
+  if (!lesson) return <NotFoundCard />
+  const back = `/play/${session.id}`
+  // Paper Mode belongs to Virtual: any other session (or a lesson without Paper Mode, or
+  // an assignment without Virtual) goes back to its lesson instead of a broken page.
+  if (
+    session.mode !== 'virtual' ||
+    !paperEligible(lesson, { allowed: assignment?.allowedModes, enabled: true })
+  )
+    return <Navigate to={back} replace />
 
   return (
     <div className="space-y-6">
       <Link
-        to={`/lessons/${lesson.id}`}
+        to={back}
         className="inline-flex items-center gap-1 text-sm font-semibold text-accent-ink underline"
       >
         <ArrowLeft className="size-4" aria-hidden /> {t('paper.back')}
@@ -47,6 +80,9 @@ export function PaperModePage() {
         title={t('paper.title')}
         subtitle={t('paper.subtitle')}
       />
+      <p className="rounded-2xl border border-line bg-surface-2 p-3 text-sm" data-overlay-planned>
+        {t('paper.overlayPlanned')}
+      </p>
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <div className="space-y-6">
@@ -80,7 +116,12 @@ export function PaperModePage() {
 
       <Card className="space-y-3">
         <h2 className="text-lg font-bold">{t('paper.step4')}</h2>
-        <SetupRecognition lesson={lesson} page={page} onFallback={() => setChecklist(true)} />
+        <SetupRecognition
+          lesson={lesson}
+          page={page}
+          available={isSupabaseConfigured}
+          onFallback={() => setChecklist(true)}
+        />
       </Card>
 
       {checklist && (
@@ -104,10 +145,7 @@ export function PaperModePage() {
               </li>
             ))}
           </ul>
-          <Link
-            to={`/lessons/${lesson.id}`}
-            className="inline-block font-semibold text-accent-ink underline"
-          >
+          <Link to={back} className="inline-block font-semibold text-accent-ink underline">
             {t('paper.setupStart')}
           </Link>
         </Card>

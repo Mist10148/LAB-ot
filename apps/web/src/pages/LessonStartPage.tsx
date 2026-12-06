@@ -1,16 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import {
-  Boxes,
-  ClipboardList,
-  Clock,
-  FlaskConical,
-  Glasses,
-  ListChecks,
-  PencilRuler,
-  Play,
-} from 'lucide-react'
+import { Boxes, ClipboardList, Clock, FlaskConical, Glasses, ListChecks, Play } from 'lucide-react'
 import { NotFoundCard } from '@/components/NotFoundCard'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -19,7 +10,7 @@ import { PageHeader } from '@/components/ui/page'
 import { catalog, getLesson, materialById, tr, useLessonsVersion } from '@/content'
 import type { Mode } from '@/content/types'
 import { createSession } from '@/features/lesson/session'
-import { availableModes } from '@/features/lesson/modes'
+import { availableModes, lessonHasBench } from '@/features/lesson/modes'
 import {
   lessonSafety,
   needsAdultCheck,
@@ -31,8 +22,8 @@ import {
 import { useAssignment } from '@/features/classroom/store'
 import { useAuth } from '@/lib/auth'
 import { useCapabilities } from '@/lib/capabilities'
-import { flags } from '@/lib/flags'
-import { PAPER_LESSON_IDS } from '@/features/paper/lessons'
+import { paperEligible, paperPath } from '@/features/paper/lessons'
+import { VirtualPathChoice } from '@/features/paper/PaperEntry'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 
@@ -57,7 +48,12 @@ export function LessonStartPage() {
   const assignment = useAssignment(lesson?.id)
   const classId = useAuth((s) => s.classId)
   const fromFinder = params.get('tier')
-  const [picked, setPicked] = useState<Mode | null>(fromFinder === 'virtual' ? 'virtual' : null)
+  // `?paper=1` comes from old Paper Mode links (`/lessons/:id/paper`, P5-14).
+  const paperParam = params.get('paper') === '1'
+  const [picked, setPicked] = useState<Mode | null>(
+    fromFinder === 'virtual' || paperParam ? 'virtual' : null,
+  )
+  const [paper, setPaper] = useState(paperParam)
   const [busy, setBusy] = useState(false)
   const [startError, setStartError] = useState(false)
   const [adult, setAdult] = useState<AdultAnswer | null>(() => savedAdultAnswer(lessonId))
@@ -75,6 +71,11 @@ export function LessonStartPage() {
   const preferred: Mode = modes.includes('improvised') ? 'improvised' : (modes[0] ?? 'virtual')
   const mode: Mode = picked && modes.includes(picked) ? picked : preferred
   const setMode = setPicked
+  // Paper Mode is a Virtual pathway, only for lessons that support it and only when the
+  // flag and the teacher's assignment allow Virtual (P5-14).
+  const paperOk =
+    modes.includes('virtual') && paperEligible(lesson, { allowed: assignment?.allowedModes })
+  const withPaper = mode === 'virtual' && paperOk && paper
 
   async function start() {
     if (!lesson) return
@@ -87,7 +88,7 @@ export function LessonStartPage() {
         classId,
         assignmentId: assignment?.id ?? null,
       })
-      navigate(`/play/${s.id}`)
+      navigate(withPaper ? paperPath(s.id) : `/play/${s.id}`)
     } catch (err) {
       // Storage full or private mode: say so instead of leaving the button stuck.
       console.error('Sinag: could not start the lesson', err)
@@ -122,14 +123,6 @@ export function LessonStartPage() {
           >
             <ClipboardList className="size-4" aria-hidden /> {t('kit.open')}
           </Link>
-          {flags.paperMode && PAPER_LESSON_IDS.includes(lesson.id) && (
-            <Link
-              to={`/lessons/${lesson.id}/paper`}
-              className="inline-flex items-center gap-1 text-sm font-semibold text-accent-ink underline"
-            >
-              <PencilRuler className="size-4" aria-hidden /> {t('paper.entry')}
-            </Link>
-          )}
         </div>
 
         <Card>
@@ -193,6 +186,9 @@ export function LessonStartPage() {
             )
           })}
         </div>
+        {mode === 'virtual' && paperOk && (
+          <VirtualPathChoice paper={paper} onChange={setPaper} hasBench={lessonHasBench(lesson)} />
+        )}
         {askAdult && (
           <div
             role="group"

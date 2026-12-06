@@ -20,6 +20,16 @@ type View =
   | { kind: 'edit'; setup: PaperSetup; fromAi: boolean; key: number }
 
 /**
+ * Recognition the server has said is switched off (`AI_PAPER_SETUP`) or not set up, for
+ * the rest of this visit: the Send button is replaced by a note instead of failing again.
+ */
+let recognitionOff = false
+/** Tests only. */
+export function resetRecognitionAvailability() {
+  recognitionOff = false
+}
+
+/**
  * Step 4 of Paper Mode (P7-04, P7-05): on request, send the straightened page for AI
  * analysis, or enter the setup by hand; then correct and check it. Recognition never
  * blocks the lesson: on any failure the setup checklist, hand entry and the guided lesson
@@ -31,6 +41,7 @@ export function SetupRecognition({
   onFallback,
   encode = encodePage,
   recognize = recognizeSetup,
+  available = true,
 }: {
   lesson: Lesson
   /** The straightened sheet from the last successful scan, or null. */
@@ -39,11 +50,14 @@ export function SetupRecognition({
   /** Injectable for tests. */
   encode?: (page: PixelImage) => Promise<string>
   recognize?: typeof recognizeSetup
+  /** False when this build has no AI service (no Supabase): hand entry only (P5-14). */
+  available?: boolean
 }) {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
   const spec = PAPER_SETUPS[lesson.id]
   const [view, setView] = useState<View>({ kind: 'idle' })
+  const [off, setOff] = useState(() => !available || recognitionOff)
   const [online, setOnline] = useState(() => navigator.onLine)
   const abort = useRef<AbortController | null>(null)
   const seq = useRef(0)
@@ -83,6 +97,10 @@ export function SetupRecognition({
     } catch (e) {
       if (ctrl.signal.aborted) return
       const reason = e instanceof RecognitionError ? e.reason : 'provider'
+      if (reason === 'not_enabled' || reason === 'not_configured') {
+        recognitionOff = true
+        setOff(true)
+      }
       setView({ kind: 'error', reason })
     }
   }
@@ -118,14 +136,33 @@ export function SetupRecognition({
 
   return (
     <div className="space-y-4">
-      <p>{t('paper.recognizeIntro')}</p>
-      <p className="rounded-2xl border border-line bg-surface-2 p-3 text-sm">
-        {t('paper.recognizeNotice')}
-      </p>
-      {!page && <p className="text-sm">{t('paper.recognizeNeedsScan')}</p>}
-      {page && !online && <p role="status">{t('paper.recognizeError_offline')}</p>}
+      {off ? (
+        <p role="status" data-recognition-off>
+          {t('paper.recognizeUnavailable')}
+        </p>
+      ) : (
+        <>
+          <p>{t('paper.recognizeIntro')}</p>
+          <p className="rounded-2xl border border-line bg-surface-2 p-3 text-sm">
+            {t('paper.recognizeNotice')}
+          </p>
+          {!page && <p className="text-sm">{t('paper.recognizeNeedsScan')}</p>}
+          {page && !online && <p role="status">{t('paper.recognizeError_offline')}</p>}
+        </>
+      )}
 
-      {view.kind === 'sending' ? (
+      {off ? (
+        view.kind !== 'error' && (
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={byHand}>
+              <PencilLine className="size-4" aria-hidden /> {t('paper.recognizeManual')}
+            </Button>
+            <Button variant="ghost" onClick={onFallback}>
+              {t('paper.fallback')}
+            </Button>
+          </div>
+        )
+      ) : view.kind === 'sending' ? (
         <div className="flex flex-wrap items-center gap-3">
           <p role="status">{t('paper.recognizing')}</p>
           <Button variant="outline" onClick={cancel}>
@@ -150,7 +187,7 @@ export function SetupRecognition({
             {t(`paper.recognizeError_${view.reason}`)}
           </p>
           <div className="flex flex-wrap gap-2">
-            {page && online && (
+            {page && online && !off && (
               <Button onClick={() => void send()}>
                 <RotateCcw className="size-4" aria-hidden /> {t('paper.retry')}
               </Button>

@@ -64,7 +64,7 @@ describe('switchTargets', () => {
   })
 
   it('leaves out modes the lesson does not support', () => {
-    const noVirtual = getLesson('separating-mixtures')!
+    const noVirtual = getLesson('magnet-properties')!
     expect(noVirtual.modes).not.toContain('virtual')
     expect(switchTargets('full_kit', availableModes(noVirtual, { camera: true }))).toEqual([
       'improvised',
@@ -81,7 +81,7 @@ describe('switchTargets', () => {
         availableModes(lesson, { camera: true, allowed: ['improvised'] }),
       ),
     ).toEqual([])
-    const noVirtual = getLesson('separating-mixtures')!
+    const noVirtual = getLesson('magnet-properties')!
     expect(switchTargets('improvised', availableModes(noVirtual, { camera: true }))).toEqual([])
   })
 

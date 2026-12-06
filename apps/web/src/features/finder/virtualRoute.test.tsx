@@ -39,7 +39,7 @@ const suggestion = (id: string, tier: Suggestion['tier']): Suggestion => ({
 describe('canStartVirtual', () => {
   it('needs a lesson with Virtual mode', () => {
     expect(canStartVirtual(getLesson('red-cabbage-ph'))).toBe(true)
-    expect(canStartVirtual(getLesson('separating-mixtures'))).toBe(false)
+    expect(canStartVirtual(getLesson('magnet-properties'))).toBe(false)
     expect(canStartVirtual(undefined)).toBe(false)
   })
 

@@ -157,7 +157,7 @@ flowchart TB
 | **Edge Function `ai-teacher`** | Authenticates, rate-limits, builds the prompt, calls the configured LLM; modes: tutor chat (streamed), Finder pick, second opinion | Supabase (Deno) | Provider adapters (Gemini / Anthropic) |
 | **Edge Function `score-session`** | Recomputes scores of completed sessions from their events with the same scoring code as the app and marks them `score_source = 'server'` | Supabase (Deno) | `_shared/scoring.ts`, generated `_shared/lessons.gen.ts` |
 
-Build-time feature flags (`lib/flags.ts`): Challenge Mode (on), lesson builder (on), WebXR (on), AI second opinion (off), Paper Mode preview (off, `VITE_FEATURE_PAPER_MODE`).
+Build-time feature flags (`lib/flags.ts`): Challenge Mode (on), lesson builder (on), WebXR (on), AI second opinion (off), Paper Mode preview (off, `VITE_FEATURE_PAPER_MODE`). Paper Mode is a Virtual pathway for lessons in `PAPER_LESSON_IDS`; `paperEligible` also checks the lesson's Virtual mode and the teacher's assignment, and the page opens inside the Virtual session at `/play/:sessionId/paper` (P5-14).
 
 ---
 
@@ -483,7 +483,7 @@ sinag-lab/
 │        │  ├─ detection/      # worker, decode, confirm, merge, lab sampling
 │        │  ├─ finder/         # Experiment Finder
 │        │  ├─ lesson/         # player state, step components
-│        │  ├─ paper/          # Paper Mode preview: setup sheet, scan, recognition (flagged off)
+│        │  ├─ paper/          # Paper Mode preview (Virtual pathway): eligibility, setup sheet, scan, recognition (flagged off)
 │        │  ├─ print/          # reference mat generator
 │        │  ├─ rules/          # rule engine, hazards
 │        │  └─ virtual/        # bench host (2D/3D choice, fallback), 2D SVG bench, shared pour

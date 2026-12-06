@@ -6,7 +6,7 @@ import '@/i18n'
 import { getLesson } from '@/content'
 import { RecognitionError } from './recognize'
 import type { PixelImage } from './scan'
-import { SetupRecognition } from './SetupRecognition'
+import { resetRecognitionAvailability, SetupRecognition } from './SetupRecognition'
 import { filterWithFunnel } from './setupFixtures'
 
 const lesson = getLesson('separating-mixtures')!
@@ -20,6 +20,7 @@ function setOnline(value: boolean) {
 afterEach(() => {
   setOnline(true)
   encode.mockClear()
+  resetRecognitionAvailability()
 })
 
 describe('SetupRecognition', () => {
@@ -188,5 +189,56 @@ describe('SetupRecognition', () => {
       window.dispatchEvent(new Event('offline'))
     })
     expect(screen.getByRole('button', { name: 'Send for AI analysis' })).toBeDisabled()
+  })
+
+  it('without an AI service, offers hand entry and the checklist only (P5-14)', () => {
+    const recognize = vi.fn()
+    const onFallback = vi.fn()
+    render(
+      <SetupRecognition
+        lesson={lesson}
+        page={page}
+        onFallback={onFallback}
+        encode={encode}
+        recognize={recognize}
+        available={false}
+      />,
+    )
+    expect(screen.queryByRole('button', { name: 'Send for AI analysis' })).toBeNull()
+    expect(screen.getByText(/AI analysis is not available here/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Show the setup checklist' }))
+    expect(onFallback).toHaveBeenCalledTimes(1)
+    fireEvent.click(screen.getByRole('button', { name: 'Enter the setup by hand' }))
+    expect(screen.getByText(/Add each item from your drawing/)).toBeInTheDocument()
+    expect(recognize).not.toHaveBeenCalled()
+  })
+
+  it('stops offering AI analysis once the server says it is switched off', async () => {
+    const recognize = vi.fn().mockRejectedValue(new RecognitionError('not_enabled'))
+    const { unmount } = render(
+      <SetupRecognition
+        lesson={lesson}
+        page={page}
+        onFallback={() => {}}
+        encode={encode}
+        recognize={recognize}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Send for AI analysis' }))
+    const alert = await screen.findByRole('alert')
+    expect(within(alert).queryByRole('button', { name: 'Try again' })).toBeNull()
+    unmount()
+    render(
+      <SetupRecognition
+        lesson={lesson}
+        page={page}
+        onFallback={() => {}}
+        encode={encode}
+        recognize={recognize}
+      />,
+    )
+    expect(screen.queryByRole('button', { name: 'Send for AI analysis' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Enter the setup by hand' })).toBeInTheDocument()
+    expect(recognize).toHaveBeenCalledTimes(1)
   })
 })

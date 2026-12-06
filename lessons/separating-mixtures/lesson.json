@@ -10,7 +10,7 @@
   "subject": "chemistry",
   "gradeLevels": [6],
   "durationMinutes": 40,
-  "modes": ["full_kit", "improvised"],
+  "modes": ["full_kit", "improvised", "virtual"],
   "competencies": [
     { "framework": "MATATAG", "grade": 6, "quarter": 1, "code": null, "text": { "en": "Demonstrate techniques in separating mixtures such as decantation, evaporation, and filtering (verify wording)" } }
   ],

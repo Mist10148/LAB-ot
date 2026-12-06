@@ -28,10 +28,10 @@ Terms used across the LAB-ot documentation. Where it helps, the Filipino (FIL) w
 | **LAB-ot** | The product. The name plays on two Hiligaynon meanings: *labot* (care and concern) and *lab-ot* (reaching for something). |
 | **AI Lab Guide / "LAB-ot"** | The AI lab partner students talk or chat with |
 | **Experiment Finder** | Scans what the group has and suggests safe experiments from the curated catalog: ready now, almost (with substitutes), or virtual |
-| **Mode** | How materials are provided: Improvised (main), Full Kit (standard equipment, when present), or Virtual. Virtual materials are used only in Virtual mode (P5-13); Paper Mode is a future enhancement |
+| **Mode** | How materials are provided: Improvised (main), Full Kit (standard equipment, when present), or Virtual. Virtual materials are used only in Virtual mode (P5-13). Paper Mode is an option inside Virtual, not a mode of its own |
 | **Standard equipment** | Beakers, droppers, test tubes: recognized when a school has them (`full_kit` in the code). In Full Kit the group confirms the kit before the lesson starts (P5-10) |
 | **Improvised Mode** | Using household materials (cups, spoons, calamansi) and, for a missing item, only a documented substitute the group accepts (P5-12, P5-13) |
-| **Paper Mode** | Future enhancement: drawing a lab setup on paper so the app labels it, checks it and shows it in AR |
+| **Paper Mode** | An optional Virtual pathway (preview, behind a flag) for lessons that explicitly support it, separating-mixtures first: draw the lab setup on a printed sheet, scan it, name and check the apparatus. The AR overlay on the paper is planned (P5-14, P7-07) |
 | **Virtual Mode** | Entire experiment in AR or 3D. The only mode that uses virtual materials |
 | **Documented substitute** | A household item the lesson data allows in place of a missing material, accepted by the group in Improvised mode and always labelled as a substitute |
 | **Fill the gap** (retired) | Earlier behaviour that added a virtual item to a real setup; removed in P5-13. Older sessions that used it still load, with those items counted as missing |

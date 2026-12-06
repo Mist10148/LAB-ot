@@ -178,7 +178,7 @@ The lesson file stores Lab reference values for each color band (see [modules/re
 
 ### 6.1 Pipeline
 
-Paper Mode centers on chemistry setups, like the rest of LAB-ot. Students draw the apparatus setup for a lesson on a printed sheet, and the app names each piece, checks how it is arranged, and shows the result over the paper. The first lesson is separating-mixtures (decanting, filtering through cloth, evaporating in the sun).
+Paper Mode centers on chemistry setups, like the rest of LAB-ot. It is an optional pathway inside **Virtual mode** for lessons that explicitly support it (`PAPER_LESSON_IDS` in `features/paper/lessons.ts`), not a separate materials mode (P5-14). Students draw the apparatus setup for a lesson on a printed sheet, and the app names each piece and checks how it is arranged. Showing the result over the paper in AR (P7-07) is planned, not built. The first and only lesson so far is separating-mixtures (decanting, filtering through cloth, evaporating in the sun).
 
 ```mermaid
 flowchart LR
@@ -215,7 +215,7 @@ flowchart LR
 
 ### 6.2 Built so far: printed setup sheet and page scan (P7-02, P7-03)
 
-Behind `VITE_FEATURE_PAPER_MODE` (off by default), the separating-mixtures lesson links to `/lessons/separating-mixtures/paper`.
+Behind `VITE_FEATURE_PAPER_MODE` (off by default), the separating-mixtures lesson offers "Draw the setup on paper" once the group chooses Virtual (on the lesson page, or as a card in an open Virtual session), when the teacher's assignment allows Virtual. It opens `/play/<session>/paper` inside the same Virtual session, so nothing restarts; every way back returns to that session. Old links to `/lessons/<id>/paper` open the lesson page with Virtual and Paper picked. A session in another mode, or a lesson without Paper Mode, goes back to its lesson instead.
 
 | Part | Implementation |
 |------|----------------|
@@ -232,7 +232,7 @@ Behind `VITE_FEATURE_PAPER_MODE` (off by default), the separating-mixtures lesso
 
 ### 6.3 Built so far: apparatus recognition, correction and setup check (P7-04, P7-05)
 
-Step 4 of the Paper Mode page (`features/paper/SetupRecognition.tsx`, `SetupEditor.tsx`), behind the same flag.
+Step 4 of the Paper Mode page (`features/paper/SetupRecognition.tsx`, `SetupEditor.tsx`), behind the same flag. In a build without the AI service, or after the server reports that `AI_PAPER_SETUP` is off, the Send button is replaced by a note and hand entry and the checklist remain.
 
 | Part | Implementation |
 |------|----------------|

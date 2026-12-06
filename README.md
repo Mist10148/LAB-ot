@@ -72,7 +72,7 @@ A safe, cheap chemistry experiment that uses calamansi, vinegar, water, baking s
 
 Also built: **simple electric circuits** with real cells and foil (Improvised) or the circuit board (Virtual). → [docs/modules/simple-circuits.md](docs/modules/simple-circuits.md)
 
-**Future enhancement: Paper Mode**, where a drawn lab setup is labelled and checked in AR over the paper.
+**Paper Mode (preview, behind a flag):** inside Virtual mode, lessons that support it (separating-mixtures so far) let students draw the lab setup on a printed sheet, scan it and have the apparatus named and checked. Showing it in AR over the paper is planned.
 
 ### Screenshots
 
@@ -220,7 +220,7 @@ The signed APK, `assetlinks.json` hosting, and installation on two real phones s
 | [Architecture](docs/ARCHITECTURE.md) | System design, data flow, offline and AR strategies |
 | [Tech Stack](docs/TECH-STACK.md) | Technology choices, alternatives, and risks |
 | [AI Lab Guide](docs/AI-LAB-GUIDE.md) | Adapter, context, prompt, hint ladder, guardrails |
-| [Computer Vision](docs/COMPUTER-VISION.md) | Classes, datasets, training, color reading, Paper Mode (future) |
+| [Computer Vision](docs/COMPUTER-VISION.md) | Classes, datasets, training, color reading, Paper Mode (preview) |
 | [Experiment Finder](docs/EXPERIMENT-FINDER.md) | Suggests experiments from available materials |
 | [Experiment Catalog](docs/EXPERIMENT-CATALOG.md) | 26 safe, low-cost experiments (7 with guided lessons) |
 | [Lesson Specification](docs/LESSON-SPEC.md) | Lesson JSON format: materials, steps, rules |

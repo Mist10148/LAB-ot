@@ -26,14 +26,28 @@ export function switchTargets(current: Mode, available: readonly Mode[]): Mode[]
 /**
  * Whether a step shows the virtual bench (or, in circuit lessons, the circuit board on
  * its circuit steps). Both belong to Virtual mode only: Full Kit and Improvised never mix
- * in virtual stand-ins (P5-13).
+ * in virtual stand-ins (P5-13). A lesson whose bench has no vessels (separating-mixtures,
+ * which reaches Virtual for its Paper Mode pathway, P5-14) shows no bench: the group
+ * follows the steps and reads each step's result instead.
  */
 export function showsBench(
   mode: Mode,
   step: { bench?: { circuit?: unknown } },
   steps: readonly { bench?: { circuit?: unknown } }[],
+  hasBench = true,
 ): boolean {
   if (mode !== 'virtual') return false
   const circuitLesson = steps.some((s) => s.bench?.circuit)
-  return circuitLesson ? !!step.bench?.circuit : true
+  return circuitLesson ? !!step.bench?.circuit : hasBench
+}
+
+/**
+ * Whether the lesson has something to show on the Virtual bench: vessels from its own
+ * virtual setup or its colour guide, or circuit steps for the circuit board. Mirrors
+ * `virtualSetup` without loading the reaction engine.
+ */
+export function lessonHasBench(lesson: Pick<Lesson, 'virtual' | 'colorGuide' | 'stages'>): boolean {
+  if (lesson.stages.some((st) => st.steps.some((s) => s.bench?.circuit))) return true
+  if (lesson.virtual) return Object.keys(lesson.virtual.vessels).length > 0
+  return (lesson.colorGuide?.regions.length ?? 0) > 0
 }

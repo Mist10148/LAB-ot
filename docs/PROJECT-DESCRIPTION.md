@@ -62,7 +62,7 @@ The app always steers groups toward the most hands-on option available.
 - **Printables:** a low-cost kit guide and an A4 colour reference mat generated from each lesson. The mat's corner markers let the camera find the cups wherever the mat is in the picture, and let the virtual bench stand on the mat over the camera view.
 - **Offline use:** lessons, detection, rule checks, colour reading, and prepared hints keep working without a connection.
 
-**Future work:** Paper Mode (drawing a lab setup on paper and having it labelled and checked), a detector trained on local household items, and classroom field evaluation of recognition and colour reading.
+**Future work:** finishing Paper Mode (a Virtual option, behind a flag, where a drawn lab setup is scanned, named and checked; the AR overlay and real-device tests remain), a detector trained on local household items, and classroom field evaluation of recognition and colour reading.
 
 ## 4. Objectives
 

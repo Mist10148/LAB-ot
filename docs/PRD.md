@@ -24,6 +24,7 @@
 | 2.0 | Second proposal revision: **safe improvisation first**. The Experiment Finder and Safety-First Improvisation lead; three modes focused on resource scarcity (Improvised as the main mode, Mixed Reality "fill the gap", Virtual), with standard lab equipment recognized when present; "AI Teacher" renamed **AI Lab Guide**; updated problem evidence (PISA 2022, PNU 2026 policy brief, EDCOM 2); Paper Mode moved to future enhancements; languages are Filipino and English; counts updated (26 catalog experiments, 7 lessons) |
 | 2.1 | Product renamed from Sinag Lab to **LAB-ot**, including the AI Lab Guide and Challenge Mode points; technical identifiers such as the repository, model files and storage keys keep their earlier names |
 | 2.2 | Paper Mode centers on **chemistry setups** (drawn apparatus, starting with separating mixtures) to match the rest of LAB-ot; circuit diagrams on paper become a possible later extension (FR-60–FR-62, FR-65, US-12) |
+| 2.4 | **Paper Mode moves into Virtual mode** as an optional pathway for lessons that explicitly support it (separating-mixtures first), behind its flag and the teacher's Virtual permission; it is not a separate materials mode. The AR overlay on the paper stays planned (P5-14) |
 | 2.3 | Virtual materials belong to **Virtual mode only** (P5-13). Full Kit counts confirmed physical equipment and Improvised counts confirmed materials or documented substitutes; the earlier Mixed Reality "fill the gap" behaviour (adding a virtual item to a real setup) is removed. A group with missing items switches to Virtual when the lesson and the teacher allow it |
 
 ---
@@ -123,7 +124,7 @@ To develop a mobile AI lab assistant that enables students in resource-limited P
 ### 4.4 Non-goals (for this release)
 
 - A full curriculum. Seven lessons are built; others are on the roadmap.
-- Paper Mode (drawing a setup on paper). It is a future enhancement (§8.3).
+- Paper Mode as a finished feature. It is a preview inside Virtual mode behind a flag (off by default), and its AR overlay is planned (§8.3, §9.7).
 - Native iOS AR. iOS falls back to marker-based or plain 3D views.
 - Replacing the teacher. The AI Lab Guide supports the teacher; it does not grade high-stakes exams or make final decisions about students.
 - Face recognition, student identification by camera, or any biometric feature.
@@ -329,7 +330,7 @@ flowchart LR
 
 Marker-anchored AR with a printed mat sits between WebXR and the plain 3D view: the camera overlay finds the four ArUco markers of the printed reference mat and stands the bench on it (P5-04, [spikes/marker.md](spikes/marker.md)).
 
-**Future enhancement: Paper Mode.** Students would draw a lab setup (for example filtering a mixture through cloth) on paper, and the app would name each piece of apparatus, check the arrangement and show the result in AR. It is not part of the hackathon build; the printable setup sheet, page scan, on-request apparatus recognition, correction and setup check exist behind a flag, and the AR overlay is not built (§9.7).
+**Paper Mode: an optional Virtual pathway (preview).** Paper Mode is not a fourth mode and not a way to provide physical materials. Inside Virtual mode, a lesson that explicitly supports it (only separating-mixtures so far) offers "Draw the setup on paper" next to the on-screen option: students print the setup sheet, draw the apparatus (for example filtering a mixture through cloth), scan and straighten the page on the device, name the apparatus with AI on request or by hand, correct the diagram and get a deterministic setup check; the setup checklist is the offline fallback. It opens inside the same Virtual session, so the lesson steps and progress are kept (P5-14). It needs `VITE_FEATURE_PAPER_MODE` (off by default) and a teacher assignment that allows Virtual; AI naming also needs `AI_PAPER_SETUP` on the server and is skipped cleanly without it. Showing labels and arrows over the paper in AR (P7-07) is planned, not built, and the scan and recognition have not been tested on a real phone or real hand drawings (§9.7).
 
 ### 8.4 Challenge Mode (light gamification)
 
@@ -420,7 +421,7 @@ Priority uses MoSCoW: **M** = Must (needed for the hackathon MVP), **S** = Shoul
 
 ### 9.7 Paper Mode (future enhancement) and the circuit board
 
-Paper Mode is outside the hackathon build (revision 2) and centers on chemistry setups (revision 2.2). For separating mixtures, the printable setup sheet, the on-device page scan, on-request apparatus recognition, the editable diagram and the setup check are built behind `VITE_FEATURE_PAPER_MODE` (and `AI_PAPER_SETUP` on the server for recognition); the AR overlay is not. Recognition has not yet been measured on real hand drawings. FR-63 and FR-64 are built separately for the simple-circuits lesson as a **tap-to-build circuit board**.
+Paper Mode centers on chemistry setups (revision 2.2) and is an optional pathway inside Virtual mode for lessons that explicitly support it (revision 2.4, P5-14). For separating mixtures, the printable setup sheet, the on-device page scan, on-request apparatus recognition, the editable diagram and the setup check are built behind `VITE_FEATURE_PAPER_MODE` (and `AI_PAPER_SETUP` on the server for recognition); the AR overlay is not. Recognition has not yet been measured on real hand drawings. FR-63 and FR-64 are built separately for the simple-circuits lesson as a **tap-to-build circuit board**.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
@@ -568,11 +569,11 @@ Design: [EXPERIMENT-FINDER](EXPERIMENT-FINDER.md) · Catalog: [EXPERIMENT-CATALO
 
 Joining a class later keeps the student's progress. See [AI-LAB-GUIDE §9.1](AI-LAB-GUIDE.md#91-solo-mode-a-student-with-no-class) and [PRIVACY-AND-SAFETY §2.5](PRIVACY-AND-SAFETY.md#25-using-lab-ot-without-a-teacher-solo-mode).
 
-All earlier stretch items except Paper Mode are built: Challenge Mode (FR-90–95), common mistakes, competency mapping and CSV export (FR-74, FR-76, FR-77), teacher AI settings (FR-56), the lesson builder v0 (FR-80–84), the printable kit guide (FR-120), the vision-AI second opinion behind a flag (FR-23), and the simple-circuits lesson with its circuit board (FR-63, FR-64).
+All earlier stretch items except a finished Paper Mode are built: Challenge Mode (FR-90–95), common mistakes, competency mapping and CSV export (FR-74, FR-76, FR-77), teacher AI settings (FR-56), the lesson builder v0 (FR-80–84), the printable kit guide (FR-120), the vision-AI second opinion behind a flag (FR-23), and the simple-circuits lesson with its circuit board (FR-63, FR-64).
 
 ### 11.2.1 Future enhancements
 
-1. **Paper Mode** (FR-60–62): draw a lab setup on paper and see it labelled and checked in AR. Sheet, scan, recognition, correction and setup check are built behind a flag; the AR overlay and field testing remain.
+1. **Paper Mode** (FR-60–62): draw a lab setup on paper and see it labelled and checked in AR. Sheet, scan, recognition, correction and setup check are built behind a flag as a Virtual pathway for supported lessons (P5-14); the AR overlay (P7-07) and field testing remain.
 2. A detector trained on our own photos of local household items (P2-02), and INT8 static quantization once that calibration set exists.
 3. Real-phone validation of marker-anchored AR on the printed mat (built in P5-04).
 

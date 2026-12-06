@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, ArrowRight, Bot, ChevronLeft, ScanEye } from 'lucide-react'
 import { NotFoundCard } from '@/components/NotFoundCard'
+import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { catalogById, hazardsFile, materialById, materialsFile, tr } from '@/content'
@@ -33,7 +34,9 @@ import {
   substituteOptions,
   withAcceptedSubstitutes,
 } from '@/features/lesson/substitutes'
-import { availableModes, showsBench, switchTargets } from '@/features/lesson/modes'
+import { availableModes, lessonHasBench, showsBench, switchTargets } from '@/features/lesson/modes'
+import { paperEligible } from '@/features/paper/lessons'
+import { PaperEntry } from '@/features/paper/PaperEntry'
 import { virtualForMode } from '@/features/lesson/session'
 import { useCapabilities } from '@/lib/capabilities'
 import { cameraCanRuleOut, resolveMaterials } from '@/features/rules/engine'
@@ -345,7 +348,8 @@ export function PlayerPage() {
   // Circuit lessons use the circuit board instead of the pouring bench, on their circuit
   // steps; both are Virtual mode only (P5-13).
   const circuitGoal = step.bench?.circuit
-  const showBench = showsBench(mode, step, P.steps)
+  const hasBench = lessonHasBench(lesson)
+  const showBench = showsBench(mode, step, P.steps, hasBench)
   const needsCheck = step.checks.length > 0
 
   async function onCheck() {
@@ -536,6 +540,20 @@ export function PlayerPage() {
             acknowledged={progress.acknowledged}
             onAck={actions.acknowledge}
           />
+
+          {/* Virtual: the optional Paper Mode pathway for lessons that support it (P5-14). */}
+          {isVirtual && paperEligible(lesson, { allowed: assignment?.allowedModes }) && (
+            <PaperEntry sessionId={session.id} />
+          )}
+          {/* Virtual without a bench: the step's result stands in for the observation. */}
+          {isVirtual && !hasBench && step.result?.text && (
+            <Card className="space-y-1" data-virtual-result>
+              <h2 className="text-sm font-bold uppercase text-ink-soft">
+                {t('player.whatHappens')}
+              </h2>
+              <p>{tr(step.result.text, locale)}</p>
+            </Card>
+          )}
 
           {!isVirtual && (
             <MaterialsPanel

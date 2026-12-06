@@ -252,7 +252,8 @@
     "matOff": "Placed by hand: drag, pinch and twist to move the setup.",
     "matPlaceByHand": "Place by hand",
     "matUse": "Use the printed mat",
-    "substituteTag": "Substitute: {{name}}"
+    "substituteTag": "Substitute: {{name}}",
+    "whatHappens": "What happens"
   },
   "summary": {
     "title": "Lesson complete!",
@@ -811,10 +812,19 @@
     "ledTooMuch": "The LED glows, but a real one would burn out without a resistor in series."
   },
   "paper": {
-    "entry": "Paper Mode (preview)",
     "title": "Paper Mode (preview)",
     "subtitle": "Draw your lab setup on the printed sheet, scan it, then name and check the apparatus with AI help or by hand.",
     "back": "Back to the lesson",
+    "entryTitle": "Draw the setup on paper (preview)",
+    "entryBody": "Part of Virtual mode for this lesson: print the setup sheet, draw your apparatus, scan the page, then name and check it. Your lesson progress stays as it is.",
+    "entryOpen": "Open Paper Mode",
+    "pathLabel": "How will you do it in Virtual mode?",
+    "pathScreen": "On screen",
+    "pathScreenBench": "Use the simulated bench (2D, 3D, or AR on phones that support it).",
+    "pathScreenSteps": "Follow the steps and read what happens. This lesson has no simulated bench yet.",
+    "pathPaper": "Draw the setup on paper (preview)",
+    "pathPaperDesc": "Print the setup sheet, draw and scan your apparatus, then check the setup. You can go back to the steps at any time.",
+    "overlayPlanned": "Showing labels and arrows over the paper in AR is planned and not available yet. Scanning, naming the apparatus and checking the setup work now.",
     "step1": "1. Print the setup sheet",
     "step2": "2. Draw your setup",
     "step3": "3. Scan the page",
@@ -852,7 +862,7 @@
     "fallbackHint": "No printer or camera? Use the setup checklist instead. It works offline.",
     "setupTitle": "Setup checklist",
     "setupIntro": "This lesson's setup uses these materials. Tick each one as you draw it or set it up.",
-    "setupStart": "Do the lesson with real materials",
+    "setupStart": "Continue the lesson steps",
     "printOption": "Lab setup sheet (Paper Mode)",
     "printTitle": "Paper Mode lab setup sheet",
     "printSubtitle": "Print one per group. Students draw their lab setup on it and scan it with the phone.",
@@ -865,6 +875,7 @@
     "recognizeNotice": "If you tap Send, only the straightened page from step 3 is sent to the AI service for analysis, once. No names, group codes or class details are sent with it, and LAB-ot does not save the image.",
     "recognizeSend": "Send for AI analysis",
     "recognizeManual": "Enter the setup by hand",
+    "recognizeUnavailable": "AI analysis is not available here. Enter the setup by hand, or use the setup checklist.",
     "recognizeNeedsScan": "Scan the page in step 3 first. Only a straightened page can be sent. You can still enter the setup by hand.",
     "recognizing": "Analysing the drawing…",
     "cancel": "Cancel",
