@@ -379,10 +379,11 @@ export class Planck2D implements PhysicsBackend {
     b.applyAngularImpulse(I * Math.max(-limW, Math.min(limW, dw)), true)
   }
 
-  /** Whether a body's shapes overlap any vessel's now. */
-  private overlapsVessel(b: Body): boolean {
+  /** Whether a body's shapes overlap any vessel's now (other than `except`). */
+  private overlapsVessel(b: Body, except?: string): boolean {
     const xf = b.getTransform()
     for (const it of this.items.values()) {
+      if (it.spec.id === except) continue
       const xv = it.body.getTransform()
       for (let f = b.getFixtureList(); f; f = f.getNext())
         for (let g = it.body.getFixtureList(); g; g = g.getNext())
@@ -417,7 +418,13 @@ export class Planck2D implements PhysicsBackend {
   standUp(id: string) {
     const it = this.items.get(id)
     if (!it || it.body.getType() !== 'dynamic') return
-    it.body.setTransform(Vec2(it.body.getPosition().x, 0), 0)
+    // Set back in its place, as a hand would; where it lies if something stands there now.
+    // Never inside another cup, or it would be pushed straight over again.
+    const lies = it.body.getPosition().x
+    for (const x of [it.spec.x * MM, lies]) {
+      it.body.setTransform(Vec2(x, 0), 0)
+      if (!this.overlapsVessel(it.body, id)) break
+    }
     it.body.setLinearVelocity(Vec2(0, 0))
     it.body.setAngularVelocity(0)
     it.body.setAwake(true)

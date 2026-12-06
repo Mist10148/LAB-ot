@@ -422,6 +422,26 @@ export class Rapier3D implements PhysicsBackend {
     b.setAngvel({ x: w[0], y: w[1], z: w[2] }, true)
   }
 
+  /** Whether a body standing upright at (x, z) would overlap another vessel or a source. */
+  private overlapsAt(b: RAPIER.RigidBody, x: number, z: number): boolean {
+    let hit = false
+    const hull = b.collider(0)
+    this.world.intersectionsWithShape(
+      { x, y: 0, z },
+      { x: 0, y: 0, z: 0, w: 1 },
+      hull.shape,
+      () => {
+        hit = true
+        return false
+      },
+      undefined,
+      groups(0xffff, VESSEL | SOURCE),
+      undefined,
+      b,
+    )
+    return hit
+  }
+
   /** Whether a body's shapes overlap any vessel's now. */
   private overlapsVessel(b: RAPIER.RigidBody): boolean {
     let hit = false
@@ -468,8 +488,15 @@ export class Rapier3D implements PhysicsBackend {
   standUp(id: string) {
     const it = this.items.get(id)
     if (!it || !it.body.isDynamic()) return
+    // Set back in its place, as a hand would; where it lies if something stands there now.
+    // Never inside another cup, or it would be pushed straight over again.
     const at = it.body.translation()
-    it.body.setTranslation({ x: at.x, y: 0, z: at.z }, true)
+    const spots = [
+      { x: it.spec.x * MM, z: it.spec.z * MM },
+      { x: at.x, z: at.z },
+    ]
+    const spot = spots.find((p) => !this.overlapsAt(it.body, p.x, p.z)) ?? spots[0]
+    it.body.setTranslation({ x: spot.x, y: 0, z: spot.z }, true)
     it.body.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true)
     it.body.setLinvel({ x: 0, y: 0, z: 0 }, true)
     it.body.setAngvel({ x: 0, y: 0, z: 0 }, true)

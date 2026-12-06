@@ -72,16 +72,15 @@ describe('Rapier 3D physics (P8-54)', () => {
     expect(await run()).toEqual(await run())
   })
 
-  it('stands a tipped cup up where it lies', async () => {
+  it('stands a tipped cup back in its place', async () => {
     const b = await track(bench(0, 20))
     sweep(b, -170, -60, 1000)
-    const { x, z } = b.pose('A')!
     b.standUp('A')
     expect(b.step(1000 / 60)).toContainEqual({ type: 'stoodUp', id: 'A' })
     settle(b)
     expect(b.pose('A')!.tilt).toBeLessThan(0.5)
-    expect(b.pose('A')!.x).toBeCloseTo(x, 0)
-    expect(b.pose('A')!.z).toBeCloseTo(z, 0)
+    expect(b.pose('A')!.x).toBeCloseTo(0, 0)
+    expect(b.pose('A')!.z).toBeCloseTo(-30, 0)
   })
 
   it('lays a cup down that a saved session has tipped, and keeps it through a switch', async () => {

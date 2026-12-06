@@ -65,15 +65,14 @@ describe('planck 2D physics (P8-52)', () => {
     expect(run()).toEqual(run())
   })
 
-  it('stands a tipped cup up where it lies, and the rules engine can do it too', () => {
+  it('stands a tipped cup back in its place, and the rules engine can do it too', () => {
     const b = bench(0, 20)
     sweep(b, -170, -60, 1000)
-    const x = b.pose('A')!.x
     b.standUp('A')
     expect(b.step(1000 / 60)).toContainEqual({ type: 'stoodUp', id: 'A' })
     settle(b)
     expect(b.pose('A')!.tilt).toBeLessThan(0.5)
-    expect(b.pose('A')!.x).toBeCloseTo(x, 0)
+    expect(b.pose('A')!.x).toBeCloseTo(0, 0)
   })
 
   it('lays a cup down that a saved session has tipped, and keeps it through a switch', () => {
