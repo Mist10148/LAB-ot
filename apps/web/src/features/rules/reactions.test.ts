@@ -155,6 +155,15 @@ describe('colour table and engine agree (P8-27, P8-28)', () => {
     }
   })
 
+  it('never starts a vessel fuller than it can hold (B-158)', () => {
+    // An over-full start would refuse every pour into that vessel for the whole lesson.
+    for (const lesson of lessons) {
+      for (const [id, v] of Object.entries(virtualSetup(lesson).vessels))
+        if (v.start)
+          expect(v.start.ml, `${lesson.id}: ${id}`).toBeLessThanOrEqual(capacity(v.item))
+    }
+  })
+
   it("matches the content validator's list of base liquids", () => {
     const script = validatorScript
     const list = /const BASE_LIQUIDS = new Set\(\[([^\]]+)\]/.exec(script)![1]
