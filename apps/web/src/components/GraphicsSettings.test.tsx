@@ -8,7 +8,7 @@ describe('Graphics settings (P8-20)', () => {
 
   it('shows what Auto chose and saves a preset', () => {
     render(<GraphicsSettings />)
-    expect(screen.getByText(/Auto chose: (Low|Medium|High)/)).toBeInTheDocument()
+    expect(screen.getByText(/^Auto chose: (Low|Medium|High)$/)).toBeInTheDocument()
     const quality = screen.getByRole('group', { name: 'Quality' })
     fireEvent.click(within(quality).getByRole('button', { name: 'Low' }))
     expect(useSettings.getState().graphics.preset).toBe('low')
