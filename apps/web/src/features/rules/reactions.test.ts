@@ -159,8 +159,7 @@ describe('colour table and engine agree (P8-27, P8-28)', () => {
     // An over-full start would refuse every pour into that vessel for the whole lesson.
     for (const lesson of lessons) {
       for (const [id, v] of Object.entries(virtualSetup(lesson).vessels))
-        if (v.start)
-          expect(v.start.ml, `${lesson.id}: ${id}`).toBeLessThanOrEqual(capacity(v.item))
+        if (v.start) expect(v.start.ml, `${lesson.id}: ${id}`).toBeLessThanOrEqual(capacity(v.item))
     }
   })
 

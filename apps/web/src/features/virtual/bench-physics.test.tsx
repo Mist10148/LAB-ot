@@ -79,7 +79,9 @@ describe('useBenchPhysics (P8-53, P8-59)', () => {
   it('a new tray size rebuilds the engine so its walls follow (B-149)', async () => {
     const knock = vi.fn()
     const bench = { knock } as unknown as BenchPour
-    const load = vi.fn(async (_k: BenchBackend, t: { width: number; depth: number }) => new Planck2D(t))
+    const load = vi.fn(
+      async (_k: BenchBackend, t: { width: number; depth: number }) => new Planck2D(t),
+    )
     const bodies = [cup('A', 0)]
     const { result, rerender } = renderHook(
       (p: { tray: { width: number; depth: number } }) =>

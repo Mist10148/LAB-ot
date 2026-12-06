@@ -3,7 +3,11 @@ import { useCamera } from './useCamera'
 
 function fakeStream() {
   const track = { stop: vi.fn() }
-  return { getTracks: () => [track], getVideoTracks: () => [track], track } as unknown as MediaStream & {
+  return {
+    getTracks: () => [track],
+    getVideoTracks: () => [track],
+    track,
+  } as unknown as MediaStream & {
     track: { stop: ReturnType<typeof vi.fn> }
   }
 }
