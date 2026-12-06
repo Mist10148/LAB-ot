@@ -1,20 +1,16 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PackageSearch, ScanLine, Square, X } from 'lucide-react'
+import { PackageSearch } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import { EmptyState, PageHeader } from '@/components/ui/page'
-import { catalog, getLesson, lessons, materialById, materialsFile, tr } from '@/content'
-import { CameraView } from '@/features/camera/CameraView'
-import { useCamera } from '@/features/camera/useCamera'
-import { useDetector } from '@/features/detection/useDetector'
-import { buildInventory, inventoryCounts } from '@/features/finder/inventory'
+import { catalog, getLesson, lessons, materialById } from '@/content'
+import { inventoryCounts } from '@/features/finder/inventory'
+import { InventoryCard, ScanControls } from '@/features/finder/ScanPanel'
+import { useInventoryScan } from '@/features/finder/useInventoryScan'
 import { finderCatalog } from '@/features/finder/lessonEntries'
 import { UnlockCard } from '@/features/finder/UnlockCard'
 import { AskSinagPick } from '@/features/finder/AskSinagPick'
 import type { Pick } from '@/features/ai/client'
-import { MaterialPicker } from '@/features/finder/MaterialPicker'
 import { findExperiments, unlockSuggestions, type Tier } from '@/features/finder/score'
 import { useFinderStore } from '@/features/finder/store'
 import { SafetyCheckCard } from '@/features/finder/SafetyCheckCard'
@@ -34,31 +30,9 @@ const TIERS: { tier: Tier; key: string }[] = [
 export function FinderPage() {
   const { t } = useTranslation()
   const { locale, grade, teacherSupervision } = useSettings()
-  const camera = useCamera()
-  const detector = useDetector(camera.videoRef)
-  const confirmedLabels = useMemo(() => new Set(detector.confirmed.keys()), [detector.confirmed])
-  const { added, removed, toggle, remove, add, clear, clearRemoved } = useFinderStore()
-  const [scanning, setScanning] = useState(false)
-  // Keep detections that were confirmed at any time during this scan.
-  const [seen, setSeen] = useState<Map<string, number>>(new Map())
-
-  useEffect(() => {
-    if (!detector.confirmed.size) return
-    setSeen((prev) => {
-      const next = new Map(prev)
-      for (const [k, v] of detector.confirmed) next.set(k, Math.max(v, prev.get(k) ?? 0))
-      return next
-    })
-  }, [detector.confirmed])
-
-  const inventory = useMemo(
-    () => buildInventory(seen, materialsFile.materials, { added, removed }),
-    [seen, added, removed],
-  )
-  const have = useMemo(() => new Set(inventory.keys()), [inventory])
-  // Everything the group has had on the table goes into its Lab Almanac.
-  const markSeen = useFinderStore((s) => s.markSeen)
-  useEffect(() => markSeen([...inventory.keys()]), [inventory, markSeen])
+  const scan = useInventoryScan()
+  const { inventory } = scan
+  const { add } = useFinderStore()
   const counts = useMemo(() => inventoryCounts(inventory), [inventory])
   // In a class, experiments far outside the grade band are hidden (spec §4).
   const inClass = !!useAuth((a) => a.classId)
@@ -94,122 +68,13 @@ export function FinderPage() {
     [allEntries, counts, opts, inventory.size],
   )
 
-  // Each scan gets a token; Stop (or a newer scan) invalidates the older one.
-  const scanToken = useRef(0)
-  async function startScan() {
-    const token = ++scanToken.current
-    setScanning(true)
-    clearRemoved()
-    // A new scan starts from what the camera sees now, not from earlier scans
-    // (otherwise items the group removed come back from stale detections).
-    setSeen(new Map())
-    detector.reset()
-    const on = camera.status === 'on' || (await camera.start())
-    if (!on || token !== scanToken.current) {
-      if (token === scanToken.current) setScanning(false)
-      return
-    }
-    await detector.load()
-    if (token !== scanToken.current) return
-    detector.start()
-  }
-  function stopScan() {
-    scanToken.current++
-    setScanning(false)
-    detector.stop()
-    camera.stop()
-  }
-
   return (
     <div className="space-y-6">
       <PageHeader title={t('finder.title')} subtitle={t('home.findBody')} />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="space-y-4 lg:sticky lg:top-24">
-          <CameraView
-            videoRef={camera.videoRef}
-            status={camera.status}
-            onStart={startScan}
-            detections={detector.detections}
-            confirmedLabels={confirmedLabels}
-            frameSize={detector.frameSize}
-          />
-          <div className="flex items-center gap-2">
-            {scanning ? (
-              <Button variant="outline" onClick={stopScan} block>
-                <Square className="size-4" /> {t('finder.stopScan')}
-              </Button>
-            ) : (
-              <Button onClick={startScan} block>
-                <ScanLine className="size-5" /> {t('finder.scan')}
-              </Button>
-            )}
-          </div>
-          {scanning && (
-            <p className="text-xs text-ink-soft" aria-live="polite">
-              {detector.status === 'loading' && t('finder.detectorLoading')}
-              {detector.status === 'ready' &&
-                `${detector.backend?.toUpperCase()} · ${detector.ms} ms`}
-              {detector.status === 'error' && t('finder.detectorError', { error: detector.error })}
-            </p>
-          )}
-
-          <Card className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="font-bold">{t('finder.inventory')}</h2>
-              {inventory.size > 0 && (
-                <button
-                  className="text-xs font-semibold text-ink-soft underline"
-                  onClick={() => {
-                    clear()
-                    setSeen(new Map())
-                    detector.reset()
-                  }}
-                >
-                  {t('teacher.clear')}
-                </button>
-              )}
-            </div>
-            {inventory.size === 0 ? (
-              <p className="text-sm text-ink-soft">{t('finder.inventoryEmpty')}</p>
-            ) : (
-              <div className="flex flex-wrap gap-2">
-                {[...inventory.values()].map((item) => {
-                  const m = materialById.get(item.materialId)
-                  return (
-                    <Badge
-                      key={item.materialId}
-                      tone={item.source === 'detected' ? 'info' : 'brand'}
-                      className="py-1 text-sm"
-                    >
-                      {m?.icon} {tr(m?.name, locale)}
-                      {item.count > 1 && ` ×${item.count}`}
-                      <span className="text-[10px] font-normal opacity-70">
-                        {t(item.source === 'detected' ? 'finder.detected' : 'finder.manual')}
-                      </span>
-                      <button
-                        aria-label={t('finder.remove')}
-                        onClick={() => remove(item.materialId)}
-                        className="ml-0.5"
-                      >
-                        <X className="size-3.5" />
-                      </button>
-                    </Badge>
-                  )
-                })}
-              </div>
-            )}
-            <details>
-              <summary className="cursor-pointer py-2 text-sm font-bold text-accent-ink">
-                {t('finder.addItems')}
-              </summary>
-              <div className="pt-2">
-                <MaterialPicker
-                  have={have}
-                  onToggle={(id, on) => (on ? add(id) : toggle(id, false))}
-                />
-              </div>
-            </details>
-          </Card>
+          <ScanControls scan={scan} />
+          <InventoryCard scan={scan} locale={locale} />
           <SafetyCheckCard inventoryIds={[...inventory.keys()]} />
         </div>
 
