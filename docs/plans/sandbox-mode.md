@@ -137,6 +137,20 @@ The rules stay the same as everywhere else in LAB-ot:
   - Paper Mode entry with its flag on.
 - **Commands:** `npm run typecheck`, `lint`, `test`, `test:e2e`, `test:visual` and `build` in `apps/web`. The chunk sizes are reported below.
 
+**Results (7 December 2026, Windows).**
+- Typecheck, lint, Prettier and the Deno checks pass; 982 Vitest tests in 124 files pass (the sandbox adds about 90).
+- 126 Playwright executions pass on phone, tablet and desktop, the 12 sandbox ones against a build with the flag on.
+- The visual suite (10 checks) passes; its Realistic 3D physics test was flaky before this work and is fixed (B-159).
+- **Chunks with the flag off:** no sandbox code in the build. The start-up chunks grow by about 1.8 KB gzipped: the main chunk 105.4 → 106.4 KB (31.5 → 31.7 KB gzipped) from the shared bench and scan code, and the bundled English strings (the settings chunk) by 4.4 KB (1.6 KB gzipped) from the sandbox's text.
+- **With the flag on:** the sandbox page is a lazy 33.7 KB chunk (11.1 KB gzipped) and the picker 3.2 KB.
+
+## Real-device checks (for the team)
+
+- [ ] Virtual sandbox on the demo phone: 2D and 3D, Low preset, Realistic and Quirky physics.
+- [ ] Real-lab sandbox with the phone camera and real vinegar, extract and baking soda: scan, correct, report.
+- [ ] A teacher checks the material cards and the guide's wording, and a native speaker the Filipino ([FIL-REVIEW](../FIL-REVIEW.md)).
+- [ ] Turn `VITE_FEATURE_SANDBOX` on for the demo build only after these pass.
+
 ## 10b. What building it taught us
 
 - **The engine needed no change.** `pour()` only reads a `LessonVirtual`, so one synthetic setup (every lesson's reactions, prefixed with the lesson id) gives free play the lessons' own results. The data agree: no two lessons define the same mix differently (a test keeps it so).
