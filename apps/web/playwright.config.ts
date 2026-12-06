@@ -49,5 +49,15 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
       timeout: 300_000,
     },
+    {
+      // A build with Sandbox mode and Paper Mode on, for sandbox.e2e.ts. Both stay off by
+      // default in production until every check passes.
+      command:
+        'npx vite build --mode e2e-sandbox --outDir dist-sandbox --emptyOutDir && npx vite preview --outDir dist-sandbox --port 4175 --strictPort --bypass-lock',
+      url: 'http://localhost:4175',
+      env: { VITE_FEATURE_SANDBOX: 'true', VITE_FEATURE_PAPER_MODE: 'true' },
+      reuseExistingServer: !process.env.CI,
+      timeout: 300_000,
+    },
   ],
 })
