@@ -378,21 +378,21 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 
 **Real physics and model detail (December 2026)** ([plan](plans/bench-physics.md))
 
-- [ ] **P8-48** Plan: physics backends, libraries, device check, model detail, real values with sources. *Owner:* FE · *Effort:* S
-- [ ] **P8-49** `VITE_FEATURE_PHYSICS` flag, settings v3 (Model detail, Physics style, device check), migration, English and Filipino strings. *Owner:* FE · *Effort:* S
-- [ ] **P8-50** Physics backend interface and the simple backend (Quirky = today's `motion.ts`), wired behind `useBenchPour`. *Owner:* FE · *Effort:* M
-- [ ] **P8-51** Physical model: masses from catalog shells and liquid volume, fill-dependent centre of mass, material pairs, tipping angle. *Owner:* FE · *Effort:* M
-- [ ] **P8-52** 2D engine (planck.js) backend, hand-stepped tests. *Owner:* FE · *Effort:* M
-- [ ] **P8-53** 2D bench on the backend: driver, poses, depth rows as collision categories. *Owner:* FE · *Effort:* M
-- [ ] **P8-54** Rapier 3D backend, hand-stepped tests. *Owner:* FE · *Effort:* M
-- [ ] **P8-55** 3D bench on the backend: driver, render on demand, AR. *Owner:* FE · *Effort:* M
-- [ ] **P8-56** Model detail in 3D: Low-poly, Mid-poly, High-poly (realistic), AR glass. *Owner:* FE · *Effort:* M
-- [ ] **P8-57** Model detail in 2D. *Owner:* FE/DD · *Effort:* S
-- [ ] **P8-58** Device hints, benchmark, `chooseBenchQuality`, step-down, Settings UI. *Owner:* FE · *Effort:* M
-- [ ] **P8-59** Live backend switching that keeps positions and the tipped state. *Owner:* FE · *Effort:* S
-- [ ] **P8-60** Visual snapshots per detail level; slowed-CPU Auto check. *Owner:* FE · *Effort:* S
-- [ ] **P8-61** Docs: ARCHITECTURE §7, BENCH-ART, motion.ts header, CREDITS. *Owner:* FE · *Effort:* S
-- [ ] **P8-62** Turn `VITE_FEATURE_PHYSICS` on by default once every check passes. *Owner:* FE · *Effort:* S
+- [x] **P8-48** Plan: physics backends, libraries, device check, model detail, real values with sources. *Owner:* FE · *Effort:* S
+- [x] **P8-49** `VITE_FEATURE_PHYSICS` flag, settings v3 (Model detail, Physics style, device check), migration, English and Filipino strings. *Owner:* FE · *Effort:* S
+- [x] **P8-50** Physics backend interface and the simple backend (Quirky = today's `motion.ts`), wired behind `useBenchPour`. *Owner:* FE · *Effort:* M
+- [x] **P8-51** Physical model: masses from catalog shells and liquid volume, fill-dependent centre of mass, material pairs, tipping angle. *Owner:* FE · *Effort:* M
+- [x] **P8-52** 2D engine (planck.js) backend, hand-stepped tests. *Owner:* FE · *Effort:* M
+- [x] **P8-53** 2D bench on the backend: driver, poses, depth rows as collision categories. *Owner:* FE · *Effort:* M
+- [x] **P8-54** Rapier 3D backend, hand-stepped tests. *Owner:* FE · *Effort:* M
+- [x] **P8-55** 3D bench on the backend: driver, render on demand, AR. *Owner:* FE · *Effort:* M
+- [x] **P8-56** Model detail in 3D: Low-poly, Mid-poly, High-poly (realistic), AR glass. *Owner:* FE · *Effort:* M
+- [x] **P8-57** Model detail in 2D. *Owner:* FE/DD · *Effort:* S
+- [x] **P8-58** Device hints, benchmark, `chooseBenchQuality`, step-down, Settings UI. *Owner:* FE · *Effort:* M
+- [x] **P8-59** Live backend switching that keeps positions and the tipped state. *Owner:* FE · *Effort:* S
+- [x] **P8-60** Visual snapshots per detail level; slowed-CPU Auto check. *Owner:* FE · *Effort:* S
+- [x] **P8-61** Docs: ARCHITECTURE §7, BENCH-ART, motion.ts header, CREDITS. *Owner:* FE · *Effort:* S
+- [ ] **P8-62** Turn `VITE_FEATURE_PHYSICS` on by default once every check passes (CI green, Linux snapshots, a real phone tried). *Owner:* FE · *Effort:* S
 
 **Using LAB-ot without a teacher (solo mode, December 2026)**
 

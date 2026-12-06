@@ -1,13 +1,20 @@
 /**
- * Wobbles and tipping (Job D): bench items feel physical without a physics library.
+ * Wobbles and tipping (Job D): the **simple** physics backend, shown to students as
+ * **Quirky** physics (P8-50). It needs no engine: a standing item hit by a dragged one
+ * *wobbles* (a damped sway), a harder hit *tips it over* (an eased fall onto its side),
+ * and an item let go off the tray *drops back* onto it. Knocks come from the drag's speed
+ * (≥ 500 mm/s wobbles, ≥ 1500 mm/s tips).
  *
- * Why no rigid-body engine: @react-three/rapier adds about 2 MB to a bench that targets
- * cheap school phones, and a lab bench needs only three behaviours, which plain maths
- * covers: a standing item hit by a dragged one *wobbles* (a damped sway), a harder hit
- * *tips it over* (an eased fall onto its side), and an item let go off the tray *drops
- * back* onto it. Nothing here decides a volume: a tipped vessel's spill comes from the
- * rules engine (`tip` in features/rules/reactions.ts); this module only says when an
- * item was knocked, which way, and how to draw it at a moment in time.
+ * Capable devices can run **Realistic** physics instead: a real rigid-body engine (Rapier
+ * in 3D, planck.js in 2D, `physics/`), loaded lazily in its own chunk. A rigid-body engine
+ * costs about 1.7 MB (3D) or 45 KB (2D) to download, so this module stays the light
+ * backend: on Low-poly, on devices that are too slow, with reduced motion on Auto, with
+ * `VITE_FEATURE_PHYSICS` off, and whenever a student picks Quirky. Its behaviour is
+ * unchanged (`motion.test.ts`). Spec: docs/plans/bench-physics.md
+ *
+ * Nothing here decides a volume: a tipped vessel's spill comes from the rules engine
+ * (`tip` in features/rules/reactions.ts); this module only says when an item was
+ * knocked, which way, and how to draw it at a moment in time.
  *
  * Pure: no React or three.js. Millimetres on the tray, milliseconds, degrees.
  */

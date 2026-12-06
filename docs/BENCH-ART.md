@@ -107,14 +107,20 @@ All sizes are real, in millimetres, in **one catalog** (`features/bench/catalog.
 
 **Liquids** sit 0.6 mm inside the inner wall, have a curved meniscus (about 1.5 mm rise at the glass), and their height comes from the tracked volume through the item's inner profile. For example, **50 mL in the cup is about 2 cm deep**. The surface stays level when a container tilts.
 
-## 8. Materials by preset
+## 8. Materials by preset and model detail
 
-| | High | Medium | Low |
+The preset sets the **model detail** (P8-56, P8-57): High → **High-poly (realistic)**, Medium → **Mid-poly**, Low → **Low-poly**. A student can also pick the model detail by hand (Settings › Graphics), which switches the preset to Custom. All three are built from the same catalog dimensions, so the drawn shapes always match the physics colliders, and nothing is downloaded.
+
+| | High-poly (High) | Mid-poly (Medium) | Low-poly (Low) |
 |---|---|---|---|
-| Glass and plastic | `MeshPhysicalMaterial`: transmission 1, thickness from the wall, ior 1.5, roughness 0.04, soft specular edge | `MeshStandardMaterial`, fake see-through (rim-brightened, opacity 0.25) | Same as Medium |
+| Glass and plastic | `MeshPhysicalMaterial`: transmission 1, thickness from the wall, ior 1.5, roughness 0.04, soft specular edge | `MeshStandardMaterial`, fake see-through (rim-brightened, opacity 0.25) | Same as Mid-poly |
+| Glass in AR and over the camera | Glossy physical glass without transmission (nothing behind it to refract, and it would cost a full extra pass): clear-coat, studio reflections, a fresnel edge | Same as on the bench | Same as on the bench |
 | Segments around | 48 | 32 | 16 |
-| Shadows | `ContactShadows`, re-rendered only when something moves | Same | A baked radial shadow image |
+| Shadows | `ContactShadows`, softer and wider (blur 3), re-rendered only when something moves | `ContactShadows` (blur 2) | A baked radial shadow image |
 | Environment | Lightformer studio (256 px) | Same | Same, 128 px |
+| 2D drawing | Mid-poly, plus a broad soft reflection on the right and a faint refraction band inside the left wall | The drawing below, plus the wall's inside face (its thickness) and a firmer rim | The drawing as it always was |
+
+The one table of segments is `DETAIL_SEGMENTS` in `lib/graphics.ts` (B-135). The 2D detail layers are gradients and paths only, never SVG filters, so the 2D bench keeps its frame rate.
 
 **Draw order** (so cups, liquids and glass never flicker or show through in the wrong order): opaque things first, then liquid (render order 1, writes depth), then glass back faces (2), then glass front faces (3). Glass never writes depth. Low keeps the same shapes, colours and layout: it must look tidy and deliberate, not broken.
 
@@ -123,7 +129,7 @@ All sizes are real, in millimetres, in **one catalog** (`features/bench/catalog.
 - **Pour zones:** a pour counts only when the spout is inside a cylinder above the target's rim (radius = rim + 8 mm snap) and the item is tilted past 70°, and the spout has stayed there for 250 ms (so a bottle carried past cup A to cup B does not pour into A on the way). Letting go just short of a mouth still pours: a slight snap pulls a near miss onto the rim. The user steers the spout; the item tips about its middle so the spout stays under the finger.
 - **Levels:** pours raise the level. A container never overflows: a pour that would is refused and the summary says "Cup A is full".
 - **Collisions, wobbles and tipping (Job D, `features/bench/motion.ts`):** items are simple circles on the tray (the catalog's footprint). A dragged item that passes over a standing vessel **fast enough** knocks it: from **500 mm/s** it **wobbles** (a damped sway of up to 9° for 0.9 s); from **1500 mm/s** it **tips over** in the direction the dragged item was moving, with an eased 450 ms fall and a small bounce. Speed comes from the last 90 ms of drag samples, so a slow drag to pour never knocks anything, and a knocked item ignores further hits for 0.7 s. A tipped vessel **spills**: what it keeps on its side follows from its shape (the liquid below its mouth's lowest point: a cup or beaker keeps nothing, a narrow-necked bottle about a quarter), and the **rules engine** (`tip` in `reactions.ts`) alone changes the volume and refuses pours into it ("Cup A tipped over. Stand it up first."). A pool of the spilled liquid lies where the mouth fell, kept on the tray. **Stand it back up** with a tap or click on the vessel, or the keyboard-reachable "Stand Cup A up" button in the bench controls; the engine sets it back as it was before the knock, so a knock can never block a lesson. A source let go past the tray's edge drops back onto the tray. Both benches feed the same `PourDrag` and draw the same pose (`poseAt`), and a parity test checks that a fast and a slow drag knock the same items in 2D and 3D.
-- **Why no physics library:** the bench needs only these three behaviours, which plain maths covers. @react-three/rapier would add about **2 MB** of WebAssembly to a bench that targets cheap school phones, and a full rigid-body simulation would make results depend on frame rate. No liquid simulation either.
+- **Two physics styles (P8-48 to P8-62, [plan](plans/bench-physics.md)):** what is described above is **Quirky** physics (`motion.ts`), which needs no engine and runs on every phone. Capable devices run **Realistic** physics instead: a real rigid-body world (Rapier in 3D, planck.js in 2D) with real masses (glass or plastic plus the liquid inside), real friction and restitution, gravity at 9.81 m/s², and a hand that moves the held item with a limited force. A light nudge rocks a cup, a hard flick knocks it over, and a full cup takes a much harder hit than an empty one. A vessel counts as tipped once it passes its tipping angle (its centre of mass over the edge of its base). The tip goes to the same rules engine, so spills, refusals, the summary and "Stand it up" are unchanged. **Settings › Graphics › Physics style** is Auto, Realistic or Quirky; Auto uses Realistic with Mid-poly and High-poly and Quirky with Low-poly, after a short device check. No liquid simulation in either style.
 - **Real size:** items stay at real size. In AR, resizing changes the tray only, never the items on it.
 - **Timing:** how long a fizz or a balloon takes comes from the lesson's reaction data, not from numbers in the components.
 - **Easing:** every move eases (critically damped); picked items get a soft outline (3D) or a sun-coloured stroke (2D); drop targets glow.
@@ -200,4 +206,14 @@ Each round was screenshotted, looked at and judged against this checklist: propo
 | 3D bench (`VirtualBench-*.js`, lazy) | 1,098,692 B | 1,184,426 B (+85.7 kB raw, 320.7 kB gzip) |
 | Lesson player with the 2D bench (`PlayerPage-*.js`) | ≈ 48 kB | 81.9 kB raw (28.7 kB gzip): the catalog, profile maths, colour table, engine and the layered 2D drawing |
 | Gallery | — | 0 (development builds only) |
-| Physics engine | — | not added (@react-three/rapier would be about 2 MB of WebAssembly) |
+| Physics engine | — | not added at first (see the next table) |
+
+**Physics (December 2026, P8-52 to P8-55).** Each engine is its own lazy chunk, left out of the service worker's precache (B-137), so a device on Quirky physics never downloads it:
+
+| Chunk | Size |
+|---|---|
+| `physics-rapier3d-*.js` (Rapier 0.21, WebAssembly embedded) | 4.33 MB raw, **1.67 MB gzip** |
+| `physics-planck-*.js` (planck.js 1.5.1) | 206 kB raw, **45 kB gzip** |
+| App entry chunk | 29.4 → 30.0 kB gzip (+0.6 kB: the decision function and device hints) |
+| Lesson player (`PlayerPage-*.js`) | 34.0 → 34.8 kB gzip |
+| 3D bench (`VirtualBench-*.js`) | 327.8 → 328.6 kB gzip |

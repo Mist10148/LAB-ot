@@ -27,6 +27,9 @@ LAB-ot is built with open-source software, open datasets, and external services.
 | [fake-indexeddb](https://github.com/dumbmatter/fakeIndexedDB) | IndexedDB in tests | Apache-2.0 |
 | [Pillow](https://python-pillow.org/) | Icon generation script | MIT-CMU |
 | [three.js](https://threejs.org/) | 3D rendering | MIT |
+| [Rapier](https://rapier.rs/) (`@dimforge/rapier3d-compat`) | Realistic physics on the 3D bench (lazy chunk) | Apache-2.0 |
+| [planck.js](https://github.com/piqnt/planck.js) | Realistic physics on the 2D bench (lazy chunk) | MIT |
+| [maath](https://github.com/pmndrs/maath) | Easing for the 3D bench | MIT |
 | [React Three Fiber](https://docs.pmnd.rs/react-three-fiber) / [drei](https://github.com/pmndrs/drei) | React renderer for three.js | MIT |
 | [@react-three/xr](https://github.com/pmndrs/xr) | WebXR integration | MIT |
 | [ONNX Runtime Web](https://onnxruntime.ai/) | In-browser model inference | MIT |

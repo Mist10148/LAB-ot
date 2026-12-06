@@ -63,7 +63,7 @@ The bench's look has its own checks ([BENCH-ART §12](BENCH-ART.md#12-checks-and
 | Colour table ↔ engine states, tone curve ΔE, colour-blind report | `features/bench/liquids.test.ts`, `features/rules/reactions.test.ts` | Every state the engine returns has a colour and a name |
 | Reaction engine (indicator needed, any order, overflow refused, balloon timing) | `features/rules/reactions.test.ts` | The rules engine alone decides a mix |
 | 2D and 3D send the same engine calls | `features/virtual/bench-parity.test.tsx` | The 2D DOM path and the 3D ray path give identical `onPour` calls |
-| Gallery snapshots (15 per platform) and frame rate | `npm run test:visual` (`e2e-visual/`); in CI, `.github/workflows/visual.yml` | Nothing quietly looks worse; Low holds ≥ 30 fps with the CPU slowed 4× (gated locally, reported in CI) |
+| Gallery snapshots (20 per platform: High-poly light and dark, Mid-poly, Low-poly) and frame rate | `npm run test:visual` (`e2e-visual/`); in CI, `.github/workflows/visual.yml` | Nothing quietly looks worse; Low holds ≥ 30 fps with the CPU slowed 4× (gated locally, reported in CI) |
 
 The visual suite runs against the dev server (the gallery is development-only) with pinned software WebGL (SwiftShader through ANGLE, device scale 1, sRGB). WebGL pixels differ between machines, so **snapshots are kept per platform**: `gallery-…-win32.png` for local Windows runs and `gallery-…-linux.png` for CI.
 

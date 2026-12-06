@@ -1,6 +1,6 @@
 # Plan: real physics and model detail for the bench
 
-**Status:** in progress, from 6 December 2026 · **Branch:** main, behind `VITE_FEATURE_PHYSICS` (off until every check passes) · **Tasks:** P8-48 to P8-62
+**Status:** built 6 December 2026 (P8-48 to P8-61); the flag stays off until P8-62 · **Branch:** main, behind `VITE_FEATURE_PHYSICS` · **Tasks:** P8-48 to P8-62
 
 > Related: [ARCHITECTURE §7](../ARCHITECTURE.md#7-ar-and-3d-strategy-fallback-chain) · [BENCH-ART](../BENCH-ART.md) · [bench modes plan](bench-modes-graphics-ar.md) · [PHASE-TASKS](../PHASE-TASKS.md)
 
@@ -167,7 +167,14 @@ where:
 - `r_base` is the base radius, the first `outer` point;
 - `h_cm` is the live, fill-dependent height of the centre of mass.
 
-For example, the empty PET cup has r 28.6 mm and h_cm about 40 mm, so θc ≈ 36°. Filled to 250 mL, h_cm drops to about 33 mm and θc ≈ 41°.
+Measured with `model.ts` for the bench cup (a flared PET cup, base radius 28.4 mm):
+
+| | Mass | Centre of mass | θc |
+|---|---|---|---|
+| Empty | 12.8 g | 28.9 mm | 44.6° |
+| 250 mL of water | 262 g | 35.3 mm | 38.9° |
+
+A flared cup's centre of mass rises as it fills (the liquid sits in its wide top), so its static tipping angle is a little *smaller* when full. It is still much harder to knock over: it weighs 20 times as much, and a hit has to raise all of that mass over the edge. A straight beaker's centre of mass first drops as it fills (`model.test.ts`). The physics reports what the physics says.
 
 A vessel is reported as **tipped** once:
 - its tilt from vertical is above θc, and has stayed there for 200 ms; or
@@ -288,6 +295,15 @@ No SVG filters are used, so frame rates stay safe.
 - **Rendering:** render on demand still goes idle once every body sleeps.
 - **Chunks:** the 2D bench never loads three.js or the Rapier chunk. Quirky never loads an engine.
 
+## 9b. What building it taught us
+
+These came up while stepping the worlds by hand and in the browser, and are fixed in the code:
+
+- **Engine tolerances are sized for metre-scale objects.** planck's collision skin defaulted to 1 cm, which floated a cup 20 mm above the tray, so the contact slop is set to 0.5 mm (skin 1 mm). A Rapier hull's triangulated base let a cup settle 1.2° crooked, so every 3D item stands on a thin cylinder "foot" under its hull (rest tilt 0.02°). These are tolerances, not changes to the physics.
+- **A kinematic (infinitely heavy) held item makes mass meaningless**: an empty cup and a full one fly off the same way. The held item is instead a real body with its own mass (the source and the liquid in it), driven by a hand. The hand always manages the acceleration the pointer itself asks for, plus at most **20 N** against whatever it hits, and never moves faster than **8 m/s** (a quick flick). So a light, nearly empty bottle bounces off a full cup that it would knock over if the cup were empty.
+- **The 2D front view puts the front row in the vessel row**, so a source could be picked up inside a cup, and the overlap threw cups over the edge walls (B-145). The held item now passes through whatever it was picked up overlapping until it is clear. The play area also has walls and a lid, so nothing leaves the bench.
+- **Order of the device check.** Timing physics first downloaded Rapier on devices that then ended up on Low-poly. Rendering is timed first; physics is timed only if Realistic is still a candidate.
+
 ## 10. Tests and checks
 
 - **Choice and settings logic:**
@@ -309,7 +325,14 @@ No SVG filters are used, so frame rates stay safe.
 - **Parity:** `bench-parity.test.tsx` checks that both benches send the same rules-engine outcome (which vessels tipped, what spilled) for the same scripted drag on the simple backend.
 - **Visual:** snapshots of Low-poly, Mid-poly and High-poly in both benches.
 - **Slowed CPU:** as P8-40 does, Auto picks Low-poly and Quirky, and the bench holds 30 fps.
-- **Full run:** `typecheck`, `lint`, `test`, `test:e2e`, `test:visual` and `build`. The gzipped size of each new chunk is recorded here.
+- **Full run:** `typecheck`, `lint`, `test`, `test:e2e`, `test:visual` and `build`.
+
+**Results (6 December 2026).**
+
+- **Unit tests:** 108 files, 862 tests pass, among them 27 hand-stepped physics tests (both engines), 13 `chooseBenchQuality` cases, the settings v3 migration and the physics host (swap keeps a slid cup's place and the tipped state).
+- **Slowed CPU, 4× (SwiftShader):** Auto times High-poly (about 5 fps) and Mid-poly (about 8–14 fps), settles on **Low-poly and Quirky**, downloads **no** engine, and holds **47–48 fps** during the balloon reaction.
+- **Chunks (gzipped):** `physics-rapier3d` 1.67 MB, `physics-planck` 45 kB, both out of the precache. Entry chunk 29.4 → 30.0 kB, lesson player 34.0 → 34.8 kB, 3D bench 327.8 → 328.6 kB.
+- **In the browser** (flag on, both benches): a fast flick across five empty cups scatters them and reports each tip to the rules engine ("Cup A: tipped over"); "Stand it up" sets a cup upright where it lies; a drag-pour into cup A still pours; the 2D bench loads planck and never Rapier or three.js; contact shadows follow the cups to where they rest.
 
 ## Tasks
 
