@@ -2,8 +2,17 @@
  * Feature flags (PHASE-TASKS: stretch work ships behind flags so turning one off hides
  * it cleanly). Values come from VITE_FEATURE_* at build time.
  */
-const on = (v: string | undefined, fallback: boolean) =>
-  v === undefined || v === '' ? fallback : v === 'true'
+/**
+ * Unset or blank keeps the default. `true`, `1`, `yes` and `on` (any case) turn a flag on;
+ * anything else turns it off. Before B-157 only lowercase `true` counted, so `=1` or `=TRUE`
+ * quietly turned a default-on flag off.
+ */
+export function parseFlag(v: string | undefined, fallback: boolean): boolean {
+  const s = v?.trim().toLowerCase()
+  if (!s) return fallback
+  return s === 'true' || s === '1' || s === 'yes' || s === 'on'
+}
+const on = parseFlag
 
 export const flags = {
   /** Missions, badges, LAB-ot points, class goals, bug hunts, roles (P7-10–13). */
