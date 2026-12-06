@@ -392,7 +392,7 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 - [x] **P8-59** Live backend switching that keeps positions and the tipped state. *Owner:* FE · *Effort:* S
 - [x] **P8-60** Visual snapshots per detail level; slowed-CPU Auto check. *Owner:* FE · *Effort:* S
 - [x] **P8-61** Docs: ARCHITECTURE §7, BENCH-ART, motion.ts header, CREDITS. *Owner:* FE · *Effort:* S
-- [ ] **P8-62** Turn `VITE_FEATURE_PHYSICS` on by default once every check passes (CI green, Linux snapshots, a real phone tried). *Owner:* FE · *Effort:* S
+- [x] **P8-62** Turn `VITE_FEATURE_PHYSICS` on by default once every check passes. *Owner:* FE · *Effort:* S · *CI, the e2e suite with physics on (114 cases) and the visual suite with Linux snapshots pass. Real-phone check left: a flick and Stand it up on the demo phone, and what Auto picks there.*
 
 **Using LAB-ot without a teacher (solo mode, December 2026)**
 

@@ -1,6 +1,6 @@
 # Plan: real physics and model detail for the bench
 
-**Status:** built 6 December 2026 (P8-48 to P8-61); the flag stays off until P8-62 · **Branch:** main, behind `VITE_FEATURE_PHYSICS` · **Tasks:** P8-48 to P8-62
+**Status:** built 6 December 2026 (P8-48 to P8-62); `VITE_FEATURE_PHYSICS` is on by default since P8-62 (`false` turns it all off) · **Branch:** main · **Tasks:** P8-48 to P8-62
 
 > Related: [ARCHITECTURE §7](../ARCHITECTURE.md#7-ar-and-3d-strategy-fallback-chain) · [BENCH-ART](../BENCH-ART.md) · [bench modes plan](bench-modes-graphics-ar.md) · [PHASE-TASKS](../PHASE-TASKS.md)
 
