@@ -152,7 +152,10 @@ export function Item2D({
   precipitate,
   still,
   frozen,
+  detail,
 }: {
+  /** Model detail (P8-57); Low-poly is the drawing as it always was. */
+  detail?: 'low' | 'mid' | 'high'
   /** Show bubbles and fizz as a still frame (the gallery's screenshots). */
   frozen?: boolean
   item: ItemId
@@ -179,12 +182,26 @@ export function Item2D({
         fill,
         highlight,
         stroke: 1.6,
+        detail,
         precipitate:
           precipitate && effects?.includes('precipitate')
             ? { rgb: precipitate.rgb, amount: running && !frozen ? 0.08 : 0.2 }
             : null,
       }),
-    [spec, scale, id, liquid, volumeMl, fill, highlight, precipitate, effects, running, frozen],
+    [
+      spec,
+      scale,
+      id,
+      liquid,
+      volumeMl,
+      fill,
+      highlight,
+      precipitate,
+      effects,
+      running,
+      frozen,
+      detail,
+    ],
   )
   const level = levelForVolume(spec, volumeMl)
   const r = Math.max(0, outerRadiusAt(spec, level) - spec.wall - 1.5) * scale

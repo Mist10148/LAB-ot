@@ -88,6 +88,7 @@ export function Bench2D({
   interaction = 'direct',
   showControls = true,
   physics = 'simple',
+  detail = 'low',
   probe = null,
   onProbe,
 }: BenchProps & {
@@ -391,6 +392,7 @@ export function Bench2D({
                 tappable={pointerOn && (bench.canPour || !!v.tipped)}
                 onTap={() => onVesselTap(v.id)}
                 pose={poseAt(bench.motion(v.id), now, still)}
+                detail={detail}
               />
             )
           })}
@@ -465,6 +467,7 @@ export function Bench2D({
                   scale={f.s}
                   liquid={s.liquid && spec.receives && spec.capacityMl > 0 ? s.liquid : null}
                   volumeMl={spec.capacityMl * 0.55}
+                  detail={detail}
                   highlight={chosen && !held ? 'chosen' : null}
                   still={still}
                 />
@@ -529,7 +532,9 @@ function Vessel2D({
   onTap,
   pose,
   turn,
+  detail,
 }: {
+  detail?: Detail
   /** Wobble or tip (Job D): a lean about the base edge. */
   pose?: Pose
   /** Real physics (P8-53): the body's turn about its base centre, SVG degrees. */
@@ -603,6 +608,7 @@ function Vessel2D({
       <g transform={tilt ? `rotate(${tilt} ${pivotX} 0)` : undefined}>
         <Item2D
           item={vessel.item}
+          detail={detail}
           scale={scale}
           liquid={vessel.liquid}
           volumeMl={volume}

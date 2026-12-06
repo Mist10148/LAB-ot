@@ -51,3 +51,24 @@ describe('2D drawing layers (P8-37, BENCH-ART §5)', () => {
     expect(outline.strokeWidth).toBeGreaterThan(2.5)
   })
 })
+
+describe('model detail in 2D (P8-57)', () => {
+  const roles = (detail?: 'low' | 'mid' | 'high') =>
+    drawItem(CATALOG.beaker, { scale: 1, id: 't', detail }).layers.map((l) => l.role)
+  it('Low-poly is the drawing as before', () => {
+    expect(roles('low')).toEqual(roles(undefined))
+    expect(roles('low')).not.toContain('wall')
+  })
+  it('Mid-poly adds the wall thickness; High-poly the reflection and refraction band', () => {
+    expect(roles('mid')).toContain('wall')
+    expect(roles('mid')).not.toContain('streak')
+    expect(roles('high')).toContain('wall')
+    expect(roles('high').filter((r) => r === 'streak')).toHaveLength(2)
+  })
+  it('uses no SVG filters for the extra detail (frame rate)', () => {
+    const d = drawItem(CATALOG.beaker, { scale: 1, id: 't', detail: 'high' })
+    expect(d.layers.filter((l) => (l.role === 'wall' || l.role === 'streak') && l.filter)).toEqual(
+      [],
+    )
+  })
+})

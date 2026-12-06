@@ -9,6 +9,7 @@ import type { ItemSpec, Pt } from './catalog'
 import { cssRgb, shade, type LiquidState } from './liquids'
 import {
   balloonOutline,
+  innerRadiusAt,
   levelForVolume,
   liquidOutline,
   MENISCUS,
@@ -43,6 +44,10 @@ export type LayerRole =
   | 'outline'
   | 'rim'
   | 'handle'
+  /** Mid-poly and up: the inside face of the wall (its thickness). */
+  | 'wall'
+  /** High-poly: a broad soft reflection and a refraction band in the glass. */
+  | 'streak'
 
 export interface Layer {
   role: LayerRole
@@ -83,6 +88,12 @@ export interface DrawOptions {
   highlight?: 'target' | 'chosen' | null
   /** Outline width in px (BENCH-ART §5: 2.5 at the bench's 360-unit view box). */
   stroke?: number
+  /**
+   * Model detail (P8-57): Low-poly is the drawing as it always was; Mid-poly adds the
+   * wall's inside face and a firmer rim; High-poly also adds a broad reflection and a
+   * refraction band. Gradients and paths only, no filters (frame rate).
+   */
+  detail?: 'low' | 'mid' | 'high'
 }
 
 /** How far the rim ellipse is squashed: a slight view from above. */
@@ -324,6 +335,51 @@ export function drawItem(spec: ItemSpec, o: DrawOptions): Drawing {
       fill: 'none',
     })
 
+  // 5b. More detail (P8-57). Only glass and clear plastic walls.
+  const detail = o.detail ?? 'low'
+  const clear = spec.surface === 'glass' || spec.surface === 'pet' || spec.surface === 'pp'
+  if (detail !== 'low' && open && clear && spec.wall > 0) {
+    const inside: Pt[] = []
+    const y0 = spec.openBottom ? spec.outer[0][1] : spec.base
+    const y1 = rimY(spec)
+    for (let k = 0; k <= 12; k++) {
+      const y = y0 + ((y1 - y0) * k) / 12
+      inside.push([innerRadiusAt(spec, y) * sx, y])
+    }
+    const side = (sign: number) =>
+      inside.map(([r, y], k) => `${k ? 'L' : 'M'} ${f(sign * r * s)} ${f(-y * s)}`).join(' ')
+    layers.push({
+      role: 'wall',
+      d: `${side(1)} ${side(-1)}`,
+      stroke: 'currentColor',
+      strokeWidth: 0.7,
+      opacity: detail === 'high' ? 0.28 : 0.22,
+      fill: 'none',
+    })
+  }
+  if (detail === 'high' && clear && spec.surface !== 'pp') {
+    // A broad soft reflection on the right (the fill light) and a faint darker band just
+    // inside the left wall, where glass bends the view behind it.
+    const bx0 = maxR * s * 0.42
+    const bx1 = maxR * s * 0.62
+    const by0 = -top * s * 0.86
+    const by1 = -top * s * 0.18
+    layers.push({
+      role: 'streak',
+      d: `M ${f(bx0)} ${f(by0)} L ${f(bx1)} ${f(by0)} L ${f(bx1 * 0.97)} ${f(by1)} L ${f(bx0 * 0.97)} ${f(by1)} Z`,
+      fill: '#ffffff',
+      opacity: 0.16,
+    })
+    const rx0 = -maxR * s * 0.9
+    const rx1 = -maxR * s * 0.8
+    layers.push({
+      role: 'streak',
+      d: `M ${f(rx0)} ${f(by0)} L ${f(rx1)} ${f(by0)} L ${f(rx1)} ${f(by1)} L ${f(rx0)} ${f(by1)} Z`,
+      fill: 'var(--bench-glass-shade, #9fb3c2)',
+      opacity: 0.12,
+    })
+  }
+
   // 6. Outline and the front half of the rim.
   const outlineColor =
     spec.surface === 'latex' && !o.highlight
@@ -353,7 +409,7 @@ export function drawItem(spec: ItemSpec, o: DrawOptions): Drawing {
       role: 'rim',
       d: `M ${f(-rimR * sx * s)} ${f(rimYpx)} A ${f(rimR * sx * s)} ${f(rimR * s * RIM_TILT)} 0 0 0 ${f(rimR * sx * s)} ${f(rimYpx)}`,
       stroke: outlineColor,
-      strokeWidth: outlineWidth * 0.8,
+      strokeWidth: outlineWidth * (detail === 'low' ? 0.8 : 1),
       fill: 'none',
     })
 
