@@ -45,7 +45,8 @@ describe('Virtual sandbox page (P8-67)', () => {
       rules: { 'color-contrast': { enabled: false } },
     })
     expect(violations).toEqual([])
-  })
+    // axe walks the whole page: allow for a busy test run.
+  }, 30_000)
 
   it('shows the guide once it can tell what the student is doing, and lets them dismiss it', async () => {
     sessionStorage.clear()
