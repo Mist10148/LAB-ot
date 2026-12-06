@@ -1070,7 +1070,6 @@
     "nextReaction": "Try {{adds}} in a cup with {{needs}}.",
     "nextReactionAlone": "Try {{adds}} in an empty cup.",
     "nextMaterial": "Put {{material}} on the bench.",
-    "nextDone": "You've tried every mix LAB-ot knows for this. The guided lesson goes further.",
-    "askAi": "Ask the AI Lab Guide"
+    "nextDone": "You've tried every mix LAB-ot knows for this. The guided lesson goes further."
   }
 }

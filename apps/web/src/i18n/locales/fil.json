@@ -1070,7 +1070,6 @@
     "nextReaction": "Subukan ang {{adds}} sa basong may {{needs}}.",
     "nextReactionAlone": "Subukan ang {{adds}} sa basong walang laman.",
     "nextMaterial": "Ilagay ang {{material}} sa bench.",
-    "nextDone": "Nasubukan mo na ang lahat ng halong alam ng LAB-ot para dito. Mas malalim pa ang gabay na aralin.",
-    "askAi": "Magtanong sa AI Lab Guide"
+    "nextDone": "Nasubukan mo na ang lahat ng halong alam ng LAB-ot para dito. Mas malalim pa ang gabay na aralin."
   }
 }
