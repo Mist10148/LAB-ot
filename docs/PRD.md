@@ -24,8 +24,8 @@
 | 2.0 | Second proposal revision: **safe improvisation first**. The Experiment Finder and Safety-First Improvisation lead; three modes focused on resource scarcity (Improvised as the main mode, Mixed Reality "fill the gap", Virtual), with standard lab equipment recognized when present; "AI Teacher" renamed **AI Lab Guide**; updated problem evidence (PISA 2022, PNU 2026 policy brief, EDCOM 2); Paper Mode moved to future enhancements; languages are Filipino and English; counts updated (26 catalog experiments, 7 lessons) |
 | 2.1 | Product renamed from Sinag Lab to **LAB-ot**, including the AI Lab Guide and Challenge Mode points; technical identifiers such as the repository, model files and storage keys keep their earlier names |
 | 2.2 | Paper Mode centers on **chemistry setups** (drawn apparatus, starting with separating mixtures) to match the rest of LAB-ot; circuit diagrams on paper become a possible later extension (FR-60–FR-62, FR-65, US-12) |
-| 2.4 | **Paper Mode moves into Virtual mode** as an optional pathway for lessons that explicitly support it (separating-mixtures first), behind its flag and the teacher's Virtual permission; it is not a separate materials mode. The AR overlay on the paper stays planned (P5-14) |
 | 2.3 | Virtual materials belong to **Virtual mode only** (P5-13). Full Kit counts confirmed physical equipment and Improvised counts confirmed materials or documented substitutes; the earlier Mixed Reality "fill the gap" behaviour (adding a virtual item to a real setup) is removed. A group with missing items switches to Virtual when the lesson and the teacher allow it |
+| 2.4 | **Paper Mode moves into Virtual mode** as an optional pathway for lessons that explicitly support it (separating-mixtures first), behind its flag and the teacher's Virtual permission; it is not a separate materials mode. The AR overlay on the paper stays planned (P5-14) |
 
 ---
 
@@ -44,7 +44,7 @@ LAB-ot is a **mobile-first Progressive Web App (PWA)** that helps students in re
 
 The app runs in **three modes focused on resource scarcity**: **Improvised** (the main mode), **Full Kit** (standard lab equipment, when a school has it) and **Virtual**. Virtual materials are used only in Virtual mode; the physical modes never mix them into a real setup.
 
-The hackathon build includes the main module, the **red-cabbage pH indicator**, fully working, plus six more complete lessons (baking soda balloon, solubility, separating mixtures, magnets, refraction, simple circuits) and a curated library of **26 safe household experiments** for the Experiment Finder ([EXPERIMENT-CATALOG](EXPERIMENT-CATALOG.md)). **Challenge Mode** (light gamification) and a **lesson builder** are built as well. **Paper Mode** (drawing a setup on paper) is a future enhancement.
+The hackathon build includes the main module, the **red-cabbage pH indicator**, fully working, plus seven more complete lessons (baking soda balloon, solubility, separating mixtures, magnets, refraction, simple circuits, starch test with iodine) and a curated library of **27 safe household experiments** for the Experiment Finder ([EXPERIMENT-CATALOG](EXPERIMENT-CATALOG.md)). **Challenge Mode** (light gamification) and a **lesson builder** are built as well. **Paper Mode** (drawing a setup on paper) is a future enhancement.
 
 ---
 
@@ -547,9 +547,9 @@ Design: [EXPERIMENT-FINDER](EXPERIMENT-FINDER.md) · Catalog: [EXPERIMENT-CATALO
 ### 11.1 MVP (must ship for Demo Day)
 
 - PWA shell: installable, offline cache, Filipino and English (FR-01–05, FR-100–101, FR-110–113).
-- **Experiment Finder** with the 26-experiment safety-reviewed catalog and the dangerous-combination check (FR-130–FR-138).
+- **Experiment Finder** with the 27-experiment safety-reviewed catalog and the dangerous-combination check (FR-130–FR-138).
 - Red-cabbage pH module (main module) in **Improvised**, **Full Kit** and **Virtual** modes.
-- More full lessons: baking soda balloon, solubility, separating mixtures, magnets, refraction and simple circuits (7 in total).
+- More full lessons: baking soda balloon, solubility, separating mixtures, magnets, refraction, simple circuits and the starch test with iodine (8 in total).
 - On-device detection with AR labels and a materials checklist (FR-10–14).
 - Step verification with rule checks and pH color reading (FR-20–22, FR-24).
 - Predictions and safety warnings (FR-30–33).

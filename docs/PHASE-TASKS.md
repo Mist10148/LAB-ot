@@ -167,7 +167,7 @@ flowchart LR
 ### Experiment Finder
 
 - [x] **P3-13** Material ontology `lessons/materials.json`: IDs, detector classes (COCO v0 + custom v1), roles, substitutes with quality, and the virtual flag. *Owner:* CP/CV · *Effort:* M
-- [x] **P3-14** Experiment catalog `lessons/catalog.json`, covering all 26 entries from [EXPERIMENT-CATALOG](EXPERIMENT-CATALOG.md). *Owner:* CP · *Effort:* M · *Depends:* P3-13
+- [x] **P3-14** Experiment catalog `lessons/catalog.json`, covering all 26 entries (27 since the starch test, P8-42) from [EXPERIMENT-CATALOG](EXPERIMENT-CATALOG.md). *Owner:* CP · *Effort:* M · *Depends:* P3-13
 - [x] **P3-15** Scoring module (availability, coverage, fit, tiers, explanation) with unit tests. *Owner:* FE · *Effort:* M · *Depends:* P3-13
 - [x] **P3-16** Inventory builder: confirmed detections → material IDs, plus the manual checklist with overrides. *Owner:* FE · *Effort:* S · *Depends:* P2-08
 - [x] **P3-17** Finder page with live scan, inventory chips, tiered suggestion cards, substitutes, and "Start lesson". *Owner:* FE/DD · *Effort:* M · *Depends:* P3-15, P3-16

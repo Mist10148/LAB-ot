@@ -28,7 +28,7 @@ Sources and details: [docs/PRD.md §3](docs/PRD.md#3-problem) · [docs/REFERENCE
 
 ### Start from what you have: the Experiment Finder
 
-Scan the table (or tick items by hand) and LAB-ot suggests experiments the group can do **with what it has**, from a curated, safety-reviewed library of **26 household experiments**: *ready now*, *almost* (one or two items missing, with a safe local substitute), or *virtual*. Suggestions never come from free-form AI answers.
+Scan the table (or tick items by hand) and LAB-ot suggests experiments the group can do **with what it has**, from a curated, safety-reviewed library of **27 household experiments**: *ready now*, *almost* (one or two items missing, with a safe local substitute), or *virtual*. Suggestions never come from free-form AI answers.
 
 ### Safety-First Improvisation
 
@@ -222,7 +222,7 @@ The signed APK, `assetlinks.json` hosting, and installation on two real phones s
 | [AI Lab Guide](docs/AI-LAB-GUIDE.md) | Adapter, context, prompt, hint ladder, guardrails |
 | [Computer Vision](docs/COMPUTER-VISION.md) | Classes, datasets, training, color reading, Paper Mode (preview) |
 | [Experiment Finder](docs/EXPERIMENT-FINDER.md) | Suggests experiments from available materials |
-| [Experiment Catalog](docs/EXPERIMENT-CATALOG.md) | 26 safe, low-cost experiments (7 with guided lessons) |
+| [Experiment Catalog](docs/EXPERIMENT-CATALOG.md) | 27 safe, low-cost experiments (8 with guided lessons) |
 | [Lesson Specification](docs/LESSON-SPEC.md) | Lesson JSON format: materials, steps, rules |
 | [Data Model](docs/DATA-MODEL.md) | Database tables, RLS, offline sync |
 | [Assessment](docs/ASSESSMENT.md) | Process-based rubric, events, stars |
