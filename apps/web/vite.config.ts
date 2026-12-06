@@ -102,6 +102,8 @@ export default defineConfig({
           '**/assets/office*',
           // Physics engines (P8-50+): only devices that run them may download them (B-137).
           '**/assets/physics-*',
+          '**/assets/rapier3d-*',
+          '**/assets/planck2d-*',
         ],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: '/index.html',
@@ -109,7 +111,8 @@ export default defineConfig({
           {
             // Physics engine chunks are left out of the precache (B-137): a phone on Quirky
             // physics never downloads them. A device that loads one keeps it for offline use.
-            urlPattern: ({ url }) => /\/assets\/physics-[^/]+\.js$/.test(url.pathname),
+            urlPattern: ({ url }) =>
+              /\/assets\/(physics-|rapier3d-|planck2d-)[^/]+\.js$/.test(url.pathname),
             handler: 'CacheFirst',
             options: {
               cacheName: 'lab-ot-physics',
@@ -171,6 +174,12 @@ export default defineConfig({
         // animation library loaded at start-up on every page.
         codeSplitting: {
           groups: [
+            // Physics engines (P8-52, P8-54): lazy, own chunks, kept out of the precache
+            // (B-137), so a phone on Quirky physics never downloads them. Only the engine
+            // packages: a group also takes in what its modules import, and the app's own
+            // physics files share code with the player.
+            { name: 'physics-rapier3d', test: vendor('@dimforge/rapier3d-compat'), priority: 50 },
+            { name: 'physics-planck', test: vendor('planck'), priority: 50 },
             { name: 'react', test: vendor('react|react-dom|react-router|scheduler'), priority: 40 },
             { name: 'i18n', test: vendor('i18next|react-i18next'), priority: 30 },
             { name: 'dexie', test: vendor('dexie|dexie-react-hooks'), priority: 20 },
