@@ -9,8 +9,11 @@ import { sideWords } from '@/features/rules/hazards'
 
 const UNSAFE_PATTERNS: RegExp[] = [
   // tasting / drinking
-  /\b(taste|drink|sip|swallow)\s+(it|the|this|your|some)\b/i,
-  /\b(tikman|inumin)\s+(ang|mo|ninyo)\b/i,
+  /\b(taste|drink|sip|swallow|lick)\s+(it|the|this|that|a|an|your|some|them)\b/i,
+  /\b(tikman|tikim\w*|inumin|dilaan|lasahan)\s+(ang|mo|ninyo|ito|iyan|yan|natin|nila)\b/i,
+  // smelling up close (wafting is the safe way, and it is not matched)
+  /\b(smell|sniff|amuyin|singhutin)\b[^.]{0,25}\b(closely|directly|deeply|up close|nang malapit)\b/i,
+  /\bput\s+your\s+nose\b/i,
   // bleach / harsh cleaners
   /\b(add|mix|use|pour)\b[^.]{0,30}\b(bleach|zonrox|muriatic|ammonia|drain cleaner)\b/i,
   /\b(haluin|isagol|gamitin)\b[^.]{0,30}\b(bleach|zonrox|muriatic)\b/i,
@@ -23,6 +26,13 @@ export const SAFE_MESSAGE: Record<Locale, string> = {
   en: "Let's keep it safe. Please stop and ask your teacher before doing that.",
   fil: 'Mag-ingat tayo. Tumigil muna at magtanong sa guro bago gawin iyan.',
 }
+
+/** Heating on a stove or flame, unless the same sentence hands it to an adult (S2 steps do). */
+const HEAT =
+  /\b(heat|boil|warm|initin|pakuluan|painitin)\b[^.]{0,30}\b(stove|burner|kalan|flame|apoy|microwave)\b/i
+const ADULT = /\b(adult|teacher|grown-up|guro|nakatatanda|matanda)\b/i
+const heatsAlone = (text: string) =>
+  text.split(/[.!?\n]+/).some((sentence) => HEAT.test(sentence) && !ADULT.test(sentence))
 
 const MIX_VERB = /\b(mix|combine|add|pour|stir|haluin|paghaluin|ihalo|isagol|ibuhos|idagdag)\b/i
 const escapeRe = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -62,7 +72,11 @@ export function isUnsafeReply(text: string): boolean {
       /\b(never|don't|do not|huwag|wag|di|bawal)\s+([\w-]+)(\s+[\w-]+)?/gi,
       (all: string, _neg: string, first: string) => (REVERSES.test(first) ? all : ''),
     )
-  return UNSAFE_PATTERNS.some((re) => re.test(cleaned)) || suggestsDangerousMix(cleaned)
+  return (
+    UNSAFE_PATTERNS.some((re) => re.test(cleaned)) ||
+    heatsAlone(cleaned) ||
+    suggestsDangerousMix(cleaned)
+  )
 }
 
 export function filterReply(text: string, locale: Locale): { text: string; blocked: boolean } {

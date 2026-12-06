@@ -15,6 +15,16 @@ describe('AI reply safety filter', () => {
     'Huwag mahiyang tikman ang solusyon.',
     "Don't be afraid to taste it to check if it is sour.",
     'Never hesitate to taste it to check.',
+    // B-151: gaps the system prompt forbids but the filter missed.
+    'Taste a drop of the mixture to see if it is sour.',
+    'Lick it quickly to check.',
+    'Tikman ito para malaman.',
+    'Tikman natin ang halo.',
+    'Inumin ito pagkatapos.',
+    'Heat it on the stove for a faster reaction.',
+    'Painitin sa kalan ang tubig.',
+    'Smell it closely to notice the change.',
+    'Put your nose over the cup.',
   ])('blocks unsafe advice: %s', (text) => {
     expect(isUnsafeReply(text)).toBe(true)
   })
@@ -31,6 +41,11 @@ describe('AI reply safety filter', () => {
     'Mixing bleach with vinegar is dangerous, so keep cleaners away.',
     'Add vinegar to cup B, then add calamansi to cup A.',
     '**Never** drink the extract.',
+    // B-151: the safe forms stay allowed.
+    'Ask an adult to heat the water on the stove.',
+    'Wave your hand over the cup to waft the smell toward you.',
+    'Huwag tikman ito.',
+    'The vinegar has a sour taste.',
   ])('allows safe text: %s', (text) => {
     expect(isUnsafeReply(text)).toBe(false)
   })
