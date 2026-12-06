@@ -191,7 +191,7 @@ Each round was screenshotted, looked at and judged against this checklist: propo
 | 2D lesson bench | **3** | Label pills overlapping their neighbours (two-line labels); empty space under the drawing (centred). |
 | Gallery (2D and 3D, Low and High, light and dark) | **7** | Balloon off-white in 2D but red in 3D; invisible bubbles and precipitate; no spoon handle in 3D; dark patches in glass floors (the environment was black where there was no light panel); contact shadows inside glass bases; the sticky header over captures; long labels overlapping in long rows. |
 
-**Result:** every item passes the checklist on the final round. Twelve gallery snapshots guard it (`npm run test:visual`), and the Low preset holds **47 fps** with the CPU slowed 4× (target ≥ 30).
+**Result:** every item passes the checklist on the final round. Fifteen gallery snapshots guard it (five sections at High light, Low light and High dark) (`npm run test:visual`), and the Low preset holds **47 fps** with the CPU slowed 4× (target ≥ 30).
 
 ### 12.4 Bundle size
 

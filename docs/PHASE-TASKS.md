@@ -368,7 +368,7 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 - [x] **P8-37** 2D items as layered SVG from the same profiles, with shadows, a tray and label pills. *Owner:* FE/DD · *Effort:* M
 - [x] **P8-38** 2D animations from engine events, reduced motion respected. *Owner:* FE · *Effort:* S
 - [x] **P8-39** Developer bench gallery, bench screenshots and the visual review loop. *Owner:* FE/DD · *Effort:* M · *`/dev/bench-gallery` (dev builds only), `screenshots.mjs --bench`; 8 rounds for the 3D bench, 3 for 2D, 7 for the gallery ([BENCH-ART §12](BENCH-ART.md#12-checks-and-results)).*
-- [x] **P8-40** Visual-regression snapshots and frame-rate checks on Low. *Owner:* FE · *Effort:* S · *`npm run test:visual`: 12 gallery snapshots; Low 47 fps with the CPU slowed 4× (local, not CI).*
+- [x] **P8-40** Visual-regression snapshots and frame-rate checks on Low. *Owner:* FE · *Effort:* S · *`npm run test:visual`: 15 gallery snapshots (12 at first, three more for the motion section); Low 47 fps with the CPU slowed 4× (local, not CI).*
 
 **Bench follow-ups (December 2026)**
 

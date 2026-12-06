@@ -50,7 +50,7 @@ The virtual bench is the most visual part of the demo, but its items were placeh
 
 - **No physics engine.** Circle footprints from the catalog keep items apart and on the tray. Nothing needs rigid-body dynamics, and @react-three/rapier would add about 2 MB of WebAssembly. See BENCH-ART §9.
 - **Neutral tone mapping, sRGB output.** Keeps mid-range liquid hues close to the table (BENCH-ART §3).
-- **Visual snapshots and fps checks are local, not in CI.** They run against the dev server (the gallery is dev-only), and WebGL pixels differ between operating systems and GPUs. CI keeps the logic tests.
+- **Visual snapshots and fps checks were local at first.** They run against the dev server (the gallery is dev-only), and WebGL pixels differ between operating systems and GPUs. Later `.github/workflows/visual.yml` ran them in CI in a pinned Playwright image with Linux baselines; the frame-rate gate stays local ([TESTING §2](../TESTING-AND-EVALUATION.md)).
 
 ## Bundle size
 

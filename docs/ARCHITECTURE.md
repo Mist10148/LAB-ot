@@ -338,10 +338,10 @@ The virtual bench always works: each level falls back to the next one.
 | Level | Technique | When used | Status |
 |-------|-----------|-----------|--------|
 | 1 | **WebXR `immersive-ar` + hit-test** (tap to place on the desk) | Android Chrome on ARCore devices, with the WebXR flag on | Built |
+| 2 | **Marker-anchored AR**: the camera overlay finds the printed reference mat's ArUco markers and stands the tray on it at real size (`useMatTracking`: a worker detects about 8 times a second; pose from the homography, one-euro smoothed) | A camera and the printed mat; on by default in the camera overlay, "Place by hand" turns it off | Built (P5-04) |
 | 3 | **Camera overlay**: the 3D scene over the live camera feed, without tracking; placed by hand (arrow buttons or gestures) | Turned on with the bench's camera button when there is a camera; it also starts by itself when an AR session fails to start | Built |
 | 4 | **Plain 3D view** (React Three Fiber canvas, orbit controls) | WebGL 2 available: laptops, iOS, phones without AR | Built |
 | 5 | **Interactive 2D bench** (layered SVG from the same catalog: drag-and-tilt or tap to pour) | No WebGL 2 (three.js 0.187 needs it), the Low graphics preset, the user's choice, or a 3D failure at run time | Built (P8-14 to P8-16) |
-| 2 | **Marker-anchored AR**: the camera overlay finds the printed reference mat's ArUco markers and stands the tray on it at real size (`useMatTracking`: a worker detects about 8 times a second; pose from the homography, one-euro smoothed) | A camera and the printed mat; on by default in the camera overlay, "Place by hand" turns it off | Built (P5-04) |
 
 **Graphics and touch settings** (`lib/settings.ts` v2, `lib/graphics.ts`, Settings › Graphics):
 
