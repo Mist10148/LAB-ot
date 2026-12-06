@@ -168,3 +168,12 @@ describe('lying place (Job D)', () => {
     expect(Math.abs(middle.x)).toBeLessThan(0.01)
   })
 })
+
+describe('lying place clear of neighbours (B-141)', () => {
+  it('pushes the lying body the whole way off a neighbour, which stays put', () => {
+    const tray = { width: 600, depth: 300 }
+    const b = { id: 'B', x: 80, z: 0, r: 48 }
+    const spot = lyingSpot({ id: 'A', item: 'cup', x: 0, z: 0, r: 48 }, { x: 1, z: 0 }, [b], tray)
+    expect(Math.hypot(spot.x - b.x, spot.z - b.z)).toBeGreaterThanOrEqual(48 + 48 + 2 - 0.01)
+  })
+})

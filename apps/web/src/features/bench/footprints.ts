@@ -13,15 +13,17 @@ export interface Footprint {
 
 /**
  * Pushes overlapping items apart and keeps them on the tray (BENCH-ART §9: simple
- * circles, no physics engine). `pinned` (a held item) does not move; the others make
- * room for it. Returns new positions; the input is not changed.
+ * circles). `pinned` (a held item, or a set of items that stay put) does not move; the
+ * others make room for it. Returns new positions; the input is not changed.
  */
 export function separate(
   items: readonly Footprint[],
   tray: { width: number; depth: number },
-  pinned?: string,
+  pinned?: string | ReadonlySet<string>,
   gap = 4,
 ): Footprint[] {
+  const fixed = (id: string) =>
+    pinned === undefined ? false : typeof pinned === 'string' ? id === pinned : pinned.has(id)
   const out = items.map((i) => ({ ...i }))
   const clampToTray = (i: Footprint) => {
     i.x = Math.max(-tray.width / 2 + i.r, Math.min(tray.width / 2 - i.r, i.x))
@@ -46,7 +48,10 @@ export function separate(
         const push = min - d
         const nx = dx / d
         const nz = dz / d
-        const aw = A.id === pinned ? 0 : B.id === pinned ? 1 : 0.5
+        const af = fixed(A.id)
+        const bf = fixed(B.id)
+        if (af && bf) continue
+        const aw = af ? 0 : bf ? 1 : 0.5
         const bw = 1 - aw
         A.x -= nx * push * aw
         A.z -= nz * push * aw
@@ -54,7 +59,7 @@ export function separate(
         B.z += nz * push * bw
         moved = true
       }
-    for (const i of out) if (i.id !== pinned) clampToTray(i)
+    for (const i of out) if (!fixed(i.id)) clampToTray(i)
     if (!moved) break
   }
   return out

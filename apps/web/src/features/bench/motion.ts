@@ -268,8 +268,11 @@ export function lyingSpot(
     z: item.z + u.z * half,
     r: item.r,
   }
-  const out = separate([body, ...others.filter((o) => o.id !== item.id)], tray, undefined, 2)
-  // The neighbours stay where they are on the bench: only the lying body's place is used.
+  const rest = others.filter((o) => o.id !== item.id)
+  // The neighbours stay where they are on the bench, so only the lying body moves: it is
+  // pushed the whole way clear (B-141; unpinned, it moved half the overlap and still
+  // overlapped its neighbour).
+  const out = separate([body, ...rest], tray, new Set(rest.map((o) => o.id)), 2)
   const placed = out[0]
   return { x: placed.x, z: placed.z }
 }
