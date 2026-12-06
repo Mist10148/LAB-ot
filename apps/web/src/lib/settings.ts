@@ -158,7 +158,8 @@ export function migrateSettings(persisted: unknown, version: number): Persisted 
     s.graphics = {
       ...DEFAULT_GRAPHICS,
       ...g,
-      modelDetail: saved.modelDetail ?? detailForPreset(g.preset ?? 'auto', g.realisticGlass ?? true),
+      modelDetail:
+        saved.modelDetail ?? detailForPreset(g.preset ?? 'auto', g.realisticGlass ?? true),
       physics: saved.physics ?? 'auto',
     }
   }
