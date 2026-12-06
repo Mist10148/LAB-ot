@@ -92,7 +92,7 @@ One group's attempt at one assignment.
 | `assignment_id` | uuid FK null | Set when the lesson was assigned by a teacher |
 | `class_id` | uuid FK null | The group's class when the session was created; teacher policies key on it, and a group can only write its own class (`class_id = jwt class_id`) |
 | `class_code` | text null | Kept for display; not used for access |
-| `lesson_id` | text | Lesson slug |
+| `lesson_id` | text | Lesson slug, or `sandbox` for a Sandbox mode session (free play: no steps, never scored) |
 | `group_name` | text | Copied from the device (no personal names) |
 | `mode` | text | Mode chosen |
 | `status` | text | `in_progress` / `completed` / `abandoned` |
@@ -109,7 +109,7 @@ An append-only process log (see [ASSESSMENT §3](ASSESSMENT.md#3-events-we-recor
 |--------|------|-------|
 | `id` | uuid PK | **Client-generated**, so retries are idempotent |
 | `session_id` | uuid FK | |
-| `type` | text | e.g. `check_attempt`, `hint_used`, `prediction_made` (checked against the list in [ASSESSMENT §3](ASSESSMENT.md#3-events-we-record)) |
+| `type` | text | e.g. `check_attempt`, `hint_used`, `prediction_made`, `sandbox_found` (checked against the list in [ASSESSMENT §3](ASSESSMENT.md#3-events-we-record); the sandbox types since migration `20261213000000_sandbox_events.sql`) |
 | `step_id` | text | |
 | `payload` | jsonb | Type-specific data (no images, no names) |
 | `client_ts` | timestamptz | Device time |

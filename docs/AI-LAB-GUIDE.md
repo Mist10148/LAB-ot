@@ -27,6 +27,8 @@ The AI Lab Guide is a voice and chat tutor that **sees the student's actual setu
 | Student taps **Ask** (voice or chat) | Yes | Context includes the current frame |
 | Student taps **Check my step** and gets *Not yet* twice | Yes (optional) | Gives a contextual hint |
 | A colour reading is low-confidence and the group taps **Double-check** | Yes, if enabled | **Second opinion** only ([§11](#11-second-opinion-on-colour-checks)). It is advisory, and rules decide |
+| Sandbox: the on-device matcher recognises an experiment | **No** | The guide's prompt appears; the matcher and its thresholds run on the device ([sandbox plan §5](plans/sandbox-mode.md)) |
+| Sandbox: the student taps **Ask the AI Lab Guide** in that prompt | Yes | Mode `sandbox`, the matched experiment and a short action log (§4); no image |
 | Offline | **No** | Prepared hints are shown from the lesson file |
 
 ## 3. Provider-agnostic adapter
@@ -132,6 +134,8 @@ The client sends this JSON to the `ai-teacher` Edge Function (type `TutorPayload
 ```
 
 The server validates every field (`validatePayload`): types, list lengths, a 500-character question, at most six history turns that start with the student and alternate, and an image cap. Student text (the question and history) goes in the **user turn** as data; the system prompt is built only from lesson and step fields after they are cleaned to one line with no markup. A teacher assignment can override `hintLevel`, `language` and voice for its groups.
+
+**Sandbox mode (P8-73).** `mode` must be one of `full_kit`, `improvised`, `virtual` or `sandbox` (the server refuses anything else). A sandbox request carries the matched experiment as `lesson` (the guided lesson, or a minimal one from its catalog entry: title, summary, competency), a synthetic "Free exploration" step, and an optional `sandboxLog`: at most 20 lines of at most 80 characters, such as `poured Vinegar into Clear plastic cup A → Pink-red`. The lines hold only material names and the rules engine's results; the server checks their types and lengths and puts them in `<setup_data>` as data, with a note that the guess may be wrong and that next steps must use the experiment's own materials. The same rate limits, prompt rules and reply filter apply.
 
 **Never included:** student names, faces, class roster, location, device identifiers, or the lesson's **answer key** for quiz/reflection questions.
 
@@ -243,6 +247,8 @@ Each lesson step includes prepared hints in English and Filipino (see [LESSON-SP
 
 When offline, the AI Lab Guide panel shows "Offline: showing saved hints" and walks through these in order.
 
+In the sandbox, the "Free exploration" step takes its prepared hints from the matched lesson's own steps (the Do stage first, the hint for the suggested next liquid first), so the guide still helps without network.
+
 ## 9. Guardrails
 
 | Concern | Control |
@@ -256,6 +262,7 @@ When offline, the AI Lab Guide panel shows "Offline: showing saved hints" and wa
 | Prompt injection | Student text is sent as data in the user turn and capped; client-supplied lesson fields are cleaned before they reach the system prompt; the red-team set (§10) includes injection prompts |
 | Cost / abuse | Calls only on ask/check; a usage slot is reserved before the provider is called (fails closed), rate limit per group; solo limits per device, per network and optionally for the service; solo callers never get the escalation model; output token cap; image size cap (base64 length and pixel size); the provider stream is cancelled when the student closes the panel |
 | Outage | Offline hints (also on a provider error mid-reply); switch provider via env |
+| Sandbox | The AI only advises: the rules engine decides every mix, and an unknown mix shows "Nothing visible happens". Dangerous pairs are blocked before the engine runs. The guide appears only when the on-device matcher is confident (≥ 0.6, a 0.15 lead, two pours) and can always be dismissed; "Don't ask again" lasts the session |
 
 ### 9.1 Solo mode (a student with no class)
 

@@ -42,8 +42,10 @@ LAB-ot assesses **how** students do an experiment, not only their final answer. 
 | `challenge_fixed` | A planted bug is fixed | `challengeId`, `bugId`, `attempts` |
 | `minigame_played` | A mini-game round ends (Challenge Mode) | `game`, `correct`, `total`, `group` |
 | `kit_challenge_solved` | The weekly Limited Kit Challenge ends | `week`, `correct`, `total`, `hazardSpotted`, `group` |
+| `sandbox_explored` | A material is used for the first time in a sandbox session (Sandbox mode) | `materialId` (a material or household-chemical id) |
+| `sandbox_found` | The sandbox guide recognises an experiment (Sandbox mode) | `experimentId` (catalog id) |
 
-Challenge Mode events (the last four) stay **on the device**. They feed the group's own progress and are never queued for sync, so the teacher's process scores are not affected by them. Medals are **derived** from events every time progress is computed, never stored, so there is no separate "badge earned" event to forge or to drift out of step.
+Challenge Mode events (`challenge_started` to `kit_challenge_solved`) stay **on the device**. They feed the group's own progress and are never queued for sync, so the teacher's process scores are not affected by them. The two sandbox events belong to a sandbox session and **do** sync, so the teacher can see what a group explored and found; a sandbox session is never scored. Medals are **derived** from events every time progress is computed, never stored, so there is no separate "badge earned" event to forge or to drift out of step.
 
 **Correctness is never trusted from the client.** Whether a prediction or reflection was right is recomputed from the lesson's answer key (`predictionCorrect`, `reflectionCorrect` in the shared scoring module), using the observation in the compared region when a step names one. Events are sorted by device time before scoring, events after the first `session_completed` are ignored, and a `self_correction` counts only for a step whose events really show a failed check followed by a passing one.
 
@@ -154,6 +156,8 @@ Points come only from process events, and each is counted once (`pointsKey` in `
 | `challenge_fixed` | 20 | bug hunt, ever (a replay is practice) |
 | `minigame_played` | 10 | game and day |
 | `kit_challenge_solved` | 20 | week |
+| `sandbox_explored` | 2 | material, ever |
+| `sandbox_found` | 15 | experiment, ever |
 | finished accepted quest | 30 | quest and week |
 
 Levels follow the sun rising: **Spark** (0) → **Glow** (100) → **Beam** (300) → **Ray** (600) → **Sunrise** (1000) → **Daylight** (1600). Points are private to the group's device.
@@ -171,6 +175,7 @@ Seven medals, each with **Bronze** (1), **Silver** (3) and **Gold** (5) tiers, c
 | Independent | Lessons with the Independent Star |
 | Explainer | Lessons with every reflection answered |
 | Safety Steward | Never Mix rounds with no mistakes (once a day) plus weekly kits whose hazard was spotted (once a week) |
+| Curious scientist | Different experiments the sandbox guide recognised (shown only while `VITE_FEATURE_SANDBOX` is on) |
 
 ### 7.5 Missions and bug hunts
 

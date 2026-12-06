@@ -81,6 +81,16 @@ The game layer follows children's design guidance [R79] and the rules in [ASSESS
 - **Lab safety.** S2 lessons (needing an adult, e.g. hot water) ask once per lesson "Is an adult with you?". Yes shows the lesson with the adult steps marked "An adult does this step"; No suggests fully safe (S1) lessons instead. S3 experiments never exist in LAB-ot. In a class, the Teacher supervision setting applies as before.
 - **Voice.** A device Voice switch turns push-to-talk and reading aloud on or off; in a class, the teacher's assignment decides push-to-talk.
 
+### 2.6 Sandbox mode (free play)
+
+Sandbox mode ([plan](plans/sandbox-mode.md)) is behind `VITE_FEATURE_SANDBOX`, off by default.
+- **Dangerous pairs.** Before two liquids meet, the same check as the Finder's safety card (`checkCombos` over `lessons/hazards.json`) runs. In the Virtual sandbox a dangerous pair (for example bleach and vinegar) is **blocked** with a stop card that says what it would make, why, and the source (R85–R87). Household chemicals can be put only into an empty cup, so they can be looked at and labelled, never mixed. In the Real lab the app cannot stop real hands: planning or reporting such a pour gives the **stop warning** and the pour is not recorded.
+- **No invented results.** Only the rules engine decides what a mix makes, from the reactions the lessons already define; an unknown mix shows "Nothing visible happens". The sandbox never suggests mixing household chemicals, and its next steps come only from lesson data.
+- **Safety levels.** Materials that an S2 lesson handles in a step with a teacher-only note (the cabbage extract made with hot water, the diluted iodine) need an adult. A student alone is asked once "Is an adult with you?"; No keeps those materials greyed out. In a class, the teacher-supervision setting decides. S3 does not exist. No heating is offered: no lesson's virtual data defines it.
+- **Honest real lab.** The camera only names the items it recognises. The app says what the lesson data expects ("From the lesson data, this usually turns pink-red") and asks the group what they saw; it never claims to have seen a colour change.
+- **Images.** Camera frames stay on the device; the sandbox's AI requests carry no image. The AI receives only the matched experiment and a short log of material names and engine results.
+- **Data.** A sandbox is a local session (`lessonId: 'sandbox'`) that syncs like a lesson's, with `sandbox_explored` and `sandbox_found` events, so the teacher sees what was explored and found. Nothing is scored right or wrong.
+
 ## 3. AI safety
 
 | Risk | Control |

@@ -152,14 +152,38 @@ flowchart TB
 | **Classroom (group side)** | Joins a class, caches assignments and the class goal | Main thread | RPC `join_class`, localStorage |
 | **Teacher dashboard** | Sign-in, classes and join codes, assignments, class goals, live status, scores, CSV export; demo data when no backend is configured | Browser | React, Recharts, Supabase Auth + Realtime |
 | **Challenge Mode** | Points, levels, medals, mission path, bug hunts, quests, Limited Kit Challenge, mini-games, almanac, roles, class lantern; computed from local events | Main thread | Pure TypeScript (`features/challenge`), behind `VITE_FEATURE_CHALLENGE_MODE` |
+| **Sandbox mode** | Free play with no lesson and no steps (Virtual, Real lab, Mixed): one reaction table built from the lessons' `virtual` blocks, the hazard gate (`checkCombos`), material cards from existing data, the shared bench and inventory scan, an on-device experiment matcher and the AI Lab Guide's prompt ([plan](plans/sandbox-mode.md)) | Main thread (lazy route) | Pure TypeScript (`features/sandbox`), behind `VITE_FEATURE_SANDBOX` (off) |
 | **Lesson builder** | Duplicate, edit (text, materials, AI options), import and export lessons; validates against the precompiled schema plus material and never-mix rules; stores custom lessons in Dexie | Main thread | Ajv standalone validator, Dexie, behind `VITE_FEATURE_LESSON_BUILDER` |
 | **Print** | Kit guide and the A4 colour reference mat (SVG generated from the lesson's colour guide) | Main thread | Print CSS, SVG |
 | **Edge Function `ai-teacher`** | Authenticates, rate-limits, builds the prompt, calls the configured LLM; modes: tutor chat (streamed), Finder pick, second opinion | Supabase (Deno) | Provider adapters (Gemini / Anthropic) |
 | **Edge Function `score-session`** | Recomputes scores of completed sessions from their events with the same scoring code as the app and marks them `score_source = 'server'` | Supabase (Deno) | `_shared/scoring.ts`, generated `_shared/lessons.gen.ts` |
 
-Build-time feature flags (`lib/flags.ts`): Challenge Mode (on), lesson builder (on), WebXR (on), AI second opinion (off), Paper Mode preview (off, `VITE_FEATURE_PAPER_MODE`), real physics (on, `VITE_FEATURE_PHYSICS`). Paper Mode is a Virtual pathway for lessons in `PAPER_LESSON_IDS`; `paperEligible` also checks the lesson's Virtual mode and the teacher's assignment, and the page opens inside the Virtual session at `/play/:sessionId/paper` (P5-14).
+Build-time feature flags (`lib/flags.ts`): Challenge Mode (on), lesson builder (on), WebXR (on), AI second opinion (off), Paper Mode preview (off, `VITE_FEATURE_PAPER_MODE`), real physics (on, `VITE_FEATURE_PHYSICS`), Sandbox mode (off, `VITE_FEATURE_SANDBOX`). Values are read as on for `true`, `1`, `yes` or `on` in any case (B-157); a build plugin hands the code `'true'`/`'false'`, so the raw compares that drop Paper Mode's and the sandbox's chunks agree with `lib/flags.ts`. Paper Mode is a Virtual pathway for lessons in `PAPER_LESSON_IDS`; `paperEligible` also checks the lesson's Virtual mode and the teacher's assignment, and the page opens inside the Virtual session at `/play/:sessionId/paper` (P5-14).
 
 ---
+
+### 2.1 Sandbox mode (free play)
+
+The sandbox reuses the lesson modules instead of forking them ([plan](plans/sandbox-mode.md)):
+
+```mermaid
+flowchart LR
+    Shelf[Shelf: liquids, containers, never-mix chemicals] --> Bench[Shared bench model, 2D/3D]
+    Scan[useInventoryScan: camera + detector + corrections] --> Report[What did you do?]
+    Bench --> Gate{Hazard gate: checkCombos}
+    Report --> Gate
+    Gate -- dangerous pair --> Stop[Stop card: blocked in Virtual, warning in Real lab]
+    Gate -- ok --> Engine[Rules engine: pour over the sandbox reaction table]
+    Engine --> Log[Action log, ≤ 60 entries]
+    Log --> Match[guessExperiment on the device]
+    Match -- confident --> Guide[Guide prompt: hint, next step, lesson, Ask]
+    Guide -- Ask, online --> AI[ai-teacher: mode sandbox + sandboxLog]
+    Log --> Save[Dexie session + sandbox events → sync → teacher]
+```
+
+- **Reaction table** (`features/sandbox/table.ts`): the union of the bundled lessons' `virtual.reactions`, a source for every liquid they pour or start with, every lesson's colour table. A mix no lesson defines changes nothing and the bench says "Nothing visible happens".
+- **Shared code:** `features/virtual/benchModel.ts` (the player and the sandbox build bench vessels and tip them the same way) and `features/finder/useInventoryScan.ts` with `ScanPanel.tsx` (the Finder and the Real-lab and Mixed sandboxes share one scan flow).
+- **Sessions:** `lessonId: 'sandbox'`, an existing mode (Virtual → `virtual`, Real lab → `full_kit`, Mixed → `improvised`), status always `in_progress`; `sandbox_explored` and `sandbox_found` events sync (migration `20261213000000_sandbox_events.sql`). The scorer skips the session like a custom lesson.
 
 ## 3. Core data flow: "Check my step"
 

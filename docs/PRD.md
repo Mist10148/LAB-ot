@@ -26,6 +26,7 @@
 | 2.2 | Paper Mode centers on **chemistry setups** (drawn apparatus, starting with separating mixtures) to match the rest of LAB-ot; circuit diagrams on paper become a possible later extension (FR-60–FR-62, FR-65, US-12) |
 | 2.3 | Virtual materials belong to **Virtual mode only** (P5-13). Full Kit counts confirmed physical equipment and Improvised counts confirmed materials or documented substitutes; the earlier Mixed Reality "fill the gap" behaviour (adding a virtual item to a real setup) is removed. A group with missing items switches to Virtual when the lesson and the teacher allow it |
 | 2.4 | **Paper Mode moves into Virtual mode** as an optional pathway for lessons that explicitly support it (separating-mixtures first), behind its flag and the teacher's Virtual permission; it is not a separate materials mode. The AR overlay on the paper stays planned (P5-14) |
+| 2.5 | **Sandbox mode** (FR-140–FR-149, behind `VITE_FEATURE_SANDBOX`, off until every check passes): free play with no lesson and no steps, as a Virtual, Real-lab or Mixed sandbox; the rules engine decides every mix from the lessons' own reactions; dangerous pairs blocked or warned; the AI Lab Guide offers help once an on-device matcher recognises the experiment |
 
 ---
 
@@ -508,6 +509,23 @@ Design: [EXPERIMENT-FINDER](EXPERIMENT-FINDER.md) · Catalog: [EXPERIMENT-CATALO
 | FR-137 | The Finder has a **safety check**: the group marks hazardous products nearby (bleach, cleaners, alcohol, peroxide) and the app lists every dangerous pair with what it makes and why, from the sourced hazard list. | M |
 | FR-138 | Suggestions come only from the curated catalog; the AI may explain a suggestion but never invents an experiment. | M |
 
+### 9.15 Sandbox mode (free play)
+
+Design: [plan](plans/sandbox-mode.md). Behind `VITE_FEATURE_SANDBOX` (off by default until every check passes).
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| FR-140 | A **Sandbox** entry on Home and in the Lessons list opens a picker: **Virtual**, **Real lab** or **Mixed**. Under Virtual, Paper Mode is offered when its flag is on. | S |
+| FR-141 | The Virtual sandbox has a searchable shelf (English and Filipino) of every pourable liquid, the bench's containers, the other virtual materials (to look at) and the household chemicals that must never be mixed; anything can be put on the 2D or 3D bench with buttons. | S |
+| FR-142 | Every material has a **"What is this?" card** built only from existing data: what it is and does, how it is used (Lab Almanac), how to handle it (lesson safety notes), never-mix reasons with sources, and the lessons and experiments that use it. | S |
+| FR-143 | Every mix goes through the rules engine over one reaction table built from the lessons' `virtual` reactions. A mix the data doesn't know shows **"Nothing visible happens"**, never an invented reaction. | S |
+| FR-144 | A dangerous pair from `hazards.json` is **blocked** in the Virtual sandbox and gets a **stop warning** in the Real lab, with the reason and the source. | M |
+| FR-145 | S2 materials follow the adult rule (a student alone is asked once; the class's supervision setting decides in a class); S3 never exists. | M |
+| FR-146 | The Real lab reuses the Finder's scan and corrections; the group reports what it poured with buttons, and the app says what the lesson data expects and asks what they saw, never claiming to have seen it. The Mixed sandbox marks scanned items on the shelf and logs real pours next to virtual ones. | S |
+| FR-147 | An on-device matcher recognises the experiment from the action log (confidence ≥ 0.6, a 0.15 lead, two pours) and the AI Lab Guide offers a hint, the next step, the guided lesson or a chat; it can be dismissed, and "Don't ask again" lasts the session. | S |
+| FR-148 | With network and access, the AI Lab Guide receives the matched experiment and a short action log (no image), under the same limits and safety filter; offline, the matched lesson's prepared hints. | S |
+| FR-149 | Sandbox sessions save locally and sync; the teacher sees "explored: …; found: …"; LAB-ot points (each material and experiment once) and the **Curious scientist** medal, with no right-or-wrong scoring. | C |
+
 ---
 
 ## 10. Non-functional requirements
@@ -570,6 +588,8 @@ Design: [EXPERIMENT-FINDER](EXPERIMENT-FINDER.md) · Catalog: [EXPERIMENT-CATALO
 Joining a class later keeps the student's progress. See [AI-LAB-GUIDE §9.1](AI-LAB-GUIDE.md#91-solo-mode-a-student-with-no-class) and [PRIVACY-AND-SAFETY §2.5](PRIVACY-AND-SAFETY.md#25-using-lab-ot-without-a-teacher-solo-mode).
 
 All earlier stretch items except a finished Paper Mode are built: Challenge Mode (FR-90–95), common mistakes, competency mapping and CSV export (FR-74, FR-76, FR-77), teacher AI settings (FR-56), the lesson builder v0 (FR-80–84), the printable kit guide (FR-120), the vision-AI second opinion behind a flag (FR-23), and the simple-circuits lesson with its circuit board (FR-63, FR-64).
+
+**Sandbox mode (behind its flag).** A free-play lab with no steps: Virtual, Real-lab and Mixed sandboxes, the hazard gate, material cards from existing data, an on-device experiment matcher and the AI Lab Guide's gentle prompt (FR-140–FR-149, [plan](plans/sandbox-mode.md)). It stays off by default until it passes every check and a teacher has reviewed it.
 
 ### 11.2.1 Future enhancements
 
