@@ -124,3 +124,31 @@ describe('Real-lab sandbox page (P8-69)', () => {
     expect(screen.getByRole('button', { name: 'Record it' })).toBeDisabled()
   })
 })
+
+describe('Mixed sandbox page (P8-70)', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    useCapabilities.setState({ webgl: false })
+    useSettings.setState({ benchView: '2d' })
+    useFinderStore.setState({ added: ['vinegar'], removed: [], nearby: [] })
+  })
+
+  it('marks what the group has for real on the shelf and logs a real pour onto the bench', () => {
+    renderAt('/sandbox/mixed')
+    const vinegarRow = screen
+      .getByRole('button', { name: 'Put Vinegar on the bench' })
+      .closest('li')!
+    expect(within(vinegarRow).getByText('You have this')).toBeInTheDocument()
+    const calamansiRow = screen
+      .getByRole('button', { name: 'Put Calamansi juice on the bench' })
+      .closest('li')!
+    expect(within(calamansiRow).queryByText('You have this')).toBeNull()
+    put('Clear plastic cup')
+    fireEvent.change(screen.getByRole('combobox', { name: 'I poured' }), {
+      target: { value: 'vinegar' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Record it' }))
+    expect(screen.getByText(/Saved\./)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Take Vinegar off the bench' })).toBeInTheDocument()
+  })
+})
