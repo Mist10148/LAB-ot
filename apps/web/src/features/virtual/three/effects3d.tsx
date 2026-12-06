@@ -16,6 +16,7 @@ import {
   Quaternion,
   SphereGeometry,
   Vector3,
+  type BufferGeometry,
   type Mesh,
 } from 'three'
 import type { ReactionEvent } from '@/features/rules/reactions'
@@ -295,6 +296,7 @@ export function Balloon3D({
   const ref = useRef<Mesh>(null)
   const clock = useEventClock(event?.seq, still)
   const shown = useRef(-1)
+  const built = useRef<BufferGeometry | null>(null)
   useFrame((state) => {
     const mesh = ref.current
     if (!mesh) return
@@ -309,12 +311,22 @@ export function Balloon3D({
     if (q !== shown.current) {
       shown.current = q
       mesh.geometry.dispose()
-      mesh.geometry = balloonGeometry(q, segments)
+      mesh.geometry = built.current = balloonGeometry(q, segments)
     }
   })
   const initial = useMemo(
     () => balloonGeometry(fixedFill ?? (inflated ? 1 : 0), segments),
     [segments], // eslint-disable-line react-hooks/exhaustive-deps
   )
+  // A new segment count brings a new starting geometry: rebuild the current fill from it.
+  // The last geometry is freed when the balloon goes (B-140).
+  useEffect(() => {
+    shown.current = -1
+    return () => {
+      initial.dispose()
+      built.current?.dispose()
+      built.current = null
+    }
+  }, [initial])
   return <mesh ref={ref} geometry={initial} material={latex} position={[0, (topY - 2) * MM, 0]} />
 }

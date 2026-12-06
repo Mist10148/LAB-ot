@@ -5,7 +5,7 @@
  *   Low/Medium: glass back faces (1) → liquid (2) → glass front faces (3)
  * Glass never writes depth. Liquids are lit like any surface and keep the table colour.
  */
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import {
   BackSide,
   Color,
@@ -51,7 +51,7 @@ export function useGlassMaterials(
   surface: Surface,
   realistic: boolean,
 ): { body: Material; back?: Material; front: Material } {
-  return useMemo(() => {
+  const mats = useMemo(() => {
     const tint = new Color(TINT[surface])
     if (surface === 'steel')
       return {
@@ -117,6 +117,17 @@ export function useGlassMaterials(
       )
     return { body: make(BackSide, 0.18), back: make(BackSide, 0.18), front: make(FrontSide, 0.22) }
   }, [surface, realistic])
+  // R3F frees only what it creates: materials passed as props stay on the GPU unless
+  // freed here (B-140: a new step's sources or the camera overlay leaked a set each time).
+  useEffect(
+    () => () => {
+      mats.body.dispose()
+      mats.back?.dispose()
+      mats.front.dispose()
+    },
+    [mats],
+  )
+  return mats
 }
 
 /** A liquid in the table's colour. Cloudy liquids are less see-through and a touch rough. */
