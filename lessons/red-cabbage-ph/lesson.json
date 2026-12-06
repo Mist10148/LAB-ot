@@ -237,7 +237,7 @@
           "checks": [
             { "id": "no-bleach", "type": "absent", "detectClass": "bleach_bottle", "confirm": { "en": "We checked: no bleach or strong cleaners are on our table.", "fil": "Sinuri namin: walang bleach o matapang na panlinis sa mesa." }, "severity": "unsafe", "fail": { "en": "Stop! Bleach is not allowed. Call your teacher.", "fil": "Tigil! Bawal ang bleach. Tawagin ang guro." } },
             { "id": "ack-no-bleach", "type": "ack", "safetyNote": "no-bleach", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala." } },
-            { "id": "have-liquids", "type": "self_report", "question": { "en": "We have all five liquids (real or virtual).", "fil": "Kumpleto ang limang likido (totoo o virtual)." }, "fail": { "en": "Gather all five liquids, or add virtual ones.", "fil": "Kumpletuhin ang limang likido o gumamit ng virtual." } }
+            { "id": "have-liquids", "type": "self_report", "question": { "en": "We have all five liquids.", "fil": "Kumpleto ang limang likido." }, "fail": { "en": "Gather all five liquids. In Improvised you can use a documented substitute; with none, switch to Virtual mode.", "fil": "Kumpletuhin ang limang likido. Sa Improvised, puwedeng gumamit ng nakasulat na pamalit; kung wala, lumipat sa Virtual mode." } }
           ]
         }
       ]

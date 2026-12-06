@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { EmptyState, PageHeader } from '@/components/ui/page'
-import { catalog, lessons, materialById, materialsFile, tr } from '@/content'
+import { catalog, getLesson, lessons, materialById, materialsFile, tr } from '@/content'
 import { CameraView } from '@/features/camera/CameraView'
 import { useCamera } from '@/features/camera/useCamera'
 import { useDetector } from '@/features/detection/useDetector'
@@ -19,6 +19,8 @@ import { findExperiments, unlockSuggestions, type Tier } from '@/features/finder
 import { useFinderStore } from '@/features/finder/store'
 import { SafetyCheckCard } from '@/features/finder/SafetyCheckCard'
 import { SuggestionCard } from '@/features/finder/SuggestionCard'
+import { canStartVirtual, routeVirtualTier } from '@/features/finder/virtualRoute'
+import { useAllowedModes } from '@/features/classroom/store'
 import { useAuth } from '@/lib/auth'
 import { maxSafetyFor, useSettings } from '@/lib/settings'
 
@@ -70,10 +72,15 @@ export function FinderPage() {
   )
   // Built-in catalog plus this device's custom lessons.
   const allEntries = useMemo(() => finderCatalog(catalog, lessons), [])
-  const suggestions = useMemo(
+  // A virtual-tier card starts the lesson in Virtual mode, so it is only shown when the
+  // lesson has Virtual and the teacher's assignment allows it (P5-13).
+  const allowedModes = useAllowedModes()
+  const canVirtual = (id: string) => canStartVirtual(getLesson(id), allowedModes(id))
+  const found = useMemo(
     () => findExperiments(allEntries, counts, materialById, opts),
     [allEntries, counts, opts],
   )
+  const suggestions = routeVirtualTier(found, canVirtual)
   // Optional AI order and reasons (cleared when the inventory changes).
   const [picks, setPicks] = useState<{ key: string; list: Pick[] }>({ key: '', list: [] })
   const inventoryKey = [...counts.entries()].map(([k, v]) => `${k}:${v}`).join(',')
@@ -237,6 +244,7 @@ export function FinderPage() {
                       <SuggestionCard
                         key={s.entry.id}
                         s={s}
+                        canVirtual={canVirtual(s.entry.id)}
                         reason={activePicks.find((p) => p.id === s.entry.id)?.reason}
                       />
                     ))}

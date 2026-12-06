@@ -105,7 +105,7 @@ export function availability(
     materials,
   )
   if (own > 0) {
-    // Some, not enough (e.g. 3 of 5 cups): the rest can be added virtually or found.
+    // Some, not enough (e.g. 3 of 5 cups): the rest must be found or substituted.
     left.set(materialId, 0)
     return { materialId, a: own / need, how: 'partial', need, count: own, suggestion }
   }

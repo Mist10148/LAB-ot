@@ -8,6 +8,7 @@ import {
   mostAskedQuestions,
   mostFailedChecks,
   timeline,
+  timelineLabelKey,
 } from './aggregate'
 import { cell, sessionsToCsv } from './csv'
 import { buildDemoSession } from './demo'
@@ -107,5 +108,13 @@ describe('timeline (P6-11)', () => {
     const b = { ...makeEvent('s', 'session_started', {}), clientTs: 1 }
     const c = { ...makeEvent('s', 'minigame_played', {}), clientTs: 3 }
     expect(timeline([a, b, c]).map((e) => e.type)).toEqual(['session_started', 'step_completed'])
+  })
+
+  it('labels a substitute as a substitute, and old virtual fills as virtual (P5-13)', () => {
+    const sub = makeEvent('s', 'gap_filled', { materialId: 'cups', how: 'substitute' })
+    const old = makeEvent('s', 'gap_filled', { materialId: 'cups', how: 'virtual' })
+    expect(timelineLabelKey(sub)).toBe('teacher.ev_gap_filled_substitute')
+    expect(timelineLabelKey(old)).toBe('teacher.ev_gap_filled')
+    expect(timelineLabelKey(makeEvent('s', 'hint_used', {}))).toBe('teacher.ev_hint_used')
   })
 })

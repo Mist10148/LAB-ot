@@ -12,7 +12,7 @@ Every lesson follows the same five **stages**, so students learn one routine:
 
 | Stage | Purpose | Typical content |
 |-------|---------|-----------------|
-| **Prepare** | Gather and recognize materials | Material scan, fill the gap |
+| **Prepare** | Gather and recognize materials | Materials check, material scan, documented substitutes (Improvised) |
 | **Predict** | Commit to an expectation | Multiple choice or color pick |
 | **Do** | Perform steps with checks | Step cards, "Check my step", safety acknowledgements |
 | **Observe** | Record what happened | Color readings, comparison with prediction |
@@ -112,10 +112,10 @@ Each material describes **what role it plays** and how each mode provides it.
 | Field | Meaning |
 |-------|---------|
 | `materialIds` | One or more generic IDs from the shared ontology `lessons/materials.json` that satisfy this material. The Experiment Finder and the detector mapping use these IDs (see [EXPERIMENT-FINDER §3](EXPERIMENT-FINDER.md#3-material-ontology)) |
-| `required` | If true, the lesson cannot proceed without it (real, substitute, or virtual) |
+| `required` | If true, the lesson cannot proceed without it: confirmed physically (Full Kit), confirmed or covered by an accepted documented substitute (Improvised), or virtual (Virtual mode only) |
 | `byMode.*.detectClasses` | Detector classes that satisfy this material in that mode |
-| `substitutes` | Suggestions shown when the material is missing |
-| `virtualFallback` | 3D model used to **fill the gap** |
+| `substitutes` | Suggestions shown when the material is missing (Improvised only; the app offers documented substitutes from the catalog and material data) |
+| `virtualFallback` | 3D model used for this material in **Virtual mode**. Physical modes never show it in place of a missing item |
 | `estimatedCostPHP` | For the printable kit guide |
 
 ## 6. Stages and steps

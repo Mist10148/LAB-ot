@@ -13,10 +13,11 @@ import { Badge } from '@/components/ui/badge'
 import { Button, ButtonLink } from '@/components/ui/button'
 import { Card, CardText, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
-import { getLesson, materialById, tr } from '@/content'
+import { materialById, tr } from '@/content'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 import type { Availability, Suggestion } from './score'
+import { suggestionHref } from './virtualRoute'
 
 const TIER_ICON = {
   ready: <CheckCircle2 className="size-7 shrink-0 text-ok" aria-hidden />,
@@ -29,13 +30,23 @@ const TIER_ICON = {
  * One explainable suggestion (FR-133): why it fits (grade, safety, time), what the group
  * already has, what it substitutes, and what is still missing with a cheap fix.
  */
-export function SuggestionCard({ s, reason }: { s: Suggestion; reason?: string }) {
+export function SuggestionCard({
+  s,
+  reason,
+  canVirtual = false,
+}: {
+  s: Suggestion
+  reason?: string
+  /** The lesson has Virtual mode and the teacher's assignment allows it (P5-13). */
+  canVirtual?: boolean
+}) {
   const { t } = useTranslation()
   const locale = useSettings((st) => st.locale)
   const name = (id?: string) => (id ? tr(materialById.get(id)?.name, locale) : '')
   const icon = (id: string) => materialById.get(id)?.icon
-  // Only lessons with a 3D/AR bench have a Virtual Mode; others fill gaps virtually in place.
-  const virtualMode = s.tier === 'virtual' && !!getLesson(s.entry.id)?.modes.includes('virtual')
+  // A virtual-tier card starts the whole lesson in Virtual mode. Missing items are never
+  // offered as virtual stand-ins for a physical setup (P5-13).
+  const virtualMode = s.tier === 'virtual' && canVirtual
   const haveCount = s.required.filter((r) => r.how === 'have' || r.how === 'substitute').length
   const chip = (r: Availability) => {
     if (r.how === 'have')
@@ -104,13 +115,11 @@ export function SuggestionCard({ s, reason }: { s: Suggestion; reason?: string }
         <div
           className={cn(
             'rounded-xl p-3 text-sm',
-            s.tier === 'virtual'
-              ? 'bg-sky-50 dark:bg-sky-950/40'
-              : 'bg-amber-50 dark:bg-amber-950/40',
+            virtualMode ? 'bg-sky-50 dark:bg-sky-950/40' : 'bg-amber-50 dark:bg-amber-950/40',
           )}
         >
           <p className="font-bold text-amber-900 dark:text-amber-200">
-            {s.tier === 'virtual' ? t('finder.missingVirtual') : t('finder.missing')}
+            {virtualMode ? t('finder.missingVirtual') : t('finder.missing')}
           </p>
           <ul className="mt-1 space-y-0.5">
             {s.missing.map((r) => (
@@ -126,7 +135,6 @@ export function SuggestionCard({ s, reason }: { s: Suggestion; reason?: string }
                 {r.suggestion && r.how !== 'substitute' && (
                   <> · {t('finder.useInstead', { item: name(r.suggestion) })}</>
                 )}
-                {(r.how === 'virtual' || r.how === 'partial') && <> · {t('finder.canBeVirtual')}</>}
               </li>
             ))}
           </ul>
@@ -137,7 +145,7 @@ export function SuggestionCard({ s, reason }: { s: Suggestion; reason?: string }
 
       {s.entry.hasLesson ? (
         <ButtonLink
-          to={`/lessons/${s.entry.id}?tier=${s.tier}`}
+          to={suggestionHref(s, canVirtual)}
           block
           variant={virtualMode ? 'secondary' : 'primary'}
         >

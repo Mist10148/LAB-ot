@@ -33,7 +33,8 @@ import {
   substituteOptions,
   withAcceptedSubstitutes,
 } from '@/features/lesson/substitutes'
-import { availableModes, switchTargets } from '@/features/lesson/modes'
+import { availableModes, showsBench, switchTargets } from '@/features/lesson/modes'
+import { virtualForMode } from '@/features/lesson/session'
 import { useCapabilities } from '@/lib/capabilities'
 import { cameraCanRuleOut, resolveMaterials } from '@/features/rules/engine'
 import { Bench } from '@/features/virtual/Bench'
@@ -72,7 +73,6 @@ const CircuitBuilder = lazy(
 
 const CAMERA_CHECKS: Check['type'][] = ['present', 'count', 'absent', 'color_in', 'color_changed']
 const capacityOf = (item: string) => CATALOG[item as ItemId]?.capacityMl ?? 0
-const NON_SOURCE = new Set(['container', 'card', 'stirrer', 'bottle', 'spoon', 'funnel'])
 
 export function PlayerPage() {
   const { sessionId = '' } = useParams()
@@ -166,7 +166,13 @@ export function PlayerPage() {
       lesson,
       withoutRejected(
         lesson,
-        resolveMaterials(lesson, inv, materialById, new Set(progress.virtual)),
+        // Virtual materials count only in Virtual mode (P5-13).
+        resolveMaterials(
+          lesson,
+          inv,
+          materialById,
+          new Set(virtualForMode(mode, { virtual: progress.virtual })),
+        ),
         progress.rejected ?? [],
         progress.manual,
       ),
@@ -175,6 +181,7 @@ export function PlayerPage() {
   }, [
     lesson,
     inventory,
+    mode,
     progress.manual,
     progress.virtual,
     progress.rejected,
@@ -335,15 +342,10 @@ export function PlayerPage() {
     return m ? tr(m.name, locale).toLowerCase() : seen
   }
   const stepMaterials = step.materials ?? []
-  const hasVirtualPart = stepMaterials.some(
-    (m) => progress.virtual.includes(m) && !NON_SOURCE.has(m),
-  )
-  // Circuit lessons use the circuit board instead of the pouring bench, on their circuit steps.
+  // Circuit lessons use the circuit board instead of the pouring bench, on their circuit
+  // steps; both are Virtual mode only (P5-13).
   const circuitGoal = step.bench?.circuit
-  const circuitLesson = P.steps.some((s) => s.bench?.circuit)
-  const showBench = circuitLesson
-    ? !!circuitGoal && (isVirtual || hasVirtualPart)
-    : isVirtual || (hasVirtualPart && (colorRegions.length > 0 || !lesson.colorGuide))
+  const showBench = showsBench(mode, step, P.steps)
   const needsCheck = step.checks.length > 0
 
   async function onCheck() {
@@ -541,7 +543,6 @@ export function PlayerPage() {
               materialIds={stepMaterials}
               states={materialStates}
               onHaveIt={actions.confirmManual}
-              onVirtual={mode === 'full_kit' ? undefined : actions.fillVirtual}
               onNotRight={actions.rejectDetection}
               substituteNames={Object.fromEntries(
                 Object.entries(progress.substitutes ?? {}).map(([id, sub]) => [
@@ -549,6 +550,18 @@ export function PlayerPage() {
                   tr(materialById.get(sub)?.name, locale),
                 ]),
               )}
+              substitutesFor={
+                mode === 'improvised'
+                  ? (id) =>
+                      substituteOptions(lesson, id, {
+                        materials: materialById,
+                        catalog: catalogById,
+                        hazards: hazardsFile,
+                      })
+                  : undefined
+              }
+              onAcceptSubstitute={actions.acceptSubstitute}
+              onClearSubstitute={actions.clearSubstitute}
             />
           )}
         </div>
@@ -810,7 +823,7 @@ export function PlayerPage() {
             hintLevel,
             question,
             confirmed: detector.confirmed,
-            virtual: progress.virtual,
+            virtual: virtualForMode(mode, progress),
             failed: P.lastResult?.results.filter((r) => r.outcome !== 'pass') ?? [],
             colors: progress.colors,
             // A general question gets a guiding first answer, not the next hint rung.

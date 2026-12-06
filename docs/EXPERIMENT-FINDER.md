@@ -2,7 +2,7 @@
 
 > **"What can we do with what we have?"**
 
-The Experiment Finder looks at the materials and equipment a group actually has. It uses what the camera recognizes plus a manual checklist, and **suggests which science experiments the group can do right now**. It also shows which experiments are only one or two items away, with cheap substitutes or a virtual stand-in for the missing items.
+The Experiment Finder looks at the materials and equipment a group actually has. It uses what the camera recognizes plus a manual checklist, and **suggests which science experiments the group can do right now**. It also shows which experiments are only one or two items away, with cheap substitutes for the missing items, and which ones the group can run in Virtual mode instead. A virtual item is never offered as part of a physical setup (P5-13).
 
 It starts from the **lack of resources**, the core problem LAB-ot addresses. A typical lab tool asks a school to get a kit first. LAB-ot starts from whatever is on the table.
 
@@ -27,14 +27,14 @@ flowchart LR
     D --> E2[Almost: 1-2 missing]
     D --> E3[Virtual only]
     E1 --> F[Start lesson]
-    E2 --> G[See substitutes / add virtual material] --> F
-    E3 --> H[Run in Virtual Mode]
+    E2 --> G[See substitutes] --> F
+    E3 --> H[Start the lesson in Virtual Mode]
 ```
 
 1. **Scan.** The group sweeps the camera across the table. Detected items appear as chips (for example *"Cup → beaker"* or *"Bottle"*).
 2. **Review the inventory.** Students add items the camera cannot see or does not know (baking soda, vinegar, salt, balloon, battery) from an illustrated checklist, and remove wrong ones. Manual entries always override the detector.
 3. **Get suggestions.** The Finder lists experiments in three tiers, each with a short explanation such as *"You have 4 of 5 items (cup counts as beaker). Missing: balloon → use a small plastic bag."*
-4. **Start.** "Start lesson" opens the guided lesson in the best mode for the inventory: Improvised, Mixed Reality (virtual items for the missing parts), or Virtual. Catalog entries without a full lesson yet show the materials, the safety notes, and a "Lesson coming soon" badge.
+4. **Start.** "Start lesson" opens the guided lesson, where the group picks Full Kit, Improvised or Virtual. A **Virtual only** card opens it with Virtual selected; it is shown only when the lesson has a Virtual mode and the teacher's assignment (if any) allows it. Catalog entries without a full lesson yet show the materials, the safety notes, and a "Lesson coming soon" badge.
 
 Teachers and coordinators can use the same screen **without the camera**, by ticking the school's inventory. This answers "Which practical lessons can our school run?" (UC-01).
 
@@ -63,7 +63,7 @@ Every material has a **generic ID**, shared by all lessons (`lessons/materials.j
 | `detectClasses` | Detector classes that count as this material. The v0 model uses COCO names such as `cup` and `bottle`; later custom models add `beaker`, `calamansi`, and others. |
 | `roleLabel` | The lab equipment this item stands in for. It drives the AR label, e.g. "Cup → beaker". |
 | `substitutes` | Other materials that can replace this one, each with a **quality**: `1.0` exact, `0.8` good, `0.5` workable. |
-| `virtual` | Whether the app can provide a virtual version (fill the gap). |
+| `virtual` | Whether the app has a virtual version, used on the Virtual mode bench and in the Finder's Virtual tier. Physical modes never use it in place of a missing item. |
 | `estimatedCostPHP` | Used for the low-cost kit guide and the "get one more thing" card. |
 
 A catalog entry (`lessons/catalog.json`) can also say **how many** of a required material it needs (`"quantities": { "container_clear": 5 }`) and list **its own substitutes** for a material (`"substitutes": { "pencil": [] }`), which replace the material's general list for that experiment only. A spoon can be the "bent object" in the refraction test, but not stand in for the pencil in the conductor test, where graphite is the point.
@@ -79,9 +79,9 @@ Implemented in `apps/web/src/features/finder/score.ts` and unit-tested.
 | Situation | a(m) | Card shows |
 |-----------|------|-----------|
 | Enough of it (e.g. 5 of 5 cups) | 1.0 | ✓ item ×5 |
-| Some, but fewer than needed (3 of 5 cups) | have / need (0.6) | "have 3 of 5 · can be added virtually" |
+| Some, but fewer than needed (3 of 5 cups) | have / need (0.6) | "have 3 of 5" |
 | A substitute is available (the experiment's own list first, then the material's) | substitute quality (1.0 / 0.8 / 0.5) | "bottle used as clear container" |
-| Not available, but the app has a virtual version | 0.3 | "can be added virtually" |
+| Not available, but the app has a virtual version | 0.3 | listed as missing (counts toward the Virtual tier only) |
 | Not available | 0 | cheapest substitute to get |
 
 **Score**
@@ -104,8 +104,8 @@ score    = 0.6·coverage + 0.3·fit + 0.1·optFrac − 0.15·gaps
 | Tier | Rule | Card shows |
 |------|------|-----------|
 | ✅ **Ready now** | no gaps | "Start lesson" |
-| 🟡 **Almost** | 1–2 gaps **and** at least one required item is on the table | each gap with a cheap fix and "can be added virtually" |
-| 🔵 **Try in Virtual Mode** | otherwise, if every gap can be filled virtually | "Try it in Virtual Mode" |
+| 🟡 **Almost** | 1–2 gaps **and** at least one required item is on the table | each gap with a cheap fix |
+| 🔵 **Try in Virtual Mode** | otherwise, if every gap has a virtual version, the lesson has a Virtual mode and the teacher's assignment allows it (P5-13) | "Not on the table, so this one runs in Virtual mode" and "Try it in Virtual Mode", which starts the lesson in Virtual mode |
 | (hidden) | otherwise | — |
 
 An empty table is therefore never "almost ready": with nothing physical, an experiment can only be a virtual one.

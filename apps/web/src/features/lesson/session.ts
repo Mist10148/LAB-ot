@@ -29,7 +29,11 @@ export interface PlayerProgress {
   previousColors: Record<string, string | null>
   /** Step in which each region's `previousColors` baseline was taken (B-101). */
   colorBaselineStep?: Record<string, string>
-  /** Lesson material ids filled virtually ("fill the gap"). */
+  /**
+   * Lesson material ids on the virtual bench. Only read in Virtual mode (P5-13): Full Kit
+   * and Improvised never count them, so ids saved by older sessions (which could fill a
+   * gap virtually) are kept but ignored there. See `virtualForMode`.
+   */
   virtual: string[]
   /** Lesson material ids the group confirmed by hand ("We have it"). */
   manual: string[]
@@ -104,10 +108,42 @@ export function applyReadings(
 }
 
 /**
+ * The virtual materials that count in this mode (P5-13). Virtual materials are used only
+ * while the group is in Virtual mode; Full Kit and Improvised count physical equipment
+ * and accepted documented substitutes only.
+ */
+export function virtualForMode(mode: Mode | undefined, p: Pick<PlayerProgress, 'virtual'>) {
+  return mode === 'virtual' ? p.virtual : []
+}
+
+/**
+ * Progress as a physical mode (Full Kit, Improvised) shows it (P5-13). Simulated readings
+ * from the virtual bench are set aside so they never stand in for a real observation.
+ * The saved list of virtual materials stays (Virtual mode uses it again after a switch
+ * back), and the events already logged are never touched.
+ */
+export function withoutVirtualReadings(p: PlayerProgress): PlayerProgress {
+  const entries = Object.entries(p.colors)
+  if (!entries.some(([, c]) => c.source === 'virtual')) return p
+  return { ...p, colors: Object.fromEntries(entries.filter(([, c]) => c.source !== 'virtual')) }
+}
+
+/**
+ * Progress restored from a saved session. Older sessions may hold virtual fills made in
+ * Full Kit or Improvised before P5-13: they load, but those items count as missing again
+ * (the group confirms them or, in Improvised, accepts a documented substitute).
+ */
+export function restoreProgress(state: unknown, mode: Mode): PlayerProgress {
+  const restored: PlayerProgress = { ...emptyProgress(), ...(state as Partial<PlayerProgress>) }
+  return mode === 'virtual' ? restored : withoutVirtualReadings(restored)
+}
+
+/**
  * Progress after the group switches an open session to another mode (P5-11). Everything
  * the group did is kept (step, confirmations, rejected camera matches, safety
  * acknowledgements, predictions, observations, bench). Virtual fills every lesson
- * material, as a new Virtual session does, and needs no preparation check.
+ * material, as a new Virtual session does, and needs no preparation check. Leaving
+ * Virtual sets its simulated readings aside (P5-13).
  */
 export function progressForMode(
   lesson: Pick<Lesson, 'materials'>,
@@ -120,7 +156,7 @@ export function progressForMode(
   // A pending check carries over to Improvised, which has its own preparation (P5-12);
   // Virtual needs none. A check already done is never asked again.
   if (mode === 'virtual') delete next.kitReady
-  return next
+  return mode === 'virtual' ? next : withoutVirtualReadings(next)
 }
 
 export async function createSession(

@@ -17,7 +17,7 @@ LAB-ot assesses **how** students do an experiment, not only their final answer. 
 1. **Reward good process.** Safety, prediction, careful observation, and self-correction earn points.
 2. **Mistakes are learning.** A failed check that is then fixed is *positive* evidence (self-correction).
 3. **Asking for help is fine.** Hints lower the score only slightly. Guessing repeatedly lowers it more.
-4. **No penalty for missing materials.** Virtual or substitute materials are never penalized.
+4. **No penalty for missing materials.** Documented substitutes (Improvised) and Virtual mode are never penalized.
 5. **Transparent.** Students see their process summary. Teachers see each criterion's evidence.
 6. **The teacher decides.** Scores are *suggestions*. The teacher can adjust them before exporting.
 
@@ -26,8 +26,8 @@ LAB-ot assesses **how** students do an experiment, not only their final answer. 
 | Event type | When | Payload (examples) |
 |------------|------|--------------------|
 | `session_started` | Lesson opened | `mode`, `language` |
-| `material_detected` | A material is confirmed | `materialId`, `source` (`detected` / `manual` / `virtual` / `substitute`), `confidence` |
-| `gap_filled` | A virtual or substitute material is used | `materialId`, `how` |
+| `material_detected` | A material is confirmed | `materialId`, `source` (`detected` / `manual`; older sessions may also hold `virtual` / `substitute`), `confidence` |
+| `gap_filled` | A documented substitute is accepted in Improvised | `materialId`, `how: "substitute"`, `substituteId`. Sessions saved before P5-13 may also hold `how: "virtual"` from the retired virtual fill; these are kept and shown as such |
 | `prediction_made` | The student commits a prediction | `predictionId`, `choice` |
 | `safety_ack` | A safety note is acknowledged | `noteId` |
 | `safety_violation` | An unsafe rule fails | `ruleId` |
@@ -214,6 +214,6 @@ Every material the group really uses in a lesson (not virtual ones) or has on th
 
 ## 8. Fairness notes
 
-- Groups using **Virtual** or **Mixed Reality** mode are scored on the same criteria, and earn the same Challenge Mode points and medals. Checks that cannot apply (e.g. real color reading) are taken out of the denominator.
+- Groups using **Virtual** mode or documented substitutes are scored on the same criteria, and earn the same Challenge Mode points and medals. Checks that cannot apply (e.g. real color reading) are taken out of the denominator.
 - Manual confirmations ("I have this") are accepted for materials, and the teacher can see them.
 - Process scores belong to the **group**. Individual grading remains the teacher's decision.

@@ -561,8 +561,8 @@
             "fil": "Dalawang bombilya sa isang ikot"
           },
           "instruction": {
-            "en": "Add a second bulb in the same loop, one after the other (series). Compare the brightness with one bulb. No second bulb? Fill the gap with the virtual one.",
-            "fil": "Magdagdag ng ikalawang bombilya sa parehong ikot, sunod-sunod (serye). Ihambing ang liwanag sa isang bombilya. Walang ikalawang bombilya? Gamitin ang virtual na bombilya."
+            "en": "Add a second bulb in the same loop, one after the other (series). Compare the brightness with one bulb. No second bulb? Build this loop in Virtual mode.",
+            "fil": "Magdagdag ng ikalawang bombilya sa parehong ikot, sunod-sunod (serye). Ihambing ang liwanag sa isang bombilya. Walang ikalawang bombilya? Buuin ang ikot na ito sa Virtual mode."
           },
           "materials": [
             "bulb"

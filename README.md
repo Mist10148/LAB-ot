@@ -4,7 +4,7 @@
 
 LAB-ot is a mobile-first Progressive Web App for resource-limited Philippine schools. Students point one phone camera at the materials on their table, and the app **recognizes them**, **suggests safe experiments they allow** (the Experiment Finder), **warns against dangerous combinations**, **checks their real hands-on work step by step**, **predicts results and shows safety warnings before each step**, and lets them **ask an AI Lab Guide** by voice or chat in Filipino or English. Teachers get a **process-based assessment** of how every group worked.
 
-It starts from what students have: improvised household materials first, virtual materials to fill the gaps, and a full virtual experiment when nothing is available.
+It starts from what students have: improvised household materials first, documented substitutes for missing items, and a full virtual experiment when a real setup is not possible.
 
 > *LAB-ot* plays on two Hiligaynon meanings: *labot* (care and concern) and *lab-ot* (reaching for something).
 > Built for **Code 99: CSS Hackathon 2027**, EdTech track (with AI & Automation components).
@@ -41,10 +41,10 @@ Scan the table (or tick items by hand) and LAB-ot suggests experiments the group
 | Mode | For groups with… | What happens |
 |------|-------------------|--------------|
 | 🥤 **Improvised** *(main focus)* | Safe household and low-cost materials | The camera recognizes cups as beakers, spoons, bottles, droppers and kitchen ingredients, and checks the setup step by step |
-| 🧩 **Mixed Reality** ("fill the gap") | Most materials, one or two missing | The missing items are added virtually to the real setup, with the predicted result, so the experiment continues instead of being skipped |
+| 🧪 **Full Kit** | The lesson's lab equipment | The group confirms the kit before the first step, then the camera checks the real setup; only confirmed physical equipment counts |
 | 📱 **Virtual** | No materials | The whole experiment is placed on the desk in AR (or a 3D view) |
 
-Improvised Mode gives the most authentic hands-on practice, Mixed Reality keeps experiments going, and Virtual guarantees access. The app always encourages the most hands-on option available. Standard lab equipment (beakers, droppers, test tubes) is **also recognized when a school has it**.
+Improvised Mode gives the most authentic hands-on practice, Full Kit serves schools with standard lab equipment (beakers, droppers, test tubes), and Virtual guarantees access. Virtual materials are used **only in Virtual mode**: a missing item in a physical mode is confirmed by hand, covered by a documented substitute (Improvised), or the group switches to Virtual when allowed. The app always encourages the most hands-on option available.
 
 ### Key features
 
@@ -248,7 +248,7 @@ Start at the [documentation index](docs/README.md) for the recommended reading o
 | P2 Computer vision (in-browser YOLO, AR labels; COCO bootstrap model) | 🟨 Implemented · custom model and device evaluation pending (INT8 trial: [ml/README](ml/README.md)) |
 | P3 Lesson engine, **8 lessons**, **Experiment Finder** (27 experiments) with dangerous-combination check | 🟨 Implemented · real-extract calibration and offline phone completion pending |
 | P4 AI Lab Guide (Edge Function, chat, voice, hint ladder, offline hints, second opinion, eval set) | 🟨 Implemented · 30 recorded frame scenarios with two raters, live AI and phone voice evaluation pending |
-| P5 Virtual Mode and fill the gap (R3F, WebXR, marker-mat anchoring, reaction engine, real-size bench art in 2D and 3D) | 🟨 Implemented · real-device WebXR and mat validation pending |
+| P5 Virtual Mode and mode boundaries (R3F, WebXR, marker-mat anchoring, reaction engine, real-size bench art in 2D and 3D) | 🟨 Implemented · real-device WebXR and mat validation pending |
 | P6 Assessment, sync, server score recompute, teacher sign-in, classes, assignments, live dashboard | 🟨 Implemented (incl. Background Sync) · live Supabase classroom flows pending |
 | P7 Stretch: simple circuits (with LED), Challenge Mode (quests, Limited Kit, Never Mix, almanac), lesson builder (text, materials, AI options), kit guide | 🟨 Mostly done · circuit detector classes pending; Paper Mode is a preview behind a flag |
 | P8 Quality: four code audits (151 logged fixes, see [BUGFIX-LOG](docs/BUGFIX-LOG.md)), accessibility, e2e under CSP incl. fake camera and a printed-mat camera, 2D bench with automatic fallback, graphics settings, direct manipulation in AR, bench art with a gallery, visual snapshots and frame-rate checks ([BENCH-ART](docs/BENCH-ART.md)), Lighthouse | 🟨 Partly done · device and field evaluations pending |

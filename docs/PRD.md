@@ -24,6 +24,7 @@
 | 2.0 | Second proposal revision: **safe improvisation first**. The Experiment Finder and Safety-First Improvisation lead; three modes focused on resource scarcity (Improvised as the main mode, Mixed Reality "fill the gap", Virtual), with standard lab equipment recognized when present; "AI Teacher" renamed **AI Lab Guide**; updated problem evidence (PISA 2022, PNU 2026 policy brief, EDCOM 2); Paper Mode moved to future enhancements; languages are Filipino and English; counts updated (26 catalog experiments, 7 lessons) |
 | 2.1 | Product renamed from Sinag Lab to **LAB-ot**, including the AI Lab Guide and Challenge Mode points; technical identifiers such as the repository, model files and storage keys keep their earlier names |
 | 2.2 | Paper Mode centers on **chemistry setups** (drawn apparatus, starting with separating mixtures) to match the rest of LAB-ot; circuit diagrams on paper become a possible later extension (FR-60–FR-62, FR-65, US-12) |
+| 2.3 | Virtual materials belong to **Virtual mode only** (P5-13). Full Kit counts confirmed physical equipment and Improvised counts confirmed materials or documented substitutes; the earlier Mixed Reality "fill the gap" behaviour (adding a virtual item to a real setup) is removed. A group with missing items switches to Virtual when the lesson and the teacher allow it |
 
 ---
 
@@ -32,15 +33,15 @@
 LAB-ot is a **mobile-first Progressive Web App (PWA)** that helps students in resource-limited Philippine schools do **real, hands-on science with safe, low-cost, improvised materials**. Instead of requiring a lab kit, it starts from what the group already has. Students point one phone camera at their materials, and the app:
 
 1. **Recognizes the available materials**: cups, spoons, bottles, kitchen ingredients, and basic lab equipment when it is present. Each item gets an AR label that names the equipment it stands in for ("cup → beaker").
-2. **Suggests safe experiments those materials allow** through the **Experiment Finder**. Suggestions come only from a curated, safety-reviewed experiment library, never from free-form AI answers. When one or two items are missing, it names a safe local substitute or offers to add the item virtually.
+2. **Suggests safe experiments those materials allow** through the **Experiment Finder**. Suggestions come only from a curated, safety-reviewed experiment library, never from free-form AI answers. When one or two items are missing, it names a safe local substitute; when the group has too little for a real setup, it offers the lesson's Virtual mode where one exists.
 3. **Builds safety into every step (Safety-First Improvisation).** The library holds only safe household materials, the app warns against dangerous combinations (bleach with vinegar or ammonia cleaners), every experiment shows its safety level and precautions, and safety checks happen *before* each step.
 4. **Guides the group step by step and checks their real setup** through the camera.
 5. **Predicts results and shows safety warnings** before each step proceeds.
-6. **Fills gaps with virtual materials** (mixed reality) when a material is missing, so the experiment continues instead of being skipped.
+6. **Keeps the experiment going when a material is missing**: a documented substitute in Improvised, or the whole lesson in Virtual mode when the lesson and the teacher allow it, so the experiment is not skipped.
 7. Answers questions through an **AI Lab Guide**, by voice or chat, in **Filipino or English**. It sees the group's actual setup and asks guiding questions instead of handing out answers. It supports teachers; it does not replace them.
 8. **Records a process-based assessment** (step order, safety checks, self-corrections) that the teacher reviews on a dashboard.
 
-The app runs in **three modes focused on resource scarcity**: **Improvised** (the main mode), **Mixed Reality** ("fill the gap") and **Virtual**. Standard lab equipment is also recognized when a school has it.
+The app runs in **three modes focused on resource scarcity**: **Improvised** (the main mode), **Full Kit** (standard lab equipment, when a school has it) and **Virtual**. Virtual materials are used only in Virtual mode; the physical modes never mix them into a real setup.
 
 The hackathon build includes the main module, the **red-cabbage pH indicator**, fully working, plus six more complete lessons (baking soda balloon, solubility, separating mixtures, magnets, refraction, simple circuits) and a curated library of **26 safe household experiments** for the Experiment Finder ([EXPERIMENT-CATALOG](EXPERIMENT-CATALOG.md)). **Challenge Mode** (light gamification) and a **lesson builder** are built as well. **Paper Mode** (drawing a setup on paper) is a future enhancement.
 
@@ -103,7 +104,7 @@ To develop a mobile AI lab assistant that enables students in resource-limited P
 | O2 | Build an **Experiment Finder** that suggests safe, curriculum-aligned experiments based on recognized materials. | Suggestions match a teacher's judgement for 10 sample inventories; no suggestion above the allowed safety level |
 | O3 | Implement step-by-step verification of the student's real setup. | Step-verification accuracy on scripted test runs |
 | O4 | Implement safety warnings and result predictions before each step, including warnings against dangerous combinations. | Every safety-critical step has a warning; every dangerous pair in the hazard list is flagged |
-| O5 | Implement mixed-reality support for missing materials. | "Fill the gap" works for each optional material in the module |
+| O5 | Keep experiments possible when materials are missing. | Every module offers documented substitutes in Improvised or a complete Virtual mode (virtual materials are used only in Virtual mode) |
 | O6 | Develop an AI Lab Guide with voice and chat that responds based on the student's actual setup. | Rubric-rated answer relevance; Socratic behavior checks; red-team safety checks |
 | O7 | Create a process-based assessment and teacher dashboard. | Dashboard shows per-group process scores mapped to competencies |
 | O8 | Support Filipino and English, offline use, and low-end Android phones. | Device test matrix; offline lesson completion |
@@ -112,9 +113,9 @@ To develop a mobile AI lab assistant that enables students in resource-limited P
 ### 4.3 Hackathon goals (what judges will see)
 
 1. The **Experiment Finder**: scan a table of household items and get ranked, safety-reviewed experiment suggestions, with a warning when a dangerous product (such as bleach) is nearby.
-2. One complete, polished experiment (red-cabbage pH) that runs end to end in **Improvised**, **Mixed Reality** and **Virtual** modes.
+2. One complete, polished experiment (red-cabbage pH) that runs end to end in **Improvised**, **Full Kit** and **Virtual** modes.
 3. Live camera recognition with AR labels, step verification, a safety warning, and a prediction.
-4. A **"fill the gap"** moment: a missing material is added virtually.
+4. A **missing-material** moment: Improvised offers a documented substitute, and a group with too little switches to Virtual mode without losing its progress.
 5. An AI Lab Guide conversation, by voice and by chat, that refers to what the camera sees, including one exchange in Filipino.
 6. A teacher dashboard showing the recorded process assessment.
 7. An installable build (APK plus web build) and complete documentation.
@@ -188,7 +189,7 @@ Stories are grouped by user. Each one links to the functional requirements in §
 | US-03 | be told when a step is wrong or missing | we can fix mistakes ourselves | FR-20–FR-24 |
 | US-04 | predict what will happen before we do it | we think like scientists | FR-30, FR-31 |
 | US-05 | get a safety warning before a risky step | we stay safe | FR-32–FR-34 |
-| US-06 | add a missing material virtually | we don't have to skip the experiment | FR-40–FR-43 |
+| US-06 | use a documented substitute, or switch to Virtual mode, when a material is missing | we don't have to skip the experiment | FR-40–FR-43 |
 | US-07 | ask the AI Lab Guide a question by voice while our hands are busy | we don't need to stop and type | FR-50–FR-58 |
 | US-08 | get hints instead of answers | we still figure it out ourselves | FR-53 |
 | US-09 | use the app in Filipino or English | we understand the instructions | FR-100–FR-103 |
@@ -230,13 +231,15 @@ flowchart TD
     FF --> SC[Safety check: dangerous products nearby?]
     SC --> B[Pick a suggested lesson]
     B --> C{Pick mode}
-    C -->|Improvised| D[Scan materials]
-    C -->|Mixed Reality| D
+    C -->|Improvised| D[List or scan materials]
+    C -->|Full Kit| D
     C -->|Virtual| V[Place experiment on desk in AR]
-    D --> E{All required materials found?}
+    D --> E{All required materials confirmed?}
     E -->|Yes| F[Step card: do the step]
-    E -->|No| G[Fill the gap: add virtual material or use substitute]
+    E -->|No| G[Improvised: accept a documented substitute]
+    E -->|No| SW[Switch to Virtual if allowed]
     G --> F
+    SW --> V
     V --> F
     F --> H[Predict: choose expected result]
     H --> I[Safety check shown if needed]
@@ -256,11 +259,11 @@ flowchart TD
 1. **Join.** The group leader opens LAB-ot and enters the class code from the board. The group picks its group name.
 2. **Find.** They open the **Experiment Finder** and sweep the camera over the table. It recognizes cups, a spoon, and a bottle, and they tick "vinegar", "calamansi", and "red cabbage" from the checklist. A bottle of bleach is on the next table, so the Finder's safety check reminds them it must never be mixed with vinegar or calamansi. The Finder suggests *"Natural pH Indicator: Red Cabbage"* as **Ready now** and *"Baking soda balloon"* as **Almost** (missing: balloon → use a small plastic bag).
 3. **Choose.** They choose *"Natural pH Indicator: Red Cabbage"*. The app picks *Improvised Mode* because the inventory has cups instead of beakers.
-4. **Prepare.** The app shows the materials list with pictures: cups, spoon, cabbage extract, calamansi, vinegar, baking soda, soap, and the white reference card. They point the camera at the table, and detected items get AR labels such as *"Cup → used as a beaker"*. Baking soda is missing, so the app offers to **add virtual baking soda**.
+4. **Prepare.** The app shows the materials list with pictures: cups, spoon, cabbage extract, calamansi, vinegar, baking soda, soap, and the white reference card. They point the camera at the table, and detected items get AR labels such as *"Cup → used as a beaker"*. Baking soda is missing, so the app offers its documented substitute for this lesson; if the group has none, it finds the item or continues in Virtual mode.
 5. **Predict.** Before they add calamansi juice to the purple extract, the app asks: *"What color do you think it will turn?"* The group picks "pink/red".
 6. **Safety.** The step card shows: *"Use only a few drops. Do not taste. Wipe spills."*
 7. **Do and check.** They add the juice and tap **Check my step**. The camera confirms the cup is present and reads the liquid's color against the white card: "red-pink, acidic range (about pH 2–3)". Their prediction was correct, so they earn a star.
-8. **Fill the gap.** For baking soda, the app overlays a virtual cup and shows the predicted green-blue color.
+8. **Missing item.** The group uses the accepted substitute, which stays labelled as a substitute in the materials list and in the teacher's timeline.
 9. **Ask.** A student asks by voice in Filipino: *"Bakit hindi nagbago ang kulay?"* ("Why didn't the color change?"). The AI Lab Guide sees that the soap cup has too little extract and responds with a guiding question.
 10. **Explain.** At the end, the group arranges the cups from acidic to basic and answers two short reflection questions.
 11. **Teacher view.** Ma'am Liza's dashboard shows that Group 3 completed the lesson with 1 self-correction, 4 of 5 correct predictions, and all safety steps confirmed.
@@ -282,24 +285,21 @@ Every lesson is written once. The mode decides **where the materials come from**
 | Mode | For groups that have… | What the camera does | Example (red-cabbage pH) |
 |------|------------------------|----------------------|--------------------------|
 | **Improvised** (main focus) | Safe household and low-cost materials | Recognizes items like cups, spoons, bottles, droppers and kitchen ingredients, labels them with the equipment they replace, and checks the setup step by step | Clear plastic cups as beakers, a spoon as the stirring rod, calamansi as the acid |
-| **Mixed Reality** ("fill the gap") | Most materials, but one or two are missing | Adds the missing materials **virtually** to the real setup and shows the predicted result | Real cups and extract, with virtual baking soda solution that turns the indicator green |
+| **Full Kit** (standard equipment) | The lesson's lab equipment | Checks the kit before the first step, then checks the real setup step by step; counts only confirmed physical equipment | Beakers, a stirring rod and the five test liquids |
 | **Virtual** | No materials at all | Places the **whole experiment on the desk** in AR, or in a 3D view if AR is not supported | Virtual cups and liquids; students pour with a drag or a button |
 
-**Trade-offs.** Improvised Mode gives the most authentic hands-on experience. Mixed Reality keeps experiments going despite missing materials. Virtual Mode guarantees access but offers less physical practice. The app always encourages the most hands-on option available: the Finder ranks "Ready now" experiments first, and Virtual is offered only when nothing real is available.
+**Trade-offs.** Improvised Mode gives the most authentic hands-on experience. Full Kit serves schools that have the equipment. Virtual Mode guarantees access but offers less physical practice. Virtual materials stay in Virtual mode: a physical setup is never completed with virtual items. The app always encourages the most hands-on option available: the Finder ranks "Ready now" experiments first, and Virtual is offered only when nothing real is available.
 
-**Standard equipment, when present.** Schools that do have beakers, droppers or test tubes are not left out: the same lessons recognize standard lab equipment too (in the code this is the `full_kit` mode, kept for compatibility). Improvised materials are the focus; complete lab equipment is never required. A group that chooses Full Kit first confirms every required material in the lesson's quantity (a checklist is enough; a camera scan is optional and only suggests items), and Full Kit offers no virtual stand-ins. If something is missing, the app names it and the quantity still needed (P5-10). The group can then continue the same session in Improvised or Virtual, keeping its progress, when the lesson, the device and the teacher's assignment allow it; otherwise it stays at the check with next steps (P5-11).
+**Standard equipment, when present.** Schools that do have beakers, droppers or test tubes are not left out: the same lessons recognize standard lab equipment too (the Full Kit mode, `full_kit` in the code). Improvised materials are the focus; complete lab equipment is never required. A group that chooses Full Kit first confirms every required material in the lesson's quantity (a checklist is enough; a camera scan is optional and only suggests items), and Full Kit offers no virtual stand-ins. If something is missing, the app names it and the quantity still needed (P5-10). The group can then continue the same session in Improvised or Virtual, keeping its progress, when the lesson, the device and the teacher's assignment allow it; otherwise it stays at the check with next steps (P5-11).
 
-### 8.1 Mixed reality: "fill the gap"
+### 8.1 Missing materials
 
-Students can **combine real and virtual materials** in one experiment.
+Virtual materials are used **only while the group is in Virtual mode** (P5-13). Full Kit and Improvised never add a virtual item to a real setup.
 
-- Before an Improvised lesson starts, the group lists what it has (checklist, camera scan optional) and may cover a missing required item only with a documented substitute for that lesson, which stays labelled as a substitute; an item with no documented substitute must be found, or the group moves to Virtual when allowed (P5-12). Full Kit checks the kit before starting (P5-10).
-- When a required material is not detected during the steps, the app offers three choices:
-  1. **Use a substitute.** The app suggests safe household alternatives from the lesson's substitution list.
-  2. **Add a virtual one.** A 3D model of the material appears next to the real setup, anchored to the table (WebXR), or shown in a plain 3D view (a printed marker mat is planned, §11.2.1).
-  3. **Skip with explanation.** Allowed only for optional materials. The app shows the expected result as a short animation.
-- Virtual materials follow the **same rules** as real ones. Adding virtual baking soda solution to the real indicator shows the predicted color change, which comes from the lesson's result table.
-- The assessment records which materials were real and which were virtual. **Students are not penalized** for using virtual materials.
+- **Full Kit** counts only physical equipment the group confirmed. Before the first step the group confirms every required item (P5-10); a missing item is named with the quantity still needed, and the group can continue the same session in Improvised or Virtual when allowed (P5-11).
+- **Improvised** counts confirmed physical materials and documented substitutes the group explicitly accepts. Before the lesson the group lists what it has (P5-12). When an item goes missing during the steps, the materials list offers "We have it" and the same documented substitutes for that lesson, clearly labelled as substitutes. An item with no documented substitute must be found, or the group moves to Virtual when allowed.
+- **Virtual** runs the whole experiment with virtual materials on the bench (or the circuit board in the circuits lesson). Virtual materials follow the **same rules** as real ones: results come from the reaction engine and the lesson's result table.
+- The assessment records how each material was covered (`material_detected` with its source, `gap_filled` with `how: "substitute"`). Sessions saved before P5-13 may hold virtual fills from a physical mode: they still load and keep their events, but those items count as missing again until the group confirms them or accepts a substitute. **Students are not penalized** for using Virtual mode.
 
 ### 8.2 Safety-First Improvisation
 
@@ -319,9 +319,9 @@ flowchart LR
     Q1 --> Q2{Device supports camera?}
     Q2 -->|No| VM[Virtual Mode - 3D view]
     Q2 -->|Yes| Q3{What does the group have?}
-    Q3 -->|Household materials| IM[Improvised]
-    Q3 -->|1-2 items missing| MR[Mixed Reality: fill the gap]
-    Q3 -->|Nothing| VR[Virtual]
+    Q3 -->|Household materials or substitutes| IM[Improvised]
+    Q3 -->|The lesson's lab equipment| FK[Full Kit]
+    Q3 -->|Not enough for a real setup| VR[Virtual]
     VR --> Q4{WebXR immersive-ar available?}
     Q4 -->|Yes| XR[AR on desk via hit-test]
     Q4 -->|No| TD[Plain 3D view]
@@ -394,15 +394,15 @@ Priority uses MoSCoW: **M** = Must (needed for the hackathon MVP), **S** = Shoul
 | FR-33 | Unsafe combinations defined in the lesson (e.g. bleach + acid) trigger a blocking alert if they are detected or selected. | M |
 | FR-34 | Steps marked "teacher only" (e.g. handling boiling water) ask for teacher confirmation. | S |
 
-### 9.5 Mixed reality ("fill the gap") and Virtual Mode
+### 9.5 Missing materials and Virtual Mode
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
-| FR-40 | When a required material is missing, the app offers: substitute, add virtual, or skip (optional items only). | M |
-| FR-41 | Virtual materials render in 3D next to real ones, anchored with WebXR hit-test where supported, otherwise in a plain 3D view (printed marker mat planned, §11.2.1). | M |
+| FR-40 | When a required material is missing in a physical mode, the app offers: confirm it by hand, a documented substitute (Improvised only), or another mode when allowed. It never offers a virtual stand-in (P5-13). | M |
+| FR-41 | In Virtual mode, virtual materials render in 3D on the bench, anchored with WebXR hit-test where supported, otherwise in a plain 3D view (printed marker mat planned, §11.2.1). | M |
 | FR-42 | Interactions with virtual materials (pour, mix, connect) produce results from the lesson's result table. | M |
 | FR-43 | Virtual Mode runs the full experiment with only virtual materials (AR on desk, or a plain 3D fallback). | M |
-| FR-44 | The assessment records which materials were real and which were virtual. | M |
+| FR-44 | The assessment records how each material was covered (confirmed, camera, documented substitute) and the session's mode. | M |
 
 ### 9.6 AI Lab Guide
 
@@ -502,7 +502,7 @@ Design: [EXPERIMENT-FINDER](EXPERIMENT-FINDER.md) · Catalog: [EXPERIMENT-CATALO
 | FR-132 | The Finder ranks catalog experiments into **Ready now**, **Almost** (1–2 missing), and **Virtual only** tiers, using the explainable score in the design doc. | M |
 | FR-133 | Each suggestion shows an explanation: items found, substitutions used, missing items, and grade/competency. | M |
 | FR-134 | Experiments above the allowed safety level or outside the class grade band are hidden. | M |
-| FR-135 | Missing items show the cheapest substitute and, where available, an "Add virtual" option. | S |
+| FR-135 | Missing items show the cheapest substitute. A virtual-only suggestion starts the lesson in Virtual mode, and only when the lesson has Virtual and the teacher's assignment allows it. | S |
 | FR-136 | Teachers and coordinators can run the Finder from a saved school inventory without the camera. | C |
 | FR-137 | The Finder has a **safety check**: the group marks hazardous products nearby (bleach, cleaners, alcohol, peroxide) and the app lists every dangerous pair with what it makes and why, from the sourced hazard list. | M |
 | FR-138 | Suggestions come only from the curated catalog; the AI may explain a suggestion but never invents an experiment. | M |
@@ -547,12 +547,12 @@ Design: [EXPERIMENT-FINDER](EXPERIMENT-FINDER.md) · Catalog: [EXPERIMENT-CATALO
 
 - PWA shell: installable, offline cache, Filipino and English (FR-01–05, FR-100–101, FR-110–113).
 - **Experiment Finder** with the 26-experiment safety-reviewed catalog and the dangerous-combination check (FR-130–FR-138).
-- Red-cabbage pH module (main module) in **Improvised**, **Mixed Reality** and **Virtual** modes.
+- Red-cabbage pH module (main module) in **Improvised**, **Full Kit** and **Virtual** modes.
 - More full lessons: baking soda balloon, solubility, separating mixtures, magnets, refraction and simple circuits (7 in total).
 - On-device detection with AR labels and a materials checklist (FR-10–14).
 - Step verification with rule checks and pH color reading (FR-20–22, FR-24).
 - Predictions and safety warnings (FR-30–33).
-- Fill the gap with at least one virtual material (FR-40–44).
+- Missing materials covered by documented substitutes or Virtual mode (FR-40–44).
 - AI Lab Guide with chat and push-to-talk voice, context-aware, hint ladder, offline hints, swappable provider (FR-50–55, FR-58).
 - Teacher dashboard: class, join code, live status, process scores (FR-70–72, FR-75).
 - Group-based process assessment with event logging and offline sync.
@@ -696,7 +696,7 @@ Delivery is organized into phases in [PHASE-TASKS.md](PHASE-TASKS.md):
 | P2 | Computer vision | Trained detector running in browser with AR labels |
 | P3 | Lesson engine + red-cabbage module | Complete experiment flow in Improvised mode (standard equipment recognized too) |
 | P4 | AI Lab Guide | Context-aware chat and voice |
-| P5 | Virtual Mode and fill the gap | Mixed reality working |
+| P5 | Virtual Mode and mode boundaries | Virtual Mode working; physical modes count only physical materials |
 | P6 | Assessment and dashboard | Teacher sees process scores |
 | — | **MVP cut-line** | Everything above is required for Demo Day |
 | P7 | Stretch | Simple circuits, Challenge Mode, lesson builder (Paper Mode deferred) |

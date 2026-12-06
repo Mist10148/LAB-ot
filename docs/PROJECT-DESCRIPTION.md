@@ -45,7 +45,7 @@ A group points one phone at the materials on its table, and LAB-ot does six thin
 | Mode | For groups that have… | What happens |
 |------|------------------------|--------------|
 | **Improvised** (main) | Safe household materials | The camera recognizes the items and the app checks each step |
-| **Mixed Reality**, "fill the gap" | Most materials, with one or two missing | Missing items are added virtually beside the real setup |
+| **Full Kit** | The lesson's lab equipment | The group confirms the kit first; only confirmed physical equipment counts |
 | **Virtual** | No materials | The experiment runs in 3D: placed on the desk with WebXR where the phone supports it, otherwise over the live camera view or in a plain 3D view |
 
 The app always steers groups toward the most hands-on option available.
@@ -74,7 +74,7 @@ The app always steers groups toward the most hands-on option available.
 2. An Experiment Finder that suggests safe, curriculum-aligned experiments from the recognized materials.
 3. Step-by-step verification of each group's real setup.
 4. Safety warnings and result predictions before each step, including warnings against dangerous combinations.
-5. Mixed-reality support for missing materials.
+5. Support for missing materials: documented substitutes in Improvised, or the whole lesson in Virtual mode (virtual materials are used only there).
 6. An AI Lab Guide with voice and chat that responds to the group's actual setup.
 7. A process-based assessment and a teacher dashboard.
 8. Support for English and Filipino, offline use, and low-end Android phones.

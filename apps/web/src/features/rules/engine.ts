@@ -52,7 +52,7 @@ export function cameraCanRuleOut(detectClass: string, d: DetectorTrust | undefin
  * A missing material only counts as a real "not yet" when the camera had a fair chance
  * to see it. While the detector is still loading or has no fresh frames, the group has
  * not done anything wrong: report "uncertain" instead of a scored failure. Materials the
- * group confirmed by hand or added virtually are never affected.
+ * group confirmed by hand, and virtual materials in Virtual mode, are never affected.
  */
 function detectorWarmingUp(m: MaterialState | undefined, d: DetectorTrust | undefined): boolean {
   if (!d) return false
@@ -137,7 +137,8 @@ export function evaluateStep(step: Step, ctx: CheckContext): StepResult {
 
 /**
  * Resolve each lesson material to a state using the inventory (detections + manual),
- * the ontology's substitutes, and the set of materials the group filled virtually.
+ * the ontology's substitutes, and the virtual materials. Pass the virtual set only in
+ * Virtual mode (`virtualForMode`, P5-13); physical modes pass an empty set.
  */
 export function resolveMaterials(
   lesson: Lesson,

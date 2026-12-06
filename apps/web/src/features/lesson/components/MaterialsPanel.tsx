@@ -1,4 +1,4 @@
-import { Check, Sparkles, Undo2, X } from 'lucide-react'
+import { Check, Repeat, Undo2, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { materialById, tr } from '@/content'
@@ -6,30 +6,38 @@ import type { Lesson } from '@/content/types'
 import type { MaterialState } from '@/features/rules/engine'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
+import type { SubstituteOption } from '../substitutes'
+import { SubstitutePicker } from './KitCheck'
 
 /**
- * Step materials with live status and "fill the gap" actions (FR-13, FR-40–FR-44):
- * missing items can be confirmed by hand or added virtually.
+ * Step materials with live status for Full Kit and Improvised (FR-13, FR-40–FR-44). A
+ * missing item can be confirmed by hand; in Improvised the group can also accept a
+ * documented substitute (P5-12, P5-13). Physical modes never add virtual stand-ins:
+ * virtual materials belong to Virtual mode only (P5-13).
  */
 export function MaterialsPanel({
   lesson,
   materialIds,
   states,
   onHaveIt,
-  onVirtual,
   onNotRight,
   substituteNames = {},
+  substitutesFor,
+  onAcceptSubstitute,
+  onClearSubstitute,
 }: {
   lesson: Lesson
   materialIds: string[]
   states: Record<string, MaterialState>
   onHaveIt: (id: string) => void
-  /** Absent in Full Kit, which counts only real equipment (P5-10). */
-  onVirtual?: (id: string) => void
   /** The camera matched the wrong object: stop counting it (the group can still vouch by hand). */
   onNotRight?: (id: string) => void
   /** Accepted substitutes (P5-12): lesson material id -> substitute name, shown as a tag. */
   substituteNames?: Readonly<Record<string, string>>
+  /** Improvised only: documented substitutes for a missing item. Absent in Full Kit. */
+  substitutesFor?: (id: string) => SubstituteOption[]
+  onAcceptSubstitute?: (id: string, substituteId: string) => void
+  onClearSubstitute?: (id: string) => void
 }) {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
@@ -70,11 +78,6 @@ export function MaterialsPanel({
                     {t('player.substituteTag', { name: substituteNames[id] })}
                   </span>
                 )}
-                {st.source === 'virtual' && (
-                  <span className="ml-1.5 rounded bg-sky-100 px-1.5 text-xs text-sky-800">
-                    {t('player.virtualTag')}
-                  </span>
-                )}
               </span>
               {ok ? (
                 <>
@@ -84,6 +87,12 @@ export function MaterialsPanel({
                       <Undo2 className="size-4" aria-hidden />
                       {t('player.notRight')}
                       <span className="sr-only">: {name}</span>
+                    </Button>
+                  )}
+                  {st.source === 'substitute' && substituteNames[id] && onClearSubstitute && (
+                    <Button size="sm" variant="ghost" onClick={() => onClearSubstitute(id)}>
+                      <Undo2 className="size-4" aria-hidden /> {t('prepCheck.undoSubstitute')}
+                      <span className="sr-only">: {substituteNames[id]}</span>
                     </Button>
                   )}
                 </>
@@ -99,10 +108,22 @@ export function MaterialsPanel({
                   <Button size="sm" variant="outline" onClick={() => onHaveIt(id)}>
                     {t('player.haveIt')}
                   </Button>
-                  {st.source === 'none' && onVirtual && onto?.virtual !== false && (
-                    <Button size="sm" variant="secondary" onClick={() => onVirtual(id)}>
-                      <Sparkles className="size-4" /> {t('player.addVirtual', { item: name })}
-                    </Button>
+                  {st.source === 'none' && substitutesFor && onAcceptSubstitute && (
+                    <details className="w-full" data-substitutes={id}>
+                      <summary className="cursor-pointer text-sm font-semibold text-accent-ink">
+                        <Repeat className="mr-1 inline size-4" aria-hidden />
+                        {t('player.findSubstitute', { item: name })}
+                      </summary>
+                      <div className="mt-2">
+                        <SubstitutePicker
+                          item={{ quantity: lm.quantity }}
+                          name={name}
+                          options={substitutesFor(id)}
+                          onAccept={(sub) => onAcceptSubstitute(id, sub)}
+                          onClear={() => onClearSubstitute?.(id)}
+                        />
+                      </div>
+                    </details>
                   )}
                 </>
               )}

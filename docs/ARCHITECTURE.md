@@ -144,7 +144,7 @@ flowchart TB
 | **Detector** | Runs the household model on every processed frame and the lab-equipment model on every third, merges and confirms detections | **Web Worker** | ONNX Runtime Web (WebGPU, else WASM) |
 | **Color reader** | Reads the white reference and each cup region of the colour guide, corrects colours, maps them to a pH range with an uncertainty flag | Main thread | Canvas pixel math, CIELAB, CIEDE2000 (no OpenCV) |
 | **Rule engine** | Evaluates step rules (presence, count, absence, colour, order, acknowledgement, self-report); unsafe rules first | Main thread | Pure TypeScript functions |
-| **Virtual bench** | 3D bench for Virtual and Mixed Reality modes, WebXR placement where supported (lazy-loaded) | Main thread (WebGL) | three.js, React Three Fiber, drei, @react-three/xr |
+| **Virtual bench** | 3D bench for Virtual mode only (P5-13), WebXR placement where supported (lazy-loaded) | Main thread (WebGL) | three.js, React Three Fiber, drei, @react-three/xr |
 | **Circuit board** | Tap-to-build circuits; a DC solver lights bulbs and flags short circuits (lazy-loaded) | Main thread | Modified nodal analysis in TypeScript |
 | **AI Lab Guide client** | Chat UI, push-to-talk, text-to-speech, context builder (crop, face blur, downscale), safe Markdown, offline hints | Main thread | Web Speech API, fetch with SSE streaming |
 | **Assessment logger** | Records process events, computes local scores and stars | Main thread | Dexie (event + outbox row in one transaction) |

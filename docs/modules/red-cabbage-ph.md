@@ -5,7 +5,7 @@
 | **Subject** | Chemistry |
 | **Grade levels** | Grade 7 (primary); Grade 10 (review/extension) |
 | **Duration** | 45–60 minutes (extract prepared beforehand) |
-| **Modes** | Improvised (main) · Mixed Reality ("fill the gap") · Virtual · standard equipment recognized when present |
+| **Modes** | Improvised (main) · Full Kit (standard equipment, when present) · Virtual |
 | **Group size** | 3–6 learners, one phone |
 | **Status** | MVP module (built for the hackathon) |
 
@@ -79,7 +79,7 @@ By the end of the lesson, students should be able to:
 |------|-------------|----------------------|--------|
 | P1 | Label 5 cups A–E and place them on the reference card slots. | `count(container) ≥ 5`, `present(reference_card)` | — |
 | P2 | Pour the same amount of cabbage extract (about 3 tablespoons) into each cup. | `color_in(cupA..E, purple)` | Do not taste |
-| P3 | Gather the five test liquids. | `present` checks or manual confirm; missing → fill the gap | No bleach (blocking) |
+| P3 | Gather the five test liquids. | `present` checks or manual confirm; missing → documented substitute (Improvised) or Virtual mode | No bleach (blocking) |
 
 **Stage 2 — Predict**
 
@@ -156,7 +156,7 @@ Sources disagree slightly on the exact pH for each color [R23][R24][R25]. The ap
 - Five virtual cups appear on the desk (or in a 3D view) with purple extract.
 - Students drag a virtual dropper from each liquid source into a cup. The liquid color animates to the result from §8.
 - Predictions, safety acknowledgements, observations, and reflections work the same way as in the other modes.
-- **Mixed reality:** in Standard equipment or Improvised mode, any missing liquid can be added as a virtual source over the **real** cup. The overlay color shows the predicted result, and the observation is marked "virtual".
+- **Virtual mode only:** virtual liquids and their simulated observations (marked "virtual") belong to Virtual mode. In Full Kit or Improvised a missing liquid is confirmed by hand or, in Improvised, covered by a documented substitute; it is never added virtually over a real cup (P5-13).
 
 ## 11. AI Lab Guide notes for this lesson
 

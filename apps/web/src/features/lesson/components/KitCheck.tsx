@@ -241,15 +241,18 @@ export function KitCheck({
   )
 }
 
-/** Documented substitutes for one missing material, clearly marked as substitutes. */
-function SubstitutePicker({
+/**
+ * Documented substitutes for one missing material, clearly marked as substitutes. Used in
+ * the Improvised preparation check and, mid-lesson, in the materials panel (P5-13).
+ */
+export function SubstitutePicker({
   item,
   name,
   options,
   onAccept,
   onClear,
 }: {
-  item: KitStatus['items'][number]
+  item: Pick<KitStatus['items'][number], 'quantity' | 'substitute'>
   name: string
   options: SubstituteOption[]
   onAccept: (substituteId: string) => void

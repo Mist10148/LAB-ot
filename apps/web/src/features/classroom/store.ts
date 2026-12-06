@@ -100,3 +100,16 @@ export function useAssignment(lessonId: string | undefined): Assignment | undefi
   if (!lessonId || !cacheMatches(cached, { ready, classId })) return undefined
   return assignmentFor(assignments, lessonId)
 }
+
+/**
+ * The teacher's allowed modes per lesson (P6-05), for pages that list many lessons at
+ * once (the Finder, P5-13). Undefined when the lesson is not assigned.
+ */
+export function useAllowedModes(): (lessonId: string) => Assignment['allowedModes'] | undefined {
+  const assignments = useClassroom((s) => s.assignments)
+  const cached = useClassroom((s) => s.classId)
+  const ready = useAuth((s) => s.ready)
+  const classId = useAuth((s) => s.classId)
+  const valid = cacheMatches(cached, { ready, classId })
+  return (lessonId) => (valid ? assignmentFor(assignments, lessonId)?.allowedModes : undefined)
+}

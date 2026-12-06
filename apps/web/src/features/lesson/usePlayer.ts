@@ -25,6 +25,8 @@ import {
   emptyProgress,
   loadSession,
   progressForMode,
+  restoreProgress,
+  virtualForMode,
   type PlayerProgress,
 } from './session'
 import type { BenchContents } from '@/features/rules/reactions'
@@ -63,7 +65,7 @@ export function withManual(
 /**
  * Drop camera matches the group marked as wrong ("Not right"), for example an earphone
  * case read as a clear cup. Only camera sources are dropped: an item the group then
- * confirms by hand, or fills virtually, still counts.
+ * confirms by hand still counts.
  */
 export function withoutRejected(
   lesson: Lesson,
@@ -107,7 +109,7 @@ export function usePlayer(sessionId: string) {
       if (s) {
         sessionRef.current = s
         setSession(s)
-        const restored = { ...emptyProgress(), ...(s.state as PlayerProgress) }
+        const restored = restoreProgress(s.state, s.mode)
         progressRef.current = restored
         setProgress(restored)
       }
@@ -218,16 +220,6 @@ export function usePlayer(sessionId: string) {
     [lesson, log, step, update],
   )
 
-  const fillVirtual = useCallback(
-    (materialId: string) => {
-      // Full Kit counts only real equipment: no virtual stand-ins (P5-10).
-      if (sessionRef.current?.mode === 'full_kit') return
-      log('gap_filled', { materialId, how: 'virtual' }, step?.id)
-      update((p) => ({ ...p, virtual: [...new Set([...p.virtual, materialId])] }))
-    },
-    [log, step, update],
-  )
-
   /**
    * The group confirms it has a material: by hand ("We have it", the Full Kit checklist)
    * or by accepting what the camera saw (`source: 'detected'`).
@@ -319,10 +311,10 @@ export function usePlayer(sessionId: string) {
     [update],
   )
 
-  /** Apply the expected virtual result for this step's regions (mixed reality / Virtual Mode). */
+  /** Apply the expected virtual result for this step's regions (Virtual mode only, P5-13). */
   const applyVirtualResult = useCallback(() => {
     const regions = step?.result?.regions
-    if (!regions || !lesson) return
+    if (!regions || !lesson || sessionRef.current?.mode !== 'virtual') return
     update((p) => {
       const colors = { ...p.colors }
       for (const [region, label] of Object.entries(regions)) {
@@ -340,7 +332,9 @@ export function usePlayer(sessionId: string) {
     (
       readings: Record<string, ColorState & { phRange?: string }>,
       source: 'camera' | 'virtual' = 'camera',
-    ) =>
+    ) => {
+      // Simulated readings belong to Virtual mode only (P5-13).
+      if (source === 'virtual' && sessionRef.current?.mode !== 'virtual') return
       update((p) => ({
         ...p,
         ...applyReadings(
@@ -348,7 +342,8 @@ export function usePlayer(sessionId: string) {
           Object.fromEntries(Object.entries(readings).map(([k, r]) => [k, { ...r, source }])),
           step?.id ?? '',
         ),
-      })),
+      }))
+    },
     [update, step?.id],
   )
 
@@ -391,7 +386,7 @@ export function usePlayer(sessionId: string) {
         lesson,
         withoutRejected(
           lesson,
-          resolveMaterials(lesson, inv, materialById, new Set(p.virtual)),
+          resolveMaterials(lesson, inv, materialById, new Set(virtualForMode(session.mode, p))),
           p.rejected ?? [],
           p.manual,
         ),
@@ -588,7 +583,6 @@ export function usePlayer(sessionId: string) {
       acknowledge,
       setSelfReport,
       predict,
-      fillVirtual,
       confirmManual,
       unconfirmManual,
       finishKitCheck,

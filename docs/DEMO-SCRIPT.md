@@ -22,13 +22,13 @@ The phone screen is mirrored to the projector (screen cast or USB mirroring). Th
 | Time | Segment | What happens | Criteria hit |
 |------|---------|--------------|--------------|
 | 0:00–1:15 | **Hook and problem** | "In PISA 2025 our students scored 373 in science, still far below the OECD's 482; only about a third reached basic proficiency." Then the resource gap: many schools lack labs (PNU 2026 brief), 70% of buildings need major repair (EDCOM 2), and over half of science teachers have no training in the subject. One teacher, 45 students, 8 groups. | Impact |
-| 1:15–2:00 | **Solution in one sentence** | "LAB-ot starts from what students already have. Scan your materials, and it suggests safe experiments, checks your real work, and helps you think." Show the three modes (Improvised, Mixed Reality, Virtual) on one slide. | Originality |
+| 1:15–2:00 | **Solution in one sentence** | "LAB-ot starts from what students already have. Scan your materials, and it suggests safe experiments, checks your real work, and helps you think." Show the three modes (Improvised, Full Kit, Virtual) on one slide. | Originality |
 | 2:00–3:00 | **Live demo 1: Experiment Finder and safety check** | The students sweep the camera over the table: cups, a spoon, a bottle; they tick vinegar, calamansi and red cabbage. The Finder lists *Red cabbage pH* as **Ready now** and the balloon as **Almost** (with a substitute). A bleach bottle sits on the next table: they tick it in the safety check and the app warns that bleach + vinegar makes chlorine gas. | Originality, Impact |
 | 3:00–4:30 | **Live demo 2: Improvised Mode** | They start the lesson. The students place cups on the reference card. AR labels appear ("Cup → beaker"). The materials checklist ticks off. Baking soda is "missing". | Functionality, Technical |
 | 4:30–5:30 | **Predict and safety** | Prediction for calamansi: the student picks pink-red. A safety card appears ("Never taste"). They acknowledge it. | Functionality, Impact |
 | 5:30–6:30 | **Check my step** | Add calamansi, then tap Check → color reading "pink-red, acidic, about pH 2–3" → the prediction is compared with the result. (Stars come at the end: predicting before acting earns the Scientist Star, safe work the Safety Star.) | Technical |
 | 6:30–7:30 | **Mistake and self-correction** | Cup C has too little extract → **Not yet**. The student fixes it → Correct. A self-correction is logged. | Originality (process assessment) |
-| 7:30–8:30 | **Fill the gap** | The student taps "Add virtual baking soda". A virtual cup appears beside the real ones and turns blue-green. | Originality |
+| 7:30–8:30 | **Missing material** | Baking soda is missing: the materials list offers "We have it" and its documented substitutes, clearly labelled. Then switch the same session to Virtual mode: the virtual baking soda turns the cup blue-green. | Originality |
 | 8:30–9:45 | **AI Lab Guide** | The student asks by voice in Filipino: *"Bakit hindi nagbago ang kulay?"* The AI replies with a guiding question about the actual cup. Then a short Taglish chat exchange shown on screen. | Originality, Technical |
 | 9:45–10:30 | **Offline moment** | Turn on airplane mode → the next check still works, and the AI panel shows saved hints. | Technical, Impact |
 | 10:30–11:30 | **Teacher dashboard** | Live grid with Group 3 finished. Process scores by criterion, common mistakes, competency mapping. | Functionality, Impact |
@@ -43,7 +43,7 @@ The phone screen is mirrored to the projector (screen cast or USB mirroring). Th
 - [ ] Backup phone set up the same way
 - [ ] Laptop: dashboard logged in, class created, group joined
 - [ ] Phone stand, good light at the demo table (bring a small LED lamp)
-- [ ] Materials: 5 labelled cups, extract (made that morning), calamansi, vinegar, water, soap solution; baking soda **left out** on purpose for the fill-the-gap moment
+- [ ] Materials: 5 labelled cups, extract (made that morning), calamansi, vinegar, water, soap solution; baking soda **left out** on purpose for the missing-material moment
 - [ ] A **closed, empty** bleach bottle on a side table for the safety-check moment (never opened; never on the demo table)
 - [ ] Printed reference mat (from `/print` or `docs/print/red-cabbage-ph-reference-mat.svg`, at 100% scale) and the kit guide (`/lessons/red-cabbage-ph/kit`)
 - [ ] Challenge Mode ready: the demo group has finished the red-cabbage lesson once, so the bug hunt is unlocked

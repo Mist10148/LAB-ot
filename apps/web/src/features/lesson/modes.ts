@@ -22,3 +22,18 @@ export function availableModes(
 export function switchTargets(current: Mode, available: readonly Mode[]): Mode[] {
   return available.filter((m) => m !== current && m !== 'full_kit')
 }
+
+/**
+ * Whether a step shows the virtual bench (or, in circuit lessons, the circuit board on
+ * its circuit steps). Both belong to Virtual mode only: Full Kit and Improvised never mix
+ * in virtual stand-ins (P5-13).
+ */
+export function showsBench(
+  mode: Mode,
+  step: { bench?: { circuit?: unknown } },
+  steps: readonly { bench?: { circuit?: unknown } }[],
+): boolean {
+  if (mode !== 'virtual') return false
+  const circuitLesson = steps.some((s) => s.bench?.circuit)
+  return circuitLesson ? !!step.bench?.circuit : true
+}

@@ -141,6 +141,16 @@ export const TIMELINE_TYPES: ReadonlySet<LabEvent['type']> = new Set([
   'ai_reported',
 ])
 
+/**
+ * i18n key for a timeline event. `gap_filled` is a documented substitute in Improvised
+ * (P5-12); older sessions also hold virtual fills from before P5-13, shown as such.
+ */
+export function timelineLabelKey(e: Pick<LabEvent, 'type' | 'payload'>): string {
+  if (e.type === 'gap_filled' && e.payload.how === 'substitute')
+    return 'teacher.ev_gap_filled_substitute'
+  return `teacher.ev_${e.type}`
+}
+
 /** A group's process events in time order, without the noisy ones. */
 export function timeline(events: readonly LabEvent[]): LabEvent[] {
   return events.filter((e) => TIMELINE_TYPES.has(e.type)).sort((a, b) => a.clientTs - b.clientTs)

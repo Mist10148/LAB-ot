@@ -8,7 +8,7 @@ import { fetchSessionEvents } from '@/features/classroom/api'
 import { db, type SessionRecord } from '@/lib/db'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
-import { timeline } from './aggregate'
+import { timeline, timelineLabelKey } from './aggregate'
 
 const TONE: Partial<Record<LabEvent['type'], string>> = {
   safety_violation: 'bg-danger',
@@ -101,7 +101,7 @@ export function GroupDetail({ session, live }: { session: SessionRecord; live: b
                   )}
                 />
                 <p className="font-semibold">
-                  {t(`teacher.ev_${e.type}`)}
+                  {t(timelineLabelKey(e))}
                   {e.type === 'check_attempt' && typeof e.payload.result === 'string' && (
                     <span className="ml-1 font-normal text-ink-muted">
                       · {t(`teacher.result_${e.payload.result}`)}
