@@ -54,6 +54,8 @@ export function useCamera() {
         video.playsInline = true
         await video.play().catch(() => undefined)
       }
+      // stop() may have run while play() was pending: the stream is gone, so stay idle (B-150).
+      if (gen !== genRef.current) return false
       setStatus('on')
       return true
     } catch (e) {
