@@ -27,6 +27,8 @@ export interface SandboxAction {
   reaction?: string
   state?: string | null
   nothing?: boolean
+  /** A container added with a balloon on it. */
+  balloon?: boolean
   /** A real-lab report: what the group says it saw. */
   saw?: 'same' | 'different' | 'nothing'
 }
@@ -108,7 +110,7 @@ export function addVessel(
     ...s,
     vessels: { ...s.vessels, [id]: { item, label, ...(balloon ? { balloon: true } : {}) } },
     contents: { ...s.contents, [id]: { contents: {}, state: null, pours: 0 } },
-    log: logged(s, { kind: 'add', id: item }, now),
+    log: logged(s, { kind: 'add', id: item, ...(balloon ? { balloon: true } : {}) }, now),
     nextVessel: s.nextVessel + 1,
   }
 }
