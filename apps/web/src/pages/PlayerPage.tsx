@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, Bot, ChevronLeft, ScanEye } from 'lucide-react'
 import { NotFoundCard } from '@/components/NotFoundCard'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
-import { materialById, materialsFile, tr } from '@/content'
+import { catalogById, hazardsFile, materialById, materialsFile, tr } from '@/content'
 import type { Check } from '@/content/types'
 import { AiTeacherPanel } from '@/features/ai/AiTeacherPanel'
 import { SecondOpinion } from '@/features/ai/SecondOpinion'
@@ -28,6 +28,11 @@ import { StepCard } from '@/features/lesson/components/StepCard'
 import { voiceAllowed } from '@/features/lesson/voice'
 import { usePlayer, withManual, withoutRejected } from '@/features/lesson/usePlayer'
 import { kitStatus, needsKitCheck } from '@/features/lesson/kitGate'
+import {
+  directOnly,
+  substituteOptions,
+  withAcceptedSubstitutes,
+} from '@/features/lesson/substitutes'
 import { availableModes, switchTargets } from '@/features/lesson/modes'
 import { useCapabilities } from '@/lib/capabilities'
 import { cameraCanRuleOut, resolveMaterials } from '@/features/rules/engine'
@@ -157,13 +162,24 @@ export function PlayerPage() {
   const materialStates = useMemo(() => {
     if (!lesson) return {}
     const inv = withManual(lesson, inventory, progress.manual)
-    return withoutRejected(
+    return withAcceptedSubstitutes(
       lesson,
-      resolveMaterials(lesson, inv, materialById, new Set(progress.virtual)),
-      progress.rejected ?? [],
-      progress.manual,
+      withoutRejected(
+        lesson,
+        resolveMaterials(lesson, inv, materialById, new Set(progress.virtual)),
+        progress.rejected ?? [],
+        progress.manual,
+      ),
+      progress.substitutes,
     )
-  }, [lesson, inventory, progress.manual, progress.virtual, progress.rejected])
+  }, [
+    lesson,
+    inventory,
+    progress.manual,
+    progress.virtual,
+    progress.rejected,
+    progress.substitutes,
+  ])
 
   // The virtual bench: the lesson's setup (or one derived from it), its colour table,
   // and what the bench holds now (saved with the session, P8-30).
@@ -220,11 +236,18 @@ export function PlayerPage() {
   if (!lesson || !step || !session) return <NotFoundCard message={t('errors.sessionNotFound')} />
 
   if (kitGate) {
-    // Camera matches are suggestions; only the group's confirmations count (P5-10).
+    // Camera matches are suggestions for the original items only (never a substitute or a
+    // rejected guess); only the group's confirmations count (P5-10, P5-12).
+    const improvised = mode === 'improvised'
     const kit = kitStatus(
       lesson,
       progress.manual,
-      resolveMaterials(lesson, inventory, materialById, new Set()),
+      withoutRejected(
+        lesson,
+        resolveMaterials(lesson, inventory, directOnly(materialById), new Set()),
+        progress.rejected ?? [],
+      ),
+      improvised ? progress.substitutes : {},
     )
     const allowedModes = availableModes(lesson, {
       camera: deviceCamera,
@@ -269,6 +292,20 @@ export function PlayerPage() {
             onSwitch={(m) => {
               if (actions.switchMode(m, allowedModes)) setKitScan(false)
             }}
+            variant={improvised ? 'improvised' : 'full_kit'}
+            substitutesFor={
+              improvised
+                ? (id) =>
+                    substituteOptions(lesson, id, {
+                      materials: materialById,
+                      catalog: catalogById,
+                      hazards: hazardsFile,
+                    })
+                : undefined
+            }
+            onReject={actions.rejectDetection}
+            onAcceptSubstitute={actions.acceptSubstitute}
+            onClearSubstitute={actions.clearSubstitute}
           />
         </div>
       </div>
@@ -506,6 +543,12 @@ export function PlayerPage() {
               onHaveIt={actions.confirmManual}
               onVirtual={mode === 'full_kit' ? undefined : actions.fillVirtual}
               onNotRight={actions.rejectDetection}
+              substituteNames={Object.fromEntries(
+                Object.entries(progress.substitutes ?? {}).map(([id, sub]) => [
+                  id,
+                  tr(materialById.get(sub)?.name, locale),
+                ]),
+              )}
             />
           )}
         </div>

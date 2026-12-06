@@ -293,7 +293,8 @@ Every lesson is written once. The mode decides **where the materials come from**
 
 Students can **combine real and virtual materials** in one experiment.
 
-- When a required material is not detected (Improvised; Full Kit checks the kit before starting instead, P5-10), the app offers three choices:
+- Before an Improvised lesson starts, the group lists what it has (checklist, camera scan optional) and may cover a missing required item only with a documented substitute for that lesson, which stays labelled as a substitute; an item with no documented substitute must be found, or the group moves to Virtual when allowed (P5-12). Full Kit checks the kit before starting (P5-10).
+- When a required material is not detected during the steps, the app offers three choices:
   1. **Use a substitute.** The app suggests safe household alternatives from the lesson's substitution list.
   2. **Add a virtual one.** A 3D model of the material appears next to the real setup, anchored to the table (WebXR), or shown in a plain 3D view (a printed marker mat is planned, §11.2.1).
   3. **Skip with explanation.** Allowed only for optional materials. The app shows the expected result as a short animation.

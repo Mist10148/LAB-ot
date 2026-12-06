@@ -1,6 +1,15 @@
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Camera, CameraOff, CheckCircle2, ClipboardCheck, Play } from 'lucide-react'
+import {
+  Camera,
+  CameraOff,
+  CheckCircle2,
+  ClipboardCheck,
+  Play,
+  Repeat,
+  ShieldAlert,
+  Undo2,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { materialById, tr } from '@/content'
@@ -8,11 +17,14 @@ import type { Lesson, Mode } from '@/content/types'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 import { seenEnough, type KitStatus } from '../kitGate'
+import type { SubstituteOption } from '../substitutes'
 
 /**
- * Full Kit materials check (P5-10), shown before the first step. The group ticks each
- * required item, or accepts what the camera saw; a camera scan is optional. It is a
- * preparation aid for the group and supports the teacher's plan for the lesson.
+ * Preparation check shown before the first step: Full Kit (P5-10) and Improvised (P5-12).
+ * The group ticks each required item, or accepts what the camera saw (a scan is optional
+ * and its guesses can be rejected). In Improvised, a missing item can be covered by a
+ * documented substitute the group accepts. It is a preparation aid for the group and
+ * supports the teacher's plan for the lesson.
  */
 export function KitCheck({
   lesson,
@@ -26,6 +38,11 @@ export function KitCheck({
   onStopScan,
   onStart,
   onSwitch,
+  variant = 'full_kit',
+  substitutesFor,
+  onReject,
+  onAcceptSubstitute,
+  onClearSubstitute,
 }: {
   lesson: Lesson
   status: KitStatus
@@ -41,10 +58,19 @@ export function KitCheck({
   onStart: () => void
   /** Continue this session in another mode, keeping its progress (P5-11). */
   onSwitch: (mode: Mode) => void
+  /** Which mode's preparation this is (wording, and substitutes in Improvised). */
+  variant?: 'full_kit' | 'improvised'
+  /** Documented substitutes for a lesson material (Improvised only). */
+  substitutesFor?: (id: string) => SubstituteOption[]
+  /** The camera's suggestion is wrong ("Not right"). */
+  onReject?: (id: string) => void
+  onAcceptSubstitute?: (id: string, substituteId: string) => void
+  onClearSubstitute?: (id: string) => void
 }) {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
   const nameOf = (id: string) => tr(lesson.materials.find((m) => m.id === id)?.name, locale)
+  const improvised = variant === 'improvised'
   const required = status.items.filter((i) => i.required)
   const optional = status.items.filter((i) => !i.required)
 
@@ -58,7 +84,7 @@ export function KitCheck({
         key={i.id}
         className={cn(
           'space-y-1.5 rounded-xl border p-2.5',
-          i.confirmed
+          i.covered
             ? 'border-green-200 bg-green-50 dark:bg-green-950/40'
             : i.required
               ? 'border-amber-200 bg-amber-50 dark:bg-amber-950/40'
@@ -91,7 +117,22 @@ export function KitCheck({
                 <span className="sr-only">: {name}</span>
               </Button>
             )}
+            {onReject && (
+              <Button size="sm" variant="ghost" onClick={() => onReject(i.id)}>
+                <Undo2 className="size-4" aria-hidden /> {t('player.notRight')}
+                <span className="sr-only">: {name}</span>
+              </Button>
+            )}
           </div>
+        )}
+        {improvised && i.required && !i.confirmed && substitutesFor && (
+          <SubstitutePicker
+            item={i}
+            name={name}
+            options={substitutesFor(i.id)}
+            onAccept={(sub) => onAcceptSubstitute?.(i.id, sub)}
+            onClear={() => onClearSubstitute?.(i.id)}
+          />
         )}
       </li>
     )
@@ -101,9 +142,10 @@ export function KitCheck({
     <Card className="space-y-4">
       <div className="space-y-1">
         <h2 className="flex items-center gap-2 text-lg font-bold">
-          <ClipboardCheck className="size-5 text-accent-ink" aria-hidden /> {t('kitCheck.title')}
+          <ClipboardCheck className="size-5 text-accent-ink" aria-hidden />{' '}
+          {t(improvised ? 'prepCheck.title' : 'kitCheck.title')}
         </h2>
-        <p>{t('kitCheck.intro')}</p>
+        <p>{t(improvised ? 'prepCheck.intro' : 'kitCheck.intro')}</p>
         <p className="text-sm text-ink-muted">{t('kitCheck.aid')}</p>
       </div>
 
@@ -156,7 +198,9 @@ export function KitCheck({
                 </li>
               ))}
             </ul>
-            <p className="text-sm">{t('kitCheck.missingHelp')}</p>
+            <p className="text-sm">
+              {t(improvised ? 'prepCheck.missingHelp' : 'kitCheck.missingHelp')}
+            </p>
           </>
         )}
       </div>
@@ -194,5 +238,86 @@ export function KitCheck({
         <Play className="size-5" aria-hidden /> {t('kitCheck.start')}
       </Button>
     </Card>
+  )
+}
+
+/** Documented substitutes for one missing material, clearly marked as substitutes. */
+function SubstitutePicker({
+  item,
+  name,
+  options,
+  onAccept,
+  onClear,
+}: {
+  item: KitStatus['items'][number]
+  name: string
+  options: SubstituteOption[]
+  onAccept: (substituteId: string) => void
+  onClear: () => void
+}) {
+  const { t } = useTranslation()
+  const locale = useSettings((s) => s.locale)
+  const chosen = options.find((o) => o.id === item.substitute)
+  if (chosen)
+    return (
+      <div className="space-y-1 pl-7 text-sm">
+        <p className="font-semibold">
+          <Repeat className="mr-1 inline size-4" aria-hidden />
+          {t('prepCheck.usingSubstitute', {
+            sub: tr(chosen.name, locale),
+            item: name,
+            n: item.quantity,
+          })}
+        </p>
+        {chosen.safety && (
+          <p className="flex items-start gap-1">
+            <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+            {t('prepCheck.safety', { note: tr(chosen.safety, locale) })}
+          </p>
+        )}
+        <Button size="sm" variant="ghost" onClick={onClear}>
+          <Undo2 className="size-4" aria-hidden /> {t('prepCheck.undoSubstitute')}
+          <span className="sr-only">: {tr(chosen.name, locale)}</span>
+        </Button>
+      </div>
+    )
+  if (!options.length)
+    return (
+      <p className="pl-7 text-sm font-semibold" data-no-substitute>
+        {t('prepCheck.noSubstitute', { item: name })}
+      </p>
+    )
+  return (
+    <div className="space-y-2 pl-7 text-sm">
+      <p className="font-semibold">{t('prepCheck.substitutesTitle', { item: name })}</p>
+      <ul className="space-y-2">
+        {options.map((o) => (
+          <li key={o.id} className="space-y-1 rounded-lg bg-surface p-2">
+            <p>
+              <span aria-hidden>{o.icon} </span>
+              <span className="font-semibold">{tr(o.name, locale)}</span>{' '}
+              <span className="rounded bg-surface-2 px-1.5 text-xs">
+                {t('prepCheck.substituteTag')}
+              </span>
+            </p>
+            <p className="text-ink-muted">
+              {t('prepCheck.role', { item: name, n: item.quantity })}{' '}
+              {t(o.quality >= 1 ? 'prepCheck.qualityExact' : 'prepCheck.qualityGood')}
+            </p>
+            {o.safety ? (
+              <p className="flex items-start gap-1">
+                <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+                {t('prepCheck.safety', { note: tr(o.safety, locale) })}
+              </p>
+            ) : (
+              <p className="text-ink-muted">{t('prepCheck.safetyLesson')}</p>
+            )}
+            <Button size="sm" variant="outline" onClick={() => onAccept(o.id)}>
+              {t('prepCheck.useSubstitute', { sub: tr(o.name, locale) })}
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }

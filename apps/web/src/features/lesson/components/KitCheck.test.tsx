@@ -3,9 +3,10 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import '@/i18n'
-import { getLesson } from '@/content'
+import { catalogById, getLesson, hazardsFile, materialById } from '@/content'
 import type { Mode } from '@/content/types'
 import { kitStatus } from '../kitGate'
+import { substituteOptions } from '../substitutes'
 import { KitCheck } from './KitCheck'
 import { MaterialsPanel } from './MaterialsPanel'
 
@@ -127,5 +128,86 @@ describe('MaterialsPanel in Full Kit', () => {
     )
     expect(screen.getAllByRole('button', { name: 'We have it' })).toHaveLength(2)
     expect(screen.queryByRole('button', { name: /Add virtual/ })).not.toBeInTheDocument()
+  })
+})
+
+describe('KitCheck in Improvised', () => {
+  const data = { materials: materialById, catalog: catalogById, hazards: hazardsFile }
+  function renderPrep(
+    substitutes: Record<string, string> = {},
+    camera = {},
+    otherModes: Mode[] = [],
+  ) {
+    const h = {
+      onAcceptSubstitute: vi.fn(),
+      onClearSubstitute: vi.fn(),
+      onReject: vi.fn(),
+      onSwitch: vi.fn(),
+    }
+    render(
+      <MemoryRouter>
+        <KitCheck
+          lesson={lesson}
+          status={kitStatus(lesson, [], camera, substitutes)}
+          scanning={false}
+          cameraAvailable
+          otherModes={otherModes}
+          onToggle={() => {}}
+          onAcceptSeen={() => {}}
+          onScan={() => {}}
+          onStopScan={() => {}}
+          onStart={() => {}}
+          variant="improvised"
+          substitutesFor={(id) => substituteOptions(lesson, id, data)}
+          {...h}
+        />
+      </MemoryRouter>,
+    )
+    return h
+  }
+
+  it('asks what the group has and offers documented substitutes with their role', () => {
+    const h = renderPrep()
+    expect(screen.getByRole('heading', { name: 'What does your group have?' })).toBeInTheDocument()
+    expect(
+      screen.getByText(/No Two clear cups.*Substitutes this lesson allows/),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Plastic bottle')).toBeInTheDocument()
+    expect(screen.getAllByText('Substitute').length).toBeGreaterThan(0)
+    expect(screen.getByText(/Used as: Two clear cups.*\(×2\)\./)).toBeInTheDocument()
+    expect(screen.getAllByText(/Follow the lesson’s safety notes/).length).toBeGreaterThan(0)
+    fireEvent.click(screen.getByRole('button', { name: 'Use Plastic bottle instead' }))
+    expect(h.onAcceptSubstitute).toHaveBeenCalledWith('cups', 'bottle')
+  })
+
+  it('says plainly when a material has no approved substitute', () => {
+    renderPrep()
+    expect(
+      screen.getByText(
+        'Clean sand (1 teaspoon) has no approved substitute for this lesson. Your group needs the item itself to start.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Start the lesson' })).toBeDisabled()
+  })
+
+  it('shows an accepted substitute as a substitute, with undo', () => {
+    const h = renderPrep({ cups: 'bottle' })
+    expect(
+      screen.getByText(/Using Plastic bottle as a substitute for Two clear cups.*\(×2\)\./),
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Don’t use this substitute/ }))
+    expect(h.onClearSubstitute).toHaveBeenCalledWith('cups')
+  })
+
+  it('lets the group reject a wrong camera guess', () => {
+    const h = renderPrep({}, { salt: { count: 1, source: 'detected' } })
+    expect(screen.getByText('The camera sees 1.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Not right.*Table salt/ }))
+    expect(h.onReject).toHaveBeenCalledWith('salt')
+  })
+
+  it('offers Virtual only when it is given as an allowed mode', () => {
+    renderPrep({}, {}, ['virtual'])
+    expect(screen.getByRole('button', { name: 'Switch to Virtual' })).toBeInTheDocument()
   })
 })

@@ -85,3 +85,15 @@ export async function contrast(page: Page) {
   })
   expect(violations).toEqual([])
 }
+
+/**
+ * Pass the preparation check of a Full Kit or Improvised lesson (P5-10, P5-12) by ticking
+ * every item on the checklist, as a group that has everything would.
+ */
+export async function completePrep(page: Page) {
+  const start = page.getByRole('button', { name: 'Start the lesson' })
+  await expect(start).toBeVisible()
+  for (const box of await page.locator('main input[type="checkbox"]').all())
+    if (!(await box.isChecked())) await box.check()
+  await start.click()
+}

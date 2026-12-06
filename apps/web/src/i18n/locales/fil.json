@@ -89,7 +89,7 @@
     "mode_full_kit": "Kumpletong Kit",
     "mode_full_kit_desc": "May lab equipment kami para sa aralin. Susuriin muna namin ang kit bago magsimula.",
     "mode_improvised": "Gawang-bahay",
-    "mode_improvised_desc": "Gagamit kami ng baso, kutsara, at gamit sa kusina.",
+    "mode_improvised_desc": "Gumagamit kami ng baso, kutsara at gamit sa kusina. Ililista muna namin ang mayroon kami.",
     "mode_virtual": "Virtual",
     "mode_virtual_desc": "Wala kaming materyales. Gawin sa screen o sa AR.",
     "start": "Simulan",
@@ -124,6 +124,22 @@
     "noOtherMode": "Walang ibang mode na magagamit para sa araling ito rito.",
     "noOtherModeHelp": "Ipunin ang mga kulang na item at lagyan ng tsek, o tanungin ang inyong guro tungkol sa plano para sa araling ito. Nakalista sa kit guide ang kailangan ng aralin.",
     "kitGuide": "Buksan ang kit guide"
+  },
+  "prepCheck": {
+    "title": "Ano ang mayroon ang grupo ninyo?",
+    "intro": "Ginagamit ng Improvised ang ligtas na gamit sa bahay. Bago magsimula ang mga hakbang, lagyan ng tsek ang mayroon ang grupo, sa bilang na nakasaad. Para sa kulang na item, puwedeng gamitin ang isa sa mga pamalit na pinapayagan ng araling ito.",
+    "missingHelp": "Kung nasa mesa ninyo ang isang item pero hindi ito nakita ng camera o kulang ang bilang, kayo mismo ang maglagay ng tsek. Kung wala, pumili ng isa sa mga nakalistang pamalit. Hindi bilang ang hula ng camera hangga’t hindi ito kinukumpirma ng grupo.",
+    "substitutesTitle": "Walang {{item}}? Mga pamalit na pinapayagan ng araling ito:",
+    "substituteTag": "Pamalit",
+    "role": "Gagamitin bilang: {{item}} (×{{n}}).",
+    "qualityExact": "Pareho ang gamit.",
+    "qualityGood": "Mahusay para sa hakbang na ito.",
+    "safetyLesson": "Walang dagdag na paalala sa kaligtasan para sa pamalit na ito. Sundin ang mga paalala sa kaligtasan ng aralin.",
+    "safety": "Kaligtasan: {{note}}",
+    "useSubstitute": "Gamitin ang {{sub}}",
+    "usingSubstitute": "Ginagamit ang {{sub}} bilang pamalit sa {{item}} (×{{n}}).",
+    "undoSubstitute": "Huwag gamitin ang pamalit na ito",
+    "noSubstitute": "Walang aprubadong pamalit ang {{item}} para sa araling ito. Kailangan ng grupo ang mismong item para makapagsimula."
   },
   "stage": {
     "prepare": "Maghanda",
@@ -238,7 +254,8 @@
     "matLost": "Itutok muli ang camera sa naka-print na mat.",
     "matOff": "Inilagay nang manu-mano: i-drag, i-pinch at i-twist para ilipat ang setup.",
     "matPlaceByHand": "Ilagay nang manu-mano",
-    "matUse": "Gamitin ang naka-print na mat"
+    "matUse": "Gamitin ang naka-print na mat",
+    "substituteTag": "Pamalit: {{name}}"
   },
   "summary": {
     "title": "Tapos ang aralin!",

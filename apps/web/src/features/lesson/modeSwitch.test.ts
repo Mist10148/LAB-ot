@@ -22,13 +22,21 @@ const midLesson = (): PlayerProgress => ({
 })
 
 describe('progressForMode', () => {
-  it('keeps everything the group did when moving to Improvised, and drops the kit check', () => {
+  it('keeps everything the group did when moving to Improvised, with its check still pending', () => {
     const before = midLesson()
     const after = progressForMode(lesson, before, 'improvised')
-    const { kitReady: _k, ...rest } = before
-    expect(after).toEqual(rest)
-    expect(needsKitCheck('improvised', after)).toBe(false)
-    expect(before.kitReady).toBe(false) // input untouched
+    expect(after).toEqual(before)
+    expect(after).not.toBe(before)
+    expect(needsKitCheck('improvised', after)).toBe(true)
+  })
+
+  it('never asks again for a check that was already done', () => {
+    const done = { ...midLesson(), kitReady: true }
+    expect(needsKitCheck('improvised', progressForMode(lesson, done, 'improvised'))).toBe(false)
+  })
+
+  it('drops the check when moving to Virtual', () => {
+    expect(progressForMode(lesson, midLesson(), 'virtual').kitReady).toBeUndefined()
   })
 
   it('fills every material virtually when moving to Virtual, keeping the rest', () => {
@@ -61,6 +69,20 @@ describe('switchTargets', () => {
     expect(switchTargets('full_kit', availableModes(noVirtual, { camera: true }))).toEqual([
       'improvised',
     ])
+  })
+
+  it('offers Improvised only Virtual, and only when lesson and teacher allow it', () => {
+    expect(switchTargets('improvised', availableModes(lesson, { camera: true }))).toEqual([
+      'virtual',
+    ])
+    expect(
+      switchTargets(
+        'improvised',
+        availableModes(lesson, { camera: true, allowed: ['improvised'] }),
+      ),
+    ).toEqual([])
+    const noVirtual = getLesson('separating-mixtures')!
+    expect(switchTargets('improvised', availableModes(noVirtual, { camera: true }))).toEqual([])
   })
 
   it('has nothing to offer when the teacher allows only Full Kit', () => {

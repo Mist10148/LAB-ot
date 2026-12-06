@@ -1,7 +1,7 @@
 // More journeys (P8-06): the Finder with hand-ticked
 // materials leading to a lesson, the mini-games, the Lab Almanac and a new lesson.
 import { expect, test } from '@playwright/test'
-import { contrast, noHorizontalScroll, open, trackErrors } from './helpers'
+import { completePrep, contrast, noHorizontalScroll, open, trackErrors } from './helpers'
 
 trackErrors()
 
@@ -60,6 +60,10 @@ test('a new lesson starts in Improvised mode', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await page.getByRole('button', { name: 'Start' }).click()
   await expect(page).toHaveURL(/\/play\//)
+  // Improvised asks what the group has first (P5-12).
+  await expect(page.getByRole('heading', { name: 'What does your group have?' })).toBeVisible()
+  await noHorizontalScroll(page)
+  await completePrep(page)
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await noHorizontalScroll(page)
 })

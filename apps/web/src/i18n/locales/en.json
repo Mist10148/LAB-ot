@@ -89,7 +89,7 @@
     "mode_full_kit": "Full Kit",
     "mode_full_kit_desc": "We have the lesson’s lab equipment. We check the kit before we start.",
     "mode_improvised": "Improvised",
-    "mode_improvised_desc": "We use cups, spoons, and kitchen items.",
+    "mode_improvised_desc": "We use cups, spoons and kitchen items. We list what we have first.",
     "mode_virtual": "Virtual",
     "mode_virtual_desc": "We have no materials. Do it on screen or in AR.",
     "start": "Start",
@@ -124,6 +124,22 @@
     "noOtherMode": "There is no other mode you can use for this lesson here.",
     "noOtherModeHelp": "Gather the missing items and tick them, or ask your teacher about the plan for this lesson. The kit guide lists what the lesson needs.",
     "kitGuide": "Open the kit guide"
+  },
+  "prepCheck": {
+    "title": "What does your group have?",
+    "intro": "Improvised uses safe household items. Before the steps start, tick what your group has, in the amount shown. For a missing item, you can use one of the substitutes this lesson allows.",
+    "missingHelp": "If an item is on your table but the camera missed it or counted too few, tick it yourself. Otherwise, choose one of the listed substitutes. A camera guess does not count until your group confirms it.",
+    "substitutesTitle": "No {{item}}? Substitutes this lesson allows:",
+    "substituteTag": "Substitute",
+    "role": "Used as: {{item}} (×{{n}}).",
+    "qualityExact": "Works the same.",
+    "qualityGood": "Works well for this step.",
+    "safetyLesson": "No extra safety note for this substitute. Follow the lesson’s safety notes.",
+    "safety": "Safety: {{note}}",
+    "useSubstitute": "Use {{sub}} instead",
+    "usingSubstitute": "Using {{sub}} as a substitute for {{item}} (×{{n}}).",
+    "undoSubstitute": "Don’t use this substitute",
+    "noSubstitute": "{{item}} has no approved substitute for this lesson. Your group needs the item itself to start."
   },
   "stage": {
     "prepare": "Prepare",
@@ -238,7 +254,8 @@
     "matLost": "Point the camera at the printed mat again.",
     "matOff": "Placed by hand: drag, pinch and twist to move the setup.",
     "matPlaceByHand": "Place by hand",
-    "matUse": "Use the printed mat"
+    "matUse": "Use the printed mat",
+    "substituteTag": "Substitute: {{name}}"
   },
   "summary": {
     "title": "Lesson complete!",

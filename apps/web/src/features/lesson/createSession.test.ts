@@ -25,17 +25,19 @@ describe('createSession and the Full Kit check', () => {
     expect(needsKitCheck(s.mode, progressOf(s))).toBe(true)
   })
 
-  it('leaves Improvised and Virtual sessions without the check', async () => {
+  it('starts Improvised with its own preparation check, and Virtual without one', async () => {
     const imp = await createSession(lesson, 'improvised', owner)
     const vir = await createSession(lesson, 'virtual', owner)
-    expect(needsKitCheck(imp.mode, progressOf(imp))).toBe(false)
+    expect(needsKitCheck(imp.mode, progressOf(imp))).toBe(true)
+    expect(progressOf(imp).virtual).toEqual([])
     expect(needsKitCheck(vir.mode, progressOf(vir))).toBe(false)
     expect(progressOf(vir).virtual.length).toBe(lesson.materials.length)
   })
 
-  it('keeps Full Kit sessions saved before the check loading as before', () => {
+  it('keeps Full Kit and Improvised sessions saved before the check loading as before', () => {
     const restored = { ...emptyProgress(), ...{ stepIndex: 3, manual: [] } }
     expect(needsKitCheck('full_kit', restored)).toBe(false)
+    expect(needsKitCheck('improvised', restored)).toBe(false)
     expect(needsKitCheck('full_kit', { ...restored, kitReady: true })).toBe(false)
   })
 })

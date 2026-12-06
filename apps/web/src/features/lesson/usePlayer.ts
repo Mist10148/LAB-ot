@@ -18,6 +18,7 @@ import {
 } from '@/features/rules/engine'
 import { db, recordEvent, saveSession, type SessionRecord } from '@/lib/db'
 import { kitStatus } from './kitGate'
+import { withAcceptedSubstitutes } from './substitutes'
 import { switchTargets } from './modes'
 import {
   applyReadings,
@@ -268,10 +269,42 @@ export function usePlayer(sessionId: string) {
     [lesson, update],
   )
 
-  /** Finish the Full Kit materials check; refused while a required material is unconfirmed. */
+  /**
+   * Improvised (P5-12): the group accepts a documented substitute for a material it does
+   * not have. Only ids offered by `substituteOptions` reach here.
+   */
+  const acceptSubstitute = useCallback(
+    (materialId: string, substituteId: string) => {
+      if (sessionRef.current?.mode !== 'improvised') return
+      log('gap_filled', { materialId, how: 'substitute', substituteId }, step?.id)
+      update((p) => ({
+        ...p,
+        substitutes: { ...(p.substitutes ?? {}), [materialId]: substituteId },
+      }))
+    },
+    [log, step, update],
+  )
+
+  /** Undo an accepted substitute during preparation. */
+  const clearSubstitute = useCallback(
+    (materialId: string) => {
+      update((p) => {
+        const { [materialId]: _gone, ...rest } = p.substitutes ?? {}
+        return { ...p, substitutes: rest }
+      })
+    },
+    [update],
+  )
+
+  /**
+   * Finish the preparation check (Full Kit or Improvised); refused while a required
+   * material is neither confirmed nor, in Improvised, covered by an accepted substitute.
+   */
   const finishKitCheck = useCallback((): boolean => {
-    if (!lesson || !kitStatus(lesson, progressRef.current.manual).ready) return false
-    update((p) => ({ ...p, kitReady: true }))
+    const p = progressRef.current
+    const subs = sessionRef.current?.mode === 'improvised' ? p.substitutes : undefined
+    if (!lesson || !kitStatus(lesson, p.manual, {}, subs).ready) return false
+    update((q) => ({ ...q, kitReady: true }))
     return true
   }, [lesson, update])
 
@@ -354,11 +387,15 @@ export function usePlayer(sessionId: string) {
       if (!lesson || !step || !session) return null
       const p = progressRef.current
       const inv = withManual(lesson, inputs.inventory, p.manual)
-      const materials = withoutRejected(
+      const materials = withAcceptedSubstitutes(
         lesson,
-        resolveMaterials(lesson, inv, materialById, new Set(p.virtual)),
-        p.rejected ?? [],
-        p.manual,
+        withoutRejected(
+          lesson,
+          resolveMaterials(lesson, inv, materialById, new Set(p.virtual)),
+          p.rejected ?? [],
+          p.manual,
+        ),
+        p.substitutes,
       )
       // Fresh camera readings replace the old ones; remember what they replaced so
       // color_changed checks compare against the right reading.
@@ -555,6 +592,8 @@ export function usePlayer(sessionId: string) {
       confirmManual,
       unconfirmManual,
       finishKitCheck,
+      acceptSubstitute,
+      clearSubstitute,
       switchMode,
       rejectDetection,
       applyVirtualResult,

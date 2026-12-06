@@ -1,7 +1,7 @@
 // P5-10: Full Kit checks the kit before the guided lesson, by checklist alone, and never
 // offers virtual stand-ins. The camera is not started unless the group asks for a scan.
 import { expect, test } from '@playwright/test'
-import { open, trackErrors } from './helpers'
+import { completePrep, open, trackErrors } from './helpers'
 
 trackErrors()
 
@@ -63,9 +63,10 @@ test('Full Kit: switching to Improvised keeps the same session and its progress'
   )
   await page.getByRole('button', { name: 'Switch to Improvised' }).click()
 
-  // Same session, first step, no restart.
-  await expect(page.getByRole('heading', { name: 'Set up your cups and cloth' })).toBeVisible()
+  // Same session, no restart: Improvised asks what the group has, with the sand still ticked.
+  await expect(page.getByRole('heading', { name: 'What does your group have?' })).toBeVisible()
   expect(page.url()).toBe(url)
+  await expect(page.getByRole('checkbox', { name: /Clean sand/ })).toBeChecked()
   const db = await page.evaluate(
     () =>
       new Promise<{ sessions: { mode: string; state: { manual: string[] } }[]; starts: number }>(
@@ -90,7 +91,38 @@ test('Full Kit: switching to Improvised keeps the same session and its progress'
   expect(db.sessions[0].mode).toBe('improvised')
   expect(db.sessions[0].state.manual).toContain('sand')
   expect(db.starts).toBe(1)
-  // Improvised keeps its own options for missing items; the confirmed sand still counts.
+  await completePrep(page)
+  await expect(page.getByRole('heading', { name: 'Set up your cups and cloth' })).toBeVisible()
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Set up your cups and cloth' })).toBeVisible()
+})
+
+test('Improvised: substitutes come only from the lesson data and stay labelled', async ({
+  page,
+}) => {
+  await open(page, '/lessons/separating-mixtures')
+  await page.getByRole('radio', { name: /Improvised/ }).click()
+  await page.getByRole('button', { name: 'Start' }).click()
+  await expect(page.getByRole('heading', { name: 'What does your group have?' })).toBeVisible()
+  const start = page.getByRole('button', { name: 'Start the lesson' })
+
+  // Sand has no documented substitute: the group needs the item itself.
+  await expect(
+    page.getByText(/Clean sand.*has no approved substitute for this lesson/),
+  ).toBeVisible()
+  // Cups can be replaced by a plastic bottle, which the data rates as good.
+  await page.getByRole('button', { name: 'Use Plastic bottle instead' }).click()
+  await expect(
+    page.getByText(/Using Plastic bottle as a substitute for Two clear cups/),
+  ).toBeVisible()
+  for (const name of [/Table salt/, /Clean water/, /cotton cloth/])
+    await page.getByRole('checkbox', { name }).check()
+  await expect(start).toBeDisabled() // sand is still missing
+  await page.getByRole('checkbox', { name: /Clean sand/ }).check()
+  await start.click()
+
+  await expect(page.getByRole('heading', { name: 'Set up your cups and cloth' })).toBeVisible()
+  await expect(page.getByText('Substitute: Plastic bottle')).toBeVisible()
+  // Everything this step needs is covered, so nothing is offered virtually.
+  await expect(page.getByRole('button', { name: /Add virtual/ })).toHaveCount(0)
 })

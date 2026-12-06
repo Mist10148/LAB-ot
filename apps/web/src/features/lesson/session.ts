@@ -41,6 +41,11 @@ export interface PlayerProgress {
    * check existed, which start as before.
    */
   kitReady?: boolean
+  /**
+   * Improvised (P5-12): lesson material id -> documented substitute material id the group
+   * accepted for it during preparation. Absent in older sessions.
+   */
+  substitutes?: Record<string, string>
   hintsUsed: Record<string, number>
   /** Offline hints shown per `${stepId}:${checkId}` so each issue has its own ladder. */
   issueHints: Record<string, number>
@@ -102,7 +107,7 @@ export function applyReadings(
  * Progress after the group switches an open session to another mode (P5-11). Everything
  * the group did is kept (step, confirmations, rejected camera matches, safety
  * acknowledgements, predictions, observations, bench). Virtual fills every lesson
- * material, as a new Virtual session does; leaving Full Kit drops its kit check.
+ * material, as a new Virtual session does, and needs no preparation check.
  */
 export function progressForMode(
   lesson: Pick<Lesson, 'materials'>,
@@ -112,7 +117,9 @@ export function progressForMode(
   const next: PlayerProgress = { ...p }
   if (mode === 'virtual')
     next.virtual = [...new Set([...p.virtual, ...lesson.materials.map((m) => m.id)])]
-  if (mode !== 'full_kit') delete next.kitReady
+  // A pending check carries over to Improvised, which has its own preparation (P5-12);
+  // Virtual needs none. A check already done is never asked again.
+  if (mode === 'virtual') delete next.kitReady
   return next
 }
 
@@ -130,8 +137,9 @@ export async function createSession(
   const now = Date.now()
   const progress = emptyProgress()
   if (mode === 'virtual') progress.virtual = lesson.materials.map((m) => m.id)
-  // Full Kit starts with the materials check; nothing is filled virtually (P5-10).
-  if (mode === 'full_kit') progress.kitReady = false
+  // Full Kit and Improvised start with the materials check; nothing is filled
+  // virtually (P5-10, P5-12).
+  if (mode === 'full_kit' || mode === 'improvised') progress.kitReady = false
   const session: SessionRecord = {
     id: newId(),
     lessonId: lesson.id,

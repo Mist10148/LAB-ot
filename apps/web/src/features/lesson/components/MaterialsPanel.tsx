@@ -18,6 +18,7 @@ export function MaterialsPanel({
   onHaveIt,
   onVirtual,
   onNotRight,
+  substituteNames = {},
 }: {
   lesson: Lesson
   materialIds: string[]
@@ -27,6 +28,8 @@ export function MaterialsPanel({
   onVirtual?: (id: string) => void
   /** The camera matched the wrong object: stop counting it (the group can still vouch by hand). */
   onNotRight?: (id: string) => void
+  /** Accepted substitutes (P5-12): lesson material id -> substitute name, shown as a tag. */
+  substituteNames?: Readonly<Record<string, string>>
 }) {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
@@ -62,6 +65,11 @@ export function MaterialsPanel({
               </span>
               <span className="flex-1 font-semibold">
                 {name}
+                {st.source === 'substitute' && substituteNames[id] && (
+                  <span className="ml-1.5 rounded bg-amber-100 px-1.5 text-xs text-amber-900">
+                    {t('player.substituteTag', { name: substituteNames[id] })}
+                  </span>
+                )}
                 {st.source === 'virtual' && (
                   <span className="ml-1.5 rounded bg-sky-100 px-1.5 text-xs text-sky-800">
                     {t('player.virtualTag')}
@@ -71,7 +79,7 @@ export function MaterialsPanel({
               {ok ? (
                 <>
                   <Check className="size-5 text-ok" aria-label={t('player.found')} />
-                  {short && onNotRight && (
+                  {short && onNotRight && !substituteNames[id] && (
                     <Button size="sm" variant="ghost" onClick={() => onNotRight(id)}>
                       <Undo2 className="size-4" aria-hidden />
                       {t('player.notRight')}
