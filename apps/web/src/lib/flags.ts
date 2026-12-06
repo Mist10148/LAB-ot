@@ -16,7 +16,7 @@ export const flags = {
   lessonBuilder: on(import.meta.env.VITE_FEATURE_LESSON_BUILDER, true),
   /** Paper Mode preview: printable lab setup sheet and page scan (P7-02, P7-03). Unfinished, so off by default. */
   paperMode: on(import.meta.env.VITE_FEATURE_PAPER_MODE, false),
-  /** Real rigid-body physics on capable devices (P8-49–62). Off: Quirky motion everywhere and
-   *  no physics engine is ever downloaded. */
-  physics: on(import.meta.env.VITE_FEATURE_PHYSICS, false),
+  /** Real rigid-body physics on capable devices (P8-49–62), on since P8-62. Off: Quirky
+   *  motion everywhere and no physics engine is ever downloaded. */
+  physics: on(import.meta.env.VITE_FEATURE_PHYSICS, true),
 } as const
