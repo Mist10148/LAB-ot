@@ -391,11 +391,11 @@ export function BenchScene({
   const reduced = !q.animations
   const look: ItemLook = useMemo(
     () => ({
-      segments: q.tier === 'low' ? 16 : q.glass === 'physical' ? 48 : 32,
+      segments: q.segments,
       realistic: q.glass === 'physical' && seeThrough,
       still: reduced,
     }),
-    [q.tier, q.glass, reduced, seeThrough],
+    [q.segments, q.glass, reduced, seeThrough],
   )
   const invalidate = useThree((s) => s.invalidate)
   // OrbitControls listens on the canvas itself, so React state is too late to stop it:
