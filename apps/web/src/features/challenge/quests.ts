@@ -193,7 +193,8 @@ export function questBonus(
   let bonus = 0
   for (const [key, ids] of Object.entries(acceptedByWeek)) {
     const ts = new Date(`${key}T12:00:00`).getTime()
-    if (!Number.isFinite(ts) || ts > now) continue
+    // The week counts from its Monday 00:00, not from the noon used to name it (B-153).
+    if (!Number.isFinite(ts) || weekStartOf(ts) > now) continue
     for (const id of ids.slice(0, MAX_ACCEPTED)) {
       const q = QUESTS.find((x) => x.id === id)
       const since = acceptedAtByWeek[key]?.[id]

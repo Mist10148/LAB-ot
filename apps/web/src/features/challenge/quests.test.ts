@@ -91,6 +91,30 @@ describe('weekQuests and questBonus', () => {
       target.id === 'new-lesson' ? QUEST_BONUS : 0,
     )
   })
+  it('pays a quest finished on Monday morning that same morning (B-153)', () => {
+    const monday9 = new Date(2026, 10, 30, 9).getTime() // Mon 30 Nov 2026, 09:00
+    const target =
+      offeredQuests(monday9).find((q) => q.id === 'predict') ?? offeredQuests(monday9)[0]
+    const events: LabEvent[] = []
+    for (let i = 0; i < 10; i++) {
+      events.push(ev('prediction_made', { predictionId: `p${i}` }, monday9 - 1000))
+      events.push(ev('self_correction', {}, monday9 - 1000, `s${i}`, `st${i}`))
+      events.push(ev('safety_ack', { noteId: `n${i}` }, monday9 - 1000))
+      events.push(ev('observation_recorded', { region: `r${i}` }, monday9 - 1000))
+      events.push(ev('reflection_answered', { reflectionId: `q${i}` }, monday9 - 1000))
+      events.push(ev('challenge_fixed', { lessonId: 'l', challengeId: `c${i}` }, monday9 - 1000))
+      events.push(ev('minigame_played', { game: `g${i}` }, monday9 - 1000))
+      events.push(
+        ev('check_attempt', { result: 'correct', attempt: 1 }, monday9 - 1000, 's1', `k${i}`),
+      )
+    }
+    const sessions = [done('a', 'x', monday9 - 1000)]
+    const shown = weekQuests(sessions, events, [target.id], monday9)[0]
+    const bonus = questBonus(sessions, events, { [weekKey(monday9)]: [target.id] }, monday9)
+    expect(bonus).toBe(shown.done ? QUEST_BONUS : 0)
+    expect(shown.done).toBe(true)
+  })
+
   it('has a pool of distinct quests', () => {
     expect(new Set(QUESTS.map((q) => q.id)).size).toBe(QUESTS.length)
   })
