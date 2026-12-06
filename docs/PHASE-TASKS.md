@@ -401,6 +401,26 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 - [x] **P8-46** Gamification in solo mode: works offline with no class; a personal weekly lantern ("Light 10 stars this week") with no class or teacher wording; joining a class keeps progress and never double-counts it. *Owner:* FE · *Effort:* S · *`weekStars`, `ClassGoal` solo branch; unit tests.*
 - [x] **P8-47** Safety with no teacher: S2 lessons ask once "Is an adult with you?"; Yes marks adult steps, No suggests S1 lessons; S3 stays impossible. *Owner:* FE · *Effort:* S · *`adult.ts`; unit and e2e tests ([PRIVACY-AND-SAFETY §2.5](PRIVACY-AND-SAFETY.md#25-using-lab-ot-without-a-teacher-solo-mode)).*
 
+**Sandbox mode (December 2026)** ([plan](plans/sandbox-mode.md))
+
+- [ ] **P8-63** Sandbox plan, task IDs and the `VITE_FEATURE_SANDBOX` flag (off by default until every check passes). *Owner:* FE · *Effort:* S · *`docs/plans/sandbox-mode.md`, `lib/flags.ts`, `vite-env.d.ts`, `.env.example`.*
+- [ ] **P8-64** Sandbox reaction table: one free-play `LessonVirtual` from the union of the lessons' `virtual` reactions, sources for every pourable material, every lesson's colour table; an unknown mix shows "Nothing visible happens", never an invented reaction. *Owner:* FE · *Effort:* M · *`features/sandbox/table.ts`; a conflict test (two lessons may not disagree).*
+- [ ] **P8-65** Hazard gate: before two liquids meet, `checkCombos` on `hazards.json`; a dangerous pair is blocked in Virtual and gets a stop warning with the reason in Real lab. *Owner:* FE · *Effort:* S · *`features/sandbox/hazardGate.ts`; a test for every pair, `category:acid` expanded.*
+- [ ] **P8-66** Material shelf (every virtual material, containers and the never-mix household chemicals; search in English and Filipino) and material cards built only from `materials.json`, `almanac.json`, lesson and catalog data. *Owner:* FE/CP · *Effort:* M · *`features/sandbox/shelf.ts`, `card.ts`, `MaterialCard.tsx`.*
+- [ ] **P8-67** Shared bench model (PlayerPage and the sandbox build bench vessels and sources the same way) and the Virtual sandbox page: put on bench, pour, mix, knock over, stand up, clear, with no steps. *Owner:* FE · *Effort:* M · *`features/virtual/benchModel.ts`, `pages/SandboxPage.tsx`.*
+- [ ] **P8-68** Entry on Home and Lessons, the sandbox picker (Virtual, Real lab, Mixed; Paper Mode under Virtual when its flag is on) and the adult check for S2 materials. *Owner:* FE · *Effort:* S · *`pages/SandboxStartPage.tsx`, router (route dropped from the build when the flag is off).*
+- [ ] **P8-69** Shared inventory scan (the Finder uses it too) and the Real-lab sandbox: scan, correct the list, report what the group did with buttons; the app says what the lesson data expects and never claims to have seen it. *Owner:* FE/CV · *Effort:* M · *`features/finder/useInventoryScan.ts`, `features/sandbox/RealLab.tsx`.*
+- [ ] **P8-70** Mixed sandbox: scanned items marked "You have this" on the shelf, the rest virtual; real actions logged next to virtual pours. *Owner:* FE · *Effort:* S · *Free play only: lessons still keep virtual items out of physical setups (P5-13).*
+- [ ] **P8-71** Action log and `guessExperiment(actions) → { experimentId, confidence, nextStep }`: pure, on the device, suggests only at confidence ≥ 0.6 with a 0.15 lead and two pours. *Owner:* FE · *Effort:* M · *`features/sandbox/log.ts`, `guess.ts`; scripted logs for no guess, wrong guess and confident guess.*
+- [ ] **P8-72** The guide's gentle prompt: hint, next step, start the guided lesson, not now, don't ask again (session). *Owner:* FE · *Effort:* S · *`features/sandbox/SandboxGuide.tsx`.*
+- [ ] **P8-73** AI Lab Guide context for the sandbox: the matched experiment and a short `sandboxLog` (≤ 20 lines), validated on the server; same limits, prompt rules and safety filter; offline hints without network. *Owner:* FE/BE · *Effort:* S · *`features/ai/context.ts`, `supabase/functions/ai-teacher/prompt.ts`.*
+- [ ] **P8-74** Sandbox sessions saved in Dexie and synced like other sessions; `sandbox_explored` and `sandbox_found` events with their migration. *Owner:* FE/BE · *Effort:* S · *`features/sandbox/session.ts`, `20261213000000_sandbox_events.sql`.*
+- [ ] **P8-75** LAB-ot points for sandbox time (awarded once) and the Curious scientist medal (1/3/5 experiments found); no right-or-wrong scoring. *Owner:* FE · *Effort:* S · *`challenge/progress.ts`.*
+- [ ] **P8-76** Teacher dashboard: "explored: …; found: …" for a group's sandbox sessions. *Owner:* FE · *Effort:* S · *`features/dashboard/aggregate.ts`.*
+- [ ] **P8-77** English and Filipino strings for the sandbox; the new Filipino lines listed in FIL-REVIEW. *Owner:* FE · *Effort:* S · *`sandbox.*` keys; key-parity test.*
+- [ ] **P8-78** E2E: Virtual sandbox mix and guide suggestion, a dangerous pair blocked, Real lab with the fake camera, Paper Mode entry with its flag on. *Owner:* FE · *Effort:* M · *`e2e/sandbox.e2e.ts`.*
+- [ ] **P8-79** Docs for the sandbox: ARCHITECTURE, AI-LAB-GUIDE, PRIVACY-AND-SAFETY, PRD and README. *Owner:* FE · *Effort:* S
+
 **Exit criteria**
 
 - Every quality-gate item in [TESTING §7](TESTING-AND-EVALUATION.md#7-release-checklist-quality-gate) is checked, or a gap is documented with a reason.

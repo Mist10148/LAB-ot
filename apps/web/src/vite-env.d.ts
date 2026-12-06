@@ -10,6 +10,7 @@ interface ImportMetaEnv {
   readonly VITE_FEATURE_LESSON_BUILDER?: string
   readonly VITE_FEATURE_PAPER_MODE?: string
   readonly VITE_FEATURE_PHYSICS?: string
+  readonly VITE_FEATURE_SANDBOX?: string
 }
 
 interface ImportMeta {

@@ -28,4 +28,7 @@ export const flags = {
   /** Real rigid-body physics on capable devices (P8-49–62), on since P8-62. Off: Quirky
    *  motion everywhere and no physics engine is ever downloaded. */
   physics: on(import.meta.env.VITE_FEATURE_PHYSICS, true),
+  /** Sandbox mode: free play with any material, no steps (P8-63–79). Off by default until
+   *  every check passes; the route and its chunk are dropped from the build when off. */
+  sandbox: on(import.meta.env.VITE_FEATURE_SANDBOX, false),
 } as const
