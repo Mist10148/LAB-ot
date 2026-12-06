@@ -27,6 +27,11 @@ export interface ItemLook {
   segments: number
   /** Real glass (High) or the fake see-through look (Low, Medium). */
   realistic: boolean
+  /**
+   * High-poly where real glass can't refract a backdrop (AR, the camera overlay): clear,
+   * glossy glass with reflections and a fresnel edge instead (P8-56).
+   */
+  clear?: boolean
   still: boolean
 }
 
@@ -44,7 +49,7 @@ export function ItemShell({
   const spec = CATALOG[item]
   const wall = wallGeometry(item, look.segments)
   const skin = skinGeometry(item, look.segments)
-  const mats = useGlassMaterials(spec.surface, look.realistic)
+  const mats = useGlassMaterials(spec.surface, look.realistic, !!look.clear)
   const opaque = spec.surface === 'steel' || spec.surface === 'latex'
   return (
     <group>

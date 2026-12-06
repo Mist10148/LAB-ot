@@ -410,9 +410,10 @@ export function BenchScene({
     () => ({
       segments: q.segments,
       realistic: q.glass === 'physical' && seeThrough,
+      clear: q.detail === 'high' && !(q.glass === 'physical' && seeThrough),
       still: reduced,
     }),
-    [q.segments, q.glass, reduced, seeThrough],
+    [q.segments, q.glass, q.detail, reduced, seeThrough],
   )
   const invalidate = useThree((s) => s.invalidate)
   // OrbitControls listens on the canvas itself, so React state is too late to stop it:
@@ -683,6 +684,7 @@ export function BenchScene({
           width={layout.tray.width}
           depth={layout.tray.depth}
           moving={moving}
+          soft={q.detail === 'high'}
           version={shadowVersion + vessels.length * 7 + sources.length}
         />
       )}

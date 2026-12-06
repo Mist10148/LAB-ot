@@ -50,6 +50,7 @@ function withFresnel<M extends MeshStandardMaterial>(m: M, strength: number): M 
 export function useGlassMaterials(
   surface: Surface,
   realistic: boolean,
+  clear = false,
 ): { body: Material; back?: Material; front: Material } {
   const mats = useMemo(() => {
     const tint = new Color(TINT[surface])
@@ -102,6 +103,33 @@ export function useGlassMaterials(
       })
       return { body, front }
     }
+    if (clear) {
+      // High-poly in AR (P8-56): no transmission (there is no backdrop to refract, and it
+      // costs a full extra pass), but glossy physical glass with clear-coat reflections
+      // from the studio environment and a fresnel edge, so it still reads as glass.
+      const glossy = (side: typeof FrontSide | typeof BackSide, opacity: number) =>
+        withFresnel(
+          new MeshPhysicalMaterial({
+            color: tint,
+            transparent: true,
+            opacity,
+            roughness: 0.05,
+            metalness: 0,
+            clearcoat: 1,
+            clearcoatRoughness: 0.05,
+            specularIntensity: 1,
+            envMapIntensity: 1.4,
+            depthWrite: false,
+            side,
+          }),
+          side === FrontSide ? 0.32 : 0.12,
+        )
+      return {
+        body: glossy(BackSide, 0.16),
+        back: glossy(BackSide, 0.16),
+        front: glossy(FrontSide, 0.2),
+      }
+    }
     const make = (side: typeof FrontSide | typeof BackSide, opacity: number) =>
       withFresnel(
         new MeshStandardMaterial({
@@ -116,7 +144,7 @@ export function useGlassMaterials(
         side === FrontSide ? 0.26 : 0.1,
       )
     return { body: make(BackSide, 0.18), back: make(BackSide, 0.18), front: make(FrontSide, 0.22) }
-  }, [surface, realistic])
+  }, [surface, realistic, clear])
   // R3F frees only what it creates: materials passed as props stay on the GPU unless
   // freed here (B-140: a new step's sources or the camera overlay leaked a set each time).
   useEffect(

@@ -184,11 +184,14 @@ export function TrayShadows({
   depth,
   moving,
   version,
+  soft = false,
 }: {
   width: number
   depth: number
   moving: boolean
   version: number
+  /** High-poly: a softer, wider contact shadow (P8-56). */
+  soft?: boolean
 }) {
   return (
     <ContactShadows
@@ -198,8 +201,8 @@ export function TrayShadows({
       scale={[width * MM * 1.1, depth * MM * 1.1]}
       resolution={512}
       frames={moving ? Infinity : 1}
-      blur={2}
-      far={0.22}
+      blur={soft ? 3 : 2}
+      far={soft ? 0.26 : 0.22}
       opacity={0.6}
       color="#3b2a1f"
     />
