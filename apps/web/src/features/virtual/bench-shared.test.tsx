@@ -101,3 +101,24 @@ describe('BenchControls', () => {
     expect(screen.getByText('Cup A: pink-red')).toBeInTheDocument()
   })
 })
+
+describe('pour state fixes', () => {
+  it('a refused pour does not mark the cup as poured into (B-144)', () => {
+    const onPour = vi.fn(() => ({ ok: false as const, reason: 'full' as const }))
+    const { result } = renderHook(() =>
+      useBenchPour({ vessels, sources, onPour, stepId: 's1', t }),
+    )
+    act(() => result.current.pour('A'))
+    expect(result.current.lastCup).toBeNull()
+    expect(result.current.notice).toBe('Cup A is full')
+  })
+  it('a new step forgets the last step’s wobbles (B-143)', () => {
+    const { result, rerender } = renderHook((p) => useBenchPour(p), {
+      initialProps: { vessels, sources, onPour: vi.fn(), stepId: 's1' },
+    })
+    act(() => result.current.knock('B', 'wobble', { x: 1, z: 0 }))
+    expect(result.current.motion('B').kind).toBe('wobble')
+    rerender({ vessels, sources, onPour: vi.fn(), stepId: 's2' })
+    expect(result.current.motion('B').kind).toBe('still')
+  })
+})

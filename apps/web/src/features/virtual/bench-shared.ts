@@ -116,6 +116,9 @@ export function useBenchPour({
   useEffect(() => {
     setLastCup(null)
     setNotice(null)
+    // A wobble from the last step is not carried over; a tipped vessel still lies down
+    // (the engine says so), just without replaying its fall (B-143).
+    moves.current.clear()
   }, [stepId])
   // Only keep a choice that still exists in this step's sources.
   const source = sources.some((s) => s.id === picked) ? picked : (sources[0]?.id ?? null)
@@ -133,8 +136,9 @@ export function useBenchPour({
       const src = from && sources.some((s) => s.id === from) ? from : source
       if (!src) return
       if (from && src !== source) setPicked(src)
-      setLastCup(target)
       const result = onPour(src, target, via)
+      // A refused pour (full or tipped) is not "the cup poured into last" (B-144).
+      if (!result || result.ok) setLastCup(target)
       const tr = latest.current.t
       const v = latest.current.vessels.find((x) => x.id === target)
       if (result && !result.ok && (result.reason === 'full' || result.reason === 'tipped') && tr)

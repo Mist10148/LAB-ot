@@ -146,7 +146,7 @@ export function Bench2D({
   const [, setTick] = useState(0)
   const redraw = () => setTick((n) => n + 1)
   useEffect(() => {
-    drag.end()
+    drag.cancel()
     press.current = null
   }, [stepId, drag])
   // Redraw every frame while a vessel sways or falls; stop when all are at rest.
