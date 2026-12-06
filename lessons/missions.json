@@ -37,6 +37,21 @@
           "challengeId": "flat-balloon",
           "after": ["m-balloon"],
           "story": { "en": "Paolo's balloon stays flat. Find out why.", "fil": "Hindi lumalaki ang lobo ni Paolo. Alamin kung bakit." }
+        },
+        {
+          "id": "m-starch",
+          "kind": "lesson",
+          "lessonId": "starch-iodine-test",
+          "after": ["m-balloon"],
+          "story": { "en": "Which kitchen waters hide starch? Let a few drops of iodine tell you.", "fil": "Which kitchen waters hide starch? Let a few drops of iodine tell you." }
+        },
+        {
+          "id": "m-starch-bug",
+          "kind": "bughunt",
+          "lessonId": "starch-iodine-test",
+          "challengeId": "no-blue",
+          "after": ["m-starch"],
+          "story": { "en": "Lea's rice water stayed amber-brown. Find what went wrong.", "fil": "Lea's rice water stayed amber-brown. Find what went wrong." }
         }
       ]
     },
