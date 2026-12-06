@@ -42,8 +42,8 @@ async function use3D(page: Page) {
 
 test('drags the calamansi bottle over cup A and tilts it to pour', async ({ page }) => {
   // Five steps of a 3D lesson before the drag: about a minute alone on software WebGL,
-  // longer while other 3D tests share the machine.
-  test.setTimeout(180_000)
+  // longer while other 3D tests share the machine (CI's 2-core runner).
+  test.setTimeout(240_000)
   await startVirtual(page)
   await goToStep(page, 5)
   await use3D(page)
@@ -55,9 +55,13 @@ test('drags the calamansi bottle over cup A and tilts it to pour', async ({ page
   const overA = await toScreen(page, 'cupA', 30)
   await page.mouse.move(bottle.x, bottle.y)
   await page.mouse.down()
-  await page.mouse.move(overA.x, overA.y, { steps: 12 })
+  // Few steps (B-147): the pour starts as the spout comes to rest over the mouth, and its
+  // stream and reaction then keep software WebGL busy every frame on a 2-core runner, so
+  // move steps still queued behind it starved and `mouse.move` timed out (the pour had
+  // happened). Slow drags are tested in 2D and in the parity test.
+  await page.mouse.move(overA.x, overA.y, { steps: 3 })
   // The pour happens once the tipped spout rests over the mouth (250 ms dwell).
-  await expect(page.getByText(/Cup A: pink-red/)).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByText(/Cup A: pink-red/)).toBeVisible({ timeout: 30_000 })
   await page.mouse.up()
   // The other cups were not touched by the drag.
   await expect(page.getByText(/Cup B: purple/)).toBeVisible()
