@@ -84,6 +84,13 @@ export function useBenchQuality(
     [key, update],
   )
 
+  // The render check: Auto detail times the level it would use, once per level.
+  const probe =
+    check && flags.physics && graphics.modelDetail === 'auto' && choice.detail !== 'low'
+      ? measure?.fps[choice.detail] === undefined
+        ? choice.detail
+        : null
+      : null
   // The physics check: only when Realistic is a candidate on this bench.
   const engine = view === '3d' ? 'rapier3d' : 'planck2d'
   const measured = view === '3d' ? measure?.physics3dMs : measure?.physics2dMs
@@ -96,7 +103,8 @@ export function useBenchQuality(
         choice.detail !== 'low' &&
         !hints.reducedMotion &&
         !(view === '3d' && hints.saveData)))
-  const needPhysics = check && candidate && measured === undefined
+  // Render first: a device that ends up on Low-poly (Quirky) never downloads the engine.
+  const needPhysics = check && candidate && measured === undefined && probe === null
   useEffect(() => {
     if (!needPhysics) return
     const k = `${engine}:${key}`
@@ -116,13 +124,6 @@ export function useBenchQuality(
     running.set(k, job)
   }, [needPhysics, engine, key, view, save, setRunning])
 
-  // The render check: Auto detail times the level it would use, once per level.
-  const probe =
-    check && flags.physics && graphics.modelDetail === 'auto' && choice.detail !== 'low'
-      ? measure?.fps[choice.detail] === undefined
-        ? choice.detail
-        : null
-      : null
   const report = useCallback(
     (detail: Detail, fps: number) => save({ fps: { [detail]: Math.round(fps * 10) / 10 } }),
     [save],
