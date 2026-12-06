@@ -95,7 +95,20 @@ for (const view of ['2d', '3d'] as const)
     await flick(page, view)
     const stand = page.getByRole('button', { name: /^Stand Cup [A-E] up$/ })
     await expect(stand.first()).toBeVisible({ timeout: 10_000 })
-    const count = await stand.count()
+    // Cups may still be falling: count once the number of tipped cups stops changing
+    // (B-159), or a late fall looks like "Stand it up" did nothing.
+    let count = -1
+    await expect
+      .poll(
+        async () => {
+          const now = await stand.count()
+          const settled = now === count
+          count = now
+          return settled
+        },
+        { intervals: [750], timeout: 20_000 },
+      )
+      .toBe(true)
     await expect(page.getByText(/Cup [A-E]: tipped over/)).toBeVisible()
     await stand.first().click()
     await expect(stand).toHaveCount(count - 1)
