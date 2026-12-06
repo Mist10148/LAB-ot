@@ -4,7 +4,7 @@
  * colour on the reaction's timing, and the liquid in a tipped bottle kept level by a
  * world-space clipping plane. Spec: docs/BENCH-ART.md §7, §8
  */
-import { useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import {
   CanvasTexture,
@@ -226,8 +226,21 @@ export function Liquid3D({
     mat.transparent = mat.opacity < 0.999
     if (!look.still && (pourK < 1 || !p.done)) st.invalidate()
   })
+  // The mesh comes and goes with the liquid (a tipped cup keeps none). A new mesh starts
+  // with no geometry, so build it on the next frame even when the level is unchanged
+  // (B-138: a cup stood back up looked empty), and free the last geometry on the way out.
+  const meshRef = useCallback(
+    (mesh: Mesh | null) => {
+      if (mesh) {
+        state.current.shownLevel = -1
+        invalidate()
+      } else ref.current?.geometry.dispose()
+      ref.current = mesh
+    },
+    [invalidate],
+  )
   if (!liquid) return null
-  return <mesh ref={ref} material={material} renderOrder={ORDER.liquid} visible={false} />
+  return <mesh ref={meshRef} material={material} renderOrder={ORDER.liquid} visible={false} />
 }
 
 const worldUp = new Vector3(0, 1, 0)
