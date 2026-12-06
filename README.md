@@ -138,7 +138,7 @@ The app is **local-first**. It runs fully on the device with the bundled lessons
 
 ```bash
 git clone https://github.com/Mist10148/LAB-ot.git
-cd sinag-lab
+cd LAB-ot
 npm install
 npm run dev          # http://localhost:5173
 ```

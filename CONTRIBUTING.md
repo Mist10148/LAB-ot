@@ -16,7 +16,7 @@ The app code is added in Phase 0 (see the [README](README.md#getting-started)). 
 
 ```bash
 git clone https://github.com/Mist10148/LAB-ot.git
-cd sinag-lab
+cd LAB-ot
 cp .env.example apps/web/.env.local   # fill in public values only
 npm install
 npm run dev
