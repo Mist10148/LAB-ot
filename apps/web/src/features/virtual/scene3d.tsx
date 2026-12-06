@@ -17,7 +17,7 @@ import {
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { easing } from 'maath'
 import { Color, Matrix4, Plane, Quaternion, Ray, Vector3, type Group } from 'three'
-import type { Quality } from '@/lib/graphics'
+import type { BenchBackend, Quality } from '@/lib/graphics'
 import { isTap as isTapPx, TAP_SLOP_PX } from '@/lib/gestures'
 import { CATALOG, itemHeight } from '@/features/bench/catalog'
 import { PourDrag, pourZone, type HeldPose, type Target } from '@/features/bench/interaction'
@@ -25,6 +25,8 @@ import type { BenchLayout } from '@/features/bench/layout'
 import { liquidTable } from '@/features/bench/liquids'
 import { levelForVolume, rimY } from '@/features/bench/profile'
 import { isMoving, poseAt, type MotionState } from '@/features/bench/motion'
+import type { BodyPose } from '@/features/bench/physics/types'
+import { benchBodies, useBenchPhysics } from './bench-physics'
 import { Label3D, labelText } from './Label3D'
 import {
   vesselSpot,
@@ -174,7 +176,10 @@ function Vessel({
   labelHeight,
   onTap,
   motion,
+  body,
 }: {
+  /** Real physics (P8-55): the body's pose, read every frame; null draws as before. */
+  body?: (id: string) => BodyPose | null
   /** One label line's height, metres (larger on small screens). */
   labelHeight: number
   /** Wobble or tip (Job D): drawn as a lean about the base edge. */
@@ -199,20 +204,29 @@ function Vessel({
   }, [mine?.precipitate])
   const g = useRef<Group>(null)
   const lean = useRef<Group>(null)
-  const body = useRef<Group>(null)
+  const inner = useRef<Group>(null)
   const baseR = spec.outer[0][0]
   // Ease into place when the layout changes (a step brings different sources).
   useFrame((st, dt) => {
     if (!g.current) return
+    const bp = body?.(vessel.id)
+    if (bp && lean.current && inner.current) {
+      // The engine's pose: on the tray where it slid, turned about its base centre.
+      g.current.position.set(bp.x * MM, 0, bp.z * MM)
+      lean.current.position.set(0, bp.y * MM, 0)
+      lean.current.quaternion.set(bp.q[0], bp.q[1], bp.q[2], bp.q[3])
+      inner.current.position.set(0, 0, 0)
+      return
+    }
     if (look.still) g.current.position.set(x * MM, 0, z * MM)
     else if (easing.damp3(g.current.position, [x * MM, 0, z * MM], 0.12, dt)) st.invalidate()
     // Wobble or tip: turn about the base edge on the side it leans to (motion.ts).
-    if (!lean.current || !body.current) return
+    if (!lean.current || !inner.current) return
     const now = Date.now()
     const pose = poseAt(motion, now, look.still)
     const d = pose.dir
     lean.current.position.set(d.x * baseR * MM, 0, d.z * baseR * MM)
-    body.current.position.set(-d.x * baseR * MM, 0, -d.z * baseR * MM)
+    inner.current.position.set(-d.x * baseR * MM, 0, -d.z * baseR * MM)
     lean.current.quaternion.setFromAxisAngle(AXIS.set(d.z, 0, -d.x), (pose.tilt * Math.PI) / 180)
     if (isMoving(motion, now, look.still)) st.invalidate()
   })
@@ -249,7 +263,7 @@ function Vessel({
         </mesh>
       )}
       <group ref={lean}>
-        <group ref={body}>
+        <group ref={inner}>
           <ItemShell item={vessel.item} look={look} outline={outline} />
           <Liquid3D
             item={vessel.item}
@@ -357,7 +371,10 @@ export function BenchScene({
   hideTray = false,
   canChoose = interactive,
   stepId,
+  physics = 'simple',
 }: {
+  /** Physics engine (P8-55): 'rapier3d' for Realistic, else today's Quirky motion. */
+  physics?: BenchBackend
   /** The lesson step: a new step drops any drag in progress. */
   stepId?: string
   /** Taps choose a source and stand a tipped vessel up (Direct and Buttons only, not View
@@ -407,14 +424,23 @@ export function BenchScene({
   const [shadowVersion, setShadowVersion] = useState(0)
 
   const place = useMemo(() => new Map(layout.items.map((i) => [i.id, i])), [layout])
-  const targets = useMemo<Target[]>(
-    () =>
-      vessels.map((v) => {
-        const p = place.get(v.id)
-        return { id: v.id, x: p?.x ?? 0, z: p?.z ?? 0, spec: CATALOG[v.item] }
-      }),
-    [vessels, place],
-  )
+  // Real physics (P8-55): the world runs in tray millimetres (tray-local, real size); the
+  // tray group's scale (the mat, the camera overlay, AR) only changes how it is drawn.
+  const bodies = useMemo(() => benchBodies(vessels, sources, place), [vessels, sources, place])
+  const host = useBenchPhysics({
+    kind: physics,
+    bodies,
+    tray: layout.tray,
+    bench,
+    still: !q.animations,
+    onChange: () => invalidate(),
+  })
+  // Rebuilt every render: with real physics a cup that slid is poured into where it is.
+  const targets: Target[] = vessels.map((v) => {
+    const p = place.get(v.id)
+    const b = host.realistic ? host.pose(v.id) : null
+    return { id: v.id, x: b?.x ?? p?.x ?? 0, z: b?.z ?? p?.z ?? 0, spec: CATALOG[v.item] }
+  })
   const latest = useRef({ targets, bench, sources, vessels })
   latest.current = { targets, bench, sources, vessels }
 
@@ -431,20 +457,33 @@ export function BenchScene({
   // A pour after the spout rests over a mouth happens between pointer moves: redraw.
   drag.onChange = () => update()
   // A fast drag over a standing vessel wobbles or tips it (Job D, motion.ts), as in 2D.
-  drag.knocks = {
-    standing: () =>
-      latest.current.vessels
-        .filter((v) => !v.tipped)
-        .map((v) => {
-          const p = place.get(v.id)
-          return { id: v.id, x: p?.x ?? 0, z: p?.z ?? 0, r: CATALOG[v.item].footprint }
-        }),
-    radius: (id) =>
-      CATALOG[latest.current.sources.find((s) => s.id === id)?.item ?? 'bottle'].footprint,
-    onKnock: (id, kind, dir) => {
-      latest.current.bench.knock(id, kind, dir)
-      invalidate()
-    },
+  // With real physics the contacts decide instead.
+  drag.knocks = host.realistic
+    ? undefined
+    : {
+        standing: () =>
+          latest.current.vessels
+            .filter((v) => !v.tipped)
+            .map((v) => {
+              const p = place.get(v.id)
+              return { id: v.id, x: p?.x ?? 0, z: p?.z ?? 0, r: CATALOG[v.item].footprint }
+            }),
+        radius: (id) =>
+          CATALOG[latest.current.sources.find((s) => s.id === id)?.item ?? 'bottle'].footprint,
+        onKnock: (id, kind, dir) => {
+          latest.current.bench.knock(id, kind, dir)
+          invalidate()
+        },
+      }
+  /** The held source's target for the hand's body: the pointer and tilt (P8-55). */
+  const holdNow = () => {
+    if (!host.realistic) return
+    const id = drag.source
+    const item = id
+      ? (latest.current.sources.find((s) => s.id === id)?.item ?? 'bottle')
+      : undefined
+    host.hold(id, drag.pose(), item)
+    invalidate()
   }
   const update = () => {
     const pose = drag.pose()
@@ -456,11 +495,12 @@ export function BenchScene({
   const dragChange = useRef(onDragChange)
   dragChange.current = onDragChange
   useEffect(() => {
+    host.hold(null)
     if (!drag.active) return
     drag.cancel()
     setHeld(null)
     dragChange.current(false)
-  }, [stepId, drag])
+  }, [stepId, drag, host])
   useEffect(
     () => () => {
       if (drag.active) {
@@ -482,6 +522,7 @@ export function BenchScene({
       if (!p) return
       bench.setSource(id)
       drag.begin(id, { x: p.x, z: p.z })
+      holdNow()
       update()
       onDragChange(true)
     },
@@ -491,10 +532,12 @@ export function BenchScene({
       const at = rayToTray(worldRay, tray.matrixWorld, liftPlane() / MM, layout)
       if (!at) return
       drag.move(at)
+      holdNow()
       update()
     },
     end() {
       drag.end()
+      host.hold(null)
       update()
       onDragChange(false)
       setShadowVersion((n) => n + 1)
@@ -543,6 +586,12 @@ export function BenchScene({
     grabbedPointer.current = null
     if (controls) controls.enabled = controlsWere.current
   }
+
+  // The physics loop: steps the world each frame while anything moves; render on demand
+  // goes idle once every body sleeps.
+  useFrame((st, dt) => {
+    if (host.realistic && host.frame(Math.min(100, dt * 1000))) st.invalidate()
+  })
 
   // Tests drive the 3D bench by item position (navigator.webdriver is set by Playwright).
   const camera = useThree((s) => s.camera)
@@ -639,10 +688,15 @@ export function BenchScene({
             showLabel={q.labels3d}
             labelHeight={labelHeight}
             motion={bench.motion(v.id)}
+            body={host.realistic ? host.pose : undefined}
             onTap={
               v.tipped
                 ? canChoose
-                  ? () => bench.standUp(v.id)
+                  ? () => {
+                      bench.standUp(v.id)
+                      host.standUp(v.id)
+                      invalidate()
+                    }
                   : undefined
                 : interactive
                   ? () => bench.pour(v.id, undefined, 'tap')
@@ -669,6 +723,7 @@ export function BenchScene({
             source={s}
             home={[p.x, p.z]}
             pose={held?.id === s.id ? held : null}
+            body={host.realistic ? host.pose : undefined}
             chosen={bench.source === s.id}
             look={look}
             onPointerDown={onDown(s.id)}
@@ -715,6 +770,9 @@ export function BenchScene({
 }
 
 /** A source standing at home, or held and tipped (eased, never jumping). */
+const HELD_Q = new Quaternion()
+const HELD_UP = new Vector3()
+
 function SourceItem({
   source,
   home,
@@ -724,7 +782,10 @@ function SourceItem({
   onPointerDown,
   onPointerMove,
   onPointerUp,
+  body,
 }: {
+  /** Real physics (P8-55): the held item's pose from the hand's body, read every frame. */
+  body?: (id: string) => BodyPose | null
   source: BenchSource
   home: [number, number]
   pose: HeldPose | null
@@ -742,6 +803,20 @@ function SourceItem({
   const goalQ = useMemo(() => new Quaternion(), [])
   useFrame((st, dt) => {
     if (!outer.current || !tip.current) return
+    const bp = pose ? body?.(source.id) : null
+    if (bp) {
+      // Drawn where the hand's body is (a heavy cup can stop it), turned about its base:
+      // the middle is half the height up the body's own axis.
+      HELD_Q.set(bp.q[0], bp.q[1], bp.q[2], bp.q[3])
+      HELD_UP.set(0, pivot * MM, 0).applyQuaternion(HELD_Q)
+      outer.current.position.set(
+        bp.x * MM + HELD_UP.x,
+        bp.y * MM + HELD_UP.y,
+        bp.z * MM + HELD_UP.z,
+      )
+      tip.current.quaternion.copy(HELD_Q)
+      return
+    }
     const target: [number, number, number] = pose
       ? [pose.x * MM, (pose.y + pivot) * MM, pose.z * MM]
       : [home[0] * MM, pivot * MM, home[1] * MM]
