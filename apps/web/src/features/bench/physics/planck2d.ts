@@ -12,7 +12,7 @@
  *   never moves more than 5 mm per sub-step.
  * Spec: docs/plans/bench-physics.md §4, §6
  */
-import { Box, Polygon, Settings, Vec2, World, type Body, type Contact } from 'planck'
+import { Box, Polygon, Settings, testOverlap, Vec2, World, type Body, type Contact } from 'planck'
 import { CATALOG, itemHeight, type ItemId } from '../catalog'
 import type { HeldPose } from '../interaction'
 import type { Dir } from '../motion'
@@ -22,6 +22,7 @@ import {
   FREE_STANDING,
   GRAVITY,
   HAND_FORCE_N,
+  HAND_MAX_SPEED,
   HAND_TORQUE_NM,
   LINEAR_DAMPING,
   massProps,
@@ -80,6 +81,12 @@ interface Held {
   /** The target one fixed step ago, and its velocity then (for the pointer's own pace). */
   last: { x: number; y: number; a: number } | null
   lastV: { x: number; y: number; w: number }
+  /**
+   * Picked up where it overlaps a vessel (the 2D view puts the front row in the vessel
+   * row): it passes through until it is clear, then collides. Without this the overlap
+   * pushed cups out at hundreds of metres per second.
+   */
+  ghost: boolean
 }
 
 /** Planck's angle for a lean of `tilt` degrees towards `dir` (top towards +x is clockwise). */
@@ -116,6 +123,8 @@ export class Planck2D implements PhysicsBackend {
     // The tray's edges: nothing leaves the bench.
     ground.createFixture({ shape: new Box(t, wall / 2, Vec2(-w - t, wall / 2), 0), ...fix })
     ground.createFixture({ shape: new Box(t, wall / 2, Vec2(w + t, wall / 2), 0), ...fix })
+    // And a lid: the bench is a closed play area.
+    ground.createFixture({ shape: new Box(w + 2 * t, t / 2, Vec2(0, wall + t / 2), 0), ...fix })
     // Real friction and restitution per material pair (model.ts).
     this.world.on('pre-solve', (c: Contact) => {
       const a = this.kindOf(c.getFixtureA().getBody())
@@ -242,7 +251,7 @@ export class Planck2D implements PhysicsBackend {
       gravityScale: 0, // the hand carries its weight
     })
     body.setUserData(id)
-    this.shape(body, kind, HELD, BACK)
+    this.shape(body, kind, HELD, 0)
     const fill = this.sources.get(id)?.volumeMl ?? CATALOG[kind].capacityMl * SOURCE_FILL
     this.mass(body, kind, fill)
     this.held = {
@@ -253,6 +262,7 @@ export class Planck2D implements PhysicsBackend {
       mid: itemHeight(CATALOG[kind]) / 2,
       last: null,
       lastV: { x: 0, y: 0, w: 0 },
+      ghost: true,
     }
     if (pose) {
       const t = this.heldTransform(pose, this.held.mid)
@@ -310,6 +320,10 @@ export class Planck2D implements PhysicsBackend {
     }
     const dt = STEP_S / n
     for (let i = 0; i < n; i++) {
+      if (h?.ghost && !this.overlapsVessel(h.body)) {
+        h.ghost = false
+        for (let f = h.body.getFixtureList(); f; f = f.getNext()) f.setFilterMaskBits(BACK)
+      }
       if (h && to) this.drive(h.body, to, dt * (n - i), dt, pace)
       this.world.step(dt, 8, 3)
     }
@@ -341,8 +355,16 @@ export class Planck2D implements PhysicsBackend {
   ) {
     const at = b.getPosition()
     const v = b.getLinearVelocity()
-    let dvx = (to.x - at.x) / left - v.x
-    let dvy = (to.y - at.y) / left - v.y
+    // Never faster than a hand moves (a jump of the pointer is not a 100 m/s hit).
+    let ux = (to.x - at.x) / left
+    let uy = (to.y - at.y) / left
+    const speed = Math.hypot(ux, uy)
+    if (speed > HAND_MAX_SPEED) {
+      ux *= HAND_MAX_SPEED / speed
+      uy *= HAND_MAX_SPEED / speed
+    }
+    let dvx = ux - v.x
+    let dvy = uy - v.y
     const m = b.getMass()
     const lim = (HAND_FORCE_N / m + pace.lin) * dt
     const dv = Math.hypot(dvx, dvy)
@@ -355,6 +377,18 @@ export class Planck2D implements PhysicsBackend {
     const limW = (HAND_TORQUE_NM / I + pace.ang) * dt
     const dw = (to.a - b.getAngle()) / left - b.getAngularVelocity()
     b.applyAngularImpulse(I * Math.max(-limW, Math.min(limW, dw)), true)
+  }
+
+  /** Whether a body's shapes overlap any vessel's now. */
+  private overlapsVessel(b: Body): boolean {
+    const xf = b.getTransform()
+    for (const it of this.items.values()) {
+      const xv = it.body.getTransform()
+      for (let f = b.getFixtureList(); f; f = f.getNext())
+        for (let g = it.body.getFixtureList(); g; g = g.getNext())
+          if (testOverlap(f.getShape(), 0, g.getShape(), 0, xf, xv)) return true
+    }
+    return false
   }
 
   private wakeAll() {

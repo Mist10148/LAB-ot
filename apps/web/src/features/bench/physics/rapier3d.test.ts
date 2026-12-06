@@ -1,5 +1,5 @@
 import { createRapier3D, type Rapier3D } from './rapier3d'
-import { bottle, cup, settle, sweep, tipped, TRAY } from './physics-cases.test-utils'
+import { bottle, cup, pickUpInside, settle, sweep, tipped, TRAY } from './physics-cases.test-utils'
 
 /** A 3D world with one cup at x = 0 and a held bottle with `bottleMl` in it. */
 async function bench(cupMl: number, bottleMl: number) {
@@ -94,5 +94,14 @@ describe('Rapier 3D physics (P8-54)', () => {
     c.sync([cup('A', 0)])
     c.restore(snap)
     expect(c.pose('A')!.tilt).toBeGreaterThan(60)
+  })
+
+  it('a source picked up where it overlaps a cup passes through it until clear', async () => {
+    const b = await track(bench(0, 250))
+    pickUpInside(b)
+    const p = b.pose('A')!
+    expect(Math.abs(p.x)).toBeLessThan(5)
+    expect(p.tilt).toBeLessThan(1)
+    expect(p.y).toBeLessThan(5)
   })
 })

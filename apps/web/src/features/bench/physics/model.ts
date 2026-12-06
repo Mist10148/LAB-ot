@@ -28,6 +28,8 @@ export const MAX_HELD_STEP_MM = 5
  */
 export const HAND_FORCE_N = 20
 export const HAND_TORQUE_NM = 2
+/** The fastest the hand moves an item: a quick flick of the wrist, m/s. */
+export const HAND_MAX_SPEED = 8
 /** A held source with an unknown fill is taken as half full. */
 export const SOURCE_FILL = 0.5
 

@@ -81,3 +81,12 @@ export function nudge(b: PhysicsBackend, cupX: number, depth: number, speed: num
 
 export const tipped = (events: PhysicsEvent[]) =>
   events.filter((e) => e.type === 'tipped').map((e) => e.id)
+
+/** Picks the bottle up right on top of the cup and holds it there for half a second. */
+export function pickUpInside(b: PhysicsBackend) {
+  const pose: HeldPose = { x: 0, y: 15, z: -30, tilt: 0, dir: { x: 1, z: 0 } }
+  b.hold('bottle', pose, 'bottle')
+  for (let i = 0; i < 30; i++) b.step(FRAME_MS)
+  b.hold(null)
+  return settle(b)
+}

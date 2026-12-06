@@ -22,6 +22,7 @@ import {
   FREE_STANDING,
   GRAVITY,
   HAND_FORCE_N,
+  HAND_MAX_SPEED,
   hullPoints,
   LINEAR_DAMPING,
   massProps,
@@ -80,6 +81,8 @@ interface Held {
   mid: number
   last: { p: [number, number, number]; q: Quat } | null
   lastV: [number, number, number]
+  /** Passes through what it was picked up overlapping, until clear (see planck2d.ts). */
+  ghost: boolean
 }
 
 /** The held item's base-centre position and rotation for a pose pivoting about its middle. */
@@ -158,6 +161,8 @@ export class Rapier3D implements PhysicsBackend {
     box(t, wall / 2, d + 2 * t, w + t, wall / 2, 0)
     box(w + 2 * t, wall / 2, t, 0, wall / 2, -d - t)
     box(w + 2 * t, wall / 2, t, 0, wall / 2, d + t)
+    // And a lid: the bench is a closed play area.
+    box(w + 2 * t, t / 2, d + 2 * t, 0, wall + t / 2, 0)
   }
 
   /**
@@ -315,9 +320,18 @@ export class Rapier3D implements PhysicsBackend {
           t ? { x: t.q[0], y: t.q[1], z: t.q[2], w: t.q[3] } : { x: 0, y: 0, z: 0, w: 1 },
         ),
     )
-    this.attach(body, kind, HELD, VESSEL)
+    this.attach(body, kind, HELD, 0)
     this.setMass(body, kind, src?.spec.volumeMl ?? CATALOG[kind].capacityMl * SOURCE_FILL)
-    this.held = { id, item: kind, body, target: pose ?? null, mid, last: t, lastV: [0, 0, 0] }
+    this.held = {
+      id,
+      item: kind,
+      body,
+      target: pose ?? null,
+      mid,
+      last: t,
+      lastV: [0, 0, 0],
+      ghost: true,
+    }
     this.wakeAll()
   }
 
@@ -355,6 +369,11 @@ export class Rapier3D implements PhysicsBackend {
     const dt = STEP_S / n
     this.world.timestep = dt
     for (let i = 0; i < n; i++) {
+      if (h?.ghost && !this.overlapsVessel(h.body)) {
+        h.ghost = false
+        for (let c = 0; c < h.body.numColliders(); c++)
+          h.body.collider(c).setCollisionGroups(groups(HELD, VESSEL))
+      }
       if (h && to) this.drive(h.body, to, dt * (n - i), dt, pace)
       this.world.step()
     }
@@ -388,11 +407,11 @@ export class Rapier3D implements PhysicsBackend {
   ) {
     const at = b.translation()
     const v = b.linvel()
-    let dv = [
-      (to.p[0] - at.x) / left - v.x,
-      (to.p[1] - at.y) / left - v.y,
-      (to.p[2] - at.z) / left - v.z,
-    ]
+    // Never faster than a hand moves (a jump of the pointer is not a 100 m/s hit).
+    let u = [(to.p[0] - at.x) / left, (to.p[1] - at.y) / left, (to.p[2] - at.z) / left]
+    const speed = Math.hypot(u[0], u[1], u[2])
+    if (speed > HAND_MAX_SPEED) u = u.map((c) => (c * HAND_MAX_SPEED) / speed)
+    let dv = [u[0] - v.x, u[1] - v.y, u[2] - v.z]
     const m = b.mass()
     const lim = (HAND_FORCE_N / m + pace) * dt
     const len = Math.hypot(dv[0], dv[1], dv[2])
@@ -401,6 +420,28 @@ export class Rapier3D implements PhysicsBackend {
     const r = b.rotation()
     const w = turn([r.x, r.y, r.z, r.w], to.q, left)
     b.setAngvel({ x: w[0], y: w[1], z: w[2] }, true)
+  }
+
+  /** Whether a body's shapes overlap any vessel's now. */
+  private overlapsVessel(b: RAPIER.RigidBody): boolean {
+    let hit = false
+    for (let c = 0; c < b.numColliders() && !hit; c++) {
+      const col = b.collider(c)
+      this.world.intersectionsWithShape(
+        col.translation(),
+        col.rotation(),
+        col.shape,
+        () => {
+          hit = true
+          return false
+        },
+        undefined,
+        groups(HELD, VESSEL),
+        col,
+        b,
+      )
+    }
+    return hit
   }
 
   private wakeAll() {

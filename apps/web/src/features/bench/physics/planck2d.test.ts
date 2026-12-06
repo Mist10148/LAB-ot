@@ -1,5 +1,5 @@
 import { Planck2D } from './planck2d'
-import { bottle, cup, settle, sweep, tipped, TRAY } from './physics-cases.test-utils'
+import { bottle, cup, pickUpInside, settle, sweep, tipped, TRAY } from './physics-cases.test-utils'
 
 /** A 2D world with one cup at x = 0 and a held bottle with `bottleMl` in it. */
 function bench(cupMl: number, bottleMl: number) {
@@ -87,5 +87,14 @@ describe('planck 2D physics (P8-52)', () => {
     c.sync([cup('A', 0)])
     c.restore(snap)
     expect(c.pose('A')!.tilt).toBeGreaterThan(60)
+  })
+
+  it('a source picked up where it overlaps a cup passes through it until clear', () => {
+    const b = bench(0, 250)
+    pickUpInside(b)
+    const p = b.pose('A')!
+    expect(Math.abs(p.x)).toBeLessThan(5)
+    expect(p.tilt).toBeLessThan(1)
+    expect(p.y).toBeLessThan(5)
   })
 })
