@@ -4,12 +4,16 @@ import type { Detection } from './decode'
 import type { WorkerIn, WorkerOut } from './detector.worker'
 import { mergeDetections } from './merge'
 import { LabHistory } from './labSampling'
+import { detectorModelUrls } from './modelUrl'
 
-/** The bundled model carries its content hash, so a new model is never served from an old cache. */
-export const MODEL_URL: string =
-  import.meta.env.VITE_DETECTOR_MODEL_URL ??
-  `/models/sinag-detector-v0-coco-320.onnx?v=${__MODEL_HASH__}`
-const LAB_MODEL_URL = `/models/sinag-detector-lab-320.onnx?v=${__LAB_MODEL_HASH__}`
+/** The model files to load: both bundled models (hashed URLs), or a single override (B-148). */
+const MODEL_URLS = detectorModelUrls(
+  import.meta.env.VITE_DETECTOR_MODEL_URL,
+  __MODEL_HASH__,
+  __LAB_MODEL_HASH__,
+)
+/** The main model's URL. */
+export const MODEL_URL: string = MODEL_URLS[0]
 
 export type DetectorStatus = 'idle' | 'loading' | 'ready' | 'error'
 
@@ -86,9 +90,7 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
       try {
         // Same name and version query as the model: x.onnx?v=h -> x.labels.json?v=h
         // A custom model override remains a single model, with its own label file.
-        const urls = import.meta.env.VITE_DETECTOR_MODEL_URL
-          ? [MODEL_URL]
-          : [MODEL_URL, LAB_MODEL_URL]
+        const urls = MODEL_URLS
         const models = await Promise.all(
           urls.map(async (url) => {
             const res = await fetch(url.replace(/\.onnx(\?.*)?$/, '.labels.json$1'))

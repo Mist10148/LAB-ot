@@ -1,6 +1,6 @@
 # Bug-Fix Log
 
-Every bug found in the December 2026 audits (§1–6 first audit, §7 second audit, §8 third audit, §9 fourth audit during the bench overhaul), what it did, and how it was fixed. IDs (`B-xx` for code, `C-xx` for lesson content) are grouped by area, so numbers are not consecutive; code IDs are used in the regression tests (search the test files for the ID). Severity: **High** affects correctness, safety or data integrity in a real classroom; **Medium** gives wrong feedback or a broken flow; **Low** is cosmetic or an edge case.
+Every bug found in the December 2026 audits (§1–6 first audit, §7 second audit, §8 third audit, §9 fourth audit during the bench overhaul, §10 fifth audit with real physics, §11 sixth audit before the sandbox work), what it did, and how it was fixed. IDs (`B-xx` for code, `C-xx` for lesson content) are grouped by area, so numbers are not consecutive; code IDs are used in the regression tests (search the test files for the ID). Severity: **High** affects correctness, safety or data integrity in a real classroom; **Medium** gives wrong feedback or a broken flow; **Low** is cosmetic or an edge case.
 
 > Related: [PHASE-TASKS](PHASE-TASKS.md) · [TESTING-AND-EVALUATION](TESTING-AND-EVALUATION.md)
 
@@ -238,3 +238,9 @@ A second pass over the whole app while reframing it for the revised proposal. Ev
 | B-145 | High | Bench physics | Found while trying Realistic physics behind its flag (never shipped): picking up the jar on the 2D bench created the held body inside cup A (the front view puts the front row in the vessel row), and the overlap threw two cups over the 300 mm edge walls. | The held item passes through whatever it was picked up overlapping until it is clear; the play area has a lid; the hand never moves an item faster than 8 m/s. Regression tests in both engines. |
 | B-146 | Medium | Bench physics | Found by the new browser test on the CI runner (behind the flag, never shipped): "Stand it up" set a knocked cup upright where it lay; after a pile-up that spot was inside another cup, which pushed it straight back over, so the cup stayed tipped. | A cup stands back up in its own place, as a hand would put it, or where it lies if something stands in its place now; never inside another cup. Both engines. |
 | B-147 | Low | Tests | The 3D drag-pour e2e test failed on CI's 2-core runner on every viewport (also on main before the physics work): the pour started mid-drag, its stream and reaction kept software WebGL busy every frame, and the 12 queued pointer moves starved until `mouse.move` timed out, although cup A had turned pink-red. | The drag moves in 3 steps and waits up to 30 s for the pour; the test gets 240 s on the shared runner. |
+
+## 11. Sixth audit (before the sandbox work, December 2026)
+
+| ID | Sev. | Area | Symptom | Fix |
+|----|------|------|---------|-----|
+| B-148 | Medium | Detection | Copying `.env.example` set `VITE_DETECTOR_MODEL_URL` to the bundled model's path: the lab-equipment model was then skipped (no `lab_*` classes, no error) and the model lost its `?v=` content hash, so the CacheFirst rule kept serving an old model after retraining. An empty value fetched `''` and the detector failed. | `detectorModelUrls` loads both hashed bundled models unless a non-empty override is set; the template leaves the line commented out. Regression test in `modelUrl.test.ts`. |
