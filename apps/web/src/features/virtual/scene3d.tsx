@@ -422,6 +422,8 @@ export function BenchScene({
   const press = useRef<{ id: string; pointerId: number; x: number; y: number } | null>(null)
   const [held, setHeld] = useState<(HeldPose & { id: string; target: string | null }) | null>(null)
   const [shadowVersion, setShadowVersion] = useState(0)
+  const physicsMoving = useRef(false)
+  const [bodiesMoving, setBodiesMoving] = useState(false)
 
   const place = useMemo(() => new Map(layout.items.map((i) => [i.id, i])), [layout])
   // Real physics (P8-55): the world runs in tray millimetres (tray-local, real size); the
@@ -590,7 +592,15 @@ export function BenchScene({
   // The physics loop: steps the world each frame while anything moves; render on demand
   // goes idle once every body sleeps.
   useFrame((st, dt) => {
-    if (host.realistic && host.frame(Math.min(100, dt * 1000))) st.invalidate()
+    if (!host.realistic) return
+    const awake = host.frame(Math.min(100, dt * 1000))
+    if (awake) st.invalidate()
+    // Shadows follow the bodies: live while they move, drawn once more where they rest.
+    if (awake !== physicsMoving.current) {
+      physicsMoving.current = awake
+      setBodiesMoving(awake)
+      if (!awake) setShadowVersion((n) => n + 1)
+    }
   })
 
   // Tests drive the 3D bench by item position (navigator.webdriver is set by Playwright).
@@ -643,7 +653,7 @@ export function BenchScene({
   }, [place, camera, gl, trayRef])
 
   useKick(vessels)
-  const moving = held !== null
+  const moving = held !== null || bodiesMoving
   const heldSource = held ? sources.find((s) => s.id === held.id) : undefined
   const heldSpec = heldSource ? CATALOG[heldSource.item ?? 'bottle'] : null
   const heldPivot = heldSpec ? itemHeight(heldSpec) / 2 : 0
@@ -658,11 +668,16 @@ export function BenchScene({
       {q.tier === 'low' ? (
         layout.items
           .filter((i) => i.id !== held?.id)
-          .map((i) => (
-            <group key={`s-${i.id}`} position={[i.x * MM, 0, i.z * MM]}>
-              <BakedShadow radius={i.r} />
-            </group>
-          ))
+          .map((i) => {
+            // With real physics, where the body rests now (redrawn when it settles).
+            const b = host.realistic && !bodiesMoving ? host.pose(i.id) : null
+            if (host.realistic && bodiesMoving && i.kind === 'vessel') return null
+            return (
+              <group key={`s-${i.id}`} position={[(b?.x ?? i.x) * MM, 0, (b?.z ?? i.z) * MM]}>
+                <BakedShadow radius={i.r} />
+              </group>
+            )
+          })
       ) : (
         <TrayShadows
           width={layout.tray.width}
