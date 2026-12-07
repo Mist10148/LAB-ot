@@ -28,7 +28,7 @@ Sources and details: [docs/PRD.md §3](docs/PRD.md#3-problem) · [docs/REFERENCE
 
 ### Start from what you have: the Experiment Finder
 
-Scan the table (or tick items by hand) and LAB-ot suggests experiments the group can do **with what it has**, from a curated, safety-reviewed library of **27 household experiments**: *ready now*, *almost* (one or two items missing, with a safe local substitute), or *virtual*. Suggestions never come from free-form AI answers.
+Scan the table (or tick items by hand) and LAB-ot suggests experiments the group can do **with what it has**, from a curated, safety-reviewed library of **27 household experiments**: *ready now*, *almost* (one or two items missing, with a safe local substitute), or *virtual*. Suggestions never come from free-form AI answers. The scan tracks every item, so three cups seen while panning count as three, never six; it asks "Is this a beaker or a cup?" instead of guessing, and with the printed mat or size card in view it measures each item ([scan accuracy plan](docs/plans/scan-accuracy.md)).
 
 ### Safety-First Improvisation
 

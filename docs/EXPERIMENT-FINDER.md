@@ -31,7 +31,7 @@ flowchart LR
     E3 --> H[Start the lesson in Virtual Mode]
 ```
 
-1. **Scan.** The group sweeps the camera across the table. Detected items appear as chips (for example *"Cup → beaker"* or *"Bottle"*).
+1. **Scan.** The group sweeps the camera across the table. Detected items appear as chips (for example *"Cup → beaker"* or *"Bottle"*). Each item is tracked and **counted once**, however the camera pans, and the list shows a count per item ("Clear cup or glass × 3") that the group can fix with − and +. When two look-alikes are close, the scan asks: "Is this a beaker or a cup?". **Scan once** takes a two-second look for slow phones. With the printed mat or the size card in view, each chip also shows its size ("≈ 70 × 95 mm · 250 mL beaker"). See the [scan accuracy plan](plans/scan-accuracy.md).
 2. **Review the inventory.** Students add items the camera cannot see or does not know (baking soda, vinegar, salt, balloon, battery) from an illustrated checklist, and remove wrong ones. Manual entries always override the detector.
 3. **Get suggestions.** The Finder lists experiments in three tiers, each with a short explanation such as *"You have 4 of 5 items (cup counts as beaker). Missing: balloon → use a small plastic bag."*
 4. **Start.** "Start lesson" opens the guided lesson, where the group picks Full Kit, Improvised or Virtual. A **Virtual only** card opens it with Virtual selected; it is shown only when the lesson has a Virtual mode and the teacher's assignment (if any) allows it. Catalog entries without a full lesson yet show the materials, the safety notes, and a "Lesson coming soon" badge.
@@ -72,7 +72,7 @@ A catalog entry (`lessons/catalog.json`) can also say **how many** of a required
 
 Implemented in `apps/web/src/features/finder/score.ts` and unit-tested.
 
-**What the group has.** Camera detections count as seen (3 cups in view = 3). An item ticked by hand means "we have this" and counts as enough for any experiment.
+**What the group has.** Camera detections count as tracked during the scan (3 cups seen while panning = 3, never 6), and a count the group fixed by hand is taken as it is. An item ticked by hand means "we have this" and counts as enough for any experiment.
 
 **Availability of a material** *a(m)*. Required materials are checked in order and **each real item fills one role only** (one bottle can't be both the bottle and the cup):
 
@@ -124,7 +124,8 @@ An empty table is therefore never "almost ready": with nothing physical, an expe
 
 - The **v0 bootstrap model** is YOLO11n pretrained on COCO. It already recognizes `cup`, `bottle`, `wine glass`, `bowl`, `spoon`, `fork`, `knife`, `scissors`, `banana`, `apple`, `orange`, `broccoli`, `carrot`, `potted plant`, `vase`, `cell phone`, `book`, and `clock`. That covers most containers, utensils, and produce.
 - COCO has **no** classes for battery, wire, bulb, magnet, nail, balloon, salt, sugar, baking soda, vinegar, cabbage, mirror, or thermometer. These come from the **manual checklist** until our custom model is trained (see [COMPUTER-VISION](COMPUTER-VISION.md)).
-- A material counts as present only after **multi-frame confirmation**, which keeps the list from flickering.
+- A material counts as present only after **multi-frame confirmation** of a tracked item, which keeps the list from flickering. Thresholds are per class: stricter for look-alikes, looser for hazards ([COMPUTER-VISION §4.1](COMPUTER-VISION.md)).
+- The Finder scans in a neutral mode: the lab model's and the household model's boxes of one object are fused, and the label the models are surer of wins (§4.4 there).
 
 ## 6. Ask LAB-ot what to try first (optional, online)
 
