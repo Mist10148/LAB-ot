@@ -124,7 +124,12 @@ function after(frames: Frame[]): { boxes: Box[]; counts: Map<string, number> } {
     // Full Kit on a capable device runs the lab model on every frame; elsewhere every 3rd.
     const runLab = mode === 'full_kit' || id % 3 === 1
     const lab = runLab ? thresholds.filter(f.lab.map(det)) : []
-    tracker.update(fuse([...coco, ...lab]), (now += 150), { width: f.width, height: f.height })
+    tracker.update(
+      fuse([...coco, ...lab]),
+      (now += 150),
+      { width: f.width, height: f.height },
+      runLab,
+    )
   })
   const boxes = tracker
     .all()

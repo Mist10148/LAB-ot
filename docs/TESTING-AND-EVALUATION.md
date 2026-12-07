@@ -167,7 +167,7 @@ How each set was run:
 |---|---|---|---|---|---|---|
 | **Full Kit stills**: ChemEq25 test split, 25 lab classes, counted by lab label | 459 images | 96.7% → 96.7% | 13 → 13 | 15 → 15 | 97.6% → 97.6% | 97.9% → 97.9% |
 | **Full Kit pans**: synthetic pans across 3–6 lab items and back | 12 videos | **25.0% → 66.7%** | **16 → 7** | 2 → 2 | – | – |
-| **Improvised stills**: COCO val2017 household subset, counted by material | 200 images | 11.0% → 11.0% | 918 → 919 | 19 → 18 | 81.7% → **83.3%** | 12.6% → 12.7% |
+| **Improvised stills**: COCO val2017 household subset, counted by material | 200 images | 11.0% → 11.0% | 918 → 919 | 19 → 19 | 81.7% → **83.3%** | 12.6% → 12.7% |
 | **Improvised pans**: synthetic pans across 3–6 household items and back | 12 videos | 0% → 0% | **24 → 19** | 6 → 6 | – | – |
 | **Full Kit pans on a slow phone**: every 3rd frame only (`--every=3`) | 12 videos | 0% → 25.0% | **32 → 14** | 0 → **3** | – | – |
 | **Improvised pans on a slow phone**: every 3rd frame | 12 videos | 0% → 0% | 30 → 30 | 4 → **6** | – | – |

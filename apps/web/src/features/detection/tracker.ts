@@ -138,8 +138,14 @@ export class Tracker {
    * size, an item first seen cut by the frame's edge (only partly in view) needs `EDGE_NEED`
    * more frames to count, until it is seen whole: a still photo of it still counts, but a
    * half-seen item at the edge of a panning camera does not become a second item.
+   * `labRan` says whether the lab model ran on this frame (it may run every 3rd frame).
    */
-  update(boxes: readonly Fused[], now: number, frame?: { width: number; height: number }): Track[] {
+  update(
+    boxes: readonly Fused[],
+    now: number,
+    frame?: { width: number; height: number },
+    labRan = true,
+  ): Track[] {
     const o = this.opts
     const live = this.tracks.filter((t) => !t.dropped)
     const pred = new Map(live.map((t) => [t, this.predicted(t)]))
@@ -181,7 +187,9 @@ export class Tracker {
           t.visible = false
           t.panAtSeen = { ...this.pan }
         }
-        this.push(t, false)
+        // An item only the lab model has named can't be seen on a frame it did not run on
+        // (every 3rd frame on a slower phone): that frame is no miss (B-167).
+        if (labRan || !labOnly(t)) this.push(t, false)
       }
     }
     const edge = frame ? EDGE_SHARE * Math.max(frame.width, frame.height) : -1
@@ -303,6 +311,12 @@ export class Tracker {
   questions(): Track[] {
     return this.tracks.filter((t) => t.ask && !t.dropped && t.visible)
   }
+}
+
+/** Every name this track was given came from the lab model. */
+const labOnly = (t: Track) => {
+  const labels = Object.keys(t.votes)
+  return labels.length > 0 && labels.every((l) => l.startsWith('lab_'))
 }
 
 function count(tracks: readonly Track[]): Map<string, number> {

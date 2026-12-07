@@ -155,3 +155,15 @@ describe('items cut by the edge of the frame (P8-90)', () => {
     expect(t.tally().get('cup')).toBe(1)
   })
 })
+
+describe('items only the lab model sees (B-167)', () => {
+  it('counts a beaker the lab model sees on every 3rd frame only', () => {
+    const t = new Tracker()
+    let now = 0
+    for (let i = 0; i < 12; i++) {
+      const labRan = i % 3 === 0
+      t.update(labRan ? [cupAt(100, 0, 'lab_beaker', 0.8)] : [], (now += 100), undefined, labRan)
+    }
+    expect(t.tally().get('lab_beaker')).toBe(1)
+  })
+})
