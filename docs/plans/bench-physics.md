@@ -27,7 +27,7 @@ The rules engine (`features/rules/reactions.ts`) stays the only source of truth 
 
 ```ts
 type BackendKind = 'simple' | 'rapier3d' | 'planck2d'
-interface BodySpec { id; item: ItemId; kind: 'vessel' | 'source'; x; z; volumeMl; density; tipped: Dir | null }
+interface BodySpec { id; item: ItemId; kind: 'vessel' | 'source'; x; z; volumeMl; tipped: Dir | null }   // liquids are water-dense
 interface BodyPose { x; y; z; q: [x, y, z, w]; tilt; dir }   // tray mm, degrees
 type PhysicsEvent =
   | { type: 'wobble'; id; dir }   // cosmetic only
@@ -38,7 +38,7 @@ interface PhysicsBackend {
   kind: BackendKind
   sync(items: BodySpec[]): void           // add/remove bodies, update fill (mass, centre of mass)
   hold(id: string | null, pose?: HeldPose): void   // kinematic target from PourDrag (pointer + tilt)
-  step(dtMs: number, now: number): PhysicsEvent[]
+  step(dtMs: number): PhysicsEvent[]
   pose(id: string): BodyPose | null
   awake(): boolean                        // the bench redraws only while true
   standUp(id: string): void
@@ -107,7 +107,7 @@ Sizes are from bundlephobia (December 2026). The measured sizes of our own chunk
 | Latex rubber | balloon | 920 | same |
 | Water (lesson liquids, aqueous) | contents | 998 (20 °C) | Engineering Toolbox, "Water density" |
 
-**Liquid and centre of mass.** Liquid mass is volume × density. The liquid's centre of mass sits at base + fill/2, with the fill height from `levelForVolume`.
+**Liquid and centre of mass.** Liquid mass is volume × density. The liquid is integrated in 0.5 mm slices from the inside floor up to the fill height from `levelForVolume`, so a flared cup's liquid sits higher than half its fill. Since §11 the liquid's centre of mass also moves to the low side as the vessel leans.
 
 The combined centre of mass is:
 
@@ -184,7 +184,7 @@ Its **direction** is the horizontal part of its fallen up-axis. In 2D this is th
 
 A **wobble** is reported only when a contact moved a vessel more than 1° and it settled back upright. It is cosmetic, and the rules engine ignores it, as it does today.
 
-**`landed`** fires on the first resting contact after a fall. **`stoodUp`** fires after `standUp(id)`. A stood-up vessel is placed upright at its current spot.
+**`landed`** fires on the first resting contact after a fall. **`stoodUp`** fires after `standUp(id)`. A stood-up vessel is placed upright back in its own spot, or where it lies if something now stands in its spot (B-146).
 
 A tipped vessel lies where physics left it. Pour targets and the spill pool read the body pose, not the layout spot.
 
@@ -270,7 +270,7 @@ All levels are procedural, built from the same `bench/catalog.ts` dimensions, so
 
 | | Low-poly | Mid-poly | High-poly (realistic) |
 |---|---|---|---|
-| Sides | 16 (today's Low look) | 32 | 64 |
+| Sides | 16 (today's Low look) | 32 | 48 (`DETAIL_SEGMENTS`, B-135) |
 | Shape | today's lathe profiles | plus visible rim lip and wall thickness | plus a rolled rim, a filleted base and rounded heel, a bottle shoulder and neck from the profile with extra points |
 | Liquid | today's | simple flat surface with the existing meniscus | deeper meniscus ring |
 | Glass | standard fresnel | standard fresnel with a light highlight | `MeshPhysicalMaterial` with transmission, roughness 0.05 and IOR 1.47 (borosilicate) / 1.57 (PET) |
