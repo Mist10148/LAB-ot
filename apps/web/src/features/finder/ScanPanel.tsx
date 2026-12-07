@@ -50,6 +50,7 @@ export function ScanControls({ scan }: { scan: InventoryScan }) {
         confirmedLabels={scan.confirmedLabels}
         frameSize={detector.frameSize}
         sizes={sizes}
+        hint={detector.hint}
       />
       <div className="flex items-center gap-2">
         {scan.scanning ? (

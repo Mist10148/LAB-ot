@@ -10,6 +10,7 @@ import { materialsForClass } from '@/features/finder/inventory'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 import type { CameraStatus } from './useCamera'
+import type { QualityHint } from '@/features/detection/scanQuality'
 
 const FORBIDDEN = new Set(materialsFile.forbidden.map((f) => f.detectClass))
 
@@ -28,7 +29,10 @@ export function CameraView({
   otherModesHref,
   confirmedLabels,
   sizes,
+  hint,
 }: {
+  /** A scan quality hint ("Hold still", P8-130), or null. */
+  hint?: QualityHint | null
   videoRef: RefObject<HTMLVideoElement | null>
   status: CameraStatus
   onStart: () => void
@@ -148,6 +152,15 @@ export function CameraView({
             )
           })}
           {overlay}
+          {hint && (
+            <p
+              role="status"
+              data-testid="scan-hint"
+              className="absolute left-1/2 top-2 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-sm font-semibold text-white"
+            >
+              {t(`scanHint.${hint}`)}
+            </p>
+          )}
           {confirmedLabels && detections.length > 0 && (
             <p className="absolute bottom-2 left-2 rounded-md bg-black/60 px-2 py-0.5 text-xs text-white">
               {t('player.detectLegend')}

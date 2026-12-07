@@ -312,6 +312,7 @@ export function PlayerPage() {
               detections={detector.detections}
               confirmedLabels={confirmedLabels}
               frameSize={detector.frameSize}
+              hint={detector.hint}
             />
           )}
           {kitScan && scanAsk}
@@ -618,6 +619,7 @@ export function PlayerPage() {
                   detections={detector.detections}
                   confirmedLabels={confirmedLabels}
                   frameSize={detector.frameSize}
+                  hint={detector.hint}
                   overlay={
                     lesson.colorGuide && colorRegions.length > 0 ? (
                       <ColorGuideOverlay

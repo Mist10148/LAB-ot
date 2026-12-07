@@ -1149,5 +1149,11 @@
     "nextReactionAlone": "Try {{adds}} in an empty cup.",
     "nextMaterial": "Put {{material}} on the bench.",
     "nextDone": "You've tried every mix LAB-ot knows for this. The guided lesson goes further."
+  },
+  "scanHint": {
+    "holdStill": "Hold still",
+    "moreLight": "More light, please",
+    "tooBright": "Too bright: tilt away from the glare",
+    "stepBack": "Step back so everything fits"
   }
 }

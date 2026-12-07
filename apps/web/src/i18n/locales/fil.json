@@ -1149,5 +1149,11 @@
     "nextReactionAlone": "Subukan ang {{adds}} sa basong walang laman.",
     "nextMaterial": "Ilagay ang {{material}} sa bench.",
     "nextDone": "Nasubukan mo na ang lahat ng halong alam ng LAB-ot para dito. Mas malalim pa ang gabay na aralin."
+  },
+  "scanHint": {
+    "holdStill": "Huwag munang gumalaw",
+    "moreLight": "Kailangan ng mas maliwanag",
+    "tooBright": "Masyadong maliwanag: iiwas sa silaw",
+    "stepBack": "Umatras para makita lahat"
   }
 }
