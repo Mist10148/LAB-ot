@@ -19,6 +19,7 @@ import {
 } from '@/features/challenge/useChallenge'
 import { SunBurst } from '@/features/challenge/SunBurst'
 import { Medal } from '@/features/challenge/ui'
+import { SaveProgressCard } from '@/features/account/SaveProgressCard'
 import { db } from '@/lib/db'
 import { flags } from '@/lib/flags'
 import { useSettings } from '@/lib/settings'
@@ -99,6 +100,8 @@ export function SummaryPage() {
         </section>
 
         <div className="grid items-start gap-4 md:grid-cols-2">
+          {/* An optional account to keep this progress (P8-110); never blocks anything. */}
+          {!session.demo && <SaveProgressCard />}
           {flags.challenge && gain && (
             <Card className="space-y-4">
               <div className="flex items-center justify-between">
