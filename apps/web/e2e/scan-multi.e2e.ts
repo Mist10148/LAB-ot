@@ -61,3 +61,48 @@ test('counts three beakers once each while the camera drifts and shakes over the
   await page.getByRole('button', { name: 'Stop scanning' }).click()
   await expect(count).toHaveText('×3')
 })
+
+// A fast pan (docs/plans/detection-accuracy.md, P8-137): the same three beakers in a row,
+// wider than the view, swept side to side at about 400 px/s, so one or two are in view at
+// a time and each leaves and comes back. The colour cue and the reach that grows with
+// the time between frames keep each one item: three, never more.
+test('a fast pan over three identical beakers counts three', async ({ page }) => {
+  test.setTimeout(150_000)
+  const path = fileURLToPath(new URL('./fixtures/chemeq25-three-beakers.jpg', import.meta.url))
+  const image = `data:image/jpeg;base64,${readFileSync(path).toString('base64')}`
+  await page.addInitScript((source) => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const img = new Image()
+      img.src = source
+      await img.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = 640
+      canvas.height = 480
+      const ctx = canvas.getContext('2d')!
+      // The row: three 240 px beakers 400 px apart on a 1100 px table.
+      const row = [60, 460, 860]
+      let t = 0
+      const draw = () => {
+        t++
+        // Triangle wave over 460 px and back, 40 px every 100 ms.
+        const p = (t * 40) % 920
+        const cam = p < 460 ? p : 920 - p
+        ctx.fillStyle = 'rgb(205,208,212)'
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
+        row.forEach((x, i) => ctx.drawImage(img, 40 + i * 520, 0, 480, 480, x - cam, 120, 240, 240))
+      }
+      draw()
+      const stream = canvas.captureStream(10)
+      const timer = setInterval(draw, 100)
+      stream.getVideoTracks()[0].addEventListener('ended', () => clearInterval(timer))
+      return stream
+    }
+  }, image)
+  await open(page, '/finder')
+  await page.getByRole('button', { name: 'Scan table' }).click()
+  const count = page.getByTestId('count-container_clear')
+  await expect(count).toHaveText('×3', { timeout: 90_000 })
+  // Several more sweeps: still three.
+  await page.waitForTimeout(15_000)
+  await expect(count).toHaveText('×3')
+})
