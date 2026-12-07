@@ -60,6 +60,8 @@ export interface Track {
   flips?: number
   /** Its colour signature, a moving average of its boxes' (P8-127). */
   app?: number[]
+  /** Merged into an older track that it turned out to be (re-identified). */
+  merged?: boolean
   /** A label leading the shown one, and for how many updates in a row (P8-128). */
   challenger?: { label: string; n: number }
 }
@@ -113,6 +115,19 @@ export interface TrackerOptions {
   /** Estimate the camera's pan from overlapping matches first (B-178). */
   panIouFirst: boolean
   /**
+   * A new track about to be confirmed is first matched to a lost confirmed track of its
+   * family near where that one should be now (and alike in colour): the same item seen
+   * again after a gap, not one more.
+   */
+  reidentify: boolean
+  /**
+   * A lost confirmed track whose expected place lies on a confirmed item in view (IoU ≥
+   * 0.5, same family) is that item: two ids took turns on one item. They are merged.
+   */
+  dedupe: boolean
+  /** How near (as a share of its box diagonal) a lost track must be to be re-identified. */
+  reidReach: number
+  /**
    * Stable labels (P8-128): a confirmed track's label changes only when another leads it
    * by `labelMargin` for `switchAfter` updates in a row (hysteresis).
    */
@@ -142,6 +157,11 @@ const DEFAULTS: TrackerOptions = {
   appStrong: 0.85,
   lostReach: 1.5,
   panIouFirst: true,
+  // Re-identifying at confirmation: on the pans, runs agreeing 85.8% → 90.0% (every frame)
+  // and 82.5% → 85.0% (slow phone), exact counts unchanged; a reach of 1.5 hurt slow phones.
+  reidentify: true,
+  reidReach: 1,
+  dedupe: true,
   stableLabels: true,
   labelMargin: 0.1,
   switchAfter: 2,
@@ -303,6 +323,7 @@ export class Tracker {
     boxes.forEach((d, b) => {
       if (!usedB.has(b)) this.spawn(d, now, cut(d))
     })
+    if (o.dedupe) this.mergeTwins(now)
     // Forget tentative tracks that went away; confirmed ones stay in the tally.
     this.tracks = this.tracks.filter(
       (t) => t.confirmed || t.dropped || now - t.lastSeen <= o.forgetMs,
@@ -359,7 +380,67 @@ export class Tracker {
     // A weak box keeps the track alive but does not count toward confirming it.
     this.push(t, d.score >= rule.confirmScore)
     const need = this.need(rule.need) + this.opts.extraNeed(t.label) + (t.cutOnly ? EDGE_NEED : 0)
-    if (!t.confirmed && t.history.filter(Boolean).length >= need) t.confirmed = true
+    if (!t.confirmed && t.history.filter(Boolean).length >= need) {
+      const same = this.opts.reidentify ? this.lostTwin(t) : null
+      if (same) this.absorb(same, t, now)
+      else t.confirmed = true
+    }
+  }
+
+  /** Merges lost confirmed tracks into the confirmed item in view they turned out to be. */
+  private mergeTwins(now: number) {
+    const seen = this.tracks.filter((t) => t.confirmed && t.visible && !t.dropped)
+    for (const lost of this.tracks) {
+      if (!lost.confirmed || lost.visible || lost.dropped || lost.pinned) continue
+      const p = this.predicted(lost)
+      const twin = seen.find(
+        (v) =>
+          v.family === lost.family &&
+          iouBox(p, v.box) >= 0.5 &&
+          !(this.opts.appearance && similarity(v.app, lost.app) < this.opts.appMin),
+      )
+      if (!twin) continue
+      // The older id stays (it was counted first).
+      const [keep, gone] = lost.id < twin.id ? [lost, twin] : [twin, lost]
+      if (keep === lost) this.absorb(lost, twin, now)
+      else {
+        gone.dropped = true
+        gone.merged = true
+      }
+    }
+  }
+
+  /** A lost confirmed track this new one is most likely the same item as, or null. */
+  private lostTwin(t: Track): Track | null {
+    let best: Track | null = null
+    let bestD = Infinity
+    for (const o of this.tracks) {
+      if (o === t || !o.confirmed || o.visible || o.dropped || o.family !== t.family) continue
+      const p = this.predicted(o)
+      const sim = this.opts.appearance ? similarity(o.app, t.app) : NaN
+      if (!Number.isNaN(sim) && sim < this.opts.appMin) continue
+      const d = Math.hypot(cx(p) - cx(t.box), cy(p) - cy(t.box))
+      if (d < diag(p) * this.opts.reidReach && d < bestD) {
+        best = o
+        bestD = d
+      }
+    }
+    return best
+  }
+
+  /** The lost track takes over the new one's place: one item, seen again. */
+  private absorb(old: Track, fresh: Track, now: number) {
+    old.box = fresh.box
+    old.visible = true
+    old.lastSeen = now
+    old.panAtSeen = { ...this.pan }
+    for (const [l, v] of Object.entries(fresh.votes)) {
+      old.votes[l] = (old.votes[l] ?? 0) + v
+      old.seen[l] = (old.seen[l] ?? 0) + (fresh.seen[l] ?? 0)
+    }
+    if (fresh.app) old.app = old.app ? blend(old.app, fresh.app, APP_RATE) : fresh.app
+    fresh.dropped = true
+    fresh.merged = true
   }
 
   /**

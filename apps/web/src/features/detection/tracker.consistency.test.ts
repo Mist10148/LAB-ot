@@ -51,6 +51,43 @@ describe('appearance cue (P8-127)', () => {
   })
 })
 
+describe('re-identifying a lost item (P8-137)', () => {
+  it('an item missed for a few frames and seen again a little further on is the same item', () => {
+    const t = new Tracker()
+    let now = 0
+    for (let i = 0; i < 4; i++) t.update([box(100 + i * 10, RED)], (now += 100))
+    // Missed for 5 frames while the camera pans on (no other item shows the pan).
+    for (let i = 0; i < 5; i++) t.update([], (now += 100))
+    // Seen again 90 px further: past the matching reach, but where it should be.
+    for (let i = 0; i < 4; i++) t.update([box(220 + i * 10, RED)], (now += 100))
+    expect(t.tally().get('cup')).toBe(1)
+  })
+
+  it('two ids that took turns on one item are merged into the older one', () => {
+    // Matching made strict so a lost cup is not matched again: a second id confirms on it.
+    const strict = { iou: 0.99, centre: 0.01, reidentify: false }
+    const run = (dedupe: boolean) => {
+      const t = new Tracker({ ...strict, dedupe })
+      let now = 0
+      for (let i = 0; i < 4; i++) t.update([box(100, RED)], (now += 100))
+      t.update([], (now += 100))
+      for (let i = 0; i < 4; i++) t.update([box(105, RED)], (now += 100))
+      return t.tally().get('cup')
+    }
+    expect(run(false)).toBe(2)
+    expect(run(true)).toBe(1)
+  })
+
+  it('a different-coloured item there is a new item', () => {
+    const t = new Tracker()
+    let now = 0
+    for (let i = 0; i < 4; i++) t.update([box(100, RED)], (now += 100))
+    for (let i = 0; i < 5; i++) t.update([], (now += 100))
+    for (let i = 0; i < 4; i++) t.update([box(220, BLUE)], (now += 100))
+    expect(t.tally().get('cup')).toBe(2)
+  })
+})
+
 describe('stable labels (P8-128)', () => {
   it('a confirmed label does not flip on one frame that prefers another', () => {
     const t = new Tracker()
