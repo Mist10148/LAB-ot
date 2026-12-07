@@ -25,6 +25,8 @@ import {
   HAND_MAX_SPEED,
   HAND_TORQUE_NM,
   LINEAR_DAMPING,
+  leanCentre,
+  leanMoved,
   massProps,
   MAX_HELD_STEP_MM,
   MAX_STEPS_PER_FRAME,
@@ -37,6 +39,7 @@ import {
   TRAY_THICKNESS,
   WALL_HEIGHT,
   type Contact as ContactKind,
+  type LeanMark,
 } from './model'
 import {
   leanOf,
@@ -70,6 +73,8 @@ interface Item {
   body: Body
   /** Tipping angle for its current fill, degrees. */
   critical: number
+  /** The lean its centre of mass was last set for (§11). */
+  lean?: LeanMark
 }
 
 interface Held {
@@ -163,6 +168,7 @@ export class Planck2D implements PhysicsBackend {
       const refill = have.spec.volumeMl !== spec.volumeMl
       have.spec = spec
       if (refill) {
+        have.lean = undefined
         this.setMass(have)
         have.body.setAwake(true)
       }
@@ -203,13 +209,35 @@ export class Planck2D implements PhysicsBackend {
   }
 
   /** Real mass and centre of mass; planck takes the inertia about the body origin. */
-  private mass(body: Body, item: ItemId, volumeMl: number) {
+  private mass(body: Body, item: ItemId, volumeMl: number, lean?: LeanMark) {
     const m = massProps(item, volumeMl)
+    const c = lean ? leanCentre(item, volumeMl, lean) : { x: 0, y: m.comY }
     body.setMassData({
       mass: m.mass,
-      center: Vec2(0, m.comY),
-      I: m.inertia.z + m.mass * m.comY * m.comY,
+      center: Vec2(c.x, c.y),
+      I: m.inertia.z + m.mass * (c.x * c.x + c.y * c.y),
     })
+  }
+
+  /** How many times a leaning vessel's centre of mass was moved (tests, §11). */
+  leanUpdates = 0
+
+  /**
+   * §11: a leaning vessel's liquid runs to its low side, so its centre of mass follows.
+   * Only awake vessels with liquid, once the lean changed by a degree; a sleeping body is
+   * never touched (planck's setMassData does not wake it either).
+   */
+  private followLean(it: Item) {
+    if (it.spec.volumeMl <= 0 || !it.body.isAwake()) return
+    // A positive (counter-clockwise) angle lowers the body's -x side.
+    const raw = it.body.getAngle()
+    const a = Math.atan2(Math.sin(raw), Math.cos(raw)) // a spun body's angle keeps growing
+    const deg = Math.min(180, (Math.abs(a) * 180) / Math.PI)
+    const mark: LeanMark = { deg, x: a > 0 ? -1 : 1, z: 0 }
+    if (!leanMoved(it.lean, mark)) return
+    it.lean = mark
+    this.leanUpdates++
+    this.mass(it.body, it.spec.item, it.spec.volumeMl, mark)
   }
 
   private setMass(it: Item) {
@@ -331,6 +359,7 @@ export class Planck2D implements PhysicsBackend {
     }
     for (const it of this.items.values()) {
       if (it.body.getType() !== 'dynamic') continue
+      this.followLean(it)
       const { tilt, dir } = leanOf(quat(it.body.getAngle()))
       const v = it.body.getLinearVelocity()
       const resting =
