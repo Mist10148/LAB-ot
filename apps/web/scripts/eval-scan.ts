@@ -124,7 +124,7 @@ function after(frames: Frame[]): { boxes: Box[]; counts: Map<string, number> } {
     // Full Kit on a capable device runs the lab model on every frame; elsewhere every 3rd.
     const runLab = mode === 'full_kit' || id % 3 === 1
     const lab = runLab ? thresholds.filter(f.lab.map(det)) : []
-    tracker.update(fuse([...coco, ...lab]), (now += 150))
+    tracker.update(fuse([...coco, ...lab]), (now += 150), { width: f.width, height: f.height })
   })
   const boxes = tracker
     .all()
@@ -250,8 +250,12 @@ for (const f of frames) {
   list.push(f)
   bySource.set(f.source, list)
 }
+// --every=N keeps every Nth video frame: what a slow phone processes while the camera pans.
+const EVERY = Number(flags.find((f) => f.startsWith('--every='))?.slice(8) ?? 1)
 const groups = [...bySource.values()].map((g) =>
-  VIDEO ? g.sort((a, b) => a.frame - b.frame) : Array.from({ length: STILL_FRAMES }, () => g[0]),
+  VIDEO
+    ? g.sort((a, b) => a.frame - b.frame).filter((_, i) => i % EVERY === 0)
+    : Array.from({ length: STILL_FRAMES }, () => g[0]),
 )
 
 const results = { before: score(groups, before), after: score(groups, after) }
