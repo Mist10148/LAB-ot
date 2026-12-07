@@ -1,14 +1,53 @@
 {
-  "$comment": "Per-class detection thresholds and confirm rules (docs/plans/scan-accuracy.md §5). minScore: a box below it is dropped. confirmScore: a box counts toward confirming a track only at or above it. need/window: a track is confirmed after `need` hits in the last `window` frames. Look-alikes are stricter, hazards looser so one is never missed. Set from the evaluation in TESTING-AND-EVALUATION §2.2.",
-  "default": { "minScore": 0.35, "confirmScore": 0.5, "need": 3, "window": 5 },
-  "classes": {
-    "cup": { "minScore": 0.4 },
-    "wine glass": { "minScore": 0.4 },
-    "lab_beaker": { "minScore": 0.4 },
-    "bottle": { "minScore": 0.4 },
-    "vase": { "minScore": 0.45 },
-    "lab_conical_flask": { "minScore": 0.4 },
-    "bleach_bottle": { "minScore": 0.2, "confirmScore": 0.3, "need": 2, "window": 5 }
+  "$comment": "Per-class detection thresholds and confirm rules (docs/plans/scan-accuracy.md §5). minScore: a box below it is dropped. confirmScore: a box counts toward confirming a track only at or above it. need/window: a track is confirmed after `need` hits in the last `window` frames. Look-alikes are stricter, hazards looser so one is never missed. Set from the evaluation in TESTING-AND-EVALUATION §2.2. Household forks, knives and potted plants confirm at 0.40 and bowls at 0.45 (P8-133): on the COCO household stills that found 10 more items for 0.6 points of precision; cups, bottles and spoons stay at 0.50 (their precision fell too far at 0.40).",
+  "default": {
+    "minScore": 0.35,
+    "confirmScore": 0.5,
+    "need": 3,
+    "window": 5
   },
-  "hazard": { "minScore": 0.2, "confirmScore": 0.3, "need": 2, "window": 5 }
+  "classes": {
+    "cup": {
+      "minScore": 0.4
+    },
+    "wine glass": {
+      "minScore": 0.4
+    },
+    "lab_beaker": {
+      "minScore": 0.4
+    },
+    "bottle": {
+      "minScore": 0.4
+    },
+    "vase": {
+      "minScore": 0.45
+    },
+    "lab_conical_flask": {
+      "minScore": 0.4
+    },
+    "bleach_bottle": {
+      "minScore": 0.2,
+      "confirmScore": 0.3,
+      "need": 2,
+      "window": 5
+    },
+    "fork": {
+      "confirmScore": 0.4
+    },
+    "knife": {
+      "confirmScore": 0.4
+    },
+    "potted plant": {
+      "confirmScore": 0.4
+    },
+    "bowl": {
+      "confirmScore": 0.45
+    }
+  },
+  "hazard": {
+    "minScore": 0.2,
+    "confirmScore": 0.3,
+    "need": 2,
+    "window": 5
+  }
 }
