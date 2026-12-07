@@ -7,6 +7,7 @@ import { useAuth } from '@/lib/auth'
 import { ACCOUNT_SNOOZE_MS, useSettings } from '@/lib/settings'
 
 // A backend is configured in these tests (the no-backend case is covered by e2e).
+vi.mock('@/lib/backend', () => ({ isSupabaseConfigured: true }))
 vi.mock('@/lib/supabase', () => ({
   supabase: null,
   isSupabaseConfigured: true,

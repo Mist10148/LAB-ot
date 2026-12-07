@@ -12,7 +12,7 @@ import { Card } from '@/components/ui/card'
 import { useAuth } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { ACCOUNT_SNOOZE_MS, shouldOfferAccount, useSettings } from '@/lib/settings'
-import { isSupabaseConfigured } from '@/lib/supabase'
+import { isSupabaseConfigured } from '@/lib/backend'
 import { AccountNotice } from './AccountNotice'
 
 export function SaveProgressCard() {

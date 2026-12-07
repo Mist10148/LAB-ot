@@ -31,7 +31,7 @@ import { useCapabilities, useWebgl } from '@/lib/capabilities'
 import { db } from '@/lib/db'
 import { useSettings, type HintLevel, type ThemePref } from '@/lib/settings'
 import { flushOutbox, retryDeadLetters, uploadableCount } from '@/lib/sync'
-import { isSupabaseConfigured } from '@/lib/supabase'
+import { isSupabaseConfigured } from '@/lib/backend'
 
 // Optional learner accounts (P8-110): their code loads only when Settings shows them.
 const AccountPanel = lazy(() => import('@/features/account/AccountPanel'))

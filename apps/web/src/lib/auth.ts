@@ -8,6 +8,7 @@
  */
 import type { Session } from '@supabase/supabase-js'
 import { create } from 'zustand'
+import { setOwner } from './owner'
 import { supabase } from './supabase'
 
 export type Role = 'teacher' | 'group' | 'learner'
@@ -32,6 +33,8 @@ const SIGNED_OUT: AuthState = {
 }
 
 export const useAuth = create<AuthState>(() => ({ ...SIGNED_OUT, ready: !supabase }))
+// What is saved while a learner is signed in belongs to them (P8-105).
+useAuth.subscribe((s) => setOwner(s.role === 'learner' ? s.userId : null))
 
 /** Decode the (unverified) claims of a JWT. Only for UI decisions; the server checks the real thing. */
 export function claimsOf(token: string | undefined | null): Record<string, unknown> {

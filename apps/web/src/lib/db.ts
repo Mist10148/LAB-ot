@@ -3,7 +3,7 @@
  * queued in `outbox` for Supabase sync. Spec: docs/DATA-MODEL.md §6–7
  */
 import { Dexie, type EntityTable } from 'dexie'
-import { useAuth } from './auth'
+import { currentOwner } from './owner'
 import type { Lesson, Mode } from '@/content/types'
 import type { LabEvent } from '@/features/assessment/events'
 import type { ScoreResult } from '@/features/assessment/scoring'
@@ -106,12 +106,6 @@ db.version(4)
     await tx.table<OutboxItem>('outbox').toCollection().modify(fill)
     await tx.table<OutboxItem>('deadletter').toCollection().modify(fill)
   })
-
-/** The signed-in learner, who owns what is saved now; null for groups and no account. */
-export function currentOwner(): string | null {
-  const { role, userId } = useAuth.getState()
-  return role === 'learner' ? userId : null
-}
 
 /** Save an event locally and queue it for sync, atomically. */
 export async function recordEvent(event: LabEvent): Promise<void> {
