@@ -49,6 +49,16 @@ beforeEach(async () => {
 })
 
 describe('LessonStartPage and Paper Mode', () => {
+  it('does not allow a shared invite to bypass an assignment that forbids Virtual', () => {
+    useClassroom.setState({
+      assignments: [{ ...assignment(['improvised']), lessonId: 'red-cabbage-ph' }],
+      classId: null,
+    })
+    renderAt('/lessons/red-cabbage-ph?shared=join&helper=192.168.1.5&code=123456')
+    expect(screen.queryByRole('button', { name: 'Join room' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Host a room' })).toBeNull()
+  })
+
   it('has no lesson-level Paper Mode link; Paper appears only once Virtual is chosen', () => {
     renderAt('/lessons/separating-mixtures')
     expect(screen.queryByRole('link', { name: /Paper Mode/ })).toBeNull()

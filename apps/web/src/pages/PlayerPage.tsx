@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { lazyRetry } from '@/app/lazyRetry'
-import { useNavigate, useParams } from 'react-router'
+import { useLocation, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, ArrowRight, Bot, ChevronLeft, ScanEye } from 'lucide-react'
 import { NotFoundCard } from '@/components/NotFoundCard'
@@ -45,6 +45,8 @@ import { virtualForMode } from '@/features/lesson/session'
 import { useCapabilities } from '@/lib/capabilities'
 import { cameraCanRuleOut, resolveMaterials } from '@/features/rules/engine'
 import { Bench } from '@/features/virtual/Bench'
+import { SharedLab } from '@/features/shared-ar/SharedLab'
+import { useSharedRoom } from '@/features/shared-ar/useSharedRoom'
 import { benchVessels, capacityOf, knockOver } from '@/features/virtual/benchModel'
 import type {
   BenchEvent,
@@ -82,6 +84,7 @@ const CAMERA_CHECKS: Check['type'][] = ['present', 'count', 'absent', 'color_in'
 
 export function PlayerPage() {
   const { sessionId = '' } = useParams()
+  const location = useLocation()
   const navigate = useNavigate()
   const { t } = useTranslation()
   const settings = useSettings()
@@ -103,6 +106,23 @@ export function PlayerPage() {
   const [busy, setBusy] = useState(false)
   const [benchCameraOverlay, setBenchCameraOverlay] = useState(false)
   const [benchEvent, setBenchEvent] = useState<BenchEvent | null>(null)
+  const [sharedEntry] = useState<{ intent: 'host' | 'join'; helper: string; code: string } | null>(
+    () => {
+      const state = location.state as {
+        sharedIntent?: unknown
+        helper?: unknown
+        code?: unknown
+      } | null
+      return state?.sharedIntent === 'host' || state?.sharedIntent === 'join'
+        ? {
+            intent: state.sharedIntent,
+            helper: typeof state.helper === 'string' ? state.helper : '',
+            code: typeof state.code === 'string' ? state.code : '',
+          }
+        : null
+    },
+  )
+  const sharedRoom = useSharedRoom()
   const benchSeq = useRef(0)
   /** Which vessels each source went into during the current step (self-reports). */
   const stepPours = useRef<{ step: string; hits: Map<string, Set<string>> }>({
@@ -118,6 +138,10 @@ export function PlayerPage() {
   const hintLevel = assignment?.hintLevel ?? settings.hintLevel
   const mode = session?.mode ?? 'improvised'
   const isVirtual = mode === 'virtual'
+  const { identity: sharedIdentity, leave: leaveShared } = sharedRoom
+  useEffect(() => {
+    if (sharedIdentity && (!isVirtual || lesson?.id !== 'red-cabbage-ph')) leaveShared()
+  }, [sharedIdentity, leaveShared, isVirtual, lesson?.id])
   // Full Kit: the group confirms the kit before the first step (P5-10). Sessions saved
   // before this check have no `kitReady` and start as before.
   const kitGate = needsKitCheck(mode, progress)
@@ -497,21 +521,23 @@ export function PlayerPage() {
       )
     : []
   // A source is offered on the steps it names, or on every step that lists its material.
-  const sources: BenchSource[] = Object.entries(benchSetup?.sources ?? {})
-    .filter(([id, src]) => (src.steps ? src.steps.includes(step.id) : stepMaterials.includes(id)))
-    .map(([id, src]) => {
-      const lm = lesson.materials.find((m) => m.id === id)
-      return {
-        id,
-        label: tr(src.label ?? lm?.name ?? { en: id }, locale),
-        icon: lm ? materialById.get(lm.materialIds[0])?.icon : undefined,
-        item: src.item as ItemId,
-        liquid: liquids.get(src.liquid) ?? null,
-        action: src.action,
-        from: src.from,
-        into: src.into,
-      }
-    })
+  const allSources = Object.entries(benchSetup?.sources ?? {}).map(([id, src]) => {
+    const lm = lesson.materials.find((m) => m.id === id)
+    return {
+      id,
+      label: tr(src.label ?? lm?.name ?? { en: id }, locale),
+      icon: lm ? materialById.get(lm.materialIds[0])?.icon : undefined,
+      item: src.item as ItemId,
+      liquid: liquids.get(src.liquid) ?? null,
+      action: src.action,
+      from: src.from,
+      into: src.into,
+      steps: src.steps,
+    }
+  })
+  const sources: BenchSource[] = allSources.filter((src) =>
+    src.steps ? src.steps.includes(step.id) : stepMaterials.includes(src.id),
+  )
   const comparePred = step.compareWith
     ? lesson.predictions.find((p) => p.id === step.compareWith)
     : undefined
@@ -522,8 +548,45 @@ export function PlayerPage() {
 
   const hasMedia = usesCamera || showBench
 
+  const benchProps = {
+    stepId: step.id,
+    vessels,
+    sources,
+    event: benchEvent,
+    onPour,
+    onKnock,
+    onStandUp,
+    cameraOverlay: benchCameraOverlay && !usesCamera,
+    onCameraOverlayChange: setBenchCameraOverlay,
+    cameraAvailable: !usesCamera,
+    mat: benchMat,
+  }
+  const sharedBenchProps = {
+    ...benchProps,
+    stepId: 'do-a',
+    sources: allSources.filter((src) => src.id === 'acid1'),
+  }
+  const sharedOptions = {
+    initialIntent: sharedEntry?.intent,
+    initialHelper: sharedEntry?.helper,
+    initialCode: sharedEntry?.code,
+  }
+  if (sharedRoom.identity && !sharedRoom.identity.host) {
+    return (
+      <div className="space-y-4 pb-28">
+        <SharedLab {...sharedBenchProps} {...sharedOptions} room={sharedRoom} />
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-4 pb-28">
+      {isVirtual &&
+        lesson.id === 'red-cabbage-ph' &&
+        step.id !== 'do-a' &&
+        (sharedEntry || sharedRoom.identity) && (
+          <SharedLab {...sharedBenchProps} {...sharedOptions} room={sharedRoom} showBench={false} />
+        )}
       <div className={cn('flex items-center gap-3', !hasMedia && 'mx-auto max-w-3xl')}>
         {/* Back to the lesson page, where the students can pick another mode. */}
         <Button variant="ghost" size="sm" onClick={() => navigate(`/lessons/${lesson.id}`)}>
@@ -686,19 +749,13 @@ export function PlayerPage() {
                     }}
                   />
                 ) : (
-                  <Bench
-                    stepId={step.id}
-                    vessels={vessels}
-                    sources={sources}
-                    event={benchEvent}
-                    onPour={onPour}
-                    onKnock={onKnock}
-                    onStandUp={onStandUp}
-                    // The lesson camera owns the rear camera on its steps (B-102).
-                    cameraOverlay={benchCameraOverlay && !usesCamera}
-                    onCameraOverlayChange={setBenchCameraOverlay}
-                    cameraAvailable={!usesCamera}
-                    mat={benchMat}
+                  <BenchForStep
+                    sharedEligible={
+                      mode === 'virtual' && lesson.id === 'red-cabbage-ph' && step.id === 'do-a'
+                    }
+                    room={sharedRoom}
+                    {...sharedOptions}
+                    {...benchProps}
                   />
                 )}
               </Suspense>
@@ -896,5 +953,32 @@ export function PlayerPage() {
         }}
       />
     </div>
+  )
+}
+
+function BenchForStep({
+  sharedEligible,
+  room,
+  initialIntent,
+  initialHelper,
+  initialCode,
+  ...props
+}: React.ComponentProps<typeof Bench> & {
+  sharedEligible: boolean
+  room: ReturnType<typeof useSharedRoom>
+  initialIntent?: 'host' | 'join'
+  initialHelper?: string
+  initialCode?: string
+}) {
+  return sharedEligible ? (
+    <SharedLab
+      {...props}
+      initialIntent={initialIntent}
+      initialHelper={initialHelper}
+      initialCode={initialCode}
+      room={room}
+    />
+  ) : (
+    <Bench {...props} />
   )
 }

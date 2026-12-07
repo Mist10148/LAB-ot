@@ -496,6 +496,13 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 - [x] **P8-147** Docs: DATASET-STARTER data report, CREDITS, TESTING §2.4, ml/README, COMPUTER-VISION (opset 17). *Owner:* CV · *Effort:* S
 - [ ] **P8-148** Still for people: classroom photos (30–50 per item, 2–3 phones, no faces), a GPU training run, the real low-end phone timing. *Owner:* CV · *Effort:* L
 
+#### Shared AR Lab (December 2026)
+
+- [x] **P8-149** Implement the red-cabbage Cup A shared activity, local helper, host-approved membership, turn enforcement, mat-relative placement and visual-only movement; preserve the solo lesson and fallbacks. *Owner:* FE · *Effort:* L · *No shared pouring or grading; physical and offline verification remains in P8-151.*
+- [x] **P8-150** Verify helper protocol, two-context opposite-side synthetic mat, assessment isolation and the applicable repository checks. *Owner:* FE · *Effort:* M · *Helper tests, Vitest, production-preview Playwright and visual checks pass; see [setup](SHARED-AR.md) for the device limits.*
+- [ ] **P8-151** Verify a fresh offline lobby with internet unavailable before creation on classroom Wi-Fi and a phone hotspot with mobile data off; two physical phones on opposite sides of the mat, turn handoff, tracking recovery and offline solo continuation. *Owner:* FE · *Effort:* M · *Open: laptop/TECNO KJ8 actual-app room creation and guest approval passed with internet available and USB used to load the app; see [setup](SHARED-AR.md).*
+- [x] **P8-152** Make Shared AR available when a Virtual lesson starts, keep the host room through lesson steps, and simplify joining with a copyable invitation and a remembered helper address. *Owner:* FE · *Effort:* M · *Covered by the two-context invitation and lesson-progress test; real offline and device checks remain in P8-151.*
+
 **Exit criteria**
 
 - Every quality-gate item in [TESTING §7](TESTING-AND-EVALUATION.md#7-release-checklist-quality-gate) is checked, or a gap is documented with a reason.
