@@ -10,7 +10,7 @@ This document covers how LAB-ot "sees": object detection for equipment and impro
 
 ### 1.0 Bootstrap model (v0): COCO-pretrained
 
-The app also runs `sinag-detector-lab-320.onnx`, a 25-class YOLO11n model fine-tuned on the Figshare chemistry-apparatus dataset, alongside the v0 household model. Its labels use the `lab_` prefix to distinguish them from COCO labels. Beakers, funnels and measuring cylinders map into the existing material inventory; other apparatus appear as camera labels. A confirmed beaker suppresses an overlapping generic cup detection to avoid counting the same object twice. The household detector runs on every processed frame; the lab detector runs on every third. Lab confirmation only counts actual lab inferences, and the latest lab boxes expire after three seconds without a lab result. Both models must load, while freshness for lab classes requires a recent lab inference. A custom `VITE_DETECTOR_MODEL_URL` uses only the specified model. Both models are cached after first use, and running two models adds download, memory, and inference costs. See `ml/DATASET-STARTER.md` for training, test metrics, licensing, and the limitation that classroom performance has not been established.
+The app also runs `sinag-detector-lab-320.onnx`, a 25-class YOLO11n model fine-tuned on the Figshare chemistry-apparatus dataset, alongside the v0 household model. Its labels use the `lab_` prefix to distinguish them from COCO labels. Beakers, funnels and measuring cylinders map into the existing material inventory; other apparatus appear as camera labels. Since P8-89 the two models' boxes of one object are **fused** into one box with a vote per label (`detection/fusion.ts`, `equivalence.json`: lab `beaker` ≈ COCO `cup`/`wine glass`, lab flasks and bottles ≈ COCO `bottle`/`vase`), so the same object is never counted twice. This replaces the old rule where a confirmed beaker suppressed an overlapping cup. The household detector runs on every processed frame. The lab detector runs on every third, or on every frame in Full Kit on a device that can afford it (§4.4). A lab box is fused only on the frame it came from. Both models must load, while freshness for lab classes requires a recent lab inference. A custom `VITE_DETECTOR_MODEL_URL` uses only the specified model. Both models are cached after first use, and running two models adds download, memory, and inference costs. See `ml/DATASET-STARTER.md` for training, test metrics, licensing, and the limitation that classroom performance has not been established.
 
 Before our custom dataset is ready, the app ships a **v0 detector**: YOLO11n pretrained on COCO, exported to ONNX at 320 px with NMS built in (`ml/export_bootstrap.py`). COCO already includes many household lab substitutes:
 
@@ -19,15 +19,15 @@ Before our custom dataset is ready, the app ships a **v0 detector**: YOLO11n pre
 | `cup`, `wine glass` | `container_clear` | beaker |
 | `bottle` | `bottle` | flask / reagent bottle |
 | `bowl` | `bowl` | evaporating dish / basin |
-| `vase` | `container_clear` (quality 0.5) | container |
+| `vase` | none yet (fused with bottles, §4.4) | container |
 | `spoon` | `spoon` | stirring rod / scoop |
 | `fork`, `knife` | `metal_utensil` | conductor test object |
 | `scissors` | `scissors` | cutting tool (S2) |
 | `orange`, `apple`, `banana` | `citrus` / `fruit` | acid source / fruit cell |
 | `broccoli`, `carrot` | `vegetable` | plant tissue |
 | `potted plant` | `potted_plant` | plant specimen |
-| `cell phone`, `clock` | `timer` | timer |
-| `book` | `book` | ramp / prop |
+| `cell phone` | `phone` | timer |
+| `clock` | `timer` | timer |
 
 Classes that COCO lacks (battery, wire, bulb, magnet, balloon, salt, sugar, baking soda, vinegar, cabbage, mirror) are added through the **manual checklist** until the v1 custom model is trained. The mapping lives in `lessons/materials.json` (`detectClasses`), so swapping in the v1 model only means updating that file.
 
@@ -120,7 +120,7 @@ yolo export model=runs/detect/train/weights/best.pt format=onnx imgsz=320 \
 
 ## 4. In-browser inference
 
-1. The camera `<video>` provides frames. Every *N*th frame (default 3) is copied into an `ImageBitmap` and **transferred** to the detector Web Worker.
+1. The camera `<video>` provides frames. A frame is copied into an `ImageBitmap` and **transferred** to the detector Web Worker one at a time; the next is sent after about twice the last inference time (100 ms to 1 s, auto-tuned, P2-09).
 2. The worker letterboxes to 320×320, normalizes to `[0,1]`, and builds a `Float32Array` tensor (NCHW).
 3. `InferenceSession.create(modelUrl, { executionProviders: ['webgpu', 'wasm'] })` loads once and is reused.
 4. Output → boxes, scores, classes (NMS already applied when exported with `nms=True`).
@@ -128,18 +128,53 @@ yolo export model=runs/detect/train/weights/best.pt format=onnx imgsz=320 \
 
 ### 4.1 Multi-frame confirmation
 
-A class becomes **confirmed** when it appears with confidence ≥ 0.5 in **≥ 3 of the last 5** processed frames. A confirmed class becomes **lost** after missing 5 frames in a row. This removes flicker in AR labels and false single-frame hits.
+Since P8-90 confirmation is per **tracked item**, not per class (`detection/tracker.ts`):
+- An item is **confirmed** once its box scores at or above its class's `confirmScore` in `need` of its last `window` frames. By default that is 0.5 in 3 of 5 (`detection/thresholds.json`).
+- Look-alikes (cup, beaker, bottle, flask, vase) start only from a score of 0.40.
+- Hazards (`bleach_bottle` and every `forbidden` class) need only 0.30 in 2 of 5, so a hazard is never missed.
+- In a lesson, an item the lesson does not need takes one more frame.
+- For lesson checks, an item counts as on the table while it was seen in the last 1.5 s.
+
+This removes flicker in AR labels and false single-frame hits.
 
 ### 4.2 Counting
 
-For count rules (e.g. "3 cups"), the app takes the **median count** across the window.
+Counts come from **tracked items**, one id per physical item:
+- A light SORT-style tracker matches boxes across frames by IoU, then by centre distance, within a family of look-alikes.
+- The camera's pan is the median shift of the matched items. An item that leaves the view keeps its place on the table for 10 s and gets its old id back when the camera returns.
+- So panning across a table adds new items but never counts the same cup twice.
+
+Uses:
+- The Finder and the sandbox show the whole scan's count ("Cups × 3"), which the group can fix with − and +.
+- Lesson checks use what is on the table now.
+- Before P8-90 the app took the median count across the window, and the Finder the highest count in any frame, which undercounted while panning ([TESTING §2.2](TESTING-AND-EVALUATION.md)).
 
 ### 4.3 Performance tactics
 
 - Run in a worker so the UI never freezes.
 - Pause detection when the tab is hidden or the camera view is not active.
 - Lower the stride on fast devices and raise it on slow ones (auto-tune from measured inference time).
-- **Tap-to-scan mode** for very slow devices.
+- **Scan once** (tap-to-scan) for very slow devices: a two-second look that keeps what it found (B-162).
+- **Tiles on fast devices** (Auto tier High): each frame also runs one tile of a 2×2 grid with 20% overlap, so small items are twice as large in the 320 px input. Boxes cut by a tile's inner edge are dropped. Low and Medium devices stay at 320 px with no tile.
+
+### 4.4 Scan context and asking
+
+A scan knows what it is for (`detection/scanContext.ts`):
+- **Full Kit** prefers the lab label in a fused box, runs the lab model on every frame where the device can afford it, and asks "Is this a beaker or a cup?" when the two are close.
+- **Improvised** prefers the household label and shows the role it stands in for ("Clear cup → beaker").
+- **The Finder and the sandbox** take whichever label the models are surer of.
+- **In a lesson,** the required materials are expected and listed first.
+
+An answer pins the item's label; in a lesson it is logged like a manual confirmation (`material_detected` with the question).
+
+### 4.5 Size from the mat or the size card
+
+With the printed A4 mat (IDs 4–7) or the new size card (one 40 mm marker, ID 8, from /print) in view:
+- a plane fit gives the table → image homography;
+- each item's width is measured on the table, and its height at its base's scale;
+- the size is matched to known items (a 100 mL beaker Ø 50 × 70 mm, a 250 mL beaker Ø 70 × 95 mm, a 9 oz cup Ø 95 × 73 mm, and others), and the chip shows it: "≈ 70 × 95 mm · 250 mL beaker".
+
+The height is exact only for a camera looking straight at the item, hence the "≈". Markers are looked for twice a second during a scan.
 
 ---
 
@@ -253,9 +288,21 @@ Step 4 of the Paper Mode page (`features/paper/SetupRecognition.tsx`, `SetupEdit
 
 | Measure | Where |
 |---------|-------|
-| Multi-frame confirmation | Detection (§4.1) |
+| Multi-frame confirmation per tracked item, per-class thresholds | Detection (§4.1) |
+| Each item counted once across frames and pans (tracker) | Detection (§4.2) |
+| Cross-model fusion instead of suppression | Detection (§1.0, §4.4) |
+| "Is this a beaker or a cup?" instead of guessing | Detection (§4.4) |
+| Size from the printed mat or size card | Detection (§4.5) |
 | Rule-based step checking (deterministic) | Rule engine |
 | Vision-AI second opinion (advisory) | AI Lab Guide (FR-23) |
 | White reference card + Lab/ΔE | Color reading (§5) |
 | Student confirmation for low-confidence cases | UI |
-| Precision/recall on **unseen** images | Evaluation ([TESTING](TESTING-AND-EVALUATION.md)) |
+| Precision/recall and count accuracy on **unseen** images and pans, per mode | Evaluation ([TESTING §2.2](TESTING-AND-EVALUATION.md)) |
+
+## 8. Next steps for scanning
+
+- **Our own classroom set**, collected by [the protocol](../ml/CLASSROOM-PHOTO-PROTOCOL.md) and scored with the same harness (`ml/eval_dump.py`, `apps/web/scripts/eval-scan.ts`). Until then, every scan figure is a dataset figure.
+- **A custom v1 model** trained on those photos (P2-02 to P2-05), with the household classes COCO lacks (battery, balloon, calamansi, a clear plastic cup as its own class).
+- **Static INT8 quantization** with a calibration set from the same photos (P2-06; dynamic INT8 was 75% slower).
+- **480 or 640 px exports** for fast devices. The exports have a fixed input size, so this needs new ONNX files; tiles are the stop-gap.
+- **What is inside a bottle** (vinegar or water?) is out of reach of a box detector: the group still says it in the checklist.
