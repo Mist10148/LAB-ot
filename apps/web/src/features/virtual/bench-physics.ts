@@ -10,9 +10,9 @@
  * Spec: docs/plans/bench-physics.md §1, §7
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { ItemId } from '@/features/bench/catalog'
+import { CATALOG, type ItemId } from '@/features/bench/catalog'
 import type { HeldPose } from '@/features/bench/interaction'
-import { STEP_S } from '@/features/bench/physics/model'
+import { SOURCE_FILL, STEP_S } from '@/features/bench/physics/model'
 import { SimpleBackend } from '@/features/bench/physics/simple'
 import type { BodyPose, BodySpec, PhysicsBackend } from '@/features/bench/physics/types'
 import type { BenchBackend } from '@/lib/graphics'
@@ -56,13 +56,16 @@ export function benchBodies(
   for (const s of sources) {
     const p = place.get(s.id)
     if (!p) continue
+    const item = s.item ?? 'bottle'
     out.push({
       id: s.id,
-      item: s.item ?? 'bottle',
+      item,
       kind: 'source',
       x: p.x,
       z: p.z,
-      volumeMl: 0,
+      // A source never runs dry, so the hand holds it half full (B-161: it used to be 0,
+      // which skipped the engines' `?? capacity × SOURCE_FILL` and made it weigh nothing).
+      volumeMl: CATALOG[item].capacityMl * SOURCE_FILL,
       tipped: null,
     })
   }

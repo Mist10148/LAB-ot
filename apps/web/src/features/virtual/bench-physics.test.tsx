@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { Planck2D } from '@/features/bench/physics/planck2d'
 import type { BenchBackend } from '@/lib/graphics'
 import type { BenchPour } from './bench-shared'
-import { useBenchPhysics, type PhysicsHost } from './bench-physics'
+import { benchBodies, useBenchPhysics, type PhysicsHost } from './bench-physics'
 import type { BodySpec } from '@/features/bench/physics/types'
 
 const TRAY = { width: 600, depth: 300 }
@@ -97,5 +97,13 @@ describe('useBenchPhysics (P8-53, P8-59)', () => {
     await waitFor(() => expect(load).toHaveBeenCalledTimes(2))
     expect(load).toHaveBeenLastCalledWith('planck2d', wide)
     await waitFor(() => expect(result.current.realistic).toBe(true))
+  })
+})
+
+describe('benchBodies', () => {
+  it('holds a source half full, so the hand carries its liquid (B-161)', () => {
+    const place = new Map([['vinegar', { x: 0, z: 70 }]])
+    const [body] = benchBodies([], [{ id: 'vinegar', label: 'Vinegar', item: 'bottle' }], place)
+    expect(body.volumeMl).toBe(250)
   })
 })
