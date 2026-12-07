@@ -76,6 +76,9 @@ const OPT = Object.fromEntries(
 const DETAIL = flags.includes('--detail')
 const TILES = flags.includes('--tiles')
 const FLIP = flags.includes('--flip')
+// --single: one model made every box (a fine-tuned candidate, P8-145), so its lab boxes
+// come every frame.
+const SINGLE = flags.includes('--single')
 // Nine frames: the old lab path confirms after 3 lab runs, one every 3rd frame (about 2–3 s).
 const STILL_FRAMES = 9
 /** A still is shown at the old harness's pace; the pan videos are 10 frames a second. */
@@ -161,7 +164,7 @@ function after(frames: Frame[]): { boxes: Box[]; counts: Map<string, number> } {
     // --flip: the mirrored image's boxes too (test-time augmentation, Scan once).
     if (FLIP && f.flip) coco = mergeTile(coco, thresholds.filter(f.flip.map(det)))
     // Full Kit on a capable device runs the lab model on every frame; elsewhere every 3rd.
-    const runLab = mode === 'full_kit' || id % 3 === 1
+    const runLab = SINGLE || mode === 'full_kit' || id % 3 === 1
     const lab = runLab ? thresholds.filter(f.lab.map(det)) : []
     // Time runs per *source* frame (the pans are 10 frames a second): a slow phone that
     // keeps every 3rd frame sees 300 ms pass between them, not 100 (B-177).

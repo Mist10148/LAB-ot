@@ -19,6 +19,9 @@ Usage:
                            [x, y, w, h], "boxes": [...]}] with boxes in the tile's pixels
          [--flip]          also the household model on the mirrored image, boxes mapped
                            back ("flip"): test-time augmentation for Scan once (P8-133)
+         [--model x.onnx]  one other model instead of the two bundled ones (a fine-tuned
+                           candidate, P8-145): its lab_* boxes go to "lab", the rest to "coco",
+                           so eval-scan.ts --single replays it on the same sets
 Frames never leave this computer.
 """
 from __future__ import annotations
@@ -39,9 +42,10 @@ MODELS = ROOT / "apps/web/public/models"
 IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp"}
 
 
-def load(name: str):
-    meta = json.loads((MODELS / f"{name}.labels.json").read_text(encoding="utf-8"))
-    sess = ort.InferenceSession(str(MODELS / f"{name}.onnx"), providers=["CPUExecutionProvider"])
+def load(name: str, path: Path | None = None):
+    onnx = path or MODELS / f"{name}.onnx"
+    meta = json.loads(onnx.with_suffix(".labels.json").read_text(encoding="utf-8"))
+    sess = ort.InferenceSession(str(onnx), providers=["CPUExecutionProvider"])
     return sess, meta["labels"], meta["imgsz"]
 
 
@@ -155,10 +159,12 @@ def main() -> None:
     ap.add_argument("--jitter", type=int, default=None, help="seed: shift and brighten each frame a little")
     ap.add_argument("--tiles", action="store_true", help="also run the household model on 2x2 tiles")
     ap.add_argument("--flip", action="store_true", help="also run the household model on the mirrored image")
+    ap.add_argument("--model", type=Path, default=None, help="one candidate model instead of the two bundled ones")
     args = ap.parse_args()
     rng = np.random.default_rng(args.jitter) if args.jitter is not None else None
-    coco = load("sinag-detector-v0-coco-320")
-    lab = load("sinag-detector-lab-320")
+    single = load("", args.model) if args.model else None
+    coco = single or load("sinag-detector-v0-coco-320")
+    lab = single or load("sinag-detector-lab-320")
     names = names_from(args.classes)
     files: list[Path] = []
     for p in args.inputs:
@@ -181,10 +187,13 @@ def main() -> None:
                     if not label_file.exists():
                         label_file = f.with_suffix(".txt")
                     truth = yolo_truth(label_file, names, w, h)
-                rec = {
-                    "source": f.as_posix(), "frame": i, "width": w, "height": h,
-                    "coco": run(*coco, img, args.min), "lab": run(*lab, img, args.min), "truth": truth,
-                }
+                if single:
+                    both = run(*single, img, args.min)
+                    found = {"coco": [b for b in both if not b[5].startswith("lab_")],
+                             "lab": [b for b in both if b[5].startswith("lab_")]}
+                else:
+                    found = {"coco": run(*coco, img, args.min), "lab": run(*lab, img, args.min)}
+                rec = {"source": f.as_posix(), "frame": i, "width": w, "height": h, **found, "truth": truth}
                 if args.tiles:
                     rec["tiles"] = []
                     for t in range(4):
