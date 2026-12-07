@@ -26,7 +26,7 @@
 | 2.2 | Paper Mode centers on **chemistry setups** (drawn apparatus, starting with separating mixtures) to match the rest of LAB-ot; circuit diagrams on paper become a possible later extension (FR-60–FR-62, FR-65, US-12) |
 | 2.3 | Virtual materials belong to **Virtual mode only** (P5-13). Full Kit counts confirmed physical equipment and Improvised counts confirmed materials or documented substitutes; the earlier Mixed Reality "fill the gap" behaviour (adding a virtual item to a real setup) is removed. A group with missing items switches to Virtual when the lesson and the teacher allow it |
 | 2.4 | **Paper Mode moves into Virtual mode** as an optional pathway for lessons that explicitly support it (separating-mixtures first), behind its flag and the teacher's Virtual permission; it is not a separate materials mode. The AR overlay on the paper stays planned (P5-14) |
-| 2.5 | **Sandbox mode** (FR-140–FR-149, behind `VITE_FEATURE_SANDBOX`, off until every check passes): free play with no lesson and no steps, as a Virtual, Real-lab or Mixed sandbox; the rules engine decides every mix from the lessons' own reactions; dangerous pairs blocked or warned; the AI Lab Guide offers help once an on-device matcher recognises the experiment |
+| 2.5 | **Sandbox mode** (FR-140–FR-149, on by default since P8-114; `VITE_FEATURE_SANDBOX=false` turns it off): free play with no lesson and no steps, as a Virtual, Real-lab or Mixed sandbox; the rules engine decides every mix from the lessons' own reactions; dangerous pairs blocked or warned; the AI Lab Guide offers help once an on-device matcher recognises the experiment |
 
 ---
 
@@ -511,7 +511,7 @@ Design: [EXPERIMENT-FINDER](EXPERIMENT-FINDER.md) · Catalog: [EXPERIMENT-CATALO
 
 ### 9.15 Sandbox mode (free play)
 
-Design: [plan](plans/sandbox-mode.md). Behind `VITE_FEATURE_SANDBOX` (off by default until every check passes).
+Design: [plan](plans/sandbox-mode.md). On by default since P8-114; `VITE_FEATURE_SANDBOX=false` hides it and drops its pages from the build.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|

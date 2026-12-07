@@ -87,7 +87,7 @@ The game layer follows children's design guidance [R79] and the rules in [ASSESS
 
 ### 2.6 Sandbox mode (free play)
 
-Sandbox mode ([plan](plans/sandbox-mode.md)) is behind `VITE_FEATURE_SANDBOX`, off by default.
+Sandbox mode ([plan](plans/sandbox-mode.md)) is on by default since P8-114 (`VITE_FEATURE_SANDBOX=false` turns it off).
 - **Dangerous pairs.** Before two liquids meet, the same check as the Finder's safety card (`checkCombos` over `lessons/hazards.json`) runs. In the Virtual sandbox a dangerous pair (for example bleach and vinegar) is **blocked** with a stop card that says what it would make, why, and the source (R85–R87). Household chemicals can be put only into an empty cup, so they can be looked at and labelled, never mixed. In the Real lab the app cannot stop real hands: planning or reporting such a pour gives the **stop warning** and the pour is not recorded.
 - **No invented results.** Only the rules engine decides what a mix makes, from the reactions the lessons already define; an unknown mix shows "Nothing visible happens". The sandbox never suggests mixing household chemicals, and its next steps come only from lesson data.
 - **Safety levels.** Materials that an S2 lesson handles in a step with a teacher-only note (the cabbage extract made with hot water, the diluted iodine) need an adult. A student alone is asked once "Is an adult with you?"; No keeps those materials greyed out. In a class, the teacher-supervision setting decides. S3 does not exist. No heating is offered: no lesson's virtual data defines it.

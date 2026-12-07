@@ -164,7 +164,7 @@ Levels follow the sun rising: **Spark** (0) → **Glow** (100) → **Beam** (300
 
 ### 7.4 Skill medals
 
-Seven medals (eight with Sandbox mode on: *Curious scientist* counts sandbox discoveries), each with **Bronze** (1), **Silver** (3) and **Gold** (5) tiers, counted across **different** lessons (repeating one lesson five times does not give Gold):
+Eight medals (*Curious scientist*, which counts sandbox discoveries, is hidden when Sandbox mode is turned off), each with **Bronze** (1), **Silver** (3) and **Gold** (5) tiers, counted across **different** lessons (repeating one lesson five times does not give Gold):
 
 | Medal | Counts |
 |-------|--------|
@@ -175,7 +175,7 @@ Seven medals (eight with Sandbox mode on: *Curious scientist* counts sandbox dis
 | Independent | Lessons with the Independent Star |
 | Explainer | Lessons with every reflection answered |
 | Safety Steward | Never Mix rounds with no mistakes (once a day) plus weekly kits whose hazard was spotted (once a week) |
-| Curious scientist | Different experiments the sandbox guide recognised (shown only while `VITE_FEATURE_SANDBOX` is on) |
+| Curious scientist | Different experiments the sandbox guide recognised (shown while Sandbox mode is on, the default since P8-114) |
 
 ### 7.5 Missions and bug hunts
 

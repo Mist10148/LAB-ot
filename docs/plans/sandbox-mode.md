@@ -1,6 +1,6 @@
 # Plan: Sandbox mode (free-play lab)
 
-**Status:** built 7 December 2026 (P8-63 to P8-79), behind `VITE_FEATURE_SANDBOX`, **off by default** until a teacher has reviewed it and it has been tried on a real phone · **Branch:** main · **Tasks:** P8-63 to P8-79
+**Status:** built 7 December 2026 (P8-63 to P8-79); **on by default since P8-114** (7 December 2026), after every automated check in §10 passed again. `VITE_FEATURE_SANDBOX=false` turns it off and drops its pages from the build. The real-device checks below are still for people · **Branch:** main · **Tasks:** P8-63 to P8-79, P8-114, P8-115
 
 > Related: [PRD](../PRD.md) · [ARCHITECTURE](../ARCHITECTURE.md) · [LESSON-SPEC §16](../LESSON-SPEC.md) · [AI-LAB-GUIDE](../AI-LAB-GUIDE.md) · [PRIVACY-AND-SAFETY](../PRIVACY-AND-SAFETY.md) · [EXPERIMENT-FINDER](../EXPERIMENT-FINDER.md) · [PHASE-TASKS](../PHASE-TASKS.md)
 
@@ -18,7 +18,7 @@ The rules stay the same as everywhere else in LAB-ot:
 
 ## 1. Entry and choosing the sandbox
 
-- **Where to start:** a **Sandbox** card on Home and a **Sandbox** action on the Lessons page, shown only when `flags.sandbox` is on.
+- **Where to start:** a **Sandbox** card on Home and a **Sandbox** action on the Lessons page, shown while `flags.sandbox` is on (the default).
 - **`/sandbox` (`SandboxStartPage`)** picks the kind of sandbox, with the same radiogroup as the lesson mode picker:
   - **Virtual:** every virtual material, freely placed on the bench (2D or 3D, Realistic or Quirky physics). When `VITE_FEATURE_PAPER_MODE` is on, it also offers Paper Mode ("Draw it on paper") as an option.
   - **Real lab:** the group scans its table with the camera. LAB-ot lists what it recognised, the group corrects the list, and the app follows along while they experiment with the real things.
@@ -144,12 +144,16 @@ The rules stay the same as everywhere else in LAB-ot:
 - **Chunks with the flag off:** no sandbox code in the build. The start-up chunks grow by about 1.8 KB gzipped: the main chunk 105.4 → 106.4 KB (31.5 → 31.7 KB gzipped) from the shared bench and scan code, and the bundled English strings (the settings chunk) by 4.4 KB (1.6 KB gzipped) from the sandbox's text.
 - **With the flag on:** the sandbox page is a lazy 33.7 KB chunk (11.1 KB gzipped) and the picker 3.2 KB.
 
+**On by default (P8-114, 7 December 2026).** The build plugin used to define only the flags that were set, so an unset `VITE_FEATURE_SANDBOX` reached the router as `undefined` and counted as off whatever `lib/flags.ts` said (B-168). Every flag's default now lives in `lib/flagDefaults.ts`, read by both. With the sandbox on, the entry chunk is 107.2 KB (31.9 KB gzipped); the sandbox page is a lazy 34.2 KB chunk (11.3 KB gzipped) and the picker 3.2 KB (1.4 KB gzipped). Both are in the service worker's precache, so the sandbox opens offline. `npm run check:flags` (CI) checks that a build with `VITE_FEATURE_SANDBOX=false` has neither chunk. The sandbox e2e tests now run against the default production build; only the Paper Mode entry uses the build with Paper Mode on.
+
 ## Real-device checks (for the team)
+
+The team chose (7 December 2026) to turn the sandbox on once every automated check in §10 passed again, and to keep these as checks still to do by people. If one of them fails on the demo phone, build with `VITE_FEATURE_SANDBOX=false`.
 
 - [ ] Virtual sandbox on the demo phone: 2D and 3D, Low preset, Realistic and Quirky physics.
 - [ ] Real-lab sandbox with the phone camera and real vinegar, extract and baking soda: scan, correct, report.
 - [ ] A teacher checks the material cards and the guide's wording, and a native speaker the Filipino ([FIL-REVIEW](../FIL-REVIEW.md)).
-- [ ] Turn `VITE_FEATURE_SANDBOX` on for the demo build only after these pass.
+- [x] `VITE_FEATURE_SANDBOX` on by default (P8-114), after the automated checks; the three checks above are still open.
 
 ## 10b. What building it taught us
 
@@ -182,6 +186,8 @@ The rules stay the same as everywhere else in LAB-ot:
 | P8-77 | English and Filipino strings, FIL-REVIEW |
 | P8-78 | E2E and visual checks |
 | P8-79 | Docs: ARCHITECTURE, AI-LAB-GUIDE, PRIVACY-AND-SAFETY, PRD, README |
+| P8-114 | On by default: one list of flag defaults for the app and the build plugin (B-168), docs |
+| P8-115 | Flag tests, `npm run check:flags` in CI, sandbox e2e against the default build |
 
 ## Sources
 
