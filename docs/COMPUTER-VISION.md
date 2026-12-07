@@ -143,6 +143,8 @@ Counts come from **tracked items**, one id per physical item:
 - A light SORT-style tracker matches boxes across frames by IoU, then by centre distance, within a family of look-alikes.
 - The camera's pan is the median shift of the matched items. An item that leaves the view keeps its place on the table for 10 s and gets its old id back when the camera returns.
 - So panning across a table adds new items but never counts the same cup twice.
+- An item first seen cut by the frame's edge needs two more frames to count.
+- **Known limit:** a slow phone and a fast pan can still count near-identical items twice ([TESTING §2.2](TESTING-AND-EVALUATION.md)). The scan asks the student to move the phone slowly, and − / + fixes a count.
 
 Uses:
 - The Finder and the sandbox show the whole scan's count ("Cups × 3"), which the group can fix with − and +.
@@ -162,7 +164,7 @@ Uses:
 A scan knows what it is for (`detection/scanContext.ts`):
 - **Full Kit** prefers the lab label in a fused box, runs the lab model on every frame where the device can afford it, and asks "Is this a beaker or a cup?" when the two are close.
 - **Improvised** prefers the household label and shows the role it stands in for ("Clear cup → beaker").
-- **The Finder and the sandbox** take whichever label the models are surer of.
+- **The Finder and the sandbox** take whichever label the models are surer of, and run the lab model on every frame on a High device.
 - **In a lesson,** the required materials are expected and listed first.
 
 An answer pins the item's label; in a lesson it is logged like a manual confirmation (`material_detected` with the question).

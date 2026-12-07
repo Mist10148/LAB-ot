@@ -76,7 +76,7 @@ The scan gets a `ScanContext`: `{ mode: 'full_kit' | 'improvised' | 'sandbox', e
 
 | | Full Kit | Improvised | Sandbox (Real lab, Mixed) |
 |---|---|---|---|
-| Lab model | every frame where the device can afford it (Auto tier High, or Medium with the last lab run under 120 ms), else every 3rd | every 3rd | every 3rd |
+| Lab model | every frame where the device can afford it (Auto tier High, or Medium with the last lab run under 120 ms), else every 3rd | every 3rd | every frame on Auto tier High (also the Finder), else every 3rd |
 | Label preference | lab label ×1.5 in its family's votes | household label ×1.5 | none |
 | Shown as | the equipment ("beaker") | the household item with the role it stands in for ("Clear cup → beaker", from `materials.json` `roleLabel`) | the household item |
 
@@ -149,6 +149,7 @@ The scan gets a `ScanContext`: `{ mode: 'full_kit' | 'improvised' | 'sandbox', e
 |---|---|---|
 | Full Kit stills (459) | 96.7% → 96.7% | 13 → 13 |
 | Full Kit pans (12) | 25.0% → **66.7%** | 16 → **7** |
+| Full Kit pans, every 3rd frame (slow phone) | 0% → 25.0% | 32 → **14** (3 counted too many) |
 | Improvised stills (200) | 11.0% → 11.0% | 918 → 919 |
 | Improvised pans (12) | 0% → 0% | 24 → **19** |
 
@@ -162,6 +163,13 @@ The scan gets a `ScanContext`: `{ mode: 'full_kit' | 'improvised' | 'sandbox', e
 - **A tile cuts items in half.** The first fake-camera test counted one beaker three times: the tile's half-beaker box did not overlap the whole box enough to merge. Tile boxes touching an inner tile edge are now dropped, and boxes of one family merge when one lies inside the other (intersection over the smaller box ≥ 0.85), as SAHI does.
 - **Summing votes favoured the model that runs more often.** With the lab model on every 3rd frame, COCO's "cup" outvoted a better-scored "beaker". Labels are now ranked by their mean score; a label needs two sightings to lead unless it is the only one.
 - **The Finder is neither Full Kit nor Improvised.** It looks for both kinds of item, so it scans in a neutral mode.
+- **An item half out of the frame is not a new item.** In a live pan with about one item in view, most spurious tracks began as a box cut by the frame's edge. An item first seen like that now needs two more frames to count, so a still photo of it still counts.
+- **More lab frames keep items in view.** In the Finder the COCO model found only one of three beakers per frame. On a High device the lab model now runs on every frame in the Finder and sandbox (Full Kit already did), so each item is seen frame after frame.
+- **A known limit remains.** With a slow detector and a fast pan, near-identical items can still be counted twice (TESTING §2.2). Ideas tried and dropped, by the numbers:
+  - estimating the camera's shift by voting aliased on identical items in a row;
+  - keeping the camera's motion over empty frames drifted at turnarounds.
+
+  An appearance cue is the next step. Until then, the app asks the student to move the phone slowly, and − / + fixes a count.
 - **Chrome's CPU throttling slows the page, probably not the detector's worker.** The emulated-phone figures therefore measure the page's responsiveness, and the real-phone figures stay in TESTING §2.1.
 
 ## 10. Phones stay responsive
@@ -178,7 +186,7 @@ The scan gets a `ScanContext`: `{ mode: 'full_kit' | 'improvised' | 'sandbox', e
   - `fusion.test.ts`, `thresholds.test.ts` (hazard class), `tiles.test.ts`, `size.test.ts` (homography maths and size matching), `scanContext.test.ts`.
 - **E2E:**
   - `camera.e2e.ts` still passes.
-  - **`scan-multi.e2e.ts`** feeds a fake-camera video panning across several items (made by `e2e/fixtures/make-multi-video.mjs`) and checks the counts.
+  - **`scan-multi.e2e.ts`**: a fake camera drifts and shakes over three held-out beakers (`fixtures/chemeq25-three-beakers.jpg`), and the Finder must count 3, then still 3. Items leaving and returning are tested exactly in `tracker.test.ts`.
 
 ## Tasks
 

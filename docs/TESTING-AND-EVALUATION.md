@@ -168,7 +168,9 @@ How each set was run:
 | **Full Kit stills**: ChemEq25 test split, 25 lab classes, counted by lab label | 459 images | 96.7% → 96.7% | 13 → 13 | 15 → 15 | 97.6% → 97.6% | 97.9% → 97.9% |
 | **Full Kit pans**: synthetic pans across 3–6 lab items and back | 12 videos | **25.0% → 66.7%** | **16 → 7** | 2 → 2 | – | – |
 | **Improvised stills**: COCO val2017 household subset, counted by material | 200 images | 11.0% → 11.0% | 918 → 919 | 19 → 18 | 81.7% → **83.3%** | 12.6% → 12.7% |
-| **Improvised pans**: synthetic pans across 3–6 household items and back | 12 videos | 0% → 0% | **24 → 19** | 6 → 7 | – | – |
+| **Improvised pans**: synthetic pans across 3–6 household items and back | 12 videos | 0% → 0% | **24 → 19** | 6 → 6 | – | – |
+| **Full Kit pans on a slow phone**: every 3rd frame only (`--every=3`) | 12 videos | 0% → 25.0% | **32 → 14** | 0 → **3** | – | – |
+| **Improvised pans on a slow phone**: every 3rd frame | 12 videos | 0% → 0% | 30 → 30 | 4 → **6** | – | – |
 
 What this shows:
 - **Panning is where the tracker matters.** Counting tracked items instead of the most seen in one frame halves the items missed in Full Kit pans and lifts exact counts from 3 videos in 12 to 8 in 12.
@@ -185,7 +187,17 @@ What this shows:
 | **0.50 (kept)** | **96.7%, 17** | **83.3%, 12.7%** | **66.7%** |
 | 0.55 for look-alikes | 96.7%, 16 | 82.6%, 11.6% | 66.7% |
 
-The e2e suite also pans a fake camera across three held-out beakers and back for 10 s (`scan-multi.e2e.ts`). The Finder counts 3, on all three viewports. The old pipeline counted 2 of these in Full Kit when replayed.
+**A known limit: a slow phone and a fast pan can over-count look-alikes.** When the detector runs about once a second and the camera keeps moving, near-identical items (three beakers in a row) can lose their identity between frames and be counted again: 3 extra in the 12 slow Full Kit pans above. A live test showed the same: three browsers at once, a smooth 200 px/s pan with only about one item in view, counted 4–6 beakers instead of 3.
+
+What the app does about it:
+- an item first seen cut by the frame's edge needs two more frames to count;
+- on a High device the lab model runs on every frame in the Finder and sandbox, so each item stays in view;
+- the scan says "Move the phone slowly across the table";
+- − / + fixes a count.
+
+The proper fix is an appearance cue (colour or shape per item), which is a next step.
+
+The e2e test (`scan-multi.e2e.ts`) checks what holds in a real browser on all three viewports: three held-out beakers in view under a drifting, shaking fake camera count as 3, and still 3 after 15 more seconds and after Stop. Items leaving and returning are tested exactly in `tracker.test.ts`.
 
 **Frame time on two emulated Android phones** (`e2e-visual/scan-perf.visual.ts`, Pixel 7 profile, desktop machine with WASM, this machine only):
 

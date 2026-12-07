@@ -441,7 +441,7 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 - [x] **P8-95** Lesson, Finder and sandbox scans use the context-aware scan; answers logged in lessons. *Owner:* FE · *Effort:* S
 - [x] **P8-96** Evaluation: `ml/eval_dump.py`, `ml/make_eval_sets.py`, `apps/web/scripts/eval-scan.ts`; before/after results in [TESTING §2.2](TESTING-AND-EVALUATION.md). *Owner:* FE/ML · *Effort:* M · *Dataset numbers, not classroom results.*
 - [x] **P8-97** [Classroom photo protocol](../ml/CLASSROOM-PHOTO-PROTOCOL.md). *Owner:* ML · *Effort:* S
-- [x] **P8-98** E2E pan across three beakers (`scan-multi.e2e.ts`); frame time on two emulated Android profiles. *Owner:* FE · *Effort:* S · *Real-phone figures still from TESTING §2.1.*
+- [x] **P8-98** E2E: three beakers under a drifting, shaking camera count 3 (`scan-multi.e2e.ts`); frame time on two emulated Android profiles. *Owner:* FE · *Effort:* S · *Real-phone figures still from TESTING §2.1. Known limit: a slow phone and a fast pan can over-count look-alikes (TESTING §2.2).*
 - [x] **P8-99** Docs: COMPUTER-VISION, TESTING, EXPERIMENT-FINDER, PRIVACY-AND-SAFETY, README, CREDITS. *Owner:* FE · *Effort:* S
 - [x] **P8-100** Optional learner accounts plan. *Owner:* FE/BE · *Effort:* S · *Plan: [student accounts](plans/student-accounts.md)*
 - [x] **P8-101** Migration: `learners`, the `learner` role in the token hook, no teacher profile for a learner, `join_class` for learners, `quest_chosen`. *Owner:* BE · *Effort:* S
