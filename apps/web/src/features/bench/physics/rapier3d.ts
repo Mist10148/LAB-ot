@@ -23,6 +23,9 @@ import {
   GRAVITY,
   HAND_FORCE_N,
   HAND_MAX_SPEED,
+  leanCentre,
+  leanMoved,
+  type LeanMark,
   hullPoints,
   LINEAR_DAMPING,
   massProps,
@@ -71,6 +74,8 @@ interface Item {
   spec: BodySpec
   body: RAPIER.RigidBody
   critical: number
+  /** The lean its centre of mass was last set for (§11). */
+  lean?: LeanMark
 }
 
 interface Held {
@@ -186,15 +191,37 @@ export class Rapier3D implements PhysicsBackend {
       )
   }
 
-  private setMass(body: RAPIER.RigidBody, item: ItemId, volumeMl: number) {
+  private setMass(
+    body: RAPIER.RigidBody,
+    item: ItemId,
+    volumeMl: number,
+    lean?: LeanMark,
+    wake = true,
+  ) {
     const m = massProps(item, volumeMl)
-    body.setAdditionalMassProperties(
-      m.mass,
-      { x: 0, y: m.comY, z: 0 },
-      m.inertia,
-      { x: 0, y: 0, z: 0, w: 1 },
-      true,
-    )
+    const com = lean ? leanCentre(item, volumeMl, lean) : { x: 0, y: m.comY, z: 0 }
+    body.setAdditionalMassProperties(m.mass, com, m.inertia, { x: 0, y: 0, z: 0, w: 1 }, wake)
+  }
+
+  /** How many times a leaning vessel's centre of mass was moved (tests, §11). */
+  leanUpdates = 0
+
+  /**
+   * §11: a leaning vessel's liquid runs to its low side, so its centre of mass follows.
+   * Only awake vessels with liquid, and only once the lean changed by a degree; a
+   * sleeping body is never touched (nor woken).
+   */
+  private followLean(it: Item, q: RAPIER.Rotation) {
+    if (it.spec.volumeMl <= 0 || it.body.isSleeping()) return
+    // Gravity in the body's own frame: rotate (0, -1, 0) by the inverse rotation.
+    const g = rotateInv([q.x, q.y, q.z, q.w], [0, -1, 0])
+    const deg = (Math.acos(Math.max(-1, Math.min(1, -g[1]))) * 180) / Math.PI
+    const h = Math.hypot(g[0], g[2])
+    const mark: LeanMark = h > 1e-6 ? { deg, x: g[0] / h, z: g[2] / h } : { deg: 0, x: 1, z: 0 }
+    if (!leanMoved(it.lean, mark)) return
+    it.lean = mark
+    this.leanUpdates++
+    this.setMass(it.body, it.spec.item, it.spec.volumeMl, mark, false)
   }
 
   sync(items: readonly BodySpec[]) {
@@ -224,6 +251,7 @@ export class Rapier3D implements PhysicsBackend {
       have.spec = spec
       if (refill) {
         have.critical = tippingAngle(spec.item, spec.volumeMl)
+        have.lean = undefined
         if (have.body.isDynamic()) this.setMass(have.body, spec.item, spec.volumeMl)
       }
       if (!spec.tipped && this.tippedIds.has(spec.id)) this.standUp(spec.id)
@@ -380,6 +408,7 @@ export class Rapier3D implements PhysicsBackend {
     for (const it of this.items.values()) {
       if (!it.body.isDynamic()) continue
       const r = it.body.rotation()
+      this.followLean(it, r)
       const { tilt, dir } = leanOf([r.x, r.y, r.z, r.w])
       const v = it.body.linvel()
       const w = it.body.angvel()
@@ -545,4 +574,21 @@ export class Rapier3D implements PhysicsBackend {
 /** Loads Rapier and builds a world for the tray. */
 export async function createRapier3D(tray: { width: number; depth: number }) {
   return new Rapier3D(await initRapier(), tray)
+}
+
+/** Rotates `v` by the inverse of the unit quaternion `q` (x, y, z, w). */
+function rotateInv(
+  q: readonly [number, number, number, number],
+  v: readonly [number, number, number],
+): [number, number, number] {
+  const [qx, qy, qz, w] = [-q[0], -q[1], -q[2], q[3]]
+  // t = 2 (q × v); v' = v + w t + q × t
+  const tx = 2 * (qy * v[2] - qz * v[1])
+  const ty = 2 * (qz * v[0] - qx * v[2])
+  const tz = 2 * (qx * v[1] - qy * v[0])
+  return [
+    v[0] + w * tx + (qy * tz - qz * ty),
+    v[1] + w * ty + (qz * tx - qx * tz),
+    v[2] + w * tz + (qx * ty - qy * tx),
+  ]
 }
