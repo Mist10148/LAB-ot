@@ -62,7 +62,7 @@ export function HomePage() {
         {flags.sandbox && (
           <Card className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0 flex-1">
-              <CardTitle>{t('sandbox.homeTitle')}</CardTitle>
+              <CardTitle as="h2">{t('sandbox.homeTitle')}</CardTitle>
               <CardText>{t('sandbox.homeBody')}</CardText>
             </div>
             <ButtonLink to="/sandbox" variant="outline">
@@ -74,7 +74,7 @@ export function HomePage() {
         {resume && resumeLesson && (
           <Card className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <CardTitle>{tr(resumeLesson.title, locale)}</CardTitle>
+              <CardTitle as="h2">{tr(resumeLesson.title, locale)}</CardTitle>
               <CardText>{resume.groupName}</CardText>
             </div>
             <ButtonLink to={`/play/${resume.id}`}>
