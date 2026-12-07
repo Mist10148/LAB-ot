@@ -21,15 +21,13 @@ import { SetupRecognition } from './SetupRecognition'
 export function PaperStep({
   lesson,
   stepId,
-  stage,
   passed,
   onChecked,
   onUseBench,
 }: {
   lesson: Lesson
+  /** The lesson step the session is on: it decides the setup to draw and check. */
   stepId: string
-  /** This step's setup (a stage id in the lesson's setup model). */
-  stage: string
   /** This step's drawing already passed its setup check. */
   passed: boolean
   onChecked: (passed: boolean) => void
@@ -82,7 +80,7 @@ export function PaperStep({
         <h3 className="font-bold">{t('paper.step4')}</h3>
         <SetupRecognition
           lesson={lesson}
-          stage={stage}
+          stepId={stepId}
           page={page}
           available={isSupabaseConfigured}
           onFallback={onUseBench}

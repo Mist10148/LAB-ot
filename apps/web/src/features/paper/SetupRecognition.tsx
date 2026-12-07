@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import type { Lesson } from '@/content/types'
 import { useSettings } from '@/lib/settings'
 import {
-  PAPER_SETUPS,
+  stepSpec,
   type PaperSetup,
 } from '../../../../../supabase/functions/_shared/paper-setups.ts'
 import { encodePage, RecognitionError, recognizeSetup, type RecognitionFailure } from './recognize'
@@ -18,7 +18,7 @@ type View =
   | { kind: 'idle' }
   | { kind: 'sending' }
   | { kind: 'error'; reason: RecognitionFailure }
-  | { kind: 'edit'; setup: PaperSetup; fromAi: boolean; key: number }
+  | { kind: 'edit'; setup: PaperSetup; fromAi: boolean; ignored: number; key: number }
 
 /**
  * Recognition the server has said is switched off (`AI_PAPER_SETUP`) or not set up, for
@@ -33,12 +33,14 @@ export function resetRecognitionAvailability() {
 /**
  * Naming and checking a drawn setup (P7-04, P7-05): on request, send the straightened
  * page for AI analysis, or enter the setup by hand; then correct it and check it against
- * the current step's setup (P7-21). Recognition never blocks the lesson: on any failure,
- * hand entry and the on-screen bench stay available.
+ * the current step's setup (P7-21). Recognition, hand entry and the check are all scoped to
+ * the lesson step the session is on (P7-23). An AI reply is only a draft: the students
+ * review it, and only the deterministic check can pass the step. Recognition never blocks
+ * the lesson: on any failure, hand entry and the on-screen bench stay available.
  */
 export function SetupRecognition({
   lesson,
-  stage,
+  stepId,
   page,
   onFallback,
   onChecked,
@@ -47,8 +49,8 @@ export function SetupRecognition({
   available = true,
 }: {
   lesson: Lesson
-  /** The current step's setup (a stage id in the lesson's setup model). */
-  stage: string
+  /** The lesson step the session is on; its setup model decides what can be drawn. */
+  stepId: string
   /** The straightened sheet from the last successful scan, or null. */
   page: PixelImage | null
   /** Do the step on the on-screen bench instead. */
@@ -63,7 +65,7 @@ export function SetupRecognition({
 }) {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
-  const spec = PAPER_SETUPS[lesson.id]
+  const spec = stepSpec(lesson.id, stepId)
   const [view, setView] = useState<View>({ kind: 'idle' })
   const [off, setOff] = useState(() => !available || recognitionOff)
   const [online, setOnline] = useState(() => navigator.onLine)
@@ -87,7 +89,8 @@ export function SetupRecognition({
     setView((v) => (v.kind === 'edit' && !v.fromAi ? v : { kind: 'idle' }))
   }, [page])
 
-  if (!spec || !spec.stages.some((s) => s.id === stage)) return null
+  if (!spec) return null
+  const stage = spec.stages[0].id
 
   async function send() {
     if (!page) return
@@ -97,11 +100,12 @@ export function SetupRecognition({
     setView({ kind: 'sending' })
     try {
       const imageBase64 = await encode(page)
-      const setup = await recognize(
-        { lessonId: lesson.id, language: locale === 'fil' ? 'fil' : 'en', imageBase64 },
+      const { setup, ignored } = await recognize(
+        { lessonId: lesson.id, stepId, language: locale === 'fil' ? 'fil' : 'en', imageBase64 },
         ctrl.signal,
       )
-      if (!ctrl.signal.aborted) setView({ kind: 'edit', setup, fromAi: true, key: ++seq.current })
+      if (!ctrl.signal.aborted)
+        setView({ kind: 'edit', setup, fromAi: true, ignored, key: ++seq.current })
     } catch (e) {
       if (ctrl.signal.aborted) return
       const reason = e instanceof RecognitionError ? e.reason : 'provider'
@@ -119,11 +123,16 @@ export function SetupRecognition({
   }
 
   const byHand = () =>
-    setView({ kind: 'edit', setup: emptySetup(), fromAi: false, key: ++seq.current })
+    setView({ kind: 'edit', setup: emptySetup(), fromAi: false, ignored: 0, key: ++seq.current })
 
   if (view.kind === 'edit')
     return (
       <div className="space-y-4">
+        {view.ignored > 0 && (
+          <p role="status" className="rounded-2xl border border-line bg-surface-2 p-3 text-sm">
+            {t('paper.recognizeIgnored', { count: view.ignored })}
+          </p>
+        )}
         <SetupEditor
           key={view.key}
           lesson={lesson}
@@ -197,7 +206,7 @@ export function SetupRecognition({
             {t(`paper.recognizeError_${view.reason}`)}
           </p>
           <div className="flex flex-wrap gap-2">
-            {page && online && !off && (
+            {page && online && !off && view.reason !== 'unsupported_step' && (
               <Button onClick={() => void send()}>
                 <RotateCcw className="size-4" aria-hidden /> {t('paper.retry')}
               </Button>

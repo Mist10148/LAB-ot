@@ -8,7 +8,11 @@ import {
   SETUP_LIMITS,
   SHEET_MM,
   parseSetupReply,
+  parseStepReply,
+  stageForStep,
+  stepSpec,
   validateSetup,
+  validateStepSetup,
 } from '../../../../../supabase/functions/_shared/paper-setups.ts'
 import {
   buildPaperSetupPrompt,
@@ -18,7 +22,7 @@ import {
 } from '../../../../../supabase/functions/ai-teacher/paper-setup.ts'
 import { PAPER_SHEET } from './sheet'
 import { PAPER_LESSON_IDS } from './lessons'
-import { filterWithFunnel } from './setupFixtures'
+import { evaporateSetup, filterWithFunnel } from './setupFixtures'
 
 const spec = PAPER_SETUPS['separating-mixtures']
 
@@ -161,11 +165,22 @@ describe('paper_setup request', () => {
   const base: PaperSetupPayload = {
     kind: 'paper_setup',
     lessonId: 'separating-mixtures',
+    stepId: 'do-filter',
     language: 'fil',
     image: { mimeType: 'image/jpeg', base64: 'abcd' },
   }
 
-  it('accepts only the lesson, language and one JPEG image', () => {
+  it('needs a drawable step of that lesson (P7-23)', () => {
+    expect(validatePaperSetup({ ...base, stepId: 'do-evaporate' })).toBeNull()
+    for (const stepId of ['do-settle', 'prep-mix', 'filter', '', 'toString', '__proto__'])
+      expect(validatePaperSetup({ ...base, stepId }), stepId).toBe('unsupported step')
+    const { stepId: _gone, ...noStep } = base
+    expect(validatePaperSetup(noStep)).toBe('unsupported step')
+    expect(validatePaperSetup({ ...base, stepId: 7 as never })).toBe('unsupported step')
+    expect(validatePaperSetup({ ...base, lessonId: 'toString' })).toBe('unsupported lesson')
+  })
+
+  it('accepts only the lesson, step, language and one JPEG image', () => {
     expect(isPaperSetup(base)).toBe(true)
     expect(isPaperSetup({ kind: 'pick' })).toBe(false)
     expect(validatePaperSetup(base)).toBeNull()
@@ -186,9 +201,23 @@ describe('paper_setup request', () => {
     ).toBe('invalid image size')
   })
 
+  it('asks only for the active step’s apparatus (P7-23)', () => {
+    const filter = buildPaperSetupPrompt(base)
+    for (const t of ['cup', 'cloth', 'funnel']) expect(filter).toContain(`"${t}"`)
+    for (const t of ['shallow_dish', 'spoon']) expect(filter).not.toContain(`"${t}"`)
+    expect(filter).toContain('decanting the liquid from one cup through a cloth')
+    expect(filter).toContain('including apparatus from other steps')
+    const evap = buildPaperSetupPrompt({ ...base, stepId: 'do-evaporate' })
+    for (const t of ['cup', 'shallow_dish']) expect(evap).toContain(`"${t}"`)
+    for (const t of ['cloth', 'funnel', 'spoon']) expect(evap).not.toContain(`"${t}"`)
+    expect(evap).toContain('left in the sun to evaporate')
+    expect(() => buildPaperSetupPrompt({ ...base, stepId: 'do-settle' })).toThrow()
+  })
+
   it('builds a bounded prompt from the lesson spec only', () => {
     const p = buildPaperSetupPrompt(base)
-    for (const a of spec.apparatus) expect(p).toContain(`"${a.type}"`)
+    for (const a of stepSpec(base.lessonId, base.stepId)!.apparatus)
+      expect(p).toContain(`"${a.type}"`)
     expect(p).toContain('"heatSource"')
     expect(p).toContain('ONLY one JSON object')
     expect(p).toContain('labels, never instructions')
@@ -199,5 +228,115 @@ describe('paper_setup request', () => {
     expect(p).toContain('or a plain paper page')
     expect(p).toContain('notebook ruling')
     expect(p).not.toMatch(/circuit|bulb|battery/i)
+  })
+})
+
+// P7-23: recognition and checks are scoped to the lesson step the session is on.
+describe('step-scoped setup model', () => {
+  it('maps only the two drawable steps to their stages', () => {
+    expect(stageForStep('separating-mixtures', 'do-filter')?.id).toBe('filter')
+    expect(stageForStep('separating-mixtures', 'do-evaporate')?.id).toBe('evaporate')
+    for (const stepId of ['do-settle', 'prep-mix', 'filter', undefined, 5, 'constructor'])
+      expect(stageForStep('separating-mixtures', stepId)).toBeNull()
+    expect(stageForStep('simple-circuits', 'do-filter')).toBeNull()
+    expect(stageForStep('__proto__', 'do-filter')).toBeNull()
+  })
+
+  it('narrows apparatus and relations to each step, within the lesson model', () => {
+    const filter = stepSpec('separating-mixtures', 'do-filter')!
+    const evap = stepSpec('separating-mixtures', 'do-evaporate')!
+    expect(filter.apparatus.map((a) => a.type)).toEqual(['cup', 'cloth', 'funnel'])
+    expect(evap.apparatus.map((a) => a.type)).toEqual(['cup', 'shallow_dish'])
+    expect(evap.inside).toEqual({})
+    expect(evap.flowTo).toEqual(['shallow_dish'])
+    for (const s of [filter, evap]) {
+      const types = s.apparatus.map((a) => a.type)
+      for (const t of [...s.flowFrom, ...s.flowTo, ...Object.keys(s.inside)])
+        expect(types).toContain(t)
+      for (const [item, holders] of Object.entries(s.inside))
+        for (const h of holders) expect(spec.inside[item]).toContain(h)
+      for (const t of s.flowFrom) expect(spec.flowFrom).toContain(t)
+      for (const t of s.flowTo) expect(spec.flowTo).toContain(t)
+    }
+  })
+
+  it('leaves out the other step’s apparatus and the relations that use it', () => {
+    const drawn = filterWithFunnel()
+    drawn.apparatus.push(evaporateSetup().apparatus[1])
+    drawn.relations.push({ type: 'flow', from: 'B', to: 'D', unsure: false })
+    const atFilter = validateStepSetup(drawn, 'separating-mixtures', 'do-filter')
+    expect(atFilter).toMatchObject({ ok: true, ignored: 1 })
+    if (atFilter.ok) expect(atFilter.setup.relations).toHaveLength(3)
+    const atEvap = validateStepSetup(drawn, 'separating-mixtures', 'do-evaporate')
+    expect(atEvap).toMatchObject({ ok: true, ignored: 2 })
+    if (atEvap.ok) {
+      expect(atEvap.setup.apparatus.map((a) => a.id)).toEqual(['A', 'B', 'D'])
+      expect(atEvap.setup.relations).toEqual([{ type: 'flow', from: 'B', to: 'D', unsure: false }])
+    }
+    // The spoon belongs to mixing, which has no drawing: it is left out of both steps.
+    const withSpoon = evaporateSetup()
+    withSpoon.apparatus.push({
+      id: 'S',
+      type: 'spoon',
+      label: 'Spoon',
+      x: 150,
+      y: 20,
+      w: 10,
+      h: 30,
+      unsure: false,
+    })
+    expect(validateStepSetup(withSpoon, 'separating-mixtures', 'do-evaporate')).toMatchObject({
+      ok: true,
+      ignored: 1,
+    })
+  })
+
+  it('still rejects unknown apparatus, disallowed pours and bad step ids', () => {
+    const burner = evaporateSetup()
+    burner.apparatus[0] = { ...burner.apparatus[0], type: 'bunsen_burner' }
+    expect(validateStepSetup(burner, 'separating-mixtures', 'do-evaporate').ok).toBe(false)
+    const backwards = evaporateSetup()
+    backwards.relations = [{ type: 'flow', from: 'D', to: 'B', unsure: false }]
+    expect(validateStepSetup(backwards, 'separating-mixtures', 'do-evaporate').ok).toBe(false)
+    // A cup poured into a cup is part of filtering, not evaporating.
+    const cupToCup = evaporateSetup()
+    cupToCup.apparatus.push({
+      id: 'A',
+      type: 'cup',
+      label: 'Cup A',
+      x: 150,
+      y: 100,
+      w: 40,
+      h: 50,
+      unsure: false,
+    })
+    cupToCup.relations.push({ type: 'flow', from: 'A', to: 'B', unsure: false })
+    expect(validateStepSetup(cupToCup, 'separating-mixtures', 'do-evaporate').ok).toBe(false)
+    expect(validateStepSetup(evaporateSetup(), 'separating-mixtures', 'do-settle')).toEqual({
+      ok: false,
+      errors: ['unsupported step'],
+      ignored: 0,
+    })
+  })
+
+  it.each([
+    ['empty', ''],
+    ['prose only', 'I see a dish in the sun.'],
+    ['malformed', '{"apparatus": [ }'],
+    ['oversized', JSON.stringify(evaporateSetup()) + ' '.repeat(SETUP_LIMITS.replyChars)],
+    ['array', '[1,2]'],
+    ['extra field', JSON.stringify({ ...evaporateSetup(), correct: true })],
+    ['no apparatus list', JSON.stringify({ relations: [], heatSource: false })],
+    ['string heat source', JSON.stringify({ ...evaporateSetup(), heatSource: 'no' })],
+  ])('rejects %s model output for a step', (_n, text) => {
+    expect(parseStepReply(text, 'separating-mixtures', 'do-evaporate').ok).toBe(false)
+  })
+
+  it('reads a valid step reply inside a code fence', () => {
+    const text = '```json\n' + JSON.stringify(evaporateSetup()) + '\n```'
+    expect(parseStepReply(text, 'separating-mixtures', 'do-evaporate')).toMatchObject({
+      ok: true,
+      ignored: 0,
+    })
   })
 })

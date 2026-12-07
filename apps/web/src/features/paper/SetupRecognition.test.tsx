@@ -29,7 +29,7 @@ describe('SetupRecognition', () => {
     render(
       <SetupRecognition
         lesson={lesson}
-        stage="filter"
+        stepId="do-filter"
         page={null}
         onFallback={() => {}}
         encode={encode}
@@ -46,11 +46,11 @@ describe('SetupRecognition', () => {
   it('recognizes, makes the students review unsure items, then checks the setup', async () => {
     const setup = filterWithFunnel()
     setup.apparatus[2] = { ...setup.apparatus[2], unsure: true }
-    const recognize = vi.fn().mockResolvedValue(setup)
+    const recognize = vi.fn().mockResolvedValue({ setup, ignored: 0 })
     render(
       <SetupRecognition
         lesson={lesson}
-        stage="filter"
+        stepId="do-filter"
         page={page}
         onFallback={() => {}}
         encode={encode}
@@ -61,7 +61,7 @@ describe('SetupRecognition', () => {
     expect(await screen.findByText(/Filled in by AI from your drawing/)).toBeInTheDocument()
     expect(encode).toHaveBeenCalledWith(page)
     expect(recognize).toHaveBeenCalledWith(
-      { lessonId: 'separating-mixtures', language: 'en', imageBase64: 'abcd' },
+      { lessonId: 'separating-mixtures', stepId: 'do-filter', language: 'en', imageBase64: 'abcd' },
       expect.any(AbortSignal),
     )
     // The uncertain cloth is marked and blocks the check until it is reviewed.
@@ -76,13 +76,18 @@ describe('SetupRecognition', () => {
     expect(within(result).getByText(/Decant through the cloth/)).toBeInTheDocument()
   })
 
-  it('checks the drawing against the step it was opened for, and reports the result (P7-21)', async () => {
+  it('checks the drawing against the step it was opened for, and reports the result (P7-21, P7-23)', async () => {
     const onChecked = vi.fn()
-    const recognize = vi.fn().mockResolvedValue(filterWithFunnel())
+    // At the evaporating step the client has already left out the filter apparatus (P7-23):
+    // only Cup A is left, and the students are told what was left out.
+    const cupOnly = filterWithFunnel()
+    cupOnly.apparatus = cupOnly.apparatus.filter((a) => a.id === 'A')
+    cupOnly.relations = []
+    const recognize = vi.fn().mockResolvedValue({ setup: cupOnly, ignored: 2 })
     render(
       <SetupRecognition
         lesson={lesson}
-        stage="evaporate"
+        stepId="do-evaporate"
         page={page}
         onFallback={() => {}}
         onChecked={onChecked}
@@ -92,9 +97,12 @@ describe('SetupRecognition', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: 'Send for AI analysis' }))
     await screen.findByText(/Filled in by AI/)
+    expect(recognize.mock.calls[0][0]).toMatchObject({ stepId: 'do-evaporate' })
+    expect(screen.getByText(/belong to another step of this lesson.*\(2\)/)).toBeInTheDocument()
+    // The AI draft alone never passes the step: nothing is reported before the check.
+    expect(onChecked).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: 'Check the setup' }))
-    // A correct filtering drawing is still not the evaporating setup.
-    const result = screen.getByRole('status')
+    const result = screen.getAllByRole('status').at(-1)!
     expect(within(result).getByText(/Evaporate the water in the sun/)).toBeInTheDocument()
     expect(
       within(result).getByText('Fix the marked parts before you do this step.'),
@@ -103,19 +111,59 @@ describe('SetupRecognition', () => {
     expect(onChecked.mock.calls[0][0]).toContainEqual({ id: 'dish_present', status: 'fail' })
   })
 
-  it('shows nothing for a stage the lesson has no setup for', () => {
+  it('offers only the active step’s apparatus for hand entry (P7-23)', () => {
+    const typesAt = (stepId: string) => {
+      const { unmount } = render(
+        <SetupRecognition lesson={lesson} stepId={stepId} page={null} onFallback={() => {}} />,
+      )
+      fireEvent.click(screen.getByRole('button', { name: 'Enter the setup by hand' }))
+      const options = within(screen.getByRole('combobox', { name: 'Add a missed item' }))
+        .getAllByRole('option')
+        .map((o) => (o as HTMLOptionElement).value)
+        .filter(Boolean)
+      unmount()
+      return options
+    }
+    expect(typesAt('do-filter')).toEqual(['cup', 'cloth', 'funnel'])
+    expect(typesAt('do-evaporate')).toEqual(['cup', 'shallow_dish'])
+  })
+
+  it('explains a step without AI analysis and keeps hand entry and the bench', async () => {
+    const onFallback = vi.fn()
+    const recognize = vi.fn().mockRejectedValue(new RecognitionError('unsupported_step'))
+    render(
+      <SetupRecognition
+        lesson={lesson}
+        stepId="do-filter"
+        page={page}
+        onFallback={onFallback}
+        encode={encode}
+        recognize={recognize}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Send for AI analysis' }))
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('AI analysis is not available for this step.')
+    expect(within(alert).queryByRole('button', { name: 'Try again' })).toBeNull()
+    fireEvent.click(within(alert).getByRole('button', { name: 'Use the on-screen bench instead' }))
+    expect(onFallback).toHaveBeenCalledTimes(1)
+    fireEvent.click(within(alert).getByRole('button', { name: 'Enter the setup by hand' }))
+    expect(screen.getByText(/Add each item from your drawing/)).toBeInTheDocument()
+  })
+
+  it('shows nothing at a step that has no drawable setup', () => {
     const { container } = render(
-      <SetupRecognition lesson={lesson} stage="boil" page={page} onFallback={() => {}} />,
+      <SetupRecognition lesson={lesson} stepId="do-settle" page={page} onFallback={() => {}} />,
     )
     expect(container).toBeEmptyDOMElement()
   })
 
   it('lets students correct the diagram before checking', async () => {
-    const recognize = vi.fn().mockResolvedValue(filterWithFunnel())
+    const recognize = vi.fn().mockResolvedValue({ setup: filterWithFunnel(), ignored: 0 })
     render(
       <SetupRecognition
         lesson={lesson}
-        stage="filter"
+        stepId="do-filter"
         page={page}
         onFallback={() => {}}
         encode={encode}
@@ -154,7 +202,7 @@ describe('SetupRecognition', () => {
     render(
       <SetupRecognition
         lesson={lesson}
-        stage="evaporate"
+        stepId="do-evaporate"
         page={null}
         onFallback={() => {}}
         encode={encode}
@@ -189,7 +237,7 @@ describe('SetupRecognition', () => {
     render(
       <SetupRecognition
         lesson={lesson}
-        stage="filter"
+        stepId="do-filter"
         page={page}
         onFallback={onFallback}
         encode={encode}
@@ -212,7 +260,7 @@ describe('SetupRecognition', () => {
     render(
       <SetupRecognition
         lesson={lesson}
-        stage="filter"
+        stepId="do-filter"
         page={page}
         onFallback={() => {}}
         encode={encode}
@@ -233,7 +281,7 @@ describe('SetupRecognition', () => {
     render(
       <SetupRecognition
         lesson={lesson}
-        stage="filter"
+        stepId="do-filter"
         page={page}
         onFallback={() => {}}
         encode={encode}
@@ -253,7 +301,7 @@ describe('SetupRecognition', () => {
     render(
       <SetupRecognition
         lesson={lesson}
-        stage="filter"
+        stepId="do-filter"
         page={page}
         onFallback={onFallback}
         encode={encode}
@@ -275,7 +323,7 @@ describe('SetupRecognition', () => {
     const { unmount } = render(
       <SetupRecognition
         lesson={lesson}
-        stage="filter"
+        stepId="do-filter"
         page={page}
         onFallback={() => {}}
         encode={encode}
@@ -289,7 +337,7 @@ describe('SetupRecognition', () => {
     render(
       <SetupRecognition
         lesson={lesson}
-        stage="filter"
+        stepId="do-filter"
         page={page}
         onFallback={() => {}}
         encode={encode}

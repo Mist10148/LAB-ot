@@ -1005,6 +1005,8 @@
     "recognizeError_provider": "The AI service did not answer. Try again, or enter the setup by hand.",
     "recognizeError_invalid_output": "The AI answer could not be used, so nothing was filled in. Try again, or enter the setup by hand.",
     "recognizeError_image": "The page could not be prepared for sending. Scan it again, or enter the setup by hand.",
+    "recognizeError_unsupported_step": "AI analysis is not available for this step. Enter the setup by hand, or use the on-screen bench.",
+    "recognizeIgnored": "Some drawn items belong to another step of this lesson, so they were left out ({{count}}). Only this step's apparatus is checked here.",
     "startOver": "Start over",
     "editorTitle": "Your setup",
     "editorAi": "Filled in by AI from your drawing, and it can make mistakes. Check each item, fix names and positions, add anything it missed and remove anything wrong.",

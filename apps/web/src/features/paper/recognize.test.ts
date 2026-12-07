@@ -1,15 +1,21 @@
-// P7-04: the recognition client sends only the lesson, language and image, maps provider
-// errors, and validates the server's answer again before using it.
+// P7-04, P7-23: the recognition client sends only the lesson, the active step, the language
+// and the image, maps provider errors, and validates the server's answer again for that step
+// before using it.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { RecognitionError, recognizeSetup } from './recognize'
-import { filterWithFunnel } from './setupFixtures'
+import { evaporateSetup, filterWithFunnel } from './setupFixtures'
 
 vi.mock('@/lib/supabase', () => ({
   functionsUrl: (name: string) => `https://example.test/functions/v1/${name}`,
   getAccessToken: async () => 'token-123',
 }))
 
-const args = { lessonId: 'separating-mixtures', language: 'en' as const, imageBase64: 'abcd' }
+const args = {
+  lessonId: 'separating-mixtures',
+  stepId: 'do-filter',
+  language: 'en' as const,
+  imageBase64: 'abcd',
+}
 
 function reply(status: number, body: unknown) {
   return vi
@@ -37,19 +43,83 @@ describe('recognizeSetup', () => {
     Object.defineProperty(navigator, 'onLine', { value: true, configurable: true })
   })
 
-  it('sends only the lesson, language and image, and returns a validated setup', async () => {
-    const fetch = reply(200, { setup: filterWithFunnel() })
+  it('sends only the lesson, step, language and image, and returns a validated draft', async () => {
+    const fetch = reply(200, { setup: filterWithFunnel(), ignored: 0 })
     vi.stubGlobal('fetch', fetch)
-    const setup = await recognizeSetup(args)
+    const { setup, ignored } = await recognizeSetup(args)
     expect(setup.apparatus).toHaveLength(4)
+    expect(ignored).toBe(0)
     const body = JSON.parse(fetch.mock.calls[0][1].body as string)
-    expect(Object.keys(body).sort()).toEqual(['image', 'kind', 'language', 'lessonId'])
+    expect(Object.keys(body).sort()).toEqual(['image', 'kind', 'language', 'lessonId', 'stepId'])
     expect(body).toEqual({
       kind: 'paper_setup',
       lessonId: 'separating-mixtures',
+      stepId: 'do-filter',
       language: 'en',
       image: { mimeType: 'image/jpeg', base64: 'abcd' },
     })
+  })
+
+  it('refuses a step without a drawable setup before calling the server', async () => {
+    const fetch = vi.fn()
+    vi.stubGlobal('fetch', fetch)
+    for (const stepId of ['do-settle', 'prep-mix', '', 'do-filter ', 'DO-FILTER'])
+      expect(await reason(recognizeSetup({ ...args, stepId }))).toBe('unsupported_step')
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('maps the server refusing the step', async () => {
+    vi.stubGlobal('fetch', reply(400, { error: 'unsupported step' }))
+    expect(await reason(recognizeSetup(args))).toBe('unsupported_step')
+  })
+
+  it('leaves out apparatus of the other step and counts it', async () => {
+    // A filtering drawing that also shows the evaporating dish and a pour into it.
+    const s = filterWithFunnel()
+    s.apparatus.push({
+      id: 'D',
+      type: 'shallow_dish',
+      label: 'Dish',
+      x: 20,
+      y: 230,
+      w: 50,
+      h: 12,
+      unsure: false,
+    })
+    s.relations.push({ type: 'flow', from: 'B', to: 'D', unsure: false })
+    vi.stubGlobal('fetch', reply(200, { setup: s, ignored: 0 }))
+    const out = await recognizeSetup(args)
+    expect(out.ignored).toBe(1)
+    expect(out.setup.apparatus.map((a) => a.type)).not.toContain('shallow_dish')
+    expect(out.setup.relations).toHaveLength(3)
+    // The evaporating step drops the cloth and funnel, and the relations that use them.
+    vi.stubGlobal('fetch', reply(200, { setup: filterWithFunnel(), ignored: 0 }))
+    const evap = await recognizeSetup({ ...args, stepId: 'do-evaporate' })
+    expect(evap.setup.apparatus.map((a) => a.type)).toEqual(['cup', 'cup'])
+    expect(evap.setup.relations).toEqual([])
+    expect(evap.ignored).toBe(2)
+  })
+
+  it('adds the server’s count of left-out items only when it is sane', async () => {
+    for (const [ignored, expected] of [
+      [3, 3],
+      [-1, 0],
+      [1.5, 0],
+      ['2', 0],
+      [99, 0],
+      [undefined, 0],
+    ] as const) {
+      vi.stubGlobal('fetch', reply(200, { setup: evaporateSetup(), ignored }))
+      expect((await recognizeSetup({ ...args, stepId: 'do-evaporate' })).ignored).toBe(expected)
+    }
+  })
+
+  it('rejects a pour the active step does not allow', async () => {
+    // At the evaporating step liquid only goes from a cup into the dish.
+    const s = evaporateSetup()
+    s.relations = [{ type: 'flow', from: 'D', to: 'B', unsure: false }]
+    vi.stubGlobal('fetch', reply(200, { setup: s }))
+    expect(await reason(recognizeSetup({ ...args, stepId: 'do-evaporate' }))).toBe('invalid_output')
   })
 
   it('does not call the server when offline', async () => {
@@ -62,7 +132,7 @@ describe('recognizeSetup', () => {
 
   it('refuses lessons without a setup spec', async () => {
     expect(await reason(recognizeSetup({ ...args, lessonId: 'simple-circuits' }))).toBe(
-      'not_enabled',
+      'unsupported_step',
     )
   })
 

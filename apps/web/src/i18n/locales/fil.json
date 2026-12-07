@@ -1005,6 +1005,8 @@
     "recognizeError_provider": "Hindi sumagot ang AI service. Subukan ulit, o ilagay nang mano-mano ang setup.",
     "recognizeError_invalid_output": "Hindi magamit ang sagot ng AI kaya walang napunan. Subukan ulit, o ilagay nang mano-mano ang setup.",
     "recognizeError_image": "Hindi naihanda ang pahina para ipadala. I-scan ulit, o ilagay nang mano-mano ang setup.",
+    "recognizeError_unsupported_step": "Hindi magagamit ang AI analysis sa hakbang na ito. Ilagay nang mano-mano ang setup, o gamitin ang bench sa screen.",
+    "recognizeIgnored": "May mga iginuhit na bahagi ng ibang hakbang ng araling ito, kaya hindi isinama ang mga ito ({{count}}). Ang apparatus lang ng hakbang na ito ang sinusuri rito.",
     "startOver": "Magsimula ulit",
     "editorTitle": "Ang inyong setup",
     "editorAi": "Pinunan ito ng AI mula sa inyong guhit, at maaari itong magkamali. Suriin ang bawat item, itama ang mga pangalan at puwesto, idagdag ang nakaligtaan, at alisin ang mali.",

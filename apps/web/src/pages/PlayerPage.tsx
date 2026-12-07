@@ -701,7 +701,6 @@ export function PlayerPage() {
                   key={step.id}
                   lesson={lesson}
                   stepId={step.id}
-                  stage={paperStage}
                   passed={paperPassed(progress, lesson.id, step.id)}
                   onChecked={(passed) => actions.recordPaperCheck(paperStage, passed)}
                   onUseBench={() => actions.setPaperUse('bench')}
