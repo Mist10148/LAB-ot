@@ -441,11 +441,7 @@ export class Planck2D implements PhysicsBackend {
       const fell = this.tippedIds.get(id)
       // Keep the saved direction unless the body now lies the other way along x.
       const side = Math.sign(lean.dir.x) || 1
-      const tipped = !fell
-        ? null
-        : (Math.sign(fell.x) || 1) === side
-          ? fell
-          : { x: side, z: 0 }
+      const tipped = !fell ? null : (Math.sign(fell.x) || 1) === side ? fell : { x: side, z: 0 }
       bodies[id] = { dx: it.body.getPosition().x / MM - it.spec.x, dz: 0, tipped }
     }
     return { bodies }

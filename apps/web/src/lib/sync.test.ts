@@ -141,7 +141,10 @@ describe('staleLocalOnly (B-165)', () => {
     const now = LOCAL_ONLY_TTL_MS + 10_000
     const old = { createdAt: 0 }
     const solo = { ...item('sessions', session('solo'), 'a'), ...old }
-    const game = { ...item('events', makeEvent('game:dye', 'observation_recorded', {}), 'b'), ...old }
+    const game = {
+      ...item('events', makeEvent('game:dye', 'observation_recorded', {}), 'b'),
+      ...old,
+    }
     const cls = { ...item('sessions', session('cls'), 'c'), ...old }
     const fresh = { ...item('sessions', session('solo'), 'd'), createdAt: now - 1000 }
     const classOf = new Map([

@@ -112,7 +112,10 @@ export function staleLocalOnly(
 
 /** Drops stale local-only rows from the queue (see `staleLocalOnly`). */
 export async function pruneLocalOnly(now = Date.now()): Promise<number> {
-  const old = await db.outbox.where('createdAt').below(now - LOCAL_ONLY_TTL_MS).toArray()
+  const old = await db.outbox
+    .where('createdAt')
+    .below(now - LOCAL_ONLY_TTL_MS)
+    .toArray()
   if (!old.length) return 0
   const ids = [...new Set(old.map(sessionIdOf))]
   const sessions = await db.sessions.bulkGet(ids)
