@@ -44,6 +44,13 @@ const KitChallengePage = lazy(
 const AlmanacPage = lazy(
   lazyRetry(() => import('@/pages/AlmanacPage').then((m) => ({ default: m.AlmanacPage }))),
 )
+const DetectionCorrectionsPage = lazy(
+  lazyRetry(() =>
+    import('@/pages/DetectionCorrectionsPage').then((m) => ({
+      default: m.DetectionCorrectionsPage,
+    })),
+  ),
+)
 const BuilderPage = lazy(
   lazyRetry(() => import('@/pages/BuilderPage').then((m) => ({ default: m.BuilderPage }))),
 )
@@ -136,6 +143,7 @@ export const router = createBrowserRouter([
       { path: 'teacher', element: page(<TeacherPage />) },
       ...(flags.lessonBuilder ? [{ path: 'builder', element: page(<BuilderPage />) }] : []),
       { path: 'settings', element: <SettingsPage /> },
+      { path: 'settings/detection', element: page(<DetectionCorrectionsPage />) },
       { path: 'join', element: <JoinPage /> },
       { path: 'print', element: page(<PrintPage />) },
       ...(import.meta.env.DEV

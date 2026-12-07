@@ -1155,5 +1155,20 @@
     "moreLight": "More light, please",
     "tooBright": "Too bright: tilt away from the glare",
     "stepBack": "Step back so everything fits"
+  },
+  "corrections": {
+    "open": "Scan corrections on this phone",
+    "title": "Scan corrections",
+    "whatTitle": "What the camera got wrong",
+    "intro": "Each time your group fixed the scan (\"That's not right\", − and +, removing an item, or answering \"Is this a beaker or a cup?\"), this phone counted it by item. The items fixed most are the ones the LAB-ot team should photograph and teach the camera first.",
+    "empty": "No corrections yet.",
+    "label": "Item",
+    "total": "Fixes",
+    "notRight": "Not there",
+    "count": "Count fixed",
+    "answers": "It was really",
+    "download": "Download CSV",
+    "clear": "Delete the counts",
+    "privacy": "Only the item names and counts are kept, on this phone. No pictures, and nothing is sent."
   }
 }

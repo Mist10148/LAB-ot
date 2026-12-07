@@ -17,6 +17,7 @@ import { SettingsPage } from '@/pages/SettingsPage'
 import { AlmanacPage } from '@/pages/AlmanacPage'
 import { GamesPage } from '@/pages/GamesPage'
 import { KitChallengePage } from '@/pages/KitChallengePage'
+import { DetectionCorrectionsPage } from '@/pages/DetectionCorrectionsPage'
 
 const routes = [
   { path: '/', element: <HomePage /> },
@@ -26,6 +27,7 @@ const routes = [
   { path: '/missions', element: <MissionsPage /> },
   { path: '/badges', element: <BadgesPage /> },
   { path: '/settings', element: <SettingsPage /> },
+  { path: '/settings/detection', element: <DetectionCorrectionsPage /> },
   { path: '/join', element: <JoinPage /> },
   { path: '/builder', element: <BuilderPage /> },
   { path: '/games', element: <GamesPage /> },
@@ -54,6 +56,7 @@ describe('accessibility (axe)', () => {
     '/missions',
     '/badges',
     '/settings',
+    '/settings/detection',
     '/join',
     '/builder',
     '/games',

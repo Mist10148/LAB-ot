@@ -11,6 +11,7 @@ import {
   MonitorCog,
   Palette,
   PencilRuler,
+  ScanLine,
   ShieldCheck,
   Smartphone,
   Sun,
@@ -275,6 +276,9 @@ export function SettingsPage() {
           </Section>
 
           <SyncCard />
+          <ButtonLink to="/settings/detection" size="sm" variant="outline">
+            <ScanLine className="size-4" aria-hidden /> {t('corrections.open')}
+          </ButtonLink>
 
           <Section icon={MonitorCog} title={t('settings.graphics')}>
             <GraphicsSettings />

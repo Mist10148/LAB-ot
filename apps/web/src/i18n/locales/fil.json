@@ -1155,5 +1155,20 @@
     "moreLight": "Kailangan ng mas maliwanag",
     "tooBright": "Masyadong maliwanag: iiwas sa silaw",
     "stepBack": "Umatras para makita lahat"
+  },
+  "corrections": {
+    "open": "Mga pagwawasto sa scan sa phone na ito",
+    "title": "Mga pagwawasto sa scan",
+    "whatTitle": "Ang mga mali ng camera",
+    "intro": "Tuwing inayos ng grupo ninyo ang scan (\"Hindi ito tama\", − at +, pag-alis ng gamit, o pagsagot sa \"Beaker ba ito o tasa?\"), binilang ito ng phone na ito ayon sa gamit. Ang mga gamit na pinakamadalas ayusin ang dapat unang kunan ng larawan ng LAB-ot team para matutunan ng camera.",
+    "empty": "Wala pang pagwawasto.",
+    "label": "Gamit",
+    "total": "Pagwawasto",
+    "notRight": "Wala roon",
+    "count": "Inayos ang bilang",
+    "answers": "Ang talagang ito",
+    "download": "I-download ang CSV",
+    "clear": "Burahin ang mga bilang",
+    "privacy": "Ang mga pangalan at bilang lang ng gamit ang itinatabi, sa phone na ito. Walang larawan, at walang ipinapadala."
   }
 }
