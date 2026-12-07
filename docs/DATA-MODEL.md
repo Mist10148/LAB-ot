@@ -8,7 +8,7 @@ This document describes what LAB-ot stores, where it is stored, who can access i
 
 ## 1. Principles
 
-1. **Minimum data.** We store groups (a group name plus a class code), not individual student profiles. No student names are required.
+1. **Minimum data.** We store groups (a group name plus a class code), not individual student profiles. No student names are required. The one personal account a learner may choose is the optional **learner account** (§4): an email for recovery, an optional nickname, and their own progress.
 2. **Local first.** Everything a group does is written to the device (IndexedDB) first and synced later.
 3. **Least privilege.** Row Level Security (RLS) on every table. A group sees only its own data. A teacher sees only their own classes.
 4. **No images in the database.** Camera frames and the pictures sent to the AI Lab Guide are never stored. (Optional evidence photos for `self_report` steps are a possible future feature; there is no storage bucket today.)
@@ -58,6 +58,15 @@ erDiagram
 | `name` | text | Group name chosen at join (e.g. "Grupo 3"); no personal names |
 | `member_count` | int | Optional, no names |
 | `created_at` | timestamptz | |
+
+### `learners` (optional learner accounts, P8-101)
+| Column | Type | Notes |
+|--------|------|-------|
+| `id` | uuid PK | = the learner's `auth.users.id` (the phone's former anonymous user), cascade on delete |
+| `display_name` | text, nullable | Optional nickname, 1–30 characters; never a full name (the app warns) |
+| `created_at` | timestamptz | |
+
+The email lives only in `auth.users`. A learner's progress is ordinary `sessions` and `events` rows with `group_id` = its id; there are no progress tables.
 
 ### `lessons`
 Reserved for sharing teacher-made lessons between devices. Today the built-in lessons are bundled into the app and custom lessons stay on the teacher's device, so the app does not read this table.
@@ -149,7 +158,7 @@ One row per **failed** `join_class` call (`user_id`, `ip`, `ts`), used to slow d
 | Function | Called by | What it does |
 |----------|-----------|--------------|
 | `create_class(name, grade)` | Teacher | Creates a class with a unique 6-character join code (retries on a clash) |
-| `join_class(code, group_name)` | Anonymous group | Checks the code is open, the name is not blank, and the attempt limit; creates or moves the `groups` row. The app then refreshes the session so the new `class_id` claim applies |
+| `join_class(code, group_name)` | Anonymous group, or a learner account (P8-101) | Checks the code is open, the name is not blank, and the attempt limit; creates or moves the `groups` row. The app then refreshes the session so the new `class_id` claim applies |
 | `class_goal_progress(goal_id)` | Group or teacher of that class | One total for a class goal |
 | `purge_old_ai_usage()` | Scheduled | Deletes old rate-limit and join-attempt rows ([§9](#9-retention)) |
 
@@ -158,6 +167,7 @@ One row per **failed** `join_class` call (`user_id`, `ip`, `ts`), used to slow d
 | Function | Called by | What it does |
 |----------|-----------|--------------|
 | `ai-teacher` | Group or teacher | The AI Lab Guide ([AI-LAB-GUIDE](AI-LAB-GUIDE.md)) |
+| `delete-account` | Learner | Deletes the caller's own user with the service role after checking it is a learner and not a teacher; sessions, events, the learner row and a group row cascade away (P8-103) |
 | `score-session` | Group (after sync) or teacher (dashboard) | Recomputes the score of completed sessions the caller may read, from the synced events, with the same shared scoring module as the app (`supabase/functions/_shared/scoring.ts`), and stores it with `score_source = 'server'` (P6-08) |
 
 ### Realtime
@@ -170,8 +180,9 @@ One row per **failed** `join_class` call (`user_id`, `ip`, `ts`), used to slow d
 |------|------------------|-----------------------|
 | Teacher | Email + password | `teacher` |
 | Group | Anonymous sign-in, then an RPC `join_class(code, group_name)` creates the `groups` row | `group` |
+| Learner (optional, P8-104) | The phone's anonymous user is upgraded in place (`updateUser({ email })`, then the password once the email is confirmed); a `learners` row gives the role. Signs in with email and password on another phone | `learner` (plus `class_id` if it joined a class) |
 
-A **custom access token hook** (a Postgres function) adds `user_role` and, for groups, `class_id` to the JWT. Policies read these claims through `jwt_role()` and `jwt_class_id()` instead of querying role tables, which avoids slow or recursive policies [R47][R48]. Teacher policies additionally check class ownership with an indexed subquery on `classes`.
+A **custom access token hook** (a Postgres function) adds `user_role` and, for groups and learners in a class, `class_id` to the JWT. A teachers row wins, then a learners row, else `group`. A learner cannot create a teacher profile (RLS), and the app refuses a learner account on the Teacher page and a teacher account in Settings → Account. Policies read these claims through `jwt_role()` and `jwt_class_id()` instead of querying role tables, which avoids slow or recursive policies [R47][R48]. Teacher policies additionally check class ownership with an indexed subquery on `classes`.
 
 ## 5. Row Level Security
 
@@ -185,7 +196,10 @@ RLS is enabled on every table. The policies in the migrations, in short:
 | `assignments`, `class_goals` | read those of its class | manage those of own classes |
 | `sessions` | read, insert and update its own; `class_id` must be null or its JWT class; **no delete** | read and update sessions whose `class_id` is one of their classes |
 | `events` | insert and read on its own sessions; **insert-only** (no update or delete) | read events of sessions in their classes |
+| `learners` | (a learner) insert, read, update and delete its own row, only when not anonymous | none |
 | `join_attempts`, `ai_usage` | none | none |
+
+A **learner** uses the same own-rows policies as a group for `sessions` and `events` (`group_id = auth.uid()`; `class_id` null or its JWT class). Teachers read by `class_id` only, so a learner's solo rows are never visible to a teacher (`supabase/tests/learner.test.sql`).
 
 ```sql
 -- Example: teachers read sessions of their own classes
@@ -221,10 +235,11 @@ db.version(4).stores({
 })
 ```
 
-- **Settings** (language, theme, group name, hint level, privacy notice, and since v2 `graphics`, `benchView` and `arInteraction`, and since v3 `modelDetail` and `physics`) are small and read at start-up, so they live in `localStorage` (`sinag-settings`, persist version 3). `migrateSettings` fills the newer defaults for older saves and still turns a saved Hiligaynon choice into Filipino.
+- **Settings** (language, theme, group name, hint level, privacy notice, and since v2 `graphics`, `benchView` and `arInteraction`, and since v3 `modelDetail` and `physics`) are small and read at start-up, so they live in `localStorage` (`sinag-settings`, persist version 4; v4 adds `accountPromptSnoozedUntil` for the learner account offer's "Not now"). `migrateSettings` fills the newer defaults for older saves and still turns a saved Hiligaynon choice into Filipino.
 - **Classroom data** (the class's assignments and goal snapshot) is cached in `localStorage` (`sinag-classroom`) so assigned lessons and the lantern work offline.
 - **Built-in lessons** are bundled into the app and precached by the service worker; they are not copied into Dexie.
-- **Challenge Mode** keeps no store of its own: points, medals and science days are computed from `sessions` and `events`. Bug-hunt events use the session id `challenge:<lesson>:<challenge>` and are never queued in `outbox`.
+- **Challenge Mode** keeps no store of its own: points, medals and science days are computed from `sessions` and `events`. Work outside a lesson keeps a local session id: `game:<game>`, `kit:<week>`, `challenge:<lesson>:<challenge>` (bug hunts) and `quest:<week>` (quest choices, `quest_chosen`). Since P8-106 it is queued like any event; it uploads only for a learner account (§7).
+- **Owners (P8-105).** While a learner is signed in, a session records its `ownerId` and each queued row its `owner`. These are plain fields, not indexed, so Dexie stays at version 4.
 
 ## 7. Sync protocol
 
@@ -234,10 +249,23 @@ db.version(4).stores({
    - the app regains focus, or
    - every 30 s while online.
    The service worker adds **Background Sync** (P6-07): an upsert to `sessions` or `events` that fails for lack of network is queued (Workbox `BackgroundSyncPlugin`, queue `lab-ot-outbox`, kept 60 minutes: `maxRetentionTime` in `vite.config.ts`) and replayed when the connection returns, even if the app was closed (Chromium's SyncManager; other browsers replay on the next start). The page's outbox keeps retrying as well; upserts on client UUIDs make a double upload harmless.
-3. Only a group that **joined a class** syncs, and only the rows of sessions started in that class (sync never creates an account). Each batch sends **session rows before their events**, and each item is **upserted** using its client UUID, so sending it twice does no harm.
+3. Who syncs (sync never creates an account):
+   - A group that **joined a class** syncs only the rows of sessions started in that class.
+   - A **learner account** (P8-105) syncs the rows it owns (solo and class) and, if it joined a class, that class's rows. A solo row never gets a `class_id`, so it never counts toward the class lantern.
+   - Work outside a lesson goes up under a **holder session** per local id: a UUIDv5 of the user and the local id, with `lesson_id 'loose:<local id>'`. It is never completed, so it is never scored or counted.
+
+   Each batch sends **session rows before their events**, and each item is **upserted** using its client UUID, so sending it twice does no harm.
 4. A session re-saved while an upload is in flight bumps its `rev`; the outbox row is deleted only if `rev` is unchanged, so an unsent update is never lost.
 5. If a batch fails, it is retried **session by session**, so one bad session (for example one whose assignment was deleted, which is retried without its `assignment_id`) can't block the others. A failing item is retried with exponential backoff (`nextAttemptAt`); after too many failures it moves to `deadletter`, which Settings shows with a **Retry** button.
 6. Scores are computed on the device for instant feedback. After a completed session syncs, the app asks the `score-session` Edge Function to recompute it from the events (P6-08); the teacher dashboard asks again for any completed session without a server score. A teacher can still adjust a score, and that adjustment is final.
+7. **Restore (P8-107).** When a learner signs in, their sessions and events come down and are merged into Dexie by client UUID:
+   - the newer `updatedAt` wins;
+   - events are written only when missing;
+   - nothing is queued again;
+   - holder sessions map back to their local ids, and quest choices are replayed;
+   - a restored unfinished session has no paused state on the server, so it comes back as `abandoned`.
+
+   Signing up can also adopt the phone's earlier, unowned progress, which queues it again.
 
 ## 8. Exports
 
