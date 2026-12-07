@@ -7,6 +7,7 @@ import * as ort from 'onnxruntime-web/webgpu'
 import { backendLabel } from './backend'
 import { decodeNms, decodeRaw, letterbox, rgbaToChw, type Detection } from './decode'
 import { shouldRunLab } from './labSampling'
+import { fromTile, tileRect } from './tiles'
 
 export type WorkerIn =
   | {
@@ -15,7 +16,15 @@ export type WorkerIn =
       wasmPaths: string
       minScore?: number
     }
-  | { type: 'detect'; id: number; bitmap: ImageBitmap }
+  | {
+      type: 'detect'
+      id: number
+      bitmap: ImageBitmap
+      /** Run the equipment model on this frame (default: every 3rd frame). */
+      lab?: boolean
+      /** Also run the COCO model on this tile of a 2×2 grid (fast devices, P8-92). */
+      tile?: number | null
+    }
 
 export type WorkerOut =
   | { type: 'ready'; backend: string }
@@ -26,7 +35,11 @@ export type WorkerOut =
       detections: Detection[]
       /** Present only when the equipment model actually ran on this frame. */
       labDetections?: Detection[]
+      /** Present only when a tile ran: its boxes, already in frame pixels. */
+      tileDetections?: Detection[]
       ms: number
+      /** Time of the equipment model alone, when it ran. */
+      labMs?: number
       width: number
       height: number
       failed?: boolean
@@ -69,6 +82,37 @@ async function init(msg: Extract<WorkerIn, { type: 'init' }>) {
   post({ type: 'ready', backend: backendLabel(backends) })
 }
 
+/** Letterboxes a region of the bitmap into the model's input and runs the sessions. */
+async function infer(
+  bitmap: ImageBitmap,
+  region: { x: number; y: number; w: number; h: number },
+  models: typeof sessions,
+  times?: number[],
+): Promise<Detection[][]> {
+  const lb = letterbox(region.w, region.h, size)
+  const ctx = canvas!.getContext('2d', { willReadFrequently: true })!
+  ctx.fillStyle = 'rgb(114,114,114)'
+  ctx.fillRect(0, 0, size, size)
+  ctx.drawImage(bitmap, region.x, region.y, region.w, region.h, lb.dx, lb.dy, lb.nw, lb.nh)
+  const pixels = ctx.getImageData(0, 0, size, size).data
+  const input = new ort.Tensor('float32', rgbaToChw(pixels, size), [1, 3, size, size])
+  const results: Detection[][] = []
+  for (const { session, labels } of models) {
+    const t = performance.now()
+    const outputs = await session.run({ [session.inputNames[0]]: input })
+    times?.push(performance.now() - t)
+    const out = outputs[session.outputNames[0]]
+    const data = out.data as Float32Array
+    const dims = out.dims
+    results.push(
+      dims[2] === 6
+        ? decodeNms(data, dims[1], lb, labels, minScore)
+        : decodeRaw(data, dims[1] - 4, dims[2], lb, labels, minScore),
+    )
+  }
+  return results
+}
+
 async function detect(msg: Extract<WorkerIn, { type: 'detect' }>) {
   if (!sessions.length || !canvas) {
     // Always answer so the caller never waits forever.
@@ -79,39 +123,38 @@ async function detect(msg: Extract<WorkerIn, { type: 'detect' }>) {
   }
   const t0 = performance.now()
   const { bitmap } = msg
-  const lb = letterbox(bitmap.width, bitmap.height, size)
-  const ctx = canvas.getContext('2d', { willReadFrequently: true })!
-  ctx.fillStyle = 'rgb(114,114,114)'
-  ctx.fillRect(0, 0, size, size)
-  ctx.drawImage(bitmap, lb.dx, lb.dy, lb.nw, lb.nh)
   const width = bitmap.width
   const height = bitmap.height
-  bitmap.close()
-  const pixels = ctx.getImageData(0, 0, size, size).data
-  const input = new ort.Tensor('float32', rgbaToChw(pixels, size), [1, 3, size, size])
-  const results: Detection[][] = []
-  // Run the equipment model on every third frame, starting with the first.
-  const runLab = sessions.length > 1 && shouldRunLab(msg.id)
-  for (const { session, labels } of sessions.slice(0, runLab ? 2 : 1)) {
-    const outputs = await session.run({ [session.inputNames[0]]: input })
-    const out = outputs[session.outputNames[0]]
-    const data = out.data as Float32Array
-    const dims = out.dims
-    results.push(
-      dims[2] === 6
-        ? decodeNms(data, dims[1], lb, labels, minScore)
-        : decodeRaw(data, dims[1] - 4, dims[2], lb, labels, minScore),
+  try {
+    // The equipment model runs when asked, by default on every third frame.
+    const runLab = sessions.length > 1 && (msg.lab ?? shouldRunLab(msg.id))
+    const times: number[] = []
+    const [detections, lab] = await infer(
+      bitmap,
+      { x: 0, y: 0, w: width, h: height },
+      sessions.slice(0, runLab ? 2 : 1),
+      times,
     )
+    let tileDetections: Detection[] | undefined
+    if (msg.tile != null) {
+      const rect = tileRect(msg.tile, width, height)
+      const [inTile] = await infer(bitmap, rect, sessions.slice(0, 1))
+      tileDetections = fromTile(inTile, rect)
+    }
+    post({
+      type: 'result',
+      id: msg.id,
+      detections,
+      labDetections: runLab ? lab : undefined,
+      tileDetections,
+      ms: performance.now() - t0,
+      labMs: runLab ? times[1] : undefined,
+      width,
+      height,
+    })
+  } finally {
+    bitmap.close()
   }
-  post({
-    type: 'result',
-    id: msg.id,
-    detections: results[0],
-    labDetections: runLab ? results[1] : undefined,
-    ms: performance.now() - t0,
-    width,
-    height,
-  })
 }
 
 self.onmessage = async (e: MessageEvent<WorkerIn>) => {
