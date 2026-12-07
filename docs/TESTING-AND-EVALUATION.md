@@ -262,6 +262,50 @@ The e2e suite gained `a fast pan over three identical beakers counts three`. The
 
 **Still to do:** the same harness on our own classroom photos and pans ([protocol](../ml/CLASSROOM-PHOTO-PROTOCOL.md), Task 4), on a real low-end and mid-range phone.
 
+### 2.4 One fine-tuned model against today's two — 7 December 2026 (P8-144 to P8-146)
+
+**Candidate v1:**
+- one YOLO11n, fine-tuned from the pretrained `yolo11n.pt` with `ml/train.py`;
+- trained on the unified 46-class set from [DATASET-STARTER](../ml/DATASET-STARTER.md): ChemEq25, COCO and Open Images subsets, 377 synthetic pictures and 1,451 augmented copies;
+- 10 epochs on this laptop's CPU (Ryzen 7 7435HS; the venv's torch has no CUDA), about an hour.
+
+**Validation set (2,600 pictures):** precision 75.2%, recall 68.2%, mAP50 72.6%, mAP50-95 49.5%. The curve was still rising at epoch 10. The household classes were weakest (bowl mAP50 35.5%, spoon 40.9%, calamansi 39.0%).
+
+**How it was compared:** `python ml/compare.py --model ml/runs/v1/sinag-detector-v1-320.onnx --name v1`, on the same sets and through the same app pipeline (`eval-scan.ts`) as §2.3. These are dataset numbers, not classroom numbers.
+
+| Set | Measure | Today (household + lab model) | v1 (one model) |
+|---|---|---|---|
+| Full Kit stills | Count exactly right | 96.7% | 74.7% |
+| Full Kit stills | Items missed | 13 | 187 |
+| Full Kit stills | Precision / recall | 97.6% / 97.9% | 93.0% / 71.6% |
+| Improvised stills | Count exactly right | 11.0% | 8.0% |
+| Improvised stills | Precision / recall | 82.7% / 13.5% | 69.5% / 12.9% |
+| Full Kit pans | Count exactly right | 66.7% | 16.7% |
+| Full Kit pans, slow phone | Count exactly right | 66.7% | 16.7% |
+| Improvised pans | Items missed / too many | 19 / 6 | 23 / 15 |
+| Improvised pans, slow phone | Items missed / too many | 23 / 5 | 25 / 13 |
+
+| | Today | v1 |
+|---|---|---|
+| Download | 21.2 MB (two files) | 10.6 MB |
+| CPU, one thread, per frame | 19 ms household, 38 ms with the lab model | 19 ms at 320 px; 33 ms at 416 px |
+| Average per frame, lab model every 3rd frame | 25 ms | 19 ms |
+
+**Recommendation: keep today's two models, and collect more data first.** v1 is half the download and about a quarter faster, but it counts worse on every set.
+
+**Why this result is not the last word:**
+- **Short training.** v1 had 10 CPU epochs; a GPU run of 100 or more epochs is the next step.
+- **No classroom pictures.** Improvised items are still weak for both setups (recall about 13%), and only classroom photos will fix that.
+- **Fairer split, lower numbers.** The Full Kit gap is partly fair. Today's lab model was trained on ChemEq25's own train split, which holds 899 near-twins of its test pictures. v1's set dropped them, so v1 is scored on pictures it has really not seen, and today's 96.7% is probably optimistic.
+- **Classes with no data.** `bleach_bottle`, `baking_soda` and `reference_card` have no pictures yet.
+
+**Not done:**
+- the synthetic-share sweep (0 / 15 / 30%);
+- a 480 px export;
+- the Roboflow sets, which need an account and API key.
+
+The app's default models are unchanged. Ultralytics is AGPL-3.0; any model trained with it inherits that question before it ships.
+
 ## 3. Computer vision evaluation
 
 ### 3.1 Protocol
