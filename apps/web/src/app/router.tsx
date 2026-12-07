@@ -57,7 +57,8 @@ const PaperModePage =
         ),
       )
     : () => null
-// Sandbox mode (P8-63–79): compared with the raw env value like Paper Mode, so its pages,
+// Sandbox mode (P8-63–79, on by default since P8-114): compared with the raw env value like
+// Paper Mode (the build plugin always defines it, B-168), so its pages,
 // shelf data and matcher are dropped from the build while the flag is off.
 const SANDBOX_ON = import.meta.env.VITE_FEATURE_SANDBOX === 'true'
 const SandboxStartPage = SANDBOX_ON

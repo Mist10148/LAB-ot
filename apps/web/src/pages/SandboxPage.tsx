@@ -3,7 +3,7 @@
  * no steps. Students put any material on the bench, pour, mix and knock things over;
  * every pour goes through the hazard gate and then the rules engine, and the AI Lab
  * Guide only offers help once it can tell what they are trying to do.
- * Routed only when VITE_FEATURE_SANDBOX is on.
+ * Routed only when VITE_FEATURE_SANDBOX is on (the default; `false` drops it from the build).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'

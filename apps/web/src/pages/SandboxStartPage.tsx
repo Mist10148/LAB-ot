@@ -2,7 +2,7 @@
  * Choosing a sandbox (P8-68, docs/plans/sandbox-mode.md §1): Virtual, Real lab or Mixed,
  * with the same radiogroup as the lesson mode picker. Under Virtual, Paper Mode is an
  * option when its flag is on: it opens the Paper pathway of a lesson that supports it.
- * Routed only when VITE_FEATURE_SANDBOX is on.
+ * Routed only when VITE_FEATURE_SANDBOX is on (the default; `false` drops it from the build).
  */
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
