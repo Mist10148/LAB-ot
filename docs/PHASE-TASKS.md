@@ -462,6 +462,15 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 
 - [x] **P8-114** Sandbox mode on by default: one list of flag defaults (`lib/flagDefaults.ts`) for the app and the build plugin, so an unset flag means its default in the router too (B-168); `.env.example`, docs. *Owner:* FE · *Effort:* S · *Real-device checks in [the sandbox plan](plans/sandbox-mode.md) are still for people.*
 - [x] **P8-115** Checks: flag tests (unset → on, `false` → off), `npm run check:flags` in CI (the default build has the sandbox chunks, `false` has none), the sandbox e2e tests against the default build. *Owner:* FE · *Effort:* S
+- [x] **P8-116** Plan: "nothing passes through the tray" ([bench-physics §12](plans/bench-physics.md)): six causes, each shown by a failing test first. *Owner:* FE · *Effort:* S
+- [x] **P8-117** `bench/restPose.ts`: the base edge, lift, resting angle, level liquid section (2D) and surface ring (3D), mouth and lowest drawn point, pure and tested. *Owner:* FE · *Effort:* M
+- [x] **P8-118** Quirky: a knocked vessel turns about its real base edge to its real resting angle and rests on the tray; a wobble sways about the right edge (B-170, B-171). *Owner:* FE · *Effort:* S
+- [x] **P8-119** 3D liquid with a level surface: a world-space clipping plane and a cap (B-173). *Owner:* FE · *Effort:* M
+- [x] **P8-120** 2D: the vessel on the tray line, a level liquid and the spill on the tray (B-170, B-173, B-174). *Owner:* FE · *Effort:* S
+- [x] **P8-121** 3D spill from the mouth, kept on the tray, with a polygon offset (B-174). *Owner:* FE · *Effort:* S
+- [x] **P8-122** Realistic: no body below the tray after hard flicks, a restore, a switch or Stand it up; a 32-sided hull with the rim bead (B-175); a quick drag onto a cup pours (B-172). *Owner:* FE · *Effort:* M
+- [x] **P8-123** Gallery sections `tipped` and `tipped-low` (3D Low and High, 2D, two cameras) in the visual suite; the gallery draws with the bench's own helpers; the frame-rate tests follow the P5-15 balloon steps (B-176). *Owner:* FE · *Effort:* S
+- [x] **P8-124** Docs: bench-physics §12, BUGFIX-LOG, BENCH-ART, PHASE-TASKS. *Owner:* FE · *Effort:* S
 
 **Exit criteria**
 
