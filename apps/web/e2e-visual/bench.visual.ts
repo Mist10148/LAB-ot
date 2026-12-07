@@ -43,7 +43,9 @@ for (const [preset, theme] of COMBOS)
     await page.getByTestId('bench-gallery').waitFor()
     await page.addStyleTag({ content: '.sticky { position: static !important; }' })
     await page.waitForTimeout(5000) // lazy 3D chunk, environment and shadows
-    for (const id of ['items', 'levels', 'colours', 'effects', 'motion']) {
+    // Tipped vessels with liquid (§12 of the physics plan): Low and High, two cameras.
+    const tipped = preset === 'medium' ? [] : ['tipped', 'tipped-low']
+    for (const id of ['items', 'levels', 'colours', 'effects', 'motion', ...tipped]) {
       const section = page.locator(`[data-section="${id}"]`)
       await section.scrollIntoViewIfNeeded()
       await page.waitForTimeout(600)
@@ -82,8 +84,11 @@ async function toBalloonReaction(page: Page) {
     for (const box of await main.locator('textarea').all()) await box.fill('It makes gas.')
     const submit = main.getByRole('button', { name: 'Submit answers' })
     if (await submit.isVisible()) await submit.click()
-    const pourBottle = main.getByRole('button', { name: 'Pour into Bottle' })
-    if (await pourBottle.isVisible()) await pourBottle.click()
+    // Each step's bench action (P5-15): spoon the soda into the balloon, pour the vinegar.
+    for (const name of ['Spoon into Balloon', 'Pour into Bottle']) {
+      const act = main.getByRole('button', { name })
+      if (await act.isVisible().catch(() => false)) await act.click()
+    }
     // A check the camera can't make (no bleach) is confirmed by the group.
     const confirm = page.locator('button[aria-pressed="false"]', { hasText: 'We checked' })
     if (await confirm.isVisible().catch(() => false)) await confirm.click()
@@ -118,7 +123,8 @@ async function reactionFps(page: Page, preset: 'low' | 'high') {
     .locator('main')
     .getByRole('radio', { name: /Balloon/ })
     .click()
-  await page.locator('main').getByRole('button', { name: 'Pour into Bottle' }).click()
+  // Since P5-15 the balloon is put on the bottle (its soda falls in), not poured.
+  await page.locator('main').getByRole('button', { name: 'Put the balloon on Bottle' }).click()
   // The reaction renders every frame for about 6 s: count the scene's own renders over
   // 3 s of it (not rAF callbacks, which run whether or not anything is drawn).
   await page.waitForTimeout(600)
@@ -180,7 +186,7 @@ test('Auto picks Low-poly and Quirky on a slowed CPU, and holds 30 fps (P8-60)',
     .locator('main')
     .getByRole('radio', { name: /Balloon/ })
     .click()
-  await page.locator('main').getByRole('button', { name: 'Pour into Bottle' }).click()
+  await page.locator('main').getByRole('button', { name: 'Put the balloon on Bottle' }).click()
   await page.waitForTimeout(600)
   const frames = () =>
     page.evaluate(() =>
