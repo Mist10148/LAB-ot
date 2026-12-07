@@ -19,7 +19,7 @@ import { PourDrag, type Target } from '@/features/bench/interaction'
 import { BALLOON_HEIGHT, layoutBench, type BenchLayout } from '@/features/bench/layout'
 import { liquidTable } from '@/features/bench/liquids'
 import { isMoving, poseAt, type Pose } from '@/features/bench/motion'
-import { levelForVolume, rimY } from '@/features/bench/profile'
+import { levelForVolume, mouthRadius, outerRadiusAt, rimY } from '@/features/bench/profile'
 import type { BenchBackend, Detail } from '@/lib/graphics'
 import { isTap } from '@/lib/gestures'
 import { usePrefersReducedMotion } from '@/lib/motion'
@@ -29,11 +29,14 @@ import { BenchControls } from './BenchControls'
 import { benchBodies, useBenchPhysics } from './bench-physics'
 import { Item2D, Stream2D, useEased } from './items2d'
 import {
+  fallsIn,
   labelText,
+  streamLook,
   useBenchPour,
   vesselSpot,
   type BenchPour,
   type BenchProps,
+  type BenchSource,
   type BenchVessel,
 } from './bench-shared'
 
@@ -402,6 +405,7 @@ export function Bench2D({
             <ButtonStream
               key={event.seq}
               vessels={vessels}
+              sources={sources}
               event={event}
               place={place}
               f={f}
@@ -498,6 +502,7 @@ export function Bench2D({
                   to={mouth}
                   liquid={heldSource.liquid ?? null}
                   width={Math.max(2, 4 * f.s)}
+                  look={streamLook(heldSource.action)}
                 />
               )
             })()}
@@ -610,7 +615,9 @@ function Vessel2D({
           item={vessel.item}
           detail={detail}
           scale={scale}
-          liquid={vessel.liquid}
+          // A balloon on the table holds powder out of sight: it shows a little round.
+          liquid={vessel.item === 'balloon' ? null : vessel.liquid}
+          fill={vessel.item === 'balloon' ? (vessel.volumeMl > 0 ? 0.18 : 0) : undefined}
           volumeMl={volume}
           highlight={target ? 'target' : last ? 'chosen' : null}
           effects={event?.effects}
@@ -619,6 +626,35 @@ function Vessel2D({
           precipitate={precipitate}
           still={still}
         />
+        {vessel.sediment && (
+          // Sand lying at the bottom, under the liquid.
+          <path
+            data-testid={`sediment-${vessel.id}`}
+            d={(() => {
+              const b = spec.base
+              const t = levelForVolume(spec, vessel.sediment.ml)
+              const r0 = (outerRadiusAt(spec, b) - spec.wall - 0.6) * scale
+              const r1 = (outerRadiusAt(spec, t) - spec.wall - 0.6) * scale
+              return `M ${-r0} ${-b * scale} L ${r0} ${-b * scale} L ${r1} ${-t * scale} L ${-r1} ${-t * scale} Z`
+            })()}
+            fill={`rgb(${vessel.sediment.liquid.rgb.join(',')})`}
+          />
+        )}
+        {vessel.cover === 'cloth' && (
+          // A thin cloth over the mouth, sagging a little in the middle (a filter).
+          <path
+            data-testid={`cloth-${vessel.id}`}
+            d={(() => {
+              const r = (mouthRadius(spec) + 4) * scale
+              const y = -rimY(spec) * scale
+              const sag = Math.max(4, mouthRadius(spec) * 0.45) * scale
+              return `M ${-r} ${y - 1} Q 0 ${y + sag * 2} ${r} ${y - 1} L ${r} ${y - 3} Q 0 ${y + sag * 2 - 3} ${-r} ${y - 3} Z`
+            })()}
+            fill="#f3ead8"
+            stroke="#c9b48e"
+            strokeWidth={0.8}
+          />
+        )}
         {vessel.balloon && (
           <g transform={`translate(0 ${-(rimY(spec) - 2) * scale})`}>
             <g data-testid="balloon" data-inflated={vessel.balloon.inflated ? 'true' : 'false'}>
@@ -674,15 +710,24 @@ function Vessel2D({
   )
 }
 
-/** A short stream falling into a vessel after a tap or button pour (650 ms). */
+const BASE_LIQUIDS_TABLE = liquidTable()
+
+/**
+ * What falls into a vessel after a tap or button action (650 ms), in what went in: a
+ * stream from a bottle or cup, powder from a spoon, drops from a dropper, or a pour from
+ * another vessel on the bench (Cup A through the cloth into Cup B). Putting on the
+ * balloon and leaving a dish in the sun show nothing falling (BENCH-ART §9).
+ */
 function ButtonStream({
   vessels,
+  sources,
   event,
   place,
   f,
   still,
 }: {
   vessels: BenchVessel[]
+  sources: BenchSource[]
   event: NonNullable<BenchProps['event']>
   place: Map<string, { x: number; z: number }>
   f: Frame
@@ -695,9 +740,23 @@ function ButtonStream({
   }, [])
   const v = vessels.find((x) => x.id === event.vessel)
   const p = v && place.get(v.id)
-  if (!on || !v || !p) return null
+  if (!on || !v || !p || !fallsIn(event.action)) return null
   const spec = CATALOG[v.item]
-  const from = toView2D(f, p.x, rimY(spec) + 55, p.z)
+  const src = sources.find((s) => s.id === event.source)
+  const moved = event.liquid ? BASE_LIQUIDS_TABLE.get(event.liquid) : undefined
+  const fromV = event.from ? vessels.find((x) => x.id === event.from) : undefined
+  const fromP = fromV && place.get(fromV.id)
+  const from = fromP
+    ? toView2D(f, fromP.x + Math.sign(p.x - fromP.x) * 20, rimY(CATALOG[fromV.item]) + 30, fromP.z)
+    : toView2D(f, p.x, rimY(spec) + 55, p.z)
   const to = toView2D(f, p.x, levelForVolume(spec, v.volumeMl) + 1, p.z)
-  return <Stream2D from={from} to={to} liquid={v.liquid} width={Math.max(2, 4 * f.s)} />
+  return (
+    <Stream2D
+      from={from}
+      to={to}
+      liquid={(event.from ? moved : src?.liquid) ?? src?.liquid ?? v.liquid}
+      width={Math.max(2, 4 * f.s)}
+      look={streamLook(event.action)}
+    />
+  )
 }

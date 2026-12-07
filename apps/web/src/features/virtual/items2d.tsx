@@ -5,6 +5,7 @@
  * and fizz, precipitate settles and the balloon stretches, each on the event's timing.
  * Vector only; respects reduced motion. No three.js.
  */
+import type { StreamLook } from './bench-shared'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { CATALOG, type ItemId } from '@/features/bench/catalog'
 import { drawItem, type Drawing, type Layer } from '@/features/bench/draw2d'
@@ -287,22 +288,51 @@ export function Stream2D({
   to,
   liquid,
   width = 3,
+  look = 'stream',
 }: {
   from: { x: number; y: number }
   to: { x: number; y: number }
   liquid: LiquidState | null
   width?: number
+  /** A stream, powder from a spoon (grains), or drops from a dropper. */
+  look?: StreamLook
 }) {
   const w0 = width
   const w1 = width * 0.45
   const mx = (from.x + to.x) / 2
+  const fill = liquid ? cssRgb(liquid.rgb) : '#cfe8ff'
+  if (look !== 'stream') {
+    // Grains or drops along the same arc, spaced out like falling powder or drips.
+    const n = look === 'drops' ? 4 : 9
+    const r = look === 'drops' ? Math.max(1.6, width * 0.55) : Math.max(0.9, width * 0.3)
+    const dots = Array.from({ length: n }, (_, i) => {
+      const t = (i + 0.5) / n
+      // Quadratic Bezier with the control point level with the spout, as the stream.
+      const x = (1 - t) * (1 - t) * from.x + 2 * (1 - t) * t * mx + t * t * to.x
+      const y = (1 - t) * (1 - t) * from.y + 2 * (1 - t) * t * from.y + t * t * to.y
+      return <circle key={i} cx={x} cy={y} r={r} />
+    })
+    return (
+      <g
+        data-testid="pour-stream"
+        data-look={look}
+        fill={fill}
+        fillOpacity={look === 'drops' ? Math.max(0.75, liquid?.opacity ?? 0.75) : 0.95}
+        stroke={look === 'powder' ? 'rgba(0,0,0,0.25)' : undefined}
+        strokeWidth={look === 'powder' ? 0.3 : undefined}
+      >
+        {dots}
+      </g>
+    )
+  }
   // A gentle arc: leaves the spout sideways, falls straight into the mouth.
   const d = `M ${from.x - w0 / 2} ${from.y} Q ${mx} ${from.y} ${to.x - w1 / 2} ${to.y} L ${to.x + w1 / 2} ${to.y} Q ${mx + w0} ${from.y + w0} ${from.x + w0 / 2} ${from.y} Z`
   return (
     <path
       data-testid="pour-stream"
+      data-look={look}
       d={d}
-      fill={liquid ? cssRgb(liquid.rgb) : '#cfe8ff'}
+      fill={fill}
       fillOpacity={Math.max(0.6, liquid?.opacity ?? 0.6)}
     />
   )

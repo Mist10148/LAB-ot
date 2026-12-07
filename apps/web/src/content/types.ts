@@ -297,7 +297,7 @@ export interface Lesson {
 // ---- Virtual bench (P8-28)
 
 /** What a reaction shows while it runs. */
-export type ReactionEffect = 'fizz' | 'bubbles' | 'precipitate' | 'inflate'
+export type ReactionEffect = 'fizz' | 'bubbles' | 'precipitate' | 'inflate' | 'evaporate'
 
 /** How long a reaction takes, so the benches never hard-code it (BENCH-ART §9). */
 export interface ReactionTiming {
@@ -314,15 +314,42 @@ export interface VirtualVessel {
   item: string
   /** Label when it is not a colour-guide region (those use the region's label). */
   label?: LStr
-  /** A balloon sits on its mouth and fills when a reaction says `inflate`. */
+  /**
+   * A balloon can go on its mouth: it shows once a source with `action: "attach"` puts
+   * it there, and fills when a reaction says `inflate`.
+   */
   balloon?: boolean
+  /** A cloth over the mouth (a filter), shown from this step on. */
+  cover?: { kind: 'cloth'; fromStep: string }
   /** Liquid it already holds when the lesson starts. */
   start?: { liquid: string; ml: number }
 }
 
+/**
+ * How a source goes into a vessel, so the bench shows the right action: `pour` (tip a
+ * cup or bottle), `spoon` (a spoonful of powder), `drop` (drops from a dropper),
+ * `attach` (stretch a balloon over the mouth; what it holds falls in), `sun` (leave the
+ * vessel in the sun so the water evaporates).
+ */
+export type SourceAction = 'pour' | 'spoon' | 'drop' | 'attach' | 'sun'
+
 export interface VirtualSource {
   /** Liquid (or powder) state in the bench's colour table. */
   liquid: string
+  /** How it goes in (default `pour`). */
+  action?: SourceAction
+  /** Name on the bench, when it is not a lesson material (or needs a clearer name). */
+  label?: LStr
+  /**
+   * A vessel on the bench whose contents this moves (pouring Cup A into Cup B). Up to
+   * `pourMl` moves, or everything when `pourMl` is larger. With `attach`, the vessel
+   * itself (the filled balloon) leaves the table and goes on the target.
+   */
+  from?: string
+  /** What stays behind in `from` (the sand a cloth or settling keeps). */
+  keep?: string[]
+  /** Only these vessels take it (the rice water goes into cup A only). */
+  into?: string[]
   /** How much one pour adds, mL (a teaspoon is about 5 mL). */
   pourMl: number
   /** Catalog item it is poured from. */
@@ -343,6 +370,8 @@ export interface VirtualReaction {
   timing: ReactionTiming
   /** Colour-table state of a solid that settles (with the `precipitate` effect). */
   precipitate?: string
+  /** What the vessel holds afterwards (evaporation leaves only the salt crystals). */
+  leaves?: { liquid: string; ml: number }
 }
 
 export interface LessonVirtual {

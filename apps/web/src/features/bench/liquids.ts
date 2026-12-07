@@ -115,6 +115,39 @@ export const BASE_LIQUIDS: readonly LiquidState[] = [
     source: `${OBSERVED}: clear, a little less blue than plain water`,
   },
   {
+    // Separating mixtures (P8): dry sand, salt, the mixture and what each method leaves.
+    id: 'sand',
+    name: { en: 'Sand', fil: 'Buhangin' },
+    rgb: [196, 164, 116],
+    opacity: 1,
+    turbidity: 1,
+    source: `${OBSERVED}: clean beach or river sand, light tan`,
+  },
+  {
+    id: 'salt',
+    name: { en: 'Salt', fil: 'Asin' },
+    rgb: [246, 246, 244],
+    opacity: 1,
+    turbidity: 1,
+    source: OBSERVED,
+  },
+  {
+    id: 'salt_water',
+    name: { en: 'Salt water', fil: 'Tubig na may asin' },
+    rgb: [216, 232, 242],
+    opacity: 0.24,
+    turbidity: 0.02,
+    source: `${OBSERVED}: dissolved salt leaves the water clear`,
+  },
+  {
+    id: 'salt_crystals',
+    name: { en: 'Salt crystals', fil: 'Kristal ng asin' },
+    rgb: [244, 244, 240],
+    opacity: 1,
+    turbidity: 1,
+    source: `${OBSERVED}: a thin white crust when salt water dries in the sun`,
+  },
+  {
     id: 'iodine',
     name: { en: 'Iodine solution', fil: 'Iodine' },
     rgb: [176, 96, 24],
@@ -132,6 +165,9 @@ export const BASE_LIQUIDS: readonly LiquidState[] = [
   },
 ]
 
+/** Solids that sink to the bottom of a liquid instead of mixing in (sand). */
+export const SETTLES: ReadonlySet<string> = new Set(['sand'])
+
 /** Lesson material id → the liquid it is when poured. */
 export const MATERIAL_LIQUIDS: Readonly<Record<string, string>> = {
   water: 'water',
@@ -141,6 +177,8 @@ export const MATERIAL_LIQUIDS: Readonly<Record<string, string>> = {
   soap: 'soapy_water',
   red_cabbage: 'cabbage_extract',
   povidone_iodine: 'iodine',
+  sand: 'sand',
+  salt: 'salt',
   rice: 'chalk',
   cassava: 'chalk',
 }

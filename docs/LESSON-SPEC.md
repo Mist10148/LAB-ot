@@ -286,7 +286,7 @@ Every experiment, with or without a full lesson, has an entry in `lessons/catalo
   - Every material in `materials` has `byMode` for every mode listed in `modes`.
   - Every `prediction` referenced by a step exists.
   - Every safety note referenced by a step exists.
-- **Paper Mode is not a mode value.** `modes` lists only `full_kit`, `improvised` and `virtual`. Paper Mode is an optional pathway inside `virtual`, offered only for lessons listed in `PAPER_LESSON_IDS` (`apps/web/src/features/paper/lessons.ts`) that also have a setup model in `PAPER_SETUPS` (`supabase/functions/_shared/paper-setups.ts`); today that is separating-mixtures only (P5-14). A lesson with `virtual` but no `virtual` bench setup and no colour guide (separating-mixtures) runs Virtual as plain steps that show each step's `result.text`.
+- **Paper Mode is not a mode value.** `modes` lists only `full_kit`, `improvised` and `virtual`. Paper Mode is an optional pathway inside `virtual`, offered only for lessons listed in `PAPER_LESSON_IDS` (`apps/web/src/features/paper/lessons.ts`) that also have a setup model in `PAPER_SETUPS` (`supabase/functions/_shared/paper-setups.ts`); today that is separating-mixtures only (P5-14). A lesson with Virtual but no bench (no `virtual` block, no colour guide and no circuit steps) runs Virtual as plain steps that show each step's `result.text`; every built lesson with Virtual now has a bench or the circuit board.
 - Further checks in `scripts/validate-lessons.mjs`: duplicate ids, `order` checks that refer to earlier steps, reflection answers that exist, detector classes that the shipped model knows (it warns and the app falls back to a confirmation when a class like `bleach_bottle` is not in the v0 model), catalog/lesson consistency, and every challenge and mission node.
 - **Lesson builder (`/builder`, P7-16):** teachers duplicate a built-in lesson (or import a JSON file) and edit its title, summary, minutes, AI options and step text in EN/FIL. Materials, checks and safety notes stay as in the original. Custom lessons get a `custom-` id, are validated against the same schema at runtime, are saved only on that device (Dexie `lessons`), and can be exported as JSON to share. Because the app's Content-Security-Policy forbids `eval`, the schema is precompiled into a standalone validator (`npm run lessons:validator`, checked for freshness in CI).
 
@@ -374,22 +374,28 @@ An optional block that says what the virtual bench holds and what each mix makes
 
 | Field | Meaning |
 |---|---|
-| `vessels.*.item` | A catalog item ([BENCH-ART §7](BENCH-ART.md#7-real-objects)): `cup`, `jar`, `bottle`, `beaker`, `flask` or `testTube`. Its fill line is the most a pour may fill it to: a pour that would overflow is refused ("Cup A is full"). |
-| `vessels.*.balloon` | A balloon sits on the mouth and fills when a reaction has the `inflate` effect. |
+| `vessels.*.item` | A catalog item ([BENCH-ART §7](BENCH-ART.md#7-real-objects)): `cup`, `dish`, `jar`, `bottle`, `balloon`, `beaker`, `flask` or `testTube`. Its fill line is the most a pour may fill it to: a pour that would overflow is refused ("Cup A is full"). |
+| `vessels.*.balloon` | A balloon can go on the mouth and fills when a reaction has the `inflate` effect. When a source with `action: "attach"` puts it there, it shows only from then on; otherwise it is there from the start. |
+| `vessels.*.cover` | `{ "kind": "cloth", "fromStep": "<step id>" }`: a cloth over the mouth (a filter), shown from that step on. |
 | `vessels.*.start` | `{ liquid, ml }` already in the vessel when the lesson starts. |
-| `sources.*` | What one pour adds: a liquid state, its volume in mL (a teaspoon is about 5 mL) and the item it is poured from. Optional `steps` limits which steps offer it (the balloon lesson offers the balloon only on the step that attaches it). |
+| `sources.*` | What one pour adds: a liquid state, its volume in mL (a teaspoon is about 5 mL) and the item it is poured from. Optional `steps` limits which steps offer it, as in the lesson (each red-cabbage liquid only on its own step; gathering pours nothing). A source keyed by a lesson material is offered on every step that lists it; any other key must name its `steps`, and `label` names it on the bench. |
+| `sources.*.action` | How it goes in, so the bench shows the right action: `pour` (default; tip a cup or bottle), `spoon` (a spoonful of powder, drawn as falling grains), `drop` (drops from a dropper), `attach` (stretch a balloon over the mouth: what it holds falls in, and the balloon now sits on the vessel) or `sun` (leave the vessel in the sun: adds nothing, only starts a reaction whose `adds` is the source's `liquid`, and is refused when nothing would change). |
+| `sources.*.from`, `keep` | Move another vessel's contents instead of a liquid of its own: Cup A poured through the cloth into Cup B (`keep: ["sand"]` stays behind), a little filtrate into a dish (up to `pourMl`), or the filled balloon tipped into the bottle (with `attach`, the vessel leaves the table). Such sources are not drawn as items: the vessel on the bench is what pours. |
+| `sources.*.into` | Only these vessels take it (the rice water goes into cup A only); the bench offers no other button, and the engine refuses any other vessel. |
 | `reactions[]` | Applies when every liquid in `needs` and the one in `adds` are in the vessel, **in any order**. The most specific match wins, then the reagent there is more of, then the latest pour. `result` is the state the vessel shows: a `colorTable` label or a base liquid. |
-| `effects` | Any of `fizz`, `bubbles`, `precipitate` (with `precipitate`: the state of the solid that settles) and `inflate`. They play once, when the reaction first happens. |
+| `effects` | Any of `fizz`, `bubbles`, `precipitate` (with `precipitate`: the state of the solid that settles), `inflate` and `evaporate`. They play once, when the reaction first happens. Solids in `SETTLES` (`features/bench/liquids.ts`, sand) are drawn as a layer at the bottom under any liquid. |
+| `leaves` | `{ liquid, ml }`: what the vessel holds after the reaction (evaporation leaves only the salt crystals, and the level falls to them). |
 | `timing` | `delayMs` before it shows, `durationMs` for the colour fade, fizz or balloon, `settleMs` for bubbles to die down and solids to settle. The benches never hard-code these. |
 
-Liquid states are the lesson's `colorTable` labels plus the base liquids in `features/bench/liquids.ts` (water, vinegar, calamansi, baking-soda solution, soapy water, red-cabbage extract, baking-soda powder, fizzing mixture, cloudy white (`chalk`), sugar water, iodine and iodine–starch). The validator checks that sources are lesson materials and that every liquid is known; a unit test checks that every state the engine can return has a colour and a name.
+Liquid states are the lesson's `colorTable` labels plus the base liquids in `features/bench/liquids.ts` (water, vinegar, calamansi, baking-soda solution, soapy water, red-cabbage extract, baking-soda powder, fizzing mixture, cloudy white (`chalk`), sugar water, iodine, iodine–starch, sand, salt, salt water and salt crystals). The validator checks that sources are lesson materials and that every liquid is known; a unit test checks that every state the engine can return has a colour and a name.
 
-**Example: a lesson where the vessels start full.** The starch test (`lessons/starch-iodine-test`) fills four cups with samples through `start` and has a single source, a dropper of iodine. Starchy water uses the cloudy white (`chalk`); the reaction with iodine fades slowly to blue-black, and plain or sugar water only take the iodine's amber:
+**Example: step by step, as in the lesson.** The starch test (`lessons/starch-iodine-test`) starts with empty cups; on the samples step each sample is poured into its own cup (`into`), and on the test step a dropper adds iodine to each cup (`action: "drop"`). Starchy water uses the cloudy white (`chalk`); the reaction with iodine fades slowly to blue-black, and plain or sugar water only take the iodine's amber:
 
 ```jsonc
-"vessels": { "cupA": { "item": "cup", "start": { "liquid": "chalk", "ml": 40 } },
-             "cupD": { "item": "cup", "start": { "liquid": "sugar_water", "ml": 40 } } },
-"sources": { "iodine": { "liquid": "iodine", "pourMl": 2, "item": "dropper" } },
+"vessels": { "cupA": { "item": "cup", "label": { "en": "A rice" } },
+             "cupD": { "item": "cup", "label": { "en": "D sugar" } } },
+"sources": { "rice":   { "liquid": "chalk", "pourMl": 40, "item": "jar", "into": ["cupA"], "steps": ["prep-samples"] },
+             "iodine": { "liquid": "iodine", "pourMl": 2, "item": "dropper", "action": "drop", "steps": ["do-drop"] } },
 "reactions": [
   { "id": "starch+iodine", "needs": ["chalk"], "adds": "iodine", "result": "iodine_starch",
     "effects": [], "timing": { "delayMs": 300, "durationMs": 4000, "settleMs": 600 } },

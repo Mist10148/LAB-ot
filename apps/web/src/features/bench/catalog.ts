@@ -9,6 +9,7 @@
 
 export type ItemId =
   | 'cup'
+  | 'dish'
   | 'jar'
   | 'bottle'
   | 'spoon'
@@ -113,6 +114,21 @@ const SPECS: ItemSpec[] = [
     receives: true,
     pours: true,
     footprint: 48,
+  },
+  {
+    id: 'dish',
+    name: { en: 'Shallow dish', fil: 'Mababaw na pinggan' },
+    reference: 'Small saucer or plastic lid: Ø 120 mm, 18 mm deep, Ø 70 mm foot',
+    surface: 'glass',
+    outer: [...heel(35, 2), ...shoulder(35, 2, 60, 18, 5)],
+    wall: 2,
+    base: 2,
+    lip: 1,
+    nominalMl: 110,
+    capacityMl: 90,
+    receives: true,
+    pours: true,
+    footprint: 60,
   },
   {
     id: 'jar',
@@ -243,7 +259,8 @@ const SPECS: ItemSpec[] = [
     base: 0,
     lip: 0,
     nominalMl: 0,
-    capacityMl: 0,
+    // Holds the 2 teaspoons of baking soda spooned into it (P8: the balloon lesson).
+    capacityMl: 15,
     receives: false,
     pours: false,
     footprint: 12,
@@ -312,6 +329,8 @@ export function itemHeight(spec: ItemSpec): number {
 /** Material ids from `lessons/materials.json` and the catalog item that shows them. */
 export const MATERIAL_ITEMS: Readonly<Record<string, ItemId>> = {
   container_clear: 'cup',
+  dish: 'dish',
+  saucer: 'dish',
   cup: 'cup',
   glass: 'cup',
   jar: 'jar',

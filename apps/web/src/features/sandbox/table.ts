@@ -113,9 +113,18 @@ export function buildSandboxTable(
     const v = lesson.virtual
     if (!v) continue
     for (const band of lesson.colorTable ?? []) liquids.set(band.label, bandLiquid(band))
+    // Reactions only the sun starts (evaporation) never happen on the shelf.
+    const sun = new Set(
+      Object.values(v.sources)
+        .filter((s) => s.action === 'sun')
+        .map((s) => s.liquid),
+    )
     for (const r of v.reactions)
-      reactions.push({ ...r, id: `${lesson.id}/${r.id}`, lessonId: lesson.id })
+      if (!sun.has(r.adds))
+        reactions.push({ ...r, id: `${lesson.id}/${r.id}`, lessonId: lesson.id })
     for (const s of Object.values(v.sources)) {
+      // The sun is not something to pour (it only starts evaporation in a lesson).
+      if (s.action === 'sun') continue
       // A powder tipped from a balloon in the lesson comes off a spoon on the shelf.
       const item = (s.item === 'balloon' ? 'spoon' : s.item) as ItemId
       add(s.liquid, lesson.id, s.pourMl, item)

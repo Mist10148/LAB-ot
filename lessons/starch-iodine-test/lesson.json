@@ -25,15 +25,19 @@
     { "id": "spoon", "materialIds": ["spoon"], "name": { "en": "Spoon or dropper", "fil": "Spoon or dropper" }, "quantity": 1, "required": false }
   ],
   "virtual": {
-    "$comment": "The virtual bench (LESSON-SPEC §16): four cups already holding the samples and one dropper of diluted iodine. Starchy water (rice, kamote) shows as the cloudy white liquid ('chalk'); iodine turns it blue-black slowly. Plain and sugar water only take the iodine's amber colour. Nothing reacts without iodine.",
+    "$comment": "The virtual bench (LESSON-SPEC §16), step by step as in the lesson: the four samples are poured into their own cups (A rice, B kamote, C water, D sugar), then diluted iodine is dropped into each cup from a dropper. Starchy water (rice, kamote) shows as the cloudy white liquid ('chalk'); iodine turns it blue-black. Plain water and sugar water keep the iodine's amber-brown.",
     "vessels": {
-      "cupA": { "item": "cup", "label": { "en": "A rice", "fil": "A rice" }, "start": { "liquid": "chalk", "ml": 40 } },
-      "cupB": { "item": "cup", "label": { "en": "B kamote", "fil": "B kamote" }, "start": { "liquid": "chalk", "ml": 40 } },
-      "cupC": { "item": "cup", "label": { "en": "C water", "fil": "C water" }, "start": { "liquid": "water", "ml": 40 } },
-      "cupD": { "item": "cup", "label": { "en": "D sugar", "fil": "D sugar" }, "start": { "liquid": "sugar_water", "ml": 40 } }
+      "cupA": { "item": "cup", "label": { "en": "A rice", "fil": "A rice" } },
+      "cupB": { "item": "cup", "label": { "en": "B kamote", "fil": "B kamote" } },
+      "cupC": { "item": "cup", "label": { "en": "C water", "fil": "C water" } },
+      "cupD": { "item": "cup", "label": { "en": "D sugar", "fil": "D sugar" } }
     },
     "sources": {
-      "iodine": { "liquid": "iodine", "pourMl": 2, "item": "dropper" }
+      "rice": { "liquid": "chalk", "pourMl": 40, "item": "jar", "into": ["cupA"], "steps": ["prep-samples"] },
+      "kamote": { "liquid": "chalk", "pourMl": 40, "item": "jar", "into": ["cupB"], "steps": ["prep-samples"] },
+      "water": { "liquid": "water", "pourMl": 40, "item": "bottle", "into": ["cupC"], "steps": ["prep-samples"] },
+      "sugar": { "liquid": "sugar_water", "pourMl": 40, "item": "jar", "into": ["cupD"], "steps": ["prep-samples"] },
+      "iodine": { "liquid": "iodine", "pourMl": 2, "item": "dropper", "action": "drop", "into": ["cupA", "cupB", "cupC", "cupD"], "steps": ["do-drop"] }
     },
     "reactions": [
       { "id": "starch+iodine", "needs": ["chalk"], "adds": "iodine", "result": "iodine_starch", "effects": [], "timing": { "delayMs": 300, "durationMs": 4000, "settleMs": 600 } },

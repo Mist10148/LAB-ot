@@ -16,7 +16,12 @@ const benches = lessons
         item: x.item as ItemId,
         balloon: x.balloon,
       })),
-      Object.entries(v.sources).map(([id, s]) => ({ id, item: s.item as ItemId })),
+      Object.entries(v.sources).map(([id, s]) => ({
+        id,
+        item: s.item as ItemId,
+        from: s.from,
+        action: s.action,
+      })),
     )
     return { lesson: l, layout, fit: fitBenchToMat(layout, l.colorGuide) }
   })

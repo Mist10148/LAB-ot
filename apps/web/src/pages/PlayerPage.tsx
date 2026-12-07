@@ -103,6 +103,11 @@ export function PlayerPage() {
   const [benchCameraOverlay, setBenchCameraOverlay] = useState(false)
   const [benchEvent, setBenchEvent] = useState<BenchEvent | null>(null)
   const benchSeq = useRef(0)
+  /** Which vessels each source went into during the current step (self-reports). */
+  const stepPours = useRef<{ step: string; hits: Map<string, Set<string>> }>({
+    step: '',
+    hits: new Map(),
+  })
   const benchRef = useRef<{ session: string; contents: BenchContents } | null>(null)
 
   // A teacher assignment overrides the device's AI hint level, voice and language (P6-05).
@@ -225,6 +230,8 @@ export function PlayerPage() {
             sources: Object.entries(benchSetup.sources).map(([id, s]) => ({
               id,
               item: s.item as ItemId,
+              from: s.from,
+              action: s.action,
             })),
           }
         : undefined,
@@ -409,11 +416,19 @@ export function PlayerPage() {
     // A cup on the colour guide reports its colour to the checks, as the camera would.
     // A state that is not an indicator band (acid with no extract) reads as no colour.
     reportColor(vesselId, out.event.state)
-    // Non-colour lesson (balloon): the virtual action completes the step's self-reports
-    // when it did what the step asks (a step that inflates needs the engine to inflate).
+    // Non-colour lesson (balloon, starch, mixtures): the virtual actions complete the
+    // step's self-reports once they did what the step asks: every source offered in this
+    // step went into each vessel it is meant for (a step that inflates needs the engine
+    // to inflate).
+    if (stepPours.current.step !== step.id) stepPours.current = { step: step.id, hits: new Map() }
+    const hits = stepPours.current.hits
+    hits.set(sourceId, new Set([...(hits.get(sourceId) ?? []), vesselId]))
     const did = step.bench?.inflates
       ? out.event.effects.includes('inflate')
-      : (step.materials ?? []).includes(sourceId)
+      : sources.every((src) => {
+          const got = hits.get(src.id)
+          return !!got && (src.into ?? [...got]).every((v) => got.has(v))
+        })
     if (!lesson.colorGuide && did)
       for (const c of step.checks) if (c.type === 'self_report') actions.setSelfReport(c.id, true)
     return { ok: true }
@@ -464,22 +479,23 @@ export function PlayerPage() {
         liquids,
         locale,
         (id) => lesson.colorGuide?.regions.find((r) => r.id === id)?.label,
+        (id) => P.steps.findIndex((s) => s.id === id) <= progress.stepIndex,
       )
     : []
-  const sources: BenchSource[] = stepMaterials
-    .filter((m) => {
-      const src = benchSetup?.sources[m]
-      return !!src && (!src.steps || src.steps.includes(step.id))
-    })
-    .map((id) => {
-      const lm = lesson.materials.find((m) => m.id === id)!
-      const src = benchSetup!.sources[id]
+  // A source is offered on the steps it names, or on every step that lists its material.
+  const sources: BenchSource[] = Object.entries(benchSetup?.sources ?? {})
+    .filter(([id, src]) => (src.steps ? src.steps.includes(step.id) : stepMaterials.includes(id)))
+    .map(([id, src]) => {
+      const lm = lesson.materials.find((m) => m.id === id)
       return {
         id,
-        label: tr(lm.name, locale),
-        icon: materialById.get(lm.materialIds[0])?.icon,
+        label: tr(src.label ?? lm?.name ?? { en: id }, locale),
+        icon: lm ? materialById.get(lm.materialIds[0])?.icon : undefined,
         item: src.item as ItemId,
         liquid: liquids.get(src.liquid) ?? null,
+        action: src.action,
+        from: src.from,
+        into: src.into,
       }
     })
   const comparePred = step.compareWith

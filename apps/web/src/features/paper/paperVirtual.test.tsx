@@ -62,10 +62,13 @@ describe('paperEligible', () => {
 })
 
 describe('Virtual without a bench, and circuits unchanged', () => {
-  it('separating-mixtures has no simulated bench, so its Virtual steps show none', () => {
-    expect(lessonHasBench(mixtures)).toBe(false)
+  it('separating-mixtures has its own simulated bench next to Paper Mode', () => {
+    expect(lessonHasBench(mixtures)).toBe(true)
     const steps = mixtures.stages.flatMap((s) => s.steps)
-    expect(showsBench('virtual', steps[0], steps, lessonHasBench(mixtures))).toBe(false)
+    expect(showsBench('virtual', steps[0], steps, lessonHasBench(mixtures))).toBe(true)
+    // A lesson with Virtual but nothing for the bench still shows none.
+    const bare = { ...mixtures, virtual: undefined, colorGuide: undefined }
+    expect(lessonHasBench(bare)).toBe(false)
   })
 
   it('lessons with a bench or circuit board keep it in Virtual', () => {

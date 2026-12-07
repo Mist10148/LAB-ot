@@ -16,19 +16,21 @@ import {
 } from 'react'
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { easing } from 'maath'
-import { Color, Matrix4, Plane, Quaternion, Ray, Vector3, type Group } from 'three'
+import { Color, DoubleSide, Matrix4, Plane, Quaternion, Ray, Vector3, type Group } from 'three'
 import type { BenchBackend, Quality } from '@/lib/graphics'
 import { isTap as isTapPx, TAP_SLOP_PX } from '@/lib/gestures'
 import { CATALOG, itemHeight } from '@/features/bench/catalog'
 import { PourDrag, pourZone, type HeldPose, type Target } from '@/features/bench/interaction'
 import type { BenchLayout } from '@/features/bench/layout'
 import { liquidTable } from '@/features/bench/liquids'
-import { levelForVolume, rimY } from '@/features/bench/profile'
+import { levelForVolume, mouthRadius, rimY } from '@/features/bench/profile'
 import { isMoving, poseAt, type MotionState } from '@/features/bench/motion'
 import type { BodyPose } from '@/features/bench/physics/types'
 import { benchBodies, useBenchPhysics } from './bench-physics'
 import { Label3D, labelText } from './Label3D'
 import {
+  fallsIn,
+  streamLook,
   vesselSpot,
   type BenchEvent,
   type BenchPour,
@@ -265,13 +267,37 @@ function Vessel({
       <group ref={lean}>
         <group ref={inner}>
           <ItemShell item={vessel.item} look={look} outline={outline} />
-          <Liquid3D
-            item={vessel.item}
-            volumeMl={vessel.volumeMl}
-            liquid={vessel.liquid}
-            event={mine}
-            look={look}
-          />
+          {vessel.item !== 'balloon' && (
+            <Liquid3D
+              item={vessel.item}
+              volumeMl={vessel.volumeMl}
+              liquid={vessel.liquid}
+              event={mine}
+              look={look}
+            />
+          )}
+          {vessel.sediment &&
+            (() => {
+              // Sand lying at the bottom, under the liquid.
+              const top = levelForVolume(spec, vessel.sediment.ml)
+              const h = Math.max(0.6, top - spec.base)
+              return (
+                <mesh position={[0, (spec.base + h / 2) * MM, 0]}>
+                  <cylinderGeometry
+                    args={[
+                      liquidRadiusAt(vessel.item, top) * MM * 0.98,
+                      liquidRadiusAt(vessel.item, spec.base + 0.1) * MM * 0.98,
+                      h * MM,
+                      24,
+                    ]}
+                  />
+                  <meshStandardMaterial
+                    color={rgbColor(vessel.sediment.liquid.rgb)}
+                    roughness={0.95}
+                  />
+                </mesh>
+              )
+            })()}
           {mine && (mine.effects.includes('bubbles') || mine.effects.includes('fizz')) && (
             <Bubbles
               event={mine}
@@ -292,6 +318,24 @@ function Vessel({
               level={level}
               still={look.still}
             />
+          )}
+          {vessel.cover === 'cloth' && (
+            // A thin cloth over the mouth, sagging a little in the middle (a filter).
+            <group position={[0, rim * MM, 0]}>
+              <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.0005, 0]}>
+                <ringGeometry
+                  args={[mouthRadius(spec) * MM * 0.55, (mouthRadius(spec) + 4) * MM, 32]}
+                />
+                <meshStandardMaterial color="#f3ead8" roughness={0.95} side={DoubleSide} />
+              </mesh>
+              <mesh
+                rotation={[-Math.PI / 2, 0, 0]}
+                position={[0, -Math.max(4, mouthRadius(spec) * 0.45) * MM, 0]}
+              >
+                <circleGeometry args={[mouthRadius(spec) * MM * 0.6, 32]} />
+                <meshStandardMaterial color="#efe4cf" roughness={0.95} side={DoubleSide} />
+              </mesh>
+            </group>
           )}
           {vessel.balloon && (
             <Balloon3D
@@ -316,28 +360,49 @@ function Vessel({
   )
 }
 
-/** A short stream falling into a vessel after a tap or button pour. */
+/**
+ * What falls into a vessel after a tap or button action, in what went in: a stream,
+ * powder from a spoon, drops from a dropper, or a pour from another vessel on the bench
+ * (Cup A through the cloth into Cup B). A balloon put on, or a dish left in the sun,
+ * shows nothing falling.
+ */
 function ButtonPour({
   event,
   vessel,
   x,
   z,
   look,
+  source,
+  fromAt,
 }: {
   event: BenchEvent
   vessel: BenchVessel
   x: number
   z: number
   look: ItemLook
+  source?: BenchSource
+  /** Where the vessel it came from stands, and its rim height (mm). */
+  fromAt?: { x: number; z: number; rim: number }
 }) {
   const clock = useEventClock(event.seq, look.still)
   const [on, setOn] = useState(!look.still)
   const spec = CATALOG[vessel.item]
-  const color = useMemo(
-    () => (vessel.liquid ? rgbColor(vessel.liquid.rgb) : new Color('#cfe8ff')),
-    [vessel.liquid],
+  const liquid =
+    (event.from && event.liquid ? BASE_TABLE.get(event.liquid) : source?.liquid) ??
+    source?.liquid ??
+    vessel.liquid
+  const color = useMemo(() => (liquid ? rgbColor(liquid.rgb) : new Color('#cfe8ff')), [liquid])
+  const from = useMemo(
+    () =>
+      fromAt
+        ? new Vector3(
+            (fromAt.x + Math.sign(x - fromAt.x) * 20) * MM,
+            (fromAt.rim + 30) * MM,
+            fromAt.z * MM,
+          )
+        : new Vector3(x * MM, (rimY(spec) + 70) * MM, z * MM),
+    [x, z, spec, fromAt],
   )
-  const from = useMemo(() => new Vector3(x * MM, (rimY(spec) + 70) * MM, z * MM), [x, z, spec])
   const to = useMemo(
     () => new Vector3(x * MM, (levelForVolume(spec, vessel.volumeMl) + 1) * MM, z * MM),
     [x, z, spec, vessel.volumeMl],
@@ -348,8 +413,16 @@ function ButtonPour({
     if (p.done) setOn(false)
     else st.invalidate()
   })
-  if (!on) return null
-  return <PourStream from={from} to={to} color={color} opacity={vessel.liquid?.opacity ?? 0.6} />
+  if (!on || !fallsIn(event.action)) return null
+  return (
+    <PourStream
+      from={from}
+      to={to}
+      color={color}
+      opacity={liquid?.opacity ?? 0.6}
+      look={streamLook(event.action)}
+    />
+  )
 }
 
 export function BenchScene({
@@ -727,8 +800,19 @@ export function BenchScene({
         (() => {
           const v = vessels.find((x) => x.id === event.vessel)
           const p = v && place.get(v.id)
+          const fv = event.from ? vessels.find((x) => x.id === event.from) : undefined
+          const fp = fv && place.get(fv.id)
           return v && p ? (
-            <ButtonPour key={event.seq} event={event} vessel={v} x={p.x} z={p.z} look={look} />
+            <ButtonPour
+              key={event.seq}
+              event={event}
+              vessel={v}
+              x={p.x}
+              z={p.z}
+              look={look}
+              source={sources.find((s) => s.id === event.source)}
+              fromAt={fv && fp ? { x: fp.x, z: fp.z, rim: rimY(CATALOG[fv.item]) } : undefined}
+            />
           ) : null
         })()}
       {sources.map((s) => {
@@ -763,6 +847,7 @@ export function BenchScene({
           }
           color={rgbColor(heldSource.liquid.rgb)}
           opacity={heldSource.liquid.opacity}
+          look={streamLook(heldSource.action)}
         />
       )}
       {held && pouringInto && (

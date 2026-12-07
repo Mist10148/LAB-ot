@@ -24,23 +24,18 @@
     { "id": "funnel", "materialIds": ["funnel"], "name": { "en": "Funnel (or rolled paper)", "fil": "Embudo (o inirolyong papel)" }, "quantity": 1, "required": false }
   ],
   "virtual": {
-    "$comment": "The virtual bench (LESSON-SPEC §16): a bottle with a balloon. Vinegar goes in first; tipping the baking soda in from the balloon starts the fizz and fills the balloon with carbon dioxide.",
+    "$comment": "The virtual bench (LESSON-SPEC §16), step by step as in the lesson: baking soda is spooned into the balloon, vinegar is poured into the bottle, then the balloon is stretched over the mouth so the soda falls in. Only then does the balloon sit on the bottle; the fizz fills it with carbon dioxide.",
     "vessels": {
-      "bottle": { "item": "bottle", "balloon": true, "label": { "en": "Bottle", "fil": "Bote" } }
+      "bottle": { "item": "bottle", "balloon": true, "label": { "en": "Bottle", "fil": "Bote" } },
+      "soda_balloon": { "item": "balloon", "label": { "en": "Balloon", "fil": "Lobo" } }
     },
     "sources": {
-      "vinegar": { "liquid": "vinegar", "pourMl": 80, "item": "cup" },
-      "balloon": { "liquid": "baking_soda_powder", "pourMl": 10, "item": "balloon", "steps": ["do-attach"] }
+      "soda": { "liquid": "baking_soda_powder", "pourMl": 5, "item": "spoon", "action": "spoon", "into": ["soda_balloon"], "steps": ["prep-balloon"] },
+      "vinegar": { "liquid": "vinegar", "pourMl": 80, "item": "cup", "into": ["bottle"] },
+      "balloon": { "liquid": "baking_soda_powder", "pourMl": 10, "item": "balloon", "action": "attach", "from": "soda_balloon", "into": ["bottle"], "steps": ["do-attach"] }
     },
     "reactions": [
-      {
-        "id": "vinegar+baking-soda",
-        "needs": ["vinegar"],
-        "adds": "baking_soda_powder",
-        "result": "fizzing_mixture",
-        "effects": ["fizz", "bubbles", "inflate"],
-        "timing": { "delayMs": 250, "durationMs": 6000, "settleMs": 2500 }
-      }
+      { "id": "vinegar+baking-soda", "needs": ["vinegar"], "adds": "baking_soda_powder", "result": "fizzing_mixture", "effects": ["fizz", "bubbles", "inflate"], "timing": { "delayMs": 250, "durationMs": 6000, "settleMs": 2500 } }
     ]
   },
   "predictions": [

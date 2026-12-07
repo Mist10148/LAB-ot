@@ -26,9 +26,8 @@ export function switchTargets(current: Mode, available: readonly Mode[]): Mode[]
 /**
  * Whether a step shows the virtual bench (or, in circuit lessons, the circuit board on
  * its circuit steps). Both belong to Virtual mode only: Full Kit and Improvised never mix
- * in virtual stand-ins (P5-13). A lesson whose bench has no vessels (separating-mixtures,
- * which reaches Virtual for its Paper Mode pathway, P5-14) shows no bench: the group
- * follows the steps and reads each step's result instead.
+ * in virtual stand-ins (P5-13). A lesson whose bench would have no vessels shows none:
+ * the group follows the steps and reads each step's result instead.
  */
 export function showsBench(
   mode: Mode,

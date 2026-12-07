@@ -7,7 +7,13 @@
 import type { LStr, VirtualVessel } from '@/content/types'
 import { CATALOG, type ItemId } from '@/features/bench/catalog'
 import type { Dir } from '@/features/bench/motion'
-import { pour, standUp, type BenchContents, type ReactionEvent } from '@/features/rules/reactions'
+import {
+  pour,
+  standUp,
+  type BenchContents,
+  type PourRefusalReason,
+  type ReactionEvent,
+} from '@/features/rules/reactions'
 import type { ComboWarning } from '@/features/rules/hazards'
 import { capacityOf, knockOver } from '@/features/virtual/benchModel'
 import { checkSandboxPour, idOfLiquid } from './hazardGate'
@@ -171,7 +177,7 @@ export type SandboxPourResult =
   | {
       ok: false
       state: SandboxState
-      reason: 'full' | 'tipped' | 'unknown_source' | 'unknown_vessel'
+      reason: PourRefusalReason
     }
 
 /** One pour: hazard gate, then the rules engine. A blocked pour is logged too. */

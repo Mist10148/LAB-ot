@@ -19,6 +19,7 @@ import type {
   LessonVirtual,
   ReactionEffect,
   ReactionTiming,
+  SourceAction,
   VirtualReaction,
 } from '@/content/types'
 import { MATERIAL_LIQUIDS } from '@/features/bench/liquids'
@@ -32,6 +33,10 @@ export interface VesselState {
   reaction?: string
   /** A balloon on this vessel has filled. */
   inflated?: boolean
+  /** A balloon has been put on this vessel's mouth (a source with `attach`). */
+  balloonOn?: boolean
+  /** Used up: its contents went elsewhere and it left the table (the filled balloon). */
+  gone?: boolean
   /** Pours so far (recency for ties). */
   pours?: number
   /** Last pour number for each liquid. */
@@ -51,6 +56,12 @@ export interface ReactionEvent {
   /** What was poured (lesson material id) and how much. */
   source: string
   addedMl: number
+  /** How it went in, so the bench animates the right action (default `pour`). */
+  action?: SourceAction
+  /** The liquid (or mixture) state that went in, for the stream's colour. */
+  liquid?: string | null
+  /** The vessel it came from, when a source moves a vessel's contents. */
+  from?: string
   state: string | null
   /** Total in the vessel after the pour, mL. */
   volumeMl: number
@@ -60,9 +71,17 @@ export interface ReactionEvent {
   precipitate?: string
 }
 
+/**
+ * Why a pour was refused: the vessel is full or lies on its side, this source does not
+ * go into this vessel (`wrong_vessel`), there is nothing left to move (`empty`), or
+ * leaving it in the sun would change nothing (`nothing`).
+ */
+export type PourRefusalReason =
+  'full' | 'tipped' | 'unknown_source' | 'unknown_vessel' | 'wrong_vessel' | 'empty' | 'nothing'
+
 export type PourOutcome =
   | { ok: true; contents: BenchContents; event: ReactionEvent }
-  | { ok: false; vessel: string; reason: 'full' | 'tipped' | 'unknown_source' | 'unknown_vessel' }
+  | { ok: false; vessel: string; reason: PourRefusalReason }
 
 /** A plain pour with no reaction: the liquid's colour settles into the vessel. */
 export const POUR_TIMING: ReactionTiming = { delayMs: 0, durationMs: 700, settleMs: 0 }
@@ -83,6 +102,28 @@ export function initialContents(setup: LessonVirtual): BenchContents {
       : { contents: {}, state: null, pours: 0 }
   }
   return out
+}
+
+/**
+ * Whether a step puts the balloon on (a source with `attach`). Otherwise a balloon
+ * vessel has its balloon from the start, as before (the sandbox, older setups).
+ */
+export const attachesLater = (setup: Partial<Pick<LessonVirtual, 'sources'>>) =>
+  Object.values(setup.sources ?? {}).some((s) => s.action === 'attach')
+
+/** Is the balloon on this vessel's mouth? */
+export const balloonOn = (
+  setup: Partial<Pick<LessonVirtual, 'sources'>>,
+  v: Pick<VesselState, 'balloonOn' | 'inflated'> | undefined,
+) => !attachesLater(setup) || !!v?.balloonOn || !!v?.inflated
+
+/** The state a mixture shows: its reaction's result, or the liquid there is most of. */
+function stateOf(
+  reactions: readonly VirtualReaction[],
+  v: VesselState,
+): { state: string | null; reaction?: VirtualReaction } {
+  const reaction = matchReaction(reactions, v)
+  return { state: reaction ? reaction.result : plainState(v), reaction }
 }
 
 /** Which reaction (if any) a vessel's contents make. */
@@ -117,6 +158,11 @@ function plainState(v: VesselState): string | null {
 /**
  * Pour `source` into `vessel`. Returns the new contents and the event the benches
  * animate, or why the pour was refused. Never mutates `contents`.
+ *
+ * A source with `from` moves another vessel's contents (pouring Cup A through a cloth
+ * into Cup B), leaving its `keep` liquids behind; `attach` puts the balloon on the
+ * mouth and tips in what it holds; `sun` adds nothing and only runs a reaction that the
+ * sun starts (evaporation), refusing when there is nothing it would change.
  */
 export function pour(
   setup: LessonVirtual,
@@ -128,33 +174,119 @@ export function pour(
   const vesselDef = setup.vessels[req.vessel]
   if (!vesselDef) return { ok: false, vessel: req.vessel, reason: 'unknown_vessel' }
   if (!src) return { ok: false, vessel: req.vessel, reason: 'unknown_source' }
+  const refuse = (reason: PourRefusalReason): PourOutcome => ({
+    ok: false,
+    vessel: req.vessel,
+    reason,
+  })
+  if (src.into && !src.into.includes(req.vessel)) return refuse('wrong_vessel')
   const before = contents[req.vessel] ?? { contents: {}, state: null, pours: 0 }
   // A vessel lying on its side holds nothing poured into it: stand it up first.
-  if (before.tipped) return { ok: false, vessel: req.vessel, reason: 'tipped' }
-  if (totalMl(before) + src.pourMl > capacityOf(vesselDef.item) + 1e-9)
-    return { ok: false, vessel: req.vessel, reason: 'full' }
-
+  if (before.tipped) return refuse('tipped')
+  const action = src.action ?? 'pour'
   const n = (before.pours ?? 0) + 1
+
+  if (action === 'sun') {
+    // The sun adds nothing: only a reaction it starts changes the vessel.
+    const probe: VesselState = { ...before, contents: { ...before.contents, [src.liquid]: 1 } }
+    const reaction = matchReaction(
+      setup.reactions.filter((r) => r.adds === src.liquid),
+      probe,
+    )
+    if (!reaction || reaction.id === before.reaction) return refuse('nothing')
+    const after: VesselState = {
+      ...before,
+      contents: reaction.leaves
+        ? { [reaction.leaves.liquid]: reaction.leaves.ml }
+        : { ...before.contents },
+      state: reaction.result,
+      reaction: reaction.id,
+      pours: n,
+    }
+    return {
+      ok: true,
+      contents: { ...contents, [req.vessel]: after },
+      event: {
+        vessel: req.vessel,
+        source: req.source,
+        addedMl: 0,
+        action,
+        liquid: null,
+        state: after.state,
+        volumeMl: totalMl(after),
+        reaction: reaction.id,
+        effects: reaction.effects,
+        timing: reaction.timing,
+      },
+    }
+  }
+
+  // What goes in: the source's own liquid, or part of another vessel's contents.
+  let added: Record<string, number>
+  let fromAfter: VesselState | undefined
+  let liquid: string | null = src.liquid
+  if (src.from) {
+    const from = contents[src.from]
+    if (!from || from.gone || from.tipped) return refuse('empty')
+    const keep = new Set(action === 'attach' ? [] : (src.keep ?? []))
+    const movable = Object.entries(from.contents).filter(([l, ml]) => !keep.has(l) && ml > 1e-6)
+    const available = movable.reduce((a, [, ml]) => a + ml, 0)
+    if (available <= 1e-6) return refuse('empty')
+    const amount = action === 'attach' ? available : Math.min(src.pourMl, available)
+    const k = amount / available
+    added = Object.fromEntries(movable.map(([l, ml]) => [l, ml * k]))
+    const left = Object.fromEntries(
+      Object.entries(from.contents)
+        .map(([l, ml]) => [l, ml - (added[l] ?? 0)] as const)
+        .filter(([, ml]) => ml > 1e-6),
+    )
+    if (action === 'attach')
+      fromAfter = { contents: {}, state: null, pours: from.pours, gone: true }
+    else {
+      const rest: VesselState = { ...from, contents: left }
+      const st = stateOf(setup.reactions, rest)
+      fromAfter = { ...rest, state: st.state, reaction: st.reaction?.id }
+    }
+    liquid = stateOf(setup.reactions, { contents: added, state: null }).state
+  } else added = { [src.liquid]: src.pourMl }
+
+  const addedMl = Object.values(added).reduce((a, b) => a + b, 0)
+  if (totalMl(before) + addedMl > capacityOf(vesselDef.item) + 1e-9) return refuse('full')
+
+  const merged = { ...before.contents }
+  const lastAdded = { ...before.lastAdded }
+  for (const [l, ml] of Object.entries(added)) {
+    merged[l] = (merged[l] ?? 0) + ml
+    lastAdded[l] = n
+  }
   const after: VesselState = {
-    contents: { ...before.contents, [src.liquid]: (before.contents[src.liquid] ?? 0) + src.pourMl },
+    contents: merged,
     state: null,
     pours: n,
-    lastAdded: { ...before.lastAdded, [src.liquid]: n },
+    lastAdded,
     inflated: before.inflated,
+    balloonOn: (action === 'attach' && !!vesselDef.balloon) || before.balloonOn || undefined,
   }
-  const reaction = matchReaction(setup.reactions, after)
-  after.state = reaction ? reaction.result : plainState(after)
+  const { state, reaction } = stateOf(setup.reactions, after)
+  after.state = state
   after.reaction = reaction?.id
   const isNew = !!reaction && reaction.id !== before.reaction
   const effects = isNew ? reaction.effects : []
-  if (effects.includes('inflate') && vesselDef.balloon) after.inflated = true
+  if (effects.includes('inflate') && vesselDef.balloon && balloonOn(setup, after))
+    after.inflated = true
+  if (isNew && reaction.leaves) after.contents = { [reaction.leaves.liquid]: reaction.leaves.ml }
+  const next = { ...contents, [req.vessel]: after }
+  if (src.from && fromAfter) next[src.from] = fromAfter
   return {
     ok: true,
-    contents: { ...contents, [req.vessel]: after },
+    contents: next,
     event: {
       vessel: req.vessel,
       source: req.source,
-      addedMl: src.pourMl,
+      addedMl,
+      action,
+      liquid,
+      from: src.from,
       state: after.state,
       volumeMl: totalMl(after),
       reaction: reaction?.id,
@@ -284,11 +416,13 @@ export function virtualSetup(lesson: Lesson): LessonVirtual {
 /** Every liquid state the engine can return for a lesson (for the colour-table test). */
 export function reachableStates(setup: LessonVirtual): Set<string> {
   const out = new Set<string>()
-  for (const s of Object.values(setup.sources)) out.add(s.liquid)
+  // The sun pours nothing: its trigger is never a state.
+  for (const s of Object.values(setup.sources)) if (s.action !== 'sun') out.add(s.liquid)
   for (const v of Object.values(setup.vessels)) if (v.start) out.add(v.start.liquid)
   for (const r of setup.reactions) {
     out.add(r.result)
     if (r.precipitate) out.add(r.precipitate)
+    if (r.leaves) out.add(r.leaves.liquid)
   }
   return out
 }

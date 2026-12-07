@@ -4,7 +4,7 @@
  * chunk. The benches only show what the reaction engine returned (BENCH-ART §1).
  * Spec: docs/plans/bench-art-step1.md
  */
-import type { ColorGuide } from '@/content/types'
+import type { ColorGuide, SourceAction } from '@/content/types'
 import { useEffect, useRef, useState } from 'react'
 import type { TFunction } from 'i18next'
 import type { ItemId } from '@/features/bench/catalog'
@@ -12,7 +12,7 @@ import type { PourVia } from '@/features/bench/interaction'
 import { lyingShift, type Dir, type Knock, type MotionState } from '@/features/bench/motion'
 import { CATALOG } from '@/features/bench/catalog'
 import type { LiquidState } from '@/features/bench/liquids'
-import type { ReactionEvent } from '@/features/rules/reactions'
+import type { PourRefusalReason, ReactionEvent } from '@/features/rules/reactions'
 
 /** A pour target, as the engine left it. */
 export interface BenchVessel {
@@ -31,6 +31,10 @@ export interface BenchVessel {
   stateName: string | null
   /** A balloon sits on this vessel. */
   balloon?: { inflated: boolean }
+  /** A cloth stretched over the mouth (a filter). */
+  cover?: 'cloth'
+  /** A solid that has sunk under the liquid (sand under salt water), and how much. */
+  sediment?: { liquid: LiquidState; ml: number } | null
 }
 
 /** Something that can be poured in this step. */
@@ -40,11 +44,33 @@ export interface BenchSource {
   icon?: string
   item?: ItemId
   liquid?: LiquidState | null
+  /** How it goes in (default `pour`): the bench animates that action. */
+  action?: SourceAction
+  /**
+   * The bench vessel it moves contents from. Such a source (and `sun`) is not drawn as
+   * an item of its own: the vessel on the bench is what pours, or what goes in the sun.
+   */
+  from?: string
+  /** Only these vessels take it: the other "Pour into" buttons are not offered. */
+  into?: string[]
 }
+
+/** How something falls into a vessel: a stream, powder from a spoon, or drops. */
+export type StreamLook = 'stream' | 'powder' | 'drops'
+
+export const streamLook = (action?: SourceAction): StreamLook =>
+  action === 'spoon' ? 'powder' : action === 'drop' ? 'drops' : 'stream'
+
+/** Does anything fall into the vessel? Not for a balloon put on, or a dish in the sun. */
+export const fallsIn = (action?: SourceAction) => action !== 'attach' && action !== 'sun'
+
+/** A source drawn as an item the group can pick up (not a vessel's contents or the sun). */
+export const isHeldSource = (s: Pick<BenchSource, 'from' | 'action'>) =>
+  !s.from && s.action !== 'sun'
 
 /** Why a pour did not happen (BENCH-ART §9). */
 /** `blocked`: the sandbox's hazard gate stopped it and shows its own stop card. */
-export type PourRefusal = 'full' | 'tipped' | 'unknown_source' | 'unknown_vessel' | 'blocked'
+export type PourRefusal = PourRefusalReason | 'blocked'
 export type PourResult = { ok: true } | { ok: false; reason: PourRefusal }
 
 /** The last thing the engine did, for the benches to animate. `seq` changes every pour. */
@@ -96,6 +122,15 @@ export interface BenchPour {
   motion: (vesselId: string) => MotionState
 }
 
+/** What a refused pour says (BENCH-ART §9); the others say nothing. */
+const REFUSAL_NOTICE: Partial<Record<PourRefusal, string>> = {
+  full: 'player.vesselFull',
+  tipped: 'player.vesselTipped',
+  wrong_vessel: 'player.vesselWrong',
+  empty: 'player.vesselEmpty',
+  nothing: 'player.sunNothing',
+}
+
 export function useBenchPour({
   vessels,
   sources,
@@ -142,12 +177,8 @@ export function useBenchPour({
       if (!result || result.ok) setLastCup(target)
       const tr = latest.current.t
       const v = latest.current.vessels.find((x) => x.id === target)
-      if (result && !result.ok && (result.reason === 'full' || result.reason === 'tipped') && tr)
-        setNotice(
-          tr(result.reason === 'full' ? 'player.vesselFull' : 'player.vesselTipped', {
-            target: cupName(tr, v?.label ?? target),
-          }),
-        )
+      const say = result && !result.ok ? REFUSAL_NOTICE[result.reason] : undefined
+      if (say && tr) setNotice(tr(say, { target: cupName(tr, v?.label ?? target) }))
       else setNotice(null)
     },
     knock: (vesselId, kind, dir) => {

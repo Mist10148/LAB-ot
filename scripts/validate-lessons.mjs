@@ -105,6 +105,10 @@ const BASE_LIQUIDS = new Set([
   'sugar_water',
   'iodine',
   'iodine_starch',
+  'sand',
+  'salt',
+  'salt_water',
+  'salt_crystals',
 ])
 
 // ---- lessons
@@ -163,18 +167,40 @@ for (const d of lessonDirs) {
   // and a vessel with a colour region keeps the region's id.
   if (lesson.virtual) {
     const v = lesson.virtual
-    const known = (l) => BASE_LIQUIDS.has(l) || labels.has(l)
+    // What the sun "adds" only starts a reaction (evaporation); it is never shown.
+    const sunTriggers = new Set(
+      Object.values(v.sources)
+        .filter((s) => s.action === 'sun')
+        .map((s) => s.liquid),
+    )
+    const known = (l) => BASE_LIQUIDS.has(l) || labels.has(l) || sunTriggers.has(l)
     for (const [id, src] of Object.entries(v.sources)) {
-      if (!lessonMaterials.has(id)) err(where, 'virtual source ' + id + ' is not a lesson material')
+      // A source that is not a lesson material must name its steps (the player offers a
+      // source on the steps it names, or on every step that lists its material).
+      if (!lessonMaterials.has(id) && !src.steps)
+        err(where, 'virtual source ' + id + ' is not a lesson material and names no steps')
       if (!known(src.liquid))
         err(where, 'virtual source ' + id + ' has unknown liquid ' + src.liquid)
+      if (src.from && !v.vessels[src.from])
+        err(where, 'virtual source ' + id + ' pours from unknown vessel ' + src.from)
+      for (const t of src.into ?? [])
+        if (!v.vessels[t]) err(where, 'virtual source ' + id + ' goes into unknown vessel ' + t)
+      for (const l of src.keep ?? [])
+        if (!known(l)) err(where, 'virtual source ' + id + ' keeps unknown liquid ' + l)
+      if (src.keep && !src.from)
+        err(where, 'virtual source ' + id + ' keeps liquids but has no from')
+      if (src.action === 'attach' && !src.from)
+        err(where, 'virtual source ' + id + ' attaches but names no vessel it comes from')
       for (const sid of src.steps ?? [])
         if (!steps.some((st) => st.id === sid))
           err(where, 'virtual source ' + id + ' names unknown step ' + sid)
     }
-    for (const [id, vessel] of Object.entries(v.vessels))
+    for (const [id, vessel] of Object.entries(v.vessels)) {
       if (vessel.start && !known(vessel.start.liquid))
         err(where, 'virtual vessel ' + id + ' starts with unknown liquid ' + vessel.start.liquid)
+      if (vessel.cover && !steps.some((st) => st.id === vessel.cover.fromStep))
+        err(where, 'virtual vessel ' + id + ' cover names unknown step ' + vessel.cover.fromStep)
+    }
     for (const r of regions)
       if (!v.vessels[r]) warn(where, 'colour region ' + r + ' has no virtual vessel')
     dupes(
@@ -182,7 +208,13 @@ for (const d of lessonDirs) {
       'reaction',
     )
     for (const r of v.reactions) {
-      for (const l of [...r.needs, r.adds, r.result, ...(r.precipitate ? [r.precipitate] : [])])
+      for (const l of [
+        ...r.needs,
+        r.adds,
+        r.result,
+        ...(r.precipitate ? [r.precipitate] : []),
+        ...(r.leaves ? [r.leaves.liquid] : []),
+      ])
         if (!known(l)) err(where, 'reaction ' + r.id + ' uses unknown liquid ' + l)
       if (r.effects.includes('precipitate') && !r.precipitate)
         err(where, 'reaction ' + r.id + ' has the precipitate effect but no precipitate')

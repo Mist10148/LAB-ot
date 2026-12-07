@@ -35,9 +35,13 @@ const footprint = (item: ItemId) => Math.max(CATALOG[item].footprint, 10)
 
 export function layoutBench(
   vessels: readonly { id: string; item: ItemId; balloon?: unknown }[],
-  sources: readonly { id: string; item?: ItemId }[],
+  sources: readonly { id: string; item?: ItemId; from?: string; action?: string }[],
 ): BenchLayout {
-  const srcItems = sources.map((s) => ({ id: s.id, item: s.item ?? ('bottle' as ItemId) }))
+  // Only items the group picks up stand on the tray: a vessel's own contents (Cup A
+  // poured into Cup B) and the sun are actions, not items (bench-shared `isHeldSource`).
+  const srcItems = sources
+    .filter((s) => !s.from && s.action !== 'sun')
+    .map((s) => ({ id: s.id, item: s.item ?? ('bottle' as ItemId) }))
   const srcWidth =
     srcItems.reduce((w, s) => w + footprint(s.item) * 2, 0) + GAP * Math.max(0, srcItems.length - 1)
   const vesWidth =

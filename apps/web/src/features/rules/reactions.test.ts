@@ -18,6 +18,12 @@ const capacity = (item: string) => CATALOG[item as ItemId].capacityMl
 const cabbage = lessons.find((l) => l.id === 'red-cabbage-ph')!
 const balloon = lessons.find((l) => l.id === 'baking-soda-balloon')!
 const starch = lessons.find((l) => l.id === 'starch-iodine-test')!
+const SAMPLES: [string, string][] = [
+  ['rice', 'cupA'],
+  ['kamote', 'cupB'],
+  ['water', 'cupC'],
+  ['sugar', 'cupD'],
+]
 
 function run(lesson: Lesson, pours: [string, string][]) {
   const setup = virtualSetup(lesson)
@@ -70,11 +76,16 @@ describe('reaction engine (P8-28)', () => {
 
   it('fizzes and fills the balloon when baking soda meets vinegar, with the lesson timing', () => {
     const { contents, events } = run(balloon, [
+      ['soda', 'soda_balloon'],
+      ['soda', 'soda_balloon'],
       ['vinegar', 'bottle'],
       ['balloon', 'bottle'],
     ])
+    events.splice(0, 2)
     expect(events[0]).toMatchObject({ state: 'vinegar', effects: [] })
     expect(events[1]).toMatchObject({
+      action: 'attach',
+      from: 'soda_balloon',
       state: 'fizzing_mixture',
       effects: ['fizz', 'bubbles', 'inflate'],
       timing: { delayMs: 250, durationMs: 6000, settleMs: 2500 },
@@ -83,7 +94,11 @@ describe('reaction engine (P8-28)', () => {
   })
 
   it('does nothing to the balloon without vinegar', () => {
-    const { contents, events } = run(balloon, [['balloon', 'bottle']])
+    const { contents, events } = run(balloon, [
+      ['soda', 'soda_balloon'],
+      ['balloon', 'bottle'],
+    ])
+    events.shift()
     expect(events[0].effects).toEqual([])
     expect(contents.bottle.inflated).toBeFalsy()
     expect(contents.bottle.state).toBe('baking_soda_powder')
@@ -172,8 +187,10 @@ describe('colour table and engine agree (P8-27, P8-28)', () => {
 })
 
 describe('starch test with iodine (Job B)', () => {
-  it('starts each cup as its sample, with no reaction before iodine', () => {
-    const c = initialContents(virtualSetup(starch))
+  it('pours each sample into its own cup, with no reaction before iodine', () => {
+    const start = initialContents(virtualSetup(starch))
+    expect(Object.values(start).every((v) => v.state === null)).toBe(true)
+    const c = run(starch, SAMPLES).contents
     expect(Object.fromEntries(Object.entries(c).map(([k, v]) => [k, v.state]))).toEqual({
       cupA: 'chalk',
       cupB: 'chalk',
@@ -184,10 +201,13 @@ describe('starch test with iodine (Job B)', () => {
   })
 
   it('turns starchy water blue-black with a slow fade', () => {
-    const { contents, events } = run(starch, [
+    const { contents, events: all } = run(starch, [
+      ...SAMPLES,
       ['iodine', 'cupA'],
       ['iodine', 'cupB'],
     ])
+    const events = all.slice(SAMPLES.length)
+    expect(events[0].action).toBe('drop')
     expect(contents.cupA.state).toBe('iodine_starch')
     expect(contents.cupB.state).toBe('iodine_starch')
     expect(events[0].timing.durationMs).toBeGreaterThanOrEqual(3000)
@@ -196,19 +216,14 @@ describe('starch test with iodine (Job B)', () => {
   })
 
   it('leaves plain water and sugar water amber: no starch', () => {
-    const { contents } = run(starch, [
-      ['iodine', 'cupC'],
-      ['iodine', 'cupD'],
-    ])
+    const { contents } = run(starch, [...SAMPLES, ['iodine', 'cupC'], ['iodine', 'cupD']])
     expect(contents.cupC.state).toBe('iodine')
     expect(contents.cupD.state).toBe('iodine')
   })
 
   it('keeps the blue-black after more drops (the reaction plays once)', () => {
-    const { events } = run(starch, [
-      ['iodine', 'cupA'],
-      ['iodine', 'cupA'],
-    ])
+    const { events: all } = run(starch, [...SAMPLES, ['iodine', 'cupA'], ['iodine', 'cupA']])
+    const events = all.slice(SAMPLES.length)
     expect(events[1].state).toBe('iodine_starch')
     expect(events[1].reaction).toBe(events[0].reaction)
   })

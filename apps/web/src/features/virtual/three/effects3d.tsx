@@ -20,6 +20,7 @@ import {
   type Mesh,
 } from 'three'
 import type { ReactionEvent } from '@/features/rules/reactions'
+import type { StreamLook } from '../bench-shared'
 import { balloonGeometry, MM } from './geometry'
 
 /** Seeded random, so the same pour always looks the same (screenshots stay stable). */
@@ -78,11 +79,14 @@ export function PourStream({
   to,
   color,
   opacity,
+  look = 'stream',
 }: {
   from: Vector3
   to: Vector3
   color: Color
   opacity: number
+  /** A stream, powder from a spoon (grains), or drops from a dropper. */
+  look?: StreamLook
 }) {
   const ref = useRef<Mesh>(null)
   const q = useMemo(() => new Quaternion(), [])
@@ -96,6 +100,29 @@ export function PourStream({
     m.quaternion.copy(q)
     m.scale.set(1.5 * MM, len, 1.5 * MM)
   })
+  if (look !== 'stream') {
+    // Grains or drops spaced along the fall.
+    const n = look === 'drops' ? 4 : 9
+    const r = (look === 'drops' ? 2.2 : 1.1) * MM
+    return (
+      <group>
+        {Array.from({ length: n }, (_, i) => {
+          const t = (i + 0.5) / n
+          const p = from.clone().lerp(to, t)
+          return (
+            <mesh key={i} position={p} scale={[r, r, r]} geometry={bubbleGeometry} renderOrder={2}>
+              <meshStandardMaterial
+                color={color}
+                transparent={look === 'drops'}
+                opacity={look === 'drops' ? Math.max(0.75, opacity) : 1}
+                roughness={look === 'drops' ? 0.1 : 0.9}
+              />
+            </mesh>
+          )
+        })}
+      </group>
+    )
+  }
   return (
     <mesh ref={ref} geometry={streamGeometry} renderOrder={2}>
       <meshStandardMaterial

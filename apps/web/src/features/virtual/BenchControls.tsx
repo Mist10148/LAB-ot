@@ -26,6 +26,10 @@ export function BenchControls({
   const { t } = useTranslation()
   const summary = [pour.notice, colorSummary(t, vessels)].filter(Boolean).join(' · ')
   const overlay = variant === 'overlay'
+  // The chosen source's action names the buttons, and only its own vessels are offered.
+  const chosen = sources.find((s) => s.id === pour.source)
+  const targets = chosen?.into ? vessels.filter((v) => chosen.into!.includes(v.id)) : vessels
+  const actionKey = `player.action_${chosen?.action ?? 'pour'}`
   return (
     <>
       {showPour && sources.length > 0 && (
@@ -74,9 +78,9 @@ export function BenchControls({
           ))}
         </div>
       )}
-      {showPour && pour.canPour && vessels.length > 0 && (
+      {showPour && pour.canPour && targets.length > 0 && (
         <div className="flex flex-wrap gap-2" role="group" aria-label={t('player.pourTargets')}>
-          {vessels.map((v) => (
+          {targets.map((v) => (
             <Button
               key={v.id}
               variant="outline"
@@ -84,7 +88,7 @@ export function BenchControls({
               className="min-h-11"
               onClick={() => pour.pour(v.id, undefined, 'button')}
             >
-              {t('player.pourInto', { target: cupName(t, v.label) })}
+              {t(actionKey, { target: cupName(t, v.label), source: chosen?.label ?? '' })}
             </Button>
           ))}
         </div>

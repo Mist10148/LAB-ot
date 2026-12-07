@@ -23,6 +23,28 @@
     { "id": "funnel", "materialIds": ["funnel"], "name": { "en": "Funnel (or the top of a plastic bottle, cut off by an adult)", "fil": "Embudo (o itaas ng plastik na bote na pinutol ng nakatatanda)" }, "quantity": 1, "required": false },
     { "id": "spoon", "materialIds": ["spoon"], "name": { "en": "Spoon (for measuring and stirring)", "fil": "Kutsara (pansukat at panghalo)" }, "quantity": 1, "required": false }
   ],
+  "virtual": {
+    "$comment": "The virtual bench (LESSON-SPEC §16), step by step as in the lesson: water, a spoonful of sand and a spoonful of salt go into Cup A (the salt dissolves, the sand sinks), Cup A is poured through the cloth over Cup B (the sand stays behind), a little filtrate goes into a shallow dish, and the dish is left in the sun until only salt crystals are left.",
+    "vessels": {
+      "cupA": { "item": "cup", "label": { "en": "Cup A", "fil": "Baso A" } },
+      "cupB": { "item": "cup", "label": { "en": "Cup B", "fil": "Baso B" }, "cover": { "kind": "cloth", "fromStep": "do-filter" } },
+      "dish": { "item": "dish", "label": { "en": "Dish", "fil": "Pinggan" } }
+    },
+    "sources": {
+      "water": { "liquid": "water", "pourMl": 120, "item": "bottle", "into": ["cupA"], "steps": ["prep-mix"] },
+      "sand": { "liquid": "sand", "pourMl": 5, "item": "spoon", "action": "spoon", "into": ["cupA"], "steps": ["prep-mix"] },
+      "salt": { "liquid": "salt", "pourMl": 5, "item": "spoon", "action": "spoon", "into": ["cupA"], "steps": ["prep-mix"] },
+      "decant": { "label": { "en": "Cup A, through the cloth", "fil": "Baso A, sa tela" }, "liquid": "salt_water", "pourMl": 500, "item": "cup", "from": "cupA", "keep": ["sand"], "into": ["cupB"], "steps": ["do-filter"] },
+      "filtrate": { "label": { "en": "Cup B, a little filtrate", "fil": "Baso B, kaunting filtrate" }, "liquid": "salt_water", "pourMl": 15, "item": "cup", "from": "cupB", "into": ["dish"], "steps": ["do-evaporate"] },
+      "sun": { "label": { "en": "Sun", "fil": "Araw" }, "liquid": "sunlight", "pourMl": 1, "item": "dish", "action": "sun", "into": ["dish"], "steps": ["do-evaporate"] }
+    },
+    "reactions": [
+      { "id": "salt-dissolves", "needs": ["water"], "adds": "salt", "result": "salt_water", "effects": [], "timing": { "delayMs": 0, "durationMs": 1500, "settleMs": 0 } },
+      { "id": "sand-sinks", "needs": ["water"], "adds": "sand", "result": "water", "effects": ["precipitate"], "timing": { "delayMs": 0, "durationMs": 800, "settleMs": 3000 }, "precipitate": "sand" },
+      { "id": "salt-dissolves-sand-sinks", "needs": ["water", "salt"], "adds": "sand", "result": "salt_water", "effects": ["precipitate"], "timing": { "delayMs": 0, "durationMs": 1500, "settleMs": 3000 }, "precipitate": "sand" },
+      { "id": "evaporate", "needs": ["water", "salt"], "adds": "sunlight", "result": "salt_crystals", "effects": ["evaporate"], "timing": { "delayMs": 200, "durationMs": 4000, "settleMs": 0 }, "leaves": { "liquid": "salt_crystals", "ml": 1 } }
+    ]
+  },
   "predictions": [
     {
       "id": "pred-sand",

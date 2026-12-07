@@ -33,14 +33,26 @@ describe('sandbox reaction table (P8-64)', () => {
   })
 
   it('takes every reaction from the lessons, tagged with its lesson', () => {
-    const fromLessons = lessons.flatMap((l) => l.virtual?.reactions ?? [])
+    // All but those only the sun starts (evaporation): there is no sun on the shelf.
+    const fromLessons = lessons.flatMap((l) => {
+      const sun = Object.values(l.virtual?.sources ?? {})
+        .filter((s) => s.action === 'sun')
+        .map((s) => s.liquid)
+      return (l.virtual?.reactions ?? []).filter((r) => !sun.includes(r.adds))
+    })
     expect(table.reactions).toHaveLength(fromLessons.length)
     for (const r of table.reactions) expect(r.id.startsWith(`${r.lessonId}/`)).toBe(true)
   })
 
   it('gives each lesson reaction its own result when the same liquids are mixed', () => {
     for (const lesson of lessons) {
+      const sun = new Set(
+        Object.values(lesson.virtual?.sources ?? {})
+          .filter((s) => s.action === 'sun')
+          .map((s) => s.liquid),
+      )
       for (const r of lesson.virtual?.reactions ?? []) {
+        if (sun.has(r.adds)) continue
         const vessel = r.effects.includes('inflate')
           ? { item: 'bottle', balloon: true }
           : { item: 'cup' }
@@ -80,7 +92,8 @@ describe('sandbox reaction table (P8-64)', () => {
     for (const lesson of lessons) {
       const v = lesson.virtual
       if (!v) continue
-      for (const s of Object.values(v.sources)) expect(table.sources[s.liquid]).toBeDefined()
+      for (const s of Object.values(v.sources))
+        if (s.action !== 'sun') expect(table.sources[s.liquid]).toBeDefined()
       for (const vessel of Object.values(v.vessels))
         if (vessel.start) expect(table.sources[vessel.start.liquid]).toBeDefined()
       for (const r of v.reactions) expect(table.liquids.has(r.result), r.result).toBe(true)
