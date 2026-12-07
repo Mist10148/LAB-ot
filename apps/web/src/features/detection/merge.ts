@@ -1,4 +1,4 @@
-import { iou, type Detection } from './decode'
+import { iou, type Detection } from './decode.ts'
 
 /**
  * Prefer a confirmed equipment beaker over a generic cup box for the same object.

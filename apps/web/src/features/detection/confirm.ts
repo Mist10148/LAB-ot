@@ -6,7 +6,7 @@
  * Kept as the evaluation baseline (scripts/eval-scan.ts); the app counts tracked items
  * (tracker.ts) since P8-90.
  */
-import type { Detection } from './decode'
+import type { Detection } from './decode.ts'
 
 export interface ConfirmOptions {
   window: number
