@@ -50,8 +50,8 @@ export default defineConfig({
       timeout: 300_000,
     },
     {
-      // A build with Sandbox mode and Paper Mode on, for the sandbox e2e tests. Both stay off
-      // by default in production until every check passes. `vite build` skips `prebuild`, so
+      // A build with Paper Mode on (and Sandbox mode, on by default since P8-114), for the
+      // sandbox's Paper Mode entry. Paper Mode stays off by default in production. `vite build` skips `prebuild`, so
       // copy the detector runtime and lessons first, as `npm run build` does (a fresh CI
       // checkout has no public/ort, and the Real-lab scan needs it).
       command:

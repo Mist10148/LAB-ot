@@ -1,11 +1,10 @@
-// Sandbox mode (P8-78, docs/plans/sandbox-mode.md §10) against a build with the sandbox and
-// Paper Mode flags on (port 4175, playwright.config.ts). Both are off in production until
-// every check passes.
+// Sandbox mode (P8-78, docs/plans/sandbox-mode.md §10) against the default production build
+// (port 4173), where the sandbox is on since P8-114. Only the Paper Mode case uses the
+// build with Paper Mode on (port 4175, playwright.config.ts); Paper Mode stays off by default.
 import { expect, test, type Page } from '@playwright/test'
 import { open, trackErrors } from './helpers'
 
 trackErrors()
-test.use({ baseURL: 'http://localhost:4175' })
 
 // The 2D bench, as on a low-end phone: the 3D path is covered by the lesson tests, and
 // software WebGL on the test runner needs ~10 s to settle after the 3D bench loads.
@@ -68,8 +67,17 @@ test('a dangerous pair is blocked in the Virtual sandbox, with the reason', asyn
   await expect(stop).toContainText('LAB-ot did not pour it.')
 })
 
-test('Paper Mode is offered under Virtual when its flag is on', async ({ page }) => {
+test.describe('with Paper Mode on', () => {
+  test.use({ baseURL: 'http://localhost:4175' })
+  test('Paper Mode is offered under Virtual when its flag is on', async ({ page }) => {
+    await open(page, '/sandbox')
+    await page.getByRole('link', { name: /Paper Mode: / }).click()
+    await expect(page).toHaveURL(/\/lessons\/separating-mixtures\?paper=1$/)
+  })
+})
+
+test('Paper Mode is not offered in a default build', async ({ page }) => {
   await open(page, '/sandbox')
-  await page.getByRole('link', { name: /Paper Mode: / }).click()
-  await expect(page).toHaveURL(/\/lessons\/separating-mixtures\?paper=1$/)
+  await expect(page.getByRole('radio', { name: /Virtual sandbox/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Paper Mode: / })).toHaveCount(0)
 })

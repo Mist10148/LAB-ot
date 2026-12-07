@@ -1,12 +1,11 @@
 // The Real-lab sandbox with a fake camera (P8-78), as camera.e2e.ts does for the Finder,
-// against the build with Sandbox mode on (port 4175).
+// against the default production build (Sandbox mode on since P8-114).
 import { expect, test } from '@playwright/test'
 import { FAKE_CAMERA } from './browserArgs'
 import { open, trackErrors } from './helpers'
 
 trackErrors()
 test.use({
-  baseURL: 'http://localhost:4175',
   permissions: ['camera'],
   launchOptions: { args: [...FAKE_CAMERA] },
 })
