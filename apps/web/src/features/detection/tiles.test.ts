@@ -1,5 +1,5 @@
 import type { Detection } from './decode'
-import { fromTile, mergeTile, tileRect, useTiles } from './tiles'
+import { fromTile, mergeTile, tileRect, tilesFit } from './tiles'
 
 const d = (
   label: string,
@@ -41,9 +41,9 @@ describe('tiles (P8-92)', () => {
   })
 
   it('runs only on fast devices', () => {
-    expect(useTiles('high', null)).toBe(true)
-    expect(useTiles('medium', 40)).toBe(true)
-    expect(useTiles('medium', 90)).toBe(false)
-    expect(useTiles('low', 10)).toBe(false)
+    expect(tilesFit('high', null)).toBe(true)
+    expect(tilesFit('medium', 40)).toBe(true)
+    expect(tilesFit('medium', 90)).toBe(false)
+    expect(tilesFit('low', 10)).toBe(false)
   })
 })

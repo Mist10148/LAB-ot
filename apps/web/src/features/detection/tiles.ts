@@ -58,5 +58,5 @@ export function mergeTile(
 }
 
 /** Whether a device runs tiles: Auto tier High, or a COCO run under 60 ms. */
-export const useTiles = (tier: 'low' | 'medium' | 'high', lastMs: number | null) =>
+export const tilesFit = (tier: 'low' | 'medium' | 'high', lastMs: number | null) =>
   tier === 'high' || (tier === 'medium' && lastMs !== null && lastMs < 60)
