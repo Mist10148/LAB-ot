@@ -7,7 +7,7 @@ import { getLesson } from '@/content'
 import { RecognitionError } from './recognize'
 import type { PixelImage } from './scan'
 import { resetRecognitionAvailability, SetupRecognition } from './SetupRecognition'
-import { filterWithFunnel } from './setupFixtures'
+import { evaporateSetup, filterClothOnly, filterWithFunnel } from './setupFixtures'
 
 const lesson = getLesson('separating-mixtures')!
 const page: PixelImage = { width: 2, height: 2, data: new Uint8ClampedArray(16) }
@@ -102,13 +102,101 @@ describe('SetupRecognition', () => {
     // The AI draft alone never passes the step: nothing is reported before the check.
     expect(onChecked).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: 'Check the setup' }))
-    const result = screen.getAllByRole('status').at(-1)!
+    // A failed check is an alert that says what to fix, never the correct state.
+    const result = screen.getByRole('alert')
     expect(within(result).getByText(/Evaporate the water in the sun/)).toBeInTheDocument()
     expect(
       within(result).getByText('Fix the marked parts before you do this step.'),
     ).toBeInTheDocument()
     expect(onChecked).toHaveBeenCalledTimes(1)
-    expect(onChecked.mock.calls[0][0]).toContainEqual({ id: 'dish_present', status: 'fail' })
+    expect(onChecked.mock.calls[0][0].passed).toBe(false)
+    expect(onChecked.mock.calls[0][0].checks).toContainEqual({ id: 'dish_present', status: 'fail' })
+  })
+
+  it('a failed check lists only what to fix, then returns to editing (P7-24)', async () => {
+    const onChecked = vi.fn()
+    const drawn = filterClothOnly()
+    // The drawing's arrow points from the receiving cup back into the cloth.
+    drawn.relations = [
+      { type: 'in', item: 'C', holder: 'B', unsure: false },
+      { type: 'flow', from: 'B', to: 'C', unsure: false },
+    ]
+    const recognize = vi.fn().mockResolvedValue({ setup: drawn, ignored: 0 })
+    render(
+      <SetupRecognition
+        lesson={lesson}
+        stepId="do-filter"
+        page={page}
+        onFallback={() => {}}
+        onChecked={onChecked}
+        encode={encode}
+        recognize={recognize}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Send for AI analysis' }))
+    await screen.findByText(/Filled in by AI/)
+    fireEvent.click(screen.getByRole('button', { name: 'Check the setup' }))
+    const alert = screen.getByRole('alert')
+    expect(alert).toHaveTextContent('Fix the marked parts before you do this step.')
+    expect(alert).toHaveTextContent(/An arrow points the wrong way/)
+    // Nothing is shown as done, and the success text never appears.
+    expect(within(alert).queryByText(/^Done:/)).toBeNull()
+    expect(screen.queryByText('Your setup matches this step.')).toBeNull()
+    expect(alert).not.toHaveTextContent('The cloth sits over the receiving cup')
+    expect(onChecked.mock.calls[0][0].passed).toBe(false)
+    // Back to editing: turn the arrow round, then the source cup pours into the cloth.
+    fireEvent.click(screen.getByRole('button', { name: 'Edit the setup' }))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Turn the arrow round: Cup B pours into Cloth' }),
+    )
+    expect(screen.getByText('Cloth pours into Cup B')).toBeInTheDocument()
+    fireEvent.change(screen.getByRole('combobox', { name: 'Poured from' }), {
+      target: { value: 'A' },
+    })
+    fireEvent.change(screen.getByRole('combobox', { name: 'Into' }), { target: { value: 'C' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Add pour' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Check the setup' }))
+    expect(screen.getByText('Your setup matches this step.')).toBeInTheDocument()
+    expect(onChecked.mock.calls.at(-1)![0].passed).toBe(true)
+  })
+
+  it('removes a false detection and adds a missed item before checking', async () => {
+    const drawn = evaporateSetup()
+    // The AI took a cup for the dish and missed the dish.
+    drawn.apparatus = [
+      drawn.apparatus[0],
+      { id: 'X', type: 'cup', label: 'Cup', x: 100, y: 180, w: 60, h: 15, unsure: true },
+    ]
+    drawn.relations = []
+    const recognize = vi.fn().mockResolvedValue({ setup: drawn, ignored: 0 })
+    render(
+      <SetupRecognition
+        lesson={lesson}
+        stepId="do-evaporate"
+        page={page}
+        onFallback={() => {}}
+        encode={encode}
+        recognize={recognize}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Send for AI analysis' }))
+    await screen.findByText(/Filled in by AI/)
+    // The unsure item blocks the check until it is reviewed (here: removed).
+    expect(screen.getByRole('button', { name: 'Check the setup' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Remove: Cup' }))
+    expect(screen.getByRole('button', { name: 'Check the setup' })).toBeEnabled()
+    fireEvent.change(screen.getByRole('combobox', { name: 'Add a missed item' }), {
+      target: { value: 'shallow_dish' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+    fireEvent.change(screen.getByRole('combobox', { name: 'Poured from' }), {
+      target: { value: 'B' },
+    })
+    const dish = screen.getAllByRole('combobox', { name: 'Into' })[0] as HTMLSelectElement
+    fireEvent.change(dish, { target: { value: [...dish.options].at(-1)!.value } })
+    fireEvent.click(screen.getByRole('button', { name: 'Add pour' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Check the setup' }))
+    expect(screen.getByText('Your setup matches this step.')).toBeInTheDocument()
   })
 
   it('offers only the active step’s apparatus for hand entry (P7-23)', () => {

@@ -43,7 +43,9 @@ export function withPaperUse(p: PlayerProgress, stepId: string, use: PaperUse): 
  * Save a setup check for the current step. Refused (null) when `stage` is not the step's
  * own setup. A passed check does what the bench does when the step's pours are done:
  * it ticks the step's self-reports. Safety acknowledgements, order and other checks stay
- * for "Check my step". A failed check never unticks anything.
+ * for "Check my step". A failed check after a passed one takes back what that pass ticked
+ * (P7-24), so a drawing that is now wrong never leaves the step looking done; ticks from
+ * the on-screen bench stay.
  */
 export function withPaperCheck(
   p: PlayerProgress,
@@ -57,7 +59,8 @@ export function withPaperCheck(
     ...p,
     paper: { ...p.paper, [step.id]: { use: 'paper', stage, passed } },
   }
-  if (!passed) return next
   const reports = step.checks.flatMap((c) => (c.type === 'self_report' ? [c.id] : []))
-  return { ...next, selfReports: [...new Set([...p.selfReports, ...reports])] }
+  if (passed) return { ...next, selfReports: [...new Set([...p.selfReports, ...reports])] }
+  if (!paperPassed(p, lesson.id, step.id)) return next
+  return { ...next, selfReports: p.selfReports.filter((id) => !reports.includes(id)) }
 }

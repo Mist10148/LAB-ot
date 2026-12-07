@@ -8,7 +8,6 @@ import { isSupabaseConfigured } from '@/lib/supabase'
 import { PAPER_SHEET_PARAM } from './lessons'
 import { PaperScan } from './PaperScan'
 import type { PixelImage } from './scan'
-import { setupPasses } from './setupCheck'
 import { SetupRecognition } from './SetupRecognition'
 
 /**
@@ -84,7 +83,7 @@ export function PaperStep({
           page={page}
           available={isSupabaseConfigured}
           onFallback={onUseBench}
-          onChecked={(checks) => onChecked(setupPasses(checks))}
+          onChecked={(result) => onChecked(result.passed)}
         />
       </section>
       <p className="text-sm text-ink-muted" data-overlay-planned>

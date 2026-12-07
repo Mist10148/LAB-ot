@@ -167,11 +167,17 @@ describe('setup results belong to their step (P7-21)', () => {
     expect(paperPassed(moved, mixtures.id, 'do-evaporate')).toBe(false)
   })
 
-  it('a failed check is saved but never unticks the step', () => {
-    const p = { ...emptyProgress(), selfReports: ['filtered'] }
-    const failed = withPaperCheck(p, mixtures, filter, 'filter', false)!
+  it('a failed check never leaves a paper pass behind (P7-24); bench ticks stay', () => {
+    // Ticked by the on-screen bench, then a failed drawing: the bench's tick stays.
+    const bench = { ...emptyProgress(), selfReports: ['filtered'] }
+    const failed = withPaperCheck(bench, mixtures, filter, 'filter', false)!
     expect(failed.selfReports).toEqual(['filtered'])
     expect(paperPassed(failed, mixtures.id, 'do-filter')).toBe(false)
+    // Passed on paper, then edited and failed: the step is no longer ticked.
+    const passed = withPaperCheck(emptyProgress(), mixtures, filter, 'filter', true)!
+    const redone = withPaperCheck(passed, mixtures, filter, 'filter', false)!
+    expect(redone.selfReports).toEqual([])
+    expect(paperPassed(redone, mixtures.id, 'do-filter')).toBe(false)
   })
 
   it('steps without a paper setup take no result', () => {

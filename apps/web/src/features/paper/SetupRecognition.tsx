@@ -11,7 +11,7 @@ import {
 import { encodePage, RecognitionError, recognizeSetup, type RecognitionFailure } from './recognize'
 import type { PixelImage } from './scan'
 import { SetupEditor } from './SetupEditor'
-import type { SetupCheck } from './setupCheck'
+import type { SetupResult } from './setupCheck'
 import { emptySetup } from './setupEdit'
 
 type View =
@@ -56,7 +56,7 @@ export function SetupRecognition({
   /** Do the step on the on-screen bench instead. */
   onFallback: () => void
   /** Called with each setup check of the drawing. */
-  onChecked?: (checks: SetupCheck[]) => void
+  onChecked?: (result: SetupResult) => void
   /** Injectable for tests. */
   encode?: (page: PixelImage) => Promise<string>
   recognize?: typeof recognizeSetup
@@ -90,7 +90,6 @@ export function SetupRecognition({
   }, [page])
 
   if (!spec) return null
-  const stage = spec.stages[0].id
 
   async function send() {
     if (!page) return
@@ -137,7 +136,7 @@ export function SetupRecognition({
           key={view.key}
           lesson={lesson}
           spec={spec}
-          stage={stage}
+          stepId={stepId}
           initial={view.setup}
           fromAi={view.fromAi}
           onChecked={onChecked}

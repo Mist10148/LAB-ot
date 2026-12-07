@@ -1036,6 +1036,7 @@
     "flowFrom": "Ibinubuhos mula sa",
     "flowTo": "Papunta sa",
     "addFlow": "Idagdag ang pagbuhos",
+    "reverseFlow": "Baligtarin ang arrow",
     "heat": "May apoy, kandila, o kalan sa aming guhit",
     "confirm": "Suriin ang setup",
     "resultTitle": "Pagsusuri ng setup",
@@ -1047,6 +1048,9 @@
     "status_tip": "Tip",
     "status_info": "Paalala",
     "check": {
+      "review_fail": "Suriin muna ang bawat item na may “Suriin ito” bago suriin ang setup.",
+      "other_step_fail": "May apparatus mula sa ibang hakbang ng araling ito ang inyong setup. Alisin ito, para ang setup lang ng hakbang na ito ang masuri.",
+      "reversed_flow_fail": "May arrow na pabaligtad. Mula lang sa kabilang baso papunta sa tela (o sa pinggan) dapat dumaloy ang likido, hindi pabalik. Baligtarin o alisin ang arrow.",
       "flame_fail": "Alisin ang apoy, kandila, o kalan sa inyong setup.",
       "cloth_present_fail": "Idagdag ang telang sasalo sa buhangin.",
       "cloth_held_fail": "Ipakita kung saan nakalagay ang tela: sa bibig ng tatanggap na baso, o sa loob ng embudo.",
@@ -1059,8 +1063,9 @@
       "cloth_above_fail": "Dapat nasa itaas ng tatanggap na baso ang tela, sa ibabaw ng likidong sinasalo nito.",
       "funnel_optional_tip": "Walang embudo? Puwede ring hawakan ang tela sa bibig ng baso.",
       "dish_present_fail": "Idagdag ang mababaw na pinggan, platito, o takip para sa pagpapasingaw.",
+      "dish_present_pass": "Nasa setup ninyo ang mababaw na pinggan.",
+      "dish_filled_fail": "Ipakitang ibinubuhos mula sa baso ang malinaw na likido papunta sa mababaw na pinggan.",
       "dish_filled_pass": "Ibinubuhos sa mababaw na pinggan ang malinaw na likido.",
-      "dish_filled_tip": "Ipakitang ibinubuhos mula sa baso ang malinaw na likido papunta sa mababaw na pinggan.",
       "sun_only_info": "Araw lang ang gamitin sa pagpapasingaw ng tubig."
     },
     "stepHints": {

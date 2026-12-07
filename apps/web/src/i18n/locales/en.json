@@ -1036,6 +1036,7 @@
     "flowFrom": "Poured from",
     "flowTo": "Into",
     "addFlow": "Add pour",
+    "reverseFlow": "Turn the arrow round",
     "heat": "Our drawing shows a flame, candle or stove",
     "confirm": "Check the setup",
     "resultTitle": "Setup check",
@@ -1047,6 +1048,9 @@
     "status_tip": "Tip",
     "status_info": "Reminder",
     "check": {
+      "review_fail": "Review every item marked “Check this” before you check the setup.",
+      "other_step_fail": "Your setup has apparatus from another step of this lesson. Remove it, so only this step's setup is checked.",
+      "reversed_flow_fail": "An arrow points the wrong way. Liquid should only go from the other cup into the cloth (or into the dish), never back out of it. Turn the arrow round or remove it.",
       "flame_fail": "Remove the flame, candle or stove from your setup.",
       "cloth_present_fail": "Add the cloth that catches the sand.",
       "cloth_held_fail": "Show where the cloth sits: over the mouth of the receiving cup, or inside the funnel.",
@@ -1059,8 +1063,9 @@
       "cloth_above_fail": "The cloth should be at the top of the receiving cup, above the liquid it collects.",
       "funnel_optional_tip": "No funnel? Holding the cloth over the cup’s mouth works too.",
       "dish_present_fail": "Add the shallow dish, saucer or lid for evaporating.",
+      "dish_present_pass": "The shallow dish is in your setup.",
+      "dish_filled_fail": "Show the clear liquid being poured from a cup into the shallow dish.",
       "dish_filled_pass": "The clear liquid is poured into the shallow dish.",
-      "dish_filled_tip": "Show the clear liquid from a cup being poured into the shallow dish.",
       "sun_only_info": "Use only the sun to evaporate the water."
     },
     "stepHints": {

@@ -153,6 +153,19 @@ export function addFlow(s: PaperSetup, spec: PaperSetupSpec, from: string, to: s
   return { ...s, relations: [...s.relations, rel] }
 }
 
+/**
+ * Turn a pour arrow round (the drawing's arrow pointed the wrong way). Returns the same
+ * setup when the reversed pour is not allowed in this step or already exists.
+ */
+export function reverseFlow(s: PaperSetup, spec: PaperSetupSpec, index: number): PaperSetup {
+  const r = s.relations[index]
+  if (!r || r.type !== 'flow') return s
+  const rev: SetupRelation = { type: 'flow', from: r.to, to: r.from, unsure: false }
+  if (!allowed(spec, s.apparatus, rev)) return s
+  if (s.relations.some((x) => x.type === 'flow' && x.from === rev.from && x.to === rev.to)) return s
+  return { ...s, relations: s.relations.map((x, i) => (i === index ? rev : x)) }
+}
+
 export function removeRelation(s: PaperSetup, index: number): PaperSetup {
   return { ...s, relations: s.relations.filter((_, i) => i !== index) }
 }
