@@ -42,6 +42,7 @@ export function trackerOptions(
   const expected = ctx.expected ? new Set(ctx.expected) : null
   return {
     rule,
+    hazard: (label) => hazards.has(label),
     weight: (label) => {
       const src = sourceOf(label)
       if (ctx.mode === 'full_kit') return src === 'lab' ? PREFER : 1

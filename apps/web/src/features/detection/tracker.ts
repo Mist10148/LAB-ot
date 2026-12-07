@@ -84,6 +84,11 @@ export interface TrackerOptions {
   /** Whether two labels are worth a question (they mean different things). */
   askable: (a: string, b: string) => boolean
   /**
+   * A hazard (bleach): reported from its first sighting at or above its class's lowest
+   * threshold, before it is confirmed, because a hazard must never be missed (P8-135).
+   */
+  hazard: (label: string) => boolean
+  /**
    * Time-based timing (P8-129): an item must be seen over this long, ms, rather than for a
    * fixed number of frames, so a phone that runs the detector three times less often
    * confirms an item about as soon as a fast one. 0 keeps the frame rule.
@@ -121,6 +126,7 @@ const DEFAULTS: TrackerOptions = {
   weight: () => 1,
   extraNeed: () => 0,
   askable: () => true,
+  hazard: () => false,
   // Measured on the pan sets (detection-accuracy.md): reach by time helps a slow phone
   // most; 250 ms balances exact counts against repeatability; velocity made it worse.
   confirmMs: 250,
@@ -410,16 +416,24 @@ export class Tracker {
     return this.tracks
   }
 
+  /** Counted: confirmed, or a hazard seen at all (it is never left out, P8-135). */
+  private counts(t: Track): boolean {
+    return !t.dropped && (t.confirmed || this.opts.hazard(t.label))
+  }
+
   /** Confirmed items seen in the last `liveMs`, per label: what is on the table now. */
   live(now: number): Map<string, number> {
-    return count(
-      this.tracks.filter((t) => t.confirmed && !t.dropped && now - t.lastSeen <= this.opts.liveMs),
-    )
+    return count(this.tracks.filter((t) => this.counts(t) && now - t.lastSeen <= this.opts.liveMs))
   }
 
   /** Every item confirmed during this scan, per label: the scan's inventory. */
   tally(): Map<string, number> {
-    return count(this.tracks.filter((t) => t.confirmed && !t.dropped))
+    return count(this.tracks.filter((t) => this.counts(t)))
+  }
+
+  /** Hazards in view now, confirmed or not: the safety warning shows at once. */
+  hazards(): Track[] {
+    return this.tracks.filter((t) => t.visible && !t.dropped && this.opts.hazard(t.label))
   }
 
   /** Tracks waiting on the student's answer. */
