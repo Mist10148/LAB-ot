@@ -91,6 +91,48 @@ export function sessionIdOf(item: OutboxItem): string {
     : (item.payload as LabEvent).sessionId
 }
 
+/** Rows of work that can never upload are dropped from the queue after this long (B-165). */
+export const LOCAL_ONLY_TTL_MS = 30 * 24 * 3_600_000
+
+/**
+ * Outbox rows that only this phone will ever keep: work outside a class (solo lessons,
+ * games, the weekly kit) queued over `LOCAL_ONLY_TTL_MS` ago. The sessions and events
+ * themselves stay in their tables; only the queue entry goes, so the Sync card stops
+ * counting them as "waiting" forever (B-165). `classOf` maps a session id to its class.
+ */
+export function staleLocalOnly(
+  items: readonly OutboxItem[],
+  classOf: ReadonlyMap<string, string | null | undefined>,
+  now: number,
+): string[] {
+  return items
+    .filter((i) => now - i.createdAt > LOCAL_ONLY_TTL_MS && !classOf.get(sessionIdOf(i)))
+    .map((i) => i.id)
+}
+
+/** Drops stale local-only rows from the queue (see `staleLocalOnly`). */
+export async function pruneLocalOnly(now = Date.now()): Promise<number> {
+  const old = await db.outbox.where('createdAt').below(now - LOCAL_ONLY_TTL_MS).toArray()
+  if (!old.length) return 0
+  const ids = [...new Set(old.map(sessionIdOf))]
+  const sessions = await db.sessions.bulkGet(ids)
+  const classOf = new Map(ids.map((id, i) => [id, sessions[i]?.classId ?? null]))
+  const drop = staleLocalOnly(old, classOf, now)
+  await db.outbox.bulkDelete(drop)
+  return drop.length
+}
+
+/**
+ * How many queued rows can upload for whoever is signed in, or null when nothing on
+ * this phone uploads (no class joined): the Sync card then says "saved on this phone".
+ */
+export async function uploadableCount(): Promise<number | null> {
+  const { role, classId } = useAuth.getState()
+  if (!supabase || role !== 'group' || !classId) return null
+  const inClass = new Set(await db.sessions.where('classId').equals(classId).primaryKeys())
+  return db.outbox.filter((i) => inClass.has(sessionIdOf(i))).count()
+}
+
 /**
  * Group rows by session so a failing session (bad foreign key, a class the group has
  * left) can be retried and dead-lettered on its own without blocking the others.
@@ -284,6 +326,7 @@ export async function retryDeadLetters(): Promise<number> {
 export function startSync(): () => void {
   if (!supabase) return () => undefined
   const run = () => void flushOutbox()
+  void pruneLocalOnly().catch(() => undefined)
   // Coming back online also gives dead rows another round, in case they died offline (B-93).
   const online = () => void retryDeadLetters().then(run, run)
   window.addEventListener('online', online)

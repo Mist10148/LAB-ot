@@ -7,7 +7,9 @@ import {
   isSendable,
   isTransient,
   MAX_ATTEMPTS,
+  LOCAL_ONLY_TTL_MS,
   sessionIdOf,
+  staleLocalOnly,
   toRows,
 } from './sync'
 
@@ -131,5 +133,21 @@ describe('isTransient (B-93)', () => {
     expect(isTransient({ code: '23503', message: 'violates foreign key' })).toBe(false)
     expect(isTransient({ code: '42501', message: 'permission denied' })).toBe(false)
     expect(isTransient(null)).toBe(false)
+  })
+})
+
+describe('staleLocalOnly (B-165)', () => {
+  it('drops only old rows of work outside a class', () => {
+    const now = LOCAL_ONLY_TTL_MS + 10_000
+    const old = { createdAt: 0 }
+    const solo = { ...item('sessions', session('solo'), 'a'), ...old }
+    const game = { ...item('events', makeEvent('game:dye', 'observation_recorded', {}), 'b'), ...old }
+    const cls = { ...item('sessions', session('cls'), 'c'), ...old }
+    const fresh = { ...item('sessions', session('solo'), 'd'), createdAt: now - 1000 }
+    const classOf = new Map([
+      ['solo', null],
+      ['cls', 'class-1'],
+    ])
+    expect(staleLocalOnly([solo, game, cls, fresh], classOf, now)).toEqual(['a', 'b'])
   })
 })

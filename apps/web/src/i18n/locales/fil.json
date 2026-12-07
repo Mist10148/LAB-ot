@@ -387,6 +387,7 @@
     "syncPending": "Naghihintay i-upload",
     "syncFailed": "Hindi na-upload",
     "syncHint": "Unang nai-save sa phone ang resulta at ina-upload kapag online.",
+    "syncLocalOnly": "Sa phone na ito lang nakatago ang inyong gawa. Maa-upload ito kapag sumali ang grupo sa isang klase.",
     "syncRetry": "Subukang i-upload muli",
     "classJoined": "Kasali sa klase",
     "classNone": "Wala pa sa klase",

@@ -387,6 +387,7 @@
     "syncPending": "Waiting to upload",
     "syncFailed": "Could not upload",
     "syncHint": "Results are saved on this phone first and upload when you are online.",
+    "syncLocalOnly": "Your work is saved on this phone only. It uploads once your group joins a class.",
     "syncRetry": "Try uploading again",
     "classJoined": "Joined a class",
     "classNone": "Not in a class yet",

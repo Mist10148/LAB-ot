@@ -29,7 +29,7 @@ import { useAuth } from '@/lib/auth'
 import { useCapabilities, useWebgl } from '@/lib/capabilities'
 import { db } from '@/lib/db'
 import { useSettings, type HintLevel, type ThemePref } from '@/lib/settings'
-import { flushOutbox, retryDeadLetters } from '@/lib/sync'
+import { flushOutbox, retryDeadLetters, uploadableCount } from '@/lib/sync'
 import { cn } from '@/lib/utils'
 
 const GRADES = [4, 5, 6, 7, 8, 9, 10]
@@ -99,7 +99,10 @@ const input =
 
 function SyncCard() {
   const { t } = useTranslation()
-  const pending = useLiveQuery(() => db.outbox.count(), [], 0)
+  const role = useAuth((a) => a.role)
+  const classId = useAuth((a) => a.classId)
+  // Only rows that can upload count as waiting; solo work stays on the phone (B-165).
+  const pending = useLiveQuery(() => uploadableCount(), [role, classId], null)
   const dead = useLiveQuery(() => db.deadletter.count(), [], 0)
   const [busy, setBusy] = useState(false)
 
@@ -118,14 +121,16 @@ function SyncCard() {
       <dl className="grid grid-cols-2 gap-3 text-center">
         <div className="rounded-2xl bg-surface-2 p-3">
           <dt className="text-xs text-ink-soft">{t('settings.syncPending')}</dt>
-          <dd className="text-2xl font-extrabold">{pending}</dd>
+          <dd className="text-2xl font-extrabold">{pending ?? 0}</dd>
         </div>
         <div className="rounded-2xl bg-surface-2 p-3">
           <dt className="text-xs text-ink-soft">{t('settings.syncFailed')}</dt>
           <dd className={cn('text-2xl font-extrabold', dead > 0 && 'text-danger')}>{dead}</dd>
         </div>
       </dl>
-      <p className="text-xs text-ink-soft">{t('settings.syncHint')}</p>
+      <p className="text-xs text-ink-soft">
+        {pending === null ? t('settings.syncLocalOnly') : t('settings.syncHint')}
+      </p>
       {dead > 0 && (
         <Button variant="outline" size="sm" onClick={retry} disabled={busy}>
           {t('settings.syncRetry')}
