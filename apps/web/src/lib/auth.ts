@@ -1,14 +1,16 @@
 /**
- * Auth for the two kinds of users (P6-03, P6-04). Spec: docs/DATA-MODEL.md §4
+ * Auth for the three kinds of users (P6-03, P6-04, P8-104). Spec: docs/DATA-MODEL.md §4
  *  - groups: anonymous Supabase users that join a class with a code (no student names)
  *  - teachers: email sign-in; a `teachers` row gives them the `teacher` role in the JWT
+ *  - learners: an optional account that keeps a learner's own progress (`lib/learner.ts`);
+ *    a `learners` row gives them the `learner` role
  * Everything here is a no-op when Supabase is not configured (local-first demo mode).
  */
 import type { Session } from '@supabase/supabase-js'
 import { create } from 'zustand'
 import { supabase } from './supabase'
 
-export type Role = 'teacher' | 'group'
+export type Role = 'teacher' | 'group' | 'learner'
 
 export interface AuthState {
   ready: boolean
@@ -51,7 +53,10 @@ export function claimsOf(token: string | undefined | null): Record<string, unkno
 export function stateFromSession(session: Session | null): AuthState {
   if (!session) return SIGNED_OUT
   const c = claimsOf(session.access_token)
-  const role = c.user_role === 'teacher' || c.user_role === 'group' ? c.user_role : null
+  const role =
+    c.user_role === 'teacher' || c.user_role === 'group' || c.user_role === 'learner'
+      ? c.user_role
+      : null
   return {
     ready: true,
     userId: session.user.id,
@@ -74,8 +79,8 @@ export function startAuth(): () => void {
   return () => data.subscription.unsubscribe()
 }
 
-/** Re-issue the JWT so new claims (teacher role, class id) apply. */
-async function refresh(): Promise<void> {
+/** Re-issue the JWT so new claims (teacher or learner role, class id) apply. */
+export async function refresh(): Promise<void> {
   if (!supabase) return
   const { data, error } = await supabase.auth.refreshSession()
   // Offline or a network blip: keep the current session instead of showing "signed out".
@@ -91,7 +96,7 @@ async function refresh(): Promise<void> {
 
 export type AuthResult = { ok: true } | { ok: false; message: string }
 
-const fail = (e: unknown): AuthResult => ({
+export const fail = (e: unknown): AuthResult => ({
   ok: false,
   message:
     e instanceof Error
@@ -121,9 +126,19 @@ export async function teacherSignIn(email: string, password: string): Promise<Au
   if (!supabase) return { ok: false, message: 'offline' }
   const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
   if (error) return fail(error)
+  // A learner's account is for their own progress, never a teacher's (P8-104; RLS refuses
+  // the teacher profile too).
+  if (stateFromSession(data.session).role === 'learner') {
+    await supabase.auth.signOut()
+    useAuth.setState(SIGNED_OUT)
+    return { ok: false, message: LEARNER_ACCOUNT }
+  }
   useAuth.setState(stateFromSession(data.session))
   return ensureTeacherProfile()
 }
+
+/** The message `teacherSignIn` returns for a learner's account (the UI translates it). */
+export const LEARNER_ACCOUNT = 'learner-account'
 
 export async function teacherSignUp(
   email: string,
@@ -171,7 +186,9 @@ export function joinErrorReason(code: string | undefined): JoinError {
 export async function joinClass(code: string, groupName: string): Promise<JoinResult> {
   if (!supabase) return { ok: false, reason: 'offline' }
   const { data: s } = await supabase.auth.getSession()
-  if (s.session && !stateFromSession(s.session).anonymous) return { ok: false, reason: 'teacher' }
+  // A teacher never joins as a group; a learner account may (P8-104).
+  const me = s.session ? stateFromSession(s.session) : null
+  if (me && !me.anonymous && me.role !== 'learner') return { ok: false, reason: 'teacher' }
   if (!s.session) {
     const { error } = await supabase.auth.signInAnonymously()
     if (error) return { ok: false, reason: 'error' }
