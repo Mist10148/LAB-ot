@@ -210,6 +210,47 @@ Both profiles use the low or mid tier: no tiles, and the lab model on every 3rd 
 
 **Still to do:** run the same harness on our own classroom photos and pans, collected by the protocol, on a low-end and a mid-range phone (P8-01).
 
+### 2.3 Detection consistency and accuracy, before and after — 7 December 2026 (P8-125 to P8-138)
+
+The [detection accuracy plan](plans/detection-accuracy.md) changed the tracker and the scan, one idea at a time. Each idea was kept only if it helped on the same detector outputs, and the dropped ideas are listed in the plan.
+
+**These are dataset numbers, not classroom numbers.** The sets are those of §2.2: ChemEq25 test stills, COCO household stills, and 12 synthetic pans of each kind. Since P8-127 the dumps also carry each box's colour signature (`*.app.jsonl`).
+
+Two fixes changed how the harness works:
+- **Time per source frame.** It now advances time per source frame (the pans are 10 frames a second), so `--every=3`, a slow phone, sees 300 ms pass between the frames it reads (B-177).
+- **Repeatability** replays each clip 10 times with its own seed: boxes shifted by up to 1.5% of the frame, scores by up to 5%, and 10% of the frames dropped.
+
+"Before" is the scan as it was after P8-99 (the "after" column of §2.2). "Now" is the scan after this plan.
+
+| Set | Exact counts, before → now | Items missed | Items counted too many | Precision | Recall | Runs agreeing with the clip's most common count | Clips with the same count in ≥ 9 of 10 runs |
+|---|---|---|---|---|---|---|---|
+| Full Kit stills (459) | 96.7% → 96.7% | 13 → 13 | 15 → 15 | 97.6% → 97.6% | 97.9% → 97.9% | – | – |
+| Improvised stills (200) | 11.0% → 11.0% | 919 → **909** | 19 → 20 | 83.3% → 82.7% | 12.7% → **13.5%** | – | – |
+| … with tiles (fast phones) | 11.0% → 11.5% | 919 → **895** | 19 → 21 | 83.3% → 83.2% | 12.7% → **14.0%** | – | – |
+| … Scan once (with the mirrored frame) | 11.0% → **14.0%** | 919 → **884** | 19 → 24 | 83.3% → 79.2% | 12.7% → **15.1%** | – | – |
+| Full Kit pans, every frame (`--every=1`) | 66.7% → 66.7% | 7 → 7 | 2 → 2 | – | – | 85.0% → 85.8% | 8 → 8 of 12 |
+| **Full Kit pans, slow phone (`--every=3`)** | **25.0% → 66.7%** | **14 → 7** | 3 → 3 | – | – | **55.8% → 82.5%** | **1 → 6 of 12** |
+| Improvised pans, every frame | 0% → 0% | 19 → 19 | 6 → 6 | – | – | 82.5% → 85.8% | 7 → 7 of 12 |
+| **Improvised pans, slow phone** | 0% → 0% | **30 → 23** | 6 → 5 | – | – | **62.5% → 82.5%** | **4 → 6 of 12** |
+
+Labels of confirmed items changed once in 12 pans, before and after. On these sets the label rule (a label needs two sightings to lead) already kept labels steady, and the new hysteresis changed no number.
+
+What this shows:
+- **A slow phone now counts like a fast one.** On Full Kit pans, reading every 3rd frame gives the same exact counts and the same items missed as reading every frame (66.7%, 7), where it gave 25.0% and 14 before. Two changes do this:
+  - the tracker's reach grows with the time between frames;
+  - an item must be seen over a quarter of a second, not for 3 frames.
+- **The same table gives the same count more often.** On a slow phone, 82.5% of replayed runs agree with their clip's most common count, against 55.8% and 62.5% before. The colour cue (P8-127) added 6 to 7 points of that.
+- **The target of 9 runs in 10 on every pan clip is not met.** 6 to 8 of each set's 12 clips reach it. The rest are clips where the detector itself finds an item in some runs and not in others: a classroom set and the next model (Task 4) are the way forward there.
+- **Household recall is the detector's limit.** Of the 928 household items missed, 814 (88%) had no box at all from the model, and 596 (64%) were under 1% of the image (`eval-scan.ts --detail`). Only 85 had a box too weak to count.
+  - Lower confirm scores for forks, knives, potted plants and bowls recover a few of those 85.
+  - Tiles and the mirrored frame recover more.
+  - Only a better model recovers the 814.
+- **Scan once trades precision for recall.** With the mirrored frame, Scan once counts 3 more household stills in 100 exactly right and finds 35 more items, at 4 points of precision. Since a group checks a Scan once list and fixes it with − / +, that trade was kept, for Scan once only.
+
+The e2e suite gained `a fast pan over three identical beakers counts three`: the fake camera sweeps a row of three beakers at about 400 px/s, so one or two are in view at a time, and the Finder must count 3 and stay at 3.
+
+**Still to do:** the same harness on our own classroom photos and pans ([protocol](../ml/CLASSROOM-PHOTO-PROTOCOL.md), Task 4), on a real low-end and mid-range phone.
+
 ## 3. Computer vision evaluation
 
 ### 3.1 Protocol

@@ -130,8 +130,11 @@ yolo export model=runs/detect/train/weights/best.pt format=onnx imgsz=320 \
 
 Since P8-90 confirmation is per **tracked item**, not per class (`detection/tracker.ts`):
 - An item is **confirmed** once its box scores at or above its class's `confirmScore` in `need` of its last `window` frames. By default that is 0.5 in 3 of 5 (`detection/thresholds.json`).
+- **The rule is timed, not counted (P8-129):** an item must be seen over about a quarter of a second. On a phone that reads one frame in three, that is 2 frames, not 3, so a slow phone confirms as soon as a fast one. The clock is when the frame was taken, not when its result came back.
+- A frame **blurred by motion** neither confirms nor misses anything (P8-130).
 - Look-alikes (cup, beaker, bottle, flask, vase) start only from a score of 0.40.
-- Hazards (`bleach_bottle` and every `forbidden` class) need only 0.30 in 2 of 5, so a hazard is never missed.
+- Hazards (`bleach_bottle` and every `forbidden` class) are counted from their **first** sighting at 0.20, before they are confirmed, so a weak bleach box already fails a lesson's "no bleach" check (P8-135). Neither bundled model has a bleach class today: the rule is ready for a model that does, and meanwhile a confirmed `bottle` asks the group to check its label.
+- Forks, knives and potted plants confirm at 0.40 and bowls at 0.45, where the household stills showed precision allows it (P8-133).
 - In a lesson, an item the lesson does not need takes one more frame.
 - For lesson checks, an item counts as on the table while it was seen in the last 1.5 s.
 
@@ -141,10 +144,13 @@ This removes flicker in AR labels and false single-frame hits.
 
 Counts come from **tracked items**, one id per physical item:
 - A light SORT-style tracker matches boxes across frames by IoU, then by centre distance, within a family of look-alikes.
+- **Colour (P8-127).** Each box carries a 28-bin colour signature, read from the model's own 320 px input (`detection/appearance.ts`). A match by closeness alone must also look alike, and an item out of view is found again a little further away when it looks very alike, so a fast pan or a slow phone does not make the same cup a new item.
+- **Reach and pace.** The reach grows with the time between frames, because a slow phone's items jump further.
+- **Labels (P8-128)** change only when another label clearly leads, update after update.
 - The camera's pan is the median shift of the matched items. An item that leaves the view keeps its place on the table for 10 s and gets its old id back when the camera returns.
 - So panning across a table adds new items but never counts the same cup twice.
 - An item first seen cut by the frame's edge needs two more frames to count.
-- **Known limit:** a slow phone and a fast pan can still count near-identical items twice ([TESTING §2.2](TESTING-AND-EVALUATION.md)). The scan asks the student to move the phone slowly, and − / + fixes a count.
+- **Known limit, narrowed:** a slow phone and a fast pan counted near-identical items twice. Since P8-127 to P8-129 a slow phone counts the Full Kit pans like a fast one ([TESTING §2.3](TESTING-AND-EVALUATION.md)). The scan still asks the student to move the phone slowly, and − / + fixes a count.
 
 Uses:
 - The Finder and the sandbox show the whole scan's count ("Cups × 3"), which the group can fix with − and +.
@@ -156,7 +162,10 @@ Uses:
 - Run in a worker so the UI never freezes.
 - Pause detection when the tab is hidden or the camera view is not active.
 - Lower the stride on fast devices and raise it on slow ones (auto-tune from measured inference time).
-- **Scan once** (tap-to-scan) for very slow devices: a two-second look that keeps what it found (B-162).
+- **Scan once** (tap-to-scan) for very slow devices: a two-second look that keeps what it found (B-162). Since P8-133 each of its frames also runs mirrored (test-time flip), which counted 3 more household stills in 100 exactly right, at 4 points of precision.
+- **Scan quality hints (P8-130, P8-131):** "Hold still", "More light, please", "Too bright: tilt away from the glare" and "Step back so everything fits".
+  - **Measured from** the variance of the Laplacian, the mean brightness, the share of dark and bright pixels, and the share of boxes cut by the edge, on the frame the model reads.
+  - **When they show:** a hint appears after about 0.8 s of the same problem and clears after 1.2 s without it (`detection/scanQuality.ts`).
 - **Tiles on fast devices** (Auto tier High): each frame also runs one tile of a 2×2 grid with 20% overlap, so small items are twice as large in the 320 px input. Boxes cut by a tile's inner edge are dropped. Low and Medium devices stay at 320 px with no tile.
 
 ### 4.4 Scan context and asking
@@ -167,7 +176,9 @@ A scan knows what it is for (`detection/scanContext.ts`):
 - **The Finder and the sandbox** take whichever label the models are surer of, and run the lab model on every frame on a High device.
 - **In a lesson,** the required materials are expected and listed first.
 
-An answer pins the item's label; in a lesson it is logged like a manual confirmation (`material_detected` with the question).
+An answer pins the item's label; in a lesson it is logged like a manual confirmation (`material_detected` with the question). With the mat or size card in view, a question the measured size settles (a 9 oz cup is not a 250 mL beaker) is answered by the size (P8-134).
+
+**Corrections are counted on the phone (P8-136).** Every "that's not right", − / +, remove and answered question adds a row to a local table: the label, the kind and when, never an image. Settings → Scan corrections shows what the camera got wrong most, with a CSV, so the team knows what to photograph first.
 
 ### 4.5 Size from the mat or the size card
 
@@ -300,6 +311,9 @@ Step 4 of the Paper Mode page (`features/paper/SetupRecognition.tsx`, `SetupEdit
 | White reference card + Lab/ΔE | Color reading (§5) |
 | Student confirmation for low-confidence cases | UI |
 | Precision/recall and count accuracy on **unseen** images and pans, per mode | Evaluation ([TESTING §2.2](TESTING-AND-EVALUATION.md)) |
+| Same table, same count: repeatability over jittered replays, slow and fast phones | Evaluation ([TESTING §2.3](TESTING-AND-EVALUATION.md)) |
+| Colour cue, timed rules, stable labels, quality hints | Detection (§4.1–4.3) |
+| Corrections counted per label on the phone | Detection (§4.4) |
 
 ## 8. Next steps for scanning
 

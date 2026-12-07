@@ -169,7 +169,7 @@ The scan gets a `ScanContext`: `{ mode: 'full_kit' | 'improvised' | 'sandbox', e
   - estimating the camera's shift by voting aliased on identical items in a row;
   - keeping the camera's motion over empty frames drifted at turnarounds.
 
-  An appearance cue is the next step. Until then, the app asks the student to move the phone slowly, and − / + fixes a count.
+  An appearance cue was the next step; it was built in [the detection accuracy plan](detection-accuracy.md) (P8-127), with a reach and confirm rule timed to the phone's pace. A slow phone now counts the Full Kit pans like a fast one (TESTING §2.3). The app still asks the student to move the phone slowly, and − / + fixes a count.
 - **Chrome's CPU throttling slows the page, probably not the detector's worker.** The emulated-phone figures therefore measure the page's responsiveness, and the real-phone figures stay in TESTING §2.1.
 
 ## 10. Phones stay responsive

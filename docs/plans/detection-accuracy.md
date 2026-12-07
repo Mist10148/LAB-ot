@@ -1,6 +1,6 @@
 # Plan: more accurate and more consistent detection
 
-**Status:** in progress (7 December 2026) · **Branch:** main · **Tasks:** P8-125 to P8-138
+**Status:** built 7 December 2026 · **Branch:** main · **Tasks:** P8-125 to P8-138
 
 > Related: [scan accuracy plan](scan-accuracy.md) · [COMPUTER-VISION](../COMPUTER-VISION.md) · [TESTING §2.2–2.3](../TESTING-AND-EVALUATION.md) · [PRIVACY-AND-SAFETY](../PRIVACY-AND-SAFETY.md) · [classroom photo protocol](../../ml/CLASSROOM-PHOTO-PROTOCOL.md)
 
@@ -161,6 +161,40 @@ Each gets a B-number and a regression test.
   - COMPUTER-VISION §4;
   - the scan accuracy plan's "next step";
   - PRIVACY-AND-SAFETY, FIL-REVIEW, PHASE-TASKS and BUGFIX-LOG.
+
+## Results (7 December 2026)
+
+The full table is in [TESTING §2.3](../TESTING-AND-EVALUATION.md). In short, on dataset sets (not classroom):
+- **A slow phone counts like a fast one.** On Full Kit pans at `--every=3`, exact counts went from 25.0% to 66.7% and items missed from 14 to 7: the same as reading every frame.
+- **The same table gives the same count more often.** On a slow phone, 82.5% of jittered replays agree with their clip's most common count, against 55.8% (Full Kit) and 62.5% (Improvised) before. 6 of 12 clips reach 9 runs in 10; the target of every clip is not met.
+- **Household recall** went from 12.7% to 13.5% (14.0% with tiles on fast phones, 15.1% with Scan once's mirrored frame). 88% of the misses have no box from the model at all: the next model, not the counting, is the way forward (Task 4).
+
+### Kept, and what each did (measured one at a time on the pans)
+
+| Change | Slow phone, Full Kit pans: exact, runs agreeing | Kept because |
+|---|---|---|
+| Reach grows with the time between frames | 25.0% → 25.0%, 55.8% → 78.3% | Repeatability on slow phones, fewer extra items |
+| Confirm over 250 ms rather than 3 frames (gap averaged 50/50, rounded) | → 66.7%, 82.5% (with the rest) | A slow phone confirms an item it sees twice |
+| Colour cue (appearance) | 75.0% → 82.5% runs agreeing | Consistency, one fewer extra item |
+| Pan from overlapping matches first | neutral to slightly better | Removes a failure mode (one far match jumping the pan) |
+| Label hysteresis | no change (labels were already steady) | Guards against flicker at no cost |
+| Household confirm 0.40 for forks, knives, potted plants; 0.45 for bowls | stills: missed 919 → 909, precision −0.6 | Precision allowed it there |
+| Mirrored frame for Scan once | stills: exact 11% → 14%, precision −4 | A Scan once list is checked by the group |
+
+### Dropped, by the numbers
+
+- **Constant-velocity pan prediction:** worse everywhere (Full Kit pans every frame 66.7% → 58.3%, slow phone 8 extra items instead of 3).
+- **Look-alike shape prior** (height over width: cup 0.77, beaker 1.36, bottle 3.2, flask 1.65): Full Kit pans 66.7% → 58.3% and beaker recall 96.9% → 93.8%. ChemEq25's beakers are photographed at many angles, so their boxes do not keep one shape. It stays in the code switched off (`shape` option, `shapeFit`), to try again on the classroom set.
+- **A lower confirm score for every household class:** 0.45 cost 2.9 points of precision, 0.40 cost 6.1, for 1.2 and 2.3 points of recall.
+- **A confirm time of 150 ms:** best exact counts on a slow phone (50% before the gap fix), but worse Improvised repeatability (70.8%).
+- **Matching thresholds for colour** (similarity 0.5 or 0.7, re-find reach 1 or 2): no better than 0.6 and 1.5.
+
+### What building it taught us
+
+- **The slow phone's problem was distance, not counting.** Items jump three times further between the frames a slow phone reads, so the old reach, set for a fast phone, made a new item of an old one. A reach that grows with the time between frames fixed most of it; the timed confirm rule fixed the rest.
+- **The frame gap must be learnt quickly.** A slow moving average of the gap kept a slow phone on the fast rule for its first seconds. Halving old and new, and rounding, made the rule follow the phone within a few frames.
+- **Colour helps most when the camera moves.** On stills it changes nothing, as expected; on slow-phone pans it adds 6 to 7 points of agreement.
+- **Most household misses are the model's.** 88% of missed household items got no box at all. No counting rule can fix that, so Task 4 gathers data and trains.
 
 ## Tasks
 
