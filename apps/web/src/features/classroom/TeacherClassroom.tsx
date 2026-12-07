@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { LogOut, Plus, Target, Trash2 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -7,7 +8,7 @@ import { Card } from '@/components/ui/card'
 import { Segmented } from '@/components/ui/segmented'
 import { isBundledLesson, lessons, tr } from '@/content'
 import type { Mode } from '@/content/types'
-import { signOut, teacherSignIn, teacherSignUp, useAuth } from '@/lib/auth'
+import { LEARNER_ACCOUNT, signOut, teacherSignIn, teacherSignUp, useAuth } from '@/lib/auth'
 import { useSettings, type HintLevel } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 import { LANGUAGE_NAMES } from '@/i18n'
@@ -51,7 +52,7 @@ function AuthCard() {
         ? await teacherSignIn(email, password)
         : await teacherSignUp(email, password, name)
     setBusy(false)
-    if (!r.ok) setMsg(r.message)
+    if (!r.ok) setMsg(r.message === LEARNER_ACCOUNT ? t('teacherx.learnerAccount') : r.message)
     else if (mode === 'up' && !useAuth.getState().userId) setMsg(t('teacherx.checkEmail'))
   }
 
@@ -377,6 +378,16 @@ export function TeacherClassroom({
     }
   }, [classId, role])
 
+  // A learner's own account is signed in on this phone: the Teacher page is not for it.
+  if (role === 'learner')
+    return (
+      <Card className="mx-auto max-w-md space-y-2">
+        <p className="text-sm">{t('teacherx.learnerSignedIn')}</p>
+        <Link to="/settings#account" className="text-sm font-semibold text-accent-ink underline">
+          {t('account.title')}
+        </Link>
+      </Card>
+    )
   if (role !== 'teacher') return <AuthCard />
 
   async function addClass(e: React.FormEvent) {
