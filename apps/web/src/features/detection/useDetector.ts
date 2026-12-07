@@ -1,10 +1,15 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
-import { FrameConfirmer } from './confirm'
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { materialsFile } from '@/content'
+import { autoTier, readDevice, type Tier } from '@/lib/graphics'
 import type { Detection } from './decode'
 import type { WorkerIn, WorkerOut } from './detector.worker'
-import { mergeDetections } from './merge'
-import { LabHistory } from './labSampling'
+import { fuse } from './fusion'
+import { shouldRunLab } from './labSampling'
 import { detectorModelUrls } from './modelUrl'
+import { labEveryFrame, trackerOptions, type ScanContext } from './scanContext'
+import { Thresholds } from './thresholds'
+import { mergeTile, TILE_COUNT, tilesFit } from './tiles'
+import { Tracker, type Track } from './tracker'
 
 /** The model files to load: both bundled models (hashed URLs), or a single override (B-148). */
 const MODEL_URLS = detectorModelUrls(
@@ -20,6 +25,9 @@ export type DetectorStatus = 'idle' | 'loading' | 'ready' | 'error'
 /** A detector result older than this is too stale to prove something is absent. */
 export const FRESH_MS = 3000
 
+/** How long "Scan once" looks for, ms (B-162: tap-to-scan for slow phones). */
+export const SCAN_ONCE_MS = 2000
+
 interface LabelsFile {
   labels: string[]
   imgsz: number
@@ -32,6 +40,16 @@ export interface DetectorHealth {
   labels: ReadonlySet<string>
 }
 
+/** A tracked item as the camera view draws it: its box, its label and its state. */
+export interface TrackedDetection extends Detection {
+  /** The tracker's id for this item. */
+  id: number
+  /** Seen in enough frames to count. */
+  confirmed: boolean
+  /** Two look-alike labels it could be: the view asks the student. */
+  ask: [string, string] | null
+}
+
 export function sameCounts(
   a: ReadonlyMap<string, number>,
   b: ReadonlyMap<string, number>,
@@ -41,23 +59,51 @@ export function sameCounts(
   return true
 }
 
+/** Per-class thresholds, with every `forbidden` class of materials.json as a hazard. */
+const HAZARDS = new Set(materialsFile.forbidden.map((f) => f.detectClass))
+export const THRESHOLDS = new Thresholds(undefined, undefined, HAZARDS)
+
+let tier: Tier | null = null
+/** The device's Auto tier (memory and cores; WebGL does not matter for detection). */
+const deviceTier = () => (tier ??= autoTier(readDevice(true)))
+
+const toView = (t: Track): TrackedDetection => ({
+  ...t.box,
+  score: t.meanScore,
+  classId: -1,
+  label: t.label,
+  id: t.id,
+  confirmed: t.confirmed,
+  ask: t.ask,
+})
+
+const IMPROVISED: ScanContext = { mode: 'improvised' }
+
 /**
- * Runs detection on a <video> element. The interval auto-tunes to the measured
- * inference time (P2-09): slow phones run less often instead of freezing.
- * State only changes when something visible changes, so pages don't re-render
- * on every frame for nothing.
+ * Runs detection on a <video> element (docs/plans/scan-accuracy.md). Each frame's boxes
+ * go through per-class thresholds and cross-model fusion into a tracker, so every item
+ * keeps one id and is counted once:
+ * - `confirmed`: what is on the table now (lesson checks);
+ * - `tally`: everything confirmed since the last reset (the Finder's and sandbox's scan);
+ * - `detections`: the tracked items in view, with "beaker or cup?" questions.
+ * The interval auto-tunes to the measured inference time (P2-09): slow phones run less
+ * often instead of freezing. State only changes when something visible changes.
  */
-export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
+export function useDetector(
+  videoRef: RefObject<HTMLVideoElement | null>,
+  context: ScanContext = IMPROVISED,
+) {
   const workerRef = useRef<Worker | null>(null)
   const loadRef = useRef<Promise<void> | null>(null)
-  const confirmer = useRef(new FrameConfirmer())
-  const labHistory = useRef(new LabHistory())
   const labLabels = useRef<ReadonlySet<string>>(new Set())
   const loopGen = useRef(0)
   const runningRef = useRef(false)
   const busyRef = useRef(false)
   const readyRef = useRef(false)
   const lastResultAt = useRef(0)
+  const lastLabAt = useRef(0)
+  const lastLabMs = useRef<number | null>(null)
+  const tileTurn = useRef(0)
   const labelsRef = useRef<ReadonlySet<string>>(new Set())
   const seq = useRef(0)
   /** Frames sent at or before this id belong to an earlier step or scan: ignore them. */
@@ -66,12 +112,47 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
   const disposed = useRef(false)
   const [status, setStatus] = useState<DetectorStatus>('idle')
   const [backend, setBackend] = useState<string | null>(null)
-  const [detections, setDetections] = useState<Detection[]>([])
+  const [detections, setDetections] = useState<TrackedDetection[]>([])
   const [confirmed, setConfirmed] = useState<Map<string, number>>(new Map())
+  const [tally, setTally] = useState<Map<string, number>>(new Map())
   const [frameSize, setFrameSize] = useState({ width: 0, height: 0 })
   const [ms, setMs] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const msRef = useRef(200)
+
+  // One tracker per scan context: a new mode or lesson starts from nothing.
+  const ctxKey = `${context.mode}|${context.expected?.join(',') ?? ''}`
+  const contextRef = useRef(context)
+  contextRef.current = context
+  const tracker = useMemo(
+    () =>
+      new Tracker(
+        trackerOptions(
+          contextRef.current,
+          materialsFile.materials,
+          (l) => THRESHOLDS.rule(l),
+          HAZARDS,
+        ),
+      ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the key is the context
+    [ctxKey],
+  )
+  const trackerRef = useRef(tracker)
+  trackerRef.current = tracker
+
+  /** Pushes the tracker's state into React, only where something changed. */
+  const publish = useCallback((now: number) => {
+    const t = trackerRef.current
+    const view = t
+      .all()
+      .filter((x) => x.visible && !x.dropped)
+      .map(toView)
+    setDetections((prev) => (prev.length === 0 && view.length === 0 ? prev : view))
+    const live = t.live(now)
+    setConfirmed((prev) => (sameCounts(prev, live) ? prev : live))
+    const all = t.tally()
+    setTally((prev) => (sameCounts(prev, all) ? prev : all))
+  }, [])
 
   const teardown = useCallback(() => {
     workerRef.current?.terminate()
@@ -126,23 +207,25 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
             if (msg.failed || msg.id <= resetAt.current) return
             const now = performance.now()
             lastResultAt.current = now
-            labHistory.current.update(msg.labDetections, now, FRESH_MS)
-            const merged = mergeDetections([...msg.detections, ...labHistory.current.current()])
+            if (msg.labDetections) {
+              lastLabAt.current = now
+              if (msg.labMs !== undefined) lastLabMs.current = msg.labMs
+            }
             msRef.current = msg.ms
             const rounded = Math.round(msg.ms / 10) * 10
             setMs((prev) => (prev === rounded ? prev : rounded))
-            setDetections(merged)
             setFrameSize((prev) =>
               prev.width === msg.width && prev.height === msg.height
                 ? prev
                 : { width: msg.width, height: msg.height },
             )
-            confirmer.current.push(merged.filter((d) => !labLabels.current.has(d.label)))
-            const next = new Map([
-              ...confirmer.current.confirmed(),
-              ...labHistory.current.confirmed(),
-            ])
-            setConfirmed((prev) => (sameCounts(prev, next) ? prev : next))
+            // Thresholds per class, the tile's extra boxes, then one box per object.
+            let household = THRESHOLDS.filter(msg.detections)
+            if (msg.tileDetections)
+              household = mergeTile(household, THRESHOLDS.filter(msg.tileDetections))
+            const lab = msg.labDetections ? THRESHOLDS.filter(msg.labDetections) : []
+            trackerRef.current.update(fuse([...household, ...lab]), now)
+            publish(now)
           }
         }
         worker.onerror = (ev) => {
@@ -155,6 +238,8 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
           type: 'init',
           models,
           wasmPaths: new URL(`/ort/${__ORT_VERSION__}/`, location.href).href,
+          // Decode down to the lowest per-class threshold; each class's own applies after.
+          minScore: THRESHOLDS.floor(),
         }
         worker.postMessage(init)
       } catch (e) {
@@ -165,7 +250,7 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
     })()
     loadRef.current = p
     return p
-  }, [teardown])
+  }, [teardown, publish])
 
   const detectOnce = useCallback(async () => {
     const video = videoRef.current
@@ -175,7 +260,11 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
     busyRef.current = true
     try {
       const bitmap = await createImageBitmap(video)
-      const msg: WorkerIn = { type: 'detect', id: ++seq.current, bitmap }
+      const id = ++seq.current
+      const t = deviceTier()
+      const lab = labEveryFrame(contextRef.current, t, lastLabMs.current) || shouldRunLab(id)
+      const tile = tilesFit(t, msRef.current) ? tileTurn.current++ % TILE_COUNT : null
+      const msg: WorkerIn = { type: 'detect', id, bitmap, lab, tile }
       worker.postMessage(msg, [bitmap])
     } catch {
       busyRef.current = false
@@ -184,12 +273,20 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
 
   const reset = useCallback(() => {
     resetAt.current = seq.current
-    confirmer.current.reset()
-    labHistory.current.reset()
+    trackerRef.current.reset()
     lastResultAt.current = 0
+    lastLabAt.current = 0
     setConfirmed((prev) => (prev.size ? new Map() : prev))
+    setTally((prev) => (prev.size ? new Map() : prev))
     setDetections((prev) => (prev.length ? [] : prev))
   }, [])
+
+  // A new tracker (another mode or lesson) starts with nothing shown.
+  useEffect(() => {
+    setConfirmed((prev) => (prev.size ? new Map() : prev))
+    setTally((prev) => (prev.size ? new Map() : prev))
+    setDetections((prev) => (prev.length ? [] : prev))
+  }, [tracker])
 
   const start = useCallback(() => {
     if (runningRef.current) return
@@ -206,20 +303,34 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
     void loop()
   }, [detectOnce])
 
-  const stop = useCallback(() => {
-    runningRef.current = false
-    loopGen.current++
-    reset()
-  }, [reset])
+  /** Stops the loop; `{ keep: true }` leaves the scan's counts (Scan once), else they reset. */
+  const stop = useCallback(
+    (opts?: { keep?: boolean }) => {
+      runningRef.current = false
+      loopGen.current++
+      if (opts?.keep !== true) reset()
+    },
+    [reset],
+  )
+
+  /** The student answered "Is this a beaker or a cup?" (null: neither). */
+  const answer = useCallback(
+    (id: number, label: string | null) => {
+      trackerRef.current.answer(id, label)
+      publish(performance.now())
+    },
+    [publish],
+  )
 
   /** Snapshot for rule checks: is the detector trustworthy right now? */
   const health = useCallback(
     (): DetectorHealth => ({
       ready: readyRef.current && runningRef.current,
       fresh: lastResultAt.current > 0 && performance.now() - lastResultAt.current < FRESH_MS,
-      labels: labHistory.current.fresh(performance.now(), FRESH_MS)
-        ? labelsRef.current
-        : new Set([...labelsRef.current].filter((label) => !labLabels.current.has(label))),
+      labels:
+        lastLabAt.current > 0 && performance.now() - lastLabAt.current < FRESH_MS
+          ? labelsRef.current
+          : new Set([...labelsRef.current].filter((label) => !labLabels.current.has(label))),
     }),
     [],
   )
@@ -241,6 +352,7 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
     backend,
     detections,
     confirmed,
+    tally,
     frameSize,
     ms,
     error,
@@ -249,6 +361,9 @@ export function useDetector(videoRef: RefObject<HTMLVideoElement | null>) {
     stop,
     detectOnce,
     reset,
+    answer,
     health,
   }
 }
+
+export type Detector = ReturnType<typeof useDetector>
