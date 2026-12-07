@@ -454,6 +454,40 @@
     "interaction_view": "Tingin lang",
     "interactionHint": "Direkta: hilahin ang bote para ibuhos at ilipat ang tray. Mga button lang: ibuhos gamit ang mga button (pinakamainam kasama ang screen reader). Tingin lang: walang gumagalaw (para sa demo)."
   },
+  "account": {
+    "title": "Account",
+    "offerTitle": "I-save ang iyong progreso?",
+    "whatSaved": "Itinatago ng account ang sarili mong mga resulta sa lesson, puntos, medalya at quest sa server ng LAB-ot, para maibalik mo ang mga ito sa ibang phone o pagkatapos burahin ang laman ng phone na ito. Hindi mo ito kailangan: gumagana ang lahat kahit wala nito.",
+    "emailUse": "Ginagamit lang ang iyong email para maibalik ang iyong account. Hindi ito nakikita ng mga guro. Huwag gamitin ang buong pangalan mo.",
+    "under18": "Kung wala ka pang 18, magpatulong sa magulang, tagapag-alaga o guro sa paggawa ng account.",
+    "create": "Gumawa ng account",
+    "signIn": "Mag-sign in",
+    "notNow": "Mamaya na",
+    "email": "Email",
+    "password": "Password (hindi bababa sa 8 character)",
+    "displayName": "Display name (hindi kailangan)",
+    "displayNameHint": "Puwede ang palayaw. Huwag ang buong pangalan mo.",
+    "adopt": "I-save din ang progreso na nasa phone na ito ({{count}} na lesson)",
+    "createButton": "Gawin ang aking account",
+    "signInButton": "Mag-sign in at ibalik ang aking progreso",
+    "checkEmail": "Nagpadala kami ng link sa {{email}}. Buksan ito, saka bumalik dito para i-set ang iyong password.",
+    "setPassword": "I-set ang aking password",
+    "signedInAs": "Naka-sign in bilang {{email}}. Naka-save sa iyong account ang progreso mo.",
+    "syncNow": "I-save ngayon",
+    "synced": "Na-save na.",
+    "signOut": "Mag-sign out sa phone na ito",
+    "delete": "Burahin ang aking account",
+    "deleteConfirm": "Burahin ang iyong account? Mabubura ang lahat ng naka-save dito sa server, kasama ang mga lesson sa klase na ginawa gamit ang account na ito. Hindi na ito maibabalik.",
+    "alsoClearPhone": "Burahin din ang aking mga lesson sa phone na ito",
+    "deleteYes": "Oo, burahin",
+    "restored": "Maligayang pagbabalik! {{count}} na lesson ang bumalik sa phone na ito.",
+    "teacherHere": "Naka-sign in ka bilang guro. Para sa mga mag-aaral ang learner account.",
+    "err_offline": "Kailangan ng internet ang account. Subukan ulit kapag online ka na.",
+    "err_teacher-account": "Account ito ng guro. Mag-sign in sa Teacher page.",
+    "err_confirm-email": "Buksan muna ang link sa iyong email, saka i-set ang iyong password.",
+    "err_unsynced-class": "May gawain pa sa klase sa phone na ito na hindi pa na-upload. Mag-online muna para ma-upload ito, saka mag-sign in.",
+    "err_delete-403": "Learner account lang ang mabubura dito."
+  },
   "privacy": {
     "title": "Bago tayo magsimula",
     "body1": "Ginagamit ni LAB-ot ang camera para makita ang eksperimento ninyo. Nananatili sa phone na ito ang mga larawan.",
@@ -494,7 +528,8 @@
     "generic": "May nangyaring mali. Subukan ulit."
   },
   "common": {
-    "close": "Isara"
+    "close": "Isara",
+    "cancel": "Kanselahin"
   },
   "challenge": {
     "points": "LAB-ot points",
@@ -644,7 +679,9 @@
     "live": "Live",
     "loadError": "Hindi ma-load ang datos ng klase. Ipinapakita ang device na ito lang.",
     "aiLanguageAuto": "Kapareho ng app",
-    "grade": "Baitang {{n}}"
+    "grade": "Baitang {{n}}",
+    "learnerAccount": "Account ito ng mag-aaral, para sa sarili niyang progreso. Mag-sign in ang mga guro gamit ang account ng guro.",
+    "learnerSignedIn": "May naka-sign in na learner account sa phone na ito. Mag-sign out sa Settings para magamit ang Teacher page."
   },
   "kit": {
     "title": "Hamon ng Limitadong Kit",

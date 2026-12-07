@@ -454,6 +454,40 @@
     "interaction_view": "View only",
     "interactionHint": "Direct: drag bottles to pour and move the tray. Buttons only: pour with the buttons (best with a screen reader). View only: nothing moves (for demos)."
   },
+  "account": {
+    "title": "Account",
+    "offerTitle": "Save your progress?",
+    "whatSaved": "An account keeps your own lesson results, points, medals and quests on LAB-ot's server, so you can get them back on another phone or after clearing this one. You don't need one: everything works without it.",
+    "emailUse": "Your email is used only to get your account back. Teachers never see it. Don't use your full name.",
+    "under18": "If you're under 18, ask a parent, guardian or teacher to help you create an account.",
+    "create": "Create account",
+    "signIn": "Sign in",
+    "notNow": "Not now",
+    "email": "Email",
+    "password": "Password (at least 8 characters)",
+    "displayName": "Display name (optional)",
+    "displayNameHint": "A nickname is fine. Never your full name.",
+    "adopt": "Also save the progress already on this phone ({{count}} lessons)",
+    "createButton": "Create my account",
+    "signInButton": "Sign in and get my progress back",
+    "checkEmail": "We sent a link to {{email}}. Open it, then come back here and set your password.",
+    "setPassword": "Set my password",
+    "signedInAs": "Signed in as {{email}}. Your progress is saved to your account.",
+    "syncNow": "Save now",
+    "synced": "Saved.",
+    "signOut": "Sign out on this phone",
+    "delete": "Delete my account",
+    "deleteConfirm": "Delete your account? Everything saved to it on the server is deleted, including class lessons done with this account. This can't be undone.",
+    "alsoClearPhone": "Also clear my lessons from this phone",
+    "deleteYes": "Yes, delete it",
+    "restored": "Welcome back! {{count}} lessons came back to this phone.",
+    "teacherHere": "You're signed in as a teacher. Learner accounts are for students.",
+    "err_offline": "Accounts need an internet connection. Try again when you're online.",
+    "err_teacher-account": "This is a teacher account. Sign in on the Teacher page.",
+    "err_confirm-email": "Open the link in your email first, then set your password.",
+    "err_unsynced-class": "This phone still has class work waiting to upload. Go online so it can upload, then sign in.",
+    "err_delete-403": "Only a learner account can be deleted here."
+  },
   "privacy": {
     "title": "Before we start",
     "body1": "LAB-ot uses the camera to see your experiment. Pictures stay on this phone.",
@@ -494,7 +528,8 @@
     "generic": "Something went wrong. Please try again."
   },
   "common": {
-    "close": "Close"
+    "close": "Close",
+    "cancel": "Cancel"
   },
   "challenge": {
     "points": "LAB-ot points",
@@ -644,7 +679,9 @@
     "live": "Live",
     "loadError": "Couldn't load class data. Showing this device only.",
     "aiLanguageAuto": "Same as the app",
-    "grade": "Grade {{n}}"
+    "grade": "Grade {{n}}",
+    "learnerAccount": "This is a learner's account, for their own progress. Teachers sign in with a teacher account.",
+    "learnerSignedIn": "A learner account is signed in on this phone. Sign out in Settings to use the Teacher page."
   },
   "kit": {
     "title": "Limited Kit Challenge",
