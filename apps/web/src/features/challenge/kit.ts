@@ -11,7 +11,7 @@ import { makeEvent } from '@/features/assessment/events'
 import { findExperiments } from '@/features/finder/score'
 import { checkCombos } from '@/features/rules/hazards'
 import type { CatalogEntry, Hazard, HazardsFile, LStr, Material } from '@/content/types'
-import { db } from '@/lib/db'
+import { recordEvent } from '@/lib/db'
 import { rng } from './games'
 import { weekKey } from './quests'
 
@@ -183,7 +183,7 @@ export async function logKit(
   group: string,
 ) {
   try {
-    await db.events.add(
+    await recordEvent(
       makeEvent(`kit:${week}`, 'kit_challenge_solved', {
         week,
         correct,

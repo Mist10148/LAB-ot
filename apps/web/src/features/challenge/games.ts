@@ -3,7 +3,7 @@
  * A round is a few cards in a shuffled order; playing counts once per game per day.
  */
 import { makeEvent } from '@/features/assessment/events'
-import { db } from '@/lib/db'
+import { recordEvent } from '@/lib/db'
 
 export type GameId = 'safe-or-not' | 'colour-detective' | 'never-mix'
 export const GAMES: readonly GameId[] = ['safe-or-not', 'never-mix', 'colour-detective']
@@ -35,9 +35,8 @@ export function pickRound<T>(items: readonly T[], size: number, seed: number): T
 /** Record a finished round on this device (never uploaded). */
 export async function logGame(game: GameId, correct: number, total: number, group: string) {
   try {
-    await db.events.add(
-      makeEvent(`game:${game}`, 'minigame_played', { game, correct, total, group }),
-    )
+    // Queued like any event: a learner's account keeps it (P8-106); otherwise it stays here.
+    await recordEvent(makeEvent(`game:${game}`, 'minigame_played', { game, correct, total, group }))
   } catch (err) {
     console.error('Sinag: could not save the game', err)
   }

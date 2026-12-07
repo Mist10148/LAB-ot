@@ -14,7 +14,7 @@ import { bugHuntReducer, currentClue, initialBugHunt, isSolved } from '@/feature
 import { POINTS } from '@/features/challenge/progress'
 import { useChallenge } from '@/features/challenge/useChallenge'
 import { SunBurst } from '@/features/challenge/SunBurst'
-import { db } from '@/lib/db'
+import { recordEvent } from '@/lib/db'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 
@@ -30,16 +30,14 @@ function logLocal(
   extra = {},
 ) {
   // The group name keeps progress separate when several groups share one phone.
-  void db.events
-    .add(
-      makeEvent(`challenge:${lessonId}:${challengeId}`, type, {
-        lessonId,
-        challengeId,
-        group,
-        ...extra,
-      }),
-    )
-    .catch((err: unknown) => console.error('Sinag: could not save bug hunt', err))
+  void recordEvent(
+    makeEvent(`challenge:${lessonId}:${challengeId}`, type, {
+      lessonId,
+      challengeId,
+      group,
+      ...extra,
+    }),
+  ).catch((err: unknown) => console.error('Sinag: could not save bug hunt', err))
 }
 
 /** Fix-the-broken-setup challenge (P7-12). A new hunt always starts from a fresh state. */

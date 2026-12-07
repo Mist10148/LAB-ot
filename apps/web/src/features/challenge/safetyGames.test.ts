@@ -86,7 +86,7 @@ describe('Limited Kit Challenge', () => {
     }
   })
 
-  it('pays points once per week and is saved on the device only', async () => {
+  it('pays points once per week, saved on the device and queued only for a learner account', async () => {
     const a = loose('kit:2026-11-30', 'kit_challenge_solved', { week: '2026-11-30' })
     const b = loose('kit:2026-11-30', 'kit_challenge_solved', { week: '2026-11-30' }, NOW + DAY)
     expect(pointsKey(a)).toBe(pointsKey(b))
@@ -97,7 +97,11 @@ describe('Limited Kit Challenge', () => {
       type: 'kit_challenge_solved',
       payload: { hazardSpotted: true },
     })
-    expect(await db.outbox.count()).toBe(0)
+    // Queued like any event (P8-106), with no owner: without a learner account it never
+    // uploads (a group's sync sends only its class's lessons).
+    const queued = await db.outbox.toArray()
+    expect(queued).toHaveLength(1)
+    expect(queued[0].owner ?? null).toBeNull()
   })
 })
 
