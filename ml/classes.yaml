@@ -1,0 +1,53 @@
+# One class list for the fine-tuned detector (docs/plans/detection-data.md §1). The order is
+# the class id. ml/data.yaml is written from it (python ml/data/make_data_yaml.py), and
+# ml/tests/test_classes.py checks that every class means something to the app: a material's
+# detectClasses in lessons/materials.json, a hazard, or a lab model label.
+lab:
+  - lab_beaker
+  - lab_buchner_funnel
+  - lab_burette_stands
+  - lab_calorimeter
+  - lab_conical_flask
+  - lab_funnel
+  - lab_glass_rod
+  - lab_measuring_cylinder
+  - lab_mechanical_balance_scale
+  - lab_nessler_reagent_bottle
+  - lab_pipette
+  - lab_porcelain_mortar_pestle
+  - lab_precision_weight_scale
+  - lab_reagent_bottle
+  - lab_round_bottom_flask_borosilicate_glass_1_neck
+  - lab_round_bottom_flask_borosilicate_glass_2_neck
+  - lab_round_bottom_flask_borosilicate_glass_3_neck
+  - lab_separating_funnel
+  - lab_spirit_lamp
+  - lab_testtube_holder
+  - lab_test_tube
+  - lab_volumetric_flask
+  - lab_volumetric_pipet
+  - lab_wash_bottle
+  - lab_weighing_bottle
+household:
+  - cup
+  - bottle
+  - wine glass
+  - bowl
+  - spoon
+  - fork
+  - knife
+  - scissors
+  - orange
+  - apple
+  - banana
+  - cell phone
+  - clock
+  - potted plant
+  - broccoli
+  - carrot
+new:
+  - jar
+  - calamansi
+  - bleach_bottle
+  - baking_soda
+  - reference_card

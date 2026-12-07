@@ -7,7 +7,7 @@
       "name": { "en": "Clear cup or glass", "fil": "Malinaw na baso" },
       "category": "container",
       "icon": "🥤",
-      "detectClasses": ["cup", "wine glass", "beaker", "cup_clear", "lab_beaker"],
+      "detectClasses": ["cup", "wine glass", "beaker", "cup_clear", "lab_beaker", "jar"],
       "roleLabel": { "en": "beaker", "fil": "beaker" },
       "substitutes": [
         { "id": "bottle", "quality": 0.8 },

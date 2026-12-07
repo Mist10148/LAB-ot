@@ -1,0 +1,53 @@
+# Dataset labels -> our classes (classes.yaml). A label not listed is dropped. Images whose
+# labels include a person are dropped whole (see `people`), so no face is ever trained on.
+people: [person, Person, Human face, Man, Woman, Boy, Girl, Human head, Human body]
+chemeq25:
+  # ChemEq25 names (as in its data.yaml) -> lab_ + lowercase with underscores; done in code.
+  _rule: lab_prefix
+openimages:
+  Bottle: bottle
+  Mug: cup
+  Coffee cup: cup
+  Measuring cup: cup
+  Beaker: lab_beaker
+  Bowl: bowl
+  Spoon: spoon
+  Fork: fork
+  Kitchen knife: knife
+  Wine glass: wine glass
+  Lemon: calamansi
+  Orange: orange
+  Apple: apple
+  Banana: banana
+  Scissors: scissors
+  Mobile phone: cell phone
+  Clock: clock
+  Houseplant: potted plant
+  Broccoli: broccoli
+  Carrot: carrot
+coco:
+  cup: cup
+  bottle: bottle
+  wine glass: wine glass
+  bowl: bowl
+  spoon: spoon
+  fork: fork
+  knife: knife
+  scissors: scissors
+  orange: orange
+  apple: apple
+  banana: banana
+  cell phone: cell phone
+  clock: clock
+  potted plant: potted plant
+  broccoli: broccoli
+  carrot: carrot
+synthetic:
+  cup: cup
+  beaker: lab_beaker
+  flask: lab_conical_flask
+  bottle: bottle
+  jar: jar
+  spoon: spoon
+  testTube: lab_test_tube
+  dropper: lab_pipette
