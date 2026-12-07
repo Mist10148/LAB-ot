@@ -16,6 +16,7 @@
 import type { Fused } from './fusion.ts'
 import { iouBox, topLabels } from './fusion.ts'
 import type { ClassRule } from './thresholds.ts'
+import { blend, similarity } from './appearance.ts'
 
 export interface Box {
   x1: number
@@ -55,6 +56,12 @@ export interface Track {
   dropped?: boolean
   /** Seen so far only cut by the frame's edge: needs `EDGE_NEED` more frames to count. */
   cutOnly?: boolean
+  /** Times its shown label changed after it was confirmed (stable labels, P8-128). */
+  flips?: number
+  /** Its colour signature, a moving average of its boxes' (P8-127). */
+  app?: number[]
+  /** A label leading the shown one, and for how many updates in a row (P8-128). */
+  challenger?: { label: string; n: number }
 }
 
 export interface TrackerOptions {
@@ -76,6 +83,32 @@ export interface TrackerOptions {
   extraNeed: (label: string) => number
   /** Whether two labels are worth a question (they mean different things). */
   askable: (a: string, b: string) => boolean
+  /**
+   * Time-based timing (P8-129): an item must be seen over this long, ms, rather than for a
+   * fixed number of frames, so a phone that runs the detector three times less often
+   * confirms an item about as soon as a fast one. 0 keeps the frame rule.
+   */
+  confirmMs: number
+  /** Grow the matching reach with the time between frames (a slow phone's longer jumps). */
+  reachByTime: boolean
+  /** Predict where tracks are from the camera's last motion (constant velocity). */
+  panVelocity: boolean
+  /** Use the colour signature when matching (P8-127). */
+  appearance: boolean
+  /** A match by closeness alone needs at least this colour similarity. */
+  appMin: number
+  /** A track out of view is found again this much further away when it looks this alike. */
+  appStrong: number
+  lostReach: number
+  /** Estimate the camera's pan from overlapping matches first (B-178). */
+  panIouFirst: boolean
+  /**
+   * Stable labels (P8-128): a confirmed track's label changes only when another leads it
+   * by `labelMargin` for `switchAfter` updates in a row (hysteresis).
+   */
+  stableLabels: boolean
+  labelMargin: number
+  switchAfter: number
 }
 
 const DEFAULTS: TrackerOptions = {
@@ -88,7 +121,26 @@ const DEFAULTS: TrackerOptions = {
   weight: () => 1,
   extraNeed: () => 0,
   askable: () => true,
+  // Measured on the pan sets (detection-accuracy.md): reach by time helps a slow phone
+  // most; 250 ms balances exact counts against repeatability; velocity made it worse.
+  confirmMs: 250,
+  reachByTime: true,
+  panVelocity: false,
+  appearance: true,
+  appMin: 0.6,
+  appStrong: 0.85,
+  lostReach: 1.5,
+  panIouFirst: true,
+  stableLabels: true,
+  labelMargin: 0.1,
+  switchAfter: 2,
 }
+
+/** How fast a track's colour signature follows its new boxes (StrongSORT uses 0.1). */
+const APP_RATE = 0.2
+
+/** The frame gap the frame rules were tuned at (a fast phone), ms. */
+const NOMINAL_GAP_MS = 100
 
 /** A box this close to the frame's edge (share of its longer side) is cut by it. */
 const EDGE_SHARE = 0.01
@@ -116,6 +168,13 @@ export class Tracker {
   private tracks: Track[] = []
   private nextId = 1
   private pan = { x: 0, y: 0 }
+  /** The camera's last pan per ms, and the time of the last frame. */
+  private panRate = { x: 0, y: 0 }
+  private lastNow = -1
+  /** The frame being read is blurred (see `update`). */
+  private soft = false
+  /** Smoothed time between frames, ms. */
+  private gap = NOMINAL_GAP_MS
   readonly opts: TrackerOptions
 
   constructor(opts: Partial<TrackerOptions> = {}) {
@@ -126,6 +185,14 @@ export class Tracker {
   reset() {
     this.tracks = []
     this.pan = { x: 0, y: 0 }
+    this.panRate = { x: 0, y: 0 }
+    this.lastNow = -1
+    this.gap = NOMINAL_GAP_MS
+  }
+
+  /** The smoothed time between frames, ms. */
+  frameGap(): number {
+    return this.gap
   }
 
   /** Where a track is expected now: its last box moved by the pan since it was seen. */
@@ -139,48 +206,72 @@ export class Tracker {
    * more frames to count, until it is seen whole: a still photo of it still counts, but a
    * half-seen item at the edge of a panning camera does not become a second item.
    * `labRan` says whether the lab model ran on this frame (it may run every 3rd frame).
+   * A `soft` frame (blurred by motion, P8-130) moves the tracks but neither confirms nor
+   * misses anything: a blurred frame must not count items badly.
    */
   update(
     boxes: readonly Fused[],
     now: number,
     frame?: { width: number; height: number },
     labRan = true,
+    soft = false,
   ): Track[] {
+    this.soft = soft
     const o = this.opts
+    const dt = this.lastNow < 0 ? NOMINAL_GAP_MS : Math.max(1, now - this.lastNow)
+    if (this.lastNow >= 0) this.gap = this.gap * 0.5 + Math.min(2000, dt) * 0.5
+    this.lastNow = now
+    // Constant velocity: the camera keeps moving as it did on the last frame.
+    const ahead = o.panVelocity
+      ? { x: this.panRate.x * dt, y: this.panRate.y * dt }
+      : { x: 0, y: 0 }
+    const reachK = o.reachByTime ? Math.max(1, Math.sqrt(dt / NOMINAL_GAP_MS)) : 1
     const live = this.tracks.filter((t) => !t.dropped)
-    const pred = new Map(live.map((t) => [t, this.predicted(t)]))
+    const pred = new Map(live.map((t) => [t, shift(this.predicted(t), ahead.x, ahead.y)]))
     // Every possible pair in a family, best first: IoU, then closeness of centres.
-    const pairs: { t: Track; b: number; key: number }[] = []
+    const pairs: { t: Track; b: number; key: number; iou: boolean }[] = []
     boxes.forEach((d, b) => {
       for (const t of live) {
         if (t.family !== d.family) continue
         const p = pred.get(t)!
+        // Colour similarity (NaN when either has no signature: then it decides nothing).
+        const sim = o.appearance ? similarity(t.app, d.app) : NaN
+        const look = Number.isNaN(sim) ? 1 : sim
         const overlap = iouBox(p, d)
         if (overlap >= o.iou) {
-          pairs.push({ t, b, key: 1 + overlap })
+          pairs.push({ t, b, key: 1 + overlap * (0.5 + 0.5 * look), iou: true })
           continue
         }
+        // By closeness alone it must also look alike; out of view, alike enough reaches further.
+        if (!Number.isNaN(sim) && sim < o.appMin) continue
+        const far = !t.visible && !Number.isNaN(sim) && sim >= o.appStrong ? o.lostReach : 1
         const dist = Math.hypot(cx(p) - cx(d), cy(p) - cy(d))
-        const reach = o.centre * diag(p)
-        if (dist < reach) pairs.push({ t, b, key: 1 - dist / reach })
+        const reach = o.centre * diag(p) * reachK * far
+        if (dist < reach) pairs.push({ t, b, key: (1 - dist / reach) * look, iou: false })
       }
     })
     pairs.sort((a, b) => b.key - a.key)
     const usedT = new Set<Track>()
     const usedB = new Set<number>()
-    const matched: { t: Track; d: Fused }[] = []
+    const matched: { t: Track; d: Fused; iou: boolean }[] = []
     for (const p of pairs) {
       if (usedT.has(p.t) || usedB.has(p.b)) continue
       usedT.add(p.t)
       usedB.add(p.b)
-      matched.push({ t: p.t, d: boxes[p.b] })
+      matched.push({ t: p.t, d: boxes[p.b], iou: p.iou })
     }
-    // The camera's pan this frame: the median shift of the items that were in view.
-    const moved = matched.filter((m) => m.t.visible)
+    // The camera's pan this frame: the median shift of the items that were in view; from
+    // the overlapping matches when there are any, so one far match cannot jump it (B-178).
+    const inView = matched.filter((m) => m.t.visible)
+    const sure = o.panIouFirst ? inView.filter((m) => m.iou) : []
+    const moved = sure.length ? sure : inView
     if (moved.length) {
-      this.pan.x += median(moved.map((m) => cx(m.d) - cx(m.t.box)))
-      this.pan.y += median(moved.map((m) => cy(m.d) - cy(m.t.box)))
-    }
+      const sx = median(moved.map((m) => cx(m.d) - cx(m.t.box)))
+      const sy = median(moved.map((m) => cy(m.d) - cy(m.t.box)))
+      this.pan.x += sx
+      this.pan.y += sy
+      this.panRate = { x: sx / dt, y: sy / dt }
+    } else this.panRate = { x: 0, y: 0 }
     for (const t of live) {
       if (!usedT.has(t)) {
         if (t.visible) {
@@ -189,7 +280,7 @@ export class Tracker {
         }
         // An item the lab model has named may be one only it can see, and it did not run on
         // this frame (every 3rd frame on a slower phone): that frame is no miss (B-167).
-        if (labRan || !namedByLab(t)) this.push(t, false)
+        if (!soft && (labRan || !namedByLab(t))) this.push(t, false)
       }
     }
     const edge = frame ? EDGE_SHARE * Math.max(frame.width, frame.height) : -1
@@ -240,6 +331,7 @@ export class Tracker {
 
   private hit(t: Track, d: Fused, now: number) {
     t.box = { x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2 }
+    if (d.app) t.app = t.app ? blend(t.app, d.app, APP_RATE) : [...d.app]
     t.visible = true
     t.lastSeen = now
     t.panAtSeen = { ...this.pan }
@@ -251,11 +343,22 @@ export class Tracker {
     t.hits++
     t.best = Math.max(t.best, d.score)
     this.relabel(t)
+    if (this.soft) return
     const rule = this.opts.rule(t.label)
     // A weak box keeps the track alive but does not count toward confirming it.
     this.push(t, d.score >= rule.confirmScore)
-    const need = rule.need + this.opts.extraNeed(t.label) + (t.cutOnly ? EDGE_NEED : 0)
+    const need = this.need(rule.need) + this.opts.extraNeed(t.label) + (t.cutOnly ? EDGE_NEED : 0)
     if (!t.confirmed && t.history.filter(Boolean).length >= need) t.confirmed = true
+  }
+
+  /**
+   * Hits a track needs: the class's rule at a fast phone's pace; with `confirmMs`, as many
+   * frames as span that long at this phone's pace (at least 2, at most the rule's).
+   */
+  private need(rule: number): number {
+    const ms = this.opts.confirmMs
+    if (!ms) return rule
+    return Math.max(2, Math.min(rule, Math.round(ms / this.gap) + 1))
   }
 
   /**
@@ -269,7 +372,19 @@ export class Tracker {
     for (const [l, v] of Object.entries(t.votes))
       if (t.seen[l] >= Math.min(2, most)) means[l] = v / t.seen[l]
     const ranked = topLabels(means, this.opts.weight)
-    t.label = t.pinned ?? ranked[0]?.label ?? t.family
+    const was = t.label
+    let next = t.pinned ?? ranked[0]?.label ?? t.family
+    // Hysteresis: once confirmed, a new leader must lead clearly, update after update.
+    if (this.opts.stableLabels && t.confirmed && !t.pinned && was && next !== was) {
+      const cur = ranked.find((r) => r.label === was)
+      const lead = ranked[0]
+      const clear = !cur || lead.score >= cur.score * (1 + this.opts.labelMargin)
+      const n = clear && t.challenger?.label === next ? t.challenger.n + 1 : clear ? 1 : 0
+      t.challenger = n ? { label: next, n } : undefined
+      if (n < this.opts.switchAfter) next = was
+    } else t.challenger = undefined
+    if (t.confirmed && was && next !== was && !t.pinned) t.flips = (t.flips ?? 0) + 1
+    t.label = next
     t.ask = null
     if (t.pinned || ranked.length < 2) return
     const [a, b] = ranked
