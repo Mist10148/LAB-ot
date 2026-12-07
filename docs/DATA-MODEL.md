@@ -214,9 +214,14 @@ db.version(2).stores({
 db.version(3).stores({
   lessons: 'id, updatedAt',                    // custom lessons from the lesson builder
 })
+db.version(4).stores({
+  sessions:   'id, lessonId, status, updatedAt, classId', // sync picks one class's sessions by index
+  outbox:     'id, table, createdAt, sessionId',          // filled by an upgrade step for older rows
+  deadletter: 'id, table, createdAt, sessionId',
+})
 ```
 
-- **Settings** (language, theme, group name, hint level, privacy notice, and since v2 `graphics`, `benchView` and `arInteraction`) are small and read at start-up, so they live in `localStorage` (`sinag-settings`, persist version 2). `migrateSettings` fills the v2 defaults for older saves and still turns a saved Hiligaynon choice into Filipino.
+- **Settings** (language, theme, group name, hint level, privacy notice, and since v2 `graphics`, `benchView` and `arInteraction`, and since v3 `modelDetail` and `physics`) are small and read at start-up, so they live in `localStorage` (`sinag-settings`, persist version 3). `migrateSettings` fills the newer defaults for older saves and still turns a saved Hiligaynon choice into Filipino.
 - **Classroom data** (the class's assignments and goal snapshot) is cached in `localStorage` (`sinag-classroom`) so assigned lessons and the lantern work offline.
 - **Built-in lessons** are bundled into the app and precached by the service worker; they are not copied into Dexie.
 - **Challenge Mode** keeps no store of its own: points, medals and science days are computed from `sessions` and `events`. Bug-hunt events use the session id `challenge:<lesson>:<challenge>` and are never queued in `outbox`.
@@ -228,7 +233,7 @@ db.version(3).stores({
    - the `online` event fires,
    - the app regains focus, or
    - every 30 s while online.
-   The service worker adds **Background Sync** (P6-07): an upsert to `sessions` or `events` that fails for lack of network is queued (Workbox `BackgroundSyncPlugin`, queue `lab-ot-outbox`, kept 24 h) and replayed when the connection returns, even if the app was closed (Chromium's SyncManager; other browsers replay on the next start). The page's outbox keeps retrying as well; upserts on client UUIDs make a double upload harmless.
+   The service worker adds **Background Sync** (P6-07): an upsert to `sessions` or `events` that fails for lack of network is queued (Workbox `BackgroundSyncPlugin`, queue `lab-ot-outbox`, kept 60 minutes: `maxRetentionTime` in `vite.config.ts`) and replayed when the connection returns, even if the app was closed (Chromium's SyncManager; other browsers replay on the next start). The page's outbox keeps retrying as well; upserts on client UUIDs make a double upload harmless.
 3. Only a group that **joined a class** syncs, and only the rows of sessions started in that class (sync never creates an account). Each batch sends **session rows before their events**, and each item is **upserted** using its client UUID, so sending it twice does no harm.
 4. A session re-saved while an upload is in flight bumps its `rev`; the outbox row is deleted only if `rev` is unchanged, so an unsent update is never lost.
 5. If a batch fails, it is retried **session by session**, so one bad session (for example one whose assignment was deleted, which is retried without its `assignment_id`) can't block the others. A failing item is retried with exponential backoff (`nextAttemptAt`); after too many failures it moves to `deadletter`, which Settings shows with a **Retry** button.
