@@ -687,7 +687,14 @@
     "cornerHint": "Panatilihing kita sa camera ang apat na itim na parisukat sa sulok",
     "none": "Wala pang aralin na nangangailangan nito.",
     "open": "I-print ang banig na pang-reference",
-    "unknownLesson": "Walang reference mat ang araling iyon. Pumili ng aralin sa listahan."
+    "unknownLesson": "Walang reference mat ang araling iyon. Pumili ng aralin sa listahan.",
+    "cardOption": "Size card (sumusukat ng gamit sa scan)",
+    "cardTitle": "Size card",
+    "cardSubtitle": "Ilapag ito sa tabi ng mga gamit: ipapakita ng scan ang laki ng bawat isa sa milimetro.",
+    "cardHint": "Ilapag nang patag sa tabi ng mga gamit",
+    "cardStep1": "I-print sa 100% (aktuwal na laki): dapat 40 mm ang itim na parisukat.",
+    "cardStep2": "Gupitin ang card at ilapag nang patag sa mesa sa tabi ng mga gamit.",
+    "cardStep3": "I-scan ang mesa: makikita ang laki ng bawat gamit, at matutukoy ng app ang 100 mL at 250 mL na beaker."
   },
   "secondOpinion": {
     "prompt": "Hindi sigurado sa kulay? Ipasuri muli sa AI.",

@@ -4,8 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { Download, Printer } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { EmptyState, PageHeader } from '@/components/ui/page'
+import { PageHeader } from '@/components/ui/page'
 import { lessons, tr } from '@/content'
+import { sizeCardSvg } from '@/features/print/cardLayout'
 import { referenceMatSvg } from '@/features/print/referenceMat'
 import { PAPER_SHEET_PARAM } from '@/features/paper/lessons'
 import { flags } from '@/lib/flags'
@@ -13,8 +14,13 @@ import { useSettings } from '@/lib/settings'
 
 /** Select value for the Paper Mode setup sheet (lesson ids never start with "@"). */
 const SHEET_OPTION = '@lab-setup'
+/** Select value for the size card that scans measure items with (P8-93). */
+const CARD_OPTION = '@size-card'
 
-/** Printable colour reference mats (P2-12) and, behind the Paper Mode flag, the lab setup sheet (P7-02). */
+/**
+ * Printable colour reference mats (P2-12), the size card for measuring items in a scan
+ * (P8-93) and, behind the Paper Mode flag, the lab setup sheet (P7-02).
+ */
 export function PrintPage() {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
@@ -23,8 +29,9 @@ export function PrintPage() {
   const withGuide = lessons.filter((l) => l.colorGuide)
   // The URL is the source of truth, so back/forward and kit-guide links work.
   const isSheet = flags.paperMode && params.get('sheet') === PAPER_SHEET_PARAM
+  const isCard = !isSheet && params.get('card') === '1'
   const id = params.get('lesson') ?? withGuide[0]?.id ?? ''
-  const lesson = isSheet ? undefined : withGuide.find((l) => l.id === id)
+  const lesson = isSheet || isCard ? undefined : withGuide.find((l) => l.id === id)
 
   const matSvg = useMemo(() => {
     if (!lesson?.colorGuide) return ''
@@ -57,37 +64,46 @@ export function PrintPage() {
       live = false
     }
   }, [isSheet, t])
-  const svg = isSheet ? sheetSvg : matSvg
+  const cardSvg = useMemo(
+    () => (isCard ? sizeCardSvg(t('print.cardTitle'), t('print.cardHint')) : ''),
+    [isCard, t],
+  )
+  const svg = isSheet ? sheetSvg : isCard ? cardSvg : matSvg
 
   // A4 with no margins while this page is open: landscape mats, portrait setup sheet.
   useEffect(() => {
     const style = document.createElement('style')
     style.textContent = isSheet
       ? '@page { size: A4 portrait; margin: 0 } @media print { .print-sheet svg { width: 210mm; height: 297mm } }'
-      : '@page { size: A4 landscape; margin: 0 } @media print { .print-sheet svg { width: 297mm; height: 210mm } }'
+      : isCard
+        ? '@page { size: A4 portrait; margin: 15mm } @media print { .print-sheet svg { width: 85.6mm; height: 54mm } }'
+        : '@page { size: A4 landscape; margin: 0 } @media print { .print-sheet svg { width: 297mm; height: 210mm } }'
     document.head.appendChild(style)
     return () => style.remove()
-  }, [isSheet])
+  }, [isSheet, isCard])
 
   function download() {
     const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
     const a = Object.assign(document.createElement('a'), {
       href: url,
-      download: isSheet ? `lab-ot-${PAPER_SHEET_PARAM}.svg` : `lab-ot-${id}-reference-mat.svg`,
+      download: isSheet
+        ? `lab-ot-${PAPER_SHEET_PARAM}.svg`
+        : isCard
+          ? 'lab-ot-size-card.svg'
+          : `lab-ot-${id}-reference-mat.svg`,
     })
     a.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
-  if (!withGuide.length && !flags.paperMode)
-    return <EmptyState icon={<Printer className="size-10" />} title={t('print.none')} />
-
   return (
     <div className="space-y-6">
       <div className="no-print space-y-4">
         <PageHeader
-          title={t(isSheet ? 'paper.printTitle' : 'print.title')}
-          subtitle={t(isSheet ? 'paper.printSubtitle' : 'print.subtitle')}
+          title={t(isSheet ? 'paper.printTitle' : isCard ? 'print.cardTitle' : 'print.title')}
+          subtitle={t(
+            isSheet ? 'paper.printSubtitle' : isCard ? 'print.cardSubtitle' : 'print.subtitle',
+          )}
           actions={
             <>
               <Button size="sm" variant="outline" onClick={download} disabled={!svg}>
@@ -99,27 +115,31 @@ export function PrintPage() {
             </>
           }
         />
-        {withGuide.length + (flags.paperMode ? 1 : 0) > 1 && (
-          <select
-            className="min-h-12 rounded-xl border border-line bg-surface px-3"
-            value={isSheet ? SHEET_OPTION : id}
-            onChange={(e) => {
-              const v = e.target.value
-              setParams(v === SHEET_OPTION ? { sheet: PAPER_SHEET_PARAM } : { lesson: v }, {
-                replace: true,
-              })
-            }}
-            aria-label={t('teacherx.lesson')}
-          >
-            {withGuide.map((l) => (
-              <option key={l.id} value={l.id}>
-                {tr(l.title, locale)}
-              </option>
-            ))}
-            {flags.paperMode && <option value={SHEET_OPTION}>{t('paper.printOption')}</option>}
-          </select>
-        )}
-        {!isSheet && !lesson && params.get('lesson') && (
+        <select
+          className="min-h-12 rounded-xl border border-line bg-surface px-3"
+          value={isSheet ? SHEET_OPTION : isCard ? CARD_OPTION : id}
+          onChange={(e) => {
+            const v = e.target.value
+            setParams(
+              v === SHEET_OPTION
+                ? { sheet: PAPER_SHEET_PARAM }
+                : v === CARD_OPTION
+                  ? { card: '1' }
+                  : { lesson: v },
+              { replace: true },
+            )
+          }}
+          aria-label={t('teacherx.lesson')}
+        >
+          {withGuide.map((l) => (
+            <option key={l.id} value={l.id}>
+              {tr(l.title, locale)}
+            </option>
+          ))}
+          <option value={CARD_OPTION}>{t('print.cardOption')}</option>
+          {flags.paperMode && <option value={SHEET_OPTION}>{t('paper.printOption')}</option>}
+        </select>
+        {!isSheet && !isCard && !lesson && params.get('lesson') && (
           <p
             role="status"
             className="rounded-xl bg-sun-50 px-3 py-2 text-sm text-ink dark:bg-sun-950/40"
@@ -128,13 +148,17 @@ export function PrintPage() {
           </p>
         )}
         <ol className="list-decimal space-y-1 pl-5 text-sm text-ink-muted">
-          <li>{t(isSheet ? 'paper.printStep1' : 'print.step1')}</li>
-          <li>{t(isSheet ? 'paper.printStep2' : 'print.step2')}</li>
-          <li>{t(isSheet ? 'paper.printStep3' : 'print.step3')}</li>
+          {[1, 2, 3].map((n) => (
+            <li key={n}>
+              {t(
+                isSheet ? `paper.printStep${n}` : isCard ? `print.cardStep${n}` : `print.step${n}`,
+              )}
+            </li>
+          ))}
         </ol>
       </div>
       <Card className="print-sheet overflow-hidden bg-white p-2 print:border-0 print:p-0 print:shadow-none">
-        {/* Generated locally; all text is escaped in referenceMatSvg and setupSheetSvg. */}
+        {/* Generated locally; all text is escaped in referenceMatSvg, sizeCardSvg and setupSheetSvg. */}
         <div className="[&>svg]:h-auto [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />
       </Card>
     </div>
