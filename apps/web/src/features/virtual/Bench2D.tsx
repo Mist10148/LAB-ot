@@ -15,7 +15,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CATALOG, itemHeight, type ItemId } from '@/features/bench/catalog'
-import { mouthLow, spillRadius } from '@/features/bench/restPose'
+import { mouthLow, pivotOf, spillRadius } from '@/features/bench/restPose'
 import { PourDrag, type Target } from '@/features/bench/interaction'
 import { BALLOON_HEIGHT, layoutBench, type BenchLayout } from '@/features/bench/layout'
 import { liquidTable } from '@/features/bench/liquids'
@@ -589,7 +589,7 @@ function Vessel2D({
   const lean =
     turn !== undefined ? Math.sign(vessel.tipped?.dir.x || turn || 1) : Math.sign(pose?.dir.x || 1)
   const tilt = turn ?? (pose?.tilt ?? 0) * lean
-  const pivotX = turn !== undefined ? 0 : lean * spec.outer[0][0] * scale
+  const pivotX = turn !== undefined ? 0 : lean * pivotOf(vessel.item) * scale
   // Quirky: lifted so its lowest drawn point rests on the tray line (B-170).
   const lift = turn === undefined ? (pose?.lift ?? 0) * scale : 0
   const spill =

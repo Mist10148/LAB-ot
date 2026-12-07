@@ -21,7 +21,7 @@ import type { BenchBackend, Quality } from '@/lib/graphics'
 import { isTap as isTapPx, TAP_SLOP_PX } from '@/lib/gestures'
 import { CATALOG, itemHeight, type ItemId } from '@/features/bench/catalog'
 import { ORDER } from './three/materials3d'
-import { spillRadius } from '@/features/bench/restPose'
+import { pivotOf, spillRadius } from '@/features/bench/restPose'
 import { PourDrag, pourZone, type HeldPose, type Target } from '@/features/bench/interaction'
 import type { BenchLayout } from '@/features/bench/layout'
 import { liquidTable } from '@/features/bench/liquids'
@@ -296,7 +296,8 @@ function Vessel({
   const g = useRef<Group>(null)
   const lean = useRef<Group>(null)
   const inner = useRef<Group>(null)
-  const baseR = spec.outer[0][0]
+  // Its base edge (not `outer[0]`, the base centre on the axis, B-170).
+  const baseR = pivotOf(vessel.item)
   // Ease into place when the layout changes (a step brings different sources).
   useFrame((st, dt) => {
     if (!g.current) return

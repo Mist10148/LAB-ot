@@ -31,8 +31,22 @@ export const LIQUID_INSET = 0.6
 /** A spill's radius on the tray, mm: it grows with what spilled. */
 export const spillRadius = (ml: number) => 10 + Math.sqrt(Math.max(0, ml)) * 3
 
-/** The base edge a vessel turns about, mm from its axis. */
-export const pivotOf = (item: ItemId) => CATALOG[item].outer[0][0]
+const pivotCache = new Map<ItemId, number>()
+
+/**
+ * The base edge a vessel turns about, mm from its axis: the widest point of the outline
+ * on its lowest line. (`outer[0]` is the base centre, on the axis: turning about it, as the
+ * benches did, sank a lying vessel by its whole radius, B-170.)
+ */
+export function pivotOf(item: ItemId): number {
+  const hit = pivotCache.get(item)
+  if (hit !== undefined) return hit
+  const outer = CATALOG[item].outer
+  const y0 = Math.min(...outer.map((p) => p[1]))
+  const p = Math.max(...outer.filter((q) => q[1] <= y0 + 1e-6).map((q) => q[0]))
+  pivotCache.set(item, p)
+  return p
+}
 
 const drawnCache = new Map<ItemId, Pt[]>()
 
