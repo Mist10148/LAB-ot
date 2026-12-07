@@ -1,8 +1,9 @@
 # Filipino text waiting for team review
 
-Some new text was added with the **English text in the Filipino slot** as a placeholder.
-It is not machine-translated on purpose: a native speaker on the team writes the final
-Filipino (P1-04). Until then, Filipino users see these lines in English.
+Some new text was added with the **English text in the Filipino slot** as a placeholder,
+and newer text (rows marked "machine-drafted" or "drafted Filipino") has a first Filipino
+draft made by machine. Either way a native speaker on the team writes the final Filipino
+(P1-04). Until then, Filipino users see these lines in English or in the draft.
 
 When you translate a line, replace the placeholder and remove its row here.
 

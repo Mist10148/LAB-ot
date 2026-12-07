@@ -164,7 +164,7 @@ Levels follow the sun rising: **Spark** (0) → **Glow** (100) → **Beam** (300
 
 ### 7.4 Skill medals
 
-Seven medals, each with **Bronze** (1), **Silver** (3) and **Gold** (5) tiers, counted across **different** lessons (repeating one lesson five times does not give Gold):
+Seven medals (eight with Sandbox mode on: *Curious scientist* counts sandbox discoveries), each with **Bronze** (1), **Silver** (3) and **Gold** (5) tiers, counted across **different** lessons (repeating one lesson five times does not give Gold):
 
 | Medal | Counts |
 |-------|--------|
