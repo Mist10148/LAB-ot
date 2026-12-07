@@ -35,7 +35,7 @@ describe('tracker (P8-90)', () => {
     for (let i = 0; i < 4; i++) t.update([cupAt(100, 0)], (now += 100))
     const id = t.all()[0].id
     for (let i = 0; i < 5; i++) t.update([], (now += 100))
-    t.update([cupAt(100, 0)], (now += 100))
+    t.update([cupAt(100, 0)], now + 100)
     expect(t.all().filter((x) => !x.dropped)).toHaveLength(1)
     expect(t.all()[0].id).toBe(id)
     expect(t.tally().get('cup')).toBe(1)
@@ -129,7 +129,7 @@ describe('tracker (P8-90)', () => {
     let now = 0
     for (let i = 0; i < 3; i++) t.update([cupAt(100, 0)], (now += 100))
     expect(t.tally().size).toBe(0)
-    t.update([cupAt(100, 0)], (now += 100))
+    t.update([cupAt(100, 0)], now + 100)
     expect(t.tally().get('cup')).toBe(1)
   })
 })
