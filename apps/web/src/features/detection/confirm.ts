@@ -2,6 +2,9 @@
  * Multi-frame confirmation: a class counts as present only if it appears in at least
  * `need` of the last `window` processed frames. Counts use the median across the window.
  * Spec: docs/COMPUTER-VISION.md §4.1–4.2
+ *
+ * Kept as the evaluation baseline (scripts/eval-scan.ts); the app counts tracked items
+ * (tracker.ts) since P8-90.
  */
 import type { Detection } from './decode'
 
