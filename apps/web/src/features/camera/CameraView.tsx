@@ -5,6 +5,7 @@ import { Camera, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { materialsFile, tr } from '@/content'
 import type { Detection } from '@/features/detection/decode'
+import type { TrackedDetection } from '@/features/detection/useDetector'
 import { materialsForClass } from '@/features/finder/inventory'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
@@ -26,11 +27,12 @@ export function CameraView({
   className,
   otherModesHref,
   confirmedLabels,
+  sizes,
 }: {
   videoRef: RefObject<HTMLVideoElement | null>
   status: CameraStatus
   onStart: () => void
-  detections?: Detection[]
+  detections?: (Detection | TrackedDetection)[]
   frameSize?: { width: number; height: number }
   overlay?: ReactNode
   className?: string
@@ -38,6 +40,8 @@ export function CameraView({
   otherModesHref?: string
   /** Detector labels counted as really there (seen in most recent frames). Others are guesses. */
   confirmedLabels?: ReadonlySet<string>
+  /** Measured size per tracked item, e.g. "≈ 70 × 95 mm · 250 mL beaker" (P8-93). */
+  sizes?: ReadonlyMap<number, string>
 }) {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
@@ -101,10 +105,17 @@ export function CameraView({
             // A guess the detector has not confirmed yet is drawn dashed with a "?", so a
             // one-frame mistake (an earphone case read as a cup) is not shown as a fact.
             // Safety warnings are always drawn solid.
-            const guess = !forbidden && !!confirmedLabels && !confirmedLabels.has(d.label)
+            // A tracked item knows whether it is confirmed (P8-90); a plain box asks the list.
+            const tracked = 'id' in d ? d : null
+            const guess =
+              !forbidden &&
+              (tracked
+                ? !tracked.confirmed || !!tracked.ask
+                : !!confirmedLabels && !confirmedLabels.has(d.label))
+            const size = tracked ? sizes?.get(tracked.id) : undefined
             return (
               <div
-                key={i}
+                key={tracked ? `t${tracked.id}` : i}
                 data-guess={guess || undefined}
                 className={cn(
                   'absolute rounded-lg border-2',
@@ -131,6 +142,7 @@ export function CameraView({
                   {m?.icon} {name}
                   {guess ? '?' : ''}
                   {role && <span className="font-medium"> → {role}</span>}
+                  {size && <span className="font-medium"> {size}</span>}
                 </span>
               </div>
             )
