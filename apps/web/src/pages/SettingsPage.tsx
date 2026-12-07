@@ -1,10 +1,11 @@
-import { useId, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { flags } from '@/lib/flags'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
   Check,
   CloudUpload,
+  KeyRound,
   Monitor,
   Moon,
   MonitorCog,
@@ -30,6 +31,10 @@ import { useCapabilities, useWebgl } from '@/lib/capabilities'
 import { db } from '@/lib/db'
 import { useSettings, type HintLevel, type ThemePref } from '@/lib/settings'
 import { flushOutbox, retryDeadLetters, uploadableCount } from '@/lib/sync'
+import { isSupabaseConfigured } from '@/lib/supabase'
+
+// Optional learner accounts (P8-110): their code loads only when Settings shows them.
+const AccountPanel = lazy(() => import('@/features/account/AccountPanel'))
 import { cn } from '@/lib/utils'
 
 const GRADES = [4, 5, 6, 7, 8, 9, 10]
@@ -76,13 +81,15 @@ function Section({
   icon: Icon,
   title,
   children,
+  id,
 }: {
   icon: LucideIcon
   title: string
   children: ReactNode
+  id?: string
 }) {
   return (
-    <Card className="space-y-4">
+    <Card className="space-y-4" id={id}>
       <h2 className="flex items-center gap-2 font-bold">
         <span className="grid size-8 place-items-center rounded-xl bg-brand-50 text-accent-ink dark:bg-brand-950/60">
           <Icon className="size-4" aria-hidden />
@@ -205,6 +212,14 @@ export function SettingsPage() {
               </div>
             </div>
           </Section>
+
+          {isSupabaseConfigured && (
+            <Section icon={KeyRound} title={t('account.title')} id="account">
+              <Suspense fallback={null}>
+                <AccountPanel />
+              </Suspense>
+            </Section>
+          )}
 
           <Section icon={Palette} title={t('settings.theme')}>
             <Segmented
