@@ -8,6 +8,8 @@ import { backendLabel } from './backend'
 import { decodeNms, decodeRaw, letterbox, rgbaToChw, type Detection } from './decode'
 import { shouldRunLab } from './labSampling'
 import { fromTile, tileRect } from './tiles'
+import { signature } from './appearance'
+import { measureQuality, type FrameQuality } from './scanQuality'
 
 export type WorkerIn =
   | {
@@ -24,6 +26,8 @@ export type WorkerIn =
       lab?: boolean
       /** Also run the COCO model on this tile of a 2×2 grid (fast devices, P8-92). */
       tile?: number | null
+      /** When the frame was captured (performance.now()), echoed back (P8-129). */
+      at?: number
     }
 
 export type WorkerOut =
@@ -43,6 +47,10 @@ export type WorkerOut =
       width: number
       height: number
       failed?: boolean
+      /** When the frame was captured, as sent. */
+      at?: number
+      /** Sharpness and light of the frame (scanQuality.ts, P8-130). */
+      quality?: FrameQuality
     }
 
 let sessions: { session: ort.InferenceSession; labels: string[] }[] = []
@@ -88,6 +96,7 @@ async function infer(
   region: { x: number; y: number; w: number; h: number },
   models: typeof sessions,
   times?: number[],
+  look?: { quality?: FrameQuality },
 ): Promise<Detection[][]> {
   const lb = letterbox(region.w, region.h, size)
   const ctx = canvas!.getContext('2d', { willReadFrequently: true })!
@@ -110,6 +119,19 @@ async function infer(
         : decodeRaw(data, dims[1] - 4, dims[2], lb, labels, minScore),
     )
   }
+  if (look) {
+    // From the pixels the model just read: each box's colour signature (P8-127) and the
+    // frame's sharpness and light (P8-130). Nothing is kept or sent.
+    for (const list of results)
+      for (const d of list)
+        d.app = signature(pixels, size, {
+          x1: d.x1 * lb.r + lb.dx,
+          y1: d.y1 * lb.r + lb.dy,
+          x2: d.x2 * lb.r + lb.dx,
+          y2: d.y2 * lb.r + lb.dy,
+        })
+    look.quality = measureQuality(pixels, size, { x: lb.dx, y: lb.dy, w: lb.nw, h: lb.nh })
+  }
   return results
 }
 
@@ -129,11 +151,13 @@ async function detect(msg: Extract<WorkerIn, { type: 'detect' }>) {
     // The equipment model runs when asked, by default on every third frame.
     const runLab = sessions.length > 1 && (msg.lab ?? shouldRunLab(msg.id))
     const times: number[] = []
+    const look: { quality?: FrameQuality } = {}
     const [detections, lab] = await infer(
       bitmap,
       { x: 0, y: 0, w: width, h: height },
       sessions.slice(0, runLab ? 2 : 1),
       times,
+      look,
     )
     let tileDetections: Detection[] | undefined
     if (msg.tile != null) {
@@ -151,6 +175,8 @@ async function detect(msg: Extract<WorkerIn, { type: 'detect' }>) {
       labMs: runLab ? times[1] : undefined,
       width,
       height,
+      at: msg.at,
+      quality: look.quality,
     })
   } finally {
     bitmap.close()

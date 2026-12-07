@@ -10,6 +10,7 @@ import { labEveryFrame, trackerOptions, type ScanContext } from './scanContext'
 import { Thresholds } from './thresholds'
 import { mergeTile, TILE_COUNT, tilesFit } from './tiles'
 import { Tracker, type Track } from './tracker'
+import { QualityMonitor, type QualityHint } from './scanQuality'
 
 /** The model files to load: both bundled models (hashed URLs), or a single override (B-148). */
 const MODEL_URLS = detectorModelUrls(
@@ -79,6 +80,12 @@ const toView = (t: Track): TrackedDetection => ({
 
 const IMPROVISED: ScanContext = { mode: 'improvised' }
 
+/** Within 1% of the frame's longer side of an edge (as the tracker's edge rule). */
+const cutByEdge = (b: { x1: number; y1: number; x2: number; y2: number }, w: number, h: number) => {
+  const e = 0.01 * Math.max(w, h)
+  return b.x1 <= e || b.y1 <= e || b.x2 >= w - e || b.y2 >= h - e
+}
+
 /**
  * Runs detection on a <video> element (docs/plans/scan-accuracy.md). Each frame's boxes
  * go through per-class thresholds and cross-model fusion into a tracker, so every item
@@ -118,6 +125,9 @@ export function useDetector(
   const [frameSize, setFrameSize] = useState({ width: 0, height: 0 })
   const [ms, setMs] = useState(0)
   const [error, setError] = useState<string | null>(null)
+  /** "Hold still", "More light, please"… (P8-130), or null. */
+  const [hint, setHint] = useState<QualityHint | null>(null)
+  const qualityRef = useRef(new QualityMonitor())
   const msRef = useRef(200)
 
   // One tracker per scan context: a new mode or lesson starts from nothing.
@@ -205,8 +215,11 @@ export function useDetector(
           } else if (msg.type === 'result') {
             busyRef.current = false
             if (msg.failed || msg.id <= resetAt.current) return
-            const now = performance.now()
-            lastResultAt.current = now
+            const arrived = performance.now()
+            lastResultAt.current = arrived
+            // The tracker's clock is when the frame was taken, not when its result came
+            // back after a variable inference time (P8-129).
+            const now = msg.at ?? arrived
             if (msg.labDetections) {
               lastLabAt.current = now
               if (msg.labMs !== undefined) lastLabMs.current = msg.labMs
@@ -224,11 +237,19 @@ export function useDetector(
             if (msg.tileDetections)
               household = mergeTile(household, THRESHOLDS.filter(msg.tileDetections))
             const lab = msg.labDetections ? THRESHOLDS.filter(msg.labDetections) : []
+            const fused = fuse([...household, ...lab])
+            // Blur, light and items cut by the frame's edge (P8-130).
+            const cut = fused.filter((b) => cutByEdge(b, msg.width, msg.height)).length
+            const q = msg.quality
+              ? qualityRef.current.update(msg.quality, now, cut, fused.length)
+              : { blurred: false, hint: null }
+            setHint((prev) => (prev === q.hint ? prev : q.hint))
             trackerRef.current.update(
-              fuse([...household, ...lab]),
+              fused,
               now,
               { width: msg.width, height: msg.height },
               !!msg.labDetections,
+              q.blurred,
             )
             publish(now)
           }
@@ -264,12 +285,13 @@ export function useDetector(
     if (!video || !worker || !readyRef.current || busyRef.current || video.readyState < 2) return
     busyRef.current = true
     try {
+      const at = performance.now()
       const bitmap = await createImageBitmap(video)
       const id = ++seq.current
       const t = deviceTier()
       const lab = labEveryFrame(contextRef.current, t, lastLabMs.current) || shouldRunLab(id)
       const tile = tilesFit(t, msRef.current) ? tileTurn.current++ % TILE_COUNT : null
-      const msg: WorkerIn = { type: 'detect', id, bitmap, lab, tile }
+      const msg: WorkerIn = { type: 'detect', id, bitmap, lab, tile, at }
       worker.postMessage(msg, [bitmap])
     } catch {
       busyRef.current = false
@@ -279,6 +301,8 @@ export function useDetector(
   const reset = useCallback(() => {
     resetAt.current = seq.current
     trackerRef.current.reset()
+    qualityRef.current.reset()
+    setHint(null)
     lastResultAt.current = 0
     lastLabAt.current = 0
     setConfirmed((prev) => (prev.size ? new Map() : prev))
@@ -286,8 +310,10 @@ export function useDetector(
     setDetections((prev) => (prev.length ? [] : prev))
   }, [])
 
-  // A new tracker (another mode or lesson) starts with nothing shown.
+  // A new tracker (another mode or lesson) starts with nothing shown, and frames still in
+  // flight from the old context are not fed to it (B-179).
   useEffect(() => {
+    resetAt.current = seq.current
     setConfirmed((prev) => (prev.size ? new Map() : prev))
     setTally((prev) => (prev.size ? new Map() : prev))
     setDetections((prev) => (prev.length ? [] : prev))
@@ -368,6 +394,7 @@ export function useDetector(
     reset,
     answer,
     health,
+    hint,
   }
 }
 
