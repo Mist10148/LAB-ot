@@ -8,6 +8,7 @@
  */
 import { CATALOG, itemHeight, type ItemId, type ItemSpec, type Surface } from '../catalog'
 import { innerRadiusAt, levelForVolume, outerRadiusAt, rimY } from '../profile'
+import { combinedCom, tiltTippingAngle, type Shell } from '../tilt'
 
 /** Millimetres to metres. */
 export const MM = 0.001
@@ -213,14 +214,41 @@ export const baseRadius = (item: ItemId) =>
     ...CATALOG[item].outer.filter((p) => p[1] <= CATALOG[item].outer[0][1] + 1).map((p) => p[0]),
   )
 
+/** The empty item's shell: its mass (kg) and centre-of-mass height (mm), cached. */
+const shells = new Map<ItemId, Shell>()
+export function shellOf(item: ItemId): Shell {
+  let s = shells.get(item)
+  if (!s) {
+    const m = massProps(item, 0)
+    s = { kg: m.shellKg, y: m.comY / MM }
+    shells.set(item, s)
+  }
+  return s
+}
+
 /**
  * The tipping angle (degrees from upright): past it the centre of mass is over the base
- * edge and the item falls by itself. θc = atan(r_base / h_cm).
+ * edge and the item falls by itself. Upright it is θc = atan(r_base / h_cm); since §11 the
+ * liquid's level surface runs to the low side as the item leans, which brings θc down
+ * (`tilt.ts`). Liquids are water-dense.
  */
-export function tippingAngle(item: ItemId, volumeMl = 0, density = WATER_DENSITY): number {
-  const { comY } = massProps(item, volumeMl, density)
-  if (comY <= 0) return 90
-  return (Math.atan(baseRadius(item) / (comY / MM)) * 180) / Math.PI
+export function tippingAngle(item: ItemId, volumeMl = 0): number {
+  if (massProps(item, 0).comY <= 0) return 90
+  return tiltTippingAngle(item, shellOf(item), volumeMl, baseRadius(item))
+}
+
+/**
+ * Centre of mass (m, in the item's frame) of an item leaning by `tiltDeg`: on the axis
+ * upright, moved toward the low side as the liquid's surface stays level. `x` is along
+ * the item's own low side; the engines turn it into their local frame.
+ */
+export function leaningCom(
+  item: ItemId,
+  volumeMl: number,
+  tiltDeg: number,
+): { x: number; y: number } {
+  const c = combinedCom(item, shellOf(item), volumeMl, tiltDeg)
+  return { x: c.x * MM, y: c.y * MM }
 }
 
 /** A vessel counts as tipped once it has stayed past θc this long, s (plan §5). */
