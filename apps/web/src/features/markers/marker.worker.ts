@@ -10,6 +10,8 @@ export interface MarkerFrame {
   width: number
   height: number
   data: ArrayBuffer
+  /** Marker IDs to look for (default: the mat's). The scan adds the size card's (P8-93). */
+  ids?: number[]
 }
 export interface MarkerResult {
   id: number
@@ -19,13 +21,13 @@ export interface MarkerResult {
 const detector = createDetector()
 
 self.onmessage = (e: MessageEvent<MarkerFrame>) => {
-  const { id, width, height, data } = e.data
+  const { id, width, height, data, ids } = e.data
   let markers: MarkerResult['markers'] = []
   try {
     const found = findMarkers(
       detector,
       { width, height, data: new Uint8ClampedArray(data) },
-      MAT_IDS,
+      ids ? new Set(ids) : MAT_IDS,
     )
     markers = [...found].map(([mid, m]) => ({ id: mid, corners: m.corners }))
   } catch {
