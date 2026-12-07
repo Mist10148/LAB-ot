@@ -170,7 +170,7 @@ To develop a mobile AI lab assistant that enables students in resource-limited P
 ### 5.3 Design principles derived from users
 
 1. **One phone, many hands.** Hands-free voice, large touch targets, and screens readable from arm's length.
-2. **Never a dead end.** Every step has an alternative: an improvised material, a virtual one, or paper.
+2. **Never a dead end.** Every lesson has an alternative: an improvised material, a documented substitute in Improvised mode, or the whole lesson in Virtual mode (with Paper Mode where a lesson supports it). Virtual items never stand in for missing materials in a real setup.
 3. **Guide, don't tell.** Hints come before answers, so students still have to think.
 4. **Same structure every lesson.** Every experiment follows *Prepare → Predict → Do → Observe → Explain*, so students learn the routine.
 5. **Local first.** Local materials, local languages, local prices, and offline use.

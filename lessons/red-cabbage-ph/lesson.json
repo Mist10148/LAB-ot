@@ -229,8 +229,8 @@
           "id": "prep-liquids",
           "title": { "en": "Gather the test liquids", "fil": "Ihanda ang mga likido" },
           "instruction": {
-            "en": "Get calamansi juice, vinegar, water, baking soda solution (1 teaspoon in half a cup of water), and laundry soap solution (a pinch of powder or a rub of bar soap in half a cup of water). Missing one? Use a virtual one.",
-            "fil": "Kunin ang katas ng kalamansi, suka, tubig, baking soda, at sabon. Kulang? Gumamit ng virtual."
+            "en": "Get calamansi juice, vinegar, water, baking soda solution (1 teaspoon in half a cup of water), and laundry soap solution (a pinch of powder or a rub of bar soap in half a cup of water). Missing one? Find it, use a substitute the app offers in Improvised mode, or continue in Virtual mode.",
+            "fil": "Kunin ang katas ng kalamansi, suka, tubig, baking soda solution (1 kutsarita sa kalahating tasa ng tubig), at sabong panlaba solution (kaunting pulbos o kaunting kuskos ng bar soap sa kalahating tasa ng tubig). May kulang? Hanapin ito, gumamit ng pamalit na inaalok ng app sa Improvised mode, o magpatuloy sa Virtual mode."
           },
           "materials": ["acid1", "acid2", "neutral", "base1", "base2"],
           "safetyNotes": ["no-bleach"],
