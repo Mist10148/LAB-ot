@@ -20,6 +20,8 @@
  */
 import { CATALOG, itemHeight, type ItemId, type ItemSpec } from './catalog.ts'
 import { separate, type Footprint } from './footprints.ts'
+import { shellOf } from './physics/model.ts'
+import { keptWhenTipped } from './tilt.ts'
 
 /** Below this hit speed nothing happens (mm/s on the tray). */
 export const WOBBLE_MM_S = 500
@@ -118,28 +120,20 @@ export function knocksAt(
 
 // ---------------------------------------------------------------- spills
 
-/** Area share of a circle of radius 1 below the chord at height h (0–2) from its bottom. */
-function segmentShare(h: number): number {
-  const c = Math.max(0, Math.min(2, h))
-  return (Math.acos(1 - c) - (1 - c) * Math.sqrt(Math.max(0, 2 * c - c * c))) / Math.PI
-}
-
 /**
- * How much liquid a vessel still holds lying on its side: what sits below its mouth's
- * lowest point, as a share of the body's cross-section. A cup or beaker (mouth as wide as
- * the body) keeps nothing; a bottle with a narrow neck keeps about a quarter.
+ * mL a vessel of this item keeps when it tips over with `volumeMl` in it (§11 of the
+ * physics plan): it comes to rest on the edge of its outline's convex hull under its
+ * centre of mass, and keeps what lies below its rim's lowest point there. A cup (its wide
+ * mouth raised) and a beaker keep nothing, a bottle the quarter of its body below its
+ * neck, a conical flask (its narrow neck lowered) nothing. Quirky and Realistic use it.
  */
-export function retainedShare(spec: ItemSpec): number {
-  const body = Math.max(...spec.outer.map(([r]) => r))
-  const mouth = spec.outer[spec.outer.length - 1][0]
-  if (body <= 0) return 0
-  return segmentShare((body - mouth) / body)
+export function retainedMl(item: ItemId, volumeMl: number): number {
+  return keptWhenTipped(item, shellOf(item), volumeMl)
 }
 
-/** mL a vessel of this item keeps when it tips over with `volumeMl` in it. */
-export function retainedMl(item: ItemId, volumeMl: number): number {
-  const spec = CATALOG[item]
-  return Math.min(volumeMl, retainedShare(spec) * spec.capacityMl)
+/** Share of its capacity a vessel keeps when it tips over full. */
+export function retainedShare(spec: ItemSpec): number {
+  return spec.capacityMl > 0 ? retainedMl(spec.id, spec.capacityMl) / spec.capacityMl : 0
 }
 
 // ---------------------------------------------------------------- poses
