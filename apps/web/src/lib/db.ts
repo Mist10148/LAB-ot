@@ -67,6 +67,24 @@ export interface CustomLessonRecord {
   updatedAt: number
 }
 
+/**
+ * A correction of the scan (P8-136): which label the group fixed and how. Labels only: no
+ * image, box or frame, no names. Kept on this phone and never queued for sync; it tells
+ * the team which items to photograph and retrain first.
+ */
+export interface CorrectionRecord {
+  id?: number
+  at: number
+  source: 'finder' | 'lesson' | 'sandbox'
+  /** What was corrected: a removed or wrong item, a count one less or more, an answered
+   *  "beaker or cup?" question, or "Neither". */
+  kind: 'not_right' | 'remove' | 'minus' | 'plus' | 'ask' | 'neither'
+  /** The detector class or material the scan had. */
+  from: string
+  /** What the group chose instead (an answered question). */
+  to?: string
+}
+
 export const db = new Dexie('sinag-lab') as Dexie & {
   sessions: EntityTable<SessionRecord, 'id'>
   events: EntityTable<LabEvent, 'id'>
@@ -74,6 +92,8 @@ export const db = new Dexie('sinag-lab') as Dexie & {
   /** Outbox rows that failed too many times; kept for manual retry, never lost. */
   deadletter: EntityTable<OutboxItem, 'id'>
   lessons: EntityTable<CustomLessonRecord, 'id'>
+  /** The group's corrections of the scan, labels only, never synced (P8-136). */
+  corrections: EntityTable<CorrectionRecord, 'id'>
 }
 
 db.version(1).stores({
@@ -106,6 +126,11 @@ db.version(4)
     await tx.table<OutboxItem>('outbox').toCollection().modify(fill)
     await tx.table<OutboxItem>('deadletter').toCollection().modify(fill)
   })
+
+// v5: corrections of the scan, local only (P8-136).
+db.version(5).stores({
+  corrections: '++id, at, from',
+})
 
 /** Save an event locally and queue it for sync, atomically. */
 export async function recordEvent(event: LabEvent): Promise<void> {
