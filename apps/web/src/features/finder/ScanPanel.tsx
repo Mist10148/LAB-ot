@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Minus, Plus, ScanLine, Square, Timer, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -8,7 +8,7 @@ import { materialById, tr } from '@/content'
 import type { Locale } from '@/content/types'
 import { CameraView } from '@/features/camera/CameraView'
 import { AskChips } from '@/features/detection/AskChips'
-import { matchSize, measure } from '@/features/detection/size'
+import { matchSize, measure, settleBySize } from '@/features/detection/size'
 import { useTableScale } from '@/features/detection/useTableScale'
 import { useSettings } from '@/lib/settings'
 import { MaterialPicker } from './MaterialPicker'
@@ -40,6 +40,20 @@ export function ScanControls({ scan }: { scan: InventoryScan }) {
     }
     return out
   }, [tableScale, detector.detections, t])
+  // With the mat or size card in view, a look-alike question the size settles is answered
+  // by the size (a 9 oz cup is not a 250 mL beaker), before the group is asked (P8-134).
+  const settled = useRef(new Set<number>())
+  useEffect(() => {
+    if (!tableScale) return
+    for (const d of detector.detections) {
+      if (!d.ask || settled.current.has(d.id)) continue
+      const s = measure(d, tableScale)
+      const label = s ? settleBySize(d.ask, matchSize(s)?.id ?? null) : null
+      if (!label) continue
+      settled.current.add(d.id)
+      detector.answer(d.id, label)
+    }
+  }, [tableScale, detector])
   return (
     <>
       <CameraView

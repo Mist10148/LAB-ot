@@ -64,3 +64,23 @@ export function matchSize(
   }
   return best
 }
+
+/** The detector labels a known size stands for (P8-134). */
+const SIZE_LABELS: Readonly<Record<string, readonly string[]>> = {
+  cup9oz: ['cup'],
+  beaker100: ['lab_beaker'],
+  beaker250: ['lab_beaker'],
+  flask250: ['lab_conical_flask'],
+  bottle500: ['bottle', 'lab_reagent_bottle'],
+}
+
+/**
+ * Settles a look-alike question ("Is this a beaker or a cup?") from the item's measured
+ * size, when the printed mat or size card is in view: the asked label its size stands
+ * for, or null when the size does not tell them apart (the question stays).
+ */
+export function settleBySize(ask: readonly [string, string], sizeId: string | null): string | null {
+  if (!sizeId) return null
+  const fits = ask.filter((l) => SIZE_LABELS[sizeId]?.includes(l))
+  return fits.length === 1 ? fits[0] : null
+}

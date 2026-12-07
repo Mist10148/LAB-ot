@@ -1,6 +1,6 @@
 import { solveHomography } from '../markers/homography'
 import { CARD, cardMarkerCorners, sizeCardSvg } from '../print/cardLayout'
-import { matchSize, measure } from './size'
+import { matchSize, measure, settleBySize } from './size'
 
 describe('size from a printed marker (P8-93)', () => {
   // A camera looking straight down at 2 px per mm, the table's origin at (100, 50).
@@ -37,5 +37,17 @@ describe('size from a printed marker (P8-93)', () => {
     expect(c[1].x - c[0].x).toBe(40)
     expect(CARD.marker.id).toBe(8)
     expect(sizeCardSvg('Size card', 'Lay it flat <here>')).toContain('&lt;here&gt;')
+  })
+})
+
+describe('settling look-alikes by size (P8-134)', () => {
+  it('a 9 oz cup and a 250 mL beaker are told apart by their size', () => {
+    expect(settleBySize(['lab_beaker', 'cup'], 'cup9oz')).toBe('cup')
+    expect(settleBySize(['lab_beaker', 'cup'], 'beaker250')).toBe('lab_beaker')
+    expect(settleBySize(['bottle', 'lab_conical_flask'], 'flask250')).toBe('lab_conical_flask')
+  })
+  it('keeps the question when the size does not decide it', () => {
+    expect(settleBySize(['lab_beaker', 'cup'], null)).toBeNull()
+    expect(settleBySize(['lab_beaker', 'cup'], 'jar')).toBeNull()
   })
 })
