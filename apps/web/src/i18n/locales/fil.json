@@ -83,7 +83,8 @@
     "scanOnce": "Isang scan",
     "countFewer": "Bawasan ng isa: {{name}}",
     "countMore": "Dagdagan ng isa: {{name}}",
-    "counted": "binilang"
+    "counted": "binilang",
+    "panSlowly": "Dahan-dahang igalaw ang phone sa ibabaw ng mesa: isang beses lang bibilangin ang bawat gamit."
   },
   "scan": {
     "ask": "Ito ba ay {{a}} o {{b}}?",

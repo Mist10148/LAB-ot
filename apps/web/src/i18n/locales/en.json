@@ -83,7 +83,8 @@
     "scanOnce": "Scan once",
     "countFewer": "One fewer: {{name}}",
     "countMore": "One more: {{name}}",
-    "counted": "counted"
+    "counted": "counted",
+    "panSlowly": "Move the phone slowly across the table: each item is counted once."
   },
   "scan": {
     "ask": "Is this a {{a}} or a {{b}}?",

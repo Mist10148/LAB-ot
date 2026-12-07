@@ -72,6 +72,7 @@ export function ScanControls({ scan }: { scan: InventoryScan }) {
         locale={locale}
         onAnswer={(id, label) => detector.answer(id, label)}
       />
+      {scan.scanning && <p className="text-sm text-ink-muted">{t('finder.panSlowly')}</p>}
       {scan.scanning && (
         <p className="text-xs text-ink-soft" aria-live="polite">
           {detector.status === 'loading' && t('finder.detectorLoading')}
