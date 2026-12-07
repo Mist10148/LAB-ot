@@ -139,7 +139,7 @@ async function detect(msg: Extract<WorkerIn, { type: 'detect' }>) {
     if (msg.tile != null) {
       const rect = tileRect(msg.tile, width, height)
       const [inTile] = await infer(bitmap, rect, sessions.slice(0, 1))
-      tileDetections = fromTile(inTile, rect)
+      tileDetections = fromTile(inTile, rect, { width, height })
     }
     post({
       type: 'result',

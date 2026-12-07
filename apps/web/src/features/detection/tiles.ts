@@ -6,7 +6,7 @@
  * merged with the full frame's by per-class NMS. Pure, relative imports only.
  */
 import type { Detection } from './decode.ts'
-import { iouBox } from './fusion.ts'
+import { familyOf, INSIDE, iosBox, iouBox } from './fusion.ts'
 
 export interface Rect {
   x: number
@@ -27,20 +27,39 @@ export function tileRect(i: number, w: number, h: number, overlap = 0.2): Rect {
   return { x: col ? w - tw : 0, y: row ? h - th : 0, w: tw, h: th }
 }
 
-/** Boxes found in a tile (in the tile's own pixels) in frame pixels. */
-export function fromTile(dets: readonly Detection[], tile: Rect): Detection[] {
-  return dets.map((d) => ({
-    ...d,
-    x1: d.x1 + tile.x,
-    y1: d.y1 + tile.y,
-    x2: d.x2 + tile.x,
-    y2: d.y2 + tile.y,
-  }))
+/** A tile box this close to an inner tile edge, px, was cut by the tile. */
+const EDGE_PX = 3
+
+/**
+ * Boxes found in a tile (in the tile's own pixels) in frame pixels. A box touching an
+ * edge of the tile that is not an edge of the frame shows only part of an item, which the
+ * full frame or another tile sees whole: it is dropped, or it would count as one more.
+ */
+export function fromTile(
+  dets: readonly Detection[],
+  tile: Rect,
+  frame?: { width: number; height: number },
+): Detection[] {
+  const cut = (d: Detection) =>
+    !!frame &&
+    ((tile.x > 0 && d.x1 <= EDGE_PX) ||
+      (tile.y > 0 && d.y1 <= EDGE_PX) ||
+      (tile.x + tile.w < frame.width && d.x2 >= tile.w - EDGE_PX) ||
+      (tile.y + tile.h < frame.height && d.y2 >= tile.h - EDGE_PX))
+  return dets
+    .filter((d) => !cut(d))
+    .map((d) => ({
+      ...d,
+      x1: d.x1 + tile.x,
+      y1: d.y1 + tile.y,
+      x2: d.x2 + tile.x,
+      y2: d.y2 + tile.y,
+    }))
 }
 
 /**
  * The full frame's boxes plus a tile's, one per object: where a tile box and a frame box
- * of the same class overlap by `iou`, the higher score stays. An item cut by the tile's
+ * of the same family overlap by `iou` (or one lies inside the other), the higher score stays. An item cut by the tile's
  * edge is the frame's box (the tile only adds what the frame missed).
  */
 export function mergeTile(
@@ -50,7 +69,10 @@ export function mergeTile(
 ): Detection[] {
   const out = [...full]
   for (const t of tile) {
-    const same = out.findIndex((f) => f.label === t.label && iouBox(f, t) >= iou)
+    const same = out.findIndex(
+      (f) =>
+        familyOf(f.label) === familyOf(t.label) && (iouBox(f, t) >= iou || iosBox(f, t) >= INSIDE),
+    )
     if (same < 0) out.push(t)
     else if (t.score > out[same].score) out[same] = t
   }

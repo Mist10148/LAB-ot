@@ -32,6 +32,25 @@ describe('tiles (P8-92)', () => {
     expect([b.x1, b.y1, b.x2, b.y2]).toEqual([266, 212, 286, 252])
   })
 
+  it('drops a box the tile cut in half, which the frame sees whole', () => {
+    const tile = { x: 256, y: 192, w: 384, h: 288 }
+    const frame = { width: 640, height: 480 }
+    // Touching the tile's left edge (inside the frame): cut. Inside the tile: kept.
+    const out = fromTile(
+      [d('cup', 0.6, 0, 20, 60, 120), d('spoon', 0.6, 40, 20, 80, 120)],
+      tile,
+      frame,
+    )
+    expect(out.map((x) => x.label)).toEqual(['spoon'])
+    // Touching the frame's own right edge is fine.
+    expect(fromTile([d('cup', 0.6, 300, 20, 384, 120)], tile, frame)).toHaveLength(1)
+  })
+
+  it('merges a tile box lying inside a frame box of its family', () => {
+    const full = [d('lab_beaker', 0.9, 100, 20, 520, 380)]
+    expect(mergeTile(full, [d('cup', 0.5, 150, 40, 400, 300)])).toHaveLength(1)
+  })
+
   it('adds what the full frame missed and keeps one box per object', () => {
     const full = [d('cup', 0.7, 100, 100, 200, 260)]
     const tile = [d('cup', 0.6, 102, 100, 202, 262), d('spoon', 0.5, 400, 300, 420, 360)]
