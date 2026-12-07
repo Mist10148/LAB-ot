@@ -84,6 +84,10 @@ const BenchGalleryPage = import.meta.env.DEV
       import('@/pages/dev/BenchGalleryPage').then((m) => ({ default: m.BenchGalleryPage })),
     )
   : () => null
+// Synthetic training pictures (P8-141), development builds only as well.
+const SynthPage = import.meta.env.DEV
+  ? lazy(() => import('@/pages/dev/SynthPage').then((m) => ({ default: m.SynthPage })))
+  : () => null
 
 // The print page draws the mat's ArUco markers (the marker dictionary, about 30 kB):
 // lazy, so the start-up bundle doesn't carry it.
@@ -147,7 +151,10 @@ export const router = createBrowserRouter([
       { path: 'join', element: <JoinPage /> },
       { path: 'print', element: page(<PrintPage />) },
       ...(import.meta.env.DEV
-        ? [{ path: 'dev/bench-gallery', element: page(<BenchGalleryPage />) }]
+        ? [
+            { path: 'dev/bench-gallery', element: page(<BenchGalleryPage />) },
+            { path: 'dev/synth', element: page(<SynthPage />) },
+          ]
         : []),
       { path: '*', element: <NotFoundCard /> },
     ],
