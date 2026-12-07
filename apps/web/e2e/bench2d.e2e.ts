@@ -42,6 +42,9 @@ test('without WebGL the virtual lesson runs on the 2D bench to the end', async (
       .toBe(true)
   }
   await expect(page).toHaveURL(/\/summary\//)
+  // No backend in this build: no "Save your progress?" offer (P8-111).
+  await expect(page.locator('h1')).toBeVisible()
+  await expect(page.getByTestId('save-progress')).toHaveCount(0)
 })
 
 test('pours by dragging a bottle on the 2D bench', async ({ page }) => {
