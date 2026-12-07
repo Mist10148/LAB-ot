@@ -99,6 +99,14 @@ function rimLow(spec: ItemSpec, theta: number): number {
   return rimY(spec) * Math.cos(theta) - mouthRadius(spec) * Math.abs(Math.sin(theta))
 }
 
+/**
+ * The level surface's height for `ml` at a lean of `deg` toward +x, in the leaning frame
+ * (h = y·cosθ − x·sinθ from the base centre), mm. Drawing uses it (`restPose.ts`).
+ */
+export function surfaceAt(item: ItemId, ml: number, deg: number): number {
+  return surfaceFor(item, deg * DEG, Math.max(0, ml))
+}
+
 /** mL the inside holds below surface height `s` at a lean of `deg` (toward +x). */
 export function volumeBelow(item: ItemId, deg: number, s: number): number {
   return below(item, deg * DEG, s).v / 1000
