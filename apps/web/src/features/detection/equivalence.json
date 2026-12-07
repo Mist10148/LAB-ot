@@ -1,0 +1,20 @@
+{
+  "$comment": "What one physical object may be called by either model (docs/plans/scan-accuracy.md §3). Boxes of one family from either model are fused into one; any class not listed is its own family. Kept small on purpose: a wrong equivalence merges two real items.",
+  "families": {
+    "glass-container": ["lab_beaker", "cup", "wine glass"],
+    "narrow-neck": [
+      "lab_conical_flask",
+      "lab_reagent_bottle",
+      "lab_wash_bottle",
+      "lab_volumetric_flask",
+      "lab_round_bottom_flask_borosilicate_glass_1_neck",
+      "lab_round_bottom_flask_borosilicate_glass_2_neck",
+      "lab_round_bottom_flask_borosilicate_glass_3_neck",
+      "lab_measuring_cylinder",
+      "lab_nessler_reagent_bottle",
+      "bottle",
+      "vase"
+    ],
+    "funnel": ["lab_funnel", "lab_buchner_funnel", "lab_separating_funnel"]
+  }
+}
