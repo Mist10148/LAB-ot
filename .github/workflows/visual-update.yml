@@ -33,6 +33,9 @@ jobs:
           BENCH_FPS_GATE: '0'
       - name: Open a pull request with the new snapshots
         id: pr
+        # Runs even when a timing test (such as the 3D flick) fails on the slow runner: the
+        # snapshots it did render are still proposed, and a person checks each image.
+        if: ${{ !cancelled() }}
         # If the repository does not let Actions open pull requests (Settings → Actions →
         # General → "Allow GitHub Actions to create and approve pull requests"), the branch
         # is still pushed: the next step links to it so a person can open the PR.
