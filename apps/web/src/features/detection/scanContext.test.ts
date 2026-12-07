@@ -41,12 +41,15 @@ describe('scan context (P8-91)', () => {
     expect(o.extraNeed!('bleach_bottle')).toBe(0)
   })
 
-  it('runs the lab model every frame only in Full Kit on a device that can afford it', () => {
+  it('runs the lab model every frame only where the mode wants it and the device can afford it', () => {
     expect(labEveryFrame({ mode: 'full_kit' }, 'high', null)).toBe(true)
     expect(labEveryFrame({ mode: 'full_kit' }, 'medium', 80)).toBe(true)
     expect(labEveryFrame({ mode: 'full_kit' }, 'medium', 200)).toBe(false)
     expect(labEveryFrame({ mode: 'full_kit' }, 'low', 20)).toBe(false)
     expect(labEveryFrame({ mode: 'improvised' }, 'high', 20)).toBe(false)
+    // The Finder and the sandbox look for both kinds: every frame on a High device only.
+    expect(labEveryFrame({ mode: 'finder' }, 'high', null)).toBe(true)
+    expect(labEveryFrame({ mode: 'sandbox' }, 'medium', 20)).toBe(false)
   })
 
   it('lists expected items first, keeping the rest in order', () => {

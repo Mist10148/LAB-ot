@@ -63,18 +63,22 @@ export function trackerOptions(
 }
 
 /**
- * Whether the lab model can run on every frame: only in Full Kit (where lab equipment is
- * the point), and only where the device can afford it: Auto tier High, or Medium with the
- * last lab run under 120 ms. Otherwise it runs every 3rd frame, as before.
+ * Whether the lab model can run on every frame, where the device can afford it:
+ * - Full Kit (lab equipment is the point): Auto tier High, or Medium with the last lab run
+ *   under 120 ms;
+ * - the Finder and the sandbox (lab and household items alike): Auto tier High only;
+ * - Improvised: never (household items are the point).
+ * Otherwise it runs every 3rd frame, as before. More lab frames also keep each item in view
+ * frame after frame, which is what lets the tracker follow a panning camera.
  */
 export function labEveryFrame(
   ctx: ScanContext,
   tier: 'low' | 'medium' | 'high',
   lastLabMs: number | null,
 ): boolean {
-  if (ctx.mode !== 'full_kit') return false
+  if (ctx.mode === 'improvised') return false
   if (tier === 'high') return true
-  return tier === 'medium' && lastLabMs !== null && lastLabMs < 120
+  return ctx.mode === 'full_kit' && tier === 'medium' && lastLabMs !== null && lastLabMs < 120
 }
 
 /** Expected materials first (in the lesson's order), then the rest as they were. */
