@@ -14,6 +14,8 @@ import { SecondOpinion } from '@/features/ai/SecondOpinion'
 import { buildPayload, captureForTutor, type TutorTurn } from '@/features/ai/context'
 import { CameraView } from '@/features/camera/CameraView'
 import { grabFrame, useCamera } from '@/features/camera/useCamera'
+import { AskChips } from '@/features/detection/AskChips'
+import type { ScanContext } from '@/features/detection/scanContext'
 import { useDetector } from '@/features/detection/useDetector'
 import { buildInventory } from '@/features/finder/inventory'
 import { CheckFeedback } from '@/features/lesson/components/CheckFeedback'
@@ -84,7 +86,16 @@ export function PlayerPage() {
   const P = usePlayer(sessionId)
   const { lesson, step, progress, session, actions } = P
   const camera = useCamera()
-  const detector = useDetector(camera.videoRef)
+  // The scan knows the lesson's mode and materials (P8-91): in Full Kit lab labels win
+  // and "beaker or cup?" is asked; what the lesson needs is expected.
+  const scanContext = useMemo<ScanContext>(
+    () => ({
+      mode: session?.mode === 'full_kit' ? 'full_kit' : 'improvised',
+      expected: lesson?.materials.flatMap((m) => m.materialIds),
+    }),
+    [session?.mode, lesson],
+  )
+  const detector = useDetector(camera.videoRef, scanContext)
   const [aiOpen, setAiOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [benchCameraOverlay, setBenchCameraOverlay] = useState(false)
@@ -160,6 +171,16 @@ export function PlayerPage() {
     [detector.confirmed],
   )
   const confirmedLabels = useMemo(() => new Set(detector.confirmed.keys()), [detector.confirmed])
+  const scanAsk = (
+    <AskChips
+      detections={detector.detections}
+      locale={locale}
+      onAnswer={(id, label, ask) => {
+        detector.answer(id, label)
+        actions.answerScanQuestion(label, ask)
+      }}
+    />
+  )
   const materialStates = useMemo(() => {
     if (!lesson) return {}
     const inv = withManual(lesson, inventory, progress.manual)
@@ -284,6 +305,7 @@ export function PlayerPage() {
               frameSize={detector.frameSize}
             />
           )}
+          {kitScan && scanAsk}
           <KitCheck
             lesson={lesson}
             status={kit}
@@ -583,6 +605,7 @@ export function PlayerPage() {
                     ) : undefined
                   }
                 />
+                {scanAsk}
                 {lesson.colorGuide && colorRegions.length > 0 && (
                   <p className="text-sm text-ink-muted">{t('player.alignCups')}</p>
                 )}

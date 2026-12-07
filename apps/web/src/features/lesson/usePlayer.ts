@@ -3,7 +3,7 @@
  * events, persists progress for pause/resume, and computes the final score.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { flattenSteps, getLesson, materialById, useLessonsVersion } from '@/content'
+import { flattenSteps, getLesson, materialById, materialsFile, useLessonsVersion } from '@/content'
 import type { Lesson, Mode, Step } from '@/content/types'
 import { makeEvent, type EventType } from '@/features/assessment/events'
 import { predictionCorrect, reflectionCorrect, scoreSession } from '@/features/assessment/scoring'
@@ -235,6 +235,25 @@ export function usePlayer(sessionId: string) {
       }))
     },
     [log, step, update],
+  )
+
+  /**
+   * The group answered "Is this a beaker or a cup?" (docs/plans/scan-accuracy.md §8).
+   * Logged like a manual confirmation, with the question; "Neither" logs nothing, as
+   * "that's not right" does.
+   */
+  const answerScanQuestion = useCallback(
+    (answer: string | null, question: readonly [string, string]) => {
+      if (!answer) return
+      const materialId = materialsFile.materials.find((m) => m.detectClasses.includes(answer))?.id
+      if (!materialId) return
+      log(
+        'material_detected',
+        { materialId, source: 'manual', confirmedBy: 'group', question: [...question], answer },
+        step?.id,
+      )
+    },
+    [log, step],
   )
 
   /** Untick a Full Kit checklist item before the lesson starts. */
@@ -584,6 +603,7 @@ export function usePlayer(sessionId: string) {
       setSelfReport,
       predict,
       confirmManual,
+      answerScanQuestion,
       unconfirmManual,
       finishKitCheck,
       acceptSubstitute,
