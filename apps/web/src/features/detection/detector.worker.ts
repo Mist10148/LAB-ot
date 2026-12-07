@@ -4,6 +4,7 @@
  * (WebGPU first, WASM fallback) so the UI thread never blocks. Spec: docs/COMPUTER-VISION.md §4
  */
 import * as ort from 'onnxruntime-web/webgpu'
+import { backendLabel } from './backend'
 import { decodeNms, decodeRaw, letterbox, rgbaToChw, type Detection } from './decode'
 import { shouldRunLab } from './labSampling'
 
@@ -50,21 +51,22 @@ async function init(msg: Extract<WorkerIn, { type: 'init' }>) {
   ort.env.logLevel = 'error'
   const tryCreate = async (modelUrl: string, eps: string[]) =>
     ort.InferenceSession.create(modelUrl, { executionProviders: eps, logSeverityLevel: 3 })
-  let backend = 'webgpu'
+  const backends: string[] = []
   sessions = []
   for (const model of msg.models) {
     let session: ort.InferenceSession
     try {
       if (!('gpu' in navigator)) throw new Error('no webgpu')
       session = await tryCreate(model.modelUrl, ['webgpu'])
+      backends.push('webgpu')
     } catch {
-      backend = 'wasm'
       session = await tryCreate(model.modelUrl, ['wasm'])
+      backends.push('wasm')
     }
     sessions.push({ session, labels: model.labels })
   }
   canvas = new OffscreenCanvas(size, size)
-  post({ type: 'ready', backend })
+  post({ type: 'ready', backend: backendLabel(backends) })
 }
 
 async function detect(msg: Extract<WorkerIn, { type: 'detect' }>) {
