@@ -133,3 +133,25 @@ describe('tracker (P8-90)', () => {
     expect(t.tally().get('cup')).toBe(1)
   })
 })
+
+describe('items cut by the edge of the frame (P8-90)', () => {
+  const W = { width: 640, height: 480 }
+  it('a half-seen item at the edge of a moving camera does not become a second item', () => {
+    const t = new Tracker()
+    let now = 0
+    for (let i = 0; i < 3; i++) t.update([cupAt(100, 0)], (now += 100), W)
+    // A second cup flickers in and out at the right edge, never seen whole.
+    for (let i = 0; i < 4; i++) {
+      const edge = { ...cupAt(600, 0), x2: 640 }
+      t.update(i % 2 ? [cupAt(100, 0)] : [cupAt(100, 0), edge], (now += 100), W)
+    }
+    expect(t.tally().get('cup')).toBe(1)
+  })
+  it('an item at the edge of a still photo still counts', () => {
+    const t = new Tracker()
+    let now = 0
+    const edge = { ...cupAt(0, 0), x1: 0 }
+    for (let i = 0; i < 9; i++) t.update([edge], (now += 100), W)
+    expect(t.tally().get('cup')).toBe(1)
+  })
+})

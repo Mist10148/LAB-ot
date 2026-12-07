@@ -224,7 +224,10 @@ export function useDetector(
             if (msg.tileDetections)
               household = mergeTile(household, THRESHOLDS.filter(msg.tileDetections))
             const lab = msg.labDetections ? THRESHOLDS.filter(msg.labDetections) : []
-            trackerRef.current.update(fuse([...household, ...lab]), now)
+            trackerRef.current.update(fuse([...household, ...lab]), now, {
+              width: msg.width,
+              height: msg.height,
+            })
             publish(now)
           }
         }

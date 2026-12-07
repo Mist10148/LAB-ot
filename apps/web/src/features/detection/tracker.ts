@@ -53,6 +53,8 @@ export interface Track {
   ask: [string, string] | null
   /** Dropped by the student ("Neither" / "that's not right"). */
   dropped?: boolean
+  /** Seen so far only cut by the frame's edge: needs `EDGE_NEED` more frames to count. */
+  cutOnly?: boolean
 }
 
 export interface TrackerOptions {
@@ -87,6 +89,11 @@ const DEFAULTS: TrackerOptions = {
   extraNeed: () => 0,
   askable: () => true,
 }
+
+/** A box this close to the frame's edge (share of its longer side) is cut by it. */
+const EDGE_SHARE = 0.01
+/** Extra frames an item seen only cut by the edge needs to count. */
+const EDGE_NEED = 2
 
 const cx = (b: Box) => (b.x1 + b.x2) / 2
 const cy = (b: Box) => (b.y1 + b.y2) / 2
@@ -126,8 +133,13 @@ export class Tracker {
     return t.visible ? t.box : shift(t.box, this.pan.x - t.panAtSeen.x, this.pan.y - t.panAtSeen.y)
   }
 
-  /** One frame of fused boxes at time `now`. Returns the tracks seen in it. */
-  update(boxes: readonly Fused[], now: number): Track[] {
+  /**
+   * One frame of fused boxes at time `now`. Returns the tracks seen in it. With the frame's
+   * size, an item first seen cut by the frame's edge (only partly in view) needs `EDGE_NEED`
+   * more frames to count, until it is seen whole: a still photo of it still counts, but a
+   * half-seen item at the edge of a panning camera does not become a second item.
+   */
+  update(boxes: readonly Fused[], now: number, frame?: { width: number; height: number }): Track[] {
     const o = this.opts
     const live = this.tracks.filter((t) => !t.dropped)
     const pred = new Map(live.map((t) => [t, this.predicted(t)]))
@@ -172,9 +184,14 @@ export class Tracker {
         this.push(t, false)
       }
     }
+    const edge = frame ? EDGE_SHARE * Math.max(frame.width, frame.height) : -1
+    const cut = (d: Fused) =>
+      !!frame &&
+      (d.x1 <= edge || d.y1 <= edge || d.x2 >= frame.width - edge || d.y2 >= frame.height - edge)
+    for (const { t, d } of matched) if (!cut(d)) t.cutOnly = false
     for (const { t, d } of matched) this.hit(t, d, now)
     boxes.forEach((d, b) => {
-      if (!usedB.has(b)) this.spawn(d, now)
+      if (!usedB.has(b)) this.spawn(d, now, cut(d))
     })
     // Forget tentative tracks that went away; confirmed ones stay in the tally.
     this.tracks = this.tracks.filter(
@@ -189,7 +206,7 @@ export class Tracker {
     while (t.history.length > w) t.history.shift()
   }
 
-  private spawn(d: Fused, now: number) {
+  private spawn(d: Fused, now: number, cutOnly = false) {
     const t: Track = {
       id: this.nextId++,
       family: d.family,
@@ -207,6 +224,7 @@ export class Tracker {
       visible: true,
       panAtSeen: { ...this.pan },
       ask: null,
+      cutOnly,
     }
     this.tracks.push(t)
     this.hit(t, d, now)
@@ -228,7 +246,7 @@ export class Tracker {
     const rule = this.opts.rule(t.label)
     // A weak box keeps the track alive but does not count toward confirming it.
     this.push(t, d.score >= rule.confirmScore)
-    const need = rule.need + this.opts.extraNeed(t.label)
+    const need = rule.need + this.opts.extraNeed(t.label) + (t.cutOnly ? EDGE_NEED : 0)
     if (!t.confirmed && t.history.filter(Boolean).length >= need) t.confirmed = true
   }
 
