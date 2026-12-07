@@ -84,8 +84,9 @@ export async function learnerSetPassword(
   displayName?: string,
 ): Promise<AuthResult> {
   if (!supabase) return err(LEARNER_ERRORS.offline)
+  // The user object knows at once that the email is confirmed; the token only after a refresh.
   const { data: s } = await supabase.auth.getSession()
-  if (!s.session || stateFromSession(s.session).anonymous) return err(LEARNER_ERRORS.confirm)
+  if (!s.session || s.session.user.is_anonymous) return err(LEARNER_ERRORS.confirm)
   const { data, error } = await supabase.auth.updateUser({ password })
   if (error) return fail(error)
   if (data.user) useAuth.setState(stateFromSession((await supabase.auth.getSession()).data.session))
