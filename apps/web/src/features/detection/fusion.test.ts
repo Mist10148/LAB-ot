@@ -33,6 +33,13 @@ describe('cross-model fusion (P8-89)', () => {
     expect(fuse([box('cup', 0.7), box('wine glass', 0.5, 102, 100, 202, 258)])).toHaveLength(1)
   })
 
+  it('fuses a box one model drew around only part of the object', () => {
+    // The lab model boxes the whole beaker; COCO only its body.
+    expect(
+      fuse([box('lab_beaker', 0.9, 100, 20, 520, 380), box('cup', 0.6, 150, 60, 470, 360)]),
+    ).toHaveLength(1)
+  })
+
   it('keeps two cups side by side as two', () => {
     expect(fuse([box('cup', 0.7), box('cup', 0.7, 220, 100, 320, 260)])).toHaveLength(2)
   })

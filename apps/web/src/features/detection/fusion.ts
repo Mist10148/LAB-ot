@@ -45,6 +45,21 @@ export function iouBox(
   return inter / (area(a) + area(b) - inter)
 }
 
+/** Intersection over the smaller box: 1 when one box lies inside the other. */
+export function iosBox(
+  a: { x1: number; y1: number; x2: number; y2: number },
+  b: { x1: number; y1: number; x2: number; y2: number },
+): number {
+  const w = Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1)
+  const h = Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1)
+  if (w <= 0 || h <= 0) return 0
+  const area = (r: typeof a) => (r.x2 - r.x1) * (r.y2 - r.y1)
+  return (w * h) / Math.min(area(a), area(b))
+}
+
+/** A box almost wholly inside another of its family is the same object seen in part. */
+export const INSIDE = 0.85
+
 interface Cluster {
   box: Fused
   members: Detection[]
@@ -93,7 +108,8 @@ export function fuse(dets: readonly Detection[], iou = 0.55): Fused[] {
       let home: Cluster | undefined
       let bestIou = iou
       for (const c of clusters) {
-        const o = iouBox(c.box, d)
+        // Overlapping enough, or (one model boxing only part of it) lying inside it.
+        const o = Math.max(iouBox(c.box, d), iosBox(c.box, d) >= INSIDE ? iou : 0)
         if (o >= bestIou) {
           bestIou = o
           home = c
