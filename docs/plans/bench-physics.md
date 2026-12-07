@@ -1,6 +1,6 @@
 # Plan: real physics and model detail for the bench
 
-**Status:** built 6 December 2026 (P8-48 to P8-62); `VITE_FEATURE_PHYSICS` is on by default since P8-62 (`false` turns it all off) · **Branch:** main · **Tasks:** P8-48 to P8-62
+**Status:** built 6 December 2026 (P8-48 to P8-62); `VITE_FEATURE_PHYSICS` is on by default since P8-62 (`false` turns it all off); level liquid surface and spill from real geometry built 7 December 2026 (§11, P8-81 to P8-86) · **Branch:** main · **Tasks:** P8-48 to P8-62, P8-81 to P8-86
 
 > Related: [ARCHITECTURE §7](../ARCHITECTURE.md#7-ar-and-3d-strategy-fallback-chain) · [BENCH-ART](../BENCH-ART.md) · [bench modes plan](bench-modes-graphics-ar.md) · [PHASE-TASKS](../PHASE-TASKS.md)
 
@@ -172,7 +172,7 @@ Measured with `model.ts` for the bench cup (a flared PET cup, base radius 28.4 m
 | | Mass | Centre of mass | θc |
 |---|---|---|---|
 | Empty | 12.8 g | 28.9 mm | 44.6° |
-| 250 mL of water | 262 g | 35.3 mm | 38.9° |
+| 250 mL of water | 262 g | 35.3 mm | 38.9° upright model; **32.6°** with the level surface (§11) |
 
 A flared cup's centre of mass rises as it fills (the liquid sits in its wide top), so its static tipping angle is a little *smaller* when full. It is still much harder to knock over: it weighs 20 times as much, and a hit has to raise all of that mass over the edge. A straight beaker's centre of mass first drops as it fills (`model.test.ts`). The physics reports what the physics says.
 
@@ -188,7 +188,7 @@ A **wobble** is reported only when a contact moved a vessel more than 1° and it
 
 A tipped vessel lies where physics left it. Pour targets and the spill pool read the body pose, not the layout spot.
 
-**No liquid simulation.** Pours stay on the pour-zone and tilt logic in `interaction.ts`. The volume a tipped vessel keeps comes from `retainedMl` and the rules engine.
+**No liquid simulation.** Pours stay on the pour-zone and tilt logic in `interaction.ts`. The volume a tipped vessel keeps comes from `retainedMl` and the rules engine. Since §11 the liquid's surface stays level as a vessel leans (its centre of mass moves), and `retainedMl` comes from where the vessel actually comes to rest; both are still quasi-static, with no flow or slosh.
 
 ## 6. The 2D world
 
@@ -334,6 +334,56 @@ These came up while stepping the worlds by hand and in the browser, and are fixe
 - **Chunks (gzipped):** `physics-rapier3d` 1.67 MB, `physics-planck` 45 kB, both out of the precache. Entry chunk 29.4 → 30.0 kB, lesson player 34.0 → 34.8 kB, 3D bench 327.8 → 328.6 kB.
 - **In the browser** (flag on, both benches): a fast flick across five empty cups scatters them and reports each tip to the rules engine ("Cup A: tipped over"); "Stand it up" sets a cup upright where it lies; a drag-pour into cup A still pours; the 2D bench loads planck and never Rapier or three.js; contact shadows follow the cups to where they rest.
 
+## 11. Level liquid surface and spill from real geometry (P8-81 to P8-86)
+
+### Why
+
+Until now the model treated the liquid as a solid block standing upright on the vessel's axis, whatever the lean, and a tipped vessel kept a fixed share (body radius against mouth radius, as if every vessel lay at exactly 90° and were a cylinder). Real liquid keeps a level surface: as a vessel leans, the liquid runs to the low side and takes the centre of mass with it, so a filled vessel tips sooner than the upright model says. And where a knocked vessel comes to rest depends on its outline: a flared cup does not lie like a bottle.
+
+### The maths (`features/bench/tilt.ts`, pure)
+
+In the item's frame (y up its axis, x across it), a lean θ toward +x puts a point at height h = y·cosθ − x·sinθ. The inside is cut into 0.5 mm slices along the axis (the same slices as `massProps`), each a disk of inside radius r. The level surface h = s cuts a slice at the chord x = c with c = (y·cosθ − s)/sinθ, and the liquid in it is the circular segment x > c:
+
+- area A = r²·acos(c/r) − c·√(r² − c²)
+- first moment Mx = (2/3)·(r² − c²)^{3/2}
+
+Summing A·dy, Mx·dy and A·y·dy gives the volume and the centroid. The surface height s for a volume is found by 40 bisection steps. Results are memoised per item, whole mL and whole degree (at most 512 entries).
+
+- **Centre of mass at a lean:** `leaningCom` combines the shell (on the axis) with the liquid's centroid. Upright it matches `massProps` to within 0.3 mm (the two slicers find the level differently).
+- **Tipping angle:** the smallest lean at which the combined centre of mass passes over the base edge, (x_c − r_base)·cosθ + y_c·sinθ ≥ 0, scanned by whole degrees and interpolated. At zero lean it is the old atan(r_base/h_cm).
+- **Where it comes to rest:** the convex hull of the outline (mirrored, with the rim bead). A knocked vessel rolls over its base edge and on from edge to edge until its centre of mass stands over the edge it lies on. It never settles short of its tipping angle, nor on a facet shorter than 3 mm (its rounded heel or rim bead).
+- **What it keeps:** the inside volume below the lowest point of the rim's inside edge at that rest angle, capped at what was in it. Less than 1 mL is a film on the wall and counts as 0.
+
+### Wiring
+
+- `tippingAngle` (model.ts) uses the level surface, so both engines' tip watchers use it.
+- **3D (`rapier3d.ts`):** each step, an awake vessel with liquid reads gravity in its own frame. Once its lean moved by 1° (or its low side turned by about 10°), its centre of mass is set to `leanCentre` with `setAdditionalMassProperties(…, wakeUp = false)`. A sleeping body is never touched or woken.
+- **2D (`planck2d.ts`):** the same with `setMassData`, the centre moved along ±x and the inertia shifted to the body origin.
+- **`retainedMl` (motion.ts):** keeps its signature and now gives `keptWhenTipped`, so `knockOver`, the sandbox, Quirky and Realistic all spill the same.
+- **Unchanged:** the 2D bench drawing, saved tipped sessions (the rules engine stores the spilled mL, so an old save replays exactly), and backend switching (no centre of mass is snapshotted; it is recomputed). Inertia stays the upright value about the moved centre, an approximation.
+
+### Numbers (water, `tilt.ts` and `model.ts`, 7 December 2026)
+
+| Vessel | Fill | Mass | CoM upright | θc upright model | θc level surface | Rests at | Kept before | Kept now |
+|---|---|---|---|---|---|---|---|---|
+| Cup (flared PET) | empty | 12.8 g | 28.9 mm | 44.6° | 44.6° | 74.6° (wide mouth raised) | 0 | 0 |
+| Cup | 270 mL | 282 g | 37.2 mm | 37.4° | **32.7°** | 74.6° | 0 | 0 |
+| Beaker 250 mL | empty | 82.3 g | 38.4 mm | 41.3° | 41.3° | 89.4° (on its rim bead) | 0 | 0 |
+| Beaker | 250 mL | 332 g | 37.7 mm | 41.8° | **39.1°** | 89.4° | 0 | 0 |
+| Jar | 220 mL | 371 g | 37.6 mm | 40.4° | 39.3° | 90° | 7 mL | 8 mL |
+| Bottle 500 mL | 500 mL | 528 g | 79.2 mm | 20.7° | 20.5° | 90° | 121 mL | **128 mL** |
+| Erlenmeyer 250 mL | 250 mL | 353 g | 35.9 mm | 48.5° | 47.7° | **100.3° (narrow neck lowered)** | 63 mL | **0** |
+
+Two results differ from what the task expected, and the geometry is the reason:
+- **A flared cup lies with its wide mouth raised (74.6°), not mouth-down.** Lying on its side it touches the tray along the line from its 57 mm base to its 94 mm rim, so the mouth end of its axis is the high end. It still keeps nothing: the inside wall along the tray is level with the rim's lowest point.
+- **A conical flask keeps nothing, not much more.** Its 85 mm base and 34 mm neck put it on its cone with the neck end low (100.3°), so the liquid runs out of the neck. The old rule gave it 63 mL because it treated the cone as a cylinder.
+
+### Tests
+
+- `tilt.test.ts`: upright matches `massProps`; a half-full beaker at 20° has its liquid on the low side, further at 40°; a full cup's θc is more than 2° below the upright model's; rest angles; what each vessel keeps.
+- Both engines: a nudged full cup's centre of mass is moved, and a sleeping one is left alone (`leanUpdates`).
+- No existing expected number changed: the cup and beaker still keep 0, the bottle's share (0.255) is inside its old 0.15–0.4 range, and every hand-stepped hit (a full cup survives what tips an empty one) still holds.
+
 ## Tasks
 
 | ID | Task |
@@ -353,6 +403,12 @@ These came up while stepping the worlds by hand and in the browser, and are fixe
 | P8-60 | Visual snapshots per detail level; slowed-CPU Auto check |
 | P8-61 | Docs: ARCHITECTURE §7, BENCH-ART, motion.ts header, CREDITS |
 | P8-62 | Turn `VITE_FEATURE_PHYSICS` on by default (only if everything is green by 9 December) |
+| P8-81 | Level liquid surface: `tilt.ts` maths, `leaningCom`, the tipping angle with moving liquid |
+| P8-82 | Spill from real geometry: rest angle from the outline's hull, liquid kept below the rim |
+| P8-83 | Rapier 3D follows the lean: centre of mass per degree, awake bodies only |
+| P8-84 | planck 2D follows the lean |
+| P8-85 | This section, the numbers table and the docs it touches |
+| P8-86 | Visual and e2e checks with the new spill (gallery's tipped bottle) |
 
 ## Sources
 
@@ -366,6 +422,9 @@ These came up while stepping the worlds by hand and in the browser, and are fixe
 - Friction: https://www.engineeringtoolbox.com/friction-coefficients-d_778.html
 - Restitution (drop tests): https://hypertextbook.com/facts/2006/restitution.shtml
 - Centre of mass of a partly filled can: https://lecdem.physics.umd.edu/b/b1/b1-18.html
+- Tipping of a partly filled cylindrical container (wedge of liquid, combined centre of mass, tipping criterion): Arveson, *Journal of the Washington Academy of Sciences* 104(1), https://www.washacadsci.org/Journal/Journalarticles/V.104.1a.pdf
+- Centre of mass and maximum tilt of a water bottle against fill height: arXiv:2112.10585, https://arxiv.org/abs/2112.10585
+- Circular segment area and centroid: https://mathworld.wolfram.com/CircularSegment.html
 - Device hints: MDN `navigator.deviceMemory`, `NetworkInformation.saveData`, `WEBGL_debug_renderer_info`, `requestIdleCallback`
 - Adaptive quality: https://drei.docs.pmnd.rs/performances/performance-monitor
 - Transmission cost in three.js: https://discourse.threejs.org/t/transmission-effect-pbr-material-performance/59274
