@@ -9,7 +9,11 @@ import { sourceOf } from './fusion.ts'
 import type { ClassRule } from './thresholds.ts'
 import type { TrackerOptions } from './tracker.ts'
 
-export type ScanMode = 'full_kit' | 'improvised' | 'sandbox'
+/**
+ * `full_kit` prefers lab labels, `improvised` household ones; the Experiment Finder and the
+ * sandbox take whichever the models are surer of.
+ */
+export type ScanMode = 'full_kit' | 'improvised' | 'sandbox' | 'finder'
 
 export interface ScanContext {
   mode: ScanMode

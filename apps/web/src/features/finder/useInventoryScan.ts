@@ -13,7 +13,8 @@ import { SCAN_ONCE_MS, useDetector } from '@/features/detection/useDetector'
 import { buildInventory } from './inventory'
 import { useFinderStore } from './store'
 
-const FINDER: ScanContext = { mode: 'improvised' }
+/** The Finder looks for anything: lab equipment and household items alike. */
+const FINDER: ScanContext = { mode: 'finder' }
 
 export function useInventoryScan(context: ScanContext = FINDER) {
   const camera = useCamera()
