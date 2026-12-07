@@ -16,6 +16,7 @@ import {
   outerRadiusAt,
   rimY,
 } from './profile'
+import { liquidSection } from './restPose'
 
 export interface GradientStop {
   offset: number
@@ -94,12 +95,26 @@ export interface DrawOptions {
    * refraction band. Gradients and paths only, no filters (frame rate).
    */
   detail?: 'low' | 'mid' | 'high'
+  /**
+   * The item leans this many degrees (positive: its +x side down, as SVG `rotate` turns
+   * it clockwise). The liquid is then drawn with a level surface (B-173), not upright.
+   */
+  lean?: number
 }
+
+/** Below this lean the liquid is drawn upright, with its meniscus, degrees. */
+export const LEVEL_FROM_DEG = 2
 
 /** How far the rim ellipse is squashed: a slight view from above. */
 export const RIM_TILT = 0.16
 
 const f = (n: number) => Math.round(n * 100) / 100
+
+/** A closed path through points as they are (mm, y up), in px (y down). */
+function closed(pts: readonly Pt[], s: number): string {
+  if (!pts.length) return ''
+  return `M ${pts.map(([x, y]) => `${f(x * s)} ${f(-y * s)}`).join(' L ')} Z`
+}
 
 /** A closed path from points (mm, y up) mirrored around the axis, in px (y down). */
 function mirrored(pts: readonly Pt[], s: number): string {
@@ -247,7 +262,15 @@ export function drawItem(spec: ItemSpec, o: DrawOptions): Drawing {
   if (o.liquid && o.liquid.volumeMl > 0 && spec.capacityMl > 0) {
     const { state, volumeMl } = o.liquid
     const level = levelForVolume(spec, volumeMl)
-    const outline = liquidOutline(spec, level).map(([r, y]) => [r * sx, y] as Pt)
+    const lean = o.lean ?? 0
+    // Leaning: the inside below a level surface, in the item's frame (restPose.ts).
+    const tilted =
+      Math.abs(lean) >= LEVEL_FROM_DEG
+        ? liquidSection(spec.id, volumeMl, Math.abs(lean)).map(
+            ([x, y]) => [x * sx * Math.sign(lean), y] as Pt,
+          )
+        : null
+    const outline = tilted ?? liquidOutline(spec, level).map(([r, y]) => [r * sx, y] as Pt)
     if (outline.length) {
       gradients.push({
         id: `${id}-liquid`,
@@ -264,7 +287,7 @@ export function drawItem(spec: ItemSpec, o: DrawOptions): Drawing {
           },
         ],
       })
-      const liquidPath = mirrored(outline, s)
+      const liquidPath = tilted ? closed(tilted, s) : mirrored(outline, s)
       layers.push({ role: 'liquid', d: liquidPath, fill: `url(#${id}-liquid)` })
       if (state.turbidity > 0)
         layers.push({
@@ -273,7 +296,7 @@ export function drawItem(spec: ItemSpec, o: DrawOptions): Drawing {
           fill: '#ffffff',
           opacity: state.turbidity * 0.45,
         })
-      if (o.precipitate && o.precipitate.amount > 0) {
+      if (!tilted && o.precipitate && o.precipitate.amount > 0) {
         const depth = (level - spec.base) * Math.min(0.3, o.precipitate.amount)
         const settled = liquidOutline(spec, spec.base + depth).map(([r, y]) => [r * sx, y] as Pt)
         layers.push({
@@ -289,23 +312,25 @@ export function drawItem(spec: ItemSpec, o: DrawOptions): Drawing {
           opacity: 0.95,
         })
       }
-      // Radius at the surface (not the widest point: a flask narrows upward).
+      // Radius at the surface (not the widest point: a flask narrows upward). A leaning
+      // liquid's surface is the straight edge of its section, with no meniscus.
       const surfR = Math.max(0, (outerRadiusAt(spec, level) - spec.wall - 0.6) * sx)
       const m = MENISCUS[spec.surface]
-      layers.push({
-        role: 'meniscus',
-        ellipse: {
-          cx: 0,
-          cy: f(-(level + m * 0.5) * s),
-          rx: f(surfR * s),
-          ry: f(Math.max(0.8, surfR * s * RIM_TILT)),
-        },
-        fill: cssRgb(shade(state.rgb, -0.12)),
-        fillOpacity: Math.min(1, state.opacity + 0.1),
-        stroke: cssRgb(shade(state.rgb, 0.3)),
-        strokeWidth: 0.8,
-        opacity: 0.95,
-      })
+      if (!tilted)
+        layers.push({
+          role: 'meniscus',
+          ellipse: {
+            cx: 0,
+            cy: f(-(level + m * 0.5) * s),
+            rx: f(surfR * s),
+            ry: f(Math.max(0.8, surfR * s * RIM_TILT)),
+          },
+          fill: cssRgb(shade(state.rgb, -0.12)),
+          fillOpacity: Math.min(1, state.opacity + 0.1),
+          stroke: cssRgb(shade(state.rgb, 0.3)),
+          strokeWidth: 0.8,
+          opacity: 0.95,
+        })
     }
   }
 

@@ -154,7 +154,10 @@ export function Item2D({
   still,
   frozen,
   detail,
+  lean,
 }: {
+  /** The item leans this many degrees (+: its +x side down): a level liquid (B-173). */
+  lean?: number
   /** Model detail (P8-57); Low-poly is the drawing as it always was. */
   detail?: 'low' | 'mid' | 'high'
   /** Show bubbles and fizz as a still frame (the gallery's screenshots). */
@@ -174,6 +177,8 @@ export function Item2D({
   const id = useId().replace(/:/g, '')
   const spec = CATALOG[item]
   const running = useRunning(seq, timing, still) || !!frozen
+  // Half degrees: a fall redraws the liquid a few dozen times, not every frame.
+  const leanQ = lean === undefined ? undefined : Math.round(lean * 2) / 2
   const d = useMemo(
     () =>
       drawItem(spec, {
@@ -184,6 +189,7 @@ export function Item2D({
         highlight,
         stroke: 1.6,
         detail,
+        lean: leanQ,
         precipitate:
           precipitate && effects?.includes('precipitate')
             ? { rgb: precipitate.rgb, amount: running && !frozen ? 0.08 : 0.2 }
@@ -202,6 +208,7 @@ export function Item2D({
       running,
       frozen,
       detail,
+      leanQ,
     ],
   )
   const level = levelForVolume(spec, volumeMl)

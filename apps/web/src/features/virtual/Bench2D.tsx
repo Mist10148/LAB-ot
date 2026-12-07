@@ -14,7 +14,8 @@
  */
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CATALOG, itemHeight } from '@/features/bench/catalog'
+import { CATALOG, itemHeight, type ItemId } from '@/features/bench/catalog'
+import { mouthLow, spillRadius } from '@/features/bench/restPose'
 import { PourDrag, type Target } from '@/features/bench/interaction'
 import { BALLOON_HEIGHT, layoutBench, type BenchLayout } from '@/features/bench/layout'
 import { liquidTable } from '@/features/bench/liquids'
@@ -387,6 +388,8 @@ export function Bench2D({
                 vessel={v}
                 at={toView2D(f, p.x, body?.y ?? 0, p.z)}
                 turn={body ? svgTurn(body.q) : undefined}
+                trayY={(body?.y ?? 0) * f.s}
+                trayX={[trayL.x - toView2D(f, p.x, 0, p.z).x, trayR.x - toView2D(f, p.x, 0, p.z).x]}
                 scale={f.s}
                 target={drag.target === v.id}
                 last={bench.lastCup === v.id}
@@ -538,8 +541,14 @@ function Vessel2D({
   pose,
   turn,
   detail,
+  trayY = 0,
+  trayX,
 }: {
   detail?: Detail
+  /** The tray's top line below this vessel's origin, px (a Realistic body may be lifted). */
+  trayY?: number
+  /** The tray's left and right ends relative to this vessel, px: a spill stays on it. */
+  trayX?: [number, number]
   /** Wobble or tip (Job D): a lean about the base edge. */
   pose?: Pose
   /** Real physics (P8-53): the body's turn about its base centre, SVG degrees. */
@@ -581,6 +590,12 @@ function Vessel2D({
     turn !== undefined ? Math.sign(vessel.tipped?.dir.x || turn || 1) : Math.sign(pose?.dir.x || 1)
   const tilt = turn ?? (pose?.tilt ?? 0) * lean
   const pivotX = turn !== undefined ? 0 : lean * spec.outer[0][0] * scale
+  // Quirky: lifted so its lowest drawn point rests on the tray line (B-170).
+  const lift = turn === undefined ? (pose?.lift ?? 0) * scale : 0
+  const spill =
+    vessel.tipped && vessel.tipped.spilledMl > 0 && vessel.tipped.spill
+      ? spill2D(vessel.item, vessel.tipped.spilledMl, tilt, turn !== undefined, scale, trayY, trayX)
+      : null
   return (
     <g
       data-testid={vessel.balloon ? 'balloon-bottle' : `cup-${vessel.id}`}
@@ -598,21 +613,28 @@ function Vessel2D({
         height={itemHeight(spec) * scale + 26}
         fill="transparent"
       />
-      {/* What spilled lies on the tray where the mouth fell (Job D). */}
-      {vessel.tipped && vessel.tipped.spilledMl > 0 && vessel.tipped.spill && (
+      {/* What spilled lies on the tray from where the mouth fell (Job D, B-174). */}
+      {spill && vessel.tipped?.spill && (
         <ellipse
           data-testid={`spill-${vessel.id}`}
-          cx={lean * (itemHeight(spec) + 12) * scale}
-          cy={1}
-          rx={(10 + Math.sqrt(vessel.tipped.spilledMl) * 3) * scale}
-          ry={(3 + Math.sqrt(vessel.tipped.spilledMl) * 0.6) * scale}
+          cx={spill.cx}
+          cy={spill.cy}
+          rx={spill.rx}
+          ry={spill.ry}
           fill={`rgb(${vessel.tipped.spill.rgb.join(',')})`}
           fillOpacity={0.55}
         />
       )}
-      <g transform={tilt ? `rotate(${tilt} ${pivotX} 0)` : undefined}>
+      <g
+        transform={
+          [lift ? `translate(0 ${-lift})` : '', tilt ? `rotate(${tilt} ${pivotX} 0)` : '']
+            .join(' ')
+            .trim() || undefined
+        }
+      >
         <Item2D
           item={vessel.item}
+          lean={tilt}
           detail={detail}
           scale={scale}
           // A balloon on the table holds powder out of sight: it shows a little round.
@@ -759,4 +781,38 @@ function ButtonStream({
       look={streamLook(event.action)}
     />
   )
+}
+
+/**
+ * Where a tipped vessel's spill lies in the front view, px from the vessel's origin: it
+ * starts at the rim's lowest point (B-174), runs on along the lean, sits on the tray line
+ * (not half under it) and stays on the tray.
+ */
+export function spill2D(
+  item: ItemId,
+  ml: number,
+  tilt: number,
+  realistic: boolean,
+  scale: number,
+  trayY = 0,
+  trayX?: [number, number],
+): { cx: number; cy: number; rx: number; ry: number } {
+  const spec = CATALOG[item]
+  const side = Math.sign(tilt) || 1
+  const rx = spillRadius(ml) * scale
+  const ry = (3 + Math.sqrt(Math.max(0, ml)) * 0.6) * scale
+  let mouthX: number
+  if (realistic) {
+    // The rim's two ends turned about the base centre (SVG: y down, clockwise degrees).
+    const a = (tilt * Math.PI) / 180
+    const ends = [-1, 1].map((k) => {
+      const x = k * mouthRadius(spec) * scale
+      const y = -rimY(spec) * scale
+      return { x: x * Math.cos(a) - y * Math.sin(a), y: x * Math.sin(a) + y * Math.cos(a) }
+    })
+    mouthX = (ends[0].y > ends[1].y ? ends[0] : ends[1]).x
+  } else mouthX = side * mouthLow(item, Math.abs(tilt)).X * scale
+  let cx = mouthX + side * rx * 0.7
+  if (trayX) cx = Math.max(trayX[0] + rx, Math.min(trayX[1] - rx, cx))
+  return { cx, cy: trayY - ry * 0.4, rx, ry }
 }
