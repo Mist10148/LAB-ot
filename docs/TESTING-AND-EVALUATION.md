@@ -228,10 +228,10 @@ Two fixes changed how the harness works:
 | Improvised stills (200) | 11.0% → 11.0% | 919 → **909** | 19 → 20 | 83.3% → 82.7% | 12.7% → **13.5%** | – | – |
 | … with tiles (fast phones) | 11.0% → 11.5% | 919 → **895** | 19 → 21 | 83.3% → 83.2% | 12.7% → **14.0%** | – | – |
 | … Scan once (with the mirrored frame) | 11.0% → **14.0%** | 919 → **884** | 19 → 24 | 83.3% → 79.2% | 12.7% → **15.1%** | – | – |
-| Full Kit pans, every frame (`--every=1`) | 66.7% → 66.7% | 7 → 7 | 2 → 2 | – | – | 85.0% → 85.8% | 8 → 8 of 12 |
-| **Full Kit pans, slow phone (`--every=3`)** | **25.0% → 66.7%** | **14 → 7** | 3 → 3 | – | – | **55.8% → 82.5%** | **1 → 6 of 12** |
-| Improvised pans, every frame | 0% → 0% | 19 → 19 | 6 → 6 | – | – | 82.5% → 85.8% | 7 → 7 of 12 |
-| **Improvised pans, slow phone** | 0% → 0% | **30 → 23** | 6 → 5 | – | – | **62.5% → 82.5%** | **4 → 6 of 12** |
+| Full Kit pans, every frame (`--every=1`) | 66.7% → 66.7% | 7 → 7 | 2 → 2 | – | – | 85.0% → **89.2%** | 8 → **9** of 12 |
+| **Full Kit pans, slow phone (`--every=3`)** | **25.0% → 66.7%** | **14 → 7** | 3 → 2 | – | – | **55.8% → 85.0%** | **1 → 6 of 12** |
+| Improvised pans, every frame | 0% → 0% | 19 → 19 | 6 → 6 | – | – | 82.5% → **90.0%** | 7 → **9** of 12 |
+| **Improvised pans, slow phone** | 0% → 0% | **30 → 23** | 6 → 5 | – | – | **62.5% → 85.0%** | **4 → 7 of 12** |
 
 Labels of confirmed items changed once in 12 pans, before and after. On these sets the label rule (a label needs two sightings to lead) already kept labels steady, and the new hysteresis changed no number.
 
@@ -239,15 +239,26 @@ What this shows:
 - **A slow phone now counts like a fast one.** On Full Kit pans, reading every 3rd frame gives the same exact counts and the same items missed as reading every frame (66.7%, 7), where it gave 25.0% and 14 before. Two changes do this:
   - the tracker's reach grows with the time between frames;
   - an item must be seen over a quarter of a second, not for 3 frames.
-- **The same table gives the same count more often.** On a slow phone, 82.5% of replayed runs agree with their clip's most common count, against 55.8% and 62.5% before. The colour cue (P8-127) added 6 to 7 points of that.
-- **The target of 9 runs in 10 on every pan clip is not met.** 6 to 8 of each set's 12 clips reach it. The rest are clips where the detector itself finds an item in some runs and not in others: a classroom set and the next model (Task 4) are the way forward there.
+- **The same table gives the same count more often.** On a slow phone, 85.0% of replayed runs agree with their clip's most common count, against 55.8% and 62.5% before. The colour cue (P8-127) added 6 to 7 points of that, and re-identifying a lost item about 3 more.
+- **The target of 9 runs in 10 on every pan clip is not met.** 6 to 9 of each set's 12 clips reach it. The rest are clips where the detector itself finds an item in some runs and not in others: a classroom set and the next model (Task 4) are the way forward there.
 - **Household recall is the detector's limit.** Of the 928 household items missed, 814 (88%) had no box at all from the model, and 596 (64%) were under 1% of the image (`eval-scan.ts --detail`). Only 85 had a box too weak to count.
   - Lower confirm scores for forks, knives, potted plants and bowls recover a few of those 85.
   - Tiles and the mirrored frame recover more.
   - Only a better model recovers the 814.
 - **Scan once trades precision for recall.** With the mirrored frame, Scan once counts 3 more household stills in 100 exactly right and finds 35 more items, at 4 points of precision. Since a group checks a Scan once list and fixes it with − / +, that trade was kept, for Scan once only.
 
-The e2e suite gained `a fast pan over three identical beakers counts three`: the fake camera sweeps a row of three beakers at about 400 px/s, so one or two are in view at a time, and the Finder must count 3 and stay at 3.
+**Pixel-level repeatability (now only).** Every pan was also dumped five more times with the picture itself jittered (`eval_dump.py --jitter 1…5`: shifted by up to 2% and its brightness changed by up to 15%), and the models were run again. Each run was then replayed. Across the five runs of each clip:
+
+| Pans | Runs agreeing with the clip's most common count | Clips with the same count in all 5 runs |
+|---|---|---|
+| Full Kit, every frame | 90.0% | 9 of 12 |
+| Full Kit, slow phone | 80.0% | 6 of 12 |
+| Improvised, every frame | 88.3% | 8 of 12 |
+| Improvised, slow phone | 90.0% | 8 of 12 |
+
+No "before" was run at this level: these are the numbers to beat.
+
+The e2e suite gained `a fast pan over three identical beakers counts three`. The fake camera sweeps a row of three beakers at 200 px/s, the pan that counted 4 to 6 in §2.2, so one or two are in view at a time, and the Finder must count 3 and stay at 3. It passed 12 runs in 12 with all three viewports at once. At 400 px/s on a loaded machine, the detector read only one or two frames a second and counted 4 to 5 before twins were merged; that speed is not in the suite.
 
 **Still to do:** the same harness on our own classroom photos and pans ([protocol](../ml/CLASSROOM-PHOTO-PROTOCOL.md), Task 4), on a real low-end and mid-range phone.
 

@@ -146,6 +146,7 @@ Counts come from **tracked items**, one id per physical item:
 - A light SORT-style tracker matches boxes across frames by IoU, then by centre distance, within a family of look-alikes.
 - **Colour (P8-127).** Each box carries a 28-bin colour signature, read from the model's own 320 px input (`detection/appearance.ts`). A match by closeness alone must also look alike, and an item out of view is found again a little further away when it looks very alike, so a fast pan or a slow phone does not make the same cup a new item.
 - **Reach and pace.** The reach grows with the time between frames, because a slow phone's items jump further.
+- **Seen again.** A new item about to be confirmed where a lost one should be now (and alike in colour) is that item again, and two ids that took turns on one item are merged.
 - **Labels (P8-128)** change only when another label clearly leads, update after update.
 - The camera's pan is the median shift of the matched items. An item that leaves the view keeps its place on the table for 10 s and gets its old id back when the camera returns.
 - So panning across a table adds new items but never counts the same cup twice.

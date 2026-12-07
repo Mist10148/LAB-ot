@@ -166,7 +166,7 @@ Each gets a B-number and a regression test.
 
 The full table is in [TESTING §2.3](../TESTING-AND-EVALUATION.md). In short, on dataset sets (not classroom):
 - **A slow phone counts like a fast one.** On Full Kit pans at `--every=3`, exact counts went from 25.0% to 66.7% and items missed from 14 to 7: the same as reading every frame.
-- **The same table gives the same count more often.** On a slow phone, 82.5% of jittered replays agree with their clip's most common count, against 55.8% (Full Kit) and 62.5% (Improvised) before. 6 of 12 clips reach 9 runs in 10; the target of every clip is not met.
+- **The same table gives the same count more often.** On a slow phone, 85.0% of jittered replays agree with their clip's most common count, against 55.8% (Full Kit) and 62.5% (Improvised) before. 6 to 9 of 12 clips reach 9 runs in 10; the target of every clip is not met.
 - **Household recall** went from 12.7% to 13.5% (14.0% with tiles on fast phones, 15.1% with Scan once's mirrored frame). 88% of the misses have no box from the model at all: the next model, not the counting, is the way forward (Task 4).
 
 ### Kept, and what each did (measured one at a time on the pans)
@@ -178,6 +178,8 @@ The full table is in [TESTING §2.3](../TESTING-AND-EVALUATION.md). In short, on
 | Colour cue (appearance) | 75.0% → 82.5% runs agreeing | Consistency, one fewer extra item |
 | Pan from overlapping matches first | neutral to slightly better | Removes a failure mode (one far match jumping the pan) |
 | Label hysteresis | no change (labels were already steady) | Guards against flicker at no cost |
+| Re-identify a lost item when a new one would confirm where it should be (reach 1 × its diagonal) | runs agreeing 82.5% → 85.0% (every frame 85.8% → 90.0%), over 3 → 2 | Fewer twins, exact counts unchanged |
+| Merge two confirmed ids that took turns on one item | neutral on the dumps; the fast-pan e2e went from 1 failure in 6 under load to 12 passes in 12 | A failure mode seen only with a real detector under load |
 | Household confirm 0.40 for forks, knives, potted plants; 0.45 for bowls | stills: missed 919 → 909, precision −0.6 | Precision allowed it there |
 | Mirrored frame for Scan once | stills: exact 11% → 14%, precision −4 | A Scan once list is checked by the group |
 
@@ -188,12 +190,15 @@ The full table is in [TESTING §2.3](../TESTING-AND-EVALUATION.md). In short, on
 - **A lower confirm score for every household class:** 0.45 cost 2.9 points of precision, 0.40 cost 6.1, for 1.2 and 2.3 points of recall.
 - **A confirm time of 150 ms:** best exact counts on a slow phone (50% before the gap fix), but worse Improvised repeatability (70.8%).
 - **Matching thresholds for colour** (similarity 0.5 or 0.7, re-find reach 1 or 2): no better than 0.6 and 1.5.
+- **Coasting** (the pan goes on at its last rate when nothing in view is matched): worse in a noisy simulation of the fast pan (8 runs in 20 exact instead of 14) and so not tried further.
+- **Re-identifying within 1.5 × the diagonal:** merged real neighbours on a slow phone (Full Kit slow-phone exact 66.7% → 58.3%).
 
 ### What building it taught us
 
 - **The slow phone's problem was distance, not counting.** Items jump three times further between the frames a slow phone reads, so the old reach, set for a fast phone, made a new item of an old one. A reach that grows with the time between frames fixed most of it; the timed confirm rule fixed the rest.
 - **The frame gap must be learnt quickly.** A slow moving average of the gap kept a slow phone on the fast rule for its first seconds. Halving old and new, and rounding, made the rule follow the phone within a few frames.
 - **Colour helps most when the camera moves.** On stills it changes nothing, as expected; on slow-phone pans it adds 6 to 7 points of agreement.
+- **A simulation found what the dumps could not.** The fast-pan e2e test over-counted only in a browser under load. A unit simulation of the same pan with missed detections reproduced it (3 of 20 runs exact at a 200 ms frame gap), and re-identification and twin merging were judged there and then on the dumps.
 - **Most household misses are the model's.** 88% of missed household items got no box at all. No counting rule can fix that, so Task 4 gathers data and trains.
 
 ## Tasks
