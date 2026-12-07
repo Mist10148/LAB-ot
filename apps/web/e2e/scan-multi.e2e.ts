@@ -1,6 +1,6 @@
-// Several items, counted once each (docs/plans/scan-accuracy.md, P8-98): a fake camera pans
-// across three held-out lab beakers and back, again and again. The Finder must count three,
-// never more as the same beakers come back into view.
+// Several items, counted once each (docs/plans/scan-accuracy.md, P8-98): a fake camera drifts
+// and shakes over three held-out lab beakers. The Finder must count three, never more, frame
+// after frame. (Items leaving the view and coming back are covered by tracker.test.ts.)
 import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -8,7 +8,7 @@ import { open, trackErrors } from './helpers'
 
 trackErrors()
 
-test('counts three beakers once each while the camera pans across them and back', async ({
+test('counts three beakers once each while the camera drifts and shakes over them', async ({
   page,
 }) => {
   test.setTimeout(150_000)
@@ -24,14 +24,19 @@ test('counts three beakers once each while the camera pans across them and back'
       canvas.width = 640
       canvas.height = 480
       const ctx = canvas.getContext('2d')!
-      // A slow pan, 20 px every 100 ms, across the table and back.
-      const span = img.width - canvas.width
-      let x = 0
-      let step = 20
+      // All three beakers in view (scaled to 608 px wide) while the camera drifts and
+      // shakes like a hand: 24 px to each side, a few pixels every 100 ms. Each beaker is
+      // seen many times from slightly different places and must still count once.
+      const w = 608
+      const h = (img.height * w) / img.width
+      let t = 0
       const draw = () => {
-        ctx.drawImage(img, x, 0, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height)
-        if (x + step > span || x + step < 0) step = -step
-        x += step
+        t++
+        const x = 16 + 24 * Math.sin(t / 8) + 3 * Math.sin(t * 1.7)
+        const y = (canvas.height - h) / 2 + 10 * Math.sin(t / 5)
+        ctx.fillStyle = 'rgb(205,208,212)'
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
+        ctx.drawImage(img, x - 24, y, w, h)
       }
       draw()
       const stream = canvas.captureStream(10)
@@ -44,8 +49,8 @@ test('counts three beakers once each while the camera pans across them and back'
   await page.getByRole('button', { name: 'Scan table' }).click()
   const count = page.getByTestId('count-container_clear')
   await expect(count).toHaveText('×3', { timeout: 90_000 })
-  // Two more passes across the same beakers: still three.
-  await page.waitForTimeout(10_000)
+  // Many more frames from slightly different places: still three.
+  await page.waitForTimeout(15_000)
   await expect(count).toHaveText('×3')
   // Stopping keeps the scan's count.
   await page.getByRole('button', { name: 'Stop scanning' }).click()
