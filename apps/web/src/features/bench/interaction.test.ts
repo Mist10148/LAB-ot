@@ -102,6 +102,48 @@ describe('PourDrag (P8-29)', () => {
     return { calls, drag }
   }
 
+  it('a quick drag onto a cup pours into it instead of knocking it over (B-172)', () => {
+    const { calls, drag } = setup()
+    const knocks: string[] = []
+    drag.knocks = {
+      standing: () => [A, B].map((t) => ({ id: t.id, x: t.x, z: t.z, r: t.spec.footprint })),
+      radius: () => 33,
+      onKnock: (id, kind) => void knocks.push(`${id}:${kind}`),
+    }
+    drag.begin('vinegar', { x: -250, z: 0 })
+    // Three big jumps, as a fast hand (or Playwright's three-step move) makes them.
+    for (const [x, t] of [
+      [-170, 1000],
+      [-90, 1016],
+      [0, 1032],
+    ])
+      drag.move({ x, z: 0 }, t)
+    drag.end()
+    expect(knocks).toEqual([])
+    expect(calls.map((c) => c[1])).toContain('A')
+  })
+
+  it('a quick drag that passes on over a cup still knocks it', () => {
+    const { drag } = setup()
+    const knocks: string[] = []
+    drag.knocks = {
+      standing: () => [A, B].map((t) => ({ id: t.id, x: t.x, z: t.z, r: t.spec.footprint })),
+      radius: () => 33,
+      onKnock: (id, kind) => void knocks.push(`${id}:${kind}`),
+    }
+    drag.begin('vinegar', { x: -250, z: 0 })
+    for (const [x, t] of [
+      [-170, 1000],
+      [-90, 1016],
+      [0, 1032],
+      [90, 1048],
+      [250, 1064],
+    ])
+      drag.move({ x, z: x > 200 ? 150 : 0 }, t)
+    drag.end()
+    expect(knocks).toContain('A:tip')
+  })
+
   it('cancel drops the drag with no pour, even over a cup (B-142)', () => {
     const { calls, drag } = setup()
     drag.begin('vinegar', { x: -250, z: 100 })

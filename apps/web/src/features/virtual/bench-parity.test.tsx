@@ -257,8 +257,9 @@ describe('2D and 3D give the rules engine the same outcome (P8-60)', () => {
     expect(o2).toEqual({
       A: { tipped: true, spilledMl: 60, left: 0 },
       B: { tipped: true, spilledMl: 40, left: 0 },
-      // The fast drag runs on past B over C too.
-      C: { tipped: true, spilledMl: 20, left: 0 },
+      // The fast drag runs on past B and stops over C: that is a pour into C, not a hit
+      // (B-172), so C stays up in both benches.
+      C: null,
     })
     expect(outcome(three)).toEqual(o2)
   })

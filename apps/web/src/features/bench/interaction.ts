@@ -201,6 +201,7 @@ export class PourDrag {
     this.tilt = 0
     this.target = null
     this.poured = new Set()
+    this.pendingKnock = null
     this.speed.reset()
   }
 
@@ -245,16 +246,32 @@ export class PourDrag {
     if (!k || !this.source) return
     this.speed.add(this.at.x, this.at.z, now)
     const held = { x: this.at.x, z: this.at.z, r: k.radius(this.source) }
+    // A fast hit on the cup the spout is over waits: if the drag goes on past it, it was a
+    // knock; if it stops there to pour (or ends), it was a pour, and nothing tips (B-172).
+    const lean = leanTowards(this.at, this.targets())
+    const aimed =
+      lean.target && lean.distance <= pourZone(lean.target).radius + SNAP_MM ? lean.target.id : null
+    const wait = this.pendingKnock
+    if (wait && wait.id !== aimed) {
+      this.pendingKnock = null
+      k.onKnock(wait.id, wait.kind, wait.dir)
+    }
     const standing = k.standing().filter((s) => s.id !== this.source)
-    for (const hit of knocksAt(held, this.speed.velocity(), standing, now, this.lastKnock))
-      k.onKnock(hit.id, hit.kind, hit.dir)
+    for (const hit of knocksAt(held, this.speed.velocity(), standing, now, this.lastKnock)) {
+      if (hit.id === aimed) this.pendingKnock = hit
+      else k.onKnock(hit.id, hit.kind, hit.dir)
+    }
   }
+
+  /** A hit on the aimed cup, held back until the drag shows it was not a pour (B-172). */
+  private pendingKnock: { id: string; kind: Exclude<Knock, 'none'>; dir: Dir } | null = null
 
   /** Called after a dwell pour, so a bench can redraw. */
   onChange?: () => void
 
   end() {
     this.clearDwell()
+    this.pendingKnock = null
     const src = this.source
     if (src) {
       const lean = leanTowards(this.at, this.targets())
@@ -273,6 +290,7 @@ export class PourDrag {
    */
   cancel() {
     this.clearDwell()
+    this.pendingKnock = null
     this.source = null
     this.tilt = 0
     this.target = null
