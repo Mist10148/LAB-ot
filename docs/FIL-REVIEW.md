@@ -22,6 +22,8 @@ When you translate a line, replace the placeholder and remove its row here.
 | `settings.modelDetail*`, `settings.physics*`, `settings.autoChoseBench`, `settings.checkingDevice`, `settings.retestDevice` | Physics and model detail (P8-49), machine-drafted Filipino |
 | `player.matUnavailable` | Mat tracking error (B-156), drafted Filipino |
 | `sandbox.*`, `challenge.skill_curious*`, `teacher.sandbox*`, `teacher.ev_sandbox_*` | Sandbox mode (P8-63 to P8-79), drafted Filipino |
+| `settings.syncLocalOnly` | Sync card for work that stays on the phone (B-165), machine-drafted Filipino |
+| `finder.scanOnce`, `finder.countFewer`, `finder.countMore`, `finder.counted`, `scan.*`, `print.card*` | Scan accuracy: Scan once, count stepper, "beaker or cup?", sizes and the size card (P8-93, P8-94), machine-drafted Filipino |
 
 ## Lessons
 
