@@ -67,6 +67,7 @@ import { flags } from '@/lib/flags'
 import { useClassroom } from '@/features/classroom/store'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
+import { recordCorrection } from '@/features/detection/corrections'
 
 // three.js + WebXR (~1 MB) load only when a step shows the virtual bench (P8-07).
 // Through lazyRetry: after a deploy the old chunk is gone and a plain lazy() crashes (B-96).
@@ -178,6 +179,11 @@ export function PlayerPage() {
     [detector.confirmed],
   )
   const confirmedLabels = useMemo(() => new Set(detector.confirmed.keys()), [detector.confirmed])
+  /** "That's not right": the lesson's own rejection, and a count on this phone (P8-136). */
+  const rejectAndCount = (materialId: string) => {
+    actions.rejectDetection(materialId)
+    void recordCorrection({ source: 'lesson', kind: 'not_right', from: materialId })
+  }
   const scanAsk = (
     <AskChips
       detections={detector.detections}
@@ -185,6 +191,13 @@ export function PlayerPage() {
       onAnswer={(id, label, ask) => {
         detector.answer(id, label)
         actions.answerScanQuestion(label, ask)
+        // Counted on this phone, "Neither" included (it was never logged, B-180).
+        const from = ask.find((l) => l !== label) ?? ask[0]
+        void recordCorrection(
+          label
+            ? { source: 'lesson', kind: 'ask', from, to: label }
+            : { source: 'lesson', kind: 'neither', from },
+        )
       }}
     />
   )
@@ -343,7 +356,7 @@ export function PlayerPage() {
                     })
                 : undefined
             }
-            onReject={actions.rejectDetection}
+            onReject={rejectAndCount}
             onAcceptSubstitute={actions.acceptSubstitute}
             onClearSubstitute={actions.clearSubstitute}
           />
@@ -585,7 +598,7 @@ export function PlayerPage() {
               materialIds={stepMaterials}
               states={materialStates}
               onHaveIt={actions.confirmManual}
-              onNotRight={actions.rejectDetection}
+              onNotRight={rejectAndCount}
               substituteNames={Object.fromEntries(
                 Object.entries(progress.substitutes ?? {}).map(([id, sub]) => [
                   id,

@@ -25,8 +25,8 @@ export function TableScan({
   useEffect(() => onHave(scan.have), [scan.have, onHave])
   return (
     <div className="space-y-4">
-      <ScanControls scan={scan} />
-      <InventoryCard scan={scan} locale={locale} title={title} />
+      <ScanControls scan={scan} source="sandbox" />
+      <InventoryCard scan={scan} locale={locale} title={title} source="sandbox" />
       <SafetyCheckCard inventoryIds={[...scan.have]} />
     </div>
   )

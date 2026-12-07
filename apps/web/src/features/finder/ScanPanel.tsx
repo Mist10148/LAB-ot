@@ -8,6 +8,7 @@ import { materialById, tr } from '@/content'
 import type { Locale } from '@/content/types'
 import { CameraView } from '@/features/camera/CameraView'
 import { AskChips } from '@/features/detection/AskChips'
+import { recordCorrection } from '@/features/detection/corrections'
 import { matchSize, measure, settleBySize } from '@/features/detection/size'
 import { useTableScale } from '@/features/detection/useTableScale'
 import { useSettings } from '@/lib/settings'
@@ -20,7 +21,14 @@ import type { InventoryScan } from './useInventoryScan'
  * Scan once (a two-second look for slow phones, B-162), "beaker or cup?" questions and,
  * with the printed mat or size card in view, each item's size (P8-93).
  */
-export function ScanControls({ scan }: { scan: InventoryScan }) {
+export function ScanControls({
+  scan,
+  source = 'finder',
+}: {
+  scan: InventoryScan
+  /** Where the corrections are counted (P8-136). */
+  source?: 'finder' | 'sandbox'
+}) {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
   const { camera, detector } = scan
@@ -85,7 +93,13 @@ export function ScanControls({ scan }: { scan: InventoryScan }) {
       <AskChips
         detections={detector.detections}
         locale={locale}
-        onAnswer={(id, label) => detector.answer(id, label)}
+        onAnswer={(id, label, ask) => {
+          detector.answer(id, label)
+          const from = ask.find((l) => l !== label) ?? ask[0]
+          void recordCorrection(
+            label ? { source, kind: 'ask', from, to: label } : { source, kind: 'neither', from },
+          )
+        }}
       />
       {scan.scanning && <p className="text-sm text-ink-muted">{t('finder.panSlowly')}</p>}
       {scan.scanning && (
@@ -107,10 +121,13 @@ export function InventoryCard({
   scan,
   locale,
   title,
+  source = 'finder',
 }: {
   scan: InventoryScan
   locale: Locale
   title?: string
+  /** Where the corrections are counted (P8-136). */
+  source?: 'finder' | 'sandbox'
 }) {
   const { t } = useTranslation()
   const { remove, add, toggle, setCount } = useFinderStore()
@@ -143,7 +160,10 @@ export function InventoryCard({
                   <span className="inline-flex items-center">
                     <button
                       aria-label={t('finder.countFewer', { name: tr(m?.name, locale) })}
-                      onClick={() => setCount(item.materialId, item.count - 1)}
+                      onClick={() => {
+                        setCount(item.materialId, item.count - 1)
+                        void recordCorrection({ source, kind: 'minus', from: item.materialId })
+                      }}
                       className="-my-3 rounded-full p-[13px]"
                     >
                       <Minus className="size-3.5" />
@@ -151,7 +171,10 @@ export function InventoryCard({
                     <span data-testid={`count-${item.materialId}`}>×{item.count}</span>
                     <button
                       aria-label={t('finder.countMore', { name: tr(m?.name, locale) })}
-                      onClick={() => setCount(item.materialId, item.count + 1)}
+                      onClick={() => {
+                        setCount(item.materialId, item.count + 1)
+                        void recordCorrection({ source, kind: 'plus', from: item.materialId })
+                      }}
                       className="-my-3 rounded-full p-[13px]"
                     >
                       <Plus className="size-3.5" />
@@ -169,7 +192,11 @@ export function InventoryCard({
                 </span>
                 <button
                   aria-label={t('finder.remove')}
-                  onClick={() => remove(item.materialId)}
+                  onClick={() => {
+                    remove(item.materialId)
+                    if (item.source !== 'manual')
+                      void recordCorrection({ source, kind: 'remove', from: item.materialId })
+                  }}
                   // A 44 px touch target that doesn't make the chip taller.
                   className="-my-3 -mr-2 ml-0 rounded-full p-[15px]"
                 >
