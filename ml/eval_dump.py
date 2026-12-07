@@ -3,13 +3,17 @@
 Runs the same ONNX files the app ships (apps/web/public/models), with the same 320 px
 letterbox (grey 114 padding, RGB, 0-1), and writes one JSON line per image or video frame:
   {"source": "...", "frame": 0, "width": W, "height": H,
-   "coco": [[x1, y1, x2, y2, score, label], ...], "lab": [...], "truth": [[x1, y1, x2, y2, label], ...]}
+   "coco": [[x1, y1, x2, y2, score, label, signature], ...], "lab": [...], "truth": [[x1, y1, x2, y2, label], ...]}
+Each box carries its colour signature (28 numbers, appearance.py, the same as the app's
+worker computes, P8-127).
 Boxes are in source pixels; `truth` comes from YOLO .txt labels next to the image (or from
 a `labels.json` beside a video). The app's own TypeScript pipeline replays these files in
 apps/web/scripts/eval-scan.ts, so the numbers measure exactly what ships.
 
 Usage:
   python ml/eval_dump.py IMAGES_OR_VIDEOS... --out dump.jsonl [--classes data.yaml] [--min 0.2]
+         [--jitter SEED]   shift each frame by up to 2% and change its brightness by up to
+                           15% (seeded), for the repeatability test (P8-132)
 Frames never leave this computer.
 """
 from __future__ import annotations
@@ -22,6 +26,8 @@ from pathlib import Path
 import numpy as np
 import onnxruntime as ort
 from PIL import Image
+
+from appearance import signature
 
 ROOT = Path(__file__).resolve().parent.parent
 MODELS = ROOT / "apps/web/public/models"
@@ -41,12 +47,13 @@ def letterbox(img: Image.Image, size: int):
     dx, dy = (size - nw) / 2, (size - nh) / 2
     canvas = Image.new("RGB", (size, size), (114, 114, 114))
     canvas.paste(img.resize((nw, nh), Image.BILINEAR), (int(dx), int(dy)))
-    x = np.asarray(canvas, dtype=np.float32).transpose(2, 0, 1)[None] / 255.0
-    return x, r, dx, dy
+    rgb = np.asarray(canvas, dtype=np.uint8)
+    x = rgb.astype(np.float32).transpose(2, 0, 1)[None] / 255.0
+    return x, r, dx, dy, rgb
 
 
 def run(sess, labels, size, img: Image.Image, min_score: float):
-    x, r, dx, dy = letterbox(img, size)
+    x, r, dx, dy, rgb = letterbox(img, size)
     out = sess.run(None, {sess.get_inputs()[0].name: x})[0][0]  # [300, 6]
     boxes = []
     for x1, y1, x2, y2, score, cls in out:
@@ -56,8 +63,20 @@ def run(sess, labels, size, img: Image.Image, min_score: float):
             round(float((x1 - dx) / r), 1), round(float((y1 - dy) / r), 1),
             round(float((x2 - dx) / r), 1), round(float((y2 - dy) / r), 1),
             round(float(score), 4), labels[int(cls)],
+            signature(rgb, (float(x1), float(y1), float(x2), float(y2))),
         ])
     return boxes
+
+
+def jittered(img: Image.Image, rng: np.random.Generator) -> Image.Image:
+    """A phone held a little differently: shifted up to 2%, brightness within 15%."""
+    w, h = img.size
+    dx = int(rng.uniform(-0.02, 0.02) * w)
+    dy = int(rng.uniform(-0.02, 0.02) * h)
+    k = rng.uniform(0.85, 1.15)
+    a = np.asarray(img, dtype=np.float32) * k
+    out = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+    return out.transform(out.size, Image.AFFINE, (1, 0, -dx, 0, 1, -dy), fillcolor=(114, 114, 114))
 
 
 def yolo_truth(label_file: Path, names: list[str], w: int, h: int):
@@ -120,7 +139,9 @@ def main() -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--classes", type=Path, help="data.yaml with the label names of the YOLO .txt files")
     ap.add_argument("--min", type=float, default=0.2, help="lowest score kept (the app decodes at 0.2)")
+    ap.add_argument("--jitter", type=int, default=None, help="seed: shift and brighten each frame a little")
     args = ap.parse_args()
+    rng = np.random.default_rng(args.jitter) if args.jitter is not None else None
     coco = load("sinag-detector-v0-coco-320")
     lab = load("sinag-detector-lab-320")
     names = names_from(args.classes)
@@ -135,6 +156,8 @@ def main() -> None:
             if lbl.exists():
                 video_truth = json.loads(lbl.read_text(encoding="utf-8"))
             for i, img in frames(f):
+                if rng is not None:
+                    img = jittered(img, rng)
                 w, h = img.size
                 if video_truth is not None:
                     truth = video_truth.get("frames", {}).get(str(i), video_truth.get("all", []))
