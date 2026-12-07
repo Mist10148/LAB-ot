@@ -14,6 +14,9 @@ const PROFILES = [
 ] as const
 
 test.use({ ...devices['Pixel 7'] })
+// Measured locally: the CI container's dev server has no ONNX Runtime files (they are
+// copied by the build's prebuild step, as B-160 found), and runner speed varies anyway.
+test.skip(!!process.env.CI, 'frame time is measured on a local machine (TESTING §2.2)')
 
 for (const p of PROFILES) {
   test(`scan frame time on a ${p.name} (CPU ×${p.rate})`, async ({ page }, info) => {
