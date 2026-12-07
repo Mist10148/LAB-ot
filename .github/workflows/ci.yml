@@ -30,6 +30,8 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - name: Sandbox on by default; VITE_FEATURE_SANDBOX=false drops its chunks
+        run: npm run check:flags
       - run: npm run check:secrets
       - uses: actions/upload-artifact@v7
         with:
