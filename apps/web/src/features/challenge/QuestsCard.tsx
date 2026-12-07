@@ -4,7 +4,7 @@ import { Card } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { cn } from '@/lib/utils'
 import { MAX_ACCEPTED, QUEST_BONUS } from './quests'
-import { groupKey, useQuestStore } from './questStore'
+import { groupKey, toggleQuest } from './questStore'
 import { useChallenge, useCurrentGroup } from './useChallenge'
 
 /**
@@ -15,7 +15,6 @@ export function QuestsCard({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation()
   const { quests, week } = useChallenge()
   const group = useCurrentGroup()
-  const toggle = useQuestStore((s) => s.toggle)
   const accepted = quests.filter((q) => q.accepted).length
   return (
     <Card className="space-y-3">
@@ -63,7 +62,7 @@ export function QuestsCard({ compact = false }: { compact?: boolean }) {
                   </span>
                 ) : (
                   <button
-                    onClick={() => toggle(groupKey(group?.name), week, q.id)}
+                    onClick={() => toggleQuest(groupKey(group?.name), week, q.id)}
                     disabled={full}
                     aria-pressed={q.accepted}
                     className={cn(

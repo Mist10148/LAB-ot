@@ -24,6 +24,8 @@ export type EventType =
   /** Sandbox mode (P8-74): a material explored, an experiment the guide recognised. */
   | 'sandbox_explored'
   | 'sandbox_found'
+  /** A weekly quest accepted or dropped (P8-106), so a learner's account can restore it. */
+  | 'quest_chosen'
 
 export interface LabEvent {
   /** Client-generated UUID (idempotent sync). */
