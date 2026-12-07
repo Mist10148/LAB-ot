@@ -225,7 +225,6 @@ function buildView(
   }
 }
 
-/** Stars on every completed (non-demo) session on this phone: the whole class's light. */
 /**
  * Stars finished this week (Monday to Sunday) on this phone: a student alone lights a
  * personal lantern with these (solo mode). A week that starts again begins a new
@@ -238,6 +237,7 @@ export function weekStars(sessions: readonly SessionRecord[], now: number): numb
     .reduce((n, s) => n + (s.score?.stars.length ?? 0), 0)
 }
 
+/** Stars on every completed (non-demo) session on this phone: the whole class's light. */
 export function deviceStars(sessions: readonly SessionRecord[]): number {
   return sessions
     .filter((s) => !s.demo && s.status === 'completed')
