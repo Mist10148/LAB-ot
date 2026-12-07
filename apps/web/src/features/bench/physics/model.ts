@@ -274,7 +274,14 @@ export function footRadius(item: ItemId): number {
 }
 
 /** Outline points of the item for a 3D convex hull, metres, base centre at the origin. */
-export function hullPoints(item: ItemId, sides = 16): Float32Array {
+/**
+ * Sides of each hull ring. A ring lies inside the drawn circle between its corners by
+ * r·(1 − cos(π/sides)): 0.9 mm on the cup with 16 sides, so with the rim bead left out the
+ * glass looked 1.6 mm sunk while lying (B-175); 32 sides keep it within 0.3 mm.
+ */
+export const HULL_SIDES = 32
+
+export function hullPoints(item: ItemId, sides = HULL_SIDES): Float32Array {
   const spec = CATALOG[item]
   const prof = spec.outer
   const sx = spec.stretchX ?? 1
@@ -284,10 +291,13 @@ export function hullPoints(item: ItemId, sides = 16): Float32Array {
   // with many nearly flat facets there rested on one of them, 1.3° crooked.
   const heel = spec.outer[0][1] + HEEL_MM
   const foot = footRadius(item)
+  // The rim bead (as drawn, `wallOutline`) stands out past the outline's top radius.
+  const rTop = prof[prof.length - 1][0]
+  const bead = rTop > 0.001 ? rTop - spec.wall / 2 + Math.max(spec.lip, spec.wall / 2) : 0
   const pts: (readonly [number, number])[] = [
     [foot, spec.outer[0][1]],
     ...prof.filter((p) => p[1] > heel),
-    [prof[prof.length - 1][0], h],
+    [Math.max(rTop, bead), h],
   ]
   for (const [r, y] of pts) {
     if (r < 1e-6) {
