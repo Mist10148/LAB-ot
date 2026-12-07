@@ -10,6 +10,7 @@ import {
   CanvasTexture,
   Color,
   Plane,
+  Quaternion,
   Vector3,
   type BufferGeometry,
   type Mesh,
@@ -20,7 +21,8 @@ import type { LiquidState } from '@/features/bench/liquids'
 import { innerRadiusAt, levelForVolume, outerRadiusAt, rimY } from '@/features/bench/profile'
 import type { ReactionEvent } from '@/features/rules/reactions'
 import { eventPhase, useEventClock } from './effects3d'
-import { liquidGeometry, MM, skinGeometry, wallGeometry } from './geometry'
+import { capGeometry, liquidGeometry, MM, skinGeometry, wallGeometry } from './geometry'
+import { surfaceHeight, surfaceRing } from '@/features/bench/restPose'
 import { makeLiquidMaterial, ORDER, useGlassMaterials } from './materials3d'
 
 export interface ItemLook {
@@ -190,7 +192,16 @@ export function Liquid3D({
     from: target,
     shownLevel: -1,
     fromColor: color?.clone() ?? new Color(1, 1, 1),
+    /** Leaning: drawn full to the brim and cut by a level plane (B-173). */
+    tilted: false,
+    capUp: new Vector3(0, 1, 0),
+    capMl: -1,
   })
+  const gl = useThree((s) => s.gl)
+  const capRef = useRef<Mesh>(null)
+  const brim = useMemo(() => liquidGeometry(spec, rimY(spec), look.segments), [spec, look.segments])
+  const plane = useMemo(() => new Plane(new Vector3(0, -1, 0), 0), [])
+  useEffect(() => () => brim?.dispose(), [brim])
   // A new target: ease from where the surface is now.
   useEffect(() => {
     state.current.from = state.current.level
@@ -204,6 +215,47 @@ export function Liquid3D({
     const mesh = ref.current
     if (!mesh) return
     const s = state.current
+    // Which way is up in the item's own frame: leaning, the surface stays level (B-173).
+    mesh.updateWorldMatrix(true, false)
+    mesh.getWorldQuaternion(qTmp)
+    const up = upTmp.set(0, 1, 0).applyQuaternion(qTmp.invert())
+    const lean = up.y < LEVEL_COS && volumeMl > 0 && !!brim
+    if (lean) {
+      gl.localClippingEnabled = true
+      if (!s.tilted || mesh.geometry !== brim) {
+        s.tilted = true
+        mesh.geometry = brim
+        mesh.visible = true
+        ;(mesh.material as MeshStandardMaterial).clippingPlanes = [plane]
+        s.capMl = -1
+      }
+      const deg = (Math.acos(Math.max(-1, Math.min(1, up.y))) * 180) / Math.PI
+      const lvl = surfaceHeight(item, volumeMl, deg)
+      // The plane a hair above the surface, so the cap is never cut by it.
+      pTmp
+        .copy(up)
+        .multiplyScalar((lvl + 0.15) * MM)
+        .applyMatrix4(mesh.matrixWorld)
+      plane.setFromNormalAndCoplanarPoint(DOWN, pTmp)
+      const cap = capRef.current
+      if (cap && (s.capMl !== volumeMl || s.capUp.distanceToSquared(up) > 1e-5)) {
+        s.capMl = volumeMl
+        s.capUp.copy(up)
+        const ring = surfaceRing(item, volumeMl, up, look.segments)
+        const old = cap.geometry as BufferGeometry | undefined
+        if (ring.length >= 3) {
+          cap.geometry = capGeometry(ring, up)
+          cap.visible = true
+        } else cap.visible = false
+        old?.dispose()
+      }
+    } else if (s.tilted) {
+      // Upright again: back to the level-from-volume lathe.
+      s.tilted = false
+      ;(mesh.material as MeshStandardMaterial).clippingPlanes = null
+      s.shownLevel = -1
+      if (capRef.current) capRef.current.visible = false
+    }
     const timing =
       event && !look.still
         ? event
@@ -215,7 +267,7 @@ export function Liquid3D({
       ? 1
       : Math.min(1, clock() / Math.max(300, timing.timing.durationMs * 0.6))
     s.level = s.from + (target - s.from) * pourK
-    if (Math.abs(s.level - s.shownLevel) > 0.15) {
+    if (!s.tilted && Math.abs(s.level - s.shownLevel) > 0.15) {
       s.shownLevel = s.level
       const g = liquidGeometry(spec, s.level, look.segments)
       const old = mesh.geometry as BufferGeometry
@@ -223,7 +275,8 @@ export function Liquid3D({
         mesh.geometry = g
         mesh.visible = true
       } else mesh.visible = false
-      if (old) old.dispose()
+      // The brim geometry is kept for the next lean.
+      if (old && old !== brim) old.dispose()
     }
     const mat = mesh.material as MeshStandardMaterial
     if (color) mat.color.copy(s.fromColor).lerp(color, k)
@@ -238,18 +291,30 @@ export function Liquid3D({
     (mesh: Mesh | null) => {
       if (mesh) {
         state.current.shownLevel = -1
+        state.current.tilted = false
         invalidate()
-      } else ref.current?.geometry.dispose()
+      } else if (ref.current && ref.current.geometry !== brim) ref.current.geometry.dispose()
       ref.current = mesh
     },
-    [invalidate],
+    [invalidate, brim],
   )
   if (!liquid) return null
-  return <mesh ref={meshRef} material={material} renderOrder={ORDER.liquid} visible={false} />
+  return (
+    <>
+      <mesh ref={meshRef} material={material} renderOrder={ORDER.liquid} visible={false} />
+      <mesh ref={capRef} material={material} renderOrder={ORDER.liquid} visible={false} />
+    </>
+  )
 }
 
 const worldUp = new Vector3(0, 1, 0)
 const tmp = new Vector3()
+const qTmp = new Quaternion()
+const upTmp = new Vector3()
+const pTmp = new Vector3()
+const DOWN = new Vector3(0, -1, 0)
+/** Leaning more than 1.5° from upright: the liquid is drawn with a level surface. */
+const LEVEL_COS = Math.cos((1.5 * Math.PI) / 180)
 
 /**
  * The liquid in a source item. Its geometry fills the inside to the rim and a plane in

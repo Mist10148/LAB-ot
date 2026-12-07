@@ -4,7 +4,7 @@
  * Wall geometries are cached per item and segment count; liquids and the balloon are
  * rebuilt when their level or fill changes. Spec: docs/BENCH-ART.md §7, §8
  */
-import { BufferGeometry, LatheGeometry, Vector2 } from 'three'
+import { BufferGeometry, Float32BufferAttribute, LatheGeometry, Vector2 } from 'three'
 import type { ItemId, ItemSpec, Pt } from '@/features/bench/catalog'
 import { CATALOG } from '@/features/bench/catalog'
 import { balloonOutline, liquidOutline, wallOutline } from '@/features/bench/profile'
@@ -55,6 +55,55 @@ export function liquidGeometry(
   if (pts.length < 3) return null
   const g = new LatheGeometry(toLathe(pts), segments)
   if (spec.stretchX) g.scale(spec.stretchX, 1, 1)
+  return g
+}
+
+/**
+ * A flat cap over a ring of points (mm, the item's frame), metres: the level surface of a
+ * leaning vessel's liquid (`surfaceRing`). It faces `up` (world up in the item's frame).
+ */
+export function capGeometry(
+  ring: readonly { x: number; y: number; z: number }[],
+  up: { x: number; y: number; z: number },
+): BufferGeometry {
+  const g = new BufferGeometry()
+  const n = ring.length
+  let cx = 0
+  let cy = 0
+  let cz = 0
+  for (const p of ring) {
+    cx += p.x / n
+    cy += p.y / n
+    cz += p.z / n
+  }
+  const pos: number[] = [cx * MM, cy * MM, cz * MM]
+  for (const p of ring) pos.push(p.x * MM, p.y * MM, p.z * MM)
+  // Wind the fan so its face points along `up`: check the first triangle's normal.
+  let flip = false
+  if (n >= 2) {
+    const ax = ring[0].x - cx
+    const ay = ring[0].y - cy
+    const az = ring[0].z - cz
+    const bx = ring[1].x - cx
+    const by = ring[1].y - cy
+    const bz = ring[1].z - cz
+    const nx = ay * bz - az * by
+    const ny = az * bx - ax * bz
+    const nz = ax * by - ay * bx
+    flip = nx * up.x + ny * up.y + nz * up.z < 0
+  }
+  const idx: number[] = []
+  for (let i = 0; i < n; i++) {
+    const a = 1 + i
+    const b = 1 + ((i + 1) % n)
+    if (flip) idx.push(0, b, a)
+    else idx.push(0, a, b)
+  }
+  const nrm: number[] = []
+  for (let i = 0; i <= n; i++) nrm.push(up.x, up.y, up.z)
+  g.setAttribute('position', new Float32BufferAttribute(pos, 3))
+  g.setAttribute('normal', new Float32BufferAttribute(nrm, 3))
+  g.setIndex(idx)
   return g
 }
 
