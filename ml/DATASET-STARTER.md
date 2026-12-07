@@ -1,8 +1,87 @@
 # Starter datasets and training plan
 
-Prepared 4 December 2026. The files live in `ml/datasets/`, which is ignored by Git, so they stay on this computer and will not appear in a clone.
+Prepared 4 December 2026; the data for the one-model candidate was added on 7 December 2026 (see the report below). The files live in `ml/datasets/`, which is ignored by Git, so they stay on this computer and will not appear in a clone.
 
-## What was downloaded
+> **7 December 2026:** the folders listed under "What was downloaded" were cleaned up. They are no longer on this computer, except the ChemEq25 archive (`downloads/chemeq25.rar`), from which `ml/data/extract_chemeq.py` rebuilds the train and valid splits. Each part of the new training set is rebuilt by its script in `ml/data/`.
+
+## Training data for the one-model candidate (7 December 2026, P8-140 to P8-142)
+
+Built with `ml/data/build_dataset.py --synthetic-share 0.15 --augment 0.3`; per-image sources, licences and authors are in `ml/datasets/sinag-v1/source-map.csv` (kept on this computer). **These are training data, not test data:** the scan evaluation's sets (ChemEq25 test, COCO val2017 household, the pans) never enter training.
+
+| Source | Licence | Kept | Dropped |
+|---|---|---|---|
+| ChemEq25 train and valid | CC BY 4.0 | 2,474 | **899 as near-twins of a test image** (dHash Hamming ≤ 8), plus near-duplicates within the set |
+| Open Images V7 (validation + test splits) | CC BY 4.0 / images CC BY 2.0 | 2,773 | 544 for showing people |
+| COCO 2017 train | CC BY 4.0 / images CC BY 2.0 or no known copyright | 2,146 | 14,754 for their licence (NC, ND, SA), 16,473 for showing people |
+| Synthetic renders of the bench's items | MIT (ours) | 422 | 50 as near-duplicates; the render was stopped at 472 of 700 (see the plan) |
+| Phone-like copies of 30% of the real training images (`augment.py`) | as their originals | 1,451 | – |
+
+**ChemEq25 has near-twins across its own splits.** Its photos were taken in bursts, so 899 of its train and valid images are near-copies of test images. Today's lab model was trained on those splits, so its Full Kit test figures (TESTING §2.2) are probably optimistic. The candidate here is trained without them.
+
+**Calamansi** is stood in for by Open Images' *Lemon*, another small citrus: a proxy until classroom photos exist.
+
+Built from augmented, chemeq25, coco, openimages, synthetic. Dropped: 899 like a test image, 803 near-duplicate, 54 same file, 0 synthetic over the share.
+
+| Split | augmented | chemeq25 | coco | openimages | synthetic |
+|---|---|---|---|---|---|
+| train | 1451 | 1828 | 1935 | 1075 | 377 |
+| val | 0 | 646 | 211 | 1698 | 45 |
+
+Boxes per class:
+
+| Class | augmented | chemeq25 | coco | openimages | synthetic | Total | |
+|---|---|---|---|---|---|---|---|
+| lab_beaker | 72 | 339 | 0 | 8 | 220 | 639 |  |
+| lab_buchner_funnel | 54 | 225 | 0 | 0 | 0 | 279 |  |
+| lab_burette_stands | 12 | 62 | 0 | 0 | 0 | 74 | **thin** |
+| lab_calorimeter | 2 | 23 | 0 | 0 | 0 | 25 | **thin** |
+| lab_conical_flask | 82 | 295 | 0 | 0 | 237 | 614 |  |
+| lab_funnel | 40 | 191 | 0 | 0 | 0 | 231 |  |
+| lab_glass_rod | 27 | 114 | 0 | 0 | 0 | 141 | **thin** |
+| lab_measuring_cylinder | 48 | 183 | 0 | 0 | 0 | 231 |  |
+| lab_mechanical_balance_scale | 2 | 9 | 0 | 0 | 0 | 11 | **thin** |
+| lab_nessler_reagent_bottle | 4 | 19 | 0 | 0 | 0 | 23 | **thin** |
+| lab_pipette | 18 | 87 | 0 | 0 | 132 | 237 |  |
+| lab_porcelain_mortar_pestle | 57 | 226 | 0 | 0 | 0 | 283 |  |
+| lab_precision_weight_scale | 2 | 7 | 0 | 0 | 0 | 9 | **thin** |
+| lab_reagent_bottle | 60 | 216 | 0 | 0 | 0 | 276 |  |
+| lab_round_bottom_flask_borosilicate_glass_1_neck | 53 | 219 | 0 | 0 | 0 | 272 |  |
+| lab_round_bottom_flask_borosilicate_glass_2_neck | 31 | 160 | 0 | 0 | 0 | 191 |  |
+| lab_round_bottom_flask_borosilicate_glass_3_neck | 33 | 147 | 0 | 0 | 0 | 180 |  |
+| lab_separating_funnel | 55 | 274 | 0 | 0 | 0 | 329 |  |
+| lab_spirit_lamp | 4 | 19 | 0 | 0 | 0 | 23 | **thin** |
+| lab_testtube_holder | 29 | 129 | 0 | 0 | 0 | 158 |  |
+| lab_test_tube | 47 | 175 | 0 | 0 | 166 | 388 |  |
+| lab_volumetric_flask | 41 | 192 | 0 | 0 | 0 | 233 |  |
+| lab_volumetric_pipet | 16 | 91 | 0 | 0 | 0 | 107 | **thin** |
+| lab_wash_bottle | 29 | 129 | 0 | 0 | 0 | 158 |  |
+| lab_weighing_bottle | 4 | 19 | 0 | 0 | 0 | 23 | **thin** |
+| cup | 332 | 0 | 940 | 423 | 220 | 1915 |  |
+| bottle | 450 | 0 | 1224 | 595 | 270 | 2539 |  |
+| wine glass | 168 | 0 | 455 | 381 | 0 | 1004 |  |
+| bowl | 331 | 0 | 1001 | 265 | 0 | 1597 |  |
+| spoon | 132 | 0 | 453 | 271 | 133 | 989 |  |
+| fork | 98 | 0 | 387 | 202 | 0 | 687 |  |
+| knife | 141 | 0 | 476 | 129 | 0 | 746 |  |
+| scissors | 40 | 0 | 133 | 7 | 0 | 180 |  |
+| orange | 219 | 0 | 784 | 798 | 0 | 1801 |  |
+| apple | 258 | 0 | 674 | 509 | 0 | 1441 |  |
+| banana | 264 | 0 | 857 | 181 | 0 | 1302 |  |
+| cell phone | 91 | 0 | 223 | 350 | 0 | 664 |  |
+| clock | 102 | 0 | 376 | 87 | 0 | 565 |  |
+| potted plant | 244 | 0 | 500 | 461 | 0 | 1205 |  |
+| broccoli | 345 | 0 | 1054 | 248 | 0 | 1647 |  |
+| carrot | 280 | 0 | 964 | 302 | 0 | 1546 |  |
+| jar | 0 | 0 | 0 | 0 | 171 | 171 |  |
+| calamansi | 87 | 0 | 0 | 563 | 0 | 650 |  |
+| bleach_bottle | 0 | 0 | 0 | 0 | 0 | 0 | **thin** |
+| baking_soda | 0 | 0 | 0 | 0 | 0 | 0 | **thin** |
+| reference_card | 0 | 0 | 0 | 0 | 0 | 0 | **thin** |
+
+
+**Thin classes** (fewer than 150 boxes): seven of the 25 lab classes (from ChemEq25 alone), and `bleach_bottle`, `baking_soda` and `reference_card`, which have **no** open data. These need classroom photos ([protocol](CLASSROOM-PHOTO-PROTOCOL.md), [tools](classroom/README.md)): about 30 to 50 per item on 2 or 3 phones, bright and dim. Local bottles and baking soda packs are the first to collect.
+
+## What was downloaded (4 December 2026)
 
 - `figshare-original/` and `chemistrylabapparatus25-figshare.rar`: the original [Chemistry Lab Image Dataset v3](https://doi.org/10.6084/m9.figshare.29110433.v3), CC BY 4.0. The archive's MD5 matches the publisher's `e26e205a223eb192d03689d8b1a7c49b`. All 4,599 images have exact filename-matched labels: 3,220 train, 920 validation and 459 test. It covers 25 chemistry-equipment classes.
 - `chemeq25-training/`: prepared detection copy from the Figshare archive. `ml/prepare_chemeq.py` preserves the splits and class order, converts polygon annotations to bounding boxes, and validates image/label pairing and coordinates. Its `data.yaml` has an absolute path for this computer; regenerate or update it if moved. These class IDs do not match the app's existing detector.
