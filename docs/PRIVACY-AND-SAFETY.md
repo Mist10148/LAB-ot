@@ -33,6 +33,8 @@ LAB-ot is used by minors, in classrooms, with a camera pointed at real materials
 | Student questions to the AI Lab Guide (text) | Yes, in events | Lets the teacher see misconceptions |
 | Camera video | **No** (processed on device, not stored) | — |
 | Scan tracks, counts and sizes (P8-90 to P8-94) | **No** (in memory during a scan; only the materials list and the group's own corrections are kept on the phone) | Counting each item once and measuring it with the printed mat or size card; nothing looks for or stores faces |
+| Colour signature and frame quality (P8-127, P8-130) | **No** (28 numbers per box and four per frame, in memory during a scan) | Telling items apart while the camera moves, and hints such as "Hold still"; read from the model's own small input, never an image kept |
+| Scan corrections (P8-136) | **On this phone only** (labels, kind and time; never synced, no image) | Shows which items the camera gets wrong most; Settings → Scan corrections can export a CSV or delete them |
 | Camera frames sent to AI | Only on **Ask/Check**, cropped and downscaled, not stored | The AI Lab Guide needs to see the setup |
 | Paper Mode sheet image sent to AI | Only when students tap **Send for AI analysis**: one straightened setup sheet, downscaled, not stored | Names the drawn apparatus so students can correct and check their setup (feature flag, off by default) |
 | Faces / biometrics | **No** | Prohibited by policy and design |

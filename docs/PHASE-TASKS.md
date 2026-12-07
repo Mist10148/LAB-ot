@@ -471,6 +471,20 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 - [x] **P8-122** Realistic: no body below the tray after hard flicks, a restore, a switch or Stand it up; a 32-sided hull with the rim bead (B-175); a quick drag onto a cup pours (B-172). *Owner:* FE · *Effort:* M
 - [x] **P8-123** Gallery sections `tipped` and `tipped-low` (3D Low and High, 2D, two cameras) in the visual suite; the gallery draws with the bench's own helpers; the frame-rate tests follow the P5-15 balloon steps (B-176). *Owner:* FE · *Effort:* S
 - [x] **P8-124** Docs: bench-physics §12, BUGFIX-LOG, BENCH-ART, PHASE-TASKS. *Owner:* FE · *Effort:* S
+- [x] **P8-125** Plan: [more accurate and more consistent detection](plans/detection-accuracy.md), judged by the numbers. *Owner:* CV · *Effort:* S
+- [x] **P8-126** Baseline: `eval-scan.ts` timed per source frame (B-177), repeatability over seeded jitter, label changes, tracker options to try. *Owner:* CV · *Effort:* S
+- [x] **P8-127** Colour cue: a 28-bin signature per box in the worker, fused and tracked; Python twin with a parity test. *Owner:* CV · *Effort:* M
+- [x] **P8-128** Stable labels: hysteresis once confirmed. *Owner:* CV · *Effort:* S
+- [x] **P8-129** Timed tracker rules: capture time, reach and confirm rule by the phone's pace. *Owner:* CV · *Effort:* M
+- [x] **P8-130** Frame quality in the worker and `scanQuality.ts`; blurred frames neither confirm nor miss. *Owner:* CV · *Effort:* S
+- [x] **P8-131** Quality hints over the camera, English and Filipino. *Owner:* FE · *Effort:* S
+- [x] **P8-132** Repeatability: `eval_dump.py --jitter` and `eval-scan.ts --repeat --drop`. *Owner:* CV · *Effort:* S
+- [x] **P8-133** Household recall: miss breakdown, lower confirm scores where precision allows, tiles and the mirrored frame replayed; Scan once reads the mirrored frame. *Owner:* CV · *Effort:* M
+- [x] **P8-134** Look-alikes: the size from the mat or card settles a question; the shape prior was measured and left off. *Owner:* CV · *Effort:* S
+- [x] **P8-135** Hazards counted from their first sighting, with a weak-bleach test. *Owner:* CV · *Effort:* S
+- [x] **P8-136** Corrections counted per label on the phone, Settings → Scan corrections with a CSV. *Owner:* FE · *Effort:* M
+- [x] **P8-137** E2E: a fast pan over three identical beakers counts three. *Owner:* FE · *Effort:* S
+- [x] **P8-138** Docs: TESTING §2.3, COMPUTER-VISION §4, scan-accuracy, PRIVACY, FIL-REVIEW, BUGFIX-LOG. *Owner:* CV · *Effort:* S
 
 **Exit criteria**
 
