@@ -14,6 +14,11 @@ Usage:
   python ml/eval_dump.py IMAGES_OR_VIDEOS... --out dump.jsonl [--classes data.yaml] [--min 0.2]
          [--jitter SEED]   shift each frame by up to 2% and change its brightness by up to
                            15% (seeded), for the repeatability test (P8-132)
+         [--tiles]         also the household model on each tile of a 2x2 grid with 20%
+                           overlap (as the app on fast devices, tiles.ts): "tiles": [{"rect":
+                           [x, y, w, h], "boxes": [...]}] with boxes in the tile's pixels
+         [--flip]          also the household model on the mirrored image, boxes mapped
+                           back ("flip"): test-time augmentation for Scan once (P8-133)
 Frames never leave this computer.
 """
 from __future__ import annotations
@@ -66,6 +71,14 @@ def run(sess, labels, size, img: Image.Image, min_score: float):
             signature(rgb, (float(x1), float(y1), float(x2), float(y2))),
         ])
     return boxes
+
+
+def tile_rect(i: int, w: int, h: int, overlap: float = 0.2):
+    """tiles.ts tileRect: tile i (0-3, row by row), overlapping its neighbours."""
+    tw = round((w * (1 + overlap)) / 2)
+    th = round((h * (1 + overlap)) / 2)
+    col, row = i % 2, (i // 2) % 2
+    return [w - tw if col else 0, h - th if row else 0, tw, th]
 
 
 def jittered(img: Image.Image, rng: np.random.Generator) -> Image.Image:
@@ -140,6 +153,8 @@ def main() -> None:
     ap.add_argument("--classes", type=Path, help="data.yaml with the label names of the YOLO .txt files")
     ap.add_argument("--min", type=float, default=0.2, help="lowest score kept (the app decodes at 0.2)")
     ap.add_argument("--jitter", type=int, default=None, help="seed: shift and brighten each frame a little")
+    ap.add_argument("--tiles", action="store_true", help="also run the household model on 2x2 tiles")
+    ap.add_argument("--flip", action="store_true", help="also run the household model on the mirrored image")
     args = ap.parse_args()
     rng = np.random.default_rng(args.jitter) if args.jitter is not None else None
     coco = load("sinag-detector-v0-coco-320")
@@ -170,6 +185,14 @@ def main() -> None:
                     "source": f.as_posix(), "frame": i, "width": w, "height": h,
                     "coco": run(*coco, img, args.min), "lab": run(*lab, img, args.min), "truth": truth,
                 }
+                if args.tiles:
+                    rec["tiles"] = []
+                    for t in range(4):
+                        x, y, tw, th = tile_rect(t, w, h)
+                        rec["tiles"].append({"rect": [x, y, tw, th], "boxes": run(*coco, img.crop((x, y, x + tw, y + th)), args.min)})
+                if args.flip:
+                    mirrored = run(*coco, img.transpose(Image.FLIP_LEFT_RIGHT), args.min)
+                    rec["flip"] = [[round(w - b[2], 1), b[1], round(w - b[0], 1), b[3], *b[4:]] for b in mirrored]
                 if video_truth is not None:
                     rec["count"] = video_truth.get("count", {})
                 out.write(json.dumps(rec) + "\n")

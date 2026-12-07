@@ -33,6 +33,7 @@ import { mergeDetections } from '../src/features/detection/merge.ts'
 import { shapeFit, trackerOptions, type ScanMode } from '../src/features/detection/scanContext.ts'
 import { Thresholds } from '../src/features/detection/thresholds.ts'
 import { Tracker } from '../src/features/detection/tracker.ts'
+import { fromTile, mergeTile } from '../src/features/detection/tiles.ts'
 import materials from '../../../lessons/materials.json' with { type: 'json' }
 
 /** x1, y1, x2, y2, score, label, and the box's colour signature when dumped (P8-127). */
@@ -46,6 +47,10 @@ interface Frame {
   lab: Raw[]
   truth: [number, number, number, number, string][]
   count?: Record<string, number>
+  /** `eval_dump.py --tiles`: the household model on each 2×2 tile, boxes in tile pixels. */
+  tiles?: { rect: [number, number, number, number]; boxes: Raw[] }[]
+  /** `eval_dump.py --flip`: the household model on the mirrored image, mapped back. */
+  flip?: Raw[]
 }
 interface Box {
   x1: number
@@ -69,6 +74,8 @@ const OPT = Object.fromEntries(
     }),
 )
 const DETAIL = flags.includes('--detail')
+const TILES = flags.includes('--tiles')
+const FLIP = flags.includes('--flip')
 // Nine frames: the old lab path confirms after 3 lab runs, one every 3rd frame (about 2–3 s).
 const STILL_FRAMES = 9
 /** A still is shown at the old harness's pace; the pan videos are 10 frames a second. */
@@ -144,7 +151,15 @@ function after(frames: Frame[]): { boxes: Box[]; counts: Map<string, number> } {
   })
   frames.forEach((f, i) => {
     const id = i + 1
-    const coco = thresholds.filter(f.coco.map(det))
+    let coco = thresholds.filter(f.coco.map(det))
+    // --tiles: one tile per frame in turn, as a fast device does (tiles.ts).
+    if (TILES && f.tiles?.length) {
+      const t = f.tiles[i % f.tiles.length]
+      const [x, y, w, h] = t.rect
+      coco = mergeTile(coco, thresholds.filter(fromTile(t.boxes.map(det), { x, y, w, h }, f)))
+    }
+    // --flip: the mirrored image's boxes too (test-time augmentation, Scan once).
+    if (FLIP && f.flip) coco = mergeTile(coco, thresholds.filter(f.flip.map(det)))
     // Full Kit on a capable device runs the lab model on every frame; elsewhere every 3rd.
     const runLab = mode === 'full_kit' || id % 3 === 1
     const lab = runLab ? thresholds.filter(f.lab.map(det)) : []
@@ -290,6 +305,77 @@ const groups = [...bySource.values()].map((g) =>
 )
 
 const results = { before: score(groups, before), after: score(groups, after) }
+
+/**
+ * Why each missed item (still images) was missed (P8-133): no box at all, a box below its
+ * class's confirm score, a box under another class, or seen and then lost in fusion or
+ * tracking; and how big it was (box area as a share of the image).
+ */
+function missBreakdown(): string[] {
+  type Row = {
+    missed: number
+    none: number
+    weak: number
+    other: number
+    lost: number
+    small: number
+  }
+  const rows = new Map<string, Row>()
+  const row = (c: string) => {
+    let r = rows.get(c)
+    if (!r) rows.set(c, (r = { missed: 0, none: 0, weak: 0, other: 0, lost: 0, small: 0 }))
+    return r
+  }
+  for (const frames of groups) {
+    const f = frames[frames.length - 1]
+    const preds = after(frames)
+      .boxes.map((b) => ({ ...b, label: evalClass(b.label) }))
+      .filter((b): b is Box => !!b.label)
+    const truth = f.truth
+      .map(([x1, y1, x2, y2, l]) => ({
+        x1,
+        y1,
+        x2,
+        y2,
+        label: evalClass(mode === 'full_kit' ? labName(l) : l),
+      }))
+      .filter((b): b is Box => !!b.label)
+    const raw = [...f.coco, ...f.lab].map(det)
+    const used = new Set<number>()
+    for (const g of truth) {
+      const hit = preds.findIndex(
+        (p, i) => !used.has(i) && p.label === g.label && iouBox(p, g) >= 0.5,
+      )
+      if (hit >= 0) {
+        used.add(hit)
+        continue
+      }
+      const r = row(g.label)
+      r.missed++
+      if ((g.x2 - g.x1) * (g.y2 - g.y1) < 0.01 * f.width * f.height) r.small++
+      const near = raw.filter((d) => iouBox(d, g) >= 0.5)
+      const same = near.filter((d) => evalClass(d.label) === g.label)
+      if (!near.length) r.none++
+      else if (!same.length) r.other++
+      else if (Math.max(...same.map((d) => d.score - thresholds.rule(d.label).confirmScore)) < 0)
+        r.weak++
+      else r.lost++
+    }
+  }
+  const out = [
+    '| Class | Missed | No box | Box too weak | Other class | Lost after | Small (< 1% of image) |',
+    '|---|---|---|---|---|---|---|',
+  ]
+  const sum: Row = { missed: 0, none: 0, weak: 0, other: 0, lost: 0, small: 0 }
+  for (const [c, r] of [...rows].sort((a, b) => b[1].missed - a[1].missed)) {
+    out.push(`| ${c} | ${r.missed} | ${r.none} | ${r.weak} | ${r.other} | ${r.lost} | ${r.small} |`)
+    for (const k of Object.keys(sum) as (keyof Row)[]) sum[k] += r[k]
+  }
+  out.push(
+    `| **All** | ${sum.missed} | ${sum.none} | ${sum.weak} | ${sum.other} | ${sum.lost} | ${sum.small} |`,
+  )
+  return out
+}
 const afterFlips = flips
 
 // --repeat=N: the same clips replayed N times with seeded jitter and dropped frames.
@@ -408,4 +494,5 @@ if (!VIDEO) {
     )
   }
 }
+if (DETAIL && !VIDEO) lines.push('', 'Why items were missed', '', ...missBreakdown())
 console.log(MD ? lines.join('\n') : lines.join('\n').replace(/\|/g, ' '))
