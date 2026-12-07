@@ -50,9 +50,11 @@ supabase functions deploy score-session   # server-side score recompute (P6-08)
 Run the database tests against a local stack:
 
 ```bash
-supabase start
+supabase db start                         # only the database is needed (needs Docker)
 supabase test db                          # runs supabase/tests/*.sql (pgTAP)
 ```
+
+`config.jsonc` is the local stack's settings (made with `supabase init` from CLI 3.5): anonymous sign-in on, and the role hook `public.custom_access_token_hook` turned on, as the hosted project needs. CI runs the same two commands in its `database` job (P8-10), so the RLS tests run on every push.
 
 ## AI Lab Guide secrets
 
