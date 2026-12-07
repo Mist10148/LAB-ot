@@ -23,6 +23,8 @@ export interface Detection {
   score: number
   classId: number
   label: string
+  /** Colour signature of the box (appearance.ts, P8-127), when the worker computed one. */
+  app?: number[]
 }
 
 /** Compute letterbox parameters to fit a w×h image into a size×size square. */

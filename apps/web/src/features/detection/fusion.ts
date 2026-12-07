@@ -20,6 +20,8 @@ export interface Fused {
   family: string
   /** Label → summed score of the boxes that called it that. */
   votes: Record<string, number>
+  /** Colour signature, score-weighted over the cluster (appearance.ts, P8-127). */
+  app?: number[]
 }
 
 const FAMILY = new Map<string, string>()
@@ -73,7 +75,13 @@ function refit(c: Cluster) {
   let y2 = 0
   const best = { lab: 0, coco: 0 }
   const votes: Record<string, number> = {}
+  let app: number[] | undefined
+  let appW = 0
   for (const d of c.members) {
+    if (d.app) {
+      app = app ? app.map((v, i) => v + d.app![i] * d.score) : d.app.map((v) => v * d.score)
+      appW += d.score
+    }
     w += d.score
     x1 += d.x1 * d.score
     y1 += d.y1 * d.score
@@ -87,6 +95,7 @@ function refit(c: Cluster) {
   // agreement raises the confidence a little and never lowers it.
   const score = 1 - (1 - best.lab) * (1 - best.coco)
   c.box = { x1: x1 / w, y1: y1 / w, x2: x2 / w, y2: y2 / w, score, family: c.box.family, votes }
+  if (app && appW > 0) c.box.app = app.map((v) => v / appW)
 }
 
 /**
