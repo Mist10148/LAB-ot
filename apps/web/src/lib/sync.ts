@@ -85,10 +85,12 @@ export function deletableIds(
     .map((s) => s.id)
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-/** Work outside a lesson keeps a local session id such as `game:dye` or `kit:2026-W49`. */
-export const isLocalSessionId = (id: string) => !UUID.test(id)
+/**
+ * Work outside a lesson keeps a local session id: a mini-game (`game:dye`), the weekly kit
+ * (`kit:2026-11-30`), a bug hunt (`challenge:<lesson>:<id>`) or a quest choice (`quest:<week>`).
+ */
+export const LOCAL_SESSION_PREFIXES = ['game:', 'kit:', 'challenge:', 'quest:'] as const
+export const isLocalSessionId = (id: string) => LOCAL_SESSION_PREFIXES.some((p) => id.startsWith(p))
 
 /** The lesson id a holder session carries, so a restore can map it back (P8-106). */
 export const HOLDER_PREFIX = 'loose:'
@@ -140,7 +142,9 @@ export function syncFilter(
   inClass: ReadonlySet<string> = new Set(),
 ): ((i: OutboxItem) => boolean) | null {
   if (auth.role === 'group' && auth.classId) return (i) => inClass.has(sessionIdOf(i))
-  if (auth.role === 'learner' && auth.userId) return (i) => i.owner === auth.userId
+  // A learner who joined a class (in place of its group) still sends that class's rows.
+  if (auth.role === 'learner' && auth.userId)
+    return (i) => i.owner === auth.userId || inClass.has(sessionIdOf(i))
   return null
 }
 
@@ -193,7 +197,7 @@ export async function uploadableCount(): Promise<number | null> {
   const auth = useAuth.getState()
   if (!supabase) return null
   const inClass =
-    auth.role === 'group' && auth.classId
+    auth.classId && (auth.role === 'group' || auth.role === 'learner')
       ? new Set(await db.sessions.where('classId').equals(auth.classId).primaryKeys())
       : undefined
   const belongs = syncFilter(auth, inClass)
@@ -315,7 +319,7 @@ export async function flushOutbox(): Promise<{ sent: number; failed: number }> {
     if (!token || !auth.ready) return { sent: 0, failed: 0 }
     // Indexed: only this class's session ids, not every session with its whole state.
     const inClass =
-      auth.role === 'group' && auth.classId
+      auth.classId && (auth.role === 'group' || auth.role === 'learner')
         ? new Set(await db.sessions.where('classId').equals(auth.classId).primaryKeys())
         : undefined
     const belongs = syncFilter(auth, inClass)

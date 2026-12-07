@@ -10,6 +10,9 @@ import {
   LOCAL_ONLY_TTL_MS,
   sessionIdOf,
   staleLocalOnly,
+  syncFilter,
+  withHolders,
+  HOLDER_PREFIX,
   toRows,
 } from './sync'
 
@@ -152,5 +155,54 @@ describe('staleLocalOnly (B-165)', () => {
       ['cls', 'class-1'],
     ])
     expect(staleLocalOnly([solo, game, cls, fresh], classOf, now)).toEqual(['a', 'b'])
+  })
+})
+
+describe('the learner sync gate (P8-105)', () => {
+  const owned = (owner: string | null, sid = 's1') => ({
+    ...item('sessions', session(sid), `${owner}-${sid}`),
+    owner,
+  })
+  it('sends a learner only the rows it owns, plus its class rows if it joined one', () => {
+    const f = syncFilter({ role: 'learner', classId: null, userId: 'u1' })!
+    expect(f(owned('u1'))).toBe(true)
+    expect(f(owned('u2'))).toBe(false)
+    expect(f(owned(null))).toBe(false)
+    const inClass = syncFilter({ role: 'learner', classId: 'c1', userId: 'u1' }, new Set(['s9']))!
+    expect(inClass(owned(null, 's9'))).toBe(true)
+  })
+  it('keeps a group to its class, and sends nothing for anyone else', () => {
+    const g = syncFilter({ role: 'group', classId: 'c1', userId: 'g' }, new Set(['s1']))!
+    expect(g(owned(null, 's1'))).toBe(true)
+    expect(g(owned('u1', 's2'))).toBe(false)
+    expect(syncFilter({ role: 'group', classId: null, userId: 'g' })).toBeNull()
+    expect(syncFilter({ role: 'teacher', classId: null, userId: 't' })).toBeNull()
+    expect(syncFilter({ role: null, classId: null, userId: null })).toBeNull()
+  })
+})
+
+describe('holder sessions for work outside a lesson (P8-106)', () => {
+  it('puts a game under one holder session per local id, never completed or in a class', async () => {
+    const e1 = makeEvent('game:dye', 'minigame_played', { group: 'Bituin' })
+    const e2 = makeEvent('game:dye', 'minigame_played', { group: 'Bituin' })
+    const lesson = makeEvent('3f1c2a9e-4b7d-4e35-9a0c-3d5e8f21b7a4', 'step_completed')
+    const rows = await withHolders(
+      toRows([item('events', e1), item('events', e2), item('events', lesson)]),
+      'u1',
+    )
+    expect(rows.sessions).toHaveLength(1)
+    const holder = rows.sessions[0]
+    expect(holder).toMatchObject({
+      lesson_id: `${HOLDER_PREFIX}game:dye`,
+      status: 'in_progress',
+      class_id: null,
+      mode: 'virtual',
+    })
+    expect(rows.events.filter((e) => e.session_id === holder.id)).toHaveLength(2)
+    // A lesson's own event keeps its session.
+    expect(rows.events.find((e) => e.id === lesson.id)!.session_id).toBe(lesson.sessionId)
+    // The same learner and local id give the same holder on any phone.
+    const again = await withHolders(toRows([item('events', e1)]), 'u1')
+    expect(again.sessions[0].id).toBe(holder.id)
   })
 })
