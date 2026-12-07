@@ -16,6 +16,14 @@
  *   node --experimental-strip-types scripts/eval-scan.ts full_kit ../../ml/datasets/scan-eval/full-kit.jsonl [--md]
  *   node --experimental-strip-types scripts/eval-scan.ts improvised ../../ml/datasets/scan-eval/improvised.jsonl
  *   node --experimental-strip-types scripts/eval-scan.ts improvised ../../ml/datasets/scan-eval/pans-improvised.jsonl --video
+ *
+ * Options (docs/plans/detection-accuracy.md):
+ *   --every=N      keep every Nth video frame (a slow phone); time still runs per source frame
+ *   --repeat=N     replay each video N times with its own seed: boxes shifted by up to 1.5%
+ *                  of the frame, scores by up to 5%, and --drop=P of the frames dropped; reports
+ *                  how often the final counts agree (repeatability)
+ *   --detail       print each unit's counts, and for stills why each missed item was missed
+ *   --thresholds=x.json  try other per-class thresholds
  */
 import { readFileSync } from 'node:fs'
 import { FrameConfirmer } from '../src/features/detection/confirm.ts'
@@ -27,7 +35,8 @@ import { Thresholds } from '../src/features/detection/thresholds.ts'
 import { Tracker } from '../src/features/detection/tracker.ts'
 import materials from '../../../lessons/materials.json' with { type: 'json' }
 
-type Raw = [number, number, number, number, number, string]
+/** x1, y1, x2, y2, score, label, and the box's colour signature when dumped (P8-127). */
+type Raw = [number, number, number, number, number, string, number[]?]
 interface Frame {
   source: string
   frame: number
@@ -49,9 +58,22 @@ interface Box {
 const [mode, file, ...flags] = process.argv.slice(2) as [ScanMode, string, ...string[]]
 const VIDEO = flags.includes('--video')
 const MD = flags.includes('--md')
+// --opt=name:value,... overrides tracker options, to measure one idea at a time.
+const OPT = Object.fromEntries(
+  (flags.find((f) => f.startsWith('--opt='))?.slice(6) ?? '')
+    .split(',')
+    .filter(Boolean)
+    .map((kv) => {
+      const [k, v] = kv.split(':')
+      return [k, v === 'true' ? true : v === 'false' ? false : Number(v)]
+    }),
+)
 const DETAIL = flags.includes('--detail')
 // Nine frames: the old lab path confirms after 3 lab runs, one every 3rd frame (about 2–3 s).
 const STILL_FRAMES = 9
+/** A still is shown at the old harness's pace; the pan videos are 10 frames a second. */
+const STILL_FRAME_MS = 150
+const VIDEO_FRAME_MS = 100
 const MATERIALS = materials.materials as { id: string; detectClasses: string[] }[]
 const HAZARDS = new Set(
   (materials.forbidden as { detectClass: string }[]).map((f) => f.detectClass),
@@ -85,6 +107,7 @@ const det = (r: Raw): Detection => ({
   score: r[4],
   label: r[5],
   classId: -1,
+  ...(r[6] ? { app: r[6] } : {}),
 })
 
 /** The pipeline before P8-88..90 over a run of frames: the final boxes and the scan's counts. */
@@ -114,29 +137,31 @@ function before(frames: Frame[]): { boxes: Box[]; counts: Map<string, number> } 
 
 /** The pipeline after: thresholds, fusion and the tracker. */
 function after(frames: Frame[]): { boxes: Box[]; counts: Map<string, number> } {
-  const tracker = new Tracker(
-    trackerOptions({ mode }, MATERIALS, (l) => thresholds.rule(l), HAZARDS),
-  )
-  let now = 0
+  const tracker = new Tracker({
+    ...trackerOptions({ mode }, MATERIALS, (l) => thresholds.rule(l), HAZARDS),
+    ...OPT,
+  })
   frames.forEach((f, i) => {
     const id = i + 1
     const coco = thresholds.filter(f.coco.map(det))
     // Full Kit on a capable device runs the lab model on every frame; elsewhere every 3rd.
     const runLab = mode === 'full_kit' || id % 3 === 1
     const lab = runLab ? thresholds.filter(f.lab.map(det)) : []
-    tracker.update(
-      fuse([...coco, ...lab]),
-      (now += 150),
-      { width: f.width, height: f.height },
-      runLab,
-    )
+    // Time runs per *source* frame (the pans are 10 frames a second): a slow phone that
+    // keeps every 3rd frame sees 300 ms pass between them, not 100 (B-177).
+    const now = VIDEO ? f.frame * VIDEO_FRAME_MS : id * STILL_FRAME_MS
+    tracker.update(fuse([...coco, ...lab]), now, { width: f.width, height: f.height }, runLab)
   })
   const boxes = tracker
     .all()
     .filter((t) => t.confirmed && !t.dropped && t.visible)
     .map((t) => ({ ...t.box, label: t.label }))
+  flips += tracker.all().reduce((a, t) => a + (t.flips ?? 0), 0)
   return { boxes, counts: tracker.tally() }
 }
+
+/** Label changes of confirmed tracks over the run (stable labels, P8-128). */
+let flips = 0
 
 /** Counts per evaluation class. */
 function byClass(counts: ReadonlyMap<string, number>): Map<string, number> {
@@ -264,6 +289,70 @@ const groups = [...bySource.values()].map((g) =>
 )
 
 const results = { before: score(groups, before), after: score(groups, after) }
+const afterFlips = flips
+
+// --repeat=N: the same clips replayed N times with seeded jitter and dropped frames.
+const REPEAT = Number(flags.find((f) => f.startsWith('--repeat='))?.slice(9) ?? 0)
+const DROP = Number(flags.find((f) => f.startsWith('--drop='))?.slice(7) ?? 0.1)
+
+/** A small seeded random generator (mulberry32), so every run can be replayed. */
+function rng(seed: number) {
+  let a = seed >>> 0
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0
+    let t = a
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+/** One clip with seeded jitter: boxes shifted, scores scaled, some frames dropped. */
+function jitter(frames: Frame[], seed: number): Frame[] {
+  const r = rng(seed)
+  const move = (raw: Raw[], f: Frame): Raw[] =>
+    raw.map((b) => {
+      const dx = (r() * 2 - 1) * 0.015 * f.width
+      const dy = (r() * 2 - 1) * 0.015 * f.height
+      const k = 1 + (r() * 2 - 1) * 0.05
+      return [b[0] + dx, b[1] + dy, b[2] + dx, b[3] + dy, Math.min(1, b[4] * k), b[5], b[6]]
+    })
+  return frames
+    .filter((_, i) => i === frames.length - 1 || r() >= DROP)
+    .map((f) => ({ ...f, coco: move(f.coco, f), lab: move(f.lab, f) }))
+}
+
+function repeatability(): string[] {
+  const out: string[] = []
+  let agreeing = 0
+  let right = 0
+  let steady = 0
+  const key = (m: Map<string, number>) =>
+    JSON.stringify([...byClass(m)].sort((a, b) => (a[0] < b[0] ? -1 : 1)))
+  groups.forEach((g, gi) => {
+    const runs = Array.from({ length: REPEAT }, (_, k) =>
+      key(after(jitter(g, gi * 1000 + k + 1)).counts),
+    )
+    const tally = new Map<string, number>()
+    for (const k of runs) tally.set(k, (tally.get(k) ?? 0) + 1)
+    const most = Math.max(...tally.values())
+    agreeing += most
+    if (most >= Math.ceil(REPEAT * 0.9)) steady++
+    const truth = new Map<string, number>()
+    const last = g[g.length - 1]
+    for (const [label, n] of Object.entries(last.count ?? {})) {
+      const c = evalClass(mode === 'full_kit' ? labName(label) : label)
+      if (c) truth.set(c, (truth.get(c) ?? 0) + n)
+    }
+    const want = JSON.stringify([...truth].sort((a, b) => (a[0] < b[0] ? -1 : 1)))
+    right += runs.filter((k) => k === want).length
+  })
+  const total = groups.length * REPEAT
+  out.push(`| Runs agreeing with their clip's most common count | ${pct(agreeing, total)} |`)
+  out.push(`| Clips with the same count in at least 9 of 10 runs | ${steady} of ${groups.length} |`)
+  out.push(`| Runs exactly right | ${pct(right, total)} |`)
+  return out
+}
 const pct = (a: number, b: number) => (b ? `${((100 * a) / b).toFixed(1)}%` : '–')
 
 const lines: string[] = []
@@ -280,6 +369,15 @@ lines.push(
 )
 lines.push(`| Items counted too many (total) | ${results.before.over} | ${results.after.over} |`)
 lines.push(`| Items missed (total) | ${results.before.under} | ${results.after.under} |`)
+lines.push(`| Label changes of confirmed items (after) | – | ${afterFlips} |`)
+if (REPEAT > 0 && VIDEO) {
+  lines.push('')
+  lines.push(`Repeatability: ${REPEAT} runs per clip, ${Math.round(DROP * 100)}% of frames dropped`)
+  lines.push('')
+  lines.push('| | After |')
+  lines.push('|---|---|')
+  lines.push(...repeatability())
+}
 if (!VIDEO) {
   const sum = (r: Result) =>
     [...r.perClass.values()].reduce(
