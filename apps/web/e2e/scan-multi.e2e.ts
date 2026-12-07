@@ -24,19 +24,24 @@ test('counts three beakers once each while the camera drifts and shakes over the
       canvas.width = 640
       canvas.height = 480
       const ctx = canvas.getContext('2d')!
-      // All three beakers in view (scaled to 608 px wide) while the camera drifts and
-      // shakes like a hand: 24 px to each side, a few pixels every 100 ms. Each beaker is
-      // seen many times from slightly different places and must still count once.
-      const w = 608
-      const h = (img.height * w) / img.width
+      // The three beaker photos (480 px squares in the composite) at 240 px, two on top
+      // and one below, so all three fill the view at a size a 320 px detector reads, while
+      // the camera drifts and shakes like a hand: a few pixels every 100 ms.
+      const spots = [
+        [40, 0],
+        [360, 0],
+        [200, 240],
+      ]
       let t = 0
       const draw = () => {
         t++
-        const x = 16 + 24 * Math.sin(t / 8) + 3 * Math.sin(t * 1.7)
-        const y = (canvas.height - h) / 2 + 10 * Math.sin(t / 5)
+        const dx = 12 * Math.sin(t / 8) + 3 * Math.sin(t * 1.7)
+        const dy = 8 * Math.sin(t / 5)
         ctx.fillStyle = 'rgb(205,208,212)'
         ctx.fillRect(0, 0, canvas.width, canvas.height)
-        ctx.drawImage(img, x - 24, y, w, h)
+        spots.forEach(([x, y], i) =>
+          ctx.drawImage(img, 40 + i * 520, 0, 480, 480, x + dx, y + dy, 240, 240),
+        )
       }
       draw()
       const stream = canvas.captureStream(10)
