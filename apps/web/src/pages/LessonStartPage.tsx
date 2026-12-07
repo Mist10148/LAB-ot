@@ -49,8 +49,9 @@ export function LessonStartPage() {
   const fromFinder = params.get('tier')
   // `?paper=1` comes from old Paper Mode links (`/lessons/:id/paper`, P5-14) and picks Virtual.
   const paperParam = params.get('paper') === '1'
+  const invite = params.get('shared') === 'join' && lessonId === 'red-cabbage-ph'
   const [picked, setPicked] = useState<Mode | null>(
-    fromFinder === 'virtual' || paperParam ? 'virtual' : null,
+    fromFinder === 'virtual' || paperParam || invite ? 'virtual' : null,
   )
   const [busy, setBusy] = useState(false)
   const [startError, setStartError] = useState(false)
@@ -75,7 +76,7 @@ export function LessonStartPage() {
   const paperOk =
     modes.includes('virtual') && paperEligible(lesson, { allowed: assignment?.allowedModes })
 
-  async function start() {
+  async function start(sharedIntent?: 'host' | 'join') {
     if (!lesson) return
     setBusy(true)
     setStartError(false)
@@ -86,7 +87,18 @@ export function LessonStartPage() {
         classId,
         assignmentId: assignment?.id ?? null,
       })
-      navigate(`/play/${s.id}`)
+      navigate(
+        `/play/${s.id}`,
+        sharedIntent
+          ? {
+              state: {
+                sharedIntent,
+                helper: params.get('helper') ?? '',
+                code: params.get('code') ?? '',
+              },
+            }
+          : undefined,
+      )
     } catch (err) {
       // Storage full or private mode: say so instead of leaving the button stuck.
       console.error('Sinag: could not start the lesson', err)
@@ -250,6 +262,28 @@ export function LessonStartPage() {
         >
           <Play className="size-5" aria-hidden /> {t('lessons.start')}
         </Button>
+        {mode === 'virtual' && lesson.id === 'red-cabbage-ph' && (
+          <div className="space-y-2 rounded-2xl border border-line p-3">
+            <p className="font-semibold">{t('sharedAr.startTogether')}</p>
+            <p className="text-sm text-ink-muted">{t('sharedAr.startTogetherHint')}</p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                onClick={() => void start('host')}
+                disabled={busy || !checked || (askAdult && adult !== 'yes')}
+              >
+                {t('sharedAr.host')}
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => void start('join')}
+                disabled={busy || !checked || (askAdult && adult !== 'yes')}
+              >
+                {t('sharedAr.join')}
+              </Button>
+            </div>
+          </div>
+        )}
       </Card>
     </div>
   )

@@ -17,6 +17,7 @@ import { useDeviceCheckStatus } from '@/lib/device-check'
 import { Bench2D } from './Bench2D'
 import { useBenchPour, type BenchProps } from './bench-shared'
 import { useBenchQuality } from './useBenchQuality'
+import type { SharedBench } from '@/features/shared-ar/types'
 
 // three.js + WebXR (~1 MB) load only when the 3D bench is shown (P8-07).
 // A chunk that will not load falls back to 2D instead of reloading mid-lesson (B-111).
@@ -38,6 +39,7 @@ export const resetBenchFailure = () => {
 }
 
 export interface BenchHostProps extends BenchProps {
+  shared?: SharedBench
   cameraOverlay: boolean
   onCameraOverlayChange: (active: boolean) => void
   /** False while the lesson's own camera is running (B-102). */
@@ -57,7 +59,11 @@ export function Bench(props: BenchHostProps) {
     failedThisSession = true
     setFailed(true)
   }
-  const view = failed ? '2d' : chooseBenchView(benchView, graphics, device)
+  const view = failed
+    ? '2d'
+    : props.shared && webgl
+      ? '3d'
+      : chooseBenchView(benchView, graphics, device)
   const pour = useBenchPour({ ...props, t })
   // Model detail and physics for this device (P8-58): one decision for both benches.
   const quality = useBenchQuality(view)
@@ -100,28 +106,34 @@ export function Bench(props: BenchHostProps) {
           {t('player.bench3dFailed')}
         </p>
       )}
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        <InteractionPicker className="min-w-0 flex-1 sm:max-w-sm" />
-        {webgl && !failed && (
-          <div className="flex items-center justify-end gap-2">
-            <span id="bench-view-label" className="text-sm font-semibold text-ink-soft">
-              {t('player.benchView')}
-            </span>
-            <Segmented
-              className="w-36"
-              aria-labelledby="bench-view-label"
-              options={[
-                { value: '2d', label: '2D' },
-                { value: '3d', label: '3D' },
-              ]}
-              value={view}
-              onChange={(v) => update({ benchView: v })}
-            />
-          </div>
-        )}
-      </div>
+      {!props.shared && (
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <InteractionPicker className="min-w-0 flex-1 sm:max-w-sm" />
+          {webgl && !failed && (
+            <div className="flex items-center justify-end gap-2">
+              <span id="bench-view-label" className="text-sm font-semibold text-ink-soft">
+                {t('player.benchView')}
+              </span>
+              <Segmented
+                className="w-36"
+                aria-labelledby="bench-view-label"
+                options={[
+                  { value: '2d', label: '2D' },
+                  { value: '3d', label: '3D' },
+                ]}
+                value={view}
+                onChange={(v) => update({ benchView: v })}
+              />
+            </div>
+          )}
+        </div>
+      )}
       {view === '2d' ? (
-        <Bench2D {...props} {...tuned} event={event} pour={pour} interaction={interaction} />
+        props.shared ? (
+          <p role="status">{t('sharedAr.no3d')}</p>
+        ) : (
+          <Bench2D {...props} {...tuned} event={event} pour={pour} interaction={interaction} />
+        )
       ) : (
         <ErrorBoundary fallback={null} onError={fail}>
           <Suspense

@@ -392,6 +392,8 @@ How the bench is chosen (`features/virtual/Bench.tsx`, `lib/graphics.ts` `choose
 
 AR **labels** in Improvised mode do not need WebXR. They are 2D boxes drawn over the video at the detection positions. The app checks `navigator.xr?.isSessionSupported('immersive-ar')` at startup and offers "Enter AR" only when it is supported. Bench apparatus is procedural (no 3D model files), and 3D cup labels are canvas-texture sprites, so they also show inside an immersive AR session.
 
+**Shared AR Lab (experimental).** The red-cabbage Virtual lesson offers host and join choices at the start; the host's room remains open through lesson steps and the host's shared bench appears at `do-a`. An invite link fills the guest's helper address and room code. `scripts/shared-ar-helper.mjs` holds rooms in memory on a local laptop; it admits only an explicitly configured app origin and local network peers. The host approves guests and controls the turn; the helper enforces the current controller, generation, move sequence, and bounds. Each device composes the shared mat-relative position, yaw and uniform scale with its own marker pose; no camera frames or pose are sent. The shared activity never calls the pour or assessment paths. A guest uses a viewing-only player surface while joined. Losing tracking hides the scene and disables movement; losing the room leaves the saved host lesson available. The HTTP local relay is not encrypted and a short room code is not authentication; see [setup and limits](SHARED-AR.md). HTTPS-to-local access, fresh offline joining, hotspot behavior and two-phone alignment require real-device verification.
+
 ---
 
 ## 8. Offline strategy

@@ -14,7 +14,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { OrbitControls, PerformanceMonitor } from '@react-three/drei'
 import {
   createXRStore,
@@ -64,6 +64,7 @@ import {
 import { ArPanel } from './ArPanel'
 import { watchContextLoss } from './contextLoss'
 import { BenchControls } from './BenchControls'
+import type { SharedBench } from '@/features/shared-ar/types'
 import { useBenchPour, type BenchPour, type BenchProps } from './bench-shared'
 import {
   BenchScene,
@@ -378,7 +379,9 @@ export function VirtualBench({
   detail,
   probe = null,
   onProbe,
+  shared: sharedLab,
 }: BenchProps & {
+  shared?: SharedBench
   /** Physics engine (P8-55): 'rapier3d' for Realistic, else Quirky. */
   physics?: BenchBackend
   /** Model detail from the device check (P8-56); the graphics settings' own otherwise. */
@@ -478,19 +481,41 @@ export function VirtualBench({
   )
   // The last pose is kept while the mat is briefly out of view ("lost"), never from an
   // earlier tracking run (B-124).
-  const anchored = tracking && mat.matrix !== null && mat.status !== 'searching'
+  const anchored =
+    tracking &&
+    mat.matrix !== null &&
+    (sharedLab ? mat.status === 'tracking' : mat.status !== 'searching')
+  const reportTracking = sharedLab?.onTracking
+  useEffect(() => {
+    reportTracking?.(!!anchored)
+  }, [anchored, reportTracking])
+  useEffect(
+    () => () => {
+      reportTracking?.(false)
+    },
+    [reportTracking],
+  )
   // On the mat the bench is drawn smaller to fit the paper (Job A); the scale is the
   // lesson-wide one, so it stays the same from step to step.
   const fitToMat = useSettings((s) => s.graphics.fitToMat)
   const matScale = useMemo(() => {
-    if (!fitToMat) return 1
+    if (!fitToMat && !sharedLab) return 1
     const all = layoutBench(vessels, matInfo?.sources ?? sources)
     return fitBenchToMat(all, matInfo?.guide).scale
-  }, [fitToMat, vessels, sources, matInfo])
-  const matLayout = useMemo(
-    () => (fitToMat ? fitBenchToMat(layout, matInfo?.guide, matScale).layout : layout),
-    [fitToMat, layout, matInfo, matScale],
-  )
+  }, [fitToMat, vessels, sources, matInfo, sharedLab])
+  const matLayout = useMemo(() => {
+    const base =
+      fitToMat || sharedLab ? fitBenchToMat(layout, matInfo?.guide, matScale).layout : layout
+    if (!sharedLab) return base
+    return {
+      ...base,
+      items: base.items.map((item) =>
+        item.id === 'cupA'
+          ? { ...item, x: sharedLab.x / matScale, z: sharedLab.z / matScale }
+          : item,
+      ),
+    }
+  }, [fitToMat, layout, matInfo, matScale, sharedLab])
   useEffect(() => {
     if (cameraOverlay) void startCamera()
     else stopCamera()
@@ -529,7 +554,7 @@ export function VirtualBench({
       }),
     [],
   )
-  const overlayGestures = cameraOverlay && direct && !inXR && !anchored
+  const overlayGestures = cameraOverlay && direct && !inXR && !anchored && !sharedLab
   const gestureProps = overlayGestures
     ? {
         onPointerDown: (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -567,16 +592,34 @@ export function VirtualBench({
       <StudioLights envResolution={quality.tier === 'low' ? 128 : 256} estimated={estimated} />
       {!cameraOverlay && !inXR && <Backdrop dark={dark} />}
       {inXR && <ArLightEstimation onActive={setEstimated} />}
-      <AnchorToMat mat={anchored ? mat : null} box={boxRef} />
+      <AnchorToMat mat={anchored || (sharedLab && mat.matrix) ? mat : null} box={boxRef} />
       <group name="bench-tray-anchor">
         <group
           ref={trayRef}
-          position={cameraOverlay && !anchored ? [overlay.x, overlay.y, 0] : [0, 0, 0]}
-          rotation={[0, cameraOverlay && !anchored ? overlay.rot : 0, 0]}
-          scale={cameraOverlay && !anchored ? overlay.scale : anchored ? matScale : 1}
+          position={
+            sharedLab
+              ? [sharedLab.placement.x * MM, 0, sharedLab.placement.z * MM]
+              : cameraOverlay && !anchored
+                ? [overlay.x, overlay.y, 0]
+                : [0, 0, 0]
+          }
+          rotation={[
+            0,
+            sharedLab ? sharedLab.placement.yaw : cameraOverlay && !anchored ? overlay.rot : 0,
+            0,
+          ]}
+          scale={
+            sharedLab
+              ? matScale * sharedLab.placement.scale
+              : cameraOverlay && !anchored
+                ? overlay.scale
+                : anchored
+                  ? matScale
+                  : 1
+          }
         >
           <BenchScene
-            physics={physics}
+            physics={sharedLab ? 'simple' : physics}
             stepId={stepId}
             vessels={vessels}
             sources={sources}
@@ -592,15 +635,16 @@ export function VirtualBench({
             trayScaleRef={trayScaleRef}
             bench={bench}
             // In AR, the overlay's gesture layer handles every touch (see Placement).
-            interactive={placedOrNotAR && direct && !inXR}
+            interactive={!sharedLab && placedOrNotAR && direct && !inXR}
             // Buttons only still lets a tap choose a source, as in 2D (B-126).
-            canChoose={placedOrNotAR && interaction !== 'view' && !inXR}
-            dragEnabled={direct && bench.canPour}
+            canChoose={!sharedLab && placedOrNotAR && interaction !== 'view' && !inXR}
+            dragEnabled={!sharedLab && direct && bench.canPour}
             onDragChange={setDragging}
             grabbedPointer={grabbedPointer}
             apiRef={apiRef}
             trayRef={trayRef}
           />
+          {sharedLab && anchored && <SharedMovePlane shared={sharedLab} matScale={matScale} />}
         </group>
       </group>
     </>
@@ -625,7 +669,7 @@ export function VirtualBench({
       <div
         ref={boxRef}
         className={`relative overflow-hidden rounded-2xl bench-backdrop ${cameraOverlay ? 'h-[min(55vh,420px)]' : 'h-64'}`}
-        style={overlayGestures ? { touchAction: 'none' } : undefined}
+        style={overlayGestures || sharedLab ? { touchAction: 'none' } : undefined}
         data-testid="bench-3d"
         {...gestureProps}
       >
@@ -641,7 +685,11 @@ export function VirtualBench({
         <Canvas
           // gl options apply when the renderer is created: a new key re-creates it.
           key={quality.antialias ? 'aa' : 'no-aa'}
-          style={{ position: 'relative' }}
+          style={{
+            position: 'relative',
+            opacity: sharedLab && !anchored ? 0 : 1,
+            transition: 'opacity 200ms',
+          }}
           camera={{ position: view.position, fov: FOV, near: 0.01, far: 20 }}
           dpr={quality.dpr}
           gl={{ antialias: quality.antialias, powerPreference: 'default' }}
@@ -666,7 +714,7 @@ export function VirtualBench({
           <ToneMapping />
           <QualityContext.Provider value={quality}>
             <XR store={xrStore}>
-              {webxrAR ? (
+              {webxrAR && !sharedLab ? (
                 <Placement
                   controls={arControls}
                   direct={direct}
@@ -729,16 +777,18 @@ export function VirtualBench({
           </Button>
         </p>
       )}
-      {direct && bench.canPour && (
+      {!sharedLab && direct && bench.canPour && (
         <p className="text-sm text-ink-soft">{t('player.benchDragHint')}</p>
       )}
-      <BenchControls
-        vessels={vessels}
-        sources={sources}
-        pour={bench}
-        showPour={interaction !== 'view'}
-      />
-      {webxrAR && (
+      {!sharedLab && (
+        <BenchControls
+          vessels={vessels}
+          sources={sources}
+          pour={bench}
+          showPour={interaction !== 'view'}
+        />
+      )}
+      {!sharedLab && webxrAR && (
         <Button
           variant="outline"
           size="sm"
@@ -761,7 +811,7 @@ export function VirtualBench({
           {t('player.arError')}
         </p>
       )}
-      {cameraAvailable && (
+      {!sharedLab && cameraAvailable && (
         <Button
           variant="outline"
           size="sm"
@@ -778,39 +828,43 @@ export function VirtualBench({
         <div className="flex flex-wrap items-center gap-2">
           <p role="status" className="min-w-0 flex-1 text-sm font-semibold text-ink">
             {t(
-              !useMat
-                ? 'player.matOff'
-                : mat.status === 'tracking'
-                  ? matScale < 1
-                    ? 'player.matAnchored'
-                    : 'player.matAnchoredReal'
-                  : mat.status === 'lost'
-                    ? 'player.matLost'
-                    : mat.status === 'unavailable'
-                      ? 'player.matUnavailable'
-                      : 'player.matSearching',
+              sharedLab && !anchored
+                ? 'sharedAr.align'
+                : !useMat
+                  ? 'player.matOff'
+                  : mat.status === 'tracking'
+                    ? matScale < 1
+                      ? 'player.matAnchored'
+                      : 'player.matAnchoredReal'
+                    : mat.status === 'lost'
+                      ? 'player.matLost'
+                      : mat.status === 'unavailable'
+                        ? 'player.matUnavailable'
+                        : 'player.matSearching',
             )}
             {useMat && mat.status === 'tracking' && matScale < 1 && (
               <> {t('player.matScaled', { pct: Math.round(matScale * 100) })}</>
             )}
           </p>
-          <Button
-            variant="outline"
-            size="sm"
-            className="min-h-11"
-            aria-pressed={useMat}
-            onClick={() => setUseMat((v) => !v)}
-          >
-            {t(useMat ? 'player.matPlaceByHand' : 'player.matUse')}
-          </Button>
+          {!sharedLab && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="min-h-11"
+              aria-pressed={useMat}
+              onClick={() => setUseMat((v) => !v)}
+            >
+              {t(useMat ? 'player.matPlaceByHand' : 'player.matUse')}
+            </Button>
+          )}
         </div>
       )}
-      {cameraOverlay && !anchored && (
+      {cameraOverlay && !anchored && !sharedLab && (
         <p className="text-sm text-ink-soft">
           {t(direct ? 'player.cameraOverlayHintDirect' : 'player.cameraOverlayHint')}
         </p>
       )}
-      {cameraOverlay && !anchored && (
+      {cameraOverlay && !anchored && !sharedLab && (
         <div className="flex flex-wrap gap-2" role="group" aria-label={t('player.overlayAdjust')}>
           {(
             [
@@ -865,6 +919,47 @@ export function VirtualBench({
         </p>
       )}
     </div>
+  )
+}
+
+/** A transparent mat-relative target sends positions only, never camera pixels. */
+function SharedMovePlane({ shared, matScale }: { shared: SharedBench; matScale: number }) {
+  const drag = useRef<{ epoch: number; last: number } | null>(null)
+  const point = (event: ThreeEvent<PointerEvent>) => {
+    const p = event.object.worldToLocal(event.point.clone())
+    return { x: clamp((p.x / MM) * matScale, -125, 125), z: clamp((-p.y / MM) * matScale, -80, 80) }
+  }
+  return (
+    <mesh
+      rotation={[-Math.PI / 2, 0, 0]}
+      position={[0, 0.002, 0]}
+      onPointerDown={(event) => {
+        if (!shared.canMove) return
+        event.stopPropagation()
+        drag.current = { epoch: shared.epoch, last: 0 }
+        ;(event.target as Element).setPointerCapture(event.pointerId)
+      }}
+      onPointerMove={(event) => {
+        if (!drag.current || !shared.canMove || drag.current.epoch !== shared.epoch) return
+        if (performance.now() - drag.current.last < 100) return
+        drag.current.last = performance.now()
+        const p = point(event)
+        shared.onMove(p.x, p.z, drag.current.epoch)
+      }}
+      onPointerUp={(event) => {
+        const current = drag.current
+        drag.current = null
+        if (!current || !shared.canMove || current.epoch !== shared.epoch) return
+        const p = point(event)
+        shared.onMove(p.x, p.z, current.epoch)
+      }}
+      onPointerCancel={() => {
+        drag.current = null
+      }}
+    >
+      <planeGeometry args={[0.297 / matScale, 0.21 / matScale]} />
+      <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+    </mesh>
   )
 }
 
