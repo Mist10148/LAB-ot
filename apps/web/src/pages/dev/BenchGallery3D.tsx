@@ -3,15 +3,16 @@
  * the studio tray in its state, frozen at a fixed moment so screenshots are stable.
  * Lazy-loaded (three.js); development only.
  */
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { Color, Vector3 } from 'three'
+import { Color, Vector3, type Group } from 'three'
 import { CATALOG, itemHeight } from '@/features/bench/catalog'
 import { liquidTable } from '@/features/bench/liquids'
 import { levelForVolume, rimY } from '@/features/bench/profile'
 import type { Quality } from '@/lib/graphics'
 import { Label3D } from '@/features/virtual/Label3D'
-import { QualityContext } from '@/features/virtual/scene3d'
+import { QualityContext, Spill3D } from '@/features/virtual/scene3d'
+import { leanLift, pivotOf } from '@/features/bench/restPose'
 import { Balloon3D, Bubbles, PourStream, Precipitate } from '@/features/virtual/three/effects3d'
 import { MM } from '@/features/virtual/three/geometry'
 import { ItemShell, Liquid3D, liquidRadiusAt } from '@/features/virtual/three/items3d'
@@ -82,30 +83,21 @@ function CellItem({
         ? Math.max(...spec.outer.map(([r]) => r)) * 2
         : itemHeight(spec)
   // Job D: a lean to the right about the base edge (wobble or tipped), and a spill.
-  const edge = spec.outer[0][0] * MM
+  const edge = pivotOf(cell.item) * MM
   const tilt = ((cell.tilt ?? 0) * Math.PI) / 180
+  // Lifted so the lowest drawn point rests on the tray, as on the bench (§12).
+  const lift = leanLift(cell.item, cell.tilt ?? 0) * MM
   const spill = cell.spill ? table.get(cell.spill.liquid) : undefined
+  const inner = useRef<Group>(null)
+  const outer = useRef<Group>(null)
   return (
-    <group position={[x * MM, 0, 0]}>
+    <group position={[x * MM, 0, 0]} ref={outer}>
       {low && <BakedShadow radius={Math.max(spec.footprint, 12)} />}
       {cell.spill && spill && (
-        <mesh
-          position={[(itemHeight(spec) + 10) * MM, 0.0006, 0]}
-          rotation={[-Math.PI / 2, 0, 0]}
-          scale={[1, 0.6, 1]}
-        >
-          <circleGeometry args={[(10 + Math.sqrt(cell.spill.ml) * 3) * MM, 24]} />
-          <meshStandardMaterial
-            color={color(cell.spill.liquid)}
-            transparent
-            opacity={0.55}
-            roughness={0.15}
-            depthWrite={false}
-          />
-        </mesh>
+        <Spill3D item={cell.item} ml={cell.spill.ml} rgb={spill.rgb} inner={inner} group={outer} />
       )}
-      <group position={[edge, 0, 0]} rotation={[0, 0, -tilt]}>
-        <group position={[-edge, 0, 0]}>
+      <group position={[edge, lift, 0]} rotation={[0, 0, -tilt]}>
+        <group position={[-edge, 0, 0]} ref={inner}>
           {cell.item === 'balloon' ? (
             <Balloon3D inflated fill={cell.fill ?? 0} topY={3} segments={look.segments} still />
           ) : (
@@ -161,10 +153,13 @@ export function GalleryRow3D({
   cells,
   quality,
   dark,
+  camera = 'default',
 }: {
   cells: Cell[]
   quality: Quality
   dark: boolean
+  /** `low`: from just above the tray, to the side, where a sunk item shows plainly. */
+  camera?: 'default' | 'low'
 }) {
   const low = quality.tier === 'low'
   // Real sizes side by side: each cell as wide as its item, plus air.
@@ -188,12 +183,15 @@ export function GalleryRow3D({
         frameloop="demand"
         gl={{ antialias: quality.antialias, preserveDrawingBuffer: true }}
         camera={{
-          position: [0, height * 0.45 * MM + dist * 0.38, dist],
+          position:
+            camera === 'low'
+              ? [dist * 0.25, 25 * MM, dist]
+              : [0, height * 0.45 * MM + dist * 0.38, dist],
           fov: 30,
           near: 0.01,
           far: 20,
         }}
-        onCreated={({ camera }) => camera.lookAt(0, height * 0.38 * MM, 0)}
+        onCreated={({ camera: c }) => c.lookAt(0, (camera === 'low' ? 20 : height * 0.38) * MM, 0)}
       >
         <ToneMapping />
         <Backdrop dark={dark} />

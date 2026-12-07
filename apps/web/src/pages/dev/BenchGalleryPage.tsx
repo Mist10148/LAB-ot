@@ -11,6 +11,8 @@ import { useSearchParams } from 'react-router'
 import { CATALOG, itemHeight } from '@/features/bench/catalog'
 import { liquidTable } from '@/features/bench/liquids'
 import { Item2D, Stream2D } from '@/features/virtual/items2d'
+import { spill2D } from '@/features/virtual/Bench2D'
+import { leanLift, pivotOf } from '@/features/bench/restPose'
 import { rimY, levelForVolume } from '@/features/bench/profile'
 import { DEFAULT_GRAPHICS, detailForPreset } from '@/lib/settings'
 import { resolveGraphics } from '@/lib/graphics'
@@ -66,6 +68,8 @@ function Cell2D({
   const H = 130
   const liquid = cell.liquid ? (BANDS.get(cell.liquid) ?? null) : null
   const level = levelForVolume(spec, cell.volumeMl ?? 0)
+  // The same lift and spill as the bench (§12).
+  const spill = cell.spill ? spill2D(cell.item, cell.spill.ml, cell.tilt ?? 90, false, s) : null
   return (
     <figure className="flex flex-col items-center gap-1" data-cell={cell.key}>
       <svg
@@ -78,19 +82,26 @@ function Cell2D({
         <g
           transform={`translate(${W / 2 - (spec.handle ? 25 : 0) - (lying ? (itemHeight(spec) * s) / 2 : 0)} ${H - 16})`}
         >
-          {cell.spill && (
+          {spill && cell.spill && (
             <ellipse
-              cx={(itemHeight(spec) + 12) * s}
-              cy={1}
-              rx={(10 + Math.sqrt(cell.spill.ml) * 3) * s}
-              ry={(3 + Math.sqrt(cell.spill.ml) * 0.6) * s}
+              cx={spill.cx}
+              cy={spill.cy}
+              rx={spill.rx}
+              ry={spill.ry}
               fill={`rgb(${(BANDS.get(cell.spill.liquid)?.rgb ?? [200, 200, 200]).join(',')})`}
               fillOpacity={0.55}
             />
           )}
-          <g transform={cell.tilt ? `rotate(${cell.tilt} ${spec.outer[0][0] * s} 0)` : undefined}>
+          <g
+            transform={
+              cell.tilt
+                ? `translate(0 ${-leanLift(cell.item, cell.tilt) * s}) rotate(${cell.tilt} ${pivotOf(cell.item) * s} 0)`
+                : undefined
+            }
+          >
             <Item2D
               item={cell.item}
+              lean={cell.tilt}
               detail={detail}
               scale={s}
               liquid={liquid}
@@ -201,7 +212,12 @@ export function BenchGalleryPage() {
               section.cells.slice(i * 8, i * 8 + 8),
             ).map((row, i) => (
               <Suspense key={i} fallback={<div className="h-56 rounded-2xl bg-surface-2" />}>
-                <GalleryRow3D cells={row} quality={quality} dark={theme === 'dark'} />
+                <GalleryRow3D
+                  cells={row}
+                  quality={quality}
+                  dark={theme === 'dark'}
+                  camera={section.camera}
+                />
               </Suspense>
             ))}
         </section>

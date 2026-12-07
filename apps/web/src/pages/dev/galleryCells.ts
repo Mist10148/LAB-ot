@@ -5,7 +5,9 @@
 import type { ReactionEffect } from '@/content/types'
 import { ITEM_IDS, type ItemId } from '@/features/bench/catalog'
 import { BASE_LIQUIDS } from '@/features/bench/liquids'
-import { retainedMl, TIPPED_DEG, wobbleAngle } from '@/features/bench/motion'
+import { CATALOG } from '@/features/bench/catalog'
+import { retainedMl, wobbleAngle } from '@/features/bench/motion'
+import { restTilt } from '@/features/bench/restPose'
 
 export interface Cell {
   key: string
@@ -33,7 +35,48 @@ export interface Section {
   id: string
   title: string
   cells: Cell[]
+  /** The 3D camera: the gallery's usual view, or low and to the side (the tray's edge). */
+  camera?: 'default' | 'low'
 }
+
+/** A vessel knocked over half full: lying at its real angle with what it keeps (§12). */
+function lying(item: ItemId, liquid: string): Cell {
+  const ml = CATALOG[item].capacityMl / 2
+  const kept = retainedMl(item, ml)
+  return {
+    key: `lying-${item}`,
+    title: `${item} lying`,
+    item,
+    liquid,
+    volumeMl: kept,
+    tilt: restTilt(item, kept),
+    spill: { liquid, ml: ml - kept },
+  }
+}
+
+/** Half full, caught mid-fall at 40°: the liquid's surface stays level. */
+function falling(item: ItemId, liquid: string): Cell {
+  return {
+    key: `falling-${item}`,
+    title: `${item} at 40°`,
+    item,
+    liquid,
+    volumeMl: CATALOG[item].capacityMl / 2,
+    tilt: 40,
+  }
+}
+
+const TIPPED_VESSELS: [ItemId, string][] = [
+  ['cup', 'purple'],
+  ['jar', 'blue'],
+  ['bottle', 'vinegar'],
+  ['beaker', 'red_pink'],
+  ['flask', 'green'],
+]
+const TIPPED_CELLS = [
+  ...TIPPED_VESSELS.map(([i, l]) => lying(i, l)),
+  ...TIPPED_VESSELS.map(([i, l]) => falling(i, l)),
+]
 
 /** The sway a quarter of the way into a wobble, frozen for the snapshot. */
 const WOBBLE_PEAK = Math.max(...Array.from({ length: 30 }, (_, i) => wobbleAngle(i * 10)))
@@ -183,7 +226,7 @@ export const SECTIONS: Section[] = [
         item: 'cup',
         liquid: 'purple',
         volumeMl: retainedMl('cup', 50),
-        tilt: TIPPED_DEG,
+        tilt: restTilt('cup', retainedMl('cup', 50)),
         spill: { liquid: 'purple', ml: 50 },
       },
       {
@@ -192,9 +235,20 @@ export const SECTIONS: Section[] = [
         item: 'bottle',
         liquid: 'vinegar',
         volumeMl: retainedMl('bottle', 300),
-        tilt: TIPPED_DEG,
+        tilt: restTilt('bottle', retainedMl('bottle', 300)),
         spill: { liquid: 'vinegar', ml: 300 - retainedMl('bottle', 300) },
       },
     ],
+  },
+  {
+    id: 'tipped',
+    title: 'Tipped with liquid: nothing below the tray (§12)',
+    cells: TIPPED_CELLS,
+  },
+  {
+    id: 'tipped-low',
+    title: 'Tipped with liquid, from a low side camera',
+    cells: TIPPED_CELLS,
+    camera: 'low',
   },
 ]
