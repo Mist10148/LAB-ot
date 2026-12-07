@@ -73,3 +73,14 @@ jobs:
       - run: deno check --no-config supabase/functions/ai-teacher/index.ts supabase/functions/ai-teacher/eval/run.ts supabase/functions/score-session/index.ts
       # Validates the AI eval scenarios (no API key in CI, so the model run is skipped).
       - run: deno run --no-config --allow-read --allow-env supabase/functions/ai-teacher/eval/run.ts
+
+  # P8-10: the pgTAP RLS tests against a local Supabase database (Docker on the runner).
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: supabase db start
+      - run: supabase test db
