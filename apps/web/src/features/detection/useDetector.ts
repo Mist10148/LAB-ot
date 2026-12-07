@@ -129,6 +129,7 @@ export function useDetector(
   const [hint, setHint] = useState<QualityHint | null>(null)
   const qualityRef = useRef(new QualityMonitor())
   const msRef = useRef(200)
+  const stillRef = useRef(false)
 
   // One tracker per scan context: a new mode or lesson starts from nothing.
   const ctxKey = `${context.mode}|${context.expected?.join(',') ?? ''}`
@@ -236,6 +237,8 @@ export function useDetector(
             let household = THRESHOLDS.filter(msg.detections)
             if (msg.tileDetections)
               household = mergeTile(household, THRESHOLDS.filter(msg.tileDetections))
+            if (msg.flipDetections)
+              household = mergeTile(household, THRESHOLDS.filter(msg.flipDetections))
             const lab = msg.labDetections ? THRESHOLDS.filter(msg.labDetections) : []
             const fused = fuse([...household, ...lab])
             // Blur, light and items cut by the frame's edge (P8-130).
@@ -291,7 +294,7 @@ export function useDetector(
       const t = deviceTier()
       const lab = labEveryFrame(contextRef.current, t, lastLabMs.current) || shouldRunLab(id)
       const tile = tilesFit(t, msRef.current) ? tileTurn.current++ % TILE_COUNT : null
-      const msg: WorkerIn = { type: 'detect', id, bitmap, lab, tile, at }
+      const msg: WorkerIn = { type: 'detect', id, bitmap, lab, tile, at, flip: stillRef.current }
       worker.postMessage(msg, [bitmap])
     } catch {
       busyRef.current = false
@@ -319,20 +322,29 @@ export function useDetector(
     setDetections((prev) => (prev.length ? [] : prev))
   }, [tracker])
 
-  const start = useCallback(() => {
-    if (runningRef.current) return
-    runningRef.current = true
-    const gen = ++loopGen.current
-    const loop = async () => {
-      // A stop() + start() pair gets a new generation; old loops exit.
-      if (!runningRef.current || gen !== loopGen.current) return
-      if (!document.hidden) await detectOnce()
-      // Auto-tune: wait about twice the last inference time (100 ms – 1 s).
-      const wait = Math.min(1000, Math.max(100, msRef.current * 2))
-      setTimeout(loop, wait)
-    }
-    void loop()
-  }, [detectOnce])
+  /**
+   * Starts the loop. `still`: the phone is held still for a short look (Scan once), so each
+   * frame also runs mirrored: on the household stills that counted 3 more images in 100
+   * exactly right (P8-133), at the cost of a second household run per frame.
+   */
+  const start = useCallback(
+    (opts?: { still?: boolean }) => {
+      stillRef.current = !!opts?.still
+      if (runningRef.current) return
+      runningRef.current = true
+      const gen = ++loopGen.current
+      const loop = async () => {
+        // A stop() + start() pair gets a new generation; old loops exit.
+        if (!runningRef.current || gen !== loopGen.current) return
+        if (!document.hidden) await detectOnce()
+        // Auto-tune: wait about twice the last inference time (100 ms – 1 s).
+        const wait = Math.min(1000, Math.max(100, msRef.current * 2))
+        setTimeout(loop, wait)
+      }
+      void loop()
+    },
+    [detectOnce],
+  )
 
   /** Stops the loop; `{ keep: true }` leaves the scan's counts (Scan once), else they reset. */
   const stop = useCallback(

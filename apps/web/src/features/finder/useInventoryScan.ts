@@ -36,7 +36,7 @@ export function useInventoryScan(context: ScanContext = FINDER) {
   // Each scan gets a token; Stop (or a newer scan) invalidates the older one.
   const scanToken = useRef(0)
   const onceTimer = useRef(0)
-  async function begin(): Promise<number | null> {
+  async function begin(still = false): Promise<number | null> {
     const token = ++scanToken.current
     window.clearTimeout(onceTimer.current)
     setScanning(true)
@@ -51,7 +51,7 @@ export function useInventoryScan(context: ScanContext = FINDER) {
     }
     await detector.load()
     if (token !== scanToken.current) return null
-    detector.start()
+    detector.start({ still })
     return token
   }
   async function startScan() {
@@ -62,7 +62,7 @@ export function useInventoryScan(context: ScanContext = FINDER) {
    * detector and the camera but keeps what it found.
    */
   async function scanOnce() {
-    const token = await begin()
+    const token = await begin(true)
     if (token === null) return
     onceTimer.current = window.setTimeout(() => {
       if (token !== scanToken.current) return

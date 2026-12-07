@@ -28,6 +28,8 @@ export type WorkerIn =
       tile?: number | null
       /** When the frame was captured (performance.now()), echoed back (P8-129). */
       at?: number
+      /** Also run the household model on the mirrored frame (Scan once, P8-133). */
+      flip?: boolean
     }
 
 export type WorkerOut =
@@ -51,6 +53,8 @@ export type WorkerOut =
       at?: number
       /** Sharpness and light of the frame (scanQuality.ts, P8-130). */
       quality?: FrameQuality
+      /** Present only when asked: the mirrored frame's boxes, mapped back. */
+      flipDetections?: Detection[]
     }
 
 let sessions: { session: ort.InferenceSession; labels: string[] }[] = []
@@ -97,12 +101,16 @@ async function infer(
   models: typeof sessions,
   times?: number[],
   look?: { quality?: FrameQuality },
+  mirror = false,
 ): Promise<Detection[][]> {
   const lb = letterbox(region.w, region.h, size)
   const ctx = canvas!.getContext('2d', { willReadFrequently: true })!
   ctx.fillStyle = 'rgb(114,114,114)'
   ctx.fillRect(0, 0, size, size)
+  // Mirrored left to right about the input's centre (the padding is the same both sides).
+  if (mirror) ctx.setTransform(-1, 0, 0, 1, size, 0)
   ctx.drawImage(bitmap, region.x, region.y, region.w, region.h, lb.dx, lb.dy, lb.nw, lb.nh)
+  if (mirror) ctx.setTransform(1, 0, 0, 1, 0, 0)
   const pixels = ctx.getImageData(0, 0, size, size).data
   const input = new ort.Tensor('float32', rgbaToChw(pixels, size), [1, 3, size, size])
   const results: Detection[][] = []
@@ -159,6 +167,19 @@ async function detect(msg: Extract<WorkerIn, { type: 'detect' }>) {
       times,
       look,
     )
+    // Scan once: the mirrored frame too (test-time augmentation), boxes mapped back.
+    let flipDetections: Detection[] | undefined
+    if (msg.flip) {
+      const [mirrored] = await infer(
+        bitmap,
+        { x: 0, y: 0, w: width, h: height },
+        sessions.slice(0, 1),
+        undefined,
+        undefined,
+        true,
+      )
+      flipDetections = mirrored.map((d) => ({ ...d, x1: width - d.x2, x2: width - d.x1 }))
+    }
     let tileDetections: Detection[] | undefined
     if (msg.tile != null) {
       const rect = tileRect(msg.tile, width, height)
@@ -177,6 +198,7 @@ async function detect(msg: Extract<WorkerIn, { type: 'detect' }>) {
       height,
       at: msg.at,
       quality: look.quality,
+      flipDetections,
     })
   } finally {
     bitmap.close()
