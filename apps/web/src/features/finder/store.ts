@@ -10,6 +10,9 @@ interface FinderState {
   clear: () => void
   /** A new scan trusts the camera again: forget items hidden in an earlier scan. */
   clearRemoved: () => void
+  /** Counts the group fixed by hand ("Cups × 3", P8-94), material id -> count. */
+  counts: Record<string, number>
+  setCount: (id: string, n: number) => void
   /** Hazardous products the group said are near the work area (lessons/hazards.json ids). */
   nearby: string[]
   toggleNearby: (id: string) => void
@@ -40,8 +43,11 @@ export const useFinderStore = create<FinderState>()(
             ? { added: [...new Set([...s.added, id])], removed: s.removed.filter((x) => x !== id) }
             : { added: s.added.filter((x) => x !== id), removed: [...new Set([...s.removed, id])] },
         ),
-      clear: () => set({ added: [], removed: [] }),
-      clearRemoved: () => set({ removed: [] }),
+      clear: () => set({ added: [], removed: [], counts: {} }),
+      clearRemoved: () => set({ removed: [], counts: {} }),
+      counts: {},
+      setCount: (id, n) =>
+        set((s) => ({ counts: { ...s.counts, [id]: Math.max(0, Math.round(n)) } })),
       nearby: [],
       toggleNearby: (id) =>
         set((s) => ({

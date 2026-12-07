@@ -1,7 +1,11 @@
 import type { Material } from '@/content/types'
 
-/** Where an inventory item came from. Manual entries always win over detections. */
-export type InventorySource = 'detected' | 'manual'
+/**
+ * Where an inventory item came from. Manual entries always win over detections:
+ * `manual` is ticked by hand ("we have this", as many as needed), `counted` is a count the
+ * group fixed with − / + ("Cups × 3"), taken as it is.
+ */
+export type InventorySource = 'detected' | 'manual' | 'counted'
 
 export interface InventoryItem {
   materialId: string
@@ -16,11 +20,14 @@ export interface ManualEdits {
   added: Iterable<string>
   /** Material ids the group says they do NOT have (wrong detections). */
   removed: Iterable<string>
+  /** Material id -> the count the group set by hand (P8-94); 0 removes it. */
+  counts?: Readonly<Record<string, number>>
 }
 
 /**
  * Build the materials inventory from confirmed detector classes and manual edits.
- * @param detectedCounts confirmed detector class name -> count (median over recent frames)
+ * @param detectedCounts confirmed detector class name -> count (tracked items, one per
+ *   physical item: docs/plans/scan-accuracy.md §2)
  */
 export function buildInventory(
   detectedCounts: ReadonlyMap<string, number>,
@@ -37,6 +44,10 @@ export function buildInventory(
   for (const id of manual.added) {
     const prev = inv.get(id)
     inv.set(id, { materialId: id, count: Math.max(prev?.count ?? 0, 1), source: 'manual' })
+  }
+  for (const [id, n] of Object.entries(manual.counts ?? {})) {
+    if (n > 0) inv.set(id, { materialId: id, count: n, source: 'counted' })
+    else inv.delete(id)
   }
   return inv
 }
