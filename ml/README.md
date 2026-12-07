@@ -40,12 +40,25 @@ bar on generic COCO images. Static (QDQ) quantization is the right next step, bu
 needs a calibration set of real classroom photos, so it waits for the v1 dataset (P2-02).
 The model is cached once by the service worker, so its size costs one download.
 
-## v1 custom model
+## v1 custom model (one detector for all our classes)
 
-1. Merge Roboflow datasets and our own photos into `ml/datasets/sinag-v1` (YOLO format), using the classes in `data.yaml`.
-2. Train with `python ml/train.py --epochs 100` (use a GPU or Colab).
-3. Update `lessons/materials.json` `detectClasses` with the new class names.
+The plan, the data rules and the results are in [docs/plans/detection-data.md](../docs/plans/detection-data.md). **The app's default models do not change**: a candidate is only compared with them.
 
-Datasets, runs, and weights are git-ignored. Record each dataset's license in [CREDITS.md](../CREDITS.md).
+1. **Data parts** (each writes `ml/datasets/parts/<source>/` and a `source.csv`):
+   ```
+   python ml/data/extract_chemeq.py          # ChemEq25 train + valid (test stays out)
+   python ml/data/fetch_openimages.py        # Open Images V7 subset, no people
+   python ml/data/fetch_coco.py              # COCO train subset, CC BY / no known copyright only
+   npx vite --port 5191                      # in apps/web, then:
+   node --experimental-strip-types apps/web/scripts/synth-render.ts --count=700
+   python ml/data/import_synthetic.py        # synthetic renders of the bench's items
+   ```
+2. **Build** one dataset: `python ml/data/build_dataset.py --synthetic-share 0.15 --augment 0.3`. It drops duplicates and near-twins of every test image, adds phone-like copies (`augment.py`) and writes `report.md`.
+3. **Train** from pretrained weights only: `python ml/train.py --epochs 10 --name v1`. Exports go to `ml/runs/<name>/`, with their labels file.
+4. **Compare** with today's two models on the same sets: `python ml/compare.py --model ml/runs/v1/sinag-detector-v1-320.onnx`.
+5. **Classroom photos:** see [classroom/README.md](classroom/README.md). Once they exist they are the main score.
+6. **Tests:** `python -m unittest discover -s ml/tests`.
 
-**License:** Ultralytics YOLO is AGPL-3.0.
+The class list is `classes.yaml`; `label_map.yaml` maps each dataset's labels onto it. Datasets, runs and weights are git-ignored. Record each dataset's licence in [CREDITS.md](../CREDITS.md).
+
+**Licence:** Ultralytics YOLO is AGPL-3.0, which by Ultralytics' reading also covers weights trained with it.

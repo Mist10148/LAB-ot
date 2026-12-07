@@ -1,8 +1,16 @@
-# Sinag Lab ML tooling (training + export of the in-browser detector)
+# Sinag Lab ML tooling (training + export of the in-browser detector, and the data tools)
 # Install: python -m venv .venv && .venv/Scripts/pip install -r requirements.txt
+#   then: .venv/Scripts/pip install --no-deps albumentations==2.0.8 albucore==0.0.24
+#   (--no-deps keeps opencv-python; albumentations would replace it with the headless build)
 ultralytics>=8.3
 onnx>=1.16
 onnxslim>=0.1
 onnxruntime>=1.18
 pillow>=10
 numpy>=1.26
+opencv-python>=4.8
+pyyaml>=6
+# Data tools (docs/plans/detection-data.md): near-duplicate check and phone-like augmentation.
+imagehash>=4.3
+pydantic>=2
+# albumentations==2.0.8 is MIT; the newer AlbumentationsX is AGPL-3.0, so it stays pinned.
