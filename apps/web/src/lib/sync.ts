@@ -10,6 +10,7 @@ import type { LabEvent } from '@/features/assessment/events'
 import { useAuth } from './auth'
 import { db, type OutboxItem, type SessionRecord } from './db'
 import { functionsUrl, supabase } from './supabase'
+import { uuidv5 } from './uuidv5'
 
 export const MAX_ATTEMPTS = 8
 const BATCH = 100
@@ -84,6 +85,65 @@ export function deletableIds(
     .map((s) => s.id)
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** Work outside a lesson keeps a local session id such as `game:dye` or `kit:2026-W49`. */
+export const isLocalSessionId = (id: string) => !UUID.test(id)
+
+/** The lesson id a holder session carries, so a restore can map it back (P8-106). */
+export const HOLDER_PREFIX = 'loose:'
+
+/**
+ * A learner's events outside a lesson upload under a holder session per local id: a
+ * UUIDv5 of the user and the local id, never completed, so never scored or counted.
+ * Rewrites the events' session ids and adds the holder rows (P8-106).
+ */
+export async function withHolders(rows: Rows, uid: string): Promise<Rows> {
+  const holders = new Map<string, ReturnType<typeof sessionRow>>()
+  const events = []
+  for (const e of rows.events) {
+    if (!isLocalSessionId(e.session_id)) {
+      events.push(e)
+      continue
+    }
+    const id = await uuidv5(`${uid}:${e.session_id}`)
+    if (!holders.has(id)) {
+      const group = (e.payload as { group?: unknown })?.group
+      holders.set(id, {
+        id,
+        lesson_id: HOLDER_PREFIX + e.session_id,
+        mode: 'virtual',
+        group_name: typeof group === 'string' ? group.slice(0, 60) : '',
+        class_code: null,
+        class_id: null,
+        assignment_id: null,
+        status: 'in_progress',
+        current_step_id: null,
+        flag: null,
+        started_at: e.client_ts,
+        updated_at: e.client_ts,
+        completed_at: null,
+        score: null,
+      })
+    }
+    events.push({ ...e, session_id: id })
+  }
+  return { sessions: [...rows.sessions, ...holders.values()], events }
+}
+
+/**
+ * Which queued rows the signed-in user may upload (P8-105): a group in a class sends that
+ * class's rows; a learner sends the rows it owns (solo and class alike); anyone else none.
+ */
+export function syncFilter(
+  auth: { role: string | null; classId: string | null; userId: string | null },
+  inClass: ReadonlySet<string> = new Set(),
+): ((i: OutboxItem) => boolean) | null {
+  if (auth.role === 'group' && auth.classId) return (i) => inClass.has(sessionIdOf(i))
+  if (auth.role === 'learner' && auth.userId) return (i) => i.owner === auth.userId
+  return null
+}
+
 /** The session id an outbox row belongs to. */
 export function sessionIdOf(item: OutboxItem): string {
   return item.table === 'sessions'
@@ -130,10 +190,14 @@ export async function pruneLocalOnly(now = Date.now()): Promise<number> {
  * this phone uploads (no class joined): the Sync card then says "saved on this phone".
  */
 export async function uploadableCount(): Promise<number | null> {
-  const { role, classId } = useAuth.getState()
-  if (!supabase || role !== 'group' || !classId) return null
-  const inClass = new Set(await db.sessions.where('classId').equals(classId).primaryKeys())
-  return db.outbox.filter((i) => inClass.has(sessionIdOf(i))).count()
+  const auth = useAuth.getState()
+  if (!supabase) return null
+  const inClass =
+    auth.role === 'group' && auth.classId
+      ? new Set(await db.sessions.where('classId').equals(auth.classId).primaryKeys())
+      : undefined
+  const belongs = syncFilter(auth, inClass)
+  return belongs ? db.outbox.filter(belongs).count() : null
 }
 
 /**
@@ -243,15 +307,22 @@ export async function flushOutbox(): Promise<{ sent: number; failed: number }> {
   if (!supabase || flushing || !navigator.onLine) return { sent: 0, failed: 0 }
   flushing = true
   try {
-    // Never create an account just to sync: only a group that joined a class has
-    // somewhere to send its work (RLS checks the class), and only rows of that class go.
+    // Never create an account just to sync: a group that joined a class sends that
+    // class's rows (RLS checks the class); a learner sends the rows it owns (P8-105).
     const { data } = await supabase.auth.getSession()
     const token = data.session?.access_token
-    const { role, classId } = useAuth.getState()
-    if (!token || role !== 'group' || !classId) return { sent: 0, failed: 0 }
+    const auth = useAuth.getState()
+    if (!token || !auth.ready) return { sent: 0, failed: 0 }
     // Indexed: only this class's session ids, not every session with its whole state.
-    const inClass = new Set(await db.sessions.where('classId').equals(classId).primaryKeys())
-    const belongs = (i: OutboxItem) => inClass.has(sessionIdOf(i))
+    const inClass =
+      auth.role === 'group' && auth.classId
+        ? new Set(await db.sessions.where('classId').equals(auth.classId).primaryKeys())
+        : undefined
+    const belongs = syncFilter(auth, inClass)
+    if (!belongs) return { sent: 0, failed: 0 }
+    const learner = auth.role === 'learner' ? auth.userId : null
+    const rowsOf = async (items: readonly OutboxItem[]) =>
+      learner ? withHolders(toRows(items), learner) : toRows(items)
 
     const now = Date.now()
     const batch = await db.outbox
@@ -274,13 +345,12 @@ export async function flushOutbox(): Promise<{ sent: number; failed: number }> {
     const ready = [...extra, ...batch]
 
     // Fast path: one request for everything. On failure, retry session by session.
-    const groups = (await upload(toRows(ready))) ? groupBySession(ready) : [ready]
+    const groups = (await upload(await rowsOf(ready))) ? groupBySession(ready) : [ready]
     let sent = 0
     let failed = 0
     const touched = new Set<string>()
     for (const g of groups) {
-      const rows = toRows(g)
-      const error = groups.length === 1 && g === ready ? null : await uploadSession(rows)
+      const error = groups.length === 1 && g === ready ? null : await uploadSession(await rowsOf(g))
       if (error) {
         await markFailed(g, error)
         failed += g.length
