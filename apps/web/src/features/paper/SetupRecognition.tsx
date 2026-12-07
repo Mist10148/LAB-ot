@@ -11,6 +11,7 @@ import {
 import { encodePage, RecognitionError, recognizeSetup, type RecognitionFailure } from './recognize'
 import type { PixelImage } from './scan'
 import { SetupEditor } from './SetupEditor'
+import type { SetupCheck } from './setupCheck'
 import { emptySetup } from './setupEdit'
 
 type View =
@@ -30,23 +31,30 @@ export function resetRecognitionAvailability() {
 }
 
 /**
- * Step 4 of Paper Mode (P7-04, P7-05): on request, send the straightened page for AI
- * analysis, or enter the setup by hand; then correct and check it. Recognition never
- * blocks the lesson: on any failure the setup checklist, hand entry and the guided lesson
- * stay available.
+ * Naming and checking a drawn setup (P7-04, P7-05): on request, send the straightened
+ * page for AI analysis, or enter the setup by hand; then correct it and check it against
+ * the current step's setup (P7-21). Recognition never blocks the lesson: on any failure,
+ * hand entry and the on-screen bench stay available.
  */
 export function SetupRecognition({
   lesson,
+  stage,
   page,
   onFallback,
+  onChecked,
   encode = encodePage,
   recognize = recognizeSetup,
   available = true,
 }: {
   lesson: Lesson
+  /** The current step's setup (a stage id in the lesson's setup model). */
+  stage: string
   /** The straightened sheet from the last successful scan, or null. */
   page: PixelImage | null
+  /** Do the step on the on-screen bench instead. */
   onFallback: () => void
+  /** Called with each setup check of the drawing. */
+  onChecked?: (checks: SetupCheck[]) => void
   /** Injectable for tests. */
   encode?: (page: PixelImage) => Promise<string>
   recognize?: typeof recognizeSetup
@@ -79,7 +87,7 @@ export function SetupRecognition({
     setView((v) => (v.kind === 'edit' && !v.fromAi ? v : { kind: 'idle' }))
   }, [page])
 
-  if (!spec) return null
+  if (!spec || !spec.stages.some((s) => s.id === stage)) return null
 
   async function send() {
     if (!page) return
@@ -120,8 +128,10 @@ export function SetupRecognition({
           key={view.key}
           lesson={lesson}
           spec={spec}
+          stage={stage}
           initial={view.setup}
           fromAi={view.fromAi}
+          onChecked={onChecked}
         />
         <div className="flex flex-wrap gap-2 border-t border-line pt-4">
           <Button variant="ghost" onClick={() => setView({ kind: 'idle' })}>

@@ -42,7 +42,7 @@ export function PaperScan({
   onScanned,
   decode = decodeImageFile,
 }: {
-  /** Show the offline setup checklist instead (no printer or camera needed). */
+  /** Do the step on the on-screen bench instead (no printer or camera needed). */
   onFallback: () => void
   /** The straightened page after a successful scan, or null when a new scan starts. */
   onScanned?: (page: PixelImage | null) => void

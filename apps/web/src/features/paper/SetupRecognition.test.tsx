@@ -29,6 +29,7 @@ describe('SetupRecognition', () => {
     render(
       <SetupRecognition
         lesson={lesson}
+        stage="filter"
         page={null}
         onFallback={() => {}}
         encode={encode}
@@ -49,6 +50,7 @@ describe('SetupRecognition', () => {
     render(
       <SetupRecognition
         lesson={lesson}
+        stage="filter"
         page={page}
         onFallback={() => {}}
         encode={encode}
@@ -74,11 +76,46 @@ describe('SetupRecognition', () => {
     expect(within(result).getByText(/Decant through the cloth/)).toBeInTheDocument()
   })
 
+  it('checks the drawing against the step it was opened for, and reports the result (P7-21)', async () => {
+    const onChecked = vi.fn()
+    const recognize = vi.fn().mockResolvedValue(filterWithFunnel())
+    render(
+      <SetupRecognition
+        lesson={lesson}
+        stage="evaporate"
+        page={page}
+        onFallback={() => {}}
+        onChecked={onChecked}
+        encode={encode}
+        recognize={recognize}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Send for AI analysis' }))
+    await screen.findByText(/Filled in by AI/)
+    fireEvent.click(screen.getByRole('button', { name: 'Check the setup' }))
+    // A correct filtering drawing is still not the evaporating setup.
+    const result = screen.getByRole('status')
+    expect(within(result).getByText(/Evaporate the water in the sun/)).toBeInTheDocument()
+    expect(
+      within(result).getByText('Fix the marked parts before you do this step.'),
+    ).toBeInTheDocument()
+    expect(onChecked).toHaveBeenCalledTimes(1)
+    expect(onChecked.mock.calls[0][0]).toContainEqual({ id: 'dish_present', status: 'fail' })
+  })
+
+  it('shows nothing for a stage the lesson has no setup for', () => {
+    const { container } = render(
+      <SetupRecognition lesson={lesson} stage="boil" page={page} onFallback={() => {}} />,
+    )
+    expect(container).toBeEmptyDOMElement()
+  })
+
   it('lets students correct the diagram before checking', async () => {
     const recognize = vi.fn().mockResolvedValue(filterWithFunnel())
     render(
       <SetupRecognition
         lesson={lesson}
+        stage="filter"
         page={page}
         onFallback={() => {}}
         encode={encode}
@@ -114,13 +151,22 @@ describe('SetupRecognition', () => {
   })
 
   it('checks the evaporating step with the lesson’s sun-only note and a drawn flame', () => {
-    render(<SetupRecognition lesson={lesson} page={null} onFallback={() => {}} encode={encode} />)
+    render(
+      <SetupRecognition
+        lesson={lesson}
+        stage="evaporate"
+        page={null}
+        onFallback={() => {}}
+        encode={encode}
+      />,
+    )
     fireEvent.click(screen.getByRole('button', { name: 'Enter the setup by hand' }))
     fireEvent.change(screen.getByRole('combobox', { name: 'Add a missed item' }), {
       target: { value: 'shallow_dish' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Add' }))
-    fireEvent.click(screen.getByRole('radio', { name: /Evaporate the water in the sun/ }))
+    // The step decides the setup: there is nothing to pick (P7-21).
+    expect(screen.queryByRole('radio')).toBeNull()
     fireEvent.click(
       screen.getByRole('checkbox', { name: 'Our drawing shows a flame, candle or stove' }),
     )
@@ -143,6 +189,7 @@ describe('SetupRecognition', () => {
     render(
       <SetupRecognition
         lesson={lesson}
+        stage="filter"
         page={page}
         onFallback={onFallback}
         encode={encode}
@@ -153,7 +200,7 @@ describe('SetupRecognition', () => {
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent(text)
     expect(screen.queryByText(/Filled in by AI/)).not.toBeInTheDocument()
-    fireEvent.click(within(alert).getByRole('button', { name: 'Show the setup checklist' }))
+    fireEvent.click(within(alert).getByRole('button', { name: 'Use the on-screen bench instead' }))
     expect(onFallback).toHaveBeenCalledTimes(1)
     fireEvent.click(within(alert).getByRole('button', { name: 'Enter the setup by hand' }))
     expect(screen.getByText(/Add each item from your drawing/)).toBeInTheDocument()
@@ -165,6 +212,7 @@ describe('SetupRecognition', () => {
     render(
       <SetupRecognition
         lesson={lesson}
+        stage="filter"
         page={page}
         onFallback={() => {}}
         encode={encode}
@@ -182,7 +230,15 @@ describe('SetupRecognition', () => {
   })
 
   it('updates when the connection drops', () => {
-    render(<SetupRecognition lesson={lesson} page={page} onFallback={() => {}} encode={encode} />)
+    render(
+      <SetupRecognition
+        lesson={lesson}
+        stage="filter"
+        page={page}
+        onFallback={() => {}}
+        encode={encode}
+      />,
+    )
     expect(screen.getByRole('button', { name: 'Send for AI analysis' })).toBeEnabled()
     act(() => {
       setOnline(false)
@@ -197,6 +253,7 @@ describe('SetupRecognition', () => {
     render(
       <SetupRecognition
         lesson={lesson}
+        stage="filter"
         page={page}
         onFallback={onFallback}
         encode={encode}
@@ -206,7 +263,7 @@ describe('SetupRecognition', () => {
     )
     expect(screen.queryByRole('button', { name: 'Send for AI analysis' })).toBeNull()
     expect(screen.getByText(/AI analysis is not available here/)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Show the setup checklist' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Use the on-screen bench instead' }))
     expect(onFallback).toHaveBeenCalledTimes(1)
     fireEvent.click(screen.getByRole('button', { name: 'Enter the setup by hand' }))
     expect(screen.getByText(/Add each item from your drawing/)).toBeInTheDocument()
@@ -218,6 +275,7 @@ describe('SetupRecognition', () => {
     const { unmount } = render(
       <SetupRecognition
         lesson={lesson}
+        stage="filter"
         page={page}
         onFallback={() => {}}
         encode={encode}
@@ -231,6 +289,7 @@ describe('SetupRecognition', () => {
     render(
       <SetupRecognition
         lesson={lesson}
+        stage="filter"
         page={page}
         onFallback={() => {}}
         encode={encode}

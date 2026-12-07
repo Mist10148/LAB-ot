@@ -26,31 +26,37 @@ import {
   setHolder,
   updateItem,
 } from './setupEdit'
-import { checkSetup, guessStage, setupPasses, type SetupCheck } from './setupCheck'
+import { checkSetup, setupPasses, type SetupCheck } from './setupCheck'
 
 const field = 'w-full rounded-xl border border-line bg-surface px-2 py-1.5'
 
 /**
  * Editable labelled diagram of the recognized (or hand-entered) setup (P7-05). The
  * students fix names and positions, add missed items, remove mistakes and correct where
- * things sit and where liquid is poured, then confirm to run the setup check.
+ * things sit and where liquid is poured, then confirm to run the setup check. The setup
+ * is always checked against the lesson step being done (P7-21): the students never pick it.
  */
 export function SetupEditor({
   lesson,
   spec,
+  stage,
   initial,
   fromAi,
+  onChecked,
 }: {
   lesson: Lesson
   spec: PaperSetupSpec
+  /** The current step's setup (a stage id of `spec`). */
+  stage: string
   initial: PaperSetup
   /** Filled in by AI (shows the "can make mistakes" note) or entered by hand. */
   fromAi: boolean
+  /** Called with each setup check of this drawing. */
+  onChecked?: (checks: SetupCheck[]) => void
 }) {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
   const [setup, setSetup] = useState(initial)
-  const [stage, setStage] = useState(() => guessStage(initial))
   const [checks, setChecks] = useState<SetupCheck[] | null>(null)
   const [addType, setAddType] = useState(spec.apparatus[0]?.type ?? '')
   const [flowFrom, setFlowFrom] = useState('')
@@ -311,27 +317,15 @@ export function SetupEditor({
         <span>{t('paper.heat')}</span>
       </label>
 
-      <fieldset className="space-y-2">
-        <legend className="font-semibold">{t('paper.stageQuestion')}</legend>
-        {spec.stages.map((s) => (
-          <label key={s.id} className="flex items-center gap-2">
-            <input
-              type="radio"
-              name={`${ids}-stage`}
-              className="size-4"
-              checked={stage === s.id}
-              onChange={() => setStage(s.id as typeof stage)}
-            />
-            <span>{stepTitle(s.step)}</span>
-          </label>
-        ))}
-      </fieldset>
-
       {review > 0 && <p role="status">{t('paper.reviewLeft')}</p>}
       {!valid && <p role="alert">{t('paper.invalid')}</p>}
       <Button
         disabled={review > 0 || !valid}
-        onClick={() => setChecks(checkSetup(lesson.id, stage, setup))}
+        onClick={() => {
+          const out = checkSetup(lesson.id, stage, setup)
+          setChecks(out)
+          onChecked?.(out)
+        }}
       >
         {t('paper.confirm')}
       </Button>

@@ -28,7 +28,7 @@ function chooseFile() {
 }
 
 describe('PaperScan', () => {
-  it('explains a failed scan, never shows success, and offers the checklist', slow, async () => {
+  it('explains a failed scan, never shows success, and offers the bench', slow, async () => {
     const onFallback = vi.fn()
     const photo = syntheticPhoto({ ...tilted, cover: ['tl'] })
     render(<PaperScan onFallback={onFallback} decode={async () => photo} />)
@@ -37,7 +37,7 @@ describe('PaperScan', () => {
     expect(alert).toHaveTextContent('The page was not scanned')
     expect(alert).toHaveTextContent('Only 3 of 4 corner squares were found. Missing: top left.')
     expect(screen.queryByText('All four corners found')).not.toBeInTheDocument()
-    fireEvent.click(screen.getAllByRole('button', { name: 'Show the setup checklist' })[0])
+    fireEvent.click(screen.getAllByRole('button', { name: 'Use the on-screen bench instead' })[0])
     expect(onFallback).toHaveBeenCalledTimes(1)
   })
 

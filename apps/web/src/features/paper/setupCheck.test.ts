@@ -1,6 +1,6 @@
 // P7-05: lesson-grounded setup rules, the cloth-only alternative, and stage matching.
 import { describe, expect, it } from 'vitest'
-import { checkSetup, guessStage, setupPasses, type SetupCheck } from './setupCheck'
+import { checkSetup, setupPasses, type SetupCheck } from './setupCheck'
 import { evaporateSetup, filterClothOnly, filterWithFunnel } from './setupFixtures'
 
 const LESSON = 'separating-mixtures'
@@ -118,9 +118,16 @@ describe('heat source', () => {
 })
 
 describe('stages', () => {
-  it('guesses the stage from the drawing and has no rules for unknown stages or lessons', () => {
-    expect(guessStage(filterWithFunnel())).toBe('filter')
-    expect(guessStage(evaporateSetup())).toBe('evaporate')
+  it('checks a drawing only against the stage it is asked for (P7-21)', () => {
+    // An evaporating drawing never passes the filter step, and a filtering one never
+    // passes the evaporating step.
+    expect(setupPasses(checkSetup(LESSON, 'filter', evaporateSetup()))).toBe(false)
+    expect(setupPasses(checkSetup(LESSON, 'evaporate', filterWithFunnel()))).toBe(false)
+    expect(setupPasses(checkSetup(LESSON, 'filter', filterWithFunnel()))).toBe(true)
+    expect(setupPasses(checkSetup(LESSON, 'evaporate', evaporateSetup()))).toBe(true)
+  })
+
+  it('has no rules for unknown stages or lessons', () => {
     expect(checkSetup(LESSON, 'boil', filterWithFunnel())).toEqual([])
     expect(checkSetup('simple-circuits', 'filter', filterWithFunnel())).toEqual([])
     expect(setupPasses([])).toBe(false)

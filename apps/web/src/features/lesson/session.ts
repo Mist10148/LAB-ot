@@ -6,6 +6,7 @@ import type { Lesson, Mode } from '@/content/types'
 import { makeEvent, newId } from '@/features/assessment/events'
 import { db, recordEvent, saveSession, type SessionRecord } from '@/lib/db'
 import type { BenchContents } from '@/features/rules/reactions'
+import type { PaperStepState } from '@/features/paper/stepResult'
 
 export interface PlayerProgress {
   stepIndex: number
@@ -60,6 +61,11 @@ export interface PlayerProgress {
   loggedMaterials: string[]
   /** What the virtual bench holds, as the reaction engine left it (P8-30). */
   bench?: BenchContents
+  /**
+   * Paper Mode per lesson step id (P7-21): paper or the on-screen bench, and the last
+   * setup check of that step's drawing. Absent in older sessions.
+   */
+  paper?: Record<string, PaperStepState>
 }
 
 export const emptyProgress = (): PlayerProgress => ({

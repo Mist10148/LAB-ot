@@ -1,8 +1,8 @@
 /**
  * Deterministic setup check for a confirmed Paper Mode drawing (P7-05).
  *
- * Rules are grounded in the lesson's own steps and are chosen by the setup the students
- * say they drew, so a filtering drawing is never asked for the evaporating dish and the
+ * Rules are grounded in the lesson's own steps and are chosen by the lesson step being
+ * done (P7-21), so a filtering drawing is never asked for the evaporating dish and the
  * other way round. No AI is involved. Separating-mixtures is the only lesson so far;
  * another lesson adds its stages to PAPER_SETUPS and its rules to RULES below.
  */
@@ -102,9 +102,3 @@ export function checkSetup(lessonId: string, stageId: string, s: PaperSetup): Se
 
 export const setupPasses = (checks: SetupCheck[]) =>
   checks.length > 0 && !checks.some((c) => c.status === 'fail')
-
-/** Best first guess for the stage picker; the students can change it. */
-export function guessStage(s: PaperSetup): 'filter' | 'evaporate' {
-  const has = (t: string) => s.apparatus.some((a) => a.type === t)
-  return has('shallow_dish') && !has('cloth') ? 'evaporate' : 'filter'
-}

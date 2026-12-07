@@ -1,20 +1,26 @@
-// P5-14: Paper Mode is an optional pathway inside Virtual mode, only for lessons that
-// explicitly support it, behind its feature flag, and only when the teacher's assignment
-// allows Virtual. It opens inside the same Virtual session and never resets progress.
+// P5-14, P7-21: Paper Mode is an optional pathway inside Virtual mode, only for lessons
+// that explicitly support it, behind its feature flag, and only when the teacher's
+// assignment allows Virtual. It is offered at the lesson steps whose setup can be drawn,
+// inside the same session, and each setup check counts only for its own step.
 import 'fake-indexeddb/auto'
-import { fireEvent, render, screen } from '@testing-library/react'
-import { createMemoryRouter, RouterProvider } from 'react-router'
+import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
-import '@/i18n'
-import { getLesson, lessons } from '@/content'
+import { flattenSteps, getLesson, lessons } from '@/content'
 import type { Mode } from '@/content/types'
-import { createSession, emptyProgress } from '@/features/lesson/session'
+import { createSession, emptyProgress, loadSession } from '@/features/lesson/session'
 import { lessonHasBench, showsBench } from '@/features/lesson/modes'
+import { usePlayer } from '@/features/lesson/usePlayer'
 import { db, saveSession } from '@/lib/db'
 import { flags } from '@/lib/flags'
-import { PaperModePage } from '@/pages/PaperModePage'
-import { legacyPaperRedirect, PAPER_LESSON_IDS, paperEligible, paperPath } from './lessons'
-import { PaperEntry, VirtualPathChoice } from './PaperEntry'
+import { PAPER_SETUPS } from '../../../../../supabase/functions/_shared/paper-setups.ts'
+import {
+  legacyPaperRedirect,
+  PAPER_LESSON_IDS,
+  paperEligible,
+  paperStageAt,
+  paperStageForStep,
+} from './lessons'
+import { paperPassed, paperUse, withPaperCheck, withPaperUse } from './stepResult'
 
 const mixtures = getLesson('separating-mixtures')!
 const circuits = getLesson('simple-circuits')!
@@ -55,9 +61,8 @@ describe('paperEligible', () => {
     expect(paperEligible(mixtures, { enabled: true, allowed: null })).toBe(true)
   })
 
-  it('keeps old links working: they open the lesson with Paper picked', () => {
+  it('keeps old lesson links working: they open the lesson with Virtual picked', () => {
     expect(legacyPaperRedirect('separating-mixtures')).toBe('/lessons/separating-mixtures?paper=1')
-    expect(paperPath('abc')).toBe('/play/abc/paper')
   })
 })
 
@@ -81,112 +86,155 @@ describe('Virtual without a bench, and circuits unchanged', () => {
   })
 })
 
-describe('Paper Mode UI pieces', () => {
-  it('the Virtual choice offers the screen or paper, described honestly', () => {
-    let picked = false
-    const { rerender } = render(
-      <VirtualPathChoice paper={false} onChange={(p) => (picked = p)} hasBench={false} />,
-    )
-    expect(screen.getByRole('radio', { name: /On screen/ })).toHaveAttribute('aria-checked', 'true')
-    expect(screen.getByText(/has no simulated bench yet/)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('radio', { name: /Draw the setup on paper/ }))
-    expect(picked).toBe(true)
-    rerender(<VirtualPathChoice paper onChange={() => {}} hasBench />)
-    expect(screen.getByText(/Use the simulated bench/)).toBeInTheDocument()
+const mixSteps = flattenSteps(mixtures)
+const at = (id: string) => mixSteps.find((s) => s.id === id)!
+
+describe('supported setup steps (P7-21)', () => {
+  it('maps do-filter to the filter setup and do-evaporate to the evaporating setup only', () => {
+    const mapped = mixSteps.flatMap((s) => {
+      const stage = paperStageForStep(mixtures.id, s.id)
+      return stage ? [[s.id, stage]] : []
+    })
+    expect(mapped).toEqual([
+      ['do-filter', 'filter'],
+      ['do-evaporate', 'evaporate'],
+    ])
   })
 
-  it('the entry in a Virtual session opens Paper Mode in the same session', () => {
-    const router = createMemoryRouter([{ path: '/', element: <PaperEntry sessionId="s1" /> }], {
-      initialEntries: ['/'],
-    })
-    render(<RouterProvider router={router} />)
-    expect(screen.getByRole('link', { name: 'Open Paper Mode' })).toHaveAttribute(
-      'href',
-      '/play/s1/paper',
+  it('every setup in the model belongs to a real step of its lesson', () => {
+    for (const id of PAPER_LESSON_IDS) {
+      const stepIds = flattenSteps(getLesson(id)!).map((s) => s.id)
+      for (const st of PAPER_SETUPS[id].stages) expect(stepIds, st.id).toContain(st.step)
+    }
+  })
+
+  it('no step of another lesson is a paper step', () => {
+    for (const l of lessons.filter((x) => x.id !== mixtures.id))
+      for (const s of flattenSteps(l)) expect(paperStageForStep(l.id, s.id)).toBeNull()
+    expect(paperStageForStep(mixtures.id, undefined)).toBeNull()
+  })
+
+  it('is offered only in a Virtual session, with the flag on and Virtual allowed', () => {
+    const filter = at('do-filter')
+    const on = { enabled: true }
+    expect(paperStageAt(mixtures, filter, { mode: 'virtual', ...on })).toBe('filter')
+    expect(paperStageAt(mixtures, at('do-evaporate'), { mode: 'virtual', ...on })).toBe('evaporate')
+    // Every other step runs as usual.
+    expect(paperStageAt(mixtures, at('do-settle'), { mode: 'virtual', ...on })).toBeNull()
+    // Physical modes never get Paper Mode.
+    expect(paperStageAt(mixtures, filter, { mode: 'improvised', ...on })).toBeNull()
+    expect(paperStageAt(mixtures, filter, { mode: 'full_kit', ...on })).toBeNull()
+    // The flag (off by default) and the teacher's assignment.
+    expect(paperStageAt(mixtures, filter, { mode: 'virtual' })).toBeNull()
+    expect(
+      paperStageAt(mixtures, filter, { mode: 'virtual', allowed: ['improvised'], ...on }),
+    ).toBeNull()
+    expect(paperStageAt(mixtures, filter, { mode: 'virtual', allowed: ['virtual'], ...on })).toBe(
+      'filter',
     )
   })
 })
 
-describe('PaperModePage inside a session', () => {
-  function renderAt(path: string) {
-    const router = createMemoryRouter(
-      [
-        { path: '/play/:sessionId/paper', element: <PaperModePage /> },
-        { path: '/play/:sessionId', element: <p>Player</p> },
-      ],
-      { initialEntries: [path] },
-    )
-    render(<RouterProvider router={router} />)
-    return router
+describe('setup results belong to their step (P7-21)', () => {
+  const filter = at('do-filter')
+  const evaporate = at('do-evaporate')
+
+  it('drawing on paper is the guided way until the bench is picked; a result survives the switch', () => {
+    const p = emptyProgress()
+    expect(paperUse(p, 'do-filter')).toBe('paper')
+    const checked = withPaperCheck(p, mixtures, filter, 'filter', true)!
+    const onBench = withPaperUse(checked, 'do-filter', 'bench')
+    expect(paperUse(onBench, 'do-filter')).toBe('bench')
+    expect(paperPassed(onBench, mixtures.id, 'do-filter')).toBe(true)
+    expect(paperUse(withPaperUse(onBench, 'do-filter', 'paper'), 'do-filter')).toBe('paper')
+  })
+
+  it('a filtering result can never satisfy evaporation', () => {
+    const p = emptyProgress()
+    // A filter check is refused at the evaporating step, and the other way round.
+    expect(withPaperCheck(p, mixtures, evaporate, 'filter', true)).toBeNull()
+    expect(withPaperCheck(p, mixtures, filter, 'evaporate', true)).toBeNull()
+    const passed = withPaperCheck(p, mixtures, filter, 'filter', true)!
+    expect(paperPassed(passed, mixtures.id, 'do-filter')).toBe(true)
+    expect(paperPassed(passed, mixtures.id, 'do-evaporate')).toBe(false)
+    // Only the filter step's self-report is ticked.
+    expect(passed.selfReports).toEqual(['filtered'])
+    // A result saved under the wrong step (an edited save) does not count either.
+    const moved = {
+      ...p,
+      paper: { 'do-evaporate': { use: 'paper' as const, stage: 'filter', passed: true } },
+    }
+    expect(paperPassed(moved, mixtures.id, 'do-evaporate')).toBe(false)
+  })
+
+  it('a failed check is saved but never unticks the step', () => {
+    const p = { ...emptyProgress(), selfReports: ['filtered'] }
+    const failed = withPaperCheck(p, mixtures, filter, 'filter', false)!
+    expect(failed.selfReports).toEqual(['filtered'])
+    expect(paperPassed(failed, mixtures.id, 'do-filter')).toBe(false)
+  })
+
+  it('steps without a paper setup take no result', () => {
+    expect(withPaperCheck(emptyProgress(), mixtures, at('do-settle'), 'filter', true)).toBeNull()
+  })
+})
+
+describe('session continuity (P7-21)', () => {
+  async function virtualAt(stepId: string, mode: Mode = 'virtual') {
+    const s = await createSession(mixtures, mode, owner)
+    const index = mixSteps.findIndex((x) => x.id === stepId)
+    const state = { ...emptyProgress(), ...(s.state as object), stepIndex: index, kitReady: true }
+    await saveSession({ ...s, state })
+    return s.id
   }
 
-  it('keeps the setup sheet, scan, hand entry and checklist, and returns to the same session', async () => {
-    const s = await createSession(mixtures, 'virtual', owner)
-    renderAt(paperPath(s.id))
-    expect(
-      await screen.findByRole('link', { name: 'Open the printable setup sheet' }),
-    ).toHaveAttribute('href', '/print?sheet=lab-setup')
-    expect(screen.getByText(/draw Cup A pouring into the funnel lined with cloth/)).toBeVisible()
-    // The AR overlay is described as planned, not offered.
-    expect(screen.getByText(/planned and not available yet/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Back to the lesson/ })).toHaveAttribute(
-      'href',
-      `/play/${s.id}`,
-    )
-    // No AI service in this build: hand entry and the checklist only, nothing is sent.
-    expect(screen.queryByRole('button', { name: 'Send for AI analysis' })).toBeNull()
-    expect(screen.getByText(/nothing is sent unless you choose AI analysis/)).toBeInTheDocument()
-    fireEvent.click(screen.getAllByRole('button', { name: 'Show the setup checklist' })[0])
-    expect(screen.getByRole('heading', { name: 'Setup checklist' })).toHaveFocus()
-    expect(screen.getByRole('link', { name: 'Continue the lesson steps' })).toHaveAttribute(
-      'href',
-      `/play/${s.id}`,
-    )
-    // Opening Paper Mode created no session and left progress alone.
+  it('switching to the bench and back, and retrying, keep the same session and step', async () => {
+    const id = await virtualAt('do-filter')
+    const { result } = renderHook(() => usePlayer(id))
+    await waitFor(() => expect(result.current.step?.id).toBe('do-filter'))
+    act(() => result.current.actions.setPaperUse('bench'))
+    act(() => result.current.actions.setPaperUse('paper'))
+    let ok = false
+    act(() => {
+      ok = result.current.actions.recordPaperCheck('filter', false)
+    })
+    expect(ok).toBe(true)
+    act(() => {
+      ok = result.current.actions.recordPaperCheck('filter', true)
+    })
+    expect(ok).toBe(true)
+    await waitFor(async () => {
+      const saved = await loadSession(id)
+      const p = saved!.state as ReturnType<typeof emptyProgress>
+      expect(p.paper?.['do-filter']).toEqual({ use: 'paper', stage: 'filter', passed: true })
+    })
+    const saved = await loadSession(id)
+    const p = saved!.state as ReturnType<typeof emptyProgress>
+    expect(p.stepIndex).toBe(mixSteps.findIndex((x) => x.id === 'do-filter'))
+    expect(p.selfReports).toContain('filtered')
+    expect(saved!.currentStepId).toBe('do-filter')
     expect(await db.sessions.count()).toBe(1)
-    expect((await db.sessions.get(s.id))?.state).toEqual(s.state)
   })
 
-  it('a physical-mode session goes back to its lesson instead of a broken page', async () => {
-    const s = await createSession(mixtures, 'improvised', owner)
-    const router = renderAt(paperPath(s.id))
-    expect(await screen.findByText('Player')).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe(`/play/${s.id}`)
-  })
+  it('refuses another step’s setup and any physical-mode session', async () => {
+    const id = await virtualAt('do-filter')
+    const { result } = renderHook(() => usePlayer(id))
+    await waitFor(() => expect(result.current.step?.id).toBe('do-filter'))
+    let ok = true
+    act(() => {
+      ok = result.current.actions.recordPaperCheck('evaporate', true)
+    })
+    expect(ok).toBe(false)
+    expect(result.current.progress.paper).toBeUndefined()
 
-  it('a Virtual session of a lesson without Paper Mode goes back too (circuits)', async () => {
-    const s = await createSession(circuits, 'virtual', owner)
-    renderAt(paperPath(s.id))
-    expect(await screen.findByText('Player')).toBeInTheDocument()
-  })
-
-  it('an older saved session still opens', async () => {
-    await saveSession({
-      id: 'old',
-      lessonId: mixtures.id,
-      mode: 'virtual',
-      groupName: 'G',
-      classCode: null,
-      status: 'in_progress',
-      currentStepId: 'prep-cups',
-      flag: null,
-      startedAt: 1,
-      updatedAt: 1,
-      completedAt: null,
-      state: { ...emptyProgress(), stepIndex: 3 },
-      score: null,
-    } as Parameters<typeof saveSession>[0])
-    renderAt(paperPath('old'))
-    expect(await screen.findByRole('link', { name: /Back to the lesson/ })).toHaveAttribute(
-      'href',
-      '/play/old',
-    )
-    expect((await db.sessions.get('old'))?.state).toMatchObject({ stepIndex: 3 })
-  })
-
-  it('an unknown session shows not found', async () => {
-    renderAt(paperPath('nope'))
-    expect(await screen.findByRole('heading')).toBeInTheDocument()
-    expect(screen.queryByText('Paper Mode (preview)')).toBeNull()
+    const imp = await virtualAt('do-filter', 'improvised')
+    const other = renderHook(() => usePlayer(imp))
+    await waitFor(() => expect(other.result.current.step?.id).toBe('do-filter'))
+    act(() => {
+      ok = other.result.current.actions.recordPaperCheck('filter', true)
+      other.result.current.actions.setPaperUse('bench')
+    })
+    expect(ok).toBe(false)
+    expect(other.result.current.progress.paper).toBeUndefined()
   })
 })
