@@ -1,14 +1,20 @@
 import {
+  ACCOUNT_SNOOZE_MS,
   DEFAULT_GRAPHICS,
   detailForPreset,
   migrateSettings,
   SETTINGS_VERSION,
+  shouldOfferAccount,
   useSettings,
 } from './settings'
 
 describe('settings migration (P8-17)', () => {
-  it('is at version 3', () => {
-    expect(SETTINGS_VERSION).toBe(3)
+  it('is at version 4', () => {
+    expect(SETTINGS_VERSION).toBe(4)
+  })
+  it('v4 adds no account prompt snooze yet (P8-109)', () => {
+    expect(migrateSettings({ locale: 'en' }, 3).accountPromptSnoozedUntil).toBeNull()
+    expect(migrateSettings({ accountPromptSnoozedUntil: 5 }, 3).accountPromptSnoozedUntil).toBe(5)
   })
   it('fills graphics, bench view and interaction for a v1 save', () => {
     const v1 = { locale: 'fil', groupName: 'Mabini', hintLevel: 'strict', theme: 'dark' }
@@ -66,5 +72,33 @@ describe('settings migration to v3 (P8-49)', () => {
   })
   it('has no device check before the first bench', () => {
     expect(useSettings.getState().deviceCheck).toBeNull()
+  })
+})
+
+describe('the "Save your progress?" prompt (P8-109, P8-110)', () => {
+  const base = {
+    configured: true,
+    role: null,
+    anonymous: false,
+    completedLessons: 1,
+    snoozedUntil: null,
+    now: 1_000_000_000,
+  }
+  it('is offered after a first finished lesson, never before', () => {
+    expect(shouldOfferAccount(base)).toBe(true)
+    expect(shouldOfferAccount({ ...base, completedLessons: 0 })).toBe(false)
+  })
+  it('"Not now" hides it for 7 days, and it comes back at exactly 7 days', () => {
+    const snoozedUntil = base.now + ACCOUNT_SNOOZE_MS
+    expect(ACCOUNT_SNOOZE_MS).toBe(7 * 24 * 3_600_000)
+    expect(shouldOfferAccount({ ...base, snoozedUntil, now: snoozedUntil - 1 })).toBe(false)
+    expect(shouldOfferAccount({ ...base, snoozedUntil, now: snoozedUntil })).toBe(true)
+  })
+  it('is never shown without a backend, to a teacher or to a learner already signed in', () => {
+    expect(shouldOfferAccount({ ...base, configured: false })).toBe(false)
+    expect(shouldOfferAccount({ ...base, role: 'teacher' })).toBe(false)
+    expect(shouldOfferAccount({ ...base, role: 'learner' })).toBe(false)
+    // An anonymous group (or solo AI user) is offered it: it can upgrade in place.
+    expect(shouldOfferAccount({ ...base, role: 'group', anonymous: true })).toBe(true)
   })
 })

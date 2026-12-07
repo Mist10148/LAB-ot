@@ -54,7 +54,7 @@ export interface DeviceCheck {
 }
 
 /** Persisted settings version; see `migrateSettings`. */
-export const SETTINGS_VERSION = 3
+export const SETTINGS_VERSION = 4
 
 export const DEFAULT_GRAPHICS: GraphicsSettings = {
   preset: 'auto',
@@ -86,6 +86,8 @@ interface SettingsState {
   arInteraction: ArInteraction
   /** Last device check (P8-58), or null before the first bench opens. */
   deviceCheck: DeviceCheck | null
+  /** "Save your progress?" was put off until then (ms), or null (P8-109). */
+  accountPromptSnoozedUntil: number | null
   setLocale: (l: Locale) => void
   update: (patch: Partial<Omit<SettingsState, 'setLocale' | 'update'>>) => void
 }
@@ -107,6 +109,7 @@ export const useSettings = create<SettingsState>()(
       benchView: 'auto',
       arInteraction: 'direct',
       deviceCheck: null,
+      accountPromptSnoozedUntil: null,
       setLocale: (locale) => {
         void switchLanguage(locale)
         document.documentElement.lang = locale
@@ -142,6 +145,7 @@ type Persisted = Partial<Omit<SettingsState, 'setLocale' | 'update'>> & { locale
  * - v2 added graphics, bench view and AR interaction (P8-17): defaults are filled in.
  * - v3 added model detail and physics style (P8-49): model detail follows the saved preset
  *   (Custom keeps High-poly when realistic glass was on, else Mid-poly); physics is Auto.
+ * - v4 added the account prompt's "Not now" time (P8-109): none yet.
  */
 export function migrateSettings(persisted: unknown, version: number): Persisted {
   const s = { ...((persisted ?? {}) as Persisted) }
@@ -163,7 +167,31 @@ export function migrateSettings(persisted: unknown, version: number): Persisted 
       physics: saved.physics ?? 'auto',
     }
   }
+  if (version < 4) s.accountPromptSnoozedUntil ??= null
   return s
+}
+
+/** "Not now" puts the account prompt off for this long (P8-109). */
+export const ACCOUNT_SNOOZE_MS = 7 * 24 * 3_600_000
+
+/**
+ * Whether to offer "Save your progress?" (P8-110): only with a backend, only to someone
+ * without an account (not a teacher, not a learner already), after a finished lesson,
+ * and not within 7 days of "Not now".
+ */
+export function shouldOfferAccount(o: {
+  configured: boolean
+  role: string | null
+  anonymous: boolean
+  completedLessons: number
+  snoozedUntil: number | null
+  now: number
+}): boolean {
+  if (!o.configured || o.completedLessons < 1) return false
+  if (o.role === 'teacher' || o.role === 'learner') return false
+  // An email user who is neither (a teacher who has not finished signing up) is not asked.
+  if (o.role !== null && !o.anonymous) return false
+  return o.snoozedUntil === null || o.now >= o.snoozedUntil
 }
 
 /** The model detail a preset stands for: Low → Low-poly, Medium → Mid-poly, High → High-poly. */
