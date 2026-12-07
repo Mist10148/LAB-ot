@@ -443,6 +443,19 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 - [x] **P8-97** [Classroom photo protocol](../ml/CLASSROOM-PHOTO-PROTOCOL.md). *Owner:* ML · *Effort:* S
 - [x] **P8-98** E2E pan across three beakers (`scan-multi.e2e.ts`); frame time on two emulated Android profiles. *Owner:* FE · *Effort:* S · *Real-phone figures still from TESTING §2.1.*
 - [x] **P8-99** Docs: COMPUTER-VISION, TESTING, EXPERIMENT-FINDER, PRIVACY-AND-SAFETY, README, CREDITS. *Owner:* FE · *Effort:* S
+- [x] **P8-100** Optional learner accounts plan. *Owner:* FE/BE · *Effort:* S · *Plan: [student accounts](plans/student-accounts.md)*
+- [x] **P8-101** Migration: `learners`, the `learner` role in the token hook, no teacher profile for a learner, `join_class` for learners, `quest_chosen`. *Owner:* BE · *Effort:* S
+- [x] **P8-102** pgTAP tests for learners (`supabase/tests/learner.test.sql`, run by the CI `database` job). *Owner:* BE · *Effort:* S
+- [x] **P8-103** `delete-account` Edge Function. *Owner:* BE · *Effort:* S
+- [x] **P8-104** Learner sign-up in place, password after the email link, sign-in, sign-out; teacher and learner accounts kept apart. *Owner:* FE · *Effort:* M
+- [x] **P8-105** Owners on sessions and queued rows; the learner sync gate. *Owner:* FE · *Effort:* S
+- [x] **P8-106** Holder sessions for games, the kit, bug hunts and quest choices. *Owner:* FE · *Effort:* S
+- [x] **P8-107** Restore and merge by client UUID. *Owner:* FE · *Effort:* M
+- [x] **P8-108** Adoption of the phone's earlier progress on sign-up. *Owner:* FE · *Effort:* S
+- [x] **P8-109** Settings v4: the account offer's 7-day "Not now". *Owner:* FE · *Effort:* S
+- [x] **P8-110** "Save your progress?" card and Settings → Account, in English and Filipino. *Owner:* FE · *Effort:* M
+- [x] **P8-111** E2E: no backend, then sign-up in place and restore on a fresh profile against the mock project. *Owner:* FE · *Effort:* S
+- [x] **P8-112** Docs: PRIVACY-AND-SAFETY, DATA-MODEL, README, Supabase README, FIL-REVIEW. *Owner:* FE · *Effort:* S · *Real Supabase check left: email confirmation and the hook on the hosted project.*
 
 **Exit criteria**
 

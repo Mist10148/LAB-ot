@@ -132,6 +132,19 @@ This plan adds a third, **learner**: a student or other learner (a curious adult
   - the no-backend build shows no card and no Account section;
   - the mock-Supabase build signs up a learner, then restores its sessions into a fresh browser profile, with `page.route` mocks for `/auth/v1/*` and `/rest/v1/*`.
 
+## What building it taught us
+
+- **The token lags behind the user.** Right after `updateUser`, the access token still says `is_anonymous: true` until it is refreshed, while the user object is already confirmed. The password step reads the user object (the mock-project e2e test caught this).
+- **"Not a UUID" is too loose for "outside a lesson".** Adoption first swept in any odd session id. Work outside a lesson is now recognised by its prefixes (`game:`, `kit:`, `challenge:`, `quest:`).
+- **A learner who was a class group keeps the class.** Upgrading in place keeps the user id, so the learner is also that class's group. Its sync therefore also sends the class's rows queued before the account existed, even when the learner does not adopt the rest.
+- **The AI Lab Guide needed no change.** `classifyCaller` looks at the `groups` and `teachers` rows, so a learner with no class counts as a solo caller (the same limits, the same user id and quota as before the upgrade), and a learner in a class as its group.
+
+**Results (7 December 2026).**
+- **Unit:** restore merge, the sync gate, holder sessions (and the RFC 9562 UUIDv5 vector), adoption, settings v4 and the 7-day offer pass.
+- **E2E (both builds):** no Account section or offer without a backend; sign-up in place, then restore of a lesson and a game on a fresh profile against the mock project.
+- **pgTAP:** `learner.test.sql` (14 checks) runs in the CI `database` job.
+- **Left for a person:** email confirmation and the hook on the hosted Supabase project.
+
 ## Out of scope
 
 - Social sign-in.
