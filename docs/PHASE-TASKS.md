@@ -421,6 +421,16 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 - [x] **P8-78** E2E: Virtual sandbox mix and guide suggestion, a dangerous pair blocked, Real lab with the fake camera, Paper Mode entry with its flag on. *Owner:* FE · *Effort:* M · *`e2e/sandbox.e2e.ts`, `e2e/sandbox-camera.e2e.ts` against a third preview build with the sandbox and Paper Mode flags on (port 4175); 12 executions pass. No gallery snapshot for the sandbox: the bench it draws is the lessons' bench, already in the gallery.*
 - [x] **P8-79** Docs for the sandbox: ARCHITECTURE, AI-LAB-GUIDE, PRIVACY-AND-SAFETY, PRD and README. *Owner:* FE · *Effort:* S
 
+#### Seventh audit, liquid tilt, scanning accuracy and learner accounts (December 2026)
+
+- [x] **P8-80** Seventh audit: B-161 and B-163 to B-165 fixed with regression tests, doc counts and flags brought in line with the code, and a CI `database` job that runs the pgTAP RLS tests (closes the execution gap in P8-10). *Owner:* FE/BE · *Effort:* S
+- [x] **P8-81** Level liquid surface: `features/bench/tilt.ts` slices the inside and keeps the liquid's surface level as a vessel leans; the tipping angle counts it. *Owner:* FE · *Effort:* M · *Plan: [bench physics §11](plans/bench-physics.md#11-level-liquid-surface-and-spill-from-real-geometry-p8-81-to-p8-86)*
+- [x] **P8-82** Spill from real geometry: a knocked vessel rests on its outline's hull edge under its centre of mass and keeps what lies below its rim there; Quirky and Realistic share it. *Owner:* FE · *Effort:* S
+- [x] **P8-83** Rapier 3D moves an awake leaning vessel's centre of mass per degree, without waking a sleeping one. *Owner:* FE · *Effort:* S
+- [x] **P8-84** planck 2D does the same. *Owner:* FE · *Effort:* S
+- [x] **P8-85** Plan §11 with the numbers table; ARCHITECTURE and BENCH-ART updated. *Owner:* FE · *Effort:* S
+- [x] **P8-86** Visual and e2e checks with the new spill. *Owner:* FE · *Effort:* S
+
 **Exit criteria**
 
 - Every quality-gate item in [TESTING §7](TESTING-AND-EVALUATION.md#7-release-checklist-quality-gate) is checked, or a gap is documented with a reason.
