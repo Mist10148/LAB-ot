@@ -49,48 +49,53 @@ describe('Virtual sandbox page (P8-67)', () => {
     // axe walks the whole page: allow for a busy test run.
   }, 30_000)
 
-  it('shows the guide once it can tell what the student is doing, and lets them dismiss it', async () => {
-    sessionStorage.clear()
-    renderAt('/sandbox/virtual')
-    fireEvent.click(screen.getByRole('button', { name: 'Yes, an adult is here' }))
-    put('Clear plastic cup')
-    put('Clear plastic cup')
-    put('Red cabbage extract')
-    put('Vinegar')
-    put('Baking soda solution')
-    await screen.findByTestId('bench-2d')
-    const pour = (source: RegExp, cup: string) => {
-      fireEvent.click(within(screen.getByRole('radiogroup')).getByRole('radio', { name: source }))
-      fireEvent.click(screen.getByRole('button', { name: new RegExp(`Pour into Cup ${cup}`) }))
-    }
-    pour(/Red cabbage extract/, 'A')
-    // One pour is never enough to guess.
-    expect(screen.queryByText(/It looks like you're trying/)).toBeNull()
-    pour(/Vinegar/, 'A')
-    pour(/Red cabbage extract/, 'B')
-    pour(/Baking soda solution/, 'B')
-    const guide = screen.getByRole('complementary', {
-      name: /It looks like you're trying: Natural pH indicator/,
-    })
-    fireEvent.click(within(guide).getByRole('button', { name: 'Next step' }))
-    expect(guide).toHaveTextContent(/in a cup with Red cabbage extract/)
-    expect(within(guide).getByRole('link', { name: 'Start the guided lesson' })).toHaveAttribute(
-      'href',
-      '/lessons/red-cabbage-ph',
-    )
-    expect(screen.getByText(/Found: Natural pH indicator/)).toBeInTheDocument()
-    // Saved like a lesson session, with an event per material and the found experiment.
-    await waitFor(async () => {
-      const saved = await db.sessions.where('lessonId').equals('sandbox').toArray()
-      expect(saved.at(-1)?.mode).toBe('virtual')
-      const events = await db.events.where('sessionId').equals(saved.at(-1)!.id).toArray()
-      expect(events.some((e) => e.type === 'sandbox_found')).toBe(true)
-      expect(events.filter((e) => e.type === 'sandbox_explored').length).toBeGreaterThan(1)
-    })
-    fireEvent.click(within(guide).getByRole('button', { name: "Don't ask again" }))
-    expect(screen.queryByText(/It looks like you're trying/)).toBeNull()
-    expect(sessionStorage.getItem('sinag-sandbox-guide-off')).toBe('1')
-  })
+  // Many renders: under a full parallel run it took over the default 5 s (B-166).
+  it(
+    'shows the guide once it can tell what the student is doing, and lets them dismiss it',
+    { timeout: 15_000 },
+    async () => {
+      sessionStorage.clear()
+      renderAt('/sandbox/virtual')
+      fireEvent.click(screen.getByRole('button', { name: 'Yes, an adult is here' }))
+      put('Clear plastic cup')
+      put('Clear plastic cup')
+      put('Red cabbage extract')
+      put('Vinegar')
+      put('Baking soda solution')
+      await screen.findByTestId('bench-2d')
+      const pour = (source: RegExp, cup: string) => {
+        fireEvent.click(within(screen.getByRole('radiogroup')).getByRole('radio', { name: source }))
+        fireEvent.click(screen.getByRole('button', { name: new RegExp(`Pour into Cup ${cup}`) }))
+      }
+      pour(/Red cabbage extract/, 'A')
+      // One pour is never enough to guess.
+      expect(screen.queryByText(/It looks like you're trying/)).toBeNull()
+      pour(/Vinegar/, 'A')
+      pour(/Red cabbage extract/, 'B')
+      pour(/Baking soda solution/, 'B')
+      const guide = screen.getByRole('complementary', {
+        name: /It looks like you're trying: Natural pH indicator/,
+      })
+      fireEvent.click(within(guide).getByRole('button', { name: 'Next step' }))
+      expect(guide).toHaveTextContent(/in a cup with Red cabbage extract/)
+      expect(within(guide).getByRole('link', { name: 'Start the guided lesson' })).toHaveAttribute(
+        'href',
+        '/lessons/red-cabbage-ph',
+      )
+      expect(screen.getByText(/Found: Natural pH indicator/)).toBeInTheDocument()
+      // Saved like a lesson session, with an event per material and the found experiment.
+      await waitFor(async () => {
+        const saved = await db.sessions.where('lessonId').equals('sandbox').toArray()
+        expect(saved.at(-1)?.mode).toBe('virtual')
+        const events = await db.events.where('sessionId').equals(saved.at(-1)!.id).toArray()
+        expect(events.some((e) => e.type === 'sandbox_found')).toBe(true)
+        expect(events.filter((e) => e.type === 'sandbox_explored').length).toBeGreaterThan(1)
+      })
+      fireEvent.click(within(guide).getByRole('button', { name: "Don't ask again" }))
+      expect(screen.queryByText(/It looks like you're trying/)).toBeNull()
+      expect(sessionStorage.getItem('sinag-sandbox-guide-off')).toBe('1')
+    },
+  )
 
   it('blocks bleach going into a cup of vinegar, with the reason', async () => {
     renderAt('/sandbox/virtual')
