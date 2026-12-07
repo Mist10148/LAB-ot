@@ -143,6 +143,27 @@ The scan gets a `ScanContext`: `{ mode: 'full_kit' | 'improvised' | 'sandbox', e
 - [`ml/CLASSROOM-PHOTO-PROTOCOL.md`](../../ml/CLASSROOM-PHOTO-PROTOCOL.md) says how to collect our own classroom set (devices, light, angles, no faces), which replaces them as soon as it exists.
 - The results are in [TESTING-AND-EVALUATION §2.2](../TESTING-AND-EVALUATION.md).
 
+**Results (7 December 2026).** Old and new pipelines on the same detector outputs:
+
+| Set | Exact count, before → after | Items missed, before → after |
+|---|---|---|
+| Full Kit stills (459) | 96.7% → 96.7% | 13 → 13 |
+| Full Kit pans (12) | 25.0% → **66.7%** | 16 → **7** |
+| Improvised stills (200) | 11.0% → 11.0% | 918 → 919 |
+| Improvised pans (12) | 0% → 0% | 24 → **19** |
+
+- The tracker matters where the camera moves.
+- Household recall (13%) is the detector's limit on busy COCO scenes, not the counting's.
+- Precision on household stills rose from 81.7% to 83.3%.
+- A `confirmScore` sweep (0.40 to 0.55) kept 0.50: lower found a few more household items (recall 15.0%) at a clear cost in precision (77.2%).
+
+### What building it taught us
+
+- **A tile cuts items in half.** The first fake-camera test counted one beaker three times: the tile's half-beaker box did not overlap the whole box enough to merge. Tile boxes touching an inner tile edge are now dropped, and boxes of one family merge when one lies inside the other (intersection over the smaller box ≥ 0.85), as SAHI does.
+- **Summing votes favoured the model that runs more often.** With the lab model on every 3rd frame, COCO's "cup" outvoted a better-scored "beaker". Labels are now ranked by their mean score; a label needs two sightings to lead unless it is the only one.
+- **The Finder is neither Full Kit nor Improvised.** It looks for both kinds of item, so it scans in a neutral mode.
+- **Chrome's CPU throttling slows the page, probably not the detector's worker.** The emulated-phone figures therefore measure the page's responsiveness, and the real-phone figures stay in TESTING §2.1.
+
 ## 10. Phones stay responsive
 
 - **Frame time** is reported on two Android profiles in Playwright (CPU slowed 4× for a mid phone and 6× for a low-end one). The numbers are in the testing doc.

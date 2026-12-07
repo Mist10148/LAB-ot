@@ -430,6 +430,19 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 - [x] **P8-84** planck 2D does the same. *Owner:* FE · *Effort:* S
 - [x] **P8-85** Plan §11 with the numbers table; ARCHITECTURE and BENCH-ART updated. *Owner:* FE · *Effort:* S
 - [x] **P8-86** Visual and e2e checks with the new spill. *Owner:* FE · *Effort:* S
+- [x] **P8-87** Scan accuracy plan. *Owner:* FE · *Effort:* S · *Plan: [scan accuracy](plans/scan-accuracy.md)*
+- [x] **P8-88** Per-class thresholds and confirm rules in `detection/thresholds.json`: stricter for look-alikes, looser for hazards. *Owner:* FE · *Effort:* S
+- [x] **P8-89** Cross-model fusion (`fusion.ts`, `equivalence.json`) replaces the beaker-over-cup rule. *Owner:* FE · *Effort:* M
+- [x] **P8-90** Tracker: one id per item across frames and pans; live counts for lessons, whole-scan counts for the Finder; look-alike questions. *Owner:* FE · *Effort:* M
+- [x] **P8-91** Scan context: Full Kit, Improvised, sandbox and Finder; the lesson's materials expected; lab model every frame where affordable. *Owner:* FE · *Effort:* S
+- [x] **P8-92** Tiles on fast devices (one 2×2 tile per frame, cut boxes dropped). *Owner:* FE · *Effort:* S
+- [x] **P8-93** Size from the mat or the new size card (ID 8, on /print). *Owner:* FE · *Effort:* M
+- [x] **P8-94** Inventory UI: "× n" with − / +, "Is this a beaker or a cup?", Scan once (B-162). *Owner:* FE · *Effort:* S
+- [x] **P8-95** Lesson, Finder and sandbox scans use the context-aware scan; answers logged in lessons. *Owner:* FE · *Effort:* S
+- [x] **P8-96** Evaluation: `ml/eval_dump.py`, `ml/make_eval_sets.py`, `apps/web/scripts/eval-scan.ts`; before/after results in [TESTING §2.2](TESTING-AND-EVALUATION.md). *Owner:* FE/ML · *Effort:* M · *Dataset numbers, not classroom results.*
+- [x] **P8-97** [Classroom photo protocol](../ml/CLASSROOM-PHOTO-PROTOCOL.md). *Owner:* ML · *Effort:* S
+- [x] **P8-98** E2E pan across three beakers (`scan-multi.e2e.ts`); frame time on two emulated Android profiles. *Owner:* FE · *Effort:* S · *Real-phone figures still from TESTING §2.1.*
+- [x] **P8-99** Docs: COMPUTER-VISION, TESTING, EXPERIMENT-FINDER, PRIVACY-AND-SAFETY, README, CREDITS. *Owner:* FE · *Effort:* S
 
 **Exit criteria**
 
