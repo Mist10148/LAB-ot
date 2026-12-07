@@ -9,7 +9,14 @@
  * hazard. A substitute counts only after the group accepts it, and it stays labelled
  * as a substitute.
  */
-import type { CatalogEntry, HazardsFile, Lesson, LStr, Material } from '@/content/types'
+import type {
+  CatalogEntry,
+  HazardsFile,
+  Lesson,
+  LStr,
+  Material,
+  SupervisionKind,
+} from '@/content/types'
 import { GOOD_SUBSTITUTE } from '@/features/finder/score'
 import type { MaterialState } from '@/features/rules/engine'
 
@@ -24,6 +31,8 @@ export interface SubstituteOption {
   from: 'lesson' | 'general'
   /** Safety note recorded for this substitute with one of the lesson's materials, if any. */
   safety?: LStr
+  /** Why an adult must watch when the group uses it (the material itself, or this role). */
+  supervision: SupervisionKind[]
 }
 
 /**
@@ -65,6 +74,9 @@ export function substituteOptions(
         quality: s.quality,
         from: own ? 'lesson' : 'general',
         safety: pair?.why,
+        supervision: [
+          ...new Set([sub.supervision, s.supervision].filter((k): k is SupervisionKind => !!k)),
+        ],
       })
     }
   }

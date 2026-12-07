@@ -29,7 +29,7 @@ LAB-ot assesses **how** students do an experiment, not only their final answer. 
 | `material_detected` | A material is confirmed | `materialId`, `source` (`detected` / `manual`; older sessions may also hold `virtual` / `substitute`), `confidence` |
 | `gap_filled` | A documented substitute is accepted in Improvised | `materialId`, `how: "substitute"`, `substituteId`. Sessions saved before P5-13 may also hold `how: "virtual"` from the retired virtual fill; these are kept and shown as such |
 | `prediction_made` | The student commits a prediction | `predictionId`, `choice` |
-| `safety_ack` | A safety note is acknowledged | `noteId` |
+| `safety_ack` | A safety note is acknowledged | `noteId`. An adult's supervision confirmation uses `supervision:<stepId>`; it is recorded but not scored, like teacher-only notes |
 | `safety_violation` | An unsafe rule fails | `ruleId` |
 | `check_attempt` | "Check my step" | `attempt` #, `result` (`correct` / `not_yet` / `unsafe`), `failedRules[]` |
 | `self_correction` | A `not_yet` followed by `correct` **without** a hint in between | `stepId`, `attempts` |

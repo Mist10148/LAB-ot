@@ -84,8 +84,8 @@
         "paper_clips"
       ],
       "name": {
-        "en": "Switch, or a paper clip on two thumbtacks",
-        "fil": "Switch, o paper clip sa dalawang thumbtack"
+        "en": "Switch, or a paper clip and two foil strips taped to cardboard",
+        "fil": "Switch, o paper clip at dalawang piraso ng foil na nakadikit sa karton"
       },
       "quantity": 1,
       "required": false
@@ -498,8 +498,8 @@
             "fil": "Buksan ang switch"
           },
           "instruction": {
-            "en": "Put a switch (or a paper clip on two thumbtacks) in the loop. Close it, then open it. Watch the bulb. In Virtual Mode, tap a switch again to flip it.",
-            "fil": "Maglagay ng switch (o paper clip sa dalawang thumbtack) sa ikot. Isara ito, tapos buksan. Bantayan ang bombilya. Sa Virtual Mode, i-tap muli ang switch para ilipat ito."
+            "en": "Put a switch in the loop (or tape two foil strips to cardboard and lay a paper clip across them). Close it, then open it. Watch the bulb. In Virtual Mode, tap a switch again to flip it.",
+            "fil": "Maglagay ng switch sa ikot (o idikit ang dalawang piraso ng foil sa karton at ipatong ang paper clip sa dalawa). Isara ito, tapos buksan. Bantayan ang bombilya. Sa Virtual Mode, i-tap muli ang switch para ilipat ito."
           },
           "materials": [
             "switch"

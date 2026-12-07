@@ -114,7 +114,7 @@ Each material describes **what role it plays** and how each mode provides it.
 | `materialIds` | One or more generic IDs from the shared ontology `lessons/materials.json` that satisfy this material. The Experiment Finder and the detector mapping use these IDs (see [EXPERIMENT-FINDER §3](EXPERIMENT-FINDER.md#3-material-ontology)) |
 | `required` | If true, the lesson cannot proceed without it: confirmed physically (Full Kit), confirmed or covered by an accepted documented substitute (Improvised), or virtual (Virtual mode only) |
 | `byMode.*.detectClasses` | Detector classes that satisfy this material in that mode |
-| `substitutes` | Suggestions shown when the material is missing (Improvised only; the app offers documented substitutes from the catalog and material data) |
+| `substitutes` | Suggestions shown when the material is missing (Improvised only; the app offers documented substitutes from the catalog and material data). A substitute or material marked with `supervision` in the data makes the step wait for an adult |
 | `virtualFallback` | 3D model used for this material in **Virtual mode**. Physical modes never show it in place of a missing item |
 | `estimatedCostPHP` | For the printable kit guide |
 

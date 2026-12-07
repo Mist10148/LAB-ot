@@ -170,7 +170,7 @@ To develop a mobile AI lab assistant that enables students in resource-limited P
 ### 5.3 Design principles derived from users
 
 1. **One phone, many hands.** Hands-free voice, large touch targets, and screens readable from arm's length.
-2. **Never a dead end.** Every lesson has an alternative: an improvised material, a documented substitute in Improvised mode, or the whole lesson in Virtual mode (with Paper Mode where a lesson supports it). Virtual items never stand in for missing materials in a real setup.
+2. **Never a dead end.** Every lesson has an alternative: an improvised material, a documented substitute in Improvised mode, or the whole lesson in Virtual mode (with Paper Mode where a lesson supports it).
 3. **Guide, don't tell.** Hints come before answers, so students still have to think.
 4. **Same structure every lesson.** Every experiment follows *Prepare → Predict → Do → Observe → Explain*, so students learn the routine.
 5. **Local first.** Local materials, local languages, local prices, and offline use.
@@ -311,7 +311,7 @@ Because improvised experiments use household materials, safety is built into eve
 - **No dangerous categories.** No open flames handled by students, no strong chemicals or cleaning products, no wall sockets or high voltage (circuits use small batteries only).
 - **Dangerous-combination warnings.** A hazard list (`lessons/hazards.json`, sourced from health-agency guidance [R85][R86][R87]) names products that are never part of an experiment (bleach, ammonia cleaners, muriatic acid, drain cleaner, rubbing alcohol, hydrogen peroxide) and the pairs that must never be mixed: bleach with vinegar or any acid (chlorine gas), bleach with ammonia (chloramine), bleach with rubbing alcohol, hydrogen peroxide with vinegar (peracetic acid), and drain cleaner with acids. The Finder warns when such a product is nearby; every prep step asks the group to confirm bleach is away (warning when the camera sees a bottle that might be bleach, until the custom model learns the `bleach_bottle` class); and the AI Lab Guide's reply filter blocks any advice to mix a dangerous pair.
 - **Safety levels and precautions.** Every experiment shows its level (S1 safe for groups, S2 teacher supervision) and the precautions it needs (protect eyes, wipe spills, adult handles hot water).
-- **Checks before, not after.** Each step's safety notes must be acknowledged before the step can be checked, and an unsafe item on the table blocks the step.
+- **Checks before, not after.** Each step's safety notes must be acknowledged before the step can be checked, and an unsafe item on the table blocks the step. A step that uses a sharp item, a chemical or hot water (including a documented substitute the group accepted) waits until an adult confirms they are watching ([PRIVACY-AND-SAFETY §4](PRIVACY-AND-SAFETY.md#4-lab-safety-rules-all-lessons)).
 
 ### 8.3 Mode selection logic
 

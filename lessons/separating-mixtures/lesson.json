@@ -20,7 +20,7 @@
     { "id": "salt", "materialIds": ["salt"], "name": { "en": "Table salt (1 teaspoon)", "fil": "Asin (1 kutsarita)" }, "quantity": 1, "required": true },
     { "id": "water", "materialIds": ["water"], "name": { "en": "Clean water (half a cup)", "fil": "Malinis na tubig (kalahating tasa)" }, "quantity": 1, "required": true },
     { "id": "cloth", "materialIds": ["cloth"], "name": { "en": "Clean thin cotton cloth (old handkerchief or T-shirt piece)", "fil": "Malinis at manipis na telang koton (lumang panyo o piraso ng T-shirt)" }, "quantity": 1, "required": true },
-    { "id": "funnel", "materialIds": ["funnel"], "name": { "en": "Funnel (or the cut-off top of a plastic bottle)", "fil": "Embudo (o pinutol na itaas ng plastik na bote)" }, "quantity": 1, "required": false },
+    { "id": "funnel", "materialIds": ["funnel"], "name": { "en": "Funnel (or the top of a plastic bottle, cut off by an adult)", "fil": "Embudo (o itaas ng plastik na bote na pinutol ng nakatatanda)" }, "quantity": 1, "required": false },
     { "id": "spoon", "materialIds": ["spoon"], "name": { "en": "Spoon (for measuring and stirring)", "fil": "Kutsara (pansukat at panghalo)" }, "quantity": 1, "required": false }
   ],
   "predictions": [

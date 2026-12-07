@@ -12,6 +12,7 @@
       "required": ["container_clear", "red_cabbage", "vinegar", "baking_soda", "water"],
       "optional": ["soap", "spoon", "citrus", "reference_card"],
       "quantities": { "container_clear": 5 },
+      "substitutes": { "spoon": [{ "id": "plastic_spoon", "quality": 1.0 }] },
       "competency": { "en": "Identify solutions found at home and in school that react with an indicator as acids, bases, and salts (G7 Q1)" },
       "summary": { "en": "Make an indicator from red cabbage and use its color to sort household liquids into acids and bases.", "fil": "Gumawa ng indicator mula sa pulang repolyo at gamitin ang kulay nito para malaman kung asido o base ang mga likido sa bahay." },
       "hasLesson": true
@@ -25,6 +26,7 @@
       "durationMinutes": 30,
       "required": ["bottle", "baking_soda", "vinegar", "balloon", "spoon"],
       "optional": ["funnel"],
+      "substitutes": { "spoon": [{ "id": "plastic_spoon", "quality": 1.0 }] },
       "competency": { "en": "Describe the indicators of a chemical reaction such as the release of gas (G10 Q3)" },
       "summary": { "en": "Mix baking soda and vinegar in a bottle and watch the gas blow up a balloon.", "fil": "Paghaluin ang baking soda at suka sa bote at panoorin ang gas na magpapalaki sa lobo." },
       "hasLesson": true
@@ -39,6 +41,7 @@
       "required": ["container_clear", "sugar", "water", "spoon"],
       "optional": ["warm_water", "timer"],
       "quantities": { "container_clear": 2 },
+      "substitutes": { "spoon": [{ "id": "plastic_spoon", "quality": 1.0 }] },
       "competency": { "en": "Demonstrate how different factors affect the solubility of a solute in a given solvent (G7 Q1)" },
       "summary": { "en": "Compare stirring, temperature, and grain size to see what makes sugar or salt dissolve faster." },
       "hasLesson": true
@@ -53,7 +56,7 @@
       "required": ["container_clear", "sand", "salt", "water", "cloth"],
       "optional": ["funnel", "spoon"],
       "quantities": { "container_clear": 2 },
-      "substitutes": { "salt": [] },
+      "substitutes": { "salt": [], "spoon": [{ "id": "plastic_spoon", "quality": 1.0 }] },
       "competency": { "en": "Demonstrate techniques in separating mixtures such as decantation, evaporation, and filtering (G6 Q1)" },
       "summary": { "en": "Use decanting and filtering through cloth to separate a sand-salt-water mixture." },
       "hasLesson": true
@@ -380,7 +383,8 @@
         "container_clear": 4
       },
       "substitutes": {
-        "sugar": []
+        "sugar": [],
+        "spoon": [{ "id": "plastic_spoon", "quality": 1.0 }]
       },
       "competency": {
         "en": "Use a simple test to find out which everyday liquids contain starch (G5–G7, verify wording)"

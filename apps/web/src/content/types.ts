@@ -15,9 +15,17 @@ export type Subject = 'chemistry' | 'physics' | 'biology'
 
 // ---------- Material ontology (lessons/materials.json) ----------
 
+/**
+ * Why a material (or a way of using a substitute) needs an adult watching: it is sharp
+ * or pointed (or must be cut), a chemical or medicine, or hot.
+ */
+export type SupervisionKind = 'sharp' | 'chemical' | 'hot'
+
 export interface Substitute {
   id: string
   quality: number
+  /** Using this substitute in this role needs an adult (e.g. cutting a bottle into a funnel). */
+  supervision?: SupervisionKind
 }
 
 export interface Material {
@@ -30,6 +38,8 @@ export interface Material {
   substitutes: Substitute[]
   virtual: boolean
   estimatedCostPHP?: number
+  /** Any step that uses this material needs an adult watching (sharp, chemical, hot). */
+  supervision?: SupervisionKind
 }
 
 export interface ForbiddenItem {

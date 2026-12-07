@@ -55,7 +55,7 @@
       "category": "tool",
       "icon": "🔻",
       "detectClasses": ["funnel", "lab_funnel"],
-      "substitutes": [{ "id": "bottle", "quality": 0.8 }],
+      "substitutes": [{ "id": "bottle", "quality": 0.8, "supervision": "sharp" }],
       "virtual": true,
       "estimatedCostPHP": 15
     },
@@ -66,13 +66,16 @@
       "icon": "🥄",
       "detectClasses": ["spoon"],
       "roleLabel": { "en": "stirring rod", "fil": "panghalo" },
-      "substitutes": [{ "id": "metal_utensil", "quality": 0.8 }],
+      "substitutes": [
+        { "id": "plastic_spoon", "quality": 1.0 },
+        { "id": "metal_utensil", "quality": 0.8 }
+      ],
       "virtual": true,
       "estimatedCostPHP": 0
     },
     {
       "id": "metal_utensil",
-      "name": { "en": "Fork or knife (metal)", "fil": "Tinidor o kutsilyo" },
+      "name": { "en": "Metal fork or butter knife", "fil": "Tinidor o butter knife na metal" },
       "category": "tool",
       "icon": "🍴",
       "detectClasses": ["fork", "knife"],
@@ -119,6 +122,7 @@
       "detectClasses": [],
       "substitutes": [],
       "virtual": true,
+      "supervision": "hot",
       "estimatedCostPHP": 0
     },
     {
@@ -171,6 +175,7 @@
       "detectClasses": [],
       "substitutes": [],
       "virtual": true,
+      "supervision": "chemical",
       "estimatedCostPHP": 10
     },
     {
@@ -181,6 +186,7 @@
       "detectClasses": [],
       "substitutes": [],
       "virtual": true,
+      "supervision": "chemical",
       "estimatedCostPHP": 15
     },
     {
@@ -362,6 +368,7 @@
       "detectClasses": [],
       "substitutes": [],
       "virtual": true,
+      "supervision": "sharp",
       "estimatedCostPHP": 2
     },
     {
@@ -452,6 +459,7 @@
       "detectClasses": ["scissors"],
       "substitutes": [],
       "virtual": false,
+      "supervision": "sharp",
       "estimatedCostPHP": 0
     },
     {
@@ -539,6 +547,7 @@
       },
       "substitutes": [],
       "virtual": true,
+      "supervision": "chemical",
       "estimatedCostPHP": 45
     },
     {

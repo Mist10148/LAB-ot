@@ -26,6 +26,8 @@ import { ObservePanel } from '@/features/lesson/components/ObservePanel'
 import { PredictionCompare, PredictionPicker } from '@/features/lesson/components/PredictionPicker'
 import { ReflectionPanel } from '@/features/lesson/components/ReflectionPanel'
 import { SafetyNotes } from '@/features/lesson/components/SafetyNotes'
+import { SupervisionNotice } from '@/features/lesson/components/SupervisionNotice'
+import { supervisionNoteId } from '@/features/lesson/supervision'
 import { SelfReport } from '@/features/lesson/components/SelfReport'
 import { StepCard } from '@/features/lesson/components/StepCard'
 import { voiceAllowed } from '@/features/lesson/voice'
@@ -533,6 +535,12 @@ export function PlayerPage() {
             readAloud={voice.readAloud}
           />
 
+          <SupervisionNotice
+            kinds={P.supervision}
+            confirmed={P.supervised}
+            onConfirm={() => actions.acknowledge(supervisionNoteId(step.id))}
+          />
+
           <SafetyNotes
             lesson={lesson}
             noteIds={step.safetyNotes ?? []}
@@ -788,7 +796,12 @@ export function PlayerPage() {
           {needsCheck &&
           P.lastResult?.status !== 'correct' &&
           !progress.completedSteps.includes(step.id) ? (
-            <Button className="flex-1" size="lg" onClick={() => void onCheck()} disabled={busy}>
+            <Button
+              className="flex-1"
+              size="lg"
+              onClick={() => void onCheck()}
+              disabled={busy || !P.supervised}
+            >
               {busy ? t('player.checking') : t('player.check')}
             </Button>
           ) : (

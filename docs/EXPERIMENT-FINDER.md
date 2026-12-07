@@ -62,11 +62,12 @@ Every material has a **generic ID**, shared by all lessons (`lessons/materials.j
 |-------|---------|
 | `detectClasses` | Detector classes that count as this material. The v0 model uses COCO names such as `cup` and `bottle`; later custom models add `beaker`, `calamansi`, and others. |
 | `roleLabel` | The lab equipment this item stands in for. It drives the AR label, e.g. "Cup → beaker". |
-| `substitutes` | Other materials that can replace this one, each with a **quality**: `1.0` exact, `0.8` good, `0.5` workable. |
+| `substitutes` | Other materials that can replace this one, each with a **quality**: `1.0` exact, `0.8` good, `0.5` workable. A substitute can add `supervision` when its role needs an adult (a plastic bottle cut into a funnel is `sharp`). |
+| `supervision` | `sharp`, `chemical` or `hot` when any step that uses the material needs an adult watching (povidone-iodine, soap, effervescent tablets, an iron nail, scissors, warm water). |
 | `virtual` | Whether the app has a virtual version, used on the Virtual mode bench and in the Finder's Virtual tier. Physical modes never use it in place of a missing item. |
 | `estimatedCostPHP` | Used for the low-cost kit guide and the "get one more thing" card. |
 
-A catalog entry (`lessons/catalog.json`) can also say **how many** of a required material it needs (`"quantities": { "container_clear": 5 }`) and list **its own substitutes** for a material (`"substitutes": { "pencil": [] }`), which replace the material's general list for that experiment only. A spoon can be the "bent object" in the refraction test, but not stand in for the pencil in the conductor test, where graphite is the point.
+A catalog entry (`lessons/catalog.json`) can also say **how many** of a required material it needs (`"quantities": { "container_clear": 5 }`) and list **its own substitutes** for a material (`"substitutes": { "pencil": [] }`), which replace the material's general list for that experiment only. A spoon can be the "bent object" in the refraction test, but not stand in for the pencil in the conductor test, where graphite is the point. Lessons whose spoon measures teaspoons or drops a liquid list only a plastic spoon for it, so a fork or butter knife (the general list's stirring substitute) is never offered there.
 
 ## 4. Scoring (explainable)
 

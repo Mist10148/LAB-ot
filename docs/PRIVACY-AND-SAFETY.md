@@ -134,7 +134,9 @@ Sandbox mode ([plan](plans/sandbox-mode.md)) is behind `VITE_FEATURE_SANDBOX`, o
 6. **Goggles are recommended** where available (splash risk).
 7. **Phones stay away from liquids.** Use a stand or have one member hold the phone, and keep it out of the splash zone.
 
-The app enforces rules 1–4 with **safety acknowledgements**, **teacher-only steps**, and **blocking rules** (e.g. the group must confirm no bleach is present; a detected bleach bottle blocks the step once the custom model has that class). See [LESSON-SPEC §9](LESSON-SPEC.md#9-safety).
+The app enforces rules 1–4 with **safety acknowledgements**, **teacher-only steps**, **adult supervision before a step that uses sharp items, chemicals or hot water**, and **blocking rules** (e.g. the group must confirm no bleach is present; a detected bleach bottle blocks the step once the custom model has that class). See [LESSON-SPEC §9](LESSON-SPEC.md#9-safety).
+
+**Adult supervision by material.** Materials that are sharp or pointed (or a substitute that must be cut, such as a bottle cut into a funnel), chemicals or medicines (povidone-iodine, soap, effervescent tablets) and hot water carry a `supervision` kind in `lessons/materials.json`. In Full Kit and Improvised, a step that uses one of them, counting the documented substitute the group accepted, shows "An adult watches this step" with the reason, and "Check my step" and Next stay off until an adult (or the teacher, in a class) confirms. Steps that already need the teacher's own confirmation are not asked twice, and Virtual mode never asks. Documented substitutes avoid sharp tools: the stirring substitute is a metal fork or butter knife, measuring and dropping spoons are replaced only by a plastic spoon, and the circuits switch uses a paper clip across foil strips instead of thumbtacks.
 
 ### 4.1 Dangerous combinations (Safety-First Improvisation)
 

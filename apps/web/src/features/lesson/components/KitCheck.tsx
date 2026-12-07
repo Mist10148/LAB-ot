@@ -272,6 +272,14 @@ export function SubstitutePicker({
             n: item.quantity,
           })}
         </p>
+        {chosen.supervision.length > 0 && (
+          <p className="flex items-start gap-1">
+            <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+            {t('prepCheck.needsAdult', {
+              why: chosen.supervision.map((k) => t(`player.supervisionWhy_${k}`)).join(' '),
+            })}
+          </p>
+        )}
         {chosen.safety && (
           <p className="flex items-start gap-1">
             <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -307,6 +315,14 @@ export function SubstitutePicker({
               {t('prepCheck.role', { item: name, n: item.quantity })}{' '}
               {t(o.quality >= 1 ? 'prepCheck.qualityExact' : 'prepCheck.qualityGood')}
             </p>
+            {o.supervision.length > 0 && (
+              <p className="flex items-start gap-1 font-semibold" data-needs-adult>
+                <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+                {t('prepCheck.needsAdult', {
+                  why: o.supervision.map((k) => t(`player.supervisionWhy_${k}`)).join(' '),
+                })}
+              </p>
+            )}
             {o.safety ? (
               <p className="flex items-start gap-1">
                 <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />

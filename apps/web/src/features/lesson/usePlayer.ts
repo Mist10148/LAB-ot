@@ -3,7 +3,15 @@
  * events, persists progress for pause/resume, and computes the final score.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { flattenSteps, getLesson, materialById, materialsFile, useLessonsVersion } from '@/content'
+import {
+  catalogById,
+  flattenSteps,
+  getLesson,
+  hazardsFile,
+  materialById,
+  materialsFile,
+  useLessonsVersion,
+} from '@/content'
 import type { Lesson, Mode, Step } from '@/content/types'
 import { makeEvent, type EventType } from '@/features/assessment/events'
 import { predictionCorrect, reflectionCorrect, scoreSession } from '@/features/assessment/scoring'
@@ -19,6 +27,7 @@ import {
 import { db, recordEvent, saveSession, type SessionRecord } from '@/lib/db'
 import { kitStatus } from './kitGate'
 import { withAcceptedSubstitutes } from './substitutes'
+import { stepSupervision, supervisionNoteId } from './supervision'
 import { switchTargets } from './modes'
 import {
   applyReadings,
@@ -128,6 +137,22 @@ export function usePlayer(sessionId: string) {
   )
   const steps = useMemo(() => (lesson ? flattenSteps(lesson) : []), [lesson])
   const step = steps[progress.stepIndex] as (Step & { stage: string }) | undefined
+
+  /** Adult supervision this step needs for what the group is using (sharp, chemical, hot). */
+  const sessionMode = session?.mode
+  const supervisionFor = useCallback(
+    (p: PlayerProgress) =>
+      lesson && step && sessionMode
+        ? stepSupervision(lesson, step, {
+            mode: sessionMode,
+            substitutes: p.substitutes,
+            materials: materialById,
+            catalog: catalogById,
+            hazards: hazardsFile,
+          })
+        : [],
+    [lesson, step, sessionMode],
+  )
 
   const sessionId_ = session?.id
   const log = useCallback(
@@ -400,6 +425,10 @@ export function usePlayer(sessionId: string) {
     ): StepResult | null => {
       if (!lesson || !step || !session) return null
       const p = progressRef.current
+      // A step with sharp items, chemicals or hot water waits for the adult's confirmation:
+      // nothing is checked or logged before it.
+      if (supervisionFor(p).length && !p.acknowledged.includes(supervisionNoteId(step.id)))
+        return null
       const inv = withManual(lesson, inputs.inventory, p.manual)
       const materials = withAcceptedSubstitutes(
         lesson,
@@ -488,7 +517,7 @@ export function usePlayer(sessionId: string) {
       )
       return result
     },
-    [lesson, step, session, log, update],
+    [lesson, step, session, log, update, supervisionFor],
   )
 
   /** Show the next offline hint for the current issue (hint ladder). Returns the hint text index. */
@@ -539,9 +568,14 @@ export function usePlayer(sessionId: string) {
     [log, step],
   )
 
+  const supervision = useMemo(() => supervisionFor(progress), [supervisionFor, progress])
+  const supervised =
+    !step || !supervision.length || progress.acknowledged.includes(supervisionNoteId(step.id))
+
   const canAdvance = useMemo(() => {
     if (!step) return false
     if (progress.completedSteps.includes(step.id)) return true
+    if (!supervised) return false
     if (step.checks.length) return lastResult?.status === 'correct'
     if (step.predictions?.length) return step.predictions.every((id) => progress.predictions[id])
     if (step.reflections?.length)
@@ -549,7 +583,7 @@ export function usePlayer(sessionId: string) {
     if (step.observe?.length)
       return step.observe.every((r) => progress.colors[r]?.label && !progress.colors[r]?.uncertain)
     return true
-  }, [step, progress, lastResult])
+  }, [step, progress, lastResult, supervised])
 
   const next = useCallback(async () => {
     if (!step || !lesson || !session || advancing.current) return
@@ -597,6 +631,9 @@ export function usePlayer(sessionId: string) {
     progress,
     lastResult,
     canAdvance,
+    /** Why this step needs an adult watching (sharp, chemical, hot); empty when it doesn't. */
+    supervision,
+    supervised,
     saveError,
     actions: {
       acknowledge,

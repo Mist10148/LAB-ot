@@ -41,7 +41,7 @@
 | Power source | AA cells + holder | AA cells, or **fruit cells** (calamansi/lemon with copper + zinc/galvanized nail) | Drawn cell symbol | 3D cell |
 | Conductor | Insulated wires with clips | **Aluminium foil strips** (taped), wires from old chargers (stripped by teacher) | Drawn lines on grid | 3D wires |
 | Load | Flashlight bulb in holder, LED | LED (low current), small buzzer | Drawn bulb/LED symbol | 3D bulb |
-| Switch | Switch | Paper clip + two thumbtacks on cardboard | Drawn switch symbol | 3D switch |
+| Switch | Switch | Paper clip across two foil strips taped to cardboard | Drawn switch symbol | 3D switch |
 | Test materials (conductors) | Coin, eraser, nail, plastic, pencil lead | Same | — | Virtual items |
 | Paper template | — | — | **Printed LAB-ot grid sheet** with ArUco corners | — |
 

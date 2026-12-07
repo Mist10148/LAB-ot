@@ -155,7 +155,8 @@
     "useSubstitute": "Gamitin ang {{sub}}",
     "usingSubstitute": "Ginagamit ang {{sub}} bilang pamalit sa {{item}} (×{{n}}).",
     "undoSubstitute": "Huwag gamitin ang pamalit na ito",
-    "noSubstitute": "Walang aprubadong pamalit ang {{item}} para sa araling ito. Kailangan ng grupo ang mismong item para makapagsimula."
+    "noSubstitute": "Walang aprubadong pamalit ang {{item}} para sa araling ito. Kailangan ng grupo ang mismong item para makapagsimula.",
+    "needsAdult": "Kailangang may nakatatandang nagbabantay kapag ginamit ito. {{why}}"
   },
   "stage": {
     "prepare": "Maghanda",
@@ -271,7 +272,14 @@
     "matPlaceByHand": "Ilagay nang manu-mano",
     "matUse": "Gamitin ang naka-print na mat",
     "substituteTag": "Pamalit: {{name}}",
-    "whatHappens": "Ang nangyayari"
+    "whatHappens": "Ang nangyayari",
+    "supervisionTitle": "May nakatatandang nagbabantay sa hakbang na ito",
+    "supervisionWhy_sharp": "May ginagamit na matalas o matulis, o kailangang putulin.",
+    "supervisionWhy_chemical": "May ginagamit na kemikal o gamot.",
+    "supervisionWhy_hot": "May ginagamit na mainit na tubig.",
+    "supervisionWaiting": "Magpabantay sa isang nakatatanda, saka kumpirmahin bago suriin ang hakbang na ito.",
+    "supervisionConfirm": "May nakatatandang nagbabantay",
+    "supervisionConfirmTeacher": "Nagbabantay ang aming guro"
   },
   "summary": {
     "title": "Tapos ang aralin!",

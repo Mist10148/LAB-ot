@@ -155,7 +155,8 @@
     "useSubstitute": "Use {{sub}} instead",
     "usingSubstitute": "Using {{sub}} as a substitute for {{item}} (×{{n}}).",
     "undoSubstitute": "Don’t use this substitute",
-    "noSubstitute": "{{item}} has no approved substitute for this lesson. Your group needs the item itself to start."
+    "noSubstitute": "{{item}} has no approved substitute for this lesson. Your group needs the item itself to start.",
+    "needsAdult": "An adult must watch when you use this. {{why}}"
   },
   "stage": {
     "prepare": "Prepare",
@@ -271,7 +272,14 @@
     "matPlaceByHand": "Place by hand",
     "matUse": "Use the printed mat",
     "substituteTag": "Substitute: {{name}}",
-    "whatHappens": "What happens"
+    "whatHappens": "What happens",
+    "supervisionTitle": "An adult watches this step",
+    "supervisionWhy_sharp": "It uses something sharp or pointed, or something that must be cut.",
+    "supervisionWhy_chemical": "It uses a chemical or a medicine.",
+    "supervisionWhy_hot": "It uses hot water.",
+    "supervisionWaiting": "Ask an adult to watch, then confirm before you check this step.",
+    "supervisionConfirm": "An adult is watching",
+    "supervisionConfirmTeacher": "Our teacher is watching"
   },
   "summary": {
     "title": "Lesson complete!",

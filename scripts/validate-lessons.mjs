@@ -29,6 +29,10 @@ const schema = read(join(dir, 'schema/lesson.schema.json'))
 const ajv = new Ajv({ allErrors: true, strict: false })
 const validate = ajv.compile(schema)
 
+// Why an adult must watch (apps/web/src/content/types.ts SupervisionKind).
+const SUPERVISION = new Set(['sharp', 'chemical', 'hot'])
+const badSupervision = (v) => v !== undefined && !SUPERVISION.has(v)
+
 // ---- materials.json
 const materials = read(join(dir, 'materials.json'))
 const materialIds = new Set()
@@ -36,6 +40,8 @@ for (const m of materials.materials) {
   if (materialIds.has(m.id)) err('materials.json', 'duplicate id ' + m.id)
   materialIds.add(m.id)
   if (!m.name?.en) err('materials.json', m.id + ' missing name.en')
+  if (badSupervision(m.supervision))
+    err('materials.json', m.id + ' supervision must be sharp, chemical or hot')
 }
 for (const m of materials.materials) {
   for (const s of m.substitutes ?? []) {
@@ -43,6 +49,11 @@ for (const m of materials.materials) {
       err('materials.json', m.id + ' substitute ' + s.id + ' is not a material')
     if (!(s.quality > 0 && s.quality <= 1))
       err('materials.json', m.id + ' substitute quality must be in (0,1]')
+    if (badSupervision(s.supervision))
+      err(
+        'materials.json',
+        m.id + ' substitute ' + s.id + ' supervision must be sharp, chemical or hot',
+      )
   }
 }
 
@@ -71,6 +82,8 @@ for (const e of catalog.experiments) {
       if (!materialIds.has(s.id)) err(where, `unknown substitute ${s.id}`)
       if (!(s.quality > 0 && s.quality <= 1))
         err(where, `substitute ${s.id} quality must be in (0, 1]`)
+      if (badSupervision(s.supervision))
+        err(where, `substitute ${s.id} supervision must be sharp, chemical or hot`)
     }
   }
   if (e.grades.some((g) => !Number.isInteger(g) || g < 1 || g > 12))
