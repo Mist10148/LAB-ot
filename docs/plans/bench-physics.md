@@ -384,6 +384,73 @@ Two results differ from what the task expected, and the geometry is the reason:
 - Both engines: a nudged full cup's centre of mass is moved, and a sleeping one is left alone (`leanUpdates`).
 - No existing expected number changed: the cup and beaker still keep 0, the bottle's share (0.255) is inside its old 0.15–0.4 range, and every hand-stepped hit (a full cup survives what tips an empty one) still holds.
 
+## 12. Nothing passes through the tray (P8-116 to P8-124)
+
+### Why
+
+A knocked-over beaker or cup, its liquid and its spill looked as if they went through the table: part of the glass, the liquid left inside or the puddle sank below the tray or poked out of the wall. Each cause below was first shown by a failing test, then fixed.
+
+### Causes
+
+| ID | Cause | Where |
+|---|---|---|
+| B-170 | **Quirky turned every vessel 90° about its base centre, with no lift.** The benches turned a vessel about `outer[0][0]`, meant as its base edge, but every outline starts on the axis (`[0, 0]`), so the turn was about the base centre: a lying vessel sank by its whole radius (the cup's rim 48 mm, the jar 34 mm). Even about the true edge, a vessel wider above its base would sink (the cup's mouth is r 47 mm, its base r 29 mm). And a flask does not lie at 90° but at about 100° (§11). | `motion.ts` `poseAt`, `TIPPED_DEG`; `scene3d.tsx` `Vessel`; `Bench2D.tsx`; the dev gallery |
+| B-171 | **A wobble swaying back turned about the wrong edge.** `wobbleAngle` swings negative, but the lean stayed about the base edge on the hit side, so the other edge of the base dipped below the tray (up to about 10 mm for a beaker). | `motion.ts` `poseAt` |
+| B-173 | **The liquid left inside was drawn upright and turned with the vessel.** Its surface tilted with the glass instead of staying level, and could stick out of the mouth. | `Liquid3D` (`three/items3d.tsx`), `Item2D` |
+| B-174 | **The spill was placed from the layout spot and the knock's direction, not from the mouth.** In 3D it lay `dir·(h + 10)` from the vessel's spot (Realistic rolls the body elsewhere), it could leave the tray, and a 0.6 mm-high circle could z-fight at a low camera or in AR. In 2D the ellipse was centred on the tray line, so half of it was drawn below the tray. | `scene3d.tsx`, `Bench2D.tsx`, the gallery |
+| B-175 | **The drawn glass was up to 1.6 mm bigger than its collider.** Rapier's hull is a 16-sided polygon *inside* the circle (0.9 mm short between corners on the cup) and leaves out the rim bead (0.7 mm on the cup), so a Realistic cup could look 1.6 mm sunk while physics was right. | `physics/model.ts` `hullPoints` |
+| B-172 | **A fast drag onto a cup knocked over the cup it was pouring into.** A held source sweeping over a standing vessel faster than 1.5 m/s tips it, and the cup under the spout counted. The 3D drag-pour e2e test failed this way on a Windows machine. | `interaction.ts` `PourDrag.knock` |
+
+### The fix: one pure module, `features/bench/restPose.ts`
+
+Both benches, AR, the camera overlay and the dev gallery use it, so drawing and tests cannot drift apart.
+
+- **`leanLift(item, tilt)`:** turn the vessel about its base edge, then lift it so the lowest point of its *drawn* outline (the wall outline with the rim bead, `wallOutline`) touches the tray. It is used on every frame of the fall and the wobble, and at rest.
+- **`restTilt(item, ml)`:** the angle it really lies at (`restAngle`, §11): about 75° for the cup, 90° for the beaker and bottle, 100° for the flask. Quirky eases to it instead of to 90°; reduced motion snaps to it.
+- **A wobble never leans a negative angle:** swaying back is a lean the other way, about the other edge.
+- **Level liquid:**
+  - **3D:** `Liquid3D` reads its own lean from its world matrix, so Quirky, Realistic, AR and the gallery all get it. Leaning more than 1.5°, it draws the inside filled to the brim and cut by a world-space clipping plane at the level surface (`surfaceAt`, the same bisection as §11), with a flat cap from `surfaceRing`. Upright it draws as before, at no cost.
+  - **2D:** `liquidSection` is the inside cut through the axis below the level surface, a Sutherland–Hodgman clip of the inner outline.
+- **Spill from the mouth:**
+  - **Position:** `mouthLow` (Quirky and 2D), or the rim's lowest point in world space (Realistic), gives where the mouth lies; the pool starts there, flows on along the lean, and is kept inside the tray.
+  - **3D drawing:** 0.5 mm above the tray, with `polygonOffset` (factor −1, units −4), `depthWrite` off and a fixed render order, so no camera angle or mat scale makes it flicker.
+  - **2D drawing:** the ellipse sits on the tray line.
+- **Colliders:** the hull's rings have 32 sides instead of 16, so between corners they lie at most 0.5% of the radius inside the drawn circle (0.2 mm on the cup), and the top ring includes the rim bead. The drawn outline is then never more than 1 mm outside the collider.
+- **Pouring:** a held source never knocks the vessel its spout is over (the pour target), so a quick drag onto a cup pours instead of tipping it.
+
+### What building it taught us
+
+- **The pivot was the axis.** `outer[0][0]` reads like the base's radius, but every outline starts at the base centre, so the old turn was about the axis. `pivotOf` now takes the widest point on the base line; the lift is a safety net on top of it.
+- **A polygon around the circle tilted the jar.** The first fix stretched each 16-sided ring so it lay *around* the drawn circle. The jar's heel ring then stood 0.7 mm proud of its foot, so it lay at 88° and pressed one ring 1.1 mm into the tray. 32 sides inside the circle fixed the gap without changing any shape (the jar lies at 90°, −0.07 mm).
+- **Rapier's resting depth was not the cause.** Its default allowed penetration is 1 mm, which looked like the culprit, but changing it moved nothing: the extra depth came from the hull's shape.
+- **"Don't knock the cup you pour into" needs a wait.** Leaving the aimed cup out of the knock check also spared a cup a fast drag passes straight over. A hit on the aimed cup now waits: it counts if the drag goes on past the cup, and is dropped if the drag stops there to pour.
+- **The 3D drag-pour e2e test had been failing on a Windows machine for this reason.** Playwright's three-step move counted as a fast hit on cup A. It passed in CI only because the 2-core runner moved more slowly.
+
+### Numbers (7 December 2026)
+
+Lowest drawn point of a knocked-over vessel in Quirky, mm above the tray (negative: under it):
+
+| Vessel | Lay before | Lowest point before | Lies now | Lowest point now (shell, liquid) | Realistic after hard flicks (lowest collider point) |
+|---|---|---|---|---|---|
+| Cup | 90° | −47.9 | 74.6° (wide mouth raised) | 0 | ≥ −0.1 |
+| Jar | 90° | −34.0 | 90° | 0 | ≥ −0.1 |
+| Bottle | 90° | −32.5 | 90° | 0 | ≥ −0.1 |
+| Beaker | 90° | −35.2 | 89.4° (on its rim bead) | 0 | ≥ −0.1 |
+| Flask | 90° | −42.5 | 100.3° (neck lowered) | 0 | ≥ −0.2 |
+
+"Before" counts the old turn about the base centre. The rule tests sweep every vessel empty, half full and full through every wobble sample and thirteen steps of the fall: nothing goes below −0.5 mm.
+
+### Tests
+
+- `restPose.test.ts`:
+  - vessels: cup, jar, bottle, beaker and flask;
+  - fills: empty, half and full;
+  - poses: upright, every wobble sample, thirteen steps of the fall, and lying;
+  - the checks: the lowest drawn point of the shell and the liquid is ≥ −0.5 mm; the liquid stays inside the inner wall and under the rim; the surface is level; the 3D ring is level and inside the wall in any lean direction; the mouth lies on the tray.
+- **Realistic:** both engines are stepped after hard flicks, a backend switch, a restored tipped session and "Stand it up". Every body's lowest hull point stays ≥ −0.5 mm, and the drawn outline is never more than 1 mm outside the collider.
+- **Visual:** a new gallery section, `tipped`. Each vessel lies tipped with liquid in 3D, at Low and High detail, from the default camera and from a low side camera, and in 2D. The section is in `bench.visual.ts`.
+- **Unchanged:** reduced motion, `VITE_FEATURE_PHYSICS=false` (Quirky everywhere) and AR, apart from the fix. The Low ≥ 30 fps check still passes.
+
 ## Tasks
 
 | ID | Task |
@@ -409,6 +476,15 @@ Two results differ from what the task expected, and the geometry is the reason:
 | P8-84 | planck 2D follows the lean |
 | P8-85 | This section, the numbers table and the docs it touches |
 | P8-86 | Visual and e2e checks with the new spill (gallery's tipped bottle) |
+| P8-116 | §12: causes, design and tests for "nothing passes through the tray" |
+| P8-117 | `restPose.ts`: lift, rest tilt, level liquid section and ring, mouth, lowest point (pure, tested) |
+| P8-118 | Quirky lies at its real angle and is lifted, in 3D and 2D; a wobble sways about the right edge |
+| P8-119 | 3D liquid with a level surface (clipping plane and cap) |
+| P8-120 | 2D liquid with a level surface; 2D spill on the tray |
+| P8-121 | 3D spill from the mouth, inside the tray, without z-fighting |
+| P8-122 | Realistic: lowest-point checks in both engines; hull around the drawn glass; no knock on the pour target |
+| P8-123 | Gallery `tipped` section and visual snapshots |
+| P8-124 | Docs: this section, BUGFIX-LOG, BENCH-ART, PHASE-TASKS |
 
 ## Sources
 
@@ -425,6 +501,9 @@ Two results differ from what the task expected, and the geometry is the reason:
 - Tipping of a partly filled cylindrical container (wedge of liquid, combined centre of mass, tipping criterion): Arveson, *Journal of the Washington Academy of Sciences* 104(1), https://www.washacadsci.org/Journal/Journalarticles/V.104.1a.pdf
 - Centre of mass and maximum tilt of a water bottle against fill height: arXiv:2112.10585, https://arxiv.org/abs/2112.10585
 - Circular segment area and centroid: https://mathworld.wolfram.com/CircularSegment.html
+- Sutherland and Hodgman, *Reentrant polygon clipping*, Communications of the ACM 17(1), 1974
+- three.js `Material.clippingPlanes`, `polygonOffset` and `WebGLRenderer.localClippingEnabled`: https://threejs.org/docs/#api/en/materials/Material
+- The lowest point of a turned convex body is its support point in the downward direction: Gilbert, Johnson and Keerthi, *A fast procedure for computing the distance between complex objects in three-dimensional space*, IEEE Journal of Robotics and Automation 4(2), 1988
 - Device hints: MDN `navigator.deviceMemory`, `NetworkInformation.saveData`, `WEBGL_debug_renderer_info`, `requestIdleCallback`
 - Adaptive quality: https://drei.docs.pmnd.rs/performances/performance-monitor
 - Transmission cost in three.js: https://discourse.threejs.org/t/transmission-effect-pbr-material-performance/59274
