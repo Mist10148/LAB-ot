@@ -13,7 +13,7 @@ LAB-ot is used by minors, in classrooms, with a camera pointed at real materials
 | Law / policy | What it requires (summary) | How LAB-ot complies |
 |--------------|----------------------------|------------------------|
 | **Data Privacy Act of 2012 (RA 10173)** [R18] | Lawful processing, proportionality, and security of personal data. Minors need parental consent where consent is the legal basis. | Data minimization (group names, no student names), no biometrics, RLS, HTTPS, parental consent for pilots |
-| **NPC Advisory on child-oriented transparency (2024)** [R19] | Privacy notices that children can understand | A short, illustrated privacy notice in EN/FIL on first launch |
+| **NPC Advisory on child-oriented transparency (2024)** [R19] | Privacy notices that children can understand; a child is anyone under 18, and the advisory sets no lower age of digital consent | A short, illustrated privacy notice in EN/FIL on first launch. The optional learner account (§2.7) says in plain English and Filipino what it saves and why, and asks **anyone under 18** to get a parent's, guardian's or teacher's help to create one |
 | **DepEd Order No. 003, s. 2026: AI in basic education** (verify) [R14][R15] | Privacy Impact Assessment before deploying AI; human oversight; ban on high-risk uses such as **facial recognition**; disclosure of AI use | No face recognition, and faces are excluded from AI input. The teacher stays in charge (human in the loop). AI use is labelled in the app. A PIA template is prepared for school deployment |
 | **DepEd Order No. 006, s. 2026: learning environment / devices** (verify) [R16][R17] | Limits device use during class hours, with exceptions for teacher-directed academic use | Designed as a **teacher-directed** activity: the teacher assigns the lesson and controls when groups join. Outside class (solo mode, §2.5) a student can use it alone at home; S2 lessons then ask for an adult first |
 | **RA 12027 and DO 20, s. 2025: language of instruction** [R20][R21] | Filipino and English as primary media; regional languages as auxiliary support | Filipino and English are fully supported. Regional languages may be added later as **auxiliary** support |
@@ -38,7 +38,10 @@ LAB-ot is used by minors, in classrooms, with a camera pointed at real materials
 | Faces / biometrics | **No** | Prohibited by policy and design |
 | Location, contacts, device IDs | **No** | Not needed |
 | Solo AI usage (no class) | Yes, server-side: who called (`solo`), model, token estimates, and a **salted hash** of the network address, never the address or any content; deleted after 30 days | Daily limits per device and per network (§2.5) |
-| Challenge Mode progress (points, medals, science days, colour journal) | **On the device only** | Computed from local events; never uploaded |
+| Challenge Mode progress (points, medals, science days, colour journal) | **On the device only**, unless the learner makes an optional account (next rows) | Computed from local events and sessions |
+| Learner account email (optional, P8-104) | Yes, in Supabase Auth only | Only to get the account back; never shown to teachers, never in any table a teacher can read |
+| Learner display name (optional) | Yes, `learners.display_name`, 30 characters at most | A nickname; the app warns against full names, as for group names. Teachers cannot read it |
+| A learner's own lesson sessions and events, games, kit, bug hunts and quest choices (P8-105, P8-106) | Yes, only with a learner account | To restore the learner's progress on another phone. Includes the `hint_used` question text, as a class group's events already do. No paused lesson state, no camera frames, no Finder inventory |
 | Custom lessons from the lesson builder | **On the device only** | Shared only when the teacher exports the JSON file |
 
 ### 2.2 Keeping faces and personal data out of AI requests
@@ -78,7 +81,7 @@ The game layer follows children's design guidance [R79] and the rules in [ASSESS
 ### 2.5 Using LAB-ot without a teacher (solo mode)
 
 - **AI Lab Guide.** A device with no class can ask the live guide under stricter limits: 4 calls a minute and 40 a day per device, 200 a day per network address, never the stronger model ([AI-LAB-GUIDE §9.1](AI-LAB-GUIDE.md#91-solo-mode-a-student-with-no-class)). Same system prompt, validation, hint ladder and image cap as a class. The device signs in anonymously only when the student first taps Ask. A school deployment can turn solo AI off (`AI_SOLO_MODE=off`).
-- **Data.** Usage rows hold token estimates and a salted SHA-256 of the network address (`AI_IP_SALT`), never the address, the question, the image or the reply; they are purged after 30 days with the other usage rows. Solo progress (stars, medals, quests) stays on the phone; joining a class later keeps it on the phone, and only lessons started in that class are sent to it, so nothing is counted twice in the class lantern.
+- **Data.** Usage rows hold token estimates and a salted SHA-256 of the network address (`AI_IP_SALT`), never the address, the question, the image or the reply; they are purged after 30 days with the other usage rows. Solo progress (stars, medals, quests) stays on the phone unless the learner makes an optional account (§2.7); joining a class later keeps it on the phone, and only lessons started in that class are sent to it, so nothing is counted twice in the class lantern.
 - **Lab safety.** S2 lessons (needing an adult, e.g. hot water) ask once per lesson "Is an adult with you?". Yes shows the lesson with the adult steps marked "An adult does this step"; No suggests fully safe (S1) lessons instead. S3 experiments never exist in LAB-ot. In a class, the Teacher supervision setting applies as before.
 - **Voice.** A device Voice switch turns push-to-talk and reading aloud on or off; in a class, the teacher's assignment decides push-to-talk.
 
@@ -91,6 +94,21 @@ Sandbox mode ([plan](plans/sandbox-mode.md)) is behind `VITE_FEATURE_SANDBOX`, o
 - **Honest real lab.** The camera only names the items it recognises. The app says what the lesson data expects ("From the lesson data, this usually turns pink-red") and asks the group what they saw; it never claims to have seen a colour change.
 - **Images.** Camera frames stay on the device; the sandbox's AI requests carry no image. The AI receives only the matched experiment and a short log of material names and engine results.
 - **Data.** A sandbox is a local session (`lessonId: 'sandbox'`) that syncs like a lesson's, with `sandbox_explored` and `sandbox_found` events, so the teacher sees what was explored and found. Nothing is scored right or wrong.
+
+### 2.7 Optional learner accounts (P8-100 to P8-112)
+
+- **Optional, never a gate.** A learner (a student or a curious adult) may make an account to keep their own progress and get it back on another phone.
+  - It is offered once after a first finished lesson and in Settings → Account; "Not now" hides the offer for 7 days.
+  - No lesson, the Finder, games or the sandbox ever wait for one.
+  - With no backend configured, nothing about accounts is shown.
+- **What it holds.** An email (to recover the account only), an optional nickname, and the learner's own sessions and events. There are no real names, birthdays, LRN, school or photos.
+- **Who sees it.**
+  - Only the learner. RLS keys every row on its owner.
+  - A teacher reads only sessions of their own classes, so a learner's solo work is never visible to a teacher. The learners table and the email are not visible to teachers either.
+  - If the learner joins a class with a code, the lessons started in that class go to the class as before, under the group name.
+- **Shared phones.** Each queued row records the learner who made it. A learner's sync sends only its own rows, so a second student's work is never uploaded under the first one's account.
+- **Children.** Under 18 counts as a child (NPC Advisory 2024-03). The sign-up card asks an adult to help. A school using LAB-ot with learner accounts includes them in its Privacy Impact Assessment.
+- **Leaving.** **Delete my account** deletes the user on the server, which deletes its sessions, events, learner row and any class records made under this account (the dialog says so). The learner may also clear their lessons from the phone. Signing out keeps everything on the phone.
 
 ## 3. AI safety
 
