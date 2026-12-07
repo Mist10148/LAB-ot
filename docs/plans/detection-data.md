@@ -1,6 +1,6 @@
 # Plan: more training data, and one fine-tuned detector to compare
 
-**Status:** in progress (7 December 2026) · **Branch:** main · **Tasks:** P8-139 to P8-150
+**Status:** done (7 December 2026); recommendation: keep today's two models and collect more data first · **Branch:** main · **Tasks:** P8-139 to P8-148
 
 > Related: [detection accuracy plan](detection-accuracy.md) · [DATASET-STARTER](../../ml/DATASET-STARTER.md) · [classroom photo protocol](../../ml/CLASSROOM-PHOTO-PROTOCOL.md) · [COMPUTER-VISION §1–3](../COMPUTER-VISION.md) · [TESTING §2.4](../TESTING-AND-EVALUATION.md) · [CREDITS](../../CREDITS.md)
 
@@ -94,6 +94,21 @@ People take the photos, following [the protocol](../../ml/CLASSROOM-PHOTO-PROTOC
   - count accuracy through `eval-scan.ts`.
 - **Recommendation.** Switch, keep, or collect more data first.
 
+### Result (7 December 2026)
+
+- **Candidate v1:** 10 epochs on this laptop's CPU (the venv's torch has no CUDA). Validation: mAP50 72.6%, mAP50-95 49.5%, still rising at the last epoch.
+- **Against today's two models**, on the same sets ([TESTING §2.4](../TESTING-AND-EVALUATION.md)):
+  - Full Kit stills count exactly right in 74.7% of pictures (today 96.7%);
+  - Full Kit pans 16.7% (today 66.7%);
+  - Improvised is weak for both.
+- **Size and speed:** v1 is 10.6 MB against 21.2 MB, and 19 ms a frame against 25 ms on average (one CPU thread).
+- **Verdict: keep, collect more.** The default models are unchanged.
+- **Not done:**
+  - the synthetic-share sweep (0 / 15 / 30%);
+  - a 480 px export (416 px timed: 33 ms);
+  - a GPU run of 100 or more epochs;
+  - the Roboflow sets, which need an account and API key (none was fetched).
+
 ## Tests
 
 - **Python:** stdlib `unittest` in `ml/tests/`, with tiny fixtures of our own (synthetic images only); no new test dependency.
@@ -103,6 +118,7 @@ People take the photos, following [the protocol](../../ml/CLASSROOM-PHOTO-PROTOC
 ## What still needs people
 
 - **Classroom photos:** about 30 to 50 per item on 2 or 3 phones, in bright and dim rooms, with no faces. Then they are labelled and checked (a second person checks 20%).
+- **A GPU training run** (100+ epochs) once classroom photos exist; then rerun `compare.py`.
 - **A real low-end phone** to measure the new model's speed.
 - **The Filipino review** of the machine-drafted strings.
 
@@ -119,6 +135,7 @@ People take the photos, following [the protocol](../../ml/CLASSROOM-PHOTO-PROTOC
 | P8-145 | `compare.py` and the comparison on the same test sets |
 | P8-146 | Training run, comparison table and recommendation |
 | P8-147 | Docs: DATASET-STARTER data report, CREDITS, TESTING §2.4, ml/README, COMPUTER-VISION |
+| P8-148 | Still for people: classroom photos, a GPU run, the real low-end phone |
 
 ## Sources
 

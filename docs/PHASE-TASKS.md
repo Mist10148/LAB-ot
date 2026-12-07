@@ -485,6 +485,16 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 - [x] **P8-136** Corrections counted per label on the phone, Settings → Scan corrections with a CSV. *Owner:* FE · *Effort:* M
 - [x] **P8-137** E2E: a fast pan over three identical beakers counts three. *Owner:* FE · *Effort:* S
 - [x] **P8-138** Docs: TESTING §2.3, COMPUTER-VISION §4, scan-accuracy, PRIVACY, FIL-REVIEW, BUGFIX-LOG. *Owner:* CV · *Effort:* S
+- [x] **P8-139** Plan: [more training data and one fine-tuned detector](plans/detection-data.md); one class list (`ml/classes.yaml`) and label map, with a mapping test. *Owner:* CV · *Effort:* S
+- [x] **P8-140** Public data scripts: ChemEq25, Open Images subset, COCO subset (CC BY / no known copyright / US gov only); people dropped by the datasets' own labels; near-duplicate check; data report. *Owner:* CV · *Effort:* M
+- [x] **P8-141** Synthetic pictures from `/dev/synth` (development builds only) with exact boxes; `import_synthetic.py`. *Owner:* FE · *Effort:* M
+- [x] **P8-142** Phone-like augmentation (`ml/augment.py`, Albumentations 2.0.8, MIT). *Owner:* CV · *Effort:* S
+- [x] **P8-143** Classroom tooling: folder layout, labelling guide, pre-label, checker, split. *Owner:* CV · *Effort:* S
+- [x] **P8-144** `train.py`: one YOLO11n from pretrained weights, labels file, 320/416 exports, never published by default. *Owner:* CV · *Effort:* S
+- [x] **P8-145** `compare.py`: same sets, same app pipeline, size and one-thread speed. *Owner:* CV · *Effort:* S
+- [x] **P8-146** Training run v1 (10 CPU epochs) and comparison: keep today's two models, collect more data first ([TESTING §2.4](TESTING-AND-EVALUATION.md)). *Owner:* CV · *Effort:* M
+- [x] **P8-147** Docs: DATASET-STARTER data report, CREDITS, TESTING §2.4, ml/README, COMPUTER-VISION (opset 17). *Owner:* CV · *Effort:* S
+- [ ] **P8-148** Still for people: classroom photos (30–50 per item, 2–3 phones, no faces), a GPU training run, the real low-end phone timing. *Owner:* CV · *Effort:* L
 
 **Exit criteria**
 
