@@ -364,3 +364,36 @@ export function silhouette(item: ItemId): Polygon[] {
  */
 export const TRAY_THICKNESS = 12
 export const WALL_HEIGHT = 300
+
+/** The engines move a vessel's centre of mass again once its lean changed this much, °. */
+export const LEAN_STEP_DEG = 1
+
+/** The lean a vessel's mass properties were last set for. */
+export interface LeanMark {
+  deg: number
+  /** Unit direction of the low side in the body's own frame (x, z; 2D uses x only). */
+  x: number
+  z: number
+}
+
+/** True when the lean moved by `LEAN_STEP_DEG` or more (or its low side turned by ~10°). */
+export function leanMoved(prev: LeanMark | undefined, next: LeanMark): boolean {
+  if (!prev) return true
+  if (Math.abs(next.deg - prev.deg) >= LEAN_STEP_DEG) return true
+  // Upright there is no low side to follow.
+  if (next.deg < LEAN_STEP_DEG) return false
+  return prev.x * next.x + prev.z * next.z < 0.985
+}
+
+/**
+ * Centre of mass (m) in the body's own frame for a vessel leaning `mark.deg` toward its
+ * low side `mark`: on the axis upright, moved toward the low side as its liquid stays level.
+ */
+export function leanCentre(
+  item: ItemId,
+  volumeMl: number,
+  mark: LeanMark,
+): { x: number; y: number; z: number } {
+  const c = leaningCom(item, volumeMl, mark.deg)
+  return { x: c.x * mark.x, y: c.y, z: c.x * mark.z }
+}
