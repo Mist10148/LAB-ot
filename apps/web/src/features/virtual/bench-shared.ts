@@ -10,6 +10,7 @@ import type { TFunction } from 'i18next'
 import type { ItemId } from '@/features/bench/catalog'
 import type { PourVia } from '@/features/bench/interaction'
 import { lyingShift, type Dir, type Knock, type MotionState } from '@/features/bench/motion'
+import { restTilt } from '@/features/bench/restPose'
 import { CATALOG } from '@/features/bench/catalog'
 import type { LiquidState } from '@/features/bench/liquids'
 import type { PourRefusalReason, ReactionEvent } from '@/features/rules/reactions'
@@ -201,13 +202,17 @@ export function useBenchPour({
       const m = moves.current.get(vesselId)
       // A vessel the engine says is tipped lies on its side; if it tipped before this
       // page (a saved session), it is simply lying there already.
+      // It lies at its real angle (a flared cup with its mouth raised, a flask with its neck
+      // low), lifted so nothing passes through the tray (B-170).
       if (v?.tipped)
         return {
           kind: 'tipped',
           dir: v.tipped.dir,
           start: m?.kind === 'tipped' ? m.start : -Infinity,
+          item: v.item,
+          restDeg: restTilt(v.item, v.volumeMl),
         }
-      if (m?.kind === 'wobble') return { kind: 'wobble', dir: m.dir, start: m.start }
+      if (m?.kind === 'wobble') return { kind: 'wobble', dir: m.dir, start: m.start, item: v?.item }
       return { kind: 'still' }
     },
   }

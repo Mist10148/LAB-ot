@@ -21,6 +21,7 @@
 import { CATALOG, itemHeight, type ItemId, type ItemSpec } from './catalog.ts'
 import { separate, type Footprint } from './footprints.ts'
 import { shellOf } from './physics/model.ts'
+import { leanLift } from './restPose.ts'
 import { keptWhenTipped } from './tilt.ts'
 
 /** Below this hit speed nothing happens (mm/s on the tray). */
@@ -141,19 +142,23 @@ export function retainedShare(spec: ItemSpec): number {
 /** What a bench item is doing: standing, swaying after a hit, falling or lying, dropping. */
 export type MotionState =
   | { kind: 'still' }
-  | { kind: 'wobble'; dir: Dir; start: number }
-  | { kind: 'tipped'; dir: Dir; start: number }
+  // `item` lets the pose lift the vessel so its drawn outline never dips under the tray
+  // (B-170); `restDeg` is the lean it really lies at (`restTilt`), else TIPPED_DEG.
+  | { kind: 'wobble'; dir: Dir; start: number; item?: ItemId }
+  | { kind: 'tipped'; dir: Dir; start: number; item?: ItemId; restDeg?: number }
   | { kind: 'drop'; from: Dir; to: Dir; start: number }
 
 export interface Pose {
-  /** Lean about the base edge, degrees (0 upright, 90 on its side). */
+  /** Lean about the base edge on the `dir` side, degrees (0 upright, 90 on its side); never
+   *  negative: a sway back is a lean the other way (B-171). */
   tilt: number
   /** Which way it leans (unit, tray mm). */
   dir: Dir
   /** Extra offset of the base on the tray, mm (dropping back). */
   dx: number
   dz: number
-  /** Height of the base above the tray, mm (dropping back). */
+  /** Height above the tray, mm: dropping back, or the lift that keeps a leaning vessel's
+   *  lowest drawn point on the tray (`leanLift`, B-170). */
   lift: number
 }
 
@@ -183,11 +188,18 @@ export function poseAt(state: MotionState, now: number, still = false): Pose {
   switch (state.kind) {
     case 'still':
       return UPRIGHT
-    case 'wobble':
-      return still ? UPRIGHT : { ...UPRIGHT, tilt: wobbleAngle(now - state.start), dir: state.dir }
+    case 'wobble': {
+      if (still) return UPRIGHT
+      const a = wobbleAngle(now - state.start)
+      // Swaying back leans the other way, about the other base edge (B-171).
+      const dir = a < 0 ? { x: -state.dir.x, z: -state.dir.z } : state.dir
+      const tilt = Math.abs(a)
+      return { ...UPRIGHT, tilt, dir, lift: state.item ? leanLift(state.item, tilt) : 0 }
+    }
     case 'tipped': {
       const k = still ? 1 : fallEase((now - state.start) / FALL_MS)
-      return { ...UPRIGHT, tilt: TIPPED_DEG * k, dir: state.dir }
+      const tilt = (state.restDeg ?? TIPPED_DEG) * k
+      return { ...UPRIGHT, tilt, dir: state.dir, lift: state.item ? leanLift(state.item, tilt) : 0 }
     }
     case 'drop': {
       const t = still ? 1 : Math.max(0, Math.min(1, (now - state.start) / DROP_MS))

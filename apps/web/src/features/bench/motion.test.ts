@@ -18,6 +18,7 @@ import {
   WOBBLE_MS,
   wobbleAngle,
 } from './motion'
+import { leanLift, lowestPoint, restTilt } from './restPose'
 
 describe('knock thresholds (Job D)', () => {
   it('does nothing below the wobble speed, wobbles between, tips at the tip speed', () => {
@@ -123,6 +124,43 @@ describe('poses (Job D)', () => {
     const drop = { kind: 'drop' as const, from: { x: 400, z: 0 }, to: { x: 200, z: 0 }, start: t0 }
     expect(poseAt(drop, 1, true)).toMatchObject({ dx: 0, dz: 0, lift: 0 })
     expect(isMoving(drop, 1, true)).toBe(false)
+  })
+
+  it('a knocked vessel falls to its real resting angle, lifted onto the tray (B-170)', () => {
+    const rest = restTilt('cup')
+    const s = {
+      kind: 'tipped' as const,
+      dir: { x: 1, z: 0 },
+      start: 0,
+      item: 'cup' as const,
+      restDeg: rest,
+    }
+    const end = poseAt(s, 5000)
+    expect(end.tilt).toBeCloseTo(rest)
+    expect(end.lift).toBeCloseTo(leanLift('cup', rest))
+    // At every frame of the fall its lowest drawn point is on the tray, not under it.
+    for (let t = 0; t <= FALL_MS; t += 15) {
+      const p = poseAt(s, t)
+      expect(lowestPoint('cup', p.tilt, 0).shell).toBeGreaterThanOrEqual(-0.5)
+      expect(p.lift).toBeCloseTo(leanLift('cup', p.tilt))
+    }
+    // Reduced motion snaps to the same rest.
+    expect(poseAt(s, 1, true).tilt).toBeCloseTo(rest)
+  })
+
+  it('a wobble swaying back leans the other way, never a negative angle (B-171)', () => {
+    const s = { kind: 'wobble' as const, dir: { x: 1, z: 0 }, start: 0, item: 'beaker' as const }
+    let back = false
+    for (let t = 0; t < WOBBLE_MS; t += 10) {
+      const p = poseAt(s, t)
+      expect(p.tilt).toBeGreaterThanOrEqual(0)
+      if (wobbleAngle(t) < 0) {
+        back = true
+        expect(p.dir.x).toBe(-1)
+      }
+      expect(lowestPoint('beaker', p.tilt, 0).shell).toBeGreaterThanOrEqual(-0.5)
+    }
+    expect(back).toBe(true)
   })
 
   it('standing it back up is the plain upright pose', () => {
