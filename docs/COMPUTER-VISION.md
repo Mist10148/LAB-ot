@@ -108,7 +108,7 @@ yolo detect val data=data.yaml model=runs/detect/train/weights/best.pt split=tes
 
 # Export for the browser
 yolo export model=runs/detect/train/weights/best.pt format=onnx imgsz=320 \
-     simplify=True opset=12 nms=True
+     simplify=True opset=17 nms=True
 ```
 
 - **Input size 320** keeps inference light on phones. If small objects (droppers, spoons) are missed, try 416.
