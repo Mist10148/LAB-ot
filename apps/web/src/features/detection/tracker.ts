@@ -89,6 +89,11 @@ export interface TrackerOptions {
    */
   hazard: (label: string) => boolean
   /**
+   * Look-alikes (P8-134): how well a box's height over width fits a label (1 fits, less
+   * fits worse). Only boxes not cut by the frame's edge are judged. Undefined: off.
+   */
+  shape?: (label: string, aspect: number) => number
+  /**
    * Time-based timing (P8-129): an item must be seen over this long, ms, rather than for a
    * fixed number of frames, so a phone that runs the detector three times less often
    * confirms an item about as soon as a fast one. 0 keeps the frame rule.
@@ -377,7 +382,11 @@ export class Tracker {
     const means: Record<string, number> = {}
     for (const [l, v] of Object.entries(t.votes))
       if (t.seen[l] >= Math.min(2, most)) means[l] = v / t.seen[l]
-    const ranked = topLabels(means, this.opts.weight)
+    const shape = this.opts.shape
+    const aspect = (t.box.y2 - t.box.y1) / Math.max(1, t.box.x2 - t.box.x1)
+    const weight =
+      shape && !t.cutOnly ? (l: string) => this.opts.weight(l) * shape(l, aspect) : this.opts.weight
+    const ranked = topLabels(means, weight)
     const was = t.label
     let next = t.pinned ?? ranked[0]?.label ?? t.family
     // Hysteresis: once confirmed, a new leader must lead clearly, update after update.

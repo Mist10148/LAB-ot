@@ -57,7 +57,7 @@ describe('stable labels (P8-128)', () => {
     let now = 0
     for (let i = 0; i < 5; i++) t.update([box(100, RED, { cup: 0.8 })], (now += 100))
     t.update([box(100, RED, { 'wine glass': 0.95 })], (now += 100))
-    t.update([box(100, RED, { 'wine glass': 0.95 })], (now += 100))
+    t.update([box(100, RED, { 'wine glass': 0.95 })], now + 100)
     expect(t.all()[0].label).toBe('cup')
     expect(t.all()[0].flips ?? 0).toBe(0)
   })
@@ -114,7 +114,7 @@ describe('blurred frames (P8-130)', () => {
     expect(t.tally().get('cup')).toBeUndefined()
     // Sharp again: it confirms on its own sharp frames.
     t.update([box(100)], (now += 100))
-    t.update([box(100)], (now += 100))
+    t.update([box(100)], now + 100)
     expect(t.tally().get('cup')).toBe(1)
   })
 })

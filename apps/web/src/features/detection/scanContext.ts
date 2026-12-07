@@ -30,6 +30,30 @@ export interface ScanMaterial {
 /** How much more a preferred model's label counts in its family's vote. */
 export const PREFER = 1.5
 
+/**
+ * Height over width of the look-alikes as the camera sees them (bench catalog sizes):
+ * a 9 oz cup 73/95, a 250 mL beaker 95/70, a 500 mL bottle 205/65, a 250 mL conical flask
+ * 140/85 (P8-134).
+ */
+export const ASPECT: Readonly<Record<string, number>> = {
+  cup: 73 / 95,
+  lab_beaker: 95 / 70,
+  bottle: 205 / 65,
+  lab_conical_flask: 140 / 85,
+}
+
+/**
+ * How well a box's height over width fits a look-alike label: 1 at its usual shape,
+ * falling off with the log of the ratio (σ = 0.35, about ±40%). Labels with no known
+ * shape are not judged.
+ */
+export function shapeFit(label: string, aspect: number): number {
+  const want = ASPECT[label]
+  if (!want || !(aspect > 0)) return 1
+  const d = Math.log(aspect / want) / 0.35
+  return Math.max(0.2, Math.exp(-0.5 * d * d))
+}
+
 /** The tracker options for this scan. */
 export function trackerOptions(
   ctx: ScanContext,

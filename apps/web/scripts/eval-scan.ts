@@ -30,7 +30,7 @@ import { FrameConfirmer } from '../src/features/detection/confirm.ts'
 import type { Detection } from '../src/features/detection/decode.ts'
 import { fuse, iouBox } from '../src/features/detection/fusion.ts'
 import { mergeDetections } from '../src/features/detection/merge.ts'
-import { trackerOptions, type ScanMode } from '../src/features/detection/scanContext.ts'
+import { shapeFit, trackerOptions, type ScanMode } from '../src/features/detection/scanContext.ts'
 import { Thresholds } from '../src/features/detection/thresholds.ts'
 import { Tracker } from '../src/features/detection/tracker.ts'
 import materials from '../../../lessons/materials.json' with { type: 'json' }
@@ -140,6 +140,7 @@ function after(frames: Frame[]): { boxes: Box[]; counts: Map<string, number> } {
   const tracker = new Tracker({
     ...trackerOptions({ mode }, MATERIALS, (l) => thresholds.rule(l), HAZARDS),
     ...OPT,
+    ...(flags.includes('--shape') ? { shape: shapeFit } : {}),
   })
   frames.forEach((f, i) => {
     const id = i + 1
