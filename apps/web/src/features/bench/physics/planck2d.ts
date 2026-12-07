@@ -106,7 +106,9 @@ export class Planck2D implements PhysicsBackend {
   private sources = new Map<string, BodySpec>()
   private held: Held | null = null
   private watcher = new TipWatcher()
-  private tippedIds = new Set<string>()
+  /** Tipped vessels and the way they fell. 2D lays them by the sign of x only, but the
+   * full direction is kept so a switch back to 3D lies them the same way (B-164). */
+  private tippedIds = new Map<string, Dir>()
   private acc = 0
   private queued: PhysicsEvent[] = []
   private z = 0
@@ -223,7 +225,7 @@ export class Planck2D implements PhysicsBackend {
     it.body.setAngularVelocity(0)
     it.body.setAwake(true)
     this.watcher.markTipped(it.spec.id, true)
-    this.tippedIds.add(it.spec.id)
+    this.tippedIds.set(it.spec.id, dir)
     // Settle it now, out of sight (deterministic: the same steps every time).
     for (let i = 0; i < 120 && it.body.isAwake(); i++) this.world.step(STEP_S)
   }
@@ -336,7 +338,7 @@ export class Planck2D implements PhysicsBackend {
         (Math.hypot(v.x, v.y) < REST_V && Math.abs(it.body.getAngularVelocity()) < REST_W)
       const e = this.watcher.update(it.spec.id, tilt, dir, it.critical, resting, STEP_S)
       if (!e) continue
-      if (e.type === 'tipped') this.tippedIds.add(e.id)
+      if (e.type === 'tipped') this.tippedIds.set(e.id, e.dir)
       events.push(e)
     }
   }
@@ -436,11 +438,15 @@ export class Planck2D implements PhysicsBackend {
     const bodies: PhysicsSnapshot['bodies'] = {}
     for (const [id, it] of this.items) {
       const lean = leanOf(quat(it.body.getAngle()))
-      bodies[id] = {
-        dx: it.body.getPosition().x / MM - it.spec.x,
-        dz: 0,
-        tipped: this.tippedIds.has(id) ? { x: Math.sign(lean.dir.x) || 1, z: 0 } : null,
-      }
+      const fell = this.tippedIds.get(id)
+      // Keep the saved direction unless the body now lies the other way along x.
+      const side = Math.sign(lean.dir.x) || 1
+      const tipped = !fell
+        ? null
+        : (Math.sign(fell.x) || 1) === side
+          ? fell
+          : { x: side, z: 0 }
+      bodies[id] = { dx: it.body.getPosition().x / MM - it.spec.x, dz: 0, tipped }
     }
     return { bodies }
   }

@@ -88,6 +88,13 @@ describe('planck 2D physics (P8-52)', () => {
     expect(c.pose('A')!.tilt).toBeGreaterThan(60)
   })
 
+  it('keeps a toward-the-viewer tip through 2D, so 3D lays it the same way again (B-164)', () => {
+    const b = new Planck2D(TRAY)
+    b.sync([{ ...cup('A', 0), tipped: { x: 0.2, z: 0.98 } }])
+    expect(b.pose('A')!.tilt).toBeGreaterThan(60)
+    expect(b.snapshot().bodies.A.tipped).toEqual({ x: 0.2, z: 0.98 })
+  })
+
   it('a source picked up where it overlaps a cup passes through it until clear', () => {
     const b = bench(0, 250)
     pickUpInside(b)
