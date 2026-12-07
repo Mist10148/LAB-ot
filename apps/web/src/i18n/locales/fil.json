@@ -79,7 +79,23 @@
     "safetyMoveAway": "Ilayo ito sa lugar ng eksperimento bago magsimula.",
     "safetyNeverMix": "Huwag kailanman paghaluin ang {{a}} at {{b}}: gumagawa ito ng {{gas}}.",
     "safetyNeverList": "Hindi kailanman bahagi ng anumang eksperimento sa LAB-ot",
-    "safetyAlertTitle": "Tigil: itabi muna ang mga ito"
+    "safetyAlertTitle": "Tigil: itabi muna ang mga ito",
+    "scanOnce": "Isang scan",
+    "countFewer": "Bawasan ng isa: {{name}}",
+    "countMore": "Dagdagan ng isa: {{name}}",
+    "counted": "binilang"
+  },
+  "scan": {
+    "ask": "Ito ba ay {{a}} o {{b}}?",
+    "neither": "Wala sa dalawa",
+    "size": "≈ {{w}} × {{h}} mm",
+    "known_cup9oz": "9 oz na baso",
+    "known_beaker100": "100 mL na beaker",
+    "known_beaker250": "250 mL na beaker",
+    "known_flask250": "250 mL na flask",
+    "known_bottle500": "500 mL na bote",
+    "known_jar": "garapon",
+    "known_testTube": "test tube"
   },
   "lessons": {
     "title": "Mga Aralin",

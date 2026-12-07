@@ -79,7 +79,23 @@
     "safetyMoveAway": "Move it away from your work area before you start.",
     "safetyNeverMix": "Never mix {{a}} with {{b}}: it makes {{gas}}.",
     "safetyNeverList": "Never part of any LAB-ot experiment",
-    "safetyAlertTitle": "Stop: put these away first"
+    "safetyAlertTitle": "Stop: put these away first",
+    "scanOnce": "Scan once",
+    "countFewer": "One fewer: {{name}}",
+    "countMore": "One more: {{name}}",
+    "counted": "counted"
+  },
+  "scan": {
+    "ask": "Is this a {{a}} or a {{b}}?",
+    "neither": "Neither",
+    "size": "≈ {{w}} × {{h}} mm",
+    "known_cup9oz": "9 oz cup",
+    "known_beaker100": "100 mL beaker",
+    "known_beaker250": "250 mL beaker",
+    "known_flask250": "250 mL flask",
+    "known_bottle500": "500 mL bottle",
+    "known_jar": "jar",
+    "known_testTube": "test tube"
   },
   "lessons": {
     "title": "Lessons",

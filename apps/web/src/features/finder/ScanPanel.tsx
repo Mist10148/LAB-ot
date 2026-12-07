@@ -1,19 +1,45 @@
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ScanLine, Square, X } from 'lucide-react'
+import { Minus, Plus, ScanLine, Square, Timer, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { materialById, tr } from '@/content'
 import type { Locale } from '@/content/types'
 import { CameraView } from '@/features/camera/CameraView'
+import { AskChips } from '@/features/detection/AskChips'
+import { matchSize, measure } from '@/features/detection/size'
+import { useTableScale } from '@/features/detection/useTableScale'
+import { useSettings } from '@/lib/settings'
 import { MaterialPicker } from './MaterialPicker'
 import { useFinderStore } from './store'
 import type { InventoryScan } from './useInventoryScan'
 
-/** The camera with its scan button and detector status (Finder and sandbox, P8-69). */
+/**
+ * The camera with its scan buttons and detector status (Finder and sandbox, P8-69): Scan,
+ * Scan once (a two-second look for slow phones, B-162), "beaker or cup?" questions and,
+ * with the printed mat or size card in view, each item's size (P8-93).
+ */
 export function ScanControls({ scan }: { scan: InventoryScan }) {
   const { t } = useTranslation()
+  const locale = useSettings((s) => s.locale)
   const { camera, detector } = scan
+  const tableScale = useTableScale(camera.videoRef, scan.scanning && camera.status === 'on')
+  const sizes = useMemo(() => {
+    const out = new Map<number, string>()
+    if (!tableScale) return out
+    for (const d of detector.detections) {
+      const s = measure(d, tableScale)
+      if (!s) continue
+      const known = matchSize(s)
+      out.set(
+        d.id,
+        t('scan.size', { w: Math.round(s.w), h: Math.round(s.h) }) +
+          (known ? ` · ${t(`scan.known_${known.id}`)}` : ''),
+      )
+    }
+    return out
+  }, [tableScale, detector.detections, t])
   return (
     <>
       <CameraView
@@ -23,6 +49,7 @@ export function ScanControls({ scan }: { scan: InventoryScan }) {
         detections={detector.detections}
         confirmedLabels={scan.confirmedLabels}
         frameSize={detector.frameSize}
+        sizes={sizes}
       />
       <div className="flex items-center gap-2">
         {scan.scanning ? (
@@ -30,11 +57,21 @@ export function ScanControls({ scan }: { scan: InventoryScan }) {
             <Square className="size-4" /> {t('finder.stopScan')}
           </Button>
         ) : (
-          <Button onClick={scan.startScan} block>
-            <ScanLine className="size-5" /> {t('finder.scan')}
-          </Button>
+          <>
+            <Button onClick={scan.startScan} block>
+              <ScanLine className="size-5" /> {t('finder.scan')}
+            </Button>
+            <Button variant="outline" onClick={() => void scan.scanOnce()}>
+              <Timer className="size-4" /> {t('finder.scanOnce')}
+            </Button>
+          </>
         )}
       </div>
+      <AskChips
+        detections={detector.detections}
+        locale={locale}
+        onAnswer={(id, label) => detector.answer(id, label)}
+      />
       {scan.scanning && (
         <p className="text-xs text-ink-soft" aria-live="polite">
           {detector.status === 'loading' && t('finder.detectorLoading')}
@@ -60,7 +97,7 @@ export function InventoryCard({
   title?: string
 }) {
   const { t } = useTranslation()
-  const { remove, add, toggle } = useFinderStore()
+  const { remove, add, toggle, setCount } = useFinderStore()
   const { inventory, have } = scan
   return (
     <Card className="space-y-3">
@@ -85,9 +122,34 @@ export function InventoryCard({
                 className="py-1 text-sm"
               >
                 {m?.icon} {tr(m?.name, locale)}
-                {item.count > 1 && ` ×${item.count}`}
+                {item.source !== 'manual' && (
+                  // "Cups × 3", with − and + to fix a count the camera got wrong (P8-94).
+                  <span className="inline-flex items-center">
+                    <button
+                      aria-label={t('finder.countFewer', { name: tr(m?.name, locale) })}
+                      onClick={() => setCount(item.materialId, item.count - 1)}
+                      className="-my-3 rounded-full p-[13px]"
+                    >
+                      <Minus className="size-3.5" />
+                    </button>
+                    <span data-testid={`count-${item.materialId}`}>×{item.count}</span>
+                    <button
+                      aria-label={t('finder.countMore', { name: tr(m?.name, locale) })}
+                      onClick={() => setCount(item.materialId, item.count + 1)}
+                      className="-my-3 rounded-full p-[13px]"
+                    >
+                      <Plus className="size-3.5" />
+                    </button>
+                  </span>
+                )}
                 <span className="text-[10px] font-normal opacity-70">
-                  {t(item.source === 'detected' ? 'finder.detected' : 'finder.manual')}
+                  {t(
+                    item.source === 'detected'
+                      ? 'finder.detected'
+                      : item.source === 'counted'
+                        ? 'finder.counted'
+                        : 'finder.manual',
+                  )}
                 </span>
                 <button
                   aria-label={t('finder.remove')}
