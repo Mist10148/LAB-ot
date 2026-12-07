@@ -19,7 +19,9 @@ import { easing } from 'maath'
 import { Color, DoubleSide, Matrix4, Plane, Quaternion, Ray, Vector3, type Group } from 'three'
 import type { BenchBackend, Quality } from '@/lib/graphics'
 import { isTap as isTapPx, TAP_SLOP_PX } from '@/lib/gestures'
-import { CATALOG, itemHeight } from '@/features/bench/catalog'
+import { CATALOG, itemHeight, type ItemId } from '@/features/bench/catalog'
+import { ORDER } from './three/materials3d'
+import { spillRadius } from '@/features/bench/restPose'
 import { PourDrag, pourZone, type HeldPose, type Target } from '@/features/bench/interaction'
 import type { BenchLayout } from '@/features/bench/layout'
 import { liquidTable } from '@/features/bench/liquids'
@@ -166,6 +168,90 @@ const AXIS = new Vector3()
 const rgbColor = (rgb: readonly number[]) =>
   new Color().setRGB(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, 'srgb')
 
+const qSpill = new Quaternion()
+const vSpill = new Vector3()
+const aSpill = new Vector3()
+
+/**
+ * What spilled: a thin pool on the tray that starts at the rim's lowest point, where the
+ * mouth really lies (Quirky's lean or the engine's body), and runs on along the vessel's
+ * axis, kept inside the tray (B-174). Drawn a hair above the tray with a polygon offset,
+ * so no camera angle or mat scale makes it flicker through the tray.
+ */
+export function Spill3D({
+  item,
+  ml,
+  rgb,
+  inner,
+  group,
+  tray,
+}: {
+  item: ItemId
+  ml: number
+  rgb: readonly number[]
+  /** The vessel's own frame (base centre, axis up). */
+  inner: { current: Group | null }
+  /** The vessel's spot on the tray (its parent is the tray's frame, mm × MM). */
+  group: { current: Group | null }
+  tray?: { width: number; depth: number }
+}) {
+  const ref = useRef<Group>(null)
+  const spec = CATALOG[item]
+  const r = spillRadius(ml)
+  useFrame(() => {
+    const pool = ref.current
+    const it = inner.current
+    const g = group.current
+    if (!pool || !it || !g || !g.parent) return
+    it.updateWorldMatrix(true, false)
+    it.getWorldQuaternion(qSpill)
+    // The item's axis in world space, and its low side in its own frame.
+    aSpill.set(0, 1, 0).applyQuaternion(qSpill)
+    const up = vSpill.set(0, 1, 0).applyQuaternion(qSpill.invert())
+    const sin = Math.hypot(up.x, up.z)
+    const lx = sin > 1e-3 ? -up.x / sin : 1
+    const lz = sin > 1e-3 ? -up.z / sin : 0
+    const mouth = vSpill
+      .set(lx * mouthRadius(spec) * MM, rimY(spec) * MM, lz * mouthRadius(spec) * MM)
+      .applyMatrix4(it.matrixWorld)
+    g.parent.worldToLocal(mouth)
+    // Run on along the axis's direction on the tray.
+    const ax = aSpill.x
+    const az = aSpill.z
+    const al = Math.hypot(ax, az) || 1
+    let px = mouth.x / MM + (ax / al) * r * 0.7
+    let pz = mouth.z / MM + (az / al) * r * 0.7
+    if (tray) {
+      const w = Math.max(0, tray.width / 2 - r)
+      const d = Math.max(0, tray.depth / 2 - r * 0.6)
+      px = Math.max(-w, Math.min(w, px))
+      pz = Math.max(-d, Math.min(d, pz))
+    }
+    pool.position.set(px * MM - g.position.x, SPILL_Y, pz * MM - g.position.z)
+    pool.rotation.set(0, Math.atan2(-az, ax), 0)
+  })
+  return (
+    <group ref={ref}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} scale={[1, 0.6, 1]} renderOrder={ORDER.liquid}>
+        <circleGeometry args={[r * MM, 24]} />
+        <meshStandardMaterial
+          color={rgbColor(rgb)}
+          transparent
+          opacity={0.55}
+          roughness={0.15}
+          depthWrite={false}
+          polygonOffset
+          polygonOffsetFactor={-1}
+          polygonOffsetUnits={-4}
+        />
+      </mesh>
+    </group>
+  )
+}
+
+/** How high the pool lies above the tray, m (the polygon offset does the rest). */
+const SPILL_Y = 0.0005
+
 /** A vessel: its wall, liquid, effects, balloon and label. */
 function Vessel({
   vessel,
@@ -179,7 +265,10 @@ function Vessel({
   onTap,
   motion,
   body,
+  tray,
 }: {
+  /** The tray's size, mm: a spill stays on it. */
+  tray?: { width: number; depth: number }
   /** Real physics (P8-55): the body's pose, read every frame; null draws as before. */
   body?: (id: string) => BodyPose | null
   /** One label line's height, metres (larger on small screens). */
@@ -227,7 +316,8 @@ function Vessel({
     const now = Date.now()
     const pose = poseAt(motion, now, look.still)
     const d = pose.dir
-    lean.current.position.set(d.x * baseR * MM, 0, d.z * baseR * MM)
+    // Lifted so its lowest drawn point rests on the tray, never under it (B-170).
+    lean.current.position.set(d.x * baseR * MM, pose.lift * MM, d.z * baseR * MM)
     inner.current.position.set(-d.x * baseR * MM, 0, -d.z * baseR * MM)
     lean.current.quaternion.setFromAxisAngle(AXIS.set(d.z, 0, -d.x), (pose.tilt * Math.PI) / 180)
     if (isMoving(motion, now, look.still)) st.invalidate()
@@ -244,25 +334,14 @@ function Vessel({
       onClick={onTap && ((e) => isTap(e) && onTap())}
     >
       {vessel.tipped && vessel.tipped.spilledMl > 0 && vessel.tipped.spill && (
-        // The spill: a thin pool on the tray where the mouth fell.
-        <mesh
-          position={[
-            vessel.tipped.dir.x * (itemHeight(spec) + 10) * MM,
-            0.0006,
-            vessel.tipped.dir.z * (itemHeight(spec) + 10) * MM,
-          ]}
-          rotation={[-Math.PI / 2, 0, 0]}
-          scale={[1, 0.6, 1]}
-        >
-          <circleGeometry args={[(10 + Math.sqrt(vessel.tipped.spilledMl) * 3) * MM, 24]} />
-          <meshStandardMaterial
-            color={rgbColor(vessel.tipped.spill.rgb)}
-            transparent
-            opacity={0.55}
-            roughness={0.15}
-            depthWrite={false}
-          />
-        </mesh>
+        <Spill3D
+          item={vessel.item}
+          ml={vessel.tipped.spilledMl}
+          rgb={vessel.tipped.spill.rgb}
+          inner={inner}
+          group={g}
+          tray={tray}
+        />
       )}
       <group ref={lean}>
         <group ref={inner}>
@@ -779,6 +858,7 @@ export function BenchScene({
             labelHeight={labelHeight}
             motion={bench.motion(v.id)}
             body={host.realistic ? host.pose : undefined}
+            tray={layout.tray}
             onTap={
               v.tipped
                 ? canChoose
