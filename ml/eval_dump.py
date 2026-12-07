@@ -1,0 +1,157 @@
+"""Dump both bundled detectors' raw boxes for the scan evaluation (docs/plans/scan-accuracy.md §9).
+
+Runs the same ONNX files the app ships (apps/web/public/models), with the same 320 px
+letterbox (grey 114 padding, RGB, 0-1), and writes one JSON line per image or video frame:
+  {"source": "...", "frame": 0, "width": W, "height": H,
+   "coco": [[x1, y1, x2, y2, score, label], ...], "lab": [...], "truth": [[x1, y1, x2, y2, label], ...]}
+Boxes are in source pixels; `truth` comes from YOLO .txt labels next to the image (or from
+a `labels.json` beside a video). The app's own TypeScript pipeline replays these files in
+apps/web/scripts/eval-scan.ts, so the numbers measure exactly what ships.
+
+Usage:
+  python ml/eval_dump.py IMAGES_OR_VIDEOS... --out dump.jsonl [--classes data.yaml] [--min 0.2]
+Frames never leave this computer.
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import json
+from pathlib import Path
+
+import numpy as np
+import onnxruntime as ort
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+MODELS = ROOT / "apps/web/public/models"
+IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp"}
+
+
+def load(name: str):
+    meta = json.loads((MODELS / f"{name}.labels.json").read_text(encoding="utf-8"))
+    sess = ort.InferenceSession(str(MODELS / f"{name}.onnx"), providers=["CPUExecutionProvider"])
+    return sess, meta["labels"], meta["imgsz"]
+
+
+def letterbox(img: Image.Image, size: int):
+    w, h = img.size
+    r = min(size / w, size / h)
+    nw, nh = round(w * r), round(h * r)
+    dx, dy = (size - nw) / 2, (size - nh) / 2
+    canvas = Image.new("RGB", (size, size), (114, 114, 114))
+    canvas.paste(img.resize((nw, nh), Image.BILINEAR), (int(dx), int(dy)))
+    x = np.asarray(canvas, dtype=np.float32).transpose(2, 0, 1)[None] / 255.0
+    return x, r, dx, dy
+
+
+def run(sess, labels, size, img: Image.Image, min_score: float):
+    x, r, dx, dy = letterbox(img, size)
+    out = sess.run(None, {sess.get_inputs()[0].name: x})[0][0]  # [300, 6]
+    boxes = []
+    for x1, y1, x2, y2, score, cls in out:
+        if score < min_score:
+            continue
+        boxes.append([
+            round(float((x1 - dx) / r), 1), round(float((y1 - dy) / r), 1),
+            round(float((x2 - dx) / r), 1), round(float((y2 - dy) / r), 1),
+            round(float(score), 4), labels[int(cls)],
+        ])
+    return boxes
+
+
+def yolo_truth(label_file: Path, names: list[str], w: int, h: int):
+    if not label_file.exists():
+        return []
+    truth = []
+    for line in label_file.read_text(encoding="utf-8").splitlines():
+        p = line.split()
+        if len(p) < 5:
+            continue
+        cls = int(p[0])
+        c = [float(v) for v in p[1:]]
+        if len(c) == 4:
+            cx, cy, bw, bh = c
+        else:  # polygon -> box
+            xs, ys = c[::2], c[1::2]
+            cx, cy, bw, bh = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, max(xs) - min(xs), max(ys) - min(ys)
+        truth.append([round((cx - bw / 2) * w, 1), round((cy - bh / 2) * h, 1),
+                      round((cx + bw / 2) * w, 1), round((cy + bh / 2) * h, 1), names[cls]])
+    return truth
+
+
+def names_from(yaml_path: Path | None) -> list[str]:
+    if not yaml_path:
+        return []
+    text = yaml_path.read_text(encoding="utf-8")
+    if "names:" not in text:
+        return []
+    tail = text.split("names:", 1)[1].strip()
+    if tail.startswith("["):
+        return ast.literal_eval(tail.splitlines()[0])
+    names = {}
+    for line in tail.splitlines():
+        if ":" not in line:
+            break
+        k, v = line.split(":", 1)
+        names[int(k.strip())] = v.strip().strip("'\"")
+    return [names[i] for i in sorted(names)]
+
+
+def frames(path: Path):
+    if path.suffix.lower() in IMAGE_EXT:
+        yield 0, Image.open(path).convert("RGB")
+        return
+    import cv2  # videos only
+
+    cap = cv2.VideoCapture(str(path))
+    i = 0
+    while True:
+        ok, frame = cap.read()
+        if not ok:
+            break
+        yield i, Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+        i += 1
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("inputs", nargs="+", type=Path)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--classes", type=Path, help="data.yaml with the label names of the YOLO .txt files")
+    ap.add_argument("--min", type=float, default=0.2, help="lowest score kept (the app decodes at 0.2)")
+    args = ap.parse_args()
+    coco = load("sinag-detector-v0-coco-320")
+    lab = load("sinag-detector-lab-320")
+    names = names_from(args.classes)
+    files: list[Path] = []
+    for p in args.inputs:
+        files += sorted(q for q in p.rglob("*") if q.is_file()) if p.is_dir() else [p]
+    files = [f for f in files if f.suffix.lower() in IMAGE_EXT | {".mp4", ".webm", ".mov", ".y4m"}]
+    with args.out.open("w", encoding="utf-8") as out:
+        for f in files:
+            video_truth = None
+            lbl = f.with_suffix(".labels.json")
+            if lbl.exists():
+                video_truth = json.loads(lbl.read_text(encoding="utf-8"))
+            for i, img in frames(f):
+                w, h = img.size
+                if video_truth is not None:
+                    truth = video_truth.get("frames", {}).get(str(i), video_truth.get("all", []))
+                else:
+                    label_file = f.parent.parent / "labels" / f.with_suffix(".txt").name
+                    if not label_file.exists():
+                        label_file = f.with_suffix(".txt")
+                    truth = yolo_truth(label_file, names, w, h)
+                rec = {
+                    "source": f.as_posix(), "frame": i, "width": w, "height": h,
+                    "coco": run(*coco, img, args.min), "lab": run(*lab, img, args.min), "truth": truth,
+                }
+                if video_truth is not None:
+                    rec["count"] = video_truth.get("count", {})
+                out.write(json.dumps(rec) + "\n")
+    print(f"wrote {args.out}")
+
+
+if __name__ == "__main__":
+    main()
