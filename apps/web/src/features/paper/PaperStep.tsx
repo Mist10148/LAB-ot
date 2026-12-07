@@ -13,8 +13,8 @@ import { SetupRecognition } from './SetupRecognition'
 
 /**
  * Paper Mode inside the lesson player (P7-21): draw the current step's setup on the
- * printed sheet, scan it, name the apparatus (AI on request, or by hand) and check it
- * against this step's setup. It lives in the player, so the session, the step and the
+ * printed sheet or any plain page (P7-22), scan it, name the apparatus (AI on request,
+ * or by hand) and check it against this step's setup. It lives in the player, so the session, the step and the
  * progress stay as they are; the on-screen bench is always one tap away. Loaded only
  * when shown, since the scanner brings the marker detector.
  */
@@ -54,6 +54,7 @@ export function PaperStep({
 
       <section className="space-y-2">
         <h3 className="font-bold">{t('paper.step1')}</h3>
+        <p>{t('paper.paperChoice')}</p>
         {/* A new tab, so the lesson stays open on this step. */}
         <Link
           to={`/print?sheet=${PAPER_SHEET_PARAM}`}
@@ -69,7 +70,8 @@ export function PaperStep({
         <ul className="list-disc space-y-1 pl-5">
           <li>{t('paper.draw1')}</li>
           <li>{t('paper.draw2')}</li>
-          <li>{t('paper.draw3')}</li>
+          <li>{t('paper.drawSheet')}</li>
+          <li>{t('paper.draw4')}</li>
         </ul>
       </section>
       <section className="space-y-2">

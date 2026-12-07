@@ -195,6 +195,9 @@ describe('paper_setup request', () => {
     expect(p).toContain('Filipino')
     expect(p).toContain('Baso')
     expect(p).toContain('with or without a funnel')
+    // Printed sheet or plain paper (P7-22): the paper's own marks are not apparatus.
+    expect(p).toContain('or a plain paper page')
+    expect(p).toContain('notebook ruling')
     expect(p).not.toMatch(/circuit|bulb|battery/i)
   })
 })

@@ -1,9 +1,25 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Camera, CameraOff, CheckCircle2, ImageUp, RotateCcw, TriangleAlert } from 'lucide-react'
+import {
+  Camera,
+  CameraOff,
+  CheckCircle2,
+  Crop,
+  ImageUp,
+  RotateCcw,
+  TriangleAlert,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { grabFrame, useCamera } from '@/features/camera/useCamera'
-import { scanSheet, type PixelImage, type ScanResult } from './scan'
+import { detectPageEdges, type Quad } from './pageEdges'
+import { PageCorners } from './PageCorners'
+import {
+  scanPhoto,
+  straightenPage,
+  type PhotoScan,
+  type PixelImage,
+  type ScanSuccess,
+} from './scan'
 
 /** Longest side used for scanning; enough for 3 px/mm on A4 while staying quick on phones. */
 const MAX_SIDE = 1600
@@ -29,12 +45,29 @@ type Source = 'camera' | 'file'
 type View =
   | { kind: 'idle' }
   | { kind: 'checking'; source: Source }
-  | { kind: 'result'; source: Source; result: ScanResult }
+  | { kind: 'result'; source: Source; result: ScanSuccess; photo: PixelImage }
+  | {
+      kind: 'failed'
+      source: Source
+      failure: Extract<PhotoScan, { kind: 'failed' }>['failure']
+      photo: PixelImage
+    }
+  | {
+      kind: 'corners'
+      source: Source
+      photo: PixelImage
+      guess: Quad | null
+      why: 'uncertain' | 'not_found' | 'adjust' | 'manual'
+      /** A new outline, so the corner picker starts again from it. */
+      seq: number
+    }
   | { kind: 'imageError' }
 
 /**
- * Paper Mode scan (P7-03): photograph the printed grid with the rear camera, or pick a
- * photo, then find the four corner markers and straighten the page on the device.
+ * Paper Mode scan (P7-03, P7-22): photograph the page with the rear camera, or pick a
+ * photo. A printed setup sheet is found by its four corner markers (the reliable route);
+ * plain notebook or scratch paper by its edges, or by the four corners the students tap
+ * when the edges are unclear. The page is straightened on the device from that one photo.
  * The camera stops after each capture and whenever this view closes.
  */
 export function PaperScan({
@@ -61,16 +94,38 @@ export function PaperScan({
     }
   }, [])
 
-  function analyse(pixels: PixelImage, source: Source) {
+  const seq = useRef(0)
+
+  function analyse(photo: PixelImage, source: Source) {
     setView({ kind: 'checking', source })
     onScanned?.(null)
     // Let the "checking" message paint before the synchronous scan runs.
     setTimeout(() => {
       if (!alive.current) return
-      const result = scanSheet(pixels)
-      setView({ kind: 'result', source, result })
-      if (result.ok) onScanned?.(result.page)
+      const out = scanPhoto(photo)
+      if (out.kind === 'page') {
+        setView({ kind: 'result', source, result: out.result, photo })
+        onScanned?.(out.result.page)
+      } else if (out.kind === 'corners')
+        setView({
+          kind: 'corners',
+          source,
+          photo,
+          guess: out.guess,
+          why: out.guess ? 'uncertain' : 'not_found',
+          seq: ++seq.current,
+        })
+      else setView({ kind: 'failed', source, failure: out.failure, photo })
     }, 0)
+  }
+
+  /** Straighten from the corners the students marked; a problem keeps the picker open. */
+  function applyCorners(source: Source, photo: PixelImage, corners: Quad) {
+    const out = straightenPage(photo, corners, 'corners')
+    if (!out.ok) return out.problem
+    setView({ kind: 'result', source, result: out, photo })
+    onScanned?.(out.page)
+    return null
   }
 
   function capture() {
@@ -166,28 +221,80 @@ export function PaperScan({
       {view.kind === 'checking' && <p role="status">{t('paper.checking')}</p>}
       {view.kind === 'imageError' && <p role="alert">{t('paper.imageError')}</p>}
 
-      {view.kind === 'result' && view.result.ok && (
+      {view.kind === 'result' && (
         <ScanSuccessView
           result={view.result}
           onAgain={() => again(view.source)}
           againLabel={t(view.source === 'camera' ? 'paper.recapture' : 'paper.chooseAnother')}
+          onAdjust={
+            view.result.method === 'markers'
+              ? undefined
+              : () =>
+                  setView({
+                    kind: 'corners',
+                    source: view.source,
+                    photo: view.photo,
+                    guess: view.result.corners,
+                    why: 'adjust',
+                    seq: ++seq.current,
+                  })
+          }
         />
       )}
-      {view.kind === 'result' && !view.result.ok && (
+      {view.kind === 'corners' && (
+        <>
+          <PageCorners
+            key={view.seq}
+            photo={view.photo}
+            initial={view.guess}
+            why={view.why}
+            onApply={(corners) => applyCorners(view.source, view.photo, corners)}
+          />
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => again(view.source)}>
+              <RotateCcw className="size-4" aria-hidden />{' '}
+              {t(view.source === 'camera' ? 'paper.recapture' : 'paper.chooseAnother')}
+            </Button>
+            <Button variant="outline" onClick={onFallback}>
+              {t('paper.fallback')}
+            </Button>
+          </div>
+        </>
+      )}
+      {view.kind === 'failed' && (
         <div role="alert" className="space-y-3 rounded-2xl border-2 border-warn bg-surface-2 p-4">
           <p className="flex items-center gap-2 font-bold">
             <TriangleAlert className="size-5 shrink-0" aria-hidden /> {t('paper.failTitle')}
           </p>
           <p>
-            {t(`paper.fail_${view.result.reason}`, {
-              found: view.result.found.length,
-              missing: view.result.missing.map((c) => t(`paper.corner_${c}`)).join(', '),
-            })}
+            {view.failure.reason === 'photo_small'
+              ? t('paper.fail_photo_small')
+              : t(`paper.fail_${view.failure.reason}`, {
+                  found: view.failure.found.length,
+                  missing: view.failure.missing.map((c) => t(`paper.corner_${c}`)).join(', '),
+                })}
           </p>
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => again(view.source)}>
               <RotateCcw className="size-4" aria-hidden /> {t('paper.retry')}
             </Button>
+            {view.failure.reason !== 'photo_small' && (
+              <Button
+                variant="outline"
+                onClick={() =>
+                  setView({
+                    kind: 'corners',
+                    source: view.source,
+                    photo: view.photo,
+                    guess: detectPageEdges(view.photo)?.corners ?? null,
+                    why: 'manual',
+                    seq: ++seq.current,
+                  })
+                }
+              >
+                <Crop className="size-4" aria-hidden /> {t('paper.cornersManual')}
+              </Button>
+            )}
             <Button variant="outline" onClick={onFallback}>
               {t('paper.fallback')}
             </Button>
@@ -209,10 +316,13 @@ function ScanSuccessView({
   result,
   onAgain,
   againLabel,
+  onAdjust,
 }: {
-  result: Extract<ScanResult, { ok: true }>
+  result: ScanSuccess
   onAgain: () => void
   againLabel: string
+  /** Plain paper only: move the page corners on the same photo. */
+  onAdjust?: () => void
 }) {
   const { t } = useTranslation()
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
@@ -230,7 +340,14 @@ function ScanSuccessView({
   return (
     <div role="status" className="space-y-3 rounded-2xl border-2 border-ok bg-surface-2 p-4">
       <p className="flex items-center gap-2 font-bold">
-        <CheckCircle2 className="size-5 shrink-0 text-ok" aria-hidden /> {t('paper.okTitle')}
+        <CheckCircle2 className="size-5 shrink-0 text-ok" aria-hidden />{' '}
+        {t(
+          result.method === 'markers'
+            ? 'paper.okTitle'
+            : result.method === 'edges'
+              ? 'paper.okTitleEdges'
+              : 'paper.okTitleCorners',
+        )}
       </p>
       <p>{t('paper.okBody')}</p>
       <canvas
@@ -240,9 +357,16 @@ function ScanSuccessView({
         className="mx-auto block h-auto w-full max-w-sm rounded-lg border border-line bg-white"
       />
       <p className="text-sm text-ink-muted">{t('paper.okNext')}</p>
-      <Button variant="outline" onClick={onAgain}>
-        <RotateCcw className="size-4" aria-hidden /> {againLabel}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        {onAdjust && (
+          <Button variant="outline" onClick={onAdjust}>
+            <Crop className="size-4" aria-hidden /> {t('paper.cornersAdjust')}
+          </Button>
+        )}
+        <Button variant="outline" onClick={onAgain}>
+          <RotateCcw className="size-4" aria-hidden /> {againLabel}
+        </Button>
+      </div>
     </div>
   )
 }

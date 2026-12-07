@@ -1,8 +1,10 @@
 /**
- * Find the four corner markers of the Paper Mode sheet and straighten the page (P7-03).
+ * Find the four corner markers of the Paper Mode sheet and straighten the page (P7-03),
+ * or, on plain paper without markers, find the page edges or use the corners the students
+ * mark (P7-22, pageEdges.ts).
  *
- * Runs entirely on the device. The caller passes pixels in, gets pixels or a reason back,
- * and nothing is stored or sent.
+ * Runs entirely on the device, on one still photo. The caller passes pixels in, gets
+ * pixels or a reason back, and nothing is stored or sent.
  */
 import { createDetector } from '../markers/markers'
 import type { ArucoDetector, ArucoMarker } from '../../vendor/js-aruco2/aruco.js'
@@ -23,6 +25,14 @@ import {
   solveHomography,
   type Homography,
 } from '../markers/homography'
+import {
+  detectPageEdges,
+  orderCorners,
+  quadHomography,
+  quadProblem,
+  type Quad,
+  type QuadProblem,
+} from './pageEdges'
 
 /** RGBA pixels, compatible with the browser's ImageData. */
 export interface PixelImage {
@@ -39,15 +49,21 @@ export type ScanFailureReason =
   /** All four were seen, but they do not fit a flat, unmirrored page well enough. */
   | 'bad_geometry'
 
+/** How the page was found: printed markers, plain-page edges, or corners the students marked. */
+export type ScanMethod = 'markers' | 'edges' | 'corners'
+
 export interface ScanSuccess {
   ok: true
+  method: ScanMethod
+  /** The page's corners in the photo (TL, TR, BR, BL), px. */
+  corners: Quad
   /** The straightened page, PAPER_SHEET.page at `pxPerMm`. */
   page: PixelImage
   pxPerMm: number
   /** Page (mm) → photo (px). */
   homography: Homography
-  /** RMS distance between the 16 detected marker corners and the fitted page, in pixels. */
-  errorPx: number
+  /** Markers only: RMS distance between the 16 marker corners and the fitted page, px. */
+  errorPx?: number
 }
 
 export interface ScanFailure {
@@ -173,6 +189,16 @@ export function rectify(img: PixelImage, H: Homography, pxPerMm: number): PixelI
   return { width, height, data: out }
 }
 
+const pageOutline = (H: Homography): Quad => {
+  const { w, h } = PAPER_SHEET.page
+  return [
+    { x: 0, y: 0 },
+    { x: w, y: 0 },
+    { x: w, y: h },
+    { x: 0, y: h },
+  ].map((p) => project(H, p)) as Quad
+}
+
 /** Detect, validate and straighten. Never reports success without all four markers. */
 export function scanSheet(img: PixelImage, opts: ScanOptions = {}): ScanResult {
   const pxPerMm = opts.pxPerMm ?? 3
@@ -180,9 +206,60 @@ export function scanSheet(img: PixelImage, opts: ScanOptions = {}): ScanResult {
   if (!fit.ok) return fit
   return {
     ok: true,
+    method: 'markers',
+    corners: pageOutline(fit.homography),
     page: rectify(img, fit.homography, pxPerMm),
     pxPerMm,
     homography: fit.homography,
     errorPx: fit.errorPx,
   }
+}
+
+/**
+ * Straighten a plain page from its four corners in the photo (found or marked), or say
+ * why those corners cannot be a page. The corners may come in any order.
+ */
+export function straightenPage(
+  img: PixelImage,
+  points: readonly Point[],
+  method: Exclude<ScanMethod, 'markers'>,
+  opts: ScanOptions = {},
+): ScanSuccess | { ok: false; problem: QuadProblem } {
+  const problem = quadProblem(points, img)
+  if (problem) return { ok: false, problem }
+  const corners = orderCorners(points)
+  const H = quadHomography(corners)
+  if (!H) return { ok: false, problem: 'not_convex' }
+  const pxPerMm = opts.pxPerMm ?? 3
+  return { ok: true, method, corners, page: rectify(img, H, pxPerMm), pxPerMm, homography: H }
+}
+
+/** Shorter side a photo needs before it is worth scanning, px. */
+export const MIN_PHOTO_SIDE = 200
+
+/** What one photo gave: a straightened page, corners to check, or a reason it failed. */
+export type PhotoScan =
+  | { kind: 'page'; result: ScanSuccess }
+  /** No markers, and the page edges are unclear or missing: the students mark the corners. */
+  | { kind: 'corners'; guess: Quad | null }
+  | { kind: 'failed'; failure: ScanFailure | { ok: false; reason: 'photo_small' } }
+
+/**
+ * Scan a photo of either paper (P7-22). The printed sheet's markers come first and are the
+ * reliable route. A sheet with only some markers seen fails as before, so a covered marker
+ * is never silently replaced by a guess. With no markers at all the page is treated as plain
+ * paper: a clear outline is straightened at once; an unclear one is offered for checking.
+ */
+export function scanPhoto(img: PixelImage, opts: ScanOptions = {}): PhotoScan {
+  if (Math.min(img.width, img.height) < MIN_PHOTO_SIDE)
+    return { kind: 'failed', failure: { ok: false, reason: 'photo_small' } }
+  const sheet = scanSheet(img, opts)
+  if (sheet.ok) return { kind: 'page', result: sheet }
+  if (sheet.reason !== 'no_markers') return { kind: 'failed', failure: sheet }
+  const guess = detectPageEdges(img)
+  if (guess?.confident) {
+    const page = straightenPage(img, guess.corners, 'edges', opts)
+    if (page.ok) return { kind: 'page', result: page }
+  }
+  return { kind: 'corners', guess: guess?.corners ?? null }
 }
