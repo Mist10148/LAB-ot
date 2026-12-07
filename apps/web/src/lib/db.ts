@@ -3,6 +3,7 @@
  * queued in `outbox` for Supabase sync. Spec: docs/DATA-MODEL.md §6–7
  */
 import { Dexie, type EntityTable } from 'dexie'
+import { useAuth } from './auth'
 import type { Lesson, Mode } from '@/content/types'
 import type { LabEvent } from '@/features/assessment/events'
 import type { ScoreResult } from '@/features/assessment/scoring'
@@ -33,6 +34,11 @@ export interface SessionRecord {
   scoreSource?: 'client' | 'server' | 'teacher' | null
   /** True for generated demo sessions (teacher dashboard). */
   demo?: boolean
+  /**
+   * The learner account this session belongs to (P8-105): set while a learner is signed
+   * in, or when they save the phone's earlier progress. Not indexed (no Dexie version).
+   */
+  ownerId?: string | null
 }
 
 export interface OutboxItem {
@@ -48,6 +54,8 @@ export interface OutboxItem {
   nextAttemptAt?: number
   /** Session the row belongs to (indexed, so sync never scans the whole outbox). */
   sessionId?: string
+  /** The learner who queued it (P8-105): a learner's sync sends only its own rows. */
+  owner?: string | null
 }
 
 /** A lesson made or imported with the lesson builder (P7-16). Local to this device. */
@@ -99,8 +107,15 @@ db.version(4)
     await tx.table<OutboxItem>('deadletter').toCollection().modify(fill)
   })
 
+/** The signed-in learner, who owns what is saved now; null for groups and no account. */
+export function currentOwner(): string | null {
+  const { role, userId } = useAuth.getState()
+  return role === 'learner' ? userId : null
+}
+
 /** Save an event locally and queue it for sync, atomically. */
 export async function recordEvent(event: LabEvent): Promise<void> {
+  const owner = currentOwner()
   await db.transaction('rw', db.events, db.outbox, async () => {
     await db.events.put(event)
     await db.outbox.put({
@@ -111,12 +126,16 @@ export async function recordEvent(event: LabEvent): Promise<void> {
       createdAt: Date.now(),
       attempts: 0,
       rev: 1,
+      owner,
     })
   })
 }
 
 /** Save (upsert) a session locally and queue it for sync. */
 export async function saveSession(session: SessionRecord): Promise<void> {
+  // A session started or continued while a learner is signed in is theirs.
+  const owner = currentOwner()
+  if (owner && !session.ownerId) session = { ...session, ownerId: owner }
   await db.transaction('rw', db.sessions, db.outbox, async () => {
     await db.sessions.put(session)
     const id = `session:${session.id}`
@@ -130,6 +149,7 @@ export async function saveSession(session: SessionRecord): Promise<void> {
       createdAt: prev?.createdAt ?? Date.now(),
       attempts: 0,
       rev: (prev?.rev ?? 0) + 1,
+      owner: session.ownerId ?? null,
     })
   })
 }
