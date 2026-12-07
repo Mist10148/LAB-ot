@@ -22,6 +22,17 @@ describe('planck 2D physics (P8-52)', () => {
     }
   })
 
+  it('moves a leaning full cup’s centre of mass with its liquid, never a sleeping one (P8-83)', () => {
+    const b = bench(250, 20)
+    // Settled and asleep: stepping on changes nothing.
+    const asleep = b.leanUpdates
+    settle(b, 120)
+    expect(b.leanUpdates).toBe(asleep)
+    // A nudge rocks it: its liquid runs to the low side, degree by degree.
+    sweep(b, -170, -60, 300)
+    expect(b.leanUpdates).toBeGreaterThan(asleep)
+  })
+
   it('a light nudge rocks a full cup, which stays up', () => {
     const b = bench(250, 20)
     const ev = sweep(b, -170, -60, 300)

@@ -31,6 +31,17 @@ describe('Rapier 3D physics (P8-54)', () => {
     }
   })
 
+  it('moves a leaning full cup’s centre of mass with its liquid, never a sleeping one (P8-83)', async () => {
+    const b = await track(bench(250, 20))
+    // Settled and asleep: stepping on changes nothing.
+    const asleep = b.leanUpdates
+    settle(b, 120)
+    expect(b.leanUpdates).toBe(asleep)
+    // A nudge rocks it: its liquid runs to the low side, degree by degree.
+    sweep(b, -170, -60, 300)
+    expect(b.leanUpdates).toBeGreaterThan(asleep)
+  })
+
   it('a light nudge rocks a full cup, which stays up', async () => {
     const b = await track(bench(250, 20))
     const ev = sweep(b, -170, -60, 300)
