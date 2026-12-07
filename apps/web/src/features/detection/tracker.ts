@@ -187,9 +187,9 @@ export class Tracker {
           t.visible = false
           t.panAtSeen = { ...this.pan }
         }
-        // An item only the lab model has named can't be seen on a frame it did not run on
-        // (every 3rd frame on a slower phone): that frame is no miss (B-167).
-        if (labRan || !labOnly(t)) this.push(t, false)
+        // An item the lab model has named may be one only it can see, and it did not run on
+        // this frame (every 3rd frame on a slower phone): that frame is no miss (B-167).
+        if (labRan || !namedByLab(t)) this.push(t, false)
       }
     }
     const edge = frame ? EDGE_SHARE * Math.max(frame.width, frame.height) : -1
@@ -313,11 +313,8 @@ export class Tracker {
   }
 }
 
-/** Every name this track was given came from the lab model. */
-const labOnly = (t: Track) => {
-  const labels = Object.keys(t.votes)
-  return labels.length > 0 && labels.every((l) => l.startsWith('lab_'))
-}
+/** The lab model has named this track at least once. */
+const namedByLab = (t: Track) => Object.keys(t.votes).some((l) => l.startsWith('lab_'))
 
 function count(tracks: readonly Track[]): Map<string, number> {
   const out = new Map<string, number>()
