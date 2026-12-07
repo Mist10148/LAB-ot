@@ -8,6 +8,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import vercel from '../../vercel.json' with { type: 'json' }
+import { flagDefines } from './src/lib/flagDefaults.ts'
 
 /**
  * The production security headers (CSP, Permissions-Policy, …) from vercel.json, so
@@ -53,23 +54,16 @@ const dropBundledOrtWasm = (): Plugin => ({
 })
 
 /**
- * Feature flags reach the code as `'true'` or `'false'` (B-157): `src/lib/flags.ts` reads
- * `1`, `yes`, `on` or `TRUE` as on, and this keeps the raw compares that drop a flagged
- * page's chunk at build time (router.tsx) in step with it.
+ * Feature flags reach the code as `'true'` or `'false'` (B-157), for every flag in
+ * `src/lib/flagDefaults.ts` whether it is set or not (B-168): an unset flag gets its
+ * default, so the raw compares that drop a flagged page's chunk at build time
+ * (router.tsx) agree with `src/lib/flags.ts`.
  */
 const normalizeFeatureFlags = (): Plugin => ({
   name: 'normalize-feature-flags',
   config(config, { mode }) {
     const env = loadEnv(mode, config.envDir || process.cwd(), 'VITE_FEATURE_')
-    const define: Record<string, string> = {}
-    for (const [key, raw] of Object.entries(env)) {
-      const v = raw.trim().toLowerCase()
-      if (!v) continue
-      define[`import.meta.env.${key}`] = JSON.stringify(
-        String(v === 'true' || v === '1' || v === 'yes' || v === 'on'),
-      )
-    }
-    return { define }
+    return { define: flagDefines(env) }
   },
 })
 
