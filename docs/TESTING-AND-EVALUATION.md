@@ -147,6 +147,57 @@ In this small test, the second model added approximately 170–180 ms per proces
 
 **AR and live camera follow-up:** The TECNO KJ8 reported support for `immersive-ar`, but requesting the hit-test session returned `NotSupportedError`; Google Play Services for AR was not installed. This does not establish the precise cause or prove that installing it will make the device compatible. A camera-backed 3D fallback was added: it overlays the 3D bench on a live camera stream but does not track or anchor it to a real surface. On the physical phone, the user confirmed seeing the live camera behind the setup; the video track was live and used the native camera API. If a tracked AR session cannot start, the app now switches to the camera overlay and explains the change. The earlier still picture was a simulated camera left in a test tab; a clean tab restored the real camera. Automated phone-profile tests cover the fallback stream and stopping its tracks, plus the automatic fallback on AR failure. True surface-tracked WebXR placement still needs testing on a compatible device with AR services installed.
 
+### 2.2 Scan accuracy before and after the tracker — 7 December 2026 (P8-96 to P8-98)
+
+The scan pipeline was rebuilt ([scan accuracy plan](plans/scan-accuracy.md)): per-class thresholds, cross-model fusion, and a tracker that counts each item once. These numbers compare the old and new pipelines on the **same detector outputs**. The two shipped ONNX models were run once per image or frame by `ml/eval_dump.py`, and `apps/web/scripts/eval-scan.ts` replays those boxes through the app's own TypeScript code, before and after.
+
+**These are dataset numbers, not classroom results** ([DATASET-STARTER](../ml/DATASET-STARTER.md)).
+- No photo was taken in a Philippine classroom.
+- The lab model was fine-tuned on this dataset's training split, and its test split is used here (deduplicated against training, `ml/DATASET-STARTER.md`), so the Full Kit figures are an upper bound.
+- Tiles are not replayed (they need the model on crops).
+- Our own classroom set ([protocol](../ml/CLASSROOM-PHOTO-PROTOCOL.md)) replaces these sets once it exists.
+
+How each set was run:
+- **Stills:** each image is shown for 9 frames, a phone held still for about 2–3 s.
+- **Pan videos:** each is played frame by frame. The old pipeline's scan count was its highest count in any frame, as the Finder kept it.
+- **Lab model:** in Full Kit it runs on every frame, as on a capable phone; elsewhere on every 3rd frame.
+- **Count accuracy** is the share of images or videos whose count is exactly right for every class.
+
+| Set | Items | Count exactly right, before → after | Items missed, before → after | Items counted too many, before → after | Precision before → after | Recall before → after |
+|---|---|---|---|---|---|---|
+| **Full Kit stills**: ChemEq25 test split, 25 lab classes, counted by lab label | 459 images | 96.7% → 96.7% | 13 → 13 | 15 → 15 | 97.6% → 97.6% | 97.9% → 97.9% |
+| **Full Kit pans**: synthetic pans across 3–6 lab items and back | 12 videos | **25.0% → 66.7%** | **16 → 7** | 2 → 2 | – | – |
+| **Improvised stills**: COCO val2017 household subset, counted by material | 200 images | 11.0% → 11.0% | 918 → 919 | 19 → 18 | 81.7% → **83.3%** | 12.6% → 12.7% |
+| **Improvised pans**: synthetic pans across 3–6 household items and back | 12 videos | 0% → 0% | **24 → 19** | 6 → 7 | – | – |
+
+What this shows:
+- **Panning is where the tracker matters.** Counting tracked items instead of the most seen in one frame halves the items missed in Full Kit pans and lifts exact counts from 3 videos in 12 to 8 in 12.
+- **Stills are almost unchanged, as expected.** One still photo has nothing to track; fusion and the per-class thresholds only remove a few household false positives.
+- **Household recall is low for both pipelines (13%), and the detector is the cause.** COCO val2017 images are busy scenes full of small, partly hidden cups and bottles, which a 320 px nano model misses. No counting rule fixes misses. A larger input, the tiles (not replayed here) or the v1 model are the next steps.
+- **Per class.** Full Kit precision is 90–100% and recall 88–100% for every one of the 25 classes. Household precision is 86–92% for bottle, bowl and clear containers, with recall from 2% (spoon) to 33% (scissors).
+
+**Thresholds were tuned on these sets** (`eval-scan.ts --thresholds=…`). `minScore` changes made no difference, because confirming needs `confirmScore`:
+
+| `confirmScore` | Full Kit stills: exact, FP | Improvised stills: precision, recall | Full Kit pans: exact |
+|---|---|---|---|
+| 0.40 | 96.1%, 21 | 77.2%, 15.0% | 66.7% |
+| 0.45 | 96.5%, 18 | 80.4%, 13.9% | 66.7% |
+| **0.50 (kept)** | **96.7%, 17** | **83.3%, 12.7%** | **66.7%** |
+| 0.55 for look-alikes | 96.7%, 16 | 82.6%, 11.6% | 66.7% |
+
+The e2e suite also pans a fake camera across three held-out beakers and back for 10 s (`scan-multi.e2e.ts`). The Finder counts 3, on all three viewports. The old pipeline counted 2 of these in Full Kit when replayed.
+
+**Frame time on two emulated Android phones** (`e2e-visual/scan-perf.visual.ts`, Pixel 7 profile, desktop machine with WASM, this machine only):
+
+| Profile | Detector time per frame (displayed, median) | Page frame gap, p95 | Page frames per second |
+|---|---|---|---|
+| Mid-range: 4 cores, 4 GB, CPU slowed 4× | 130 ms | 167 ms | 36 |
+| Low-end: 2 cores, 2 GB, CPU slowed 6× | 140 ms | 350 ms | 25 |
+
+Both profiles use the low or mid tier: no tiles, and the lab model on every 3rd frame. Chrome's CPU throttling slows the page's main thread, but probably not the detector's worker, so the detector times are this desktop's. The page's frame gaps are the meaningful figure: the page stays usable while the detector runs. The real-phone figures remain §2.1's (250 ms household model; 413 ms on a frame that runs both models on the TECNO KJ8).
+
+**Still to do:** run the same harness on our own classroom photos and pans, collected by the protocol, on a low-end and a mid-range phone (P8-01).
+
 ## 3. Computer vision evaluation
 
 ### 3.1 Protocol
