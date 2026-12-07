@@ -2,7 +2,10 @@ import { useEffect } from 'react'
 import type { Locale } from '@/content/types'
 import { SafetyCheckCard } from '@/features/finder/SafetyCheckCard'
 import { InventoryCard, ScanControls } from '@/features/finder/ScanPanel'
+import type { ScanContext } from '@/features/detection/scanContext'
 import { useInventoryScan } from '@/features/finder/useInventoryScan'
+
+const SANDBOX: ScanContext = { mode: 'sandbox' }
 
 /**
  * Scanning the table in the Real-lab and Mixed sandboxes (P8-69, P8-70): the Finder's own
@@ -18,7 +21,7 @@ export function TableScan({
   title: string
   onHave: (ids: ReadonlySet<string>) => void
 }) {
-  const scan = useInventoryScan()
+  const scan = useInventoryScan(SANDBOX)
   useEffect(() => onHave(scan.have), [scan.have, onHave])
   return (
     <div className="space-y-4">
