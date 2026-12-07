@@ -54,19 +54,9 @@ const DetectionCorrectionsPage = lazy(
 const BuilderPage = lazy(
   lazyRetry(() => import('@/pages/BuilderPage').then((m) => ({ default: m.BuilderPage }))),
 )
-// Compared with the raw env value so the bundler drops the import (and Paper Mode's
-// chunks never reach the service worker's precache) when the flag is off (B-119).
-const PaperModePage =
-  import.meta.env.VITE_FEATURE_PAPER_MODE === 'true'
-    ? lazy(
-        lazyRetry(() =>
-          import('@/pages/PaperModePage').then((m) => ({ default: m.PaperModePage })),
-        ),
-      )
-    : () => null
 // Sandbox mode (P8-63–79, on by default since P8-114): compared with the raw env value like
-// Paper Mode (the build plugin always defines it, B-168), so its pages,
-// shelf data and matcher are dropped from the build while the flag is off.
+// Paper Mode's panel in PlayerPage (the build plugin always defines it, B-168), so its
+// pages, shelf data and matcher are dropped from the build while the flag is off.
 const SANDBOX_ON = import.meta.env.VITE_FEATURE_SANDBOX === 'true'
 const SandboxStartPage = SANDBOX_ON
   ? lazy(
@@ -103,6 +93,12 @@ function LegacyPaperRedirect() {
   return <Navigate to={legacyPaperRedirect(lessonId)} replace />
 }
 
+/** The old in-session Paper Mode page: Paper Mode now lives in the lesson's steps (P7-21). */
+function PaperSessionRedirect() {
+  const { sessionId = '' } = useParams()
+  return <Navigate to={`/play/${sessionId}`} replace />
+}
+
 const page = (node: ReactNode) => (
   <Suspense fallback={<p className="p-4 text-ink-soft">…</p>}>{node}</Suspense>
 )
@@ -120,9 +116,10 @@ export const router = createBrowserRouter([
       { path: 'lessons/:lessonId/kit', element: <KitGuidePage /> },
       ...(flags.paperMode
         ? [
-            // Old lesson-level link: now the Virtual lesson choice with Paper picked (P5-14).
+            // Old links: the lesson with Virtual picked (P5-14), and the same session's
+            // player, where Paper Mode is offered at the steps that support it (P7-21).
             { path: 'lessons/:lessonId/paper', element: <LegacyPaperRedirect /> },
-            { path: 'play/:sessionId/paper', element: page(<PaperModePage />) },
+            { path: 'play/:sessionId/paper', element: <PaperSessionRedirect /> },
           ]
         : []),
       { path: 'play/:sessionId', element: page(<PlayerPage />) },

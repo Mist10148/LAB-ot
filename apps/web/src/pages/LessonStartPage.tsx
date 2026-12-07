@@ -10,7 +10,7 @@ import { PageHeader } from '@/components/ui/page'
 import { catalog, getLesson, materialById, tr, useLessonsVersion } from '@/content'
 import type { Mode } from '@/content/types'
 import { createSession } from '@/features/lesson/session'
-import { availableModes, lessonHasBench } from '@/features/lesson/modes'
+import { availableModes } from '@/features/lesson/modes'
 import {
   lessonSafety,
   needsAdultCheck,
@@ -22,8 +22,7 @@ import {
 import { useAssignment } from '@/features/classroom/store'
 import { useAuth } from '@/lib/auth'
 import { useCapabilities } from '@/lib/capabilities'
-import { paperEligible, paperPath } from '@/features/paper/lessons'
-import { VirtualPathChoice } from '@/features/paper/PaperEntry'
+import { paperEligible } from '@/features/paper/lessons'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 
@@ -48,13 +47,12 @@ export function LessonStartPage() {
   const assignment = useAssignment(lesson?.id)
   const classId = useAuth((s) => s.classId)
   const fromFinder = params.get('tier')
-  // `?paper=1` comes from old Paper Mode links (`/lessons/:id/paper`, P5-14).
+  // `?paper=1` comes from old Paper Mode links (`/lessons/:id/paper`, P5-14) and picks Virtual.
   const paperParam = params.get('paper') === '1'
   const invite = params.get('shared') === 'join' && lessonId === 'red-cabbage-ph'
   const [picked, setPicked] = useState<Mode | null>(
     fromFinder === 'virtual' || paperParam || invite ? 'virtual' : null,
   )
-  const [paper, setPaper] = useState(paperParam)
   const [busy, setBusy] = useState(false)
   const [startError, setStartError] = useState(false)
   const [adult, setAdult] = useState<AdultAnswer | null>(() => savedAdultAnswer(lessonId))
@@ -73,10 +71,10 @@ export function LessonStartPage() {
   const mode: Mode = picked && modes.includes(picked) ? picked : preferred
   const setMode = setPicked
   // Paper Mode is a Virtual pathway, only for lessons that support it and only when the
-  // flag and the teacher's assignment allow Virtual (P5-14).
+  // flag and the teacher's assignment allow Virtual (P5-14). It is offered at the steps
+  // whose setup can be drawn, inside the lesson (P7-21), so here it is only mentioned.
   const paperOk =
     modes.includes('virtual') && paperEligible(lesson, { allowed: assignment?.allowedModes })
-  const withPaper = mode === 'virtual' && paperOk && paper
 
   async function start(sharedIntent?: 'host' | 'join') {
     if (!lesson) return
@@ -90,7 +88,7 @@ export function LessonStartPage() {
         assignmentId: assignment?.id ?? null,
       })
       navigate(
-        withPaper && !sharedIntent ? paperPath(s.id) : `/play/${s.id}`,
+        `/play/${s.id}`,
         sharedIntent
           ? {
               state: {
@@ -199,7 +197,9 @@ export function LessonStartPage() {
           })}
         </div>
         {mode === 'virtual' && paperOk && (
-          <VirtualPathChoice paper={paper} onChange={setPaper} hasBench={lessonHasBench(lesson)} />
+          <p className="rounded-2xl border border-line bg-surface-2 p-3 text-sm" data-paper-note>
+            {t('paper.startNote')}
+          </p>
         )}
         {askAdult && (
           <div

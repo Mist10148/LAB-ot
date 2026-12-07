@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { ComponentType } from 'react'
 import { lazyRetry } from '@/app/lazyRetry'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
@@ -39,8 +40,9 @@ import {
   withAcceptedSubstitutes,
 } from '@/features/lesson/substitutes'
 import { availableModes, lessonHasBench, showsBench, switchTargets } from '@/features/lesson/modes'
-import { paperEligible } from '@/features/paper/lessons'
-import { PaperEntry } from '@/features/paper/PaperEntry'
+import { paperStageAt } from '@/features/paper/lessons'
+import { PaperPathChoice } from '@/features/paper/PaperPathChoice'
+import { paperPassed, paperUse } from '@/features/paper/stepResult'
 import { virtualForMode } from '@/features/lesson/session'
 import { useCapabilities } from '@/lib/capabilities'
 import { cameraCanRuleOut, resolveMaterials } from '@/features/rules/engine'
@@ -79,6 +81,20 @@ const CircuitBuilder = lazy(
     import('@/features/circuits/CircuitBuilder').then((m) => ({ default: m.CircuitBuilder })),
   ),
 )
+
+// Paper Mode's scanner and setup check load only at a step that is drawn on paper (P7-21).
+// Compared with the raw env value so the bundler drops the chunk (and it never reaches the
+// service worker's precache) when the flag is off (B-119).
+const PaperStep: ComponentType<
+  Parameters<typeof import('@/features/paper/PaperStep').PaperStep>[0]
+> =
+  import.meta.env.VITE_FEATURE_PAPER_MODE === 'true'
+    ? lazy(
+        lazyRetry(() =>
+          import('@/features/paper/PaperStep').then((m) => ({ default: m.PaperStep })),
+        ),
+      )
+    : () => null
 
 const CAMERA_CHECKS: Check['type'][] = ['present', 'count', 'absent', 'color_in', 'color_changed']
 
@@ -416,7 +432,14 @@ export function PlayerPage() {
   // steps; both are Virtual mode only (P5-13).
   const circuitGoal = step.bench?.circuit
   const hasBench = lessonHasBench(lesson)
-  const showBench = showsBench(mode, step, P.steps, hasBench)
+  // Paper Mode (P7-21): at a supported setup step of a Virtual session the group draws the
+  // step's setup, or picks the on-screen bench instead. Every other step runs as before.
+  const paperStage = paperStageAt(lesson, step, {
+    mode,
+    allowed: assignment?.allowedModes,
+  })
+  const onPaper = !!paperStage && paperUse(progress, step.id) === 'paper'
+  const showBench = !onPaper && showsBench(mode, step, P.steps, hasBench)
   const needsCheck = step.checks.length > 0
 
   async function onCheck() {
@@ -546,7 +569,7 @@ export function PlayerPage() {
     (b) => b.label === progress.colors[compareRegion ?? '']?.label,
   )
 
-  const hasMedia = usesCamera || showBench
+  const hasMedia = usesCamera || showBench || onPaper
 
   const benchProps = {
     stepId: step.id,
@@ -641,9 +664,9 @@ export function PlayerPage() {
             onAck={actions.acknowledge}
           />
 
-          {/* Virtual: the optional Paper Mode pathway for lessons that support it (P5-14). */}
-          {isVirtual && paperEligible(lesson, { allowed: assignment?.allowedModes }) && (
-            <PaperEntry sessionId={session.id} />
+          {/* Virtual: draw this step's setup on paper, or use the on-screen bench (P7-21). */}
+          {paperStage && (
+            <PaperPathChoice use={paperUse(progress, step.id)} onChange={actions.setPaperUse} />
           )}
           {/* Virtual without a bench: the step's result stands in for the observation. */}
           {isVirtual && !hasBench && step.result?.text && (
@@ -727,6 +750,25 @@ export function PlayerPage() {
                   ) : null
                 })()}
               </>
+            )}
+
+            {onPaper && paperStage && (
+              <Suspense
+                fallback={
+                  <div className="grid aspect-[4/3] place-items-center rounded-3xl bg-surface-2 text-ink-soft">
+                    {t('paper.loading')}
+                  </div>
+                }
+              >
+                <PaperStep
+                  key={step.id}
+                  lesson={lesson}
+                  stepId={step.id}
+                  passed={paperPassed(progress, lesson.id, step.id)}
+                  onChecked={(passed) => actions.recordPaperCheck(paperStage, passed)}
+                  onUseBench={() => actions.setPaperUse('bench')}
+                />
+              </Suspense>
             )}
 
             {showBench && (

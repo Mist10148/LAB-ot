@@ -1,9 +1,10 @@
 /**
- * Paper Mode setup recognition client (P7-04).
+ * Paper Mode setup recognition client (P7-04, P7-23).
  *
  * Privacy: only called after the students tap "Send for AI analysis". It sends one
- * straightened sheet image (downscaled to at most 768 px, faces covered where the browser
- * can find them), the lesson id and the language. No names, group, class or session
+ * straightened page image (downscaled to at most 768 px, faces covered where the browser
+ * can find them), the lesson id, the id of the lesson step the session is on, and the
+ * language. No names, group, class or session
  * identifiers are in the request body; the sign-in token in the header is only used by
  * the server to check access and apply the rate limit. Nothing is stored here or on the
  * server, and the live camera stream is never sent.
@@ -11,8 +12,9 @@
 import { functionsUrl, getAccessToken } from '@/lib/supabase'
 import { fitWithin } from '@/features/ai/context'
 import {
-  PAPER_SETUPS,
-  validateSetup,
+  SETUP_LIMITS,
+  stepSpec,
+  validateStepSetup,
   type PaperSetup,
 } from '../../../../../supabase/functions/_shared/paper-setups.ts'
 import type { PaperSetupPayload } from '../../../../../supabase/functions/ai-teacher/paper-setup.ts'
@@ -27,6 +29,8 @@ export type RecognitionFailure =
   | 'provider'
   | 'invalid_output'
   | 'image'
+  /** The lesson step has no drawable setup (refused here or by the server). */
+  | 'unsupported_step'
 
 export class RecognitionError extends Error {
   readonly reason: RecognitionFailure
@@ -82,19 +86,35 @@ export async function encodePage(page: PixelImage): Promise<string> {
   return base64
 }
 
-/** Ask the server to name the apparatus; the reply is validated again here. */
+export interface Recognized {
+  /** The drawn setup, only the active step's apparatus, for the students to review. */
+  setup: PaperSetup
+  /** Drawn items that belong to other steps and were left out. */
+  ignored: number
+}
+
+/**
+ * Ask the server to name the apparatus for the lesson step the session is on; the reply is
+ * validated again here against that step. The result is only a draft for the students to
+ * review: it never passes the step by itself.
+ */
 export async function recognizeSetup(
-  args: { lessonId: string; language: PaperSetupPayload['language']; imageBase64: string },
+  args: {
+    lessonId: string
+    stepId: string
+    language: PaperSetupPayload['language']
+    imageBase64: string
+  },
   signal?: AbortSignal,
-): Promise<PaperSetup> {
-  const spec = PAPER_SETUPS[args.lessonId]
-  if (!spec) throw new RecognitionError('not_enabled')
+): Promise<Recognized> {
+  if (!stepSpec(args.lessonId, args.stepId)) throw new RecognitionError('unsupported_step')
   const url = functionsUrl('ai-teacher')
   if (!url) throw new RecognitionError('not_configured')
   if (!navigator.onLine) throw new RecognitionError('offline')
   const payload: PaperSetupPayload = {
     kind: 'paper_setup',
     lessonId: args.lessonId,
+    stepId: args.stepId,
     language: args.language,
     image: { mimeType: 'image/jpeg', base64: args.imageBase64 },
   }
@@ -129,11 +149,22 @@ export async function recognizeSetup(
   if (!res.ok) {
     const error = (body as { error?: unknown } | null)?.error
     throw new RecognitionError(
-      error === 'invalid_output' ? 'invalid_output' : 'provider',
+      error === 'invalid_output'
+        ? 'invalid_output'
+        : error === 'unsupported step'
+          ? 'unsupported_step'
+          : 'provider',
       String(res.status),
     )
   }
-  const checked = validateSetup((body as { setup?: unknown } | null)?.setup, spec)
+  const reply = (body ?? {}) as { setup?: unknown; ignored?: unknown }
+  const checked = validateStepSetup(reply.setup, args.lessonId, args.stepId)
   if (!checked.ok) throw new RecognitionError('invalid_output', checked.errors[0])
-  return checked.setup
+  const fromServer =
+    Number.isInteger(reply.ignored) &&
+    (reply.ignored as number) >= 0 &&
+    (reply.ignored as number) <= SETUP_LIMITS.apparatus
+      ? (reply.ignored as number)
+      : 0
+  return { setup: checked.setup, ignored: fromServer + checked.ignored }
 }

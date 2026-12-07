@@ -39,6 +39,7 @@ import {
   type PlayerProgress,
 } from './session'
 import type { BenchContents } from '@/features/rules/reactions'
+import { withPaperCheck, withPaperUse, type PaperUse } from '@/features/paper/stepResult'
 
 export interface CheckInputs {
   inventory: Inventory
@@ -372,6 +373,29 @@ export function usePlayer(sessionId: string) {
   /** Save what the virtual bench holds after a pour (P8-30). */
   const setBench = useCallback((bench: BenchContents) => update((p) => ({ ...p, bench })), [update])
 
+  /** Paper Mode (P7-21): draw this step's setup on paper, or use the on-screen bench. */
+  const setPaperUse = useCallback(
+    (use: PaperUse) => {
+      if (!step || sessionRef.current?.mode !== 'virtual') return
+      update((p) => withPaperUse(p, step.id, use))
+    },
+    [step, update],
+  )
+
+  /**
+   * Save the setup check of this step's drawing (P7-21). Only the step's own setup is
+   * accepted, and only in Virtual mode; a passed check ticks the step's self-reports.
+   */
+  const recordPaperCheck = useCallback(
+    (stage: string, passed: boolean): boolean => {
+      if (!lesson || !step || sessionRef.current?.mode !== 'virtual') return false
+      if (!withPaperCheck(progressRef.current, lesson, step, stage, passed)) return false
+      update((p) => withPaperCheck(p, lesson, step, stage, passed) ?? p)
+      return true
+    },
+    [lesson, step, update],
+  )
+
   const setColors = useCallback(
     (
       readings: Record<string, ColorState & { phRange?: string }>,
@@ -649,6 +673,8 @@ export function usePlayer(sessionId: string) {
       rejectDetection,
       applyVirtualResult,
       setBench,
+      setPaperUse,
+      recordPaperCheck,
       setColors,
       recordObservations,
       answerReflection,

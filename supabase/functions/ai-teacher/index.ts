@@ -30,10 +30,9 @@ import {
   isPaperSetup,
   PAPER_SETUP_MAX_TOKENS,
   type PaperSetupPayload,
-  specFor,
   validatePaperSetup,
 } from './paper-setup.ts'
-import { parseSetupReply, SETUP_LIMITS } from '../_shared/paper-setups.ts'
+import { parseStepReply, SETUP_LIMITS } from '../_shared/paper-setups.ts'
 import { normalizeLanguage, type LLMAdapter, type TutorPayload } from './types.ts'
 import {
   checkSoloQuota,
@@ -229,7 +228,7 @@ Deno.serve(async (req) => {
       try {
         for await (const chunk of adapter.stream({
           system: buildPaperSetupPrompt(ps),
-          messages: [{ role: 'user', text: 'Describe the setup drawn on this sheet as JSON.' }],
+          messages: [{ role: 'user', text: 'Describe the setup drawn on this page as JSON.' }],
           image: ps.image,
           maxOutputTokens: PAPER_SETUP_MAX_TOKENS,
           model,
@@ -256,12 +255,13 @@ Deno.serve(async (req) => {
           .update({ tokens_out: Math.round(text.length / 4) })
           .eq('id', slotId)
       }
-      const parsed = parseSetupReply(text, specFor(ps.lessonId))
+      // Only the active step's apparatus counts; other steps' items are left out (P7-23).
+      const parsed = parseStepReply(text, ps.lessonId, ps.stepId)
       if (!parsed.ok) {
         console.error('ai-teacher paper setup rejected:', parsed.errors.slice(0, 3).join('; '))
         return json(502, { error: 'invalid_output' })
       }
-      return json(200, { setup: parsed.setup })
+      return json(200, { setup: parsed.setup, ignored: parsed.ignored })
     }
 
     // ---- second opinion: one short JSON verdict, not streamed

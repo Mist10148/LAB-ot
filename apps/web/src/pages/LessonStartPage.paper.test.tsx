@@ -1,6 +1,6 @@
-// P5-14: with the Paper Mode flag on, Paper Mode is reached from the Virtual lesson
-// choice (not a lesson-level link), respects the teacher's assignment, and starts one
-// Virtual session that opens in Paper Mode.
+// P5-14, P7-21: with the Paper Mode flag on, the lesson page only mentions Paper Mode
+// under Virtual (it is offered at the steps whose setup can be drawn, inside the lesson),
+// respects the teacher's assignment, and always starts the lesson player.
 import 'fake-indexeddb/auto'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
@@ -22,7 +22,6 @@ function renderAt(path: string) {
     [
       { path: '/lessons/:lessonId', element: <LessonStartPage /> },
       { path: '/play/:sessionId', element: <p>Player</p> },
-      { path: '/play/:sessionId/paper', element: <p>Paper page</p> },
     ],
     { initialEntries: [path] },
   )
@@ -59,54 +58,45 @@ describe('LessonStartPage and Paper Mode', () => {
     expect(screen.queryByRole('button', { name: 'Host a room' })).toBeNull()
   })
 
-  it('has no lesson-level Paper Mode link; Paper appears only once Virtual is chosen', () => {
+  it('has no lesson-level Paper Mode link or choice; Virtual only mentions it', () => {
     renderAt('/lessons/separating-mixtures')
     expect(screen.queryByRole('link', { name: /Paper Mode/ })).toBeNull()
-    expect(screen.queryByRole('radiogroup', { name: /in Virtual mode/ })).toBeNull()
+    expect(screen.queryByText(/draw some setups on paper/)).toBeNull()
     fireEvent.click(screen.getByRole('radio', { name: /^Virtual/ }))
-    expect(screen.getByRole('radiogroup', { name: /in Virtual mode/ })).toBeInTheDocument()
+    expect(screen.getByText(/draw some setups on paper/)).toBeInTheDocument()
+    // The students never pick paper or a setup step here (P7-21).
+    expect(screen.queryByRole('radio', { name: /on paper/ })).toBeNull()
   })
 
-  it('starts one Virtual session and opens it in Paper Mode', async () => {
+  it('starts one Virtual session in the lesson player, never a separate Paper page', async () => {
     const router = renderAt('/lessons/separating-mixtures')
-    fireEvent.click(screen.getByRole('radio', { name: /^Virtual/ }))
-    fireEvent.click(screen.getByRole('radio', { name: /Draw the setup on paper/ }))
-    fireEvent.click(screen.getByRole('button', { name: 'Start' }))
-    expect(await screen.findByText('Paper page')).toBeInTheDocument()
-    const sessions = await db.sessions.toArray()
-    expect(sessions).toHaveLength(1)
-    expect(sessions[0].mode).toBe('virtual')
-    expect(router.state.location.pathname).toBe(`/play/${sessions[0].id}/paper`)
-  })
-
-  it('keeps the regular Virtual route: On screen starts the player', async () => {
-    renderAt('/lessons/separating-mixtures')
     fireEvent.click(screen.getByRole('radio', { name: /^Virtual/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Start' }))
     expect(await screen.findByText('Player')).toBeInTheDocument()
+    const sessions = await db.sessions.toArray()
+    expect(sessions).toHaveLength(1)
+    expect(sessions[0].mode).toBe('virtual')
+    expect(router.state.location.pathname).toBe(`/play/${sessions[0].id}`)
   })
 
-  it('an old Paper Mode link (?paper=1) arrives with Virtual and Paper picked', () => {
+  it('an old Paper Mode link (?paper=1) arrives with Virtual picked', () => {
     renderAt('/lessons/separating-mixtures?paper=1')
     expect(screen.getByRole('radio', { name: /^Virtual/ })).toHaveAttribute('aria-checked', 'true')
-    expect(screen.getByRole('radio', { name: /Draw the setup on paper/ })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    )
+    expect(screen.getByText(/draw some setups on paper/)).toBeInTheDocument()
   })
 
-  it('is not offered when the assignment does not allow Virtual', async () => {
+  it('is not mentioned when the assignment does not allow Virtual', async () => {
     useClassroom.setState({ assignments: [assignment(['improvised'])], classId: null })
     renderAt('/lessons/separating-mixtures?paper=1')
     expect(screen.queryByRole('radio', { name: /^Virtual/ })).toBeNull()
-    expect(screen.queryByRole('radio', { name: /Draw the setup on paper/ })).toBeNull()
+    expect(screen.queryByText(/draw some setups on paper/)).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Start' }))
     await waitFor(async () => expect(await db.sessions.count()).toBe(1))
     expect((await db.sessions.toArray())[0].mode).toBe('improvised')
     expect(await screen.findByText('Player')).toBeInTheDocument()
   })
 
-  it('is not offered for lessons without Paper Mode support', () => {
+  it('is not mentioned for lessons without Paper Mode support', () => {
     for (const id of ['red-cabbage-ph', 'simple-circuits']) {
       const { unmount } = render(
         <RouterProvider
@@ -122,7 +112,7 @@ describe('LessonStartPage and Paper Mode', () => {
         'aria-checked',
         'true',
       )
-      expect(screen.queryByRole('radio', { name: /Draw the setup on paper/ })).toBeNull()
+      expect(screen.queryByText(/draw some setups on paper/)).toBeNull()
       unmount()
     }
   })

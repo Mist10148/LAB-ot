@@ -1,6 +1,15 @@
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CheckCircle2, Info, Lightbulb, Pencil, Plus, Trash2, TriangleAlert } from 'lucide-react'
+import {
+  ArrowLeftRight,
+  CheckCircle2,
+  Info,
+  Lightbulb,
+  Pencil,
+  Plus,
+  Trash2,
+  TriangleAlert,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { tr } from '@/content'
 import type { Lesson, Locale } from '@/content/types'
@@ -23,35 +32,44 @@ import {
   needsReview,
   removeItem,
   removeRelation,
+  reverseFlow,
   setHolder,
   updateItem,
 } from './setupEdit'
-import { checkSetup, guessStage, setupPasses, type SetupCheck } from './setupCheck'
+import { checkSetup, type SetupResult } from './setupCheck'
 
 const field = 'w-full rounded-xl border border-line bg-surface px-2 py-1.5'
 
 /**
  * Editable labelled diagram of the recognized (or hand-entered) setup (P7-05). The
  * students fix names and positions, add missed items, remove mistakes and correct where
- * things sit and where liquid is poured, then confirm to run the setup check.
+ * things sit and where liquid is poured (or turn an arrow round), then confirm to run the
+ * setup check. Items the AI was unsure of must be reviewed first. The setup is always
+ * checked against the lesson step the session is on (P7-21, P7-24): the students never
+ * pick it, and only the deterministic check can pass it.
  */
 export function SetupEditor({
   lesson,
   spec,
+  stepId,
   initial,
   fromAi,
+  onChecked,
 }: {
   lesson: Lesson
   spec: PaperSetupSpec
+  /** The lesson step the session is on; `spec` is already narrowed to it. */
+  stepId: string
   initial: PaperSetup
   /** Filled in by AI (shows the "can make mistakes" note) or entered by hand. */
   fromAi: boolean
+  /** Called with each setup check of this drawing. */
+  onChecked?: (result: SetupResult) => void
 }) {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
   const [setup, setSetup] = useState(initial)
-  const [stage, setStage] = useState(() => guessStage(initial))
-  const [checks, setChecks] = useState<SetupCheck[] | null>(null)
+  const [result, setResult] = useState<SetupResult | null>(null)
   const [addType, setAddType] = useState(spec.apparatus[0]?.type ?? '')
   const [flowFrom, setFlowFrom] = useState('')
   const [flowTo, setFlowTo] = useState('')
@@ -64,7 +82,7 @@ export function SetupEditor({
     tr(lesson.stages.flatMap((s) => s.steps).find((s) => s.id === stepId)?.title, locale as Locale)
   const edit = (next: PaperSetup) => {
     setSetup(next)
-    setChecks(null)
+    setResult(null)
   }
 
   const review = needsReview(setup)
@@ -72,13 +90,13 @@ export function SetupEditor({
   const fromItems = setup.apparatus.filter((a) => spec.flowFrom.includes(a.type))
   const toItems = setup.apparatus.filter((a) => spec.flowTo.includes(a.type))
 
-  if (checks) {
+  if (result) {
     return (
-      <SetupResult
-        checks={checks}
-        stageTitle={stepTitle(spec.stages.find((s) => s.id === stage)?.step ?? '')}
+      <SetupResultView
+        result={result}
+        stepTitle={stepTitle(stepId)}
         noFlame={tr(lesson.safety.notes['no-flame']?.text, locale as Locale)}
-        onEdit={() => setChecks(null)}
+        onEdit={() => setResult(null)}
       />
     )
   }
@@ -235,6 +253,16 @@ export function SetupEditor({
                     </Button>
                   </>
                 )}
+                <Button
+                  variant="ghost"
+                  disabled={reverseFlow(setup, spec, i) === setup}
+                  onClick={() => edit(reverseFlow(setup, spec, i))}
+                >
+                  <ArrowLeftRight className="size-4" aria-hidden /> {t('paper.reverseFlow')}
+                  <span className="sr-only">
+                    : {t('paper.diagramFlow', { from: nameOf(r.from), to: nameOf(r.to) })}
+                  </span>
+                </Button>
                 <Button variant="ghost" onClick={() => edit(removeRelation(setup, i))}>
                   <Trash2 className="size-4" aria-hidden /> {t('paper.remove')}
                   <span className="sr-only">
@@ -311,27 +339,15 @@ export function SetupEditor({
         <span>{t('paper.heat')}</span>
       </label>
 
-      <fieldset className="space-y-2">
-        <legend className="font-semibold">{t('paper.stageQuestion')}</legend>
-        {spec.stages.map((s) => (
-          <label key={s.id} className="flex items-center gap-2">
-            <input
-              type="radio"
-              name={`${ids}-stage`}
-              className="size-4"
-              checked={stage === s.id}
-              onChange={() => setStage(s.id as typeof stage)}
-            />
-            <span>{stepTitle(s.step)}</span>
-          </label>
-        ))}
-      </fieldset>
-
       {review > 0 && <p role="status">{t('paper.reviewLeft')}</p>}
       {!valid && <p role="alert">{t('paper.invalid')}</p>}
       <Button
         disabled={review > 0 || !valid}
-        onClick={() => setChecks(checkSetup(lesson.id, stage, setup))}
+        onClick={() => {
+          const out = checkSetup(lesson.id, stepId, setup)
+          setResult(out)
+          onChecked?.(out)
+        }}
       >
         {t('paper.confirm')}
       </Button>
@@ -421,19 +437,27 @@ export function SetupDiagram({ setup }: { setup: PaperSetup }) {
   )
 }
 
-function SetupResult({
-  checks,
-  stageTitle,
+/**
+ * The check's outcome. A failed check lists only what to fix (then tips and reminders) and
+ * goes back to editing; it never shows the setup as correct.
+ */
+function SetupResultView({
+  result,
+  stepTitle,
   noFlame,
   onEdit,
 }: {
-  checks: SetupCheck[]
-  stageTitle: string
+  result: SetupResult
+  stepTitle: string
   noFlame: string
   onEdit: () => void
 }) {
   const { t } = useTranslation()
-  const ok = setupPasses(checks)
+  const ok = result.passed
+  const order = { fail: 0, pass: 1, tip: 2, info: 3 }
+  const checks = result.checks
+    .filter((c) => ok || c.status !== 'pass')
+    .sort((a, b) => order[a.status] - order[b.status])
   const icon = {
     pass: <CheckCircle2 className="size-5 shrink-0 text-ok" aria-hidden />,
     fail: <TriangleAlert className="size-5 shrink-0 text-warn" aria-hidden />,
@@ -441,9 +465,13 @@ function SetupResult({
     info: <Info className="size-5 shrink-0" aria-hidden />,
   }
   return (
-    <div role="status" className="space-y-3">
+    <div
+      role={ok ? 'status' : 'alert'}
+      className="space-y-3"
+      data-setup-result={ok ? 'pass' : 'fix'}
+    >
       <h3 className="text-base font-bold">
-        {t('paper.resultTitle')}: {stageTitle}
+        {t('paper.resultTitle')}: {stepTitle}
       </h3>
       <p className="font-semibold">{t(ok ? 'paper.resultOk' : 'paper.resultFix')}</p>
       <ul className="space-y-2">

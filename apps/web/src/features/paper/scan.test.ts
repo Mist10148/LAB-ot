@@ -48,6 +48,13 @@ describe('scanSheet with synthetic photos (P7-03)', () => {
     expect(result.page.width).toBe(630)
     expect(result.page.height).toBe(891)
     expect(result.errorPx).toBeLessThan(2)
+    // The printed sheet is found by its markers, and its outline is reported (P7-22).
+    expect(result.method).toBe('markers')
+    result.corners.forEach((p, i) => {
+      expect(Math.hypot(p.x - tilted.pageCorners[i].x, p.y - tilted.pageCorners[i].y)).toBeLessThan(
+        3,
+      )
+    })
     // Marker cells land where the sheet says they are: sample each cell centre.
     for (const c of CORNERS) {
       const cells = markerCells(PAPER_SHEET.markerIds[c])

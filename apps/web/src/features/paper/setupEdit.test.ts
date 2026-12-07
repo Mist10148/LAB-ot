@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   PAPER_SETUPS,
   SHEET_MM,
+  stepSpec,
   validateSetup,
 } from '../../../../../supabase/functions/_shared/paper-setups.ts'
 import {
@@ -17,10 +18,11 @@ import {
   needsReview,
   removeItem,
   removeRelation,
+  reverseFlow,
   setHolder,
   updateItem,
 } from './setupEdit'
-import { filterWithFunnel } from './setupFixtures'
+import { evaporateSetup, filterWithFunnel } from './setupFixtures'
 
 const spec = PAPER_SETUPS['separating-mixtures']
 
@@ -99,5 +101,26 @@ describe('diagram correction', () => {
     expect(needsReview(s)).toBe(1)
     s = confirmRelation(s, 2)
     expect(needsReview(s)).toBe(0)
+  })
+})
+
+describe('turning a pour arrow round (P7-24)', () => {
+  it('reverses a flow the step allows both ways, and marks it reviewed', () => {
+    const filter = stepSpec('separating-mixtures', 'do-filter')!
+    const s = filterWithFunnel()
+    s.relations[2] = { type: 'flow', from: 'C', to: 'A', unsure: true }
+    const out = reverseFlow(s, filter, 2)
+    expect(out.relations[2]).toEqual({ type: 'flow', from: 'A', to: 'C', unsure: false })
+  })
+
+  it('leaves the setup unchanged when the reversed pour is not allowed in the step', () => {
+    const evaporate = stepSpec('separating-mixtures', 'do-evaporate')!
+    const s = evaporateSetup()
+    // At the evaporating step liquid never flows out of the dish.
+    expect(reverseFlow(s, evaporate, 0)).toBe(s)
+    // Not a flow, or no such relation.
+    const f = filterWithFunnel()
+    expect(reverseFlow(f, stepSpec('separating-mixtures', 'do-filter')!, 0)).toBe(f)
+    expect(reverseFlow(f, stepSpec('separating-mixtures', 'do-filter')!, 9)).toBe(f)
   })
 })
