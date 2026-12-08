@@ -72,7 +72,7 @@ function ToastItem({ item }: { item: Toast }) {
   )
 }
 
-/** Mounted once, in the app layout, above the phone tab bar. */
+/** Mounted once, in the app layout, above the phone and tablet nav (the laptop nav is at the top). */
 export function Toaster() {
   const toasts = useToasts((s) => s.toasts)
   return (
@@ -80,7 +80,7 @@ export function Toaster() {
       role="status"
       aria-live="polite"
       data-testid="toaster"
-      className="no-print pointer-events-none fixed inset-x-3 bottom-24 z-40 mx-auto max-w-md md:bottom-6"
+      className="no-print pointer-events-none fixed inset-x-3 bottom-28 z-40 mx-auto max-w-md md:bottom-32 desk:bottom-6"
     >
       {toasts.length > 0 && (
         <ul className="flex flex-col gap-2">
