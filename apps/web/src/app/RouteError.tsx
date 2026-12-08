@@ -1,6 +1,7 @@
 import { isRouteErrorResponse, useRouteError } from 'react-router'
 import { RefreshCw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { Baso } from '@/components/mascot/Baso'
 import { NotFoundCard } from '@/components/NotFoundCard'
 import { Button, ButtonLink } from '@/components/ui/button'
 
@@ -15,6 +16,7 @@ export function RouteError() {
       role="alert"
       className="mx-auto flex max-w-md flex-col items-center gap-4 px-4 py-16 text-center"
     >
+      <Baso pose="notyet" className="w-28" />
       <h1 className="text-2xl font-extrabold">{t('errors.crashTitle')}</h1>
       <p className="text-ink-muted">{t('errors.crashBody')}</p>
       <div className="flex gap-2">
