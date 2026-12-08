@@ -522,7 +522,12 @@
     "interaction_direct": "Direct",
     "interaction_buttons": "Buttons only",
     "interaction_view": "View only",
-    "interactionHint": "Direct: drag bottles to pour and move the tray. Buttons only: pour with the buttons (best with a screen reader). View only: nothing moves (for demos)."
+    "interactionHint": "Direct: drag bottles to pour and move the tray. Buttons only: pour with the buttons (best with a screen reader). View only: nothing moves (for demos).",
+    "tray": "Tray",
+    "tray_auto": "Auto",
+    "tray_virtual": "Virtual tray",
+    "tray_none": "No tray",
+    "trayHint": "No tray: over the camera the glassware stands on your real table or tray at real size; without a camera it stands on a plain table top. Auto shows the tray except on the printed mat."
   },
   "account": {
     "title": "Account",

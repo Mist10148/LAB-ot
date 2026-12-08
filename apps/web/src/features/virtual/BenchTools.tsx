@@ -1,13 +1,14 @@
 /**
  * The bench toolbar above the stage (P8-164, docs/plans/bench-ux-research.md D2): the
- * 2D/3D switch and the camera stay in view; how the bench is controlled (and, from
- * P8-173, its tray) sit behind one "Bench tools" button, in a sheet. This keeps the stage
+ * 2D/3D switch and the camera stay in view; how the bench is controlled and its tray
+ * (P8-173) sit behind one "Bench tools" button, in a sheet. This keeps the stage
  * and the pour controls together on a phone (PhET's play area and control area).
  */
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Camera, CameraOff, SlidersHorizontal } from 'lucide-react'
 import { InteractionPicker } from '@/components/InteractionPicker'
+import { TrayPicker } from '@/components/TrayPicker'
 import { Button } from '@/components/ui/button'
 import { Segmented } from '@/components/ui/segmented'
 import { Sheet } from '@/components/ui/sheet'
@@ -77,6 +78,11 @@ export function BenchToolbar({
             <h3 className="text-sm font-bold text-ink-soft">{t('player.benchToolsControl')}</h3>
             <InteractionPicker />
             <p className="text-sm text-ink-muted">{t('player.benchToolsControlHint')}</p>
+          </section>
+          <section className="space-y-2">
+            <h3 className="text-sm font-bold text-ink-soft">{t('settings.tray')}</h3>
+            <TrayPicker />
+            <p className="text-sm text-ink-muted">{t('settings.trayHint')}</p>
           </section>
           {extraTools}
         </div>

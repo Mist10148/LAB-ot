@@ -522,7 +522,12 @@
     "interaction_direct": "Direkta",
     "interaction_buttons": "Mga button lang",
     "interaction_view": "Tingin lang",
-    "interactionHint": "Direkta: hilahin ang bote para ibuhos at ilipat ang tray. Mga button lang: ibuhos gamit ang mga button (pinakamainam kasama ang screen reader). Tingin lang: walang gumagalaw (para sa demo)."
+    "interactionHint": "Direkta: hilahin ang bote para ibuhos at ilipat ang tray. Mga button lang: ibuhos gamit ang mga button (pinakamainam kasama ang screen reader). Tingin lang: walang gumagalaw (para sa demo).",
+    "tray": "Tray",
+    "tray_auto": "Auto",
+    "tray_virtual": "Virtual na tray",
+    "tray_none": "Walang tray",
+    "trayHint": "Walang tray: sa camera, nakatayo ang mga gamit sa totoong mesa o tray ninyo sa tunay na laki; kung walang camera, sa simpleng mesa. Auto: may tray maliban sa naka-print na mat."
   },
   "account": {
     "title": "Account",

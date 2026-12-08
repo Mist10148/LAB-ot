@@ -26,7 +26,9 @@ describe('BenchToolbar (P8-164)', () => {
     const sheet = screen.getByRole('dialog', { name: 'Bench tools' })
     fireEvent.click(within(sheet).getByRole('button', { name: 'Buttons only' }))
     expect(useSettings.getState().arInteraction).toBe('buttons')
-    useSettings.getState().update({ arInteraction: 'direct' })
+    fireEvent.click(within(sheet).getByRole('button', { name: 'No tray' }))
+    expect(useSettings.getState().benchTray).toBe('none')
+    useSettings.getState().update({ arInteraction: 'direct', benchTray: 'auto' })
   })
 
   it('offers no view switch where 3D cannot run and no camera without one', () => {
