@@ -1,5 +1,5 @@
 {
-  "$comment": "Properties of magnets lesson: magnetic vs non-magnetic materials, magnetic force through materials, and poles. Coins and metal spoons are deliberately 'test and see': current Philippine coins (New Generation Currency) are nickel-plated steel and are attracted, older brass coins are not, and stainless steel spoons vary. FIL text is a first draft for native-speaker review.",
+  "$comment": "Properties of magnets lesson: magnetic vs non-magnetic materials, magnetic force through materials, and poles. Coins and metal spoons are deliberately 'test and see': most Philippine coins made since 2017 (New Generation) are nickel-plated steel and are attracted; many older coins, like the old 5-piso and 10-piso, are brass or copper-nickel and are not, but some older coins also have steel inside; stainless steel spoons vary. FIL text is a first draft for native-speaker review.",
   "id": "magnet-properties",
   "version": 1,
   "title": { "en": "What Do Magnets Attract?", "fil": "Ano ang Hinihila ng Magnet?" },
@@ -144,7 +144,7 @@
             { "id": "spoon-still-present", "type": "present", "material": "spoon", "fail": { "en": "Keep the spoon where the camera can see it.", "fil": "Panatilihing kita ng camera ang kutsara." } },
             { "id": "sorted", "type": "self_report", "question": { "en": "We tested every object and put it in the \"attracted\" or \"not attracted\" group.", "fil": "Sinubukan namin ang bawat bagay at inilagay sa grupong \"hinihila\" o \"hindi hinihila\"." }, "fail": { "en": "Test each object with the magnet, then sort it.", "fil": "Subukan ang bawat bagay gamit ang magnet, saka ibukod." } }
           ],
-          "result": { "text": { "en": "Paper clips are attracted (they are steel). The plastic spoon and the pencil are not attracted. Aluminium foil is a metal but is not attracted. Newer Philippine coins are usually attracted because they are steel plated with nickel; older brass coins are not. A metal spoon may or may not be attracted, depending on the kind of steel.", "fil": "Hinihila ang paper clip (asero ito). Hindi hinihila ang plastik na kutsara at lapis. Metal ang aluminum foil pero hindi ito hinihila. Kadalasang hinihila ang mga bagong barya ng Pilipinas dahil asero ang mga ito na binalutan ng nickel; hindi hinihila ang lumang barya na brass. Ang kutsarang metal ay puwedeng hilahin o hindi, depende sa uri ng asero." } },
+          "result": { "text": { "en": "Paper clips are attracted (they are steel). The plastic spoon and the pencil are not attracted. Aluminium foil is a metal but is not attracted. Most Philippine coins made since 2017 (New Generation) are nickel-plated steel, so they are attracted. Many older coins, like the old 5-piso and 10-piso, are brass or copper-nickel and are not, but some older coins also have steel inside. Test each coin. A metal spoon may or may not be attracted, depending on the kind of steel.", "fil": "Hinihila ang paper clip (asero ito). Hindi hinihila ang plastik na kutsara at lapis. Metal ang aluminum foil pero hindi ito hinihila. Karamihan sa mga barya ng Pilipinas mula 2017 (New Generation) ay asero na binalutan ng nickel, kaya hinihila ang mga ito. Maraming lumang barya, gaya ng lumang 5-piso at 10-piso, ay brass o copper-nickel at hindi hinihila, pero may lumang barya rin na may asero sa loob. Subukan ang bawat barya. Ang kutsarang metal ay puwedeng hilahin o hindi, depende sa uri ng asero.", "_review": true } },
           "offlineHints": {
             "sorted": {
               "en": ["Did you test each object by itself, holding the magnet very close?", "If an object moves toward the magnet or sticks to it, it is attracted. If nothing happens, it is not attracted."],
@@ -173,7 +173,7 @@
         {
           "id": "do-poles",
           "title": { "en": "Find the strongest parts", "fil": "Hanapin ang pinakamalakas na bahagi" },
-          "instruction": { "en": "Touch one end of the magnet to the pile of paper clips and lift it. Count the clips. Do the same with the other end, then with the middle. (On a round magnet, test the flat faces and the edge.)", "fil": "Idikit ang isang dulo ng magnet sa tumpok ng paper clip at iangat. Bilangin ang mga clip. Gawin din sa kabilang dulo, saka sa gitna. (Sa bilog na magnet, subukan ang patag na mukha at ang gilid.)" },
+          "instruction": { "en": "Touch one end of the magnet to the pile of paper clips and lift it. Count the clips. Do the same with the other end, then with the middle. (On a round magnet, test the flat faces and the edge.) (A flat fridge magnet does not work well for this test; use a bar or round magnet.)", "fil": "Idikit ang isang dulo ng magnet sa tumpok ng paper clip at iangat. Bilangin ang mga clip. Gawin din sa kabilang dulo, saka sa gitna. (Sa bilog na magnet, subukan ang patag na mukha at ang gilid.) (Hindi angkop ang patag na ref magnet dito; gumamit ng bar o bilog na magnet.)", "_review": true },
           "materials": ["magnet", "clips"],
           "safetyNotes": ["pinch"],
           "compareWith": "pred-poles",
@@ -221,7 +221,7 @@
   "aiTeacher": {
     "defaultHintLevel": "balanced",
     "allowVoice": true,
-    "topicSummary": "Guided investigation of magnet properties: sorting objects into magnetic and non-magnetic, testing whether magnetic force acts through paper or cloth and at a distance, and finding that the poles are the strongest parts. Coins and metal spoons must be tested: newer Philippine coins are nickel-plated steel and are attracted, older brass coins are not, and stainless steel spoons vary.",
+    "topicSummary": "Guided investigation of magnet properties: sorting objects into magnetic and non-magnetic, testing whether magnetic force acts through paper or cloth and at a distance, and finding that the poles are the strongest parts. Coins and metal spoons must be tested: most Philippine coins made since 2017 (New Generation) are nickel-plated steel and are attracted; many older coins, like the old 5-piso and 10-piso, are brass or copper-nickel and are not, but some older coins also have steel inside, so each coin must be tested; stainless steel spoons vary.",
     "keyConcepts": ["attract", "magnetic materials (iron, steel, nickel)", "non-magnetic materials", "not all metals are magnetic", "poles (north and south)", "poles are the strongest parts", "magnetic force acts through some materials", "magnetic force acts at a distance and weakens with distance"],
     "misconceptions": ["All metals are attracted to magnets", "All coins are non-magnetic (or all coins are magnetic)", "Bigger magnets are always stronger", "The middle of a magnet is the strongest part", "A magnet must touch an object to pull it, and paper blocks the force"]
   },
@@ -300,7 +300,7 @@
             { "id": "b", "text": { "en": "Test each one with the magnet before sorting it", "fil": "Subukan ang bawat isa gamit ang magnet bago ibukod" } }
           ],
           "answer": "b",
-          "why": { "en": "Not all metals are magnetic. Aluminium foil is never attracted, old brass coins are not, and some steel spoons are not. Only testing tells you.", "fil": "Hindi lahat ng metal ay magnetic. Hindi kailanman hinihila ang aluminum foil, hindi rin ang lumang barya na brass, at may kutsarang asero na hindi rin. Malalaman lang kapag sinubukan." }
+          "why": { "en": "Not all metals are magnetic. Aluminium foil is never attracted, some old coins are not, and some steel spoons are not. Only testing tells you.", "fil": "Hindi lahat ng metal ay magnetic. Hindi kailanman hinihila ang aluminum foil, hindi rin ang ilang lumang barya, at may kutsarang asero na hindi rin. Malalaman lang kapag sinubukan.", "_review": true }
         }
       ]
     }
