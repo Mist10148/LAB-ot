@@ -571,7 +571,10 @@
     "body1": "Ginagamit ni LAB-ot ang camera para makita ang eksperimento ninyo. Nananatili sa phone na ito ang mga larawan.",
     "body2": "Kapag nagtanong kayo kay LAB-ot, maliit na larawan ng mesa (hindi mukha ninyo) ang ipinapadala sa AI para makasagot.",
     "body3": "Si LAB-ot ay AI, hindi tao. Laging sundin ang guro.",
-    "accept": "Sige, magsimula na tayo"
+    "accept": "Sige, magsimula na tayo",
+    "welcome": "Totoong eksperimento gamit ang mayroon kayo. I-scan ang mesa at gagabayan ni LAB-ot ang grupo ninyo hakbang-hakbang.",
+    "classCode": "May class code kami",
+    "teacher": "Guro ako"
   },
   "materials": {
     "category_container": "Lalagyan",

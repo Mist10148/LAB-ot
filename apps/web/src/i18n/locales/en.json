@@ -571,7 +571,10 @@
     "body1": "LAB-ot uses the camera to see your experiment. Pictures stay on this phone.",
     "body2": "When you ask LAB-ot a question, a small picture of your table (not your face) is sent to an AI to help answer.",
     "body3": "LAB-ot is an AI, not a person. Always follow your teacher.",
-    "accept": "OK, let's start"
+    "accept": "OK, let's start",
+    "welcome": "Real experiments with what you have. Scan your table and LAB-ot guides your group step by step.",
+    "classCode": "We have a class code",
+    "teacher": "I'm a teacher"
   },
   "materials": {
     "category_container": "Containers",
