@@ -523,7 +523,7 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 - [x] **P8-153** A cancelled pointer never pours (2D and 3D). *Owner:* FE · *Effort:* S · *B-181; `Bench2D.test.tsx`.*
 - [x] **P8-154** Check, colour reads, Next and Shared AR exit never hang or reject unhandled. *Owner:* FE · *Effort:* S · *B-182.*
 - [x] **P8-155** `CameraStatusCard`: starting, error with Retry, blocked and unsupported with another mode. *Owner:* FE · *Effort:* S · *B-183; `CameraStatusCard.test.tsx`.*
-- [x] **P8-156** Mat tracking without a canvas says unavailable; a failed AR start restores the old view. *Owner:* FE · *Effort:* S · *B-184; `useMatTracking.test.ts`.*
+- [x] **P8-156** Mat tracking without a canvas says unavailable (a change to the AR fallback was reverted: it is designed). *Owner:* FE · *Effort:* S · *B-184; `useMatTracking.test.ts`.*
 - [x] **P8-157** The tracker forgets dropped tracks; size settling runs only when boxes change. *Owner:* CV · *Effort:* S · *B-185; `tracker.test.ts`.*
 - [x] **P8-158** A counted bleach bottle reaches the safety card as the `bleach` hazard (`forbidden[].hazard`). *Owner:* CV/FE · *Effort:* S · *B-186; `hazards.test.ts`.*
 - [x] **P8-159** The Almanac credits scan answers and the substitute really used. *Owner:* FE · *Effort:* S · *B-187; `almanac.test.ts`.*
