@@ -12,7 +12,13 @@ DATASETS = ML / "datasets"
 
 def classes() -> list[str]:
     c = yaml.safe_load((ML / "classes.yaml").read_text(encoding="utf-8"))
-    return [*c["lab"], *c["household"], *c["new"]]
+    return [*c["lab"], *c["household"], *c["new"], *c.get("tierc", [])]
+
+
+def tierc_materials() -> dict[str, str]:
+    """Tier-c class -> the material id in lessons/materials.json it stands for."""
+    c = yaml.safe_load((ML / "classes.yaml").read_text(encoding="utf-8"))
+    return dict(c.get("tierc_materials", {}))
 
 
 def label_map() -> dict:

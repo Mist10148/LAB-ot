@@ -1,7 +1,9 @@
 # One class list for the fine-tuned detector (docs/plans/detection-data.md §1). The order is
-# the class id. ml/data.yaml is written from it (python ml/data/make_data_yaml.py), and
-# ml/tests/test_classes.py checks that every class means something to the app: a material's
-# detectClasses in lessons/materials.json, a hazard, or a lab model label.
+# the class id (lab, household, new, tierc). ml/data/build_dataset.py writes the training
+# data.yaml from it into the dataset folder (ml/datasets/<name>/data.yaml); ml/data.yaml is the
+# older v0 template and is not read. ml/tests/test_classes.py checks that every class means
+# something to the app: a material's detectClasses in lessons/materials.json, a hazard, a lab
+# model label, or (tierc) a material listed in tierc_materials.
 lab:
   - lab_beaker
   - lab_buchner_funnel
@@ -51,3 +53,19 @@ new:
   - bleach_bottle
   - baking_soda
   - reference_card
+# Tier c (docs/plans/demo-lessons-polish.md §2, P8-219/P8-220): items no shipped model sees,
+# ticked by hand in the app today. Appended last so the ids of the classes above stay put.
+tierc:
+  - coin
+  - pencil
+  - paper_clip
+  - magnet
+  - flashlight
+# Tier c class -> material id in lessons/materials.json it would tick once a model is wired in
+# (the materials' detectClasses stay empty until the owner turns a tier-c model on).
+tierc_materials:
+  coin: coins
+  pencil: pencil
+  paper_clip: paper_clips
+  magnet: magnet
+  flashlight: flashlight

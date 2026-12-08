@@ -25,6 +25,9 @@ openimages:
   Houseplant: potted plant
   Broccoli: broccoli
   Carrot: carrot
+  # Tier c (P8-219). Open Images has no Pencil boxes (only Pencil case), no paper clip, no magnet.
+  Coin: coin
+  Flashlight: flashlight
 coco:
   cup: cup
   bottle: bottle
@@ -51,3 +54,6 @@ synthetic:
   spoon: spoon
   testTube: lab_test_tube
   dropper: lab_pipette
+lvis:
+  # LVIS v1 (CC BY 4.0 annotations on COCO train2017 images), tier c only (P8-219).
+  # Filled by ml/data/fetch_lvis.py; names as in LVIS's categories.

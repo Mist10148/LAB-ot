@@ -8,7 +8,7 @@ from pathlib import Path
 ML = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ML))
 
-from data.common import classes, label_map, lab_name, map_label, yolo_line  # noqa: E402
+from data.common import classes, label_map, lab_name, map_label, tierc_materials, yolo_line  # noqa: E402
 
 ROOT = ML.parent
 
@@ -23,7 +23,14 @@ class ClassList(unittest.TestCase):
         known |= {f["detectClass"] for f in materials["forbidden"]}
         lab = json.loads((ROOT / "apps/web/public/models/sinag-detector-lab-320.labels.json").read_text(encoding="utf-8"))
         known |= set(lab["labels"])
+        # Tier c (P8-219): no shipped model has these yet; each must name a real material
+        # that a tier-c model would tick (its detectClasses stay empty until one is wired in).
+        ids = {m["id"] for m in materials["materials"]}
+        known |= {c for c, mat in tierc_materials().items() if mat in ids}
         self.assertEqual([c for c in classes() if c not in known], [])
+
+    def test_tierc_maps_every_tierc_class(self):
+        self.assertEqual(sorted(tierc_materials()), sorted(classes()[-len(tierc_materials()):]))
 
     def test_mapped_labels_are_our_classes(self):
         ours = set(classes())
