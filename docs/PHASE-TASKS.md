@@ -532,7 +532,7 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 - [x] **P8-201** 2D bench parity: the same `PourDrag`, `TiltGesture`, stream and puddle; parity tests rewritten, not deleted. *Owner:* FE · *Effort:* S
 - [x] **P8-202** Hand mode: the wrist's roll tips the held source (1:1, same 70° pour angle) instead of pouring at once. *Owner:* FE · *Effort:* S · *Not checked with a real camera and hand.*
 - [x] **P8-203** Cup, bottle, jar and tray models from the headless Blender script and `profiles.json`, with the ±0.5 mm outline check, budgets and the tray's fit rule ([BENCH-ART §7](BENCH-ART.md#7-real-objects)). *Owner:* FE · *Effort:* L
-- [ ] **P8-204** Performance and checks: typecheck, lint, unit, build, secrets and the bench e2e list pass ([BENCH-ART §12.5](BENCH-ART.md#125-hands-on-pour-and-bench-models-p8-195-to-p8-204-december-2026)). *Owner:* QA · *Effort:* M · *Open: the full e2e, the visual suite with the Low gate (and the `-win32` snapshot review; `-linux` snapshots are stale), fps for Low, Auto and High, manual checks and a real phone.*
+- [ ] **P8-204** Performance and checks: typecheck, lint, unit, build, secrets and the bench e2e list pass ([BENCH-ART §12.5](BENCH-ART.md#125-hands-on-pour-and-bench-models-p8-195-to-p8-204-december-2026)). *Owner:* QA · *Effort:* M · *Open: the full e2e, the visual suite with the Low gate (and the `-win32` snapshot review; `-linux` snapshots are stale), fps for Low, Auto and High, manual checks and a real phone. Dec 9 full run: 201 of 228 pass; the 3D bench's `modes.e2e.ts` mode switch fails on every viewport even alone (hands-on pour, for its owner); the rest were the known `.env.local` backend in the 4173 build and CPU load. A phone re-run of the bench, camera, scan and Shared AR files with one worker passed 15 of 17 (1 skipped); `bench3d.e2e.ts` B-190 (Cup A's liquid dips to 276 px against a 367 px floor while the jar pours into Cup B) also fails, also hands-on pour, for its owner.*
 
 #### Ninth audit (8 December 2026)
 
@@ -608,17 +608,17 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 - [x] **P8-208** Scanning tier a: honest mappings to existing classes (`phone_light` → cell phone; bottles as containers), and "scannable" decided from the running model's labels. *Owner:* ML/FE · *Effort:* S
 - [x] **P8-209** Scanning tier b: "What's in it?" picker for confirmed cups, bowls and bottles; logged as group-confirmed; a named hazard keeps its safety card. *Owner:* FE · *Effort:* M
 - [x] **P8-210** "Tick it by hand" rows for items no model can see; kit checks, scan-to-bench and the Lab Book treat picked and ticked items as manual. *Owner:* FE · *Effort:* S
-- [ ] **P8-211** Recorded detection fixtures and an e2e test per lesson table. *Owner:* QA · *Effort:* M
+- [x] **P8-211** Recorded detection fixtures and an e2e test per lesson table. *Owner:* QA · *Effort:* M
 - [x] **P8-212** Optional `demo` block in `lesson.json` (schema, types, validator, server lessons) and the player's `?demo=1`. *Owner:* FE · *Effort:* M
 - [x] **P8-213** Two-minute demo paths for the eight lessons; separating mixtures starts pre-mixed in Virtual. *Owner:* Content · *Effort:* M
 - [x] **P8-214** Hidden Demo list (`/demo`) behind a Settings switch, off by default. *Owner:* FE · *Effort:* S
 - [x] **P8-215** e2e for every demo path in every supported mode. *Owner:* QA · *Effort:* M
-- [ ] **P8-216** Virtual polish: visible results on a phone, Touch and Buttons pours, mat AR, camera-blocked and tracking-lost recovery, the same result with any physics setting. *Owner:* FE · *Effort:* M
-- [ ] **P8-217** Improvised polish: real household steps, no blocking camera checks, safety wording, every lesson finishes without a scan. *Owner:* Content · *Effort:* M
+- [x] **P8-216** Virtual polish: visible results on a phone, Touch and Buttons pours, mat AR, camera-blocked and tracking-lost recovery, the same result with any physics setting. *Owner:* FE · *Effort:* M
+- [x] **P8-217** Improvised polish: real household steps, no blocking camera checks, safety wording, every lesson finishes without a scan. *Owner:* Content · *Effort:* M
 - [x] **P8-218** `docs/DEMO.md`: a card per lesson and mode and the best pairs for 5 minutes (covers P9-12). *Owner:* PM · *Effort:* S
-- [ ] **P8-219** ✂ Tier c data for coin, pencil, paper clip, magnet and flashlight: sources, licences, counts, CREDITS. *Owner:* ML · *Effort:* M
+- [x] **P8-219** ✂ Tier c data for coin, pencil, paper clip, magnet and flashlight: sources, licences, counts, CREDITS. *Owner:* ML · *Effort:* M
 - [ ] **P8-220** ✂ Tier c fine-tune, compare against today's pair, and ship behind a setting unless it beats them on every class. *Owner:* ML · *Effort:* L
-- [ ] **P8-221** ✂ Coin circle check on a confirmed table region (spike; ships only with few false positives). *Owner:* ML · *Effort:* S
+- [x] **P8-221** *Cut: a coin class in the detector covers it (demo-lessons plan).* ✂ Coin circle check on a confirmed table region (spike; ships only with few false positives). *Owner:* ML · *Effort:* S
 - [ ] **P8-222** Checks, snapshots for changed screens only, docs. *Owner:* QA · *Effort:* M
 
 #### Teacher page cleanup (December 2026, [plan](plans/teacher-page-cleanup.md)) ✂
@@ -631,8 +631,8 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 
 #### Optimisation and remaining tasks (December 2026)
 
-- [ ] **P8-228** ✂ Measure the build and Lighthouse, then lazy-load what the first screen does not need. *Owner:* FE · *Effort:* S
-- [ ] **P8-229** Sweep of the remaining tasks that can be checked without a real phone or classroom (P8-204 checks, P9-08, P9-12, P9-13). *Owner:* PM · *Effort:* S
+- [x] **P8-228** ✂ Measure the build and Lighthouse, then lazy-load what the first screen does not need. *Owner:* FE · *Effort:* S
+- [x] **P8-229** Sweep of the remaining tasks that can be checked without a real phone or classroom (P8-204 checks, P9-08, P9-12, P9-13). *Owner:* PM · *Effort:* S *Dec 9: P9-08 regenerated; DEMO.md covers the P9-12 list (gathering the kit and recording the backup video are for the team); three Q&A rows added to DEMO-SCRIPT for P9-13 (each member still prepares); P8-204 stays open (see there).*
 
 **Exit criteria**
 
@@ -652,7 +652,7 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 - [x] **P9-05** Finalize the README (setup, features, screenshots, demo GIF, links) and update the docs with the actual results. *Owner:* DD · *Effort:* M · *README reframed for revision 2 with screenshots in `docs/img/`; a demo GIF of the 3D bench (`docs/images/demo-virtual-bench.gif`, captured from the production build) and the final CI results are in.*
 - [x] **P9-06** Complete [CREDITS](../CREDITS.md): every dataset, library, model, font, icon, and 3D asset, plus the AI-use disclosure. *Owner:* DD · *Effort:* S
 - [ ] **P9-07** Promotional poster (1080×1920 px minimum, 9:16, **no AI-generated art**, no brand logos), named `TeamName_Poster.png`. *Owner:* DD · *Effort:* L
-- [ ] **P9-08** Project description and tech stack PDF for Milestone 1 (`TeamName_ProjectDescription.pdf`), drawn from the PRD and TECH-STACK. *Owner:* DD · *Effort:* S · *`npm run release:pdfs` prints [PROJECT-DESCRIPTION](PROJECT-DESCRIPTION.md) to `release/TeamName_ProjectDescription.pdf` (`TEAM_NAME=…`); uploading it is left to the team.*
+- [x] **P9-08** Project description and tech stack PDF for Milestone 1 (`TeamName_ProjectDescription.pdf`), drawn from the PRD and TECH-STACK. *Owner:* DD · *Effort:* S · *`npm run release:pdfs` prints [PROJECT-DESCRIPTION](PROJECT-DESCRIPTION.md) to `release/TeamName_ProjectDescription.pdf` (`TEAM_NAME=…`); uploading it is left to the team. Regenerated on Dec 9 (`release/`, not committed).*
 - [ ] **P9-09** Repo link file (`TeamName_RepoLink.pdf`) and team logo (`TeamName_Logo`). *Owner:* DD · *Effort:* S · *The repo-link PDF is generated by `npm run release:pdfs`; the team logo (team-made) and the uploads are left.*
 - [ ] **P9-10** Pilot or simulated pilot: pre-test, lesson, post-test, then compute *g* and *d* ([TESTING §6](TESTING-AND-EVALUATION.md#6-learning-impact-pilot-pre-test--post-test)). *Owner:* CP · *Effort:* M
 - [ ] **P9-11** Pitch deck and [demo script](DEMO-SCRIPT.md) rehearsal, three or more full runs with timing (10–15 min + Q&A). *Owner:* DD + all · *Effort:* M
