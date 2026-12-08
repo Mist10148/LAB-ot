@@ -539,7 +539,9 @@
     "tray_auto": "Auto",
     "tray_virtual": "Virtual tray",
     "tray_none": "No tray",
-    "trayHint": "No tray: over the camera the glassware stands on your real table or tray at real size; without a camera it stands on a plain table top. Auto shows the tray except on the printed mat."
+    "trayHint": "No tray: over the camera the glassware stands on your real table or tray at real size; without a camera it stands on a plain table top. Auto shows the tray except on the printed mat.",
+    "demoList": "Show demo list",
+    "demoListHint": "For a stage demo: each lesson's two-minute path. Demo runs stay on this phone and never count."
   },
   "account": {
     "title": "Account",
@@ -1332,5 +1334,19 @@
     "safety": "Safety:",
     "newEntry": "New in your Lab Book: {{name}}",
     "open": "Open"
+  },
+  "demo": {
+    "open": "Open the demo list",
+    "eyebrow": "Demo",
+    "title": "Two-minute demos",
+    "intro": "A short path through each lesson: one prediction, the key step and one reflection. The kit check is skipped, so set up the table first. Demo runs stay on this phone and never count towards progress.",
+    "group": "Demo",
+    "steps": "{{n}} steps",
+    "say": "Say:",
+    "start": "Start in {{mode}}",
+    "failed": "Could not start the demo. Is this phone's storage full?",
+    "doneTitle": "Demo done",
+    "doneBody": "This was the short demo path, so there is no score. Run the full lesson for stars and points.",
+    "back": "Back to the demo list"
   }
 }

@@ -51,6 +51,10 @@ const DetectionCorrectionsPage = lazy(
     })),
   ),
 )
+// The hidden Demo list (P8-214): lazy, so it costs nothing for everyone else.
+const DemoPage = lazy(
+  lazyRetry(() => import('@/pages/DemoPage').then((m) => ({ default: m.DemoPage }))),
+)
 const BuilderPage = lazy(
   lazyRetry(() => import('@/pages/BuilderPage').then((m) => ({ default: m.BuilderPage }))),
 )
@@ -153,6 +157,7 @@ export const router = createBrowserRouter([
       ...(flags.lessonBuilder ? [{ path: 'builder', element: page(<BuilderPage />) }] : []),
       { path: 'settings', element: <SettingsPage /> },
       { path: 'settings/detection', element: page(<DetectionCorrectionsPage />) },
+      { path: 'demo', element: page(<DemoPage />) },
       { path: 'join', element: <JoinPage /> },
       { path: 'print', element: page(<PrintPage />) },
       ...(import.meta.env.DEV

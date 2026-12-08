@@ -539,7 +539,9 @@
     "tray_auto": "Auto",
     "tray_virtual": "Virtual na tray",
     "tray_none": "Walang tray",
-    "trayHint": "Walang tray: sa camera, nakatayo ang mga gamit sa totoong mesa o tray ninyo sa tunay na laki; kung walang camera, sa simpleng mesa. Auto: may tray maliban sa naka-print na mat."
+    "trayHint": "Walang tray: sa camera, nakatayo ang mga gamit sa totoong mesa o tray ninyo sa tunay na laki; kung walang camera, sa simpleng mesa. Auto: may tray maliban sa naka-print na mat.",
+    "demoList": "Ipakita ang listahan ng demo",
+    "demoListHint": "Para sa demo sa entablado: ang dalawang-minutong daan ng bawat aralin. Sa phone na ito lang naiiwan ang demo at hindi ito binibilang."
   },
   "account": {
     "title": "Account",
@@ -1332,5 +1334,19 @@
     "safety": "Kaligtasan:",
     "newEntry": "Bago sa Lab Book mo: {{name}}",
     "open": "Buksan"
+  },
+  "demo": {
+    "open": "Buksan ang listahan ng demo",
+    "eyebrow": "Demo",
+    "title": "Dalawang-minutong demo",
+    "intro": "Maikling daan sa bawat aralin: isang hula, ang pangunahing hakbang at isang pagninilay. Nilalaktawan ang pagsusuri ng kit, kaya ihanda muna ang mesa. Sa phone na ito lang naiiwan ang demo at hindi ito binibilang sa progreso.",
+    "group": "Demo",
+    "steps": "{{n}} hakbang",
+    "say": "Sabihin:",
+    "start": "Simulan sa {{mode}}",
+    "failed": "Hindi masimulan ang demo. Puno na ba ang storage ng phone?",
+    "doneTitle": "Tapos ang demo",
+    "doneBody": "Maikling daan ng demo ito kaya walang iskor. Gawin ang buong aralin para sa mga bituin at puntos.",
+    "back": "Bumalik sa listahan ng demo"
   }
 }

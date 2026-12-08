@@ -4,6 +4,7 @@ import { flags } from '@/lib/flags'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
   Check,
+  Clapperboard,
   CloudUpload,
   KeyRound,
   Monitor,
@@ -280,6 +281,23 @@ export function SettingsPage() {
                 onChange={(hintLevel) => s.update({ hintLevel })}
               />
             </Field>
+            <label className="flex items-start gap-3 rounded-2xl bg-surface-2 p-3">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-6 shrink-0 accent-brand-700"
+                checked={s.demoList}
+                onChange={(e) => s.update({ demoList: e.target.checked })}
+              />
+              <span>
+                <span className="block font-semibold">{t('settings.demoList')}</span>
+                <span className="block text-xs text-ink-soft">{t('settings.demoListHint')}</span>
+              </span>
+            </label>
+            {s.demoList && (
+              <ButtonLink to="/demo" size="sm" variant="outline">
+                <Clapperboard className="size-4" aria-hidden /> {t('demo.open')}
+              </ButtonLink>
+            )}
             {flags.lessonBuilder && (
               <ButtonLink to="/builder" size="sm" variant="outline">
                 <PencilRuler className="size-4" aria-hidden /> {t('builder.open')}

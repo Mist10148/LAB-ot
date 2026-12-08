@@ -37,6 +37,7 @@ When you translate a line, replace the placeholder and remove its row here.
 | `settings.sounds`, `settings.soundsHint` | Sound effects toggle ("Tunog: pagbuhos, talsik at tunog kapag tama ang hakbang"), machine-drafted Filipino |
 | `player.benchDragHint` (reworded), `player.tiltGauge`, `player.tiltCoach`, `player.tiltPouring` | Hands-on pour: the tilt gauge and its coaching ("Huminto sandali, saka hilahin pababa para magbuhos." / "Nagbubuhos. Itayo ulit para tumigil.") (P8-198), machine-drafted Filipino |
 | `scan.contentsAsk`, `scan.contentsNote`, `kitCheck.tickByHand`, `kitCheck.scanContents` | "What's in it?" for a confirmed container and the tick-by-hand rows (P8-209, P8-210), machine-drafted Filipino |
+| `settings.demoList`, `settings.demoListHint`, `demo.*` | The hidden Demo list (P8-214), machine-drafted Filipino |
 
 ## Lessons
 

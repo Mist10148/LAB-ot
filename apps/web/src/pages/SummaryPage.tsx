@@ -20,7 +20,7 @@ import {
 import { SunBurst } from '@/features/challenge/SunBurst'
 import { Medal } from '@/features/challenge/ui'
 import { SaveProgressCard } from '@/features/account/SaveProgressCard'
-import { db } from '@/lib/db'
+import { db, isDemoSessionId } from '@/lib/db'
 import { flags } from '@/lib/flags'
 import { playSfx } from '@/lib/sfx'
 import { useSettings } from '@/lib/settings'
@@ -70,6 +70,9 @@ export function SummaryPage() {
   const lesson = session ? getLesson(session.lessonId) : undefined
   const score = session?.score
   if (!session || !lesson || !score) return <NotFoundCard message={t('errors.sessionNotFound')} />
+  // A demo-path run (P8-212) is a short slice of the lesson: its score against the full
+  // lesson would only mislead on stage, so it shows what to say and the way back instead.
+  const demoPath = isDemoSessionId(session.id)
 
   return (
     <MotionConfig reducedMotion="user">
@@ -85,23 +88,25 @@ export function SummaryPage() {
               {t('summary.title')}
             </motion.h1>
             <p className="font-semibold text-ink-muted">{tr(lesson.title, locale)}</p>
-            <ul
-              className="flex flex-wrap justify-center gap-2 pt-3"
-              aria-label={t('summary.stars')}
-            >
-              {score.stars.map((s, i) => (
-                <motion.li
-                  key={s}
-                  initial={{ y: 12, opacity: 0, scale: 0.8 }}
-                  animate={{ y: 0, opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.3 + 0.15 * i }}
-                  className="flex items-center gap-1.5 rounded-full border-2 border-edge bg-surface px-3 py-1.5 text-sm font-semibold text-ink"
-                >
-                  <Star className="size-5 fill-sun-300 text-[#1b1b2f]" aria-hidden />{' '}
-                  {t(`summary.star_${s}`)}
-                </motion.li>
-              ))}
-            </ul>
+            {!demoPath && (
+              <ul
+                className="flex flex-wrap justify-center gap-2 pt-3"
+                aria-label={t('summary.stars')}
+              >
+                {score.stars.map((s, i) => (
+                  <motion.li
+                    key={s}
+                    initial={{ y: 12, opacity: 0, scale: 0.8 }}
+                    animate={{ y: 0, opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.3 + 0.15 * i }}
+                    className="flex items-center gap-1.5 rounded-full border-2 border-edge bg-surface px-3 py-1.5 text-sm font-semibold text-ink"
+                  >
+                    <Star className="size-5 fill-sun-300 text-[#1b1b2f]" aria-hidden />{' '}
+                    {t(`summary.star_${s}`)}
+                  </motion.li>
+                ))}
+              </ul>
+            )}
           </div>
         </section>
 
@@ -171,31 +176,51 @@ export function SummaryPage() {
             </Card>
           )}
 
-          <Card className="space-y-3">
-            <div className="flex items-baseline justify-between">
-              <h2 className="font-bold">{t('summary.score')}</h2>
-              <p className="text-3xl font-extrabold text-accent-ink">{formatTotal(score.total)}</p>
-            </div>
-            <p className="font-semibold">{t(`summary.level_${score.level}`)}</p>
-            {CRITERIA.map((c) => (
-              <div key={c.id} className="space-y-1">
-                <div className="flex justify-between text-sm">
-                  <span>{t(`summary.criteria_${c.id}`)}</span>
-                  <span className="font-semibold">
-                    {score.criteria[c.id]} / {c.max}
-                  </span>
-                </div>
-                <Progress
-                  value={(score.criteria[c.id] / c.max) * 100}
-                  label={t(`summary.criteria_${c.id}`)}
-                />
+          {demoPath ? (
+            <Card className="space-y-3" data-demo-summary>
+              <h2 className="font-bold">{t('demo.doneTitle')}</h2>
+              <p className="text-sm text-ink-muted">{t('demo.doneBody')}</p>
+              {lesson.demo?.say && (
+                <p className="rounded-2xl bg-surface-2 p-3">
+                  <span className="font-semibold">{t('demo.say')} </span>
+                  {tr(lesson.demo.say, locale)}
+                </p>
+              )}
+            </Card>
+          ) : (
+            <Card className="space-y-3">
+              <div className="flex items-baseline justify-between">
+                <h2 className="font-bold">{t('summary.score')}</h2>
+                <p className="text-3xl font-extrabold text-accent-ink">
+                  {formatTotal(score.total)}
+                </p>
               </div>
-            ))}
-          </Card>
+              <p className="font-semibold">{t(`summary.level_${score.level}`)}</p>
+              {CRITERIA.map((c) => (
+                <div key={c.id} className="space-y-1">
+                  <div className="flex justify-between text-sm">
+                    <span>{t(`summary.criteria_${c.id}`)}</span>
+                    <span className="font-semibold">
+                      {score.criteria[c.id]} / {c.max}
+                    </span>
+                  </div>
+                  <Progress
+                    value={(score.criteria[c.id] / c.max) * 100}
+                    label={t(`summary.criteria_${c.id}`)}
+                  />
+                </div>
+              ))}
+            </Card>
+          )}
         </div>
 
         <div className="flex flex-col gap-2 sm:flex-row">
-          {flags.challenge && (
+          {demoPath && (
+            <ButtonLink to="/demo" size="lg" block className="sm:flex-1">
+              {t('demo.back')}
+            </ButtonLink>
+          )}
+          {flags.challenge && !demoPath && (
             <ButtonLink to="/missions" size="lg" block className="sm:flex-1">
               {t('challenge.next')}
             </ButtonLink>

@@ -97,6 +97,8 @@ interface SettingsState {
   deviceCheck: DeviceCheck | null
   /** "Save your progress?" was put off until then (ms), or null (P8-109). */
   accountPromptSnoozedUntil: number | null
+  /** Show the hidden Demo list link in Settings (P8-214). Off by default. */
+  demoList: boolean
   setLocale: (l: Locale) => void
   update: (patch: Partial<Omit<SettingsState, 'setLocale' | 'update'>>) => void
 }
@@ -121,6 +123,7 @@ export const useSettings = create<SettingsState>()(
       benchTray: 'auto',
       deviceCheck: null,
       accountPromptSnoozedUntil: null,
+      demoList: false,
       setLocale: (locale) => {
         void switchLanguage(locale)
         document.documentElement.lang = locale
