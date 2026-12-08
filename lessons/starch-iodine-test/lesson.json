@@ -108,7 +108,7 @@
     "notes": {
       "adult": { "text": { "en": "An adult prepares the diluted iodine and stays with you during the test.", "fil": "Isang nakatatanda ang maghahanda ng diluted iodine at sasamahan ka habang nagsusubok.", "_review": true }, "icon": "🧑‍🏫", "teacherOnly": true },
       "no-drink": { "text": { "en": "Iodine is not for drinking. Do not taste any of the liquids, and wash your hands after.", "fil": "Hindi iniinom ang iodine. Huwag tikman ang alinmang likido, at maghugas ng kamay pagkatapos.", "_review": true }, "icon": "🚫👅" },
-      "stains": { "text": { "en": "Iodine stains skin, clothes and tables. Put paper under the cups and wipe drops right away. Use a spoon you will wash well.", "fil": "Nag-iiwan ng mantsa ang iodine sa balat, damit at mesa. Maglatag ng papel o diyaryo sa ilalim ng mga baso at punasan agad ang patak. Gumamit ng kutsarang huhugasan mong mabuti.", "_review": true }, "icon": "🧻" },
+      "stains": { "text": { "en": "Iodine stains skin, clothes and tables. Stand the cups on a tray or on paper, and wipe drops right away. Use a spoon you will wash well.", "fil": "Nag-iiwan ng mantsa ang iodine sa balat, damit at mesa. Ilagay ang mga baso sa tray o sa papel o diyaryo, at punasan agad ang patak. Gumamit ng kutsarang huhugasan mong mabuti.", "_review": true }, "icon": "🧻" },
       "eyes": { "text": { "en": "Keep iodine away from your eyes. If some gets in, rinse with clean water and tell the adult.", "fil": "Ilayo ang iodine sa mata. Kapag napunta sa mata, banlawan ng malinis na tubig at sabihan ang nakatatanda.", "_review": true }, "icon": "👀" }
     },
     "forbidden": ["bleach_bottle"]
