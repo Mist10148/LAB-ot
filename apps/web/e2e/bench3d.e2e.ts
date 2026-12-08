@@ -70,12 +70,19 @@ test('drags the calamansi bottle over cup A and tilts it to pour', async ({ page
 test('Buttons only and View only change what pours', async ({ page }) => {
   await startVirtual(page)
   await use3D(page)
-  const modes = page.getByRole('group', { name: 'Touch controls' }).first()
-  await modes.getByRole('button', { name: 'View only' }).click()
+  // The interaction modes live in the Bench tools sheet (P8-164).
+  const pick = async (name: string) => {
+    await page.getByRole('button', { name: 'Bench tools' }).click()
+    const sheet = page.getByRole('dialog', { name: 'Bench tools' })
+    await sheet.getByRole('group', { name: 'Touch controls' }).getByRole('button', { name }).click()
+    await page.keyboard.press('Escape')
+    await expect(sheet).toHaveCount(0)
+  }
+  await pick('View only')
   await expect(page.getByRole('group', { name: 'Pour into' })).toHaveCount(0)
-  await modes.getByRole('button', { name: 'Buttons only' }).click()
+  await pick('Buttons only')
   await expect(page.getByText('Drag a bottle over a cup')).toHaveCount(0)
-  await modes.getByRole('button', { name: 'Direct' }).click()
+  await pick('Direct')
 })
 
 test('camera overlay: pinch and drag move the setup, arrows still work', async ({ page }) => {

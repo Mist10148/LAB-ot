@@ -1,0 +1,86 @@
+/**
+ * The bench toolbar above the stage (P8-164, docs/plans/bench-ux-research.md D2): the
+ * 2D/3D switch and the camera stay in view; how the bench is controlled (and, from
+ * P8-173, its tray) sit behind one "Bench tools" button, in a sheet. This keeps the stage
+ * and the pour controls together on a phone (PhET's play area and control area).
+ */
+import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Camera, CameraOff, SlidersHorizontal } from 'lucide-react'
+import { InteractionPicker } from '@/components/InteractionPicker'
+import { Button } from '@/components/ui/button'
+import { Segmented } from '@/components/ui/segmented'
+import { Sheet } from '@/components/ui/sheet'
+import type { BenchView } from '@/lib/settings'
+
+export function BenchToolbar({
+  view,
+  onView,
+  canSwitchView,
+  camera,
+  extraTools,
+}: {
+  view: Exclude<BenchView, 'auto'>
+  onView: (v: Exclude<BenchView, 'auto'>) => void
+  /** False when 3D cannot run here (no WebGL, or it failed this session). */
+  canSwitchView: boolean
+  /** The camera overlay switch, when the 3D bench can show one. */
+  camera?: { on: boolean; onChange: (on: boolean) => void }
+  /** More rows for the sheet (the tray picker, P8-173). */
+  extraTools?: ReactNode
+}) {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="flex flex-wrap items-center gap-2" data-testid="bench-toolbar">
+      {canSwitchView && (
+        <div className="flex items-center gap-2">
+          <span id="bench-view-label" className="text-sm font-semibold text-ink-soft">
+            {t('player.benchView')}
+          </span>
+          <Segmented
+            className="w-32"
+            aria-labelledby="bench-view-label"
+            options={[
+              { value: '2d', label: '2D' },
+              { value: '3d', label: '3D' },
+            ]}
+            value={view}
+            onChange={onView}
+          />
+        </div>
+      )}
+      <div className="ml-auto flex items-center gap-2">
+        {camera && (
+          <Button
+            variant={camera.on ? 'secondary' : 'outline'}
+            size="sm"
+            aria-label={t(camera.on ? 'player.cameraOverlayStop' : 'player.cameraOverlayStart')}
+            onClick={() => camera.onChange(!camera.on)}
+          >
+            {camera.on ? (
+              <CameraOff className="size-5" aria-hidden />
+            ) : (
+              <Camera className="size-5" aria-hidden />
+            )}
+            <span className="max-sm:sr-only">{t('player.cameraShort')}</span>
+          </Button>
+        )}
+        <Button variant="outline" size="sm" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+          <SlidersHorizontal className="size-5" aria-hidden />
+          <span>{t('player.benchTools')}</span>
+        </Button>
+      </div>
+      <Sheet open={open} onClose={() => setOpen(false)} title={t('player.benchTools')}>
+        <div className="space-y-5">
+          <section className="space-y-2">
+            <h3 className="text-sm font-bold text-ink-soft">{t('player.benchToolsControl')}</h3>
+            <InteractionPicker />
+            <p className="text-sm text-ink-muted">{t('player.benchToolsControlHint')}</p>
+          </section>
+          {extraTools}
+        </div>
+      </Sheet>
+    </div>
+  )
+}

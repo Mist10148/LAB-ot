@@ -613,6 +613,103 @@ export function PlayerPage() {
     )
   }
 
+  // The play area: the camera, the paper step or the bench (bench-ux-research D1).
+  const stage = (
+    <div className="space-y-3 lg:sticky lg:top-6 lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:self-start phone-land:sticky phone-land:top-2 phone-land:col-start-1 phone-land:row-span-3 phone-land:row-start-1 phone-land:self-start">
+      {usesCamera && (
+        <>
+          <CameraView
+            videoRef={camera.videoRef}
+            status={camera.status}
+            onStart={() => void startCameraAndDetector()}
+            otherModesHref={`/lessons/${lesson.id}`}
+            detections={detector.detections}
+            confirmedLabels={confirmedLabels}
+            frameSize={detector.frameSize}
+            hint={detector.hint}
+            overlay={
+              lesson.colorGuide && colorRegions.length > 0 ? (
+                <ColorGuideOverlay
+                  guide={lesson.colorGuide}
+                  table={lesson.colorTable ?? []}
+                  readings={progress.colors}
+                  highlight={colorRegions}
+                />
+              ) : undefined
+            }
+          />
+          {scanAsk}
+          {lesson.colorGuide && colorRegions.length > 0 && (
+            <p className="text-sm text-ink-muted">{t('player.alignCups')}</p>
+          )}
+          {(() => {
+            // Say exactly what is wrong (the white card, or a cup out of view), so the
+            // group can fix it.
+            const reason = colorRegions
+              .map((r) => progress.colors[r]?.reason)
+              .find((x) => x?.startsWith('white_') || x === 'out_of_view')
+            return reason ? (
+              <p className="text-sm font-semibold text-amber-800 dark:text-amber-200" role="status">
+                {t(`player.${reason}`)}
+              </p>
+            ) : null
+          })()}
+        </>
+      )}
+
+      {onPaper && paperStage && (
+        <Suspense
+          fallback={
+            <div className="grid aspect-[4/3] place-items-center rounded-3xl bg-surface-2 text-ink-soft">
+              {t('paper.loading')}
+            </div>
+          }
+        >
+          <PaperStep
+            key={step.id}
+            lesson={lesson}
+            stepId={step.id}
+            passed={paperPassed(progress, lesson.id, step.id)}
+            onChecked={(passed) => actions.recordPaperCheck(paperStage, passed)}
+            onUseBench={() => actions.setPaperUse('bench')}
+          />
+        </Suspense>
+      )}
+
+      {showBench && (
+        <Suspense
+          fallback={
+            <div className="grid aspect-[4/3] place-items-center rounded-3xl bg-surface-2 text-ink-soft">
+              {t('player.benchLoading')}
+            </div>
+          }
+        >
+          {circuitGoal ? (
+            <CircuitBuilder
+              key={step.id}
+              storeKey={session.id}
+              goal={circuitGoal}
+              onGoal={() => {
+                // The solver confirms the goal: tick this step's self-reports.
+                for (const c of step.checks)
+                  if (c.type === 'self_report') actions.setSelfReport(c.id, true)
+              }}
+            />
+          ) : (
+            <BenchForStep
+              sharedEligible={
+                mode === 'virtual' && lesson.id === 'red-cabbage-ph' && step.id === 'do-a'
+              }
+              room={sharedRoom}
+              {...sharedOptions}
+              {...benchProps}
+            />
+          )}
+        </Suspense>
+      )}
+    </div>
+  )
+
   return (
     <div className="space-y-4 pb-28">
       {isVirtual &&
@@ -645,15 +742,17 @@ export function PlayerPage() {
         </p>
       )}
 
+      {/* Phones: step, then the stage, then what to do with it (bench-ux-research D1).
+          Wide screens and a phone on its side: the stage in a sticky left column (D4, D5). */}
       <div
         className={cn(
           'space-y-4',
           hasMedia
-            ? 'lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-6 lg:gap-y-4 lg:space-y-0'
+            ? 'lg:grid lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-6 lg:gap-y-4 lg:space-y-0 phone-land:grid phone-land:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] phone-land:grid-rows-[auto_auto_1fr] phone-land:items-start phone-land:gap-x-4 phone-land:gap-y-3 phone-land:space-y-0'
             : 'mx-auto max-w-3xl',
         )}
       >
-        <div className="space-y-4 lg:col-start-2">
+        <div className="space-y-4 lg:col-start-2 lg:row-start-1 phone-land:col-start-2 phone-land:row-start-1">
           {flags.challenge && <RoleChip stepIndex={progress.stepIndex} />}
           <StepCard
             step={step}
@@ -661,7 +760,9 @@ export function PlayerPage() {
             speechLocale={replyLocale}
             readAloud={voice.readAloud}
           />
-
+        </div>
+        {hasMedia && stage}
+        <div className="space-y-4 lg:col-start-2 lg:row-start-2 phone-land:col-start-2 phone-land:row-start-2">
           <SupervisionNotice
             kinds={P.supervision}
             confirmed={P.supervised}
@@ -717,105 +818,7 @@ export function PlayerPage() {
             />
           )}
         </div>
-        {hasMedia && (
-          <div className="space-y-3 lg:sticky lg:top-6 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start">
-            {usesCamera && (
-              <>
-                <CameraView
-                  videoRef={camera.videoRef}
-                  status={camera.status}
-                  onStart={() => void startCameraAndDetector()}
-                  otherModesHref={`/lessons/${lesson.id}`}
-                  detections={detector.detections}
-                  confirmedLabels={confirmedLabels}
-                  frameSize={detector.frameSize}
-                  hint={detector.hint}
-                  overlay={
-                    lesson.colorGuide && colorRegions.length > 0 ? (
-                      <ColorGuideOverlay
-                        guide={lesson.colorGuide}
-                        table={lesson.colorTable ?? []}
-                        readings={progress.colors}
-                        highlight={colorRegions}
-                      />
-                    ) : undefined
-                  }
-                />
-                {scanAsk}
-                {lesson.colorGuide && colorRegions.length > 0 && (
-                  <p className="text-sm text-ink-muted">{t('player.alignCups')}</p>
-                )}
-                {(() => {
-                  // Say exactly what is wrong (the white card, or a cup out of view), so the
-                  // group can fix it.
-                  const reason = colorRegions
-                    .map((r) => progress.colors[r]?.reason)
-                    .find((x) => x?.startsWith('white_') || x === 'out_of_view')
-                  return reason ? (
-                    <p
-                      className="text-sm font-semibold text-amber-800 dark:text-amber-200"
-                      role="status"
-                    >
-                      {t(`player.${reason}`)}
-                    </p>
-                  ) : null
-                })()}
-              </>
-            )}
-
-            {onPaper && paperStage && (
-              <Suspense
-                fallback={
-                  <div className="grid aspect-[4/3] place-items-center rounded-3xl bg-surface-2 text-ink-soft">
-                    {t('paper.loading')}
-                  </div>
-                }
-              >
-                <PaperStep
-                  key={step.id}
-                  lesson={lesson}
-                  stepId={step.id}
-                  passed={paperPassed(progress, lesson.id, step.id)}
-                  onChecked={(passed) => actions.recordPaperCheck(paperStage, passed)}
-                  onUseBench={() => actions.setPaperUse('bench')}
-                />
-              </Suspense>
-            )}
-
-            {showBench && (
-              <Suspense
-                fallback={
-                  <div className="grid aspect-[4/3] place-items-center rounded-3xl bg-surface-2 text-ink-soft">
-                    {t('player.benchLoading')}
-                  </div>
-                }
-              >
-                {circuitGoal ? (
-                  <CircuitBuilder
-                    key={step.id}
-                    storeKey={session.id}
-                    goal={circuitGoal}
-                    onGoal={() => {
-                      // The solver confirms the goal: tick this step's self-reports.
-                      for (const c of step.checks)
-                        if (c.type === 'self_report') actions.setSelfReport(c.id, true)
-                    }}
-                  />
-                ) : (
-                  <BenchForStep
-                    sharedEligible={
-                      mode === 'virtual' && lesson.id === 'red-cabbage-ph' && step.id === 'do-a'
-                    }
-                    room={sharedRoom}
-                    {...sharedOptions}
-                    {...benchProps}
-                  />
-                )}
-              </Suspense>
-            )}
-          </div>
-        )}
-        <div className="space-y-4 lg:col-start-2">
+        <div className="space-y-4 lg:col-start-2 lg:row-start-3 phone-land:col-start-2 phone-land:row-start-3">
           {step.predictions?.map((id) => {
             const pred = lesson.predictions.find((p) => p.id === id)
             return pred ? (
@@ -915,7 +918,7 @@ export function PlayerPage() {
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 p-3 backdrop-blur">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 p-3 backdrop-blur phone-land:py-1.5">
         <div
           className={cn('mx-auto flex items-center gap-2', hasMedia ? 'max-w-6xl' : 'max-w-3xl')}
         >

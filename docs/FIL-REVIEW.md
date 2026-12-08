@@ -26,6 +26,7 @@ When you translate a line, replace the placeholder and remove its row here.
 | `account.*`, `teacherx.learnerAccount`, `teacherx.learnerSignedIn`, `common.cancel` | Optional learner accounts (P8-110), machine-drafted Filipino |
 | `scanHint.*`, `corrections.*` | Scan quality hints and the Scan corrections page (P8-131, P8-136), machine-drafted Filipino |
 | `finder.scanOnce`, `finder.countFewer`, `finder.countMore`, `finder.counted`, `finder.panSlowly`, `scan.*`, `print.card*` | Scan accuracy: Scan once, count stepper, "beaker or cup?", sizes and the size card (P8-93, P8-94), machine-drafted Filipino |
+| `player.cameraError`, `player.cameraStarting`, `player.benchTools*`, `player.cameraShort` | Camera status card and the bench toolbar (P8-155, P8-164), machine-drafted Filipino |
 
 ## Lessons
 

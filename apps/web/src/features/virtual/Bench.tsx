@@ -7,14 +7,13 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
-import { InteractionPicker } from '@/components/InteractionPicker'
-import { Segmented } from '@/components/ui/segmented'
 import { lazyRetry } from '@/app/lazyRetry'
 import { useWebgl } from '@/lib/capabilities'
 import { chooseBenchView, readDevice } from '@/lib/graphics'
 import { useSettings } from '@/lib/settings'
 import { useDeviceCheckStatus } from '@/lib/device-check'
 import { Bench2D } from './Bench2D'
+import { BenchToolbar } from './BenchTools'
 import { useBenchPour, type BenchProps } from './bench-shared'
 import { useBenchQuality } from './useBenchQuality'
 import type { SharedBench } from '@/features/shared-ar/types'
@@ -107,26 +106,16 @@ export function Bench(props: BenchHostProps) {
         </p>
       )}
       {!props.shared && (
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <InteractionPicker className="min-w-0 flex-1 sm:max-w-sm" />
-          {webgl && !failed && (
-            <div className="flex items-center justify-end gap-2">
-              <span id="bench-view-label" className="text-sm font-semibold text-ink-soft">
-                {t('player.benchView')}
-              </span>
-              <Segmented
-                className="w-36"
-                aria-labelledby="bench-view-label"
-                options={[
-                  { value: '2d', label: '2D' },
-                  { value: '3d', label: '3D' },
-                ]}
-                value={view}
-                onChange={(v) => update({ benchView: v })}
-              />
-            </div>
-          )}
-        </div>
+        <BenchToolbar
+          view={view}
+          onView={(v) => update({ benchView: v })}
+          canSwitchView={webgl && !failed}
+          camera={
+            view === '3d' && props.cameraAvailable !== false
+              ? { on: cameraOverlay, onChange: onCameraOverlayChange }
+              : undefined
+          }
+        />
       )}
       {view === '2d' ? (
         props.shared ? (

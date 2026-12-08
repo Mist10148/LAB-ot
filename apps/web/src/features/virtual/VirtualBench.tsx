@@ -814,19 +814,6 @@ export function VirtualBench({
           {t('player.arError')}
         </p>
       )}
-      {!sharedLab && cameraAvailable && (
-        <Button
-          variant="outline"
-          size="sm"
-          className="min-h-11"
-          onClick={() => {
-            setArError(false)
-            onCameraOverlayChange(!cameraOverlay)
-          }}
-        >
-          {t(cameraOverlay ? 'player.cameraOverlayStop' : 'player.cameraOverlayStart')}
-        </Button>
-      )}
       {cameraOverlay && (
         <div className="flex flex-wrap items-center gap-2">
           <p role="status" className="min-w-0 flex-1 text-sm font-semibold text-ink">
