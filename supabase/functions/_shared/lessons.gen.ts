@@ -17,6 +17,9 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
               {
                 "type": "absent"
               }
+            ],
+            "safetyNotes": [
+              "foam"
             ]
           },
           {
@@ -78,7 +81,8 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
               }
             ],
             "safetyNotes": [
-              "eyes"
+              "eyes",
+              "foam"
             ],
             "compareWith": "pred-balloon"
           }
@@ -137,7 +141,8 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
       "notes": {
         "no-taste": {},
         "eyes": {},
-        "wipe-spills": {}
+        "wipe-spills": {},
+        "foam": {}
       }
     }
   },
@@ -367,7 +372,8 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
               }
             ],
             "safetyNotes": [
-              "no-taste"
+              "no-taste",
+              "eyes"
             ],
             "compareWith": "pred-A",
             "result": {
@@ -384,7 +390,8 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
               }
             ],
             "safetyNotes": [
-              "no-taste"
+              "no-taste",
+              "eyes"
             ],
             "compareWith": "pred-B",
             "result": {
@@ -777,7 +784,8 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
               }
             ],
             "safetyNotes": [
-              "eyes"
+              "eyes",
+              "adult-cuts"
             ],
             "compareWith": "pred-sand"
           },
@@ -869,6 +877,7 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
         "wipe-spills": {},
         "eyes": {},
         "no-flame": {},
+        "adult-cuts": {},
         "wash-hands": {}
       }
     }

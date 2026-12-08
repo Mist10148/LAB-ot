@@ -112,6 +112,7 @@
       "wipe-spills": { "text": { "en": "Wipe spills and sweep up spilled sand right away.", "fil": "Punasan agad ang natapon at walisin ang natapong buhangin." }, "icon": "🧻" },
       "eyes": { "text": { "en": "Keep salt water and sand away from your eyes. Do not rub your eyes. If any gets in, rinse with clean water and tell your teacher.", "fil": "Ilayo sa mata ang tubig na may asin at buhangin. Huwag kusutin ang mata. Kapag napasukan, banlawan ng malinis na tubig at sabihan ang guro." }, "icon": "👀" },
       "no-flame": { "text": { "en": "Use only the sun to evaporate the water. No stove, candle, or flame.", "fil": "Araw lang ang gamitin sa pagpapasingaw ng tubig. Bawal ang kalan, kandila, o apoy." }, "icon": "🔥🚫" },
+      "adult-cuts": { "text": { "en": "Only an adult cuts a plastic bottle into a funnel. Cut edges can be sharp.", "fil": "Nakatatanda lang ang magpuputol ng plastik na bote para gawing embudo. Matalas ang putol na gilid.", "_review": true }, "icon": "✂️" },
       "wash-hands": { "text": { "en": "Wash your hands with soap and water when you finish.", "fil": "Maghugas ng kamay gamit ang sabon at tubig pagkatapos." }, "icon": "🧼" }
     },
     "forbidden": ["bleach_bottle"]
@@ -196,9 +197,9 @@
         {
           "id": "do-filter",
           "title": { "en": "Decant through the cloth", "fil": "Isalin sa tela" },
-          "instruction": { "en": "Place the cloth over the mouth of Cup B (inside a funnel if you have one) and hold it so it sags a little. Slowly pour the water from Cup A through the cloth, leaving most of the sand behind in Cup A. Pouring off the liquid is decantation; passing it through the cloth is filtration.", "fil": "Ilagay ang tela sa bibig ng Baso B (sa loob ng embudo kung mayroon) at hawakan para medyo lumubog sa gitna. Dahan-dahang ibuhos ang tubig mula sa Baso A sa tela, at iwanan ang karamihan ng buhangin sa Baso A. Ang pagbuhos ng likido ay decantation; ang pagpapadaan nito sa tela ay filtration." },
+          "instruction": { "en": "Place the cloth over the mouth of Cup B (inside a funnel if you have one) and hold it so it sags a little. Slowly pour the water from Cup A through the cloth, leaving most of the sand behind in Cup A. Pouring off the liquid is decantation; passing it through the cloth is filtration. In Virtual, pour Cup A onto the cloth over Cup B.", "fil": "Ilagay ang tela sa bibig ng Baso B (sa loob ng embudo kung mayroon) at hawakan para medyo lumubog sa gitna. Dahan-dahang ibuhos ang tubig mula sa Baso A sa tela, at iwanan ang karamihan ng buhangin sa Baso A. Ang pagbuhos ng likido ay decantation; ang pagpapadaan nito sa tela ay filtration. Sa Virtual, ibuhos ang Baso A sa tela sa ibabaw ng Baso B.", "_review": true },
           "materials": ["cups", "cloth", "funnel"],
-          "safetyNotes": ["eyes"],
+          "safetyNotes": ["eyes", "adult-cuts"],
           "compareWith": "pred-sand",
           "checks": [
             { "id": "ack-eyes", "type": "ack", "safetyNote": "eyes", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala." } },
@@ -217,7 +218,7 @@
         {
           "id": "do-evaporate",
           "title": { "en": "Evaporate the water in the sun", "fil": "Pasingawin ang tubig sa araw" },
-          "instruction": { "en": "Pour about 3 spoonfuls of the clear filtrate into a shallow dish, saucer, or plastic lid so it makes a thin layer. Put it in a sunny spot where no one will knock it over. Check it after one or two days. Wash your hands when you finish today.", "fil": "Magbuhos ng mga 3 kutsara ng malinaw na filtrate sa mababaw na pinggan, platito, o plastik na takip para manipis ang patong. Ilagay sa maaraw na lugar kung saan walang makakatabig. Tingnan pagkalipas ng isa o dalawang araw. Maghugas ng kamay pagkatapos ngayong araw." },
+          "instruction": { "en": "Pour about 3 spoonfuls of the clear filtrate into a shallow dish, saucer, or plastic lid so it makes a thin layer. Put it in a sunny spot where no one will knock it over. Check it after one or two days. Wash your hands when you finish today. To see crystals today, put 1 spoonful on a dark plate in direct sun for 30–60 minutes.", "fil": "Magbuhos ng mga 3 kutsara ng malinaw na filtrate sa mababaw na pinggan, platito, o plastik na takip para manipis ang patong. Ilagay sa maaraw na lugar kung saan walang makakatabig. Tingnan pagkalipas ng isa o dalawang araw. Maghugas ng kamay pagkatapos ngayong araw. Para makita ngayon ang kristal, maglagay ng 1 kutsara sa madilim na plato sa tirik na araw nang 30–60 minuto.", "_review": true },
           "materials": ["cups"],
           "safetyNotes": ["no-flame", "wash-hands"],
           "compareWith": "pred-evap",
@@ -243,7 +244,7 @@
         {
           "id": "observe-results",
           "title": { "en": "Observe what you separated", "fil": "Obserbahan ang mga napaghiwalay" },
-          "instruction": { "en": "Look at the sand left in Cup A and on the cloth. After a day or two, look at the dish with a magnifier or up close: what is left? Draw or describe the salt crystals.", "fil": "Tingnan ang buhanging naiwan sa Baso A at sa tela. Pagkalipas ng isa o dalawang araw, tingnang mabuti ang pinggan: ano ang naiwan? Iguhit o ilarawan ang kristal ng asin." },
+          "instruction": { "en": "Look at the sand left in Cup A and on the cloth. After a day or two, look at the dish with a magnifier or up close: what is left? Draw or describe the salt crystals.", "fil": "Tingnan ang buhanging naiwan sa Baso A at sa tela. Pagkalipas ng isa o dalawang araw, tingnang mabuti ang pinggan (gamit ang magnifier kung mayroon): ano ang naiwan? Iguhit o ilarawan ang kristal ng asin.", "_review": true },
           "compareWith": "pred-salt",
           "checks": [
             { "id": "observed", "type": "self_report", "question": { "en": "We recorded where the sand, the salt, and the water ended up.", "fil": "Naitala namin kung saan napunta ang buhangin, asin, at tubig." }, "fail": { "en": "Record what you observed for all three parts.", "fil": "Itala ang obserbasyon sa tatlong bahagi." } }
