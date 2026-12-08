@@ -1,8 +1,8 @@
 /**
  * Short notes that come and go (P8-179, P8-190): "Hand mode is too slow on this phone…",
  * "New in your Lab Book: Beaker". One polite live region, so screen readers read each
- * note once; each stays 6 seconds (or until closed) and can carry one link. No movement:
- * the note just appears, so reduced motion needs nothing extra.
+ * note once; each stays 6 seconds (or until closed) and can carry one link. It rises
+ * 12 px as it appears (F2DS Motion); reduced motion turns that into a fade.
  */
 import { X } from 'lucide-react'
 import { useEffect } from 'react'
@@ -48,13 +48,13 @@ function ToastItem({ item }: { item: Toast }) {
     return () => clearTimeout(timer)
   }, [item.id, dismiss])
   return (
-    <li className="pointer-events-auto flex items-center gap-2 rounded-2xl bg-ink px-4 py-2 text-sm text-surface shadow-lg">
+    <li className="animate-rise pointer-events-auto flex items-center gap-2 rounded-[14px] border-2 border-[#1b1b2f] bg-[#1b1b2f] px-4 py-2 text-sm font-semibold text-white shadow-sun dark:border-[#8d97cf]">
       <span className="flex-1">{item.text}</span>
       {item.link && (
         <Link
           to={item.link.to}
           onClick={() => dismiss(item.id)}
-          className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2"
+          className="inline-flex min-h-11 items-center font-bold text-sun-300 underline underline-offset-2"
         >
           {item.link.label}
         </Link>
