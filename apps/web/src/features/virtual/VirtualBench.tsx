@@ -913,6 +913,11 @@ export function VirtualBench({
           ))}
         </div>
       )}
+      {cameraOverlay && cameraStatus === 'starting' && (
+        <p role="status" className="text-sm text-ink-soft">
+          {t('player.cameraStarting')}
+        </p>
+      )}
       {cameraOverlay && ['denied', 'unsupported', 'error'].includes(cameraStatus) && (
         <p role="alert" className="text-sm text-danger">
           {t('player.cameraOverlayError')}

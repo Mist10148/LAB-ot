@@ -251,6 +251,8 @@
     "cameraDenied": "The camera is blocked. To allow it, click the camera or lock icon in the address bar, choose Allow, then tap Try again. You can also continue with the manual checks below.",
     "cameraUnsupported": "This browser cannot use a camera here. You can continue with the manual checks below, or choose another mode.",
     "cameraRetry": "Try again",
+    "cameraError": "The camera could not start. Close other apps that use it, then tap Try again.",
+    "cameraStarting": "Starting the camera…",
     "otherMode": "Choose another mode",
     "leaveShort": "Leave",
     "confirmAbsent": "We checked: no bleach or strong cleaners are on our table.",
