@@ -61,7 +61,10 @@ test('recognizes a held-out lab beaker through the camera', async ({ page }) => 
   }, image)
   await open(page, '/finder')
   await page.getByRole('button', { name: 'Scan table' }).click()
-  await expect(page.locator('span').filter({ hasText: /^🥤\s*beaker$/ })).toBeVisible({
+  // The label leads with the material's drawing (the emoji only when there is none).
+  await expect(
+    page.locator('span:has(> svg[data-material])').filter({ hasText: /^\s*beaker$/ }),
+  ).toBeVisible({
     timeout: 45_000,
   })
   await expect(page.getByText(/Clear cup or glass.*seen/)).toBeVisible({ timeout: 30_000 })

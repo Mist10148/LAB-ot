@@ -1,6 +1,7 @@
 import type { ReactNode, RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { materialsFile, tr } from '@/content'
+import { MaterialIcon } from '@/components/MaterialIcon'
 import type { Detection } from '@/features/detection/decode'
 import type { TrackedDetection } from '@/features/detection/useDetector'
 import { materialsForClass } from '@/features/finder/inventory'
@@ -117,7 +118,12 @@ export function CameraView({
                         : 'bg-sun-300 text-ink',
                   )}
                 >
-                  {m?.icon} {name}
+                  <MaterialIcon
+                    id={m?.id}
+                    fallback={m?.icon}
+                    className="rounded-[4px] bg-white dark:bg-white"
+                  />{' '}
+                  {name}
                   {guess ? '?' : ''}
                   {role && <span className="font-medium"> → {role}</span>}
                   {size && <span className="font-medium"> {size}</span>}
