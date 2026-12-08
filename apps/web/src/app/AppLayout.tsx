@@ -25,6 +25,7 @@ import { useClassroom } from '@/features/classroom/store'
 import { startAuth, useAuth } from '@/lib/auth'
 import { startSync } from '@/lib/sync'
 import { useApplyTheme } from '@/lib/theme'
+import { useApplyUiTier } from '@/lib/ui-tier'
 import { cn } from '@/lib/utils'
 
 interface NavItem {
@@ -111,6 +112,7 @@ export function AppLayout() {
   const immersive = pathname.startsWith('/play/')
   const [moreOpen, setMoreOpen] = useState(false)
   useApplyTheme()
+  useApplyUiTier()
 
   useEffect(() => {
     void detect()
