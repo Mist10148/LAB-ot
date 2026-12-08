@@ -1,0 +1,36 @@
+{
+  "note": "A clear cup, a bowl and a phone for the light; pencil, coin and water cannot be seen (P8-211).",
+  "frame": {
+    "width": 640,
+    "height": 480,
+    "detections": [
+      {
+        "x1": 40,
+        "y1": 170,
+        "x2": 160,
+        "y2": 310,
+        "score": 0.92,
+        "classId": 41,
+        "label": "cup"
+      },
+      {
+        "x1": 250,
+        "y1": 220,
+        "x2": 410,
+        "y2": 320,
+        "score": 0.92,
+        "classId": 45,
+        "label": "bowl"
+      },
+      {
+        "x1": 460,
+        "y1": 200,
+        "x2": 540,
+        "y2": 350,
+        "score": 0.92,
+        "classId": 67,
+        "label": "cell phone"
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "note": "Only the metal spoon can be seen; the magnet, clips, coins, pencil, cloth and foil are ticked by hand (P8-211).",
+  "frame": {
+    "width": 640,
+    "height": 480,
+    "detections": [
+      {
+        "x1": 220,
+        "y1": 250,
+        "x2": 420,
+        "y2": 290,
+        "score": 0.92,
+        "classId": 44,
+        "label": "spoon"
+      }
+    ]
+  }
+}

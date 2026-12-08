@@ -1,0 +1,36 @@
+{
+  "note": "Two clear cups and a spoon; the iodine, rice water and sugar water are named with \"What's in it?\" (P8-211).",
+  "frame": {
+    "width": 640,
+    "height": 480,
+    "detections": [
+      {
+        "x1": 30,
+        "y1": 170,
+        "x2": 150,
+        "y2": 310,
+        "score": 0.92,
+        "classId": 41,
+        "label": "cup"
+      },
+      {
+        "x1": 220,
+        "y1": 170,
+        "x2": 340,
+        "y2": 310,
+        "score": 0.92,
+        "classId": 41,
+        "label": "cup"
+      },
+      {
+        "x1": 440,
+        "y1": 260,
+        "x2": 590,
+        "y2": 300,
+        "score": 0.92,
+        "classId": 44,
+        "label": "spoon"
+      }
+    ]
+  }
+}

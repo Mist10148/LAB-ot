@@ -1,0 +1,27 @@
+{
+  "note": "A bottle and a spoon; vinegar and baking soda are named with \"What's in it?\"; the balloon is ticked by hand (P8-211).",
+  "frame": {
+    "width": 640,
+    "height": 480,
+    "detections": [
+      {
+        "x1": 60,
+        "y1": 100,
+        "x2": 170,
+        "y2": 400,
+        "score": 0.92,
+        "classId": 39,
+        "label": "bottle"
+      },
+      {
+        "x1": 300,
+        "y1": 300,
+        "x2": 480,
+        "y2": 340,
+        "score": 0.92,
+        "classId": 44,
+        "label": "spoon"
+      }
+    ]
+  }
+}
