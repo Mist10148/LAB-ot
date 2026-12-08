@@ -141,7 +141,9 @@
     "known_flask250": "250 mL flask",
     "known_bottle500": "500 mL bottle",
     "known_jar": "jar",
-    "known_testTube": "test tube"
+    "known_testTube": "test tube",
+    "contentsAsk": "The camera sees a {{container}}. What's in it?",
+    "contentsNote": "The camera can't tell what's inside. Your answer counts as your group's check, not the camera's."
   },
   "lessons": {
     "title": "Lessons",
@@ -184,7 +186,9 @@
     "switchKeeps": "Switching keeps this lesson and your group’s progress: confirmed items, safety acknowledgements and answers stay.",
     "noOtherMode": "There is no other mode you can use for this lesson here.",
     "noOtherModeHelp": "Gather the missing items and tick them, or ask your teacher about the plan for this lesson. The kit guide lists what the lesson needs.",
-    "kitGuide": "Open the kit guide"
+    "kitGuide": "Open the kit guide",
+    "tickByHand": "The camera can't see this one yet. Tick it by hand.",
+    "scanContents": "Scan its cup or bottle, then say what's in it. Or tick it by hand."
   },
   "prepCheck": {
     "title": "What does your group have?",

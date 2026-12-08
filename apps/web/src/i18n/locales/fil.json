@@ -141,7 +141,9 @@
     "known_flask250": "250 mL na flask",
     "known_bottle500": "500 mL na bote",
     "known_jar": "garapon",
-    "known_testTube": "test tube"
+    "known_testTube": "test tube",
+    "contentsAsk": "May nakikitang {{container}} ang camera. Ano ang laman nito?",
+    "contentsNote": "Hindi nakikita ng camera ang laman. Ang sagot ninyo ang bibilangin bilang tsek ng grupo, hindi ng camera."
   },
   "lessons": {
     "title": "Mga Aralin",
@@ -184,7 +186,9 @@
     "switchKeeps": "Mananatili ang araling ito at ang progreso ng grupo: ang mga nakumpirmang item, mga paalala sa kaligtasan, at mga sagot.",
     "noOtherMode": "Walang ibang mode na magagamit para sa araling ito rito.",
     "noOtherModeHelp": "Ipunin ang mga kulang na item at lagyan ng tsek, o tanungin ang inyong guro tungkol sa plano para sa araling ito. Nakalista sa kit guide ang kailangan ng aralin.",
-    "kitGuide": "Buksan ang kit guide"
+    "kitGuide": "Buksan ang kit guide",
+    "tickByHand": "Hindi pa ito nakikita ng camera. I-tsek ito nang mano-mano.",
+    "scanContents": "I-scan ang baso o bote nito, saka sabihin kung ano ang laman. O i-tsek ito nang mano-mano."
   },
   "prepCheck": {
     "title": "Ano ang mayroon ang grupo ninyo?",

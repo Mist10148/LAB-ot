@@ -211,3 +211,60 @@ describe('KitCheck in Improvised', () => {
     expect(screen.getByRole('button', { name: 'Switch to Virtual' })).toBeInTheDocument()
   })
 })
+
+describe('KitCheck scan routes (P8-208 to P8-210)', () => {
+  it('marks items the camera cannot see as "tick it by hand" and liquids as "say what is in it"', () => {
+    renderKit([])
+    const rows = document.querySelectorAll('[data-scan-route]')
+    const routes = [...rows].map((r) => r.getAttribute('data-scan-route'))
+    expect(routes).toContain('hand') // the cloth
+    expect(routes).toContain('contents') // sand, salt, water
+    expect(screen.getAllByText(/Tick it by hand/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/say what's in it/).length).toBeGreaterThan(0)
+  })
+
+  it('shows no route hints without a camera', () => {
+    render(
+      <MemoryRouter>
+        <KitCheck
+          lesson={lesson}
+          status={kitStatus(lesson, [])}
+          scanning={false}
+          cameraAvailable={false}
+          otherModes={[]}
+          onToggle={() => {}}
+          onAcceptSeen={() => {}}
+          onScan={() => {}}
+          onStopScan={() => {}}
+          onStart={() => {}}
+          onSwitch={() => {}}
+        />
+      </MemoryRouter>,
+    )
+    expect(document.querySelector('[data-scan-route]')).toBeNull()
+  })
+
+  it('keeps the adult note on a confirmed chemical (iodine)', () => {
+    const starch = getLesson('starch-iodine-test')!
+    const iodine = starch.materials.find((m) => m.materialIds.includes('povidone_iodine'))!.id
+    render(
+      <MemoryRouter>
+        <KitCheck
+          lesson={starch}
+          status={kitStatus(starch, [iodine])}
+          scanning={false}
+          cameraAvailable
+          otherModes={[]}
+          onToggle={() => {}}
+          onAcceptSeen={() => {}}
+          onScan={() => {}}
+          onStopScan={() => {}}
+          onStart={() => {}}
+          onSwitch={() => {}}
+          variant="improvised"
+        />
+      </MemoryRouter>,
+    )
+    expect(document.querySelector('[data-needs-adult]')).toHaveTextContent(/chemical/)
+  })
+})

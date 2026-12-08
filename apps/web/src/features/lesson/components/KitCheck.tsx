@@ -17,6 +17,7 @@ import type { Lesson, Mode } from '@/content/types'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 import { seenEnough, type KitStatus } from '../kitGate'
+import { scanRoute } from '../scanRoute'
 import type { SubstituteOption } from '../substitutes'
 
 /**
@@ -76,9 +77,14 @@ export function KitCheck({
 
   const row = (i: (typeof status.items)[number]) => {
     const name = nameOf(i.id)
-    const icon = materialById.get(
-      lesson.materials.find((m) => m.id === i.id)?.materialIds[0] ?? '',
-    )?.icon
+    const lm = lesson.materials.find((m) => m.id === i.id)
+    const icon = materialById.get(lm?.materialIds[0] ?? '')?.icon
+    // P8-208 to P8-210: say how this item can be found, so one the camera can't see
+    // never looks missing. A confirmed item that needs an adult says so (P8-209).
+    const route = lm ? scanRoute(lm, materialById) : 'hand'
+    const adult = [
+      ...new Set((lm?.materialIds ?? []).flatMap((id) => materialById.get(id)?.supervision ?? [])),
+    ]
     return (
       <li
         key={i.id}
@@ -104,6 +110,19 @@ export function KitCheck({
           <span className="flex-1">{name}</span>
           <span className="text-sm">{t('kitCheck.qty', { n: i.quantity })}</span>
         </label>
+        {cameraAvailable && !i.covered && i.seen === 0 && route !== 'camera' && (
+          <p className="pl-7 text-sm text-ink-muted" data-scan-route={route}>
+            {t(route === 'contents' ? 'kitCheck.scanContents' : 'kitCheck.tickByHand')}
+          </p>
+        )}
+        {i.confirmed && adult.length > 0 && (
+          <p className="flex items-start gap-1 pl-7 text-sm font-semibold" data-needs-adult>
+            <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+            {t('prepCheck.needsAdult', {
+              why: adult.map((k) => t(`player.supervisionWhy_${k}`)).join(' '),
+            })}
+          </p>
+        )}
         {!i.confirmed && i.seen > 0 && (
           <div className="flex flex-wrap items-center gap-2 pl-7 text-sm">
             <span>
