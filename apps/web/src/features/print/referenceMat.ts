@@ -44,6 +44,25 @@ export function cupCentres(
   return matParts(guide).cups.map(({ id, label, cx, cy }) => ({ id, label, cx, cy }))
 }
 
+/** A plain marker mat for lessons that have a bench but no colour-reading guide. */
+export function arMatSvg(o: { title: string; cornerHint: string; footer: string }): string {
+  const parts = [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}" font-family="Inter, Arial, sans-serif">`,
+    `<rect width="${W}" height="${H}" fill="#fff"/>`,
+  ]
+  for (const c of MAT_CORNERS) {
+    const { x, y } = matMarkerOrigin(c)
+    parts.push(markerSvg(MAT.markerIds[c], x, y, MAT.marker.size, `data-corner="${c}"`))
+  }
+  parts.push(
+    `<text x="${W / 2}" y="44" font-size="6" font-weight="800" text-anchor="middle" fill="#0c6a60">${esc(o.title.slice(0, 50))}</text>`,
+    `<text x="${W / 2}" y="53" font-size="3.5" text-anchor="middle" fill="#444">${esc(o.cornerHint)}</text>`,
+    `<text x="${W / 2}" y="${H - 8}" font-size="3" text-anchor="middle" fill="#888">${esc(o.footer)}</text>`,
+    '</svg>',
+  )
+  return parts.join('\n')
+}
+
 export function referenceMatSvg(guide: ColorGuide, o: MatOptions): string {
   const parts: string[] = []
   const { white, cups } = matParts(guide)

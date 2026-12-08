@@ -2,7 +2,7 @@
 // under Virtual (it is offered at the steps whose setup can be drawn, inside the lesson),
 // respects the teacher's assignment, and always starts the lesson player.
 import 'fake-indexeddb/auto'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import '@/i18n'
@@ -48,6 +48,32 @@ beforeEach(async () => {
 })
 
 describe('LessonStartPage and Paper Mode', () => {
+  it('offers the selected lesson mat only for a Virtual marker-compatible bench', () => {
+    const { unmount } = render(
+      <RouterProvider
+        router={createMemoryRouter([{ path: '/lessons/:lessonId', element: <LessonStartPage /> }], {
+          initialEntries: ['/lessons/baking-soda-balloon'],
+        })}
+      />,
+    )
+    expect(screen.queryByRole('link', { name: /Print this lesson.s AR mat/ })).toBeNull()
+    fireEvent.click(screen.getByRole('radio', { name: /^Virtual/ }))
+    expect(screen.getByRole('link', { name: /Print this lesson.s AR mat/ })).toHaveAttribute(
+      'href',
+      '/print?lesson=baking-soda-balloon',
+    )
+    unmount()
+    const redCabbage = renderAt('/lessons/red-cabbage-ph?tier=virtual')
+    expect(screen.getByRole('link', { name: /Print this lesson.s AR mat/ })).toHaveAttribute(
+      'href',
+      '/print?lesson=red-cabbage-ph',
+    )
+    redCabbage.dispose()
+    // Remove the first rendered route before testing a lesson with no AR bench.
+    cleanup()
+    renderAt('/lessons/simple-circuits?tier=virtual')
+    expect(screen.queryByRole('link', { name: /Print this lesson.s AR mat/ })).toBeNull()
+  })
   it('does not allow a shared invite to bypass an assignment that forbids Virtual', () => {
     useClassroom.setState({
       assignments: [{ ...assignment(['improvised']), lessonId: 'red-cabbage-ph' }],

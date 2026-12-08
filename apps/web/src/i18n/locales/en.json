@@ -777,6 +777,12 @@
     "unavailable": "No kit this week. Try again later."
   },
   "print": {
+    "arTitle": "AR reference mat",
+    "arSubtitle": "Print this optional mat to help the virtual bench stay in place over your table.",
+    "arOpen": "Print this lesson's AR mat",
+    "arLessonHint": "Want the virtual bench to stay on your table? Print this optional AR reference mat.",
+    "arStep2": "Lay the mat flat on the table, with the four corner markers unobstructed.",
+    "arFooter": "LAB-ot · Print on A4 at 100% (actual size)",
     "title": "Colour reference mat",
     "subtitle": "Print once per group. It helps the camera read colours the same way in any light.",
     "step1": "Print on plain white A4 at 100% (actual size).",

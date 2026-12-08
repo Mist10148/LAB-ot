@@ -777,6 +777,12 @@
     "unavailable": "Walang kit ngayong linggo. Subukan muli mamaya."
   },
   "print": {
+    "arTitle": "AR reference mat",
+    "arSubtitle": "I-print ang opsyonal na mat na ito upang manatili sa puwesto ang virtual bench sa mesa.",
+    "arOpen": "I-print ang AR mat ng araling ito",
+    "arLessonHint": "Gustong manatili sa mesa ang virtual bench? I-print ang opsyonal na AR reference mat na ito.",
+    "arStep2": "Ilatag ang mat sa mesa at panatilihing walang harang ang apat na marka sa sulok.",
+    "arFooter": "LAB-ot · I-print sa A4 sa 100% (aktuwal na laki)",
     "title": "Banig na pang-reference ng kulay",
     "subtitle": "Mag-print ng isa bawat grupo. Tumutulong ito sa camera na basahin ang kulay sa anumang liwanag.",
     "step1": "I-print sa puting A4 sa 100% (aktuwal na laki).",

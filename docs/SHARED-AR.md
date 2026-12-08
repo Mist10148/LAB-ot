@@ -4,7 +4,7 @@ This experimental activity starts from **Natural pH Indicator: Red Cabbage → V
 
 ## Prepare before class
 
-1. On each device, open LAB-ot from its **HTTPS** origin while online, accept the camera permission, start the red-cabbage lesson in Virtual Mode and open the 3D camera overlay once. Wait for the app to finish loading. Print the reference mat at 100% on A4. Keep the app and lesson available on the devices for the class.
+1. On each device, open LAB-ot from its **HTTPS** origin while online, accept the camera permission, start the red-cabbage lesson in Virtual Mode and open the 3D camera overlay once. Wait for the app to finish loading. On the lesson overview, select Virtual and use **Print this lesson's AR mat**; print it at 100% on A4. Keep the app and lesson available on the devices for the class.
 2. The service worker precaches the shell, lesson data and eligible JavaScript chunks; optional physics engines are cached on first use. Preparing a device is not proof that its browser retained all assets. Check the prepared lesson on that device before relying on it offline.
 3. Put the laptop and devices on the same local network. The helper runs on a laptop with Node.js 22 or later and the repository installed. It is separate from the PWA and does not need Supabase or an internet connection to run.
 
