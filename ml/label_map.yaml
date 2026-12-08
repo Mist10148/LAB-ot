@@ -56,4 +56,11 @@ synthetic:
   dropper: lab_pipette
 lvis:
   # LVIS v1 (CC BY 4.0 annotations on COCO train2017 images), tier c only (P8-219).
-  # Filled by ml/data/fetch_lvis.py; names as in LVIS's categories.
+  # Read by ml/data/fetch_lvis.py; names as in LVIS's categories.
+  coin: coin
+  penny_(coin): coin
+  pencil: pencil
+  # LVIS has no paper-clip category; "clip" is any small fastener (paper, binder or bag clips).
+  clip: paper_clip
+  magnet: magnet
+  flashlight: flashlight
