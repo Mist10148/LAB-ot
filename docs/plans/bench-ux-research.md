@@ -95,15 +95,15 @@ Every source was read on 8 December 2026. "Applies" and "Does not apply" are abo
 | # | Decision | From |
 |---|---|---|
 | D1 | On phones the order is: step → stage (bench or camera) → what to do with it (notices, materials) → predictions, checks and feedback. The step and the stage are on screen together. | PhET play/control split; Labster |
-| D2 | The bench's own settings (interaction mode, tray, 2D/3D view, camera) are one "Bench tools" button above the stage that opens a sheet; only the view switch stays visible. | ARCore "avoid clutter, teach in context"; PhET control area |
+| D2 | The bench's own settings (interaction mode, tray) are one "Bench tools" button above the stage that opens a sheet; the 2D/3D switch and the camera stay visible beside it. | ARCore "avoid clutter, teach in context"; PhET control area |
 | D3 | The pour controls (sources and "Pour into") stay directly under the stage, the lower centre of the screen on a phone. | Hoober; ChemCollective transfer bar |
-| D4 | Phone landscape: stage on the left, everything else in a scrolling column on the right; the bottom bar stays. | ARCore "support both orientations"; Hoober |
+| D4 | Phone landscape: stage on the left, everything else in a column on the right; the bottom bar stays; the app header scrolls away and the bench is shorter, so the whole bench fits under the toolbar. The stage is not sticky here: taller than the screen, its pour buttons could not be reached. | ARCore "support both orientations"; Hoober |
 | D5 | Tablet and desktop (`lg`): two columns, sticky stage on the left, unchanged from P8-26. | — |
 | D6 | Text over a camera sits on a dark scrim inside the picture (the mat status, scan hints, labels). | WCAG 1.4.3; Material ML |
 | D7 | Mat lost, or not found for 10 s: a coaching card in the picture with a plain fix and the "Place by hand" way out. | Apple HIG coaching; ARCore errors |
 | D8 | Every control is at least 44 px; the Check/Next button 56 px. | WCAG 2.5.5; Apple; Material |
 | D9 | Guesses are dashed with an opaque label (only the border is faint), so a guess is still readable. | Material ML; WCAG 1.4.11 |
-| D10 | The list of found items stays directly under the camera (our bottom sheet). | Google Lens |
+| D10 | On a phone the "Is this a beaker or a cup?" chips sit directly under the camera and the found list follows the safety notes (safety first), all in one column under the picture (our bottom sheet, without covering the camera). | Google Lens |
 
 ### 2.2 Phone, portrait (about 360–430 × 640–930)
 
@@ -142,10 +142,12 @@ The "Bench tools" sheet (a bottom sheet on phones, a dialog on wider screens):
 │ [Touch & mouse|Buttons|View] │  Task 3 adds Hand
 │ Tray                         │
 │ [Auto|Virtual tray|No tray]  │  Task 2
-│ Camera                       │
-│ [Show 3D over camera]        │
-│ [Place on desk (AR)]         │
 └──────────────────────────────┘
+```
+
+The camera switch stays on the toolbar as a labelled icon button ("Show 3D over camera"), because it is the way into the camera and mat features; "Place on desk (AR)" stays under the stage.
+
+```
 ```
 
 ### 2.3 Phone, landscape (about 640–930 × 360–430)
@@ -204,8 +206,8 @@ A Galaxy Tab S4 held upright (712 × 1138 CSS px) is under `lg`, so it gets the 
 |---|---|---|
 | Interaction picker (Direct / Buttons / View) | above the bench | Bench tools sheet (and Settings) |
 | 2D / 3D | above the bench | bench toolbar |
-| Show 3D over camera / Turn off camera overlay | under the bench | Bench tools sheet |
-| Place on desk (AR) | under the bench | Bench tools sheet |
+| Show 3D over camera / Turn off camera overlay | under the bench | bench toolbar (camera icon, same name) |
+| Place on desk (AR) | under the bench | under the bench (unchanged) |
 | Place by hand / Use the printed mat | under the bench | under the bench (it changes what the picture does) and in the coaching card |
 | Overlay nudge buttons (← → ↑ ↓ + − ↺ ↻) | under the bench | unchanged |
 | Mat status | text under the bench | scrim pill in the picture |
@@ -222,9 +224,11 @@ Paper Mode, the Shared AR room (its own controls, no Bench tools), Settings and 
 | P8-163 | Research and layout (this document) | `docs/plans/bench-ux-research.md` | — |
 | P8-164 | Bench toolbar and "Bench tools" sheet; player order on phones; the `phone-land` variant | `features/virtual/BenchTools.tsx`, `Bench.tsx`, `VirtualBench.tsx`, `pages/PlayerPage.tsx`, `index.css` | `BenchTools.test.tsx` |
 | P8-165 | Camera scrims and coaching: mat status in the picture, coaching card when lost or not found, opaque guess labels | `VirtualBench.tsx`, `features/camera/CameraView.tsx` | `CameraView.test.tsx` |
-| P8-166 | Scan view: the found list and its "Check this" chips straight under the camera on phones (the Lens sheet, D10) | `pages/PlayerPage.tsx`, `features/finder/ScanPanel.tsx` | e2e |
-| P8-167 | The sandbox and Settings use the same pickers; every control reachable (table above) | `pages/SandboxPage.tsx`, `components/GraphicsSettings.tsx` | e2e |
-| P8-168 | Layout checks: targets ≥ 44 px and no horizontal scroll at three sizes; new snapshots for phone portrait, phone landscape and tablet | `e2e/layout.e2e.ts`, `e2e-visual/layout.visual.ts` | — |
+| P8-166 | Scan view: the "check this" chips under the camera and the found list in the same column (D10). Done by the order in P8-164; no separate code | `pages/PlayerPage.tsx` | `e2e/layout.e2e.ts` |
+| P8-167 | The sandbox uses the same `Bench` host, so it has the toolbar and sheet; Settings keeps its interaction picker. No separate code | — | `e2e/sandbox.e2e.ts` |
+| P8-168 | Layout checks: targets ≥ 44 px, no horizontal scroll, contrast, the phone order and the landscape columns; three new snapshots (`layout-phone-portrait`, `layout-phone-landscape`, `layout-tablet`, win32; Linux snapshots need the "Update visual snapshots" workflow once Actions run again). The mat status is checked white on a dark scrim in `mat.e2e.ts` | `e2e/layout.e2e.ts`, `e2e-visual/layout.visual.ts` | — |
+
+No existing snapshot changed: the gallery snapshots show the bench alone, not the player around it.
 
 ## 4. Rules
 

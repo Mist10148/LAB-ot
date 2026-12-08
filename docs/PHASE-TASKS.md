@@ -531,6 +531,15 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 - [x] **P8-161** Field selectors for settings in the player and lesson start; a new lesson gets a fresh start page. *Owner:* FE · *Effort:* S · *B-189.*
 - [x] **P8-162** Docs: P8-10 ticked with CI evidence, the missing P8-113 line, TESTING §7, BUGFIX-LOG §14. *Owner:* FE · *Effort:* S
 
+#### Bench, controls and camera layout (December 2026) ([plan](plans/bench-ux-research.md))
+
+- [x] **P8-163** Research (AR coaching and placement, virtual labs, thumb reach and targets, scanner UIs) and the layout for phone portrait, phone landscape and tablet, with wireframes. *Owner:* FE/DD · *Effort:* S
+- [x] **P8-164** Bench toolbar (2D/3D, camera, "Bench tools" sheet with the interaction modes); on phones the step, then the stage, then the rest; a phone on its side in two columns with the whole bench in view. *Owner:* FE · *Effort:* M · *`BenchTools.tsx`, `PlayerPage.tsx`, `phone-land` variant; `BenchTools.test.tsx`.*
+- [x] **P8-165** The mat status in the picture on a dark scrim; a coaching card when the mat is lost or not found for 10 s, with "Place it by hand instead"; guessed scan boxes keep an opaque label. *Owner:* FE · *Effort:* S
+- [x] **P8-166** Scan view: "check this" chips under the camera and the found list in the same column on phones (by the P8-164 order). *Owner:* FE · *Effort:* S
+- [x] **P8-167** The sandbox gets the toolbar through the shared `Bench` host; every control stays reachable (table in the plan). *Owner:* FE · *Effort:* S
+- [x] **P8-168** Layout e2e (44 px targets, no sideways scroll, contrast, phone order, landscape columns, Bench tools sheet, scrim colour) and three layout snapshots. *Owner:* FE · *Effort:* S · *Linux snapshots wait for the "Update visual snapshots" workflow (Actions blocked since 7 December). Real-phone checks in the plan are for people.*
+
 **Exit criteria**
 
 - Every quality-gate item in [TESTING §7](TESTING-AND-EVALUATION.md#7-release-checklist-quality-gate) is checked, or a gap is documented with a reason.
