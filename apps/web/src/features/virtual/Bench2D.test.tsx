@@ -128,6 +128,15 @@ describe('Bench2D (P8-14, P8-37)', () => {
     vi.useRealTimers()
   })
 
+  it('a cancelled pointer over a cup drops the drag without pouring (P8-153)', () => {
+    const onPour = setup()
+    const g = geometry()
+    drag('vinegar', [g.over('A', -(g.zone + 5))])
+    fireEvent.pointerCancel(screen.getByTestId('bottle-vinegar'), { pointerId: 1 })
+    expect(onPour).not.toHaveBeenCalled()
+    expect(screen.queryByTestId('pour-stream')).not.toBeInTheDocument()
+  })
+
   it('pours a near miss when let go, and nothing when let go far away', () => {
     const onPour = setup()
     const g = geometry()

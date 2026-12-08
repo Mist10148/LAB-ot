@@ -160,6 +160,8 @@ export interface BottleDragApi {
   /** Move the dragged item under a world-space ray. */
   move: (worldRay: Ray) => void
   end: () => void
+  /** Drop the drag without pouring (a cancelled pointer, P8-153). */
+  cancel: () => void
   dragging: () => boolean
 }
 
@@ -698,6 +700,13 @@ export function BenchScene({
       onDragChange(false)
       setShadowVersion((n) => n + 1)
     },
+    cancel() {
+      if (!drag.active) return
+      drag.cancel()
+      host.hold(null)
+      update()
+      onDragChange(false)
+    },
   }))
   // Read lazily: the handle is attached after the first commit.
   const getApi = () => (apiRef as { current: BottleDragApi | null }).current
@@ -738,6 +747,16 @@ export function BenchScene({
     const api = getApi()
     if (api?.dragging()) api.end()
     else bench.setSource(p.id) // a tap chooses the source (tap-to-pour)
+    press.current = null
+    grabbedPointer.current = null
+    if (controls) controls.enabled = controlsWere.current
+  }
+  // A cancelled pointer (a system gesture, a scroll taking over) drops the drag without
+  // pouring and without choosing: only a real release pours (P8-153).
+  const onCancel = (e: ThreeEvent<PointerEvent>) => {
+    const p = press.current
+    if (!p || p.pointerId !== e.pointerId) return
+    getApi()?.cancel()
     press.current = null
     grabbedPointer.current = null
     if (controls) controls.enabled = controlsWere.current
@@ -911,6 +930,7 @@ export function BenchScene({
             onPointerDown={onDown(s.id)}
             onPointerMove={onMove}
             onPointerUp={onUp}
+            onPointerCancel={onCancel}
           />
         )
       })}
@@ -965,6 +985,7 @@ function SourceItem({
   onPointerDown,
   onPointerMove,
   onPointerUp,
+  onPointerCancel,
   body,
 }: {
   /** Real physics (P8-55): the held item's pose from the hand's body, read every frame. */
@@ -977,6 +998,7 @@ function SourceItem({
   onPointerDown: (e: ThreeEvent<PointerEvent>) => void
   onPointerMove: (e: ThreeEvent<PointerEvent>) => void
   onPointerUp: (e: ThreeEvent<PointerEvent>) => void
+  onPointerCancel: (e: ThreeEvent<PointerEvent>) => void
 }) {
   const item = source.item ?? 'bottle'
   const spec = CATALOG[item]
@@ -1021,7 +1043,7 @@ function SourceItem({
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
+      onPointerCancel={onPointerCancel}
     >
       {/* Tip about the middle so the spout swings over the target. */}
       <group ref={tip}>

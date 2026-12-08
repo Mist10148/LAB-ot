@@ -443,7 +443,8 @@ export function Bench2D({
                 onPointerMove={onSourceMove}
                 onPointerUp={onSourceUp}
                 onPointerCancel={() => {
-                  drag.end()
+                  // A cancelled pointer never pours (P8-153).
+                  drag.cancel()
                   host.hold(null)
                   kick.current()
                   press.current = null
