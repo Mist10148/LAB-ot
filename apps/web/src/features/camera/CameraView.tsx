@@ -87,6 +87,8 @@ export function CameraView({
                 ? !tracked.confirmed || !!tracked.ask
                 : !!confirmedLabels && !confirmedLabels.has(d.label))
             const size = tracked ? sizes?.get(tracked.id) : undefined
+            // A box at the top edge keeps its label inside it, where it can be read (P8-160).
+            const atTop = d.y1 / fh < 0.1
             return (
               <div
                 key={tracked ? `t${tracked.id}` : i}
@@ -105,7 +107,8 @@ export function CameraView({
               >
                 <span
                   className={cn(
-                    'absolute -top-7 left-0 whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-bold shadow',
+                    'absolute left-0 whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-bold shadow',
+                    atTop ? 'top-1' : '-top-7',
                     forbidden
                       ? 'bg-danger text-white'
                       : guess

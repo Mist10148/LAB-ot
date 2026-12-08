@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { colorSummary, cupName, type BenchPour, type BenchProps } from './bench-shared'
+import { onRadioKey } from '@/lib/radioKeys'
 
 export function BenchControls({
   vessels,
@@ -43,23 +44,7 @@ export function BenchControls({
               // One tab stop for the group; arrow keys move and choose (WAI-ARIA radio
               // group pattern, B-118).
               tabIndex={pour.source === s.id || (!pour.source && i === 0) ? 0 : -1}
-              onKeyDown={(e) => {
-                const step =
-                  e.key === 'ArrowRight' || e.key === 'ArrowDown'
-                    ? 1
-                    : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
-                      ? -1
-                      : 0
-                const to =
-                  e.key === 'Home' ? 0 : e.key === 'End' ? sources.length - 1 : step ? i + step : -1
-                if (to === -1) return
-                e.preventDefault()
-                const next = sources[(to + sources.length) % sources.length]
-                pour.setSource(next.id)
-                const radios =
-                  e.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role="radio"]')
-                radios?.[(to + sources.length) % sources.length]?.focus()
-              }}
+              onKeyDown={(e) => onRadioKey(e, i, sources, (next) => pour.setSource(next.id))}
               onClick={() => pour.setSource(s.id)}
               className={cn(
                 'min-h-11 px-3 text-sm font-semibold',

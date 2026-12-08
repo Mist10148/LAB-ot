@@ -25,6 +25,7 @@ import { useCapabilities } from '@/lib/capabilities'
 import { paperEligible } from '@/features/paper/lessons'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
+import { onRadioKey } from '@/lib/radioKeys'
 
 const ICONS: Record<Mode, typeof FlaskConical> = {
   full_kit: FlaskConical,
@@ -160,14 +161,18 @@ export function LessonStartPage() {
       <Card className="space-y-4 lg:sticky lg:top-24">
         <h2 className="text-lg font-bold">{t('lessons.chooseMode')}</h2>
         <div className="space-y-2" role="radiogroup" aria-label={t('lessons.chooseMode')}>
-          {modes.map((m) => {
+          {modes.map((m, i) => {
             const Icon = ICONS[m]
             const on = mode === m
             return (
               <button
                 key={m}
+                type="button"
                 role="radio"
                 aria-checked={on}
+                // One tab stop; arrow keys move and choose (P8-160).
+                tabIndex={on || (!modes.includes(mode) && i === 0) ? 0 : -1}
+                onKeyDown={(e) => onRadioKey(e, i, modes, setMode)}
                 onClick={() => setMode(m)}
                 className={cn(
                   'flex w-full items-center gap-3 rounded-2xl border-2 p-4 text-left transition-colors',

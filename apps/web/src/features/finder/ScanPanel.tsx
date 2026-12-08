@@ -139,7 +139,11 @@ export function InventoryCard({
       <div className="flex items-center justify-between">
         <h2 className="font-bold">{title ?? t('finder.inventory')}</h2>
         {inventory.size > 0 && (
-          <button className="text-xs font-semibold text-ink-soft underline" onClick={scan.clearAll}>
+          <button
+            type="button"
+            className="min-h-11 rounded-xl px-2 text-sm font-semibold text-ink-soft underline"
+            onClick={scan.clearAll}
+          >
             {t('teacher.clear')}
           </button>
         )}
