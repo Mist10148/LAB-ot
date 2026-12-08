@@ -43,6 +43,7 @@ import {
 } from '@/features/lesson/substitutes'
 import { availableModes, lessonHasBench, showsBench, switchTargets } from '@/features/lesson/modes'
 import { PaperPathChoice } from '@/features/paper/PaperPathChoice'
+import { benchPlan } from '@/features/paper/benchReplay'
 import { paperUse } from '@/features/paper/stepResult'
 import { virtualForMode } from '@/features/lesson/session'
 import { useCapabilities } from '@/lib/capabilities'
@@ -95,6 +96,18 @@ const PaperStep: ComponentType<
     ? lazy(
         lazyRetry(() =>
           import('@/features/paper/PaperStep').then((m) => ({ default: m.PaperStep })),
+        ),
+      )
+    : () => null
+
+// The bench replay of a passed drawing (P7-29) loads with Paper Mode only.
+const PaperReplay: ComponentType<
+  Parameters<typeof import('@/features/paper/PaperReplay').PaperReplay>[0]
+> =
+  import.meta.env.VITE_FEATURE_PAPER_MODE === 'true'
+    ? lazy(
+        lazyRetry(() =>
+          import('@/features/paper/PaperReplay').then((m) => ({ default: m.PaperReplay })),
         ),
       )
     : () => null
@@ -451,7 +464,9 @@ export function PlayerPage() {
   // draws the step's setup, or picks the on-screen bench instead. On paper, the saved setup
   // check answers the step's self-reports and gates Next; every other step runs as before.
   const { stage: paperStage, onPaper, passed: paperPassed } = P.paper
-  const showBench = !onPaper && showsBench(mode, step, P.steps, hasBench)
+  // On paper the bench appears once the drawing has passed, to show the step working (P7-29).
+  const showBench = (!onPaper || paperPassed) && showsBench(mode, step, P.steps, hasBench)
+  const replay = onPaper && paperPassed ? benchPlan(lesson, step.id, progress) : null
   const needsCheck = step.checks.length > 0
 
   async function onCheck() {
@@ -682,6 +697,16 @@ export function PlayerPage() {
             onChecked={actions.recordPaperCheck}
             onChanged={actions.invalidatePaperCheck}
             onUseBench={() => actions.setPaperUse('bench')}
+          />
+        </Suspense>
+      )}
+
+      {showBench && replay && (
+        <Suspense fallback={null}>
+          <PaperReplay
+            key={step.id}
+            plan={replay}
+            play={(a) => onPour(a.source, a.vessel, 'button').ok}
           />
         </Suspense>
       )}

@@ -12,7 +12,10 @@ import type { Mode } from '@/content/types'
 import type { Assignment } from '@/features/classroom/api'
 import { useClassroom } from '@/features/classroom/store'
 import { createSession, emptyProgress, type PlayerProgress } from '@/features/lesson/session'
-import { filterWithFunnel } from '@/features/paper/setupFixtures'
+import { evaporateSetup, filterClothOnly, filterWithFunnel } from '@/features/paper/setupFixtures'
+import { withPaperCheck } from '@/features/paper/stepResult'
+import { initialContents, pour, virtualSetup } from '@/features/rules/reactions'
+import { CATALOG, type ItemId } from '@/features/bench/catalog'
 import { db, saveSession } from '@/lib/db'
 import { flags } from '@/lib/flags'
 
@@ -236,5 +239,75 @@ describe('Paper Mode in the lesson player', () => {
       screen.queryByRole('radiogroup', { name: "How will you do this step's setup?" }),
     ).toBeNull()
     expect(screen.queryByRole('heading', { name: "Draw this step's setup" })).toBeNull()
+  })
+})
+
+describe('a passed drawing on the bench (P7-29)', () => {
+  const step = (id: string) => steps.find((s) => s.id === id)!
+  /** The bench after the mixing step, as the engine leaves it. */
+  function mixedBench() {
+    const setup = virtualSetup(mixtures)
+    let contents = initialContents(setup)
+    for (const source of ['water', 'sand', 'salt']) {
+      const out = pour(
+        setup,
+        contents,
+        { source, vessel: 'cupA' },
+        (item) => CATALOG[item as ItemId].capacityMl,
+      )
+      if (out.ok) contents = out.contents
+    }
+    return contents
+  }
+
+  it('offers to show the step on the bench only after the drawing passed, then plays it', async () => {
+    const paper = withPaperCheck(
+      emptyProgress(),
+      mixtures,
+      step('do-filter'),
+      filterWithFunnel(),
+    )!.paper
+    const id = await sessionAt('do-filter', { progress: { paper, bench: mixedBench() } })
+    open(id)
+    fireEvent.click(await screen.findByRole('button', { name: 'Show it on the bench' }))
+    expect(await screen.findByTestId('bench')).toHaveTextContent('do-filter')
+    expect(screen.getByText(/does not follow where you drew things/)).toBeInTheDocument()
+    // The reaction engine did the pour: the salt water went through to Cup B.
+    await waitFor(async () =>
+      expect((await saved(id)).bench?.cupB).toMatchObject({ state: 'salt_water' }),
+    )
+  })
+
+  it('shows neither the replay nor the bench while the drawing has not passed', async () => {
+    const bad = filterClothOnly()
+    bad.relations = bad.relations.filter((r) => r.type !== 'flow')
+    const paper = withPaperCheck(emptyProgress(), mixtures, step('do-filter'), bad)!.paper
+    open(await sessionAt('do-filter', { progress: { paper } }))
+    await screen.findByRole('heading', { name: "Draw this step's setup" })
+    expect(screen.queryByRole('button', { name: 'Show it on the bench' })).toBeNull()
+    expect(screen.queryByTestId('bench')).toBeNull()
+  })
+
+  it("a filtering drawing never starts the evaporating step's replay", async () => {
+    const paper = withPaperCheck(
+      emptyProgress(),
+      mixtures,
+      step('do-filter'),
+      filterWithFunnel(),
+    )!.paper
+    open(await sessionAt('do-evaporate', { progress: { paper } }))
+    await screen.findByRole('heading', { name: "Draw this step's setup" })
+    expect(screen.queryByRole('button', { name: 'Show it on the bench' })).toBeNull()
+  })
+
+  it('plays the dish and the sun for a passed evaporating drawing', async () => {
+    const paper = withPaperCheck(
+      emptyProgress(),
+      mixtures,
+      step('do-evaporate'),
+      evaporateSetup(),
+    )!.paper
+    open(await sessionAt('do-evaporate', { progress: { paper } }))
+    expect(await screen.findByRole('button', { name: 'Show it on the bench' })).toBeEnabled()
   })
 })

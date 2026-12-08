@@ -218,6 +218,11 @@ export function Item2D({
   // Reduced motion: no rising bubbles, a still picture of a few instead (B-127).
   const frozenFizz = still && seq !== undefined && fizzy && !!liquid
   const showBubbles = (running && liquid && fizzy) || frozenFizz
+  // Evaporating (the sun on the dish): three faint wisps rise from the rim. Reduced motion
+  // keeps a still picture of them while the event lasts (P7-29).
+  const evaporating = !!effects?.includes('evaporate')
+  const showVapor = evaporating && (running || (still && seq !== undefined))
+  const vaporStill = showVapor && (still || !!frozen)
   return (
     <g
       data-item={item}
@@ -228,6 +233,38 @@ export function Item2D({
       }}
     >
       <DrawingLayers d={d} />
+      {showVapor && (
+        <g
+          aria-hidden
+          className={vaporStill ? undefined : 'bench-vapor'}
+          data-testid={vaporStill ? 'vapor-still' : 'vapor'}
+          fill="none"
+          stroke="#8aa4b5"
+          strokeOpacity={0.6}
+          strokeWidth={Math.max(1, scale * 0.6)}
+          strokeLinecap="round"
+        >
+          {[-0.5, 0, 0.5].map((k, i) => {
+            const x = k * r
+            const y = -rimY(spec) * scale - 2
+            const h = scale * 9
+            return (
+              <path
+                key={i}
+                d={`M ${x} ${y} q ${scale * 1.6} ${-h * 0.3} 0 ${-h * 0.5} t 0 ${-h * 0.5}`}
+                style={
+                  vaporStill
+                    ? undefined
+                    : {
+                        animation: `bench-vapor 2.4s ${i * 0.5}s ease-out infinite`,
+                        ['--rise' as string]: `${-scale * 6}px`,
+                      }
+                }
+              />
+            )
+          })}
+        </g>
+      )}
       {showBubbles && (
         <g
           aria-hidden
