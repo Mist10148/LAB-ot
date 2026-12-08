@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import {
   CheckCircle2,
+  ChevronRight,
   Database,
   Download,
   Hand,
@@ -39,8 +40,9 @@ import {
 import { downloadText, sessionsToCsv } from '@/features/dashboard/csv'
 import { clearDemoData, loadDemoData } from '@/features/dashboard/demo'
 import { GroupDetail } from '@/features/dashboard/GroupDetail'
+import { teacherView } from '@/features/dashboard/teacherView'
 import { CoverageCard, QuestionsCard } from '@/features/dashboard/InsightCards'
-import { db, type SessionRecord } from '@/lib/db'
+import { db, isDemoSessionId, type SessionRecord } from '@/lib/db'
 import { isSupabaseConfigured } from '@/lib/supabase'
 import { useAuth } from '@/lib/auth'
 import { TeacherClassroom } from '@/features/classroom/TeacherClassroom'
@@ -103,12 +105,85 @@ function Stat({
   )
 }
 
-/** Teacher dashboard (P6-10, P6-11). Local sessions + optional demo data. */
+/** Clear the demo sessions, after an inline confirm (the AccountPanel pattern). */
+function ClearDemo({ disabled }: { disabled: boolean }) {
+  const { t } = useTranslation()
+  const [asking, setAsking] = useState(false)
+  if (asking)
+    return (
+      <div role="alertdialog" aria-label={t('teacher.clearDemo')} className="w-full space-y-2">
+        <p className="text-sm">{t('teacher.clearConfirm')}</p>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            variant="danger"
+            onClick={() => void clearDemoData().then(() => setAsking(false))}
+          >
+            <Trash2 className="size-4" aria-hidden /> {t('teacher.clearDemo')}
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => setAsking(false)}>
+            {t('common.cancel')}
+          </Button>
+        </div>
+      </div>
+    )
+  return (
+    <Button size="sm" variant="ghost" disabled={disabled} onClick={() => setAsking(true)}>
+      <Trash2 className="size-4" aria-hidden /> {t('teacher.clearDemo')}
+    </Button>
+  )
+}
+
+function ExportCsv({ sessions, label }: { sessions: SessionRecord[]; label: string }) {
+  return (
+    <Button
+      size="sm"
+      variant="outline"
+      disabled={!sessions.length}
+      onClick={() =>
+        downloadText(
+          `lab-ot-scores-${new Date().toISOString().slice(0, 10)}.csv`,
+          sessionsToCsv(sessions),
+        )
+      }
+    >
+      <Download className="size-4" aria-hidden /> {label}
+    </Button>
+  )
+}
+
+/** This phone's own sessions and the demo data tools (states A and B). */
+function PhoneActions({ sessions }: { sessions: SessionRecord[] }) {
+  const { t } = useTranslation()
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button size="sm" variant="outline" onClick={() => void loadDemoData()}>
+        <Database className="size-4" aria-hidden /> {t('teacher.demo')}
+      </Button>
+      <ExportCsv sessions={sessions} label={t('teacher.exportPhone')} />
+      <ClearDemo disabled={!sessions.some((s) => s.demo)} />
+    </div>
+  )
+}
+
+/**
+ * Teacher dashboard (P6-10, P6-11), one state at a time (P8-223 to P8-226): this phone's
+ * sessions without a server or before sign-in, the class tools for a signed-in teacher, and
+ * the class's own sessions once one is chosen. Demo-path runs (P8-214) never show here.
+ */
 export function TeacherPage() {
   const { t } = useTranslation()
-  const locale = useSettings((s) => s.locale)
+  const role = useAuth((a) => a.role)
+  const [classId, setClassId] = useState<string | null>(null)
+  const view = teacherView({ backend: isSupabaseConfigured, role, classId })
+  const dash = useClassDashboard(view === 'E' ? classId : null)
   const localSessions = useLiveQuery(
-    () => db.sessions.orderBy('updatedAt').reverse().toArray(),
+    () =>
+      db.sessions
+        .orderBy('updatedAt')
+        .reverse()
+        .filter((s) => !isDemoSessionId(s.id))
+        .toArray(),
     [],
     [] as SessionRecord[],
   )
@@ -117,12 +192,93 @@ export function TeacherPage() {
     [],
     [] as LabEvent[],
   )
-  // Signed-in teachers see their class from the server, live; otherwise this device (and demo data).
-  const role = useAuth((a) => a.role)
-  const [classId, setClassId] = useState<string | null>(null)
-  const dash = useClassDashboard(isSupabaseConfigured && role === 'teacher' ? classId : null)
-  const sessions = dash.live ? dash.sessions : localSessions
-  const events = dash.live ? dash.events : localEvents
+  // "On this phone" starts open when this phone has sessions; the teacher can fold it either way.
+  const [phoneToggled, setPhoneToggled] = useState<boolean | null>(null)
+  const phoneOpen = phoneToggled ?? localSessions.length > 0
+  const setPhoneOpen = (open: boolean) => {
+    if (open !== phoneOpen) setPhoneToggled(open)
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title={
+          <span className="flex items-center gap-2">
+            {t('teacher.title')}
+            {dash.live && (
+              <Badge tone="ok" className="animate-pulse">
+                <Radio className="size-3.5" aria-hidden /> {t('teacherx.live')}
+              </Badge>
+            )}
+          </span>
+        }
+        subtitle={view === 'A' ? t('teacher.phoneNote') : undefined}
+        actions={
+          view === 'E' ? (
+            <ExportCsv sessions={dash.sessions} label={t('teacher.exportClass')} />
+          ) : undefined
+        }
+      />
+
+      {view !== 'A' && <TeacherClassroom classId={classId} onClassChange={setClassId} />}
+
+      {view === 'A' && (
+        <>
+          <PhoneActions sessions={localSessions} />
+          <Dashboard sessions={localSessions} events={localEvents} live={false} />
+        </>
+      )}
+
+      {view === 'B' && (
+        <details
+          open={phoneOpen}
+          onToggle={(e) => setPhoneOpen(e.currentTarget.open)}
+          data-on-this-phone
+          className="rounded-2xl border border-line bg-surface p-4"
+        >
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-bold">
+            <ChevronRight
+              className={cn('size-4 transition-transform', phoneOpen && 'rotate-90')}
+              aria-hidden
+            />
+            {t('teacher.onThisPhone')} <Badge>{localSessions.length}</Badge>
+          </summary>
+          {phoneOpen && (
+            <div className="mt-4 space-y-4">
+              <p className="text-sm text-ink-soft">{t('teacher.onThisPhoneHint')}</p>
+              <PhoneActions sessions={localSessions} />
+              <Dashboard sessions={localSessions} events={localEvents} live={false} />
+            </div>
+          )}
+        </details>
+      )}
+
+      {view === 'E' &&
+        (dash.error ? (
+          <p className="text-sm text-ink-muted">{t('teacherx.loadError')}</p>
+        ) : dash.live ? (
+          <Dashboard sessions={dash.sessions} events={dash.events} live />
+        ) : (
+          <p className="text-sm text-ink-muted" role="status">
+            {t('teacher.loadingClass')}
+          </p>
+        ))}
+    </div>
+  )
+}
+
+/** Stats, groups and charts for one set of sessions. */
+function Dashboard({
+  sessions,
+  events,
+  live,
+}: {
+  sessions: SessionRecord[]
+  events: LabEvent[]
+  live: boolean
+}) {
+  const { t } = useTranslation()
+  const locale = useSettings((s) => s.locale)
   const [selected, setSelected] = useState<SessionRecord | null>(null)
 
   const averages = useMemo(
@@ -141,66 +297,7 @@ export function TeacherPage() {
     : null
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title={
-          <span className="flex items-center gap-2">
-            {t('teacher.title')}
-            {dash.live && (
-              <Badge tone="ok" className="animate-pulse">
-                <Radio className="size-3.5" aria-hidden /> {t('teacherx.live')}
-              </Badge>
-            )}
-          </span>
-        }
-        subtitle={!dash.live ? t('teacher.localNote') : undefined}
-        actions={
-          <>
-            {!dash.live && (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => void loadDemoData()}
-                aria-label={t('teacher.demo')}
-                title={t('teacher.demo')}
-              >
-                <Database className="size-4" />{' '}
-                <span className="hidden sm:inline">{t('teacher.demo')}</span>
-              </Button>
-            )}
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={!sessions.length}
-              aria-label={t('teacher.export')}
-              title={t('teacher.export')}
-              onClick={() =>
-                downloadText(
-                  `lab-ot-scores-${new Date().toISOString().slice(0, 10)}.csv`,
-                  sessionsToCsv(sessions),
-                )
-              }
-            >
-              <Download className="size-4" />{' '}
-              <span className="hidden sm:inline">{t('teacher.export')}</span>
-            </Button>
-            {!dash.live && (
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => void clearDemoData()}
-                aria-label={t('teacher.clear')}
-              >
-                <Trash2 className="size-4" />
-              </Button>
-            )}
-          </>
-        }
-      />
-
-      {isSupabaseConfigured && <TeacherClassroom classId={classId} onClassChange={setClassId} />}
-      {dash.error && <p className="text-sm text-ink-muted">{t('teacherx.loadError')}</p>}
-
+    <>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat icon={Users} label={t('teacher.groups')} value={sessions.length} />
         <Stat
@@ -371,10 +468,10 @@ export function TeacherPage() {
             {!selected.score && (
               <p className="mb-3 text-sm text-ink-soft">{t(STATUS_KEY[groupStatus(selected)])}</p>
             )}
-            <GroupDetail session={selected} live={dash.live} />
+            <GroupDetail session={selected} live={live} />
           </>
         )}
       </Sheet>
-    </div>
+    </>
   )
 }

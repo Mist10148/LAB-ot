@@ -403,7 +403,6 @@
   },
   "teacher": {
     "title": "Teacher dashboard",
-    "localNote": "Showing sessions saved on this device. Connect Supabase to see all groups live.",
     "groups": "Groups",
     "noSessions": "No lesson sessions yet.",
     "status": "Status",
@@ -445,7 +444,15 @@
     "sandbox": "Sandbox (free play)",
     "sandboxSummary": "Explored: {{explored}}; found: {{found}}",
     "ev_sandbox_explored": "Explored a material (sandbox)",
-    "ev_sandbox_found": "The guide recognised an experiment (sandbox)"
+    "ev_sandbox_found": "The guide recognised an experiment (sandbox)",
+    "phoneNote": "Sessions saved on this phone. Groups on other phones do not show here.",
+    "onThisPhone": "On this phone",
+    "onThisPhoneHint": "Sessions saved on this phone only. Sign in above to see your whole class live.",
+    "clearDemo": "Clear demo sessions",
+    "clearConfirm": "Delete the demo sessions on this phone? Real group sessions stay.",
+    "exportPhone": "Export this phone's CSV",
+    "exportClass": "Export class CSV",
+    "loadingClass": "Loading the class…"
   },
   "settings": {
     "title": "Settings",
@@ -769,11 +776,12 @@
     "target": "Target",
     "setGoal": "Set goal",
     "live": "Live",
-    "loadError": "Couldn't load class data. Showing this device only.",
+    "loadError": "Couldn't load class data. Check the connection, then reload.",
     "aiLanguageAuto": "Same as the app",
     "grade": "Grade {{n}}",
     "learnerAccount": "This is a learner's account, for their own progress. Teachers sign in with a teacher account.",
-    "learnerSignedIn": "A learner account is signed in on this phone. Sign out in Settings to use the Teacher page."
+    "learnerSignedIn": "A learner account is signed in on this phone. Sign out in Settings to use the Teacher page.",
+    "firstClass": "Create your first class below to get a join code for your groups."
   },
   "kit": {
     "title": "Limited Kit Challenge",

@@ -422,6 +422,11 @@ export function TeacherClassroom({
             <LogOut className="size-4" aria-hidden /> {t('teacherx.signOut')}
           </Button>
         </div>
+        {classes.length === 0 && (
+          <p className="text-sm" data-first-class>
+            {t('teacherx.firstClass')}
+          </p>
+        )}
         {classes.length > 0 && (
           <select
             className={input}

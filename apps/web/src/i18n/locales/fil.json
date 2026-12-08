@@ -403,7 +403,6 @@
   },
   "teacher": {
     "title": "Dashboard ng guro",
-    "localNote": "Mga session sa device na ito lamang. Ikonekta ang Supabase para makita ang lahat ng grupo.",
     "groups": "Mga grupo",
     "noSessions": "Wala pang session.",
     "status": "Kalagayan",
@@ -445,7 +444,15 @@
     "sandbox": "Sandbox (malayang laro)",
     "sandboxSummary": "Nasubukan: {{explored}}; natuklasan: {{found}}",
     "ev_sandbox_explored": "Sumubok ng materyales (sandbox)",
-    "ev_sandbox_found": "Nakilala ng gabay ang isang eksperimento (sandbox)"
+    "ev_sandbox_found": "Nakilala ng gabay ang isang eksperimento (sandbox)",
+    "phoneNote": "Mga session na naka-save sa phone na ito. Hindi lumalabas dito ang mga grupo sa ibang phone.",
+    "onThisPhone": "Sa phone na ito",
+    "onThisPhoneHint": "Mga session na naka-save lang sa phone na ito. Mag-sign in sa itaas para makita nang live ang buong klase.",
+    "clearDemo": "Burahin ang mga demo session",
+    "clearConfirm": "Burahin ang mga demo session sa phone na ito? Mananatili ang mga totoong session ng grupo.",
+    "exportPhone": "I-export ang CSV ng phone na ito",
+    "exportClass": "I-export ang CSV ng klase",
+    "loadingClass": "Nilo-load ang klase…"
   },
   "settings": {
     "title": "Mga setting",
@@ -769,11 +776,12 @@
     "target": "Layunin",
     "setGoal": "Itakda",
     "live": "Live",
-    "loadError": "Hindi ma-load ang datos ng klase. Ipinapakita ang device na ito lang.",
+    "loadError": "Hindi ma-load ang datos ng klase. Tingnan ang koneksyon, saka i-reload.",
     "aiLanguageAuto": "Kapareho ng app",
     "grade": "Baitang {{n}}",
     "learnerAccount": "Account ito ng mag-aaral, para sa sarili niyang progreso. Mag-sign in ang mga guro gamit ang account ng guro.",
-    "learnerSignedIn": "May naka-sign in na learner account sa phone na ito. Mag-sign out sa Settings para magamit ang Teacher page."
+    "learnerSignedIn": "May naka-sign in na learner account sa phone na ito. Mag-sign out sa Settings para magamit ang Teacher page.",
+    "firstClass": "Gumawa ng unang klase sa ibaba para makakuha ng join code para sa mga grupo."
   },
   "kit": {
     "title": "Hamon ng Limitadong Kit",

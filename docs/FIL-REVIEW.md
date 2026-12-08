@@ -38,10 +38,11 @@ When you translate a line, replace the placeholder and remove its row here.
 | `player.benchDragHint` (reworded), `player.tiltGauge`, `player.tiltCoach`, `player.tiltPouring` | Hands-on pour: the tilt gauge and its coaching ("Huminto sandali, saka hilahin pababa para magbuhos." / "Nagbubuhos. Itayo ulit para tumigil.") (P8-198), machine-drafted Filipino |
 | `scan.contentsAsk`, `scan.contentsNote`, `kitCheck.tickByHand`, `kitCheck.scanContents` | "What's in it?" for a confirmed container and the tick-by-hand rows (P8-209, P8-210), machine-drafted Filipino |
 | `settings.demoList`, `settings.demoListHint`, `demo.*` | The hidden Demo list (P8-214), machine-drafted Filipino |
+| `teacher.phoneNote`, `teacher.onThisPhone`, `teacher.onThisPhoneHint`, `teacher.clearDemo`, `teacher.clearConfirm`, `teacher.exportPhone`, `teacher.exportClass`, `teacher.loadingClass`, `teacherx.firstClass`, `teacherx.loadError` | Teacher page cleanup (P8-226), machine-drafted Filipino |
 
 ## Lessons
 
 | Lesson | Fields | Added for |
 |--------|--------|-----------|
-| `starch-iodine-test` | Every `fil` field (title, summary, materials, steps, checks, predictions, reflections, safety notes, vessel labels) and the catalog entry's title and summary | Job B: starch test with iodine |
+| `starch-iodine-test` | Every `fil` field, machine-drafted in P8-207 and marked `_review`; (title, summary, materials, steps, checks, predictions, reflections, safety notes, vessel labels) and the catalog entry's title and summary | Job B: starch test with iodine |
 | `missions.json` | `m-starch` and `m-starch-bug` stories (Kitchen Chemistry) | Starch test on the mission path |
