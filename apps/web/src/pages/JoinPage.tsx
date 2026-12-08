@@ -97,7 +97,7 @@ export function JoinPage() {
           {error && (
             <p
               role="alert"
-              className="flex items-start gap-2 rounded-2xl bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-200"
+              className="flex items-start gap-2 rounded-2xl border-2 border-danger bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-200"
             >
               <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />{' '}
               {t(`join.error_${error}`)}

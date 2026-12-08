@@ -326,7 +326,7 @@ export function BuilderPage() {
             {errors.length > 0 && (
               <div
                 role="alert"
-                className="rounded-2xl border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-200"
+                className="rounded-2xl border-2 border-danger bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-200"
               >
                 <p className="font-semibold">{t('builder.invalid')}</p>
                 <ul className="list-disc pl-5">

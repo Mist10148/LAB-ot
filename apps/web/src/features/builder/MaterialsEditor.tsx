@@ -99,7 +99,7 @@ export function MaterialsEditor({
       {danger.length > 0 && (
         <div
           role="alert"
-          className="flex gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-200"
+          className="flex gap-2 rounded-xl border-2 border-danger bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-200"
         >
           <ShieldAlert className="size-5 shrink-0" aria-hidden />
           <div>
