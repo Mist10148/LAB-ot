@@ -24,7 +24,7 @@
     { "id": "pencil", "materialIds": ["pencil"], "name": { "en": "Pencil", "fil": "Lapis" }, "quantity": 1, "required": true },
     { "id": "coin", "materialIds": ["coins"], "name": { "en": "Coin", "fil": "Barya" }, "quantity": 1, "required": false },
     { "id": "bowl", "materialIds": ["bowl"], "name": { "en": "Mug or bowl you can't see through (or the cup wrapped in paper)", "fil": "Tasa o mangkok na hindi malinaw (o ang baso na binalot ng papel)" }, "quantity": 1, "required": false },
-    { "id": "flashlight", "materialIds": ["flashlight"], "name": { "en": "Flashlight (or phone light)", "fil": "Flashlight (o ilaw ng phone)" }, "quantity": 1, "required": false }
+    { "id": "flashlight", "materialIds": ["flashlight", "phone"], "name": { "en": "Flashlight (or phone light)", "fil": "Flashlight (o ilaw ng phone)" }, "quantity": 1, "required": false }
   ],
   "predictions": [
     {

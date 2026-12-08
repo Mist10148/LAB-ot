@@ -11,6 +11,7 @@
  *
  * A locked entry says how to find it ("Used in Red cabbage pH", "Scan one in the Finder").
  */
+import { isScannable } from '@/features/detection/shippedLabels'
 import type { LabBookTool, Lesson, Mode } from '@/content/types'
 import type { LabEvent } from '@/features/assessment/events'
 import type { SessionRecord } from '@/lib/db'
@@ -120,7 +121,8 @@ export function labBookFrom(
       at: f?.at ?? null,
       how: f ? (['virtual', 'real', 'scan'] as const).filter((h) => f.how.has(h)) : [],
       usedIn: content.lessons.filter((l) => lessonTools(l).has(tool.id)).map((l) => l.id),
-      scannable: tool.detectClasses.length > 0,
+      // Only classes a shipped model can see (P8-208), not the ones named for later models.
+      scannable: isScannable(tool.detectClasses),
     }
   })
   return { lessons, tools }
