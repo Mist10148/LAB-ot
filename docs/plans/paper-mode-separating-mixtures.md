@@ -21,14 +21,15 @@ Step-bound panel in the player (`PaperStep`, `PaperPathChoice`), eligibility by 
 
 Checked against each acceptance text. Satisfied already: step binding, flag gating, assignment restrictions, same session when opening, leaving or retrying, per-step results, stale results recomputed, the bench fallback is not a pass, old sessions load, one camera owner in Virtual. Fixed in P7-32:
 
-| Gap | Fix |
+| Gap | Result |
 |---|---|
-| `PAPER_LESSON_IDS` repeats the keys of `PAPER_SETUPS` | one is derived from the other |
-| `SHEET_MM` and `PAPER_SHEET.page` agree only by a comment | an equality test |
-| `recordPaperCheck` read the progress before the update ran | read inside the updater |
-| `recognitionOff` was module-level and outlived the lesson | scoped to the panel |
-| `paper.check.*` messages are built dynamically and escaped the key audit | a test that every rule id has English and Filipino text |
-| docs: wrong homography path, "future enhancement" wording | corrected |
+| `PAPER_LESSON_IDS` repeated the keys of `PAPER_SETUPS` | fixed: derived from `PAPER_SETUPS` |
+| `paper.check.*` messages are built dynamically and escaped the key audit | fixed: `setupMessages.test.ts` checks every rule id and every result the checker gives, in English and Filipino |
+| docs: wrong homography path, "future enhancement" and "preview" wording | fixed |
+| `SHEET_MM` and `PAPER_SHEET.page` agreeing only by a comment | not a gap: `setupModel.test.ts` already tests they are equal |
+| `recordPaperCheck` reading the progress before the update | not a gap: `update()` applies the change to the live progress in one step, so no write is lost |
+| `recognitionOff` outliving the lesson | by design: the server switch is the same for every lesson, so the Send button stays replaced for the visit |
+| assignment, flag, reload, edit and old-session coverage | already covered by `paperVirtual.test.tsx`, `paperGate.test.tsx` and `PlayerPage.paper.test.tsx` |
 
 Lesson rules for teacher review (not changed): the "cloth above the receiving cup" geometry, and that evaporating needs only a cup-to-dish pour.
 

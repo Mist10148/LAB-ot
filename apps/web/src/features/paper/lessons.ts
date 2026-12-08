@@ -5,9 +5,10 @@ import { PAPER_SETUPS } from '../../../../../supabase/functions/_shared/paper-se
 /**
  * Lessons that explicitly support Paper Mode (a chemistry setup the app can check). Kept
  * apart from sheet.ts so pages can check it without loading the marker detector. Paper
- * Mode is never offered for a lesson that is not listed here.
+ * Mode is never offered for a lesson that is not listed here. The list is the lessons with
+ * a setup model (`PAPER_SETUPS`), so a lesson cannot be offered without rules to check it.
  */
-export const PAPER_LESSON_IDS: readonly string[] = ['separating-mixtures']
+export const PAPER_LESSON_IDS: readonly string[] = Object.keys(PAPER_SETUPS)
 
 export const PAPER_SHEET_PARAM = 'lab-setup'
 
