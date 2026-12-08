@@ -3,6 +3,7 @@ import { materialsFile } from '@/content'
 import { autoTier, readDevice, type Tier } from '@/lib/graphics'
 import type { Detection } from './decode'
 import type { WorkerIn, WorkerOut } from './detector.worker'
+import { FixtureWorker, recordedFrame } from './fixtureWorker'
 import { fuse } from './fusion'
 import { shouldRunLab } from './labSampling'
 import { detectorModelUrls } from './modelUrl'
@@ -198,9 +199,13 @@ export function useDetector(
         labelsRef.current = new Set(models.flatMap((model) => model.labels))
         labLabels.current = new Set(models[1]?.labels ?? [])
         if (disposed.current) return
-        const worker = new Worker(new URL('./detector.worker.ts', import.meta.url), {
-          type: 'module',
-        })
+        // e2e builds can answer with recorded boxes instead of the model (P8-211).
+        const worker =
+          import.meta.env.VITE_E2E_DETECTIONS === 'true' && recordedFrame()
+            ? (new FixtureWorker() as unknown as Worker)
+            : new Worker(new URL('./detector.worker.ts', import.meta.url), {
+                type: 'module',
+              })
         workerRef.current = worker
         worker.onmessage = (e: MessageEvent<WorkerOut>) => {
           if (workerRef.current !== worker) return

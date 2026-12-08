@@ -62,6 +62,8 @@ export default defineConfig({
         VITE_FEATURE_SANDBOX: 'true',
         VITE_FEATURE_PAPER_MODE: 'true',
         VITE_FEATURE_HAND_TRACKING: 'true',
+        // Recorded detections for scan-fixtures.e2e.ts (P8-211); unused unless a test sets them.
+        VITE_E2E_DETECTIONS: 'true',
       },
       reuseExistingServer: !process.env.CI,
       timeout: 300_000,

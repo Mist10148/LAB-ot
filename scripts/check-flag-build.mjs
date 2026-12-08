@@ -2,10 +2,11 @@
 // pages from the build (B-168). Builds apps/web with the flag off into a temporary folder and
 // checks that no sandbox chunk is in it, and that the default build (apps/web/dist, from
 // `npm run build`) has them.
-// It also checks that the default build has none of Hand mode's chunks (off by default, P8-174).
+// It also checks that the default build has none of Hand mode's chunks (off by default, P8-174)
+// and none of the e2e recorded-detections stand-in (P8-211).
 //   npm run build && npm run check:flags
 import { execSync } from 'node:child_process'
-import { existsSync, readdirSync, rmSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -26,6 +27,13 @@ if (!existsSync(join(web, 'dist'))) fail('run `npm run build` first (apps/web/di
 if (defaults.length < 2) fail(`the default build has no sandbox chunks (found: ${defaults})`)
 const hand = chunks(join(web, 'dist')).filter((f) => HAND_CHUNKS.test(f))
 if (hand.length) fail(`the default build has Hand mode chunks: ${hand.join(', ')}`)
+// The e2e detections stand-in (P8-211) exists only in builds with VITE_E2E_DETECTIONS=true.
+const fixture = chunks(join(web, 'dist')).filter(
+  (f) =>
+    f.endsWith('.js') &&
+    readFileSync(join(web, 'dist', 'assets', f), 'utf8').includes('__sinagDetections'),
+)
+if (fixture.length) fail(`the default build has the e2e detections stand-in: ${fixture.join(', ')}`)
 
 const off = join(web, 'dist-flag-off')
 try {
@@ -40,5 +48,5 @@ try {
   rmSync(off, { recursive: true, force: true })
 }
 console.log(
-  `check-flag-build: default build has ${defaults.join(', ')} and no Hand mode chunks; VITE_FEATURE_SANDBOX=false has no sandbox chunks.`,
+  `check-flag-build: default build has ${defaults.join(', ')} and no Hand mode chunks or e2e detections stand-in; VITE_FEATURE_SANDBOX=false has no sandbox chunks.`,
 )

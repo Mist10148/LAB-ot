@@ -4,6 +4,8 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_URL?: string
   readonly VITE_SUPABASE_ANON_KEY?: string
   readonly VITE_DETECTOR_MODEL_URL?: string
+  /** e2e builds only: answer the detector with recorded boxes (P8-211). */
+  readonly VITE_E2E_DETECTIONS?: string
   readonly VITE_FEATURE_WEBXR?: string
   readonly VITE_FEATURE_CHALLENGE_MODE?: string
   readonly VITE_FEATURE_SECOND_OPINION?: string
