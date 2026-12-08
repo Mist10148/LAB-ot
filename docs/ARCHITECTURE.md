@@ -150,7 +150,7 @@ flowchart TB
 | **Assessment logger** | Records process events, computes local scores and stars | Main thread | Dexie (event + outbox row in one transaction) |
 | **Sync service** | Pushes queued sessions and events, then asks the server to rescore completed sessions | Main thread | supabase-js, `online` / focus events, 30 s interval |
 | **Classroom (group side)** | Joins a class, caches assignments and the class goal | Main thread | RPC `join_class`, localStorage |
-| **Teacher dashboard** | Sign-in, classes and join codes, assignments, class goals, live status, scores, CSV export; demo data when no backend is configured | Browser | React, Recharts, Supabase Auth + Realtime |
+| **Teacher dashboard** | Sign-in, classes and join codes, assignments, class goals, live status, scores, CSV export. One state at a time (`teacherView()`, P8-223): without a backend, this phone's sessions with demo data; signed out, sign-in first and "On this phone" below it; a learner, a pointer to Settings; a teacher, the class tools, then that class only. Demo-path runs never show | Browser | React, Recharts, Supabase Auth + Realtime |
 | **Challenge Mode** | Points, levels, medals, mission path, bug hunts, quests, Limited Kit Challenge, mini-games, almanac, roles, class lantern; computed from local events | Main thread | Pure TypeScript (`features/challenge`), behind `VITE_FEATURE_CHALLENGE_MODE` |
 | **Lab Book** | What the group has found, in three tabs: materials (the Almanac's cards), lessons (done, started or not yet, with what each teaches: `learned` in each lesson file) and tools (the bench items: `lessons/labbook.json`). Worked out from the sessions and events already on the phone (`features/labbook/unlock.ts`); a note says what is new (`LabBookUnlocks`). `/almanac` redirects to `/labbook` | Main thread (lazy route) | Pure TypeScript, Challenge Mode flag |
 | **Sandbox mode** | Free play with no lesson and no steps (Virtual, Real lab, Mixed): one reaction table built from the lessons' `virtual` blocks, the hazard gate (`checkCombos`), material cards from existing data, the shared bench and inventory scan, an on-device experiment matcher and the AI Lab Guide's prompt ([plan](plans/sandbox-mode.md)) | Main thread (lazy route) | Pure TypeScript (`features/sandbox`), `VITE_FEATURE_SANDBOX` (on by default since P8-114) |
@@ -352,6 +352,8 @@ sequenceDiagram
     T->>SC: recompute completed sessions not yet server-scored
     T->>T: aggregate, show stuck groups, export CSV
 ```
+
+The page never mixes the two sources: once a teacher has a class, it shows that class (or "Loading the class…") and never falls back to this phone's sessions; the export button says whose data it holds (this phone or the class). "Clear demo sessions" deletes only demo data, after a confirm.
 
 The schema also allows a teacher-set score (`score_source = 'teacher'`), though the app has no override screen yet. A database trigger stops groups from writing scores, and groups cannot add events to a session once it is server- or teacher-scored.
 

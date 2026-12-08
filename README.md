@@ -171,7 +171,7 @@ The camera and WebXR need **HTTPS** or `localhost`. To test on a phone, deploy a
 
 1. **Find** → open "Add items the camera can't see" → tick *Clear cup or glass*, *Red cabbage (extract)*, *Vinegar*, *Baking soda*, and *Clean water*. The red-cabbage lesson appears under **Ready now**, and **Get one more thing** shows which item unlocks more.
 2. Start it in **Virtual** mode, pick a liquid, and drag its bottle over a cup (or tap the cup) to pour.
-3. **Teacher** → **Load demo data** to see the dashboard with eight sample groups.
+3. **Teacher** → **Load demo data** to see the dashboard with eight sample groups (with a class server configured, open **On this phone** under the sign-in card first).
 4. **Missions** → follow the path; after the lesson, the bug hunt "Lina's messy table" unlocks. **Badges** shows medals, the colour journal and science days.
 5. **Games** → play *Safe or Not?* or *Colour Detective*; **Missions** → choose this week's quests; the **Lab Book** shows the materials, lessons and tools you have found.
 6. **Settings** → **Lesson builder** to copy and adapt a lesson.

@@ -67,6 +67,9 @@ The bench's look has its own checks ([BENCH-ART §12](BENCH-ART.md#12-checks-and
 | Reaction engine (indicator needed, any order, overflow refused, balloon timing) | `features/rules/reactions.test.ts` | The rules engine alone decides a mix |
 | 2D and 3D send the same engine calls | `features/virtual/bench-parity.test.tsx` | The 2D DOM path and the 3D ray path give identical `onPour` calls |
 | Gallery snapshots (20 per platform: High-poly light and dark, Mid-poly, Low-poly) and frame rate | `npm run test:visual` (`e2e-visual/`); in CI, `.github/workflows/visual.yml` | Nothing quietly looks worse; Low holds ≥ 30 fps with the CPU slowed 4× (gated locally, reported in CI) |
+| Teacher page states A and B (P8-227): phone and desktop, light and dark (8 per platform; `-win32` only so far) | `npm run test:visual -- teacher` (`e2e-visual/teacher.visual.ts`; A on a dev server with no backend at :5183, B on a fake project at :5184 that the test answers) | The sign-in card leads, "On this phone" sits below it, nothing names the server |
+| Two-minute demo paths (P8-215) | `e2e/demo.e2e.ts`, every lesson and mode, phone, tablet, desktop | Each path reaches "Demo done" with no score |
+| Teacher page state B (P8-227) | `e2e/teacher.e2e.ts` on the fake-Supabase build (:4174) | Sign-in above "On this phone"; demo data loads under it |
 
 The visual suite runs against the dev server (the gallery is development-only) with pinned software WebGL (SwiftShader through ANGLE, device scale 1, sRGB). WebGL pixels differ between machines, so **snapshots are kept per platform**: `gallery-…-win32.png` for local Windows runs and `gallery-…-linux.png` for CI.
 

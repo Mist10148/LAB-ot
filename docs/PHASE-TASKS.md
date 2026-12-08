@@ -623,11 +623,11 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 
 #### Teacher page cleanup (December 2026, [plan](plans/teacher-page-cleanup.md)) ✂
 
-- [ ] **P8-223** `teacherView()`: one state at a time (A no backend, B signed out, C learner, D teacher without a live class, E live). *Owner:* FE · *Effort:* S
-- [ ] **P8-224** States A and B: sign-in first, this phone's dashboard in its own "On this phone" section with its actions. *Owner:* FE · *Effort:* M
-- [ ] **P8-225** States C, D and E: no contradicting wording; "Create your first class" step. *Owner:* FE · *Effort:* S
-- [ ] **P8-226** Clear demo sessions with a label and a confirm step; Export says whose data; `teacher.localNote` removed. *Owner:* FE · *Effort:* S
-- [ ] **P8-227** Tests per state, no "Supabase" in the UI, e2e for state B, visual snapshots A and B, docs. *Owner:* QA · *Effort:* M
+- [x] **P8-223** `teacherView()`: one state at a time (A no backend, B signed out, C learner, D teacher without a live class, E live). *Owner:* FE · *Effort:* S
+- [x] **P8-224** States A and B: sign-in first, this phone's dashboard in its own "On this phone" section with its actions. *Owner:* FE · *Effort:* M
+- [x] **P8-225** States C, D and E: no contradicting wording; "Create your first class" step. *Owner:* FE · *Effort:* S
+- [x] **P8-226** Clear demo sessions with a label and a confirm step; Export says whose data; `teacher.localNote` removed. *Owner:* FE · *Effort:* S
+- [x] **P8-227** Tests per state, no "Supabase" in the UI, e2e for state B, visual snapshots A and B, docs. *Owner:* QA · *Effort:* M
 
 #### Optimisation and remaining tasks (December 2026)
 
