@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next'
 import { CATALOG, itemHeight, type ItemId } from '@/features/bench/catalog'
 import { mouthLow, pivotOf, spillRadius } from '@/features/bench/restPose'
 import { PourDrag, type Target } from '@/features/bench/interaction'
+import { intentAllowed } from '@/features/bench/input/intents'
 import { BALLOON_HEIGHT, layoutBench, type BenchLayout } from '@/features/bench/layout'
 import { liquidTable } from '@/features/bench/liquids'
 import { isMoving, poseAt, type Pose } from '@/features/bench/motion'
@@ -123,9 +124,9 @@ export function Bench2D({
   })
   const still = reduced || !animations
   const svgRef = useRef<SVGSVGElement>(null)
-  // Hand mode keeps touch working; the hand cursor adds to it (P8-178).
-  const direct = (interaction === 'touch' || interaction === 'hand') && bench.canPour
-  const pointerOn = interaction !== 'view'
+  // What each mode may do comes from one table (P8-175); Hand keeps touch working.
+  const direct = intentAllowed(interaction, 'carry') && bench.canPour
+  const pointerOn = intentAllowed(interaction, 'select')
 
   const layout = useMemo(() => layoutBench(vessels, sources), [vessels, sources])
   const f = useMemo(() => frame2D(layout), [layout])
@@ -547,7 +548,7 @@ export function Bench2D({
           vessels={vessels}
           sources={sources}
           pour={bench}
-          showPour={interaction !== 'view'}
+          showPour={intentAllowed(interaction, 'pour')}
         />
       )}
     </div>

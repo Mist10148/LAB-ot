@@ -48,6 +48,7 @@ import {
   type Detail,
 } from '@/lib/graphics'
 import { useSettings, type ArInteraction } from '@/lib/settings'
+import { intentAllowed } from '@/features/bench/input/intents'
 import { useCamera } from '@/features/camera/useCamera'
 import { useMatTracking, type MatTrack } from './useMatTracking'
 import { layoutBench, type BenchLayout } from '@/features/bench/layout'
@@ -436,8 +437,8 @@ export function VirtualBench({
   const own = useBenchPour({ vessels, sources, onPour, onKnock, onStandUp, stepId, t })
 
   const bench = shared ?? own
-  // Hand mode keeps touch working; the hand cursor adds to it (P8-178).
-  const direct = interaction === 'touch' || interaction === 'hand'
+  // What each mode may do comes from one table (P8-175); Hand keeps touch working.
+  const direct = intentAllowed(interaction, 'carry')
   const [arError, setArError] = useState(false)
   const [overlay, setOverlay] = useState<OverlayTransform>(OVERLAY_HOME)
   const overlayNow = useRef(overlay)
@@ -659,7 +660,7 @@ export function VirtualBench({
             // In AR, the overlay's gesture layer handles every touch (see Placement).
             interactive={!sharedLab && placedOrNotAR && direct && !inXR}
             // Buttons only still lets a tap choose a source, as in 2D (B-126).
-            canChoose={!sharedLab && placedOrNotAR && interaction !== 'view' && !inXR}
+            canChoose={!sharedLab && placedOrNotAR && intentAllowed(interaction, 'select') && !inXR}
             dragEnabled={!sharedLab && direct && bench.canPour}
             onDragChange={setDragging}
             grabbedPointer={grabbedPointer}
@@ -681,7 +682,7 @@ export function VirtualBench({
         pour={bench}
         variant="overlay"
         showSummary={false}
-        showPour={interaction !== 'view'}
+        showPour={intentAllowed(interaction, 'pour')}
       />
     </>
   )
@@ -857,7 +858,7 @@ export function VirtualBench({
           vessels={vessels}
           sources={sources}
           pour={bench}
-          showPour={interaction !== 'view'}
+          showPour={intentAllowed(interaction, 'pour')}
         />
       )}
       {!sharedLab && webxrAR && (
