@@ -11,9 +11,7 @@ export const supabase: SupabaseClient | null = url && key ? createClient(url, ke
 
 export const isSupabaseConfigured = supabase !== null
 
-export function functionsUrl(name: string): string | null {
-  return url ? `${url.replace(/\/$/, '')}/functions/v1/${name}` : null
-}
+export { functionsUrl } from './backend'
 
 /** Ensure there is a session (anonymous sign-in for groups). Returns the access token. */
 export async function getAccessToken(): Promise<string | null> {
