@@ -619,7 +619,7 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 - [x] **P8-219** ✂ Tier c data for coin, pencil, paper clip, magnet and flashlight: sources, licences, counts, CREDITS. *Owner:* ML · *Effort:* M
 - [x] **P8-220** ✂ Tier c fine-tune, compare against today's pair, and ship behind a setting unless it beats them on every class. *Owner:* ML · *Effort:* L · *Dec 9: trained and compared; not shipped. v2 finds 89% of held-out coins and 71% of flashlights, but Full Kit stills drop from 96.7% to 77.3% exactly right ([plan](plans/demo-lessons-polish.md#still-open)).*
 - [x] **P8-221** *Cut: a coin class in the detector covers it (demo-lessons plan).* ✂ Coin circle check on a confirmed table region (spike; ships only with few false positives). *Owner:* ML · *Effort:* S
-- [ ] **P8-222** Checks, snapshots for changed screens only, docs. *Owner:* QA · *Effort:* M
+- [x] **P8-222** Checks, snapshots for changed screens only, docs. *Owner:* QA · *Effort:* M · *Dec 9: typecheck, lint, validators, unit, flags, secrets and ML tests pass; snapshots changed: `teacher-*` (new) and `layout-phone-portrait`/`layout-tablet`. The bench failures left for their owner are under P8-204.*
 
 #### Teacher page cleanup (December 2026, [plan](plans/teacher-page-cleanup.md)) ✂
 
