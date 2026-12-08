@@ -10,6 +10,7 @@ import { materialsFile } from '@/content'
 import { useCamera } from '@/features/camera/useCamera'
 import type { ScanContext } from '@/features/detection/scanContext'
 import { SCAN_ONCE_MS, useDetector } from '@/features/detection/useDetector'
+import { hazardsSeen } from '@/features/rules/hazards'
 import { buildInventory } from './inventory'
 import { useFinderStore } from './store'
 
@@ -29,6 +30,11 @@ export function useInventoryScan(context: ScanContext = FINDER) {
     [detector.tally, added, removed, counts],
   )
   const have = useMemo(() => new Set(inventory.keys()), [inventory])
+  // Forbidden items the camera counted, as hazard ids for the safety checks (P8-158).
+  const hazards = useMemo(
+    () => hazardsSeen(detector.tally, materialsFile.forbidden),
+    [detector.tally],
+  )
   // Everything the group has had on the table goes into its Lab Almanac.
   const markSeen = useFinderStore((s) => s.markSeen)
   useEffect(() => markSeen([...inventory.keys()]), [inventory, markSeen])
@@ -97,6 +103,7 @@ export function useInventoryScan(context: ScanContext = FINDER) {
     stopScan,
     inventory,
     have,
+    hazards,
     clearAll,
   }
 }

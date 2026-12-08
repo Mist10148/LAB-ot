@@ -75,3 +75,18 @@ export function sideWords(side: string, file: HazardsFile = hazardsFile): string
     ? [m.name.en, m.name.fil].filter((x): x is string => !!x).map((s) => s.toLowerCase())
     : []
 }
+
+/**
+ * The hazard ids (hazards.json) of forbidden items the detector counted (P8-158). A seen
+ * bleach bottle becomes `bleach`, so the safety card and the pair checks see it the
+ * same as a hazard the group marked by hand. Neither shipped model has a bleach class
+ * yet (COMPUTER-VISION §1.1), so today this path runs only once one does.
+ */
+export function hazardsSeen(
+  counts: ReadonlyMap<string, number>,
+  forbidden: readonly { detectClass: string; hazard?: string }[],
+): string[] {
+  const out = new Set<string>()
+  for (const f of forbidden) if (f.hazard && (counts.get(f.detectClass) ?? 0) > 0) out.add(f.hazard)
+  return [...out]
+}

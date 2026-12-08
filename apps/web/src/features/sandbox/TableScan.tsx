@@ -27,7 +27,7 @@ export function TableScan({
     <div className="space-y-4">
       <ScanControls scan={scan} source="sandbox" />
       <InventoryCard scan={scan} locale={locale} title={title} source="sandbox" />
-      <SafetyCheckCard inventoryIds={[...scan.have]} />
+      <SafetyCheckCard inventoryIds={[...scan.have, ...scan.hazards]} />
     </div>
   )
 }

@@ -44,6 +44,8 @@ export interface Material {
 
 export interface ForbiddenItem {
   detectClass: string
+  /** The hazards.json id it is (P8-158), so a seen one reaches the safety checks. */
+  hazard?: string
   reason: LStr
   /**
    * Detector classes that look like this item when the model can't recognise it
