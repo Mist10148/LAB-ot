@@ -2,12 +2,16 @@
  * Keyboard and screen-reader controls shared by the 2D bench, the 3D bench and the AR
  * overlay (P8-13): the source radiogroup, the "Pour into …" buttons and the aria-live
  * colour summary. Every pour a pointer can make can also be made here.
+ *
+ * Keys (P8-177), while focus is in these controls: 1–9 pour into that cup, U stands the
+ * first knocked-over cup up. They go through the same intents as every other mode.
  */
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { colorSummary, cupName, type BenchPour, type BenchProps } from './bench-shared'
 import { onRadioKey } from '@/lib/radioKeys'
+import { dispatchIntent } from '@/features/bench/input/intents'
 
 export function BenchControls({
   vessels,
@@ -31,8 +35,21 @@ export function BenchControls({
   const chosen = sources.find((s) => s.id === pour.source)
   const targets = chosen?.into ? vessels.filter((v) => chosen.into!.includes(v.id)) : vessels
   const actionKey = `player.action_${chosen?.action ?? 'pour'}`
+  const tipped = vessels.filter((v) => v.tipped)
+  const onKey = (e: React.KeyboardEvent) => {
+    if (!showPour || e.altKey || e.ctrlKey || e.metaKey) return
+    const n = /^[1-9]$/.test(e.key) ? Number(e.key) - 1 : -1
+    const intent =
+      n >= 0 && targets[n]
+        ? ({ type: 'pour', vesselId: targets[n].id } as const)
+        : (e.key === 'u' || e.key === 'U') && tipped[0]
+          ? ({ type: 'standUp', vesselId: tipped[0].id } as const)
+          : null
+    if (intent && dispatchIntent('buttons', intent, { bench: pour })) e.preventDefault()
+  }
   return (
-    <>
+    // `contents`: the wrapper only listens for keys; the parent still lays the parts out.
+    <div className="contents" onKeyDown={onKey}>
       {showPour && sources.length > 0 && (
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('player.source')}>
           {sources.map((s, i) => (
@@ -65,12 +82,13 @@ export function BenchControls({
       )}
       {showPour && pour.canPour && targets.length > 0 && (
         <div className="flex flex-wrap gap-2" role="group" aria-label={t('player.pourTargets')}>
-          {targets.map((v) => (
+          {targets.map((v, i) => (
             <Button
               key={v.id}
               variant="outline"
               size="sm"
               className="min-h-11"
+              aria-keyshortcuts={i < 9 ? String(i + 1) : undefined}
               onClick={() => pour.pour(v.id, undefined, 'button')}
             >
               {t(actionKey, { target: cupName(t, v.label), source: chosen?.label ?? '' })}
@@ -81,20 +99,22 @@ export function BenchControls({
       {/* A knocked-over vessel can always be stood up, from the keyboard too (Job D). */}
       {showPour && vessels.some((v) => v.tipped) && (
         <div className="flex flex-wrap gap-2" role="group" aria-label={t('player.tippedOver')}>
-          {vessels
-            .filter((v) => v.tipped)
-            .map((v) => (
-              <Button
-                key={v.id}
-                variant="outline"
-                size="sm"
-                className="min-h-11 border-sun-500"
-                onClick={() => pour.standUp(v.id)}
-              >
-                {t('player.standUp', { target: cupName(t, v.label) })}
-              </Button>
-            ))}
+          {tipped.map((v, i) => (
+            <Button
+              key={v.id}
+              variant="outline"
+              size="sm"
+              className="min-h-11 border-sun-500"
+              aria-keyshortcuts={i === 0 ? 'U' : undefined}
+              onClick={() => pour.standUp(v.id)}
+            >
+              {t('player.standUp', { target: cupName(t, v.label) })}
+            </Button>
+          ))}
         </div>
+      )}
+      {showPour && pour.canPour && targets.length > 0 && !overlay && (
+        <p className="text-xs text-ink-soft">{t('player.benchKeys')}</p>
       )}
       {showPour && !pour.canPour && (
         <p className={cn('text-sm', !overlay && 'text-ink-soft')}>{t('player.benchNoLiquid')}</p>
@@ -105,6 +125,6 @@ export function BenchControls({
           {summary}
         </p>
       )}
-    </>
+    </div>
   )
 }

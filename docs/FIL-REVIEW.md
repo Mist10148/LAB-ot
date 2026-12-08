@@ -28,6 +28,7 @@ When you translate a line, replace the placeholder and remove its row here.
 | `finder.scanOnce`, `finder.countFewer`, `finder.countMore`, `finder.counted`, `finder.panSlowly`, `scan.*`, `print.card*` | Scan accuracy: Scan once, count stepper, "beaker or cup?", sizes and the size card (P8-93, P8-94), machine-drafted Filipino |
 | `player.cameraError`, `player.cameraStarting`, `player.benchTools*`, `player.cameraShort`, `player.matCoach*` | Camera status card, the bench toolbar and the mat coaching card (P8-155, P8-164, P8-165), machine-drafted Filipino |
 | `settings.interaction`, `settings.interaction_*`, `settings.interactionHint`, `settings.interactionHintHand` | Interaction modes renamed Hand / Touch & mouse / Buttons / View only (P8-174), machine-drafted Filipino |
+| `player.benchKeys`, `player.benchToolsControlHint` (reworded) | Bench key shortcuts and the Bench tools hint (P8-177), machine-drafted Filipino |
 | `settings.tray`, `settings.tray_*`, `settings.trayHint` | Tray choice in Settings and the Bench tools sheet (P8-173), machine-drafted Filipino |
 
 ## Lessons
