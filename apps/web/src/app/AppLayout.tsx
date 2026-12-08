@@ -18,6 +18,7 @@ import { OnlineBadge } from '@/components/OnlineBadge'
 import { PrivacyNotice } from '@/components/PrivacyNotice'
 import { Sheet } from '@/components/ui/sheet'
 import { Toaster } from '@/components/ui/toast'
+import { LabBookUnlocks } from '@/features/labbook/LabBookUnlocks'
 import { useCapabilities } from '@/lib/capabilities'
 import { flags } from '@/lib/flags'
 import { useClassroom } from '@/features/classroom/store'
@@ -213,6 +214,7 @@ export function AppLayout() {
       </div>
 
       <Toaster />
+      {flags.challenge && <LabBookUnlocks />}
 
       {/* Phone bottom tab bar */}
       {!immersive && (
