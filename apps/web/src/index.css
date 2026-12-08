@@ -4,6 +4,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 /* A phone on its side (P8-164, bench-ux-research §2.3): two columns like `lg`. */
 @custom-variant phone-land (@media (orientation: landscape) and (max-height: 540px));
+/* A laptop or PC: wide and clicked, not touched. The nav moves to a top bar here; a big
+   iPad in landscape (also wide) keeps the touch bottom bar. */
+@custom-variant desk (@media (min-width: 1280px) and (pointer: fine));
 
 /*
  * LAB-ot design tokens: "Field Kit" (F2).
@@ -123,6 +126,11 @@
   --color-disabled: var(--disabled-bg);
   --color-disabled-ink: var(--disabled-ink);
   --color-disabled-edge: var(--disabled-edge);
+  /* Soft tints (E): a card or chip takes the tint of what it is. */
+  --color-tint-pink: var(--tint-pink);
+  --color-tint-lilac: var(--tint-lilac);
+  --color-tint-mint: var(--tint-mint);
+  --color-tint-sky: var(--tint-sky);
   /* Solid offset shadows (Field Kit depth): no blur anywhere. */
   --shadow-drop: 4px 4px 0 var(--drop);
   --shadow-drop-sm: 3px 3px 0 var(--drop);
@@ -148,6 +156,10 @@
   --disabled-bg: #ececf2;
   --disabled-ink: #5f6074; /* 5.2:1: still readable, and says why nearby */
   --disabled-edge: #a9aab5;
+  --tint-pink: #f6c3d3; /* vinegar, results */
+  --tint-lilac: #dcd0f2; /* cabbage, missions */
+  --tint-mint: #bde6df; /* calamansi, sandbox */
+  --tint-sky: #cbd8fb; /* lantern, current tab */
 }
 
 .dark {
@@ -167,6 +179,10 @@
   --disabled-bg: #2a3360;
   --disabled-ink: #a3abd3;
   --disabled-edge: #3d4880;
+  --tint-pink: #4a2440;
+  --tint-lilac: #33285a;
+  --tint-mint: #17443f;
+  --tint-sky: #24346e;
 }
 
 html,
