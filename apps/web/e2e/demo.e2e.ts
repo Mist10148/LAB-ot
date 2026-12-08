@@ -50,13 +50,13 @@ const PATHS: { lesson: string; modes: Mode[]; pours?: Pours; steps: number }[] =
   { lesson: 'magnet-properties', modes: ['improvised', 'full_kit'], steps: 3 },
 ]
 
-async function openDemoList(page: Page) {
-  await page.addInitScript(() => {
+async function openDemoList(page: Page, extra: Record<string, unknown> = {}) {
+  await page.addInitScript((more) => {
     const raw = localStorage.getItem('sinag-settings')
     const saved = raw ? JSON.parse(raw) : { state: {}, version: 2 }
-    saved.state = { ...saved.state, demoList: true }
+    saved.state = { ...saved.state, demoList: true, ...more }
     localStorage.setItem('sinag-settings', JSON.stringify(saved))
-  })
+  }, extra)
   await open(page, '/demo')
 }
 
@@ -83,6 +83,44 @@ async function doStep(page: Page, pours: [RegExp | null, RegExp][] = []) {
   }
 }
 
+/** What the bench says each vessel holds ("Cup B: pink", "A rice: blue-black"…). */
+async function vesselStates(page: Page) {
+  const text = await page.locator('main').innerText()
+  return text
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => /^(Cup [A-E]|[A-E] [a-z]+|Bottle|Dish|Balloon)[^:]{0,20}: \S/.test(l))
+    .sort()
+}
+
+/** Run one demo path to its summary; returns the vessel states after each step. */
+async function runPath(page: Page, path: (typeof PATHS)[number], mode: Mode) {
+  await page
+    .locator(`[data-demo-lesson="${path.lesson}"]`)
+    .getByRole('button', { name: `Start in ${MODE_NAME[mode]}` })
+    .click()
+  await expect(page).toHaveURL(/\/play\/demo-/)
+  // No kit check: the demo starts on its first step.
+  await expect(page.getByText(`Step 1 of ${path.steps}`)).toBeVisible()
+  const states: string[][] = []
+  for (let guard = 0; guard < 8; guard++) {
+    const at = await stepNumber(page)
+    await doStep(page, mode === 'virtual' ? path.pours?.[at] : [])
+    const check = page.getByRole('button', { name: 'Check my step' })
+    if (await check.isVisible()) await check.click()
+    const next = page.getByRole('button', { name: /^(Next|Finish)/ })
+    await expect(next, `demo step ${at} should pass`).toBeEnabled({ timeout: 15_000 })
+    states.push(await vesselStates(page))
+    const finishing = /Finish/.test((await next.textContent()) ?? '')
+    await next.click()
+    if (finishing) break
+    await expect.poll(() => stepNumber(page)).not.toBe(at)
+  }
+  await expect(page).toHaveURL(/\/summary\/demo-/)
+  await expect(page.getByRole('heading', { name: 'Demo done' })).toBeVisible()
+  return states
+}
+
 test.describe('demo paths (P8-215)', () => {
   test('the Demo list is hidden until Settings turns it on', async ({ page }) => {
     await open(page, '/settings')
@@ -98,29 +136,33 @@ test.describe('demo paths (P8-215)', () => {
         // The 3D bench is slow to build on the emulated tablet; match bench3d.e2e.ts.
         test.setTimeout(mode === 'virtual' ? 240_000 : 90_000)
         await openDemoList(page)
-        await page
-          .locator(`[data-demo-lesson="${path.lesson}"]`)
-          .getByRole('button', { name: `Start in ${MODE_NAME[mode]}` })
-          .click()
-        await expect(page).toHaveURL(/\/play\/demo-/)
-        // No kit check: the demo starts on its first step.
-        await expect(page.getByText(`Step 1 of ${path.steps}`)).toBeVisible()
-        for (let guard = 0; guard < 8; guard++) {
-          const at = await stepNumber(page)
-          await doStep(page, mode === 'virtual' ? path.pours?.[at] : [])
-          const check = page.getByRole('button', { name: 'Check my step' })
-          if (await check.isVisible()) await check.click()
-          const next = page.getByRole('button', { name: /^(Next|Finish)/ })
-          await expect(next, `demo step ${at} should pass`).toBeEnabled({ timeout: 15_000 })
-          const finishing = /Finish/.test((await next.textContent()) ?? '')
-          await next.click()
-          if (finishing) break
-          await expect.poll(() => stepNumber(page)).not.toBe(at)
-        }
-        await expect(page).toHaveURL(/\/summary\/demo-/)
-        await expect(page.getByRole('heading', { name: 'Demo done' })).toBeVisible()
+        await runPath(page, path, mode)
         // No score for a demo slice, and the way back to the list.
         await expect(page.getByText('Process score')).toHaveCount(0)
         await expect(page.getByRole('link', { name: 'Back to the demo list' })).toBeVisible()
       })
+})
+
+// P8-216: physics only moves things that are knocked; what a pour makes comes from the rules
+// engine. Each Virtual demo path must end the same in Quirky (also what physics-off uses, the
+// `simple` backend), in Realistic, and with the Buttons controls.
+test.describe('Virtual demo paths give the same result whatever the physics (P8-216)', () => {
+  for (const path of PATHS.filter((p) => p.modes.includes('virtual')))
+    test(`${path.lesson}: Quirky, Realistic and Buttons agree`, async ({ page }, info) => {
+      test.skip(info.project.name !== 'phone', 'one viewport is enough for a rules-level check')
+      test.setTimeout(480_000)
+      const runs: Record<string, string[][]> = {}
+      for (const [name, extra] of [
+        ['quirky', { physics: 'quirky' }],
+        ['realistic', { physics: 'realistic' }],
+        ['buttons', { physics: 'quirky', arInteraction: 'buttons' }],
+      ] as const) {
+        // Each run reloads the app; the last init script's settings win.
+        await openDemoList(page, extra)
+        runs[name] = await runPath(page, path, 'virtual')
+      }
+      expect(runs.quirky.flat().length, 'the bench names its vessels').toBeGreaterThan(0)
+      expect(runs.realistic).toEqual(runs.quirky)
+      expect(runs.buttons).toEqual(runs.quirky)
+    })
 })
