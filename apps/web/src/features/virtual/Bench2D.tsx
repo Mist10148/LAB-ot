@@ -24,7 +24,7 @@ import { levelForVolume, mouthRadius, outerRadiusAt, rimY } from '@/features/ben
 import type { BenchBackend, Detail } from '@/lib/graphics'
 import { isTap } from '@/lib/gestures'
 import { usePrefersReducedMotion } from '@/lib/motion'
-import { useSettings } from '@/lib/settings'
+import { useSettings, type ArInteraction } from '@/lib/settings'
 import { resolveSurface } from '@/features/bench/surface'
 import { cn } from '@/lib/utils'
 import { BenchControls } from './BenchControls'
@@ -48,7 +48,7 @@ export const VIEW_H = 240
 const DEPTH = 0.32
 const BASE_TABLE = liquidTable()
 
-type Interaction = 'direct' | 'buttons' | 'view'
+type Interaction = ArInteraction
 type Frame = ReturnType<typeof frame2D>
 
 /** Fits the tray in the view: px per mm, the tray's centre and the back row's base line. */
@@ -90,7 +90,7 @@ export function Bench2D({
   event,
   stepId,
   pour: shared,
-  interaction = 'direct',
+  interaction = 'touch',
   showControls = true,
   physics = 'simple',
   detail = 'low',
@@ -123,7 +123,8 @@ export function Bench2D({
   })
   const still = reduced || !animations
   const svgRef = useRef<SVGSVGElement>(null)
-  const direct = interaction === 'direct' && bench.canPour
+  // Hand mode keeps touch working; the hand cursor adds to it (P8-178).
+  const direct = (interaction === 'touch' || interaction === 'hand') && bench.canPour
   const pointerOn = interaction !== 'view'
 
   const layout = useMemo(() => layoutBench(vessels, sources), [vessels, sources])
@@ -325,7 +326,7 @@ export function Bench2D({
       }
       return
     }
-    // Tapping a vessel pours only in Direct mode, as in 3D (B-118).
+    // Tapping a vessel pours only in Touch & mouse (and Hand) mode, as in 3D (B-118).
     if (direct && !drag.active) bench.pour(id, undefined, 'tap')
   }
 

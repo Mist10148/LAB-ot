@@ -14,7 +14,7 @@ async function open(page: Page, view: '2d' | '3d', physics: 'realistic' | 'quirk
             locale: 'en',
             privacyAccepted: true,
             benchView: view,
-            arInteraction: 'direct',
+            arInteraction: 'touch',
             graphics: {
               preset: 'auto',
               sharpness: 1.5,

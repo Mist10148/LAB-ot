@@ -24,4 +24,7 @@ export const flags = {
   /** Sandbox mode: free play with any material, no steps (P8-63–79). On by default since
    *  P8-114; `false` drops its route and chunks from the build. */
   sandbox: on(import.meta.env.VITE_FEATURE_SANDBOX, D.VITE_FEATURE_SANDBOX),
+  /** Hand mode: work the bench with one hand in front of the camera (P8-174–181). Off by
+   *  default: the Hand choice is hidden and the hand-tracking code and model never load. */
+  handTracking: on(import.meta.env.VITE_FEATURE_HAND_TRACKING, D.VITE_FEATURE_HAND_TRACKING),
 } as const

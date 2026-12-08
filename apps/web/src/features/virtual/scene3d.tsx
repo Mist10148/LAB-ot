@@ -533,7 +533,7 @@ export function BenchScene({
   physics?: BenchBackend
   /** The lesson step: a new step drops any drag in progress. */
   stepId?: string
-  /** Taps choose a source and stand a tipped vessel up (Direct and Buttons only, not View
+  /** Taps choose a source and stand a tipped vessel up (Touch & mouse, Hand and Buttons, not View
    *  only): the same as on the 2D bench. */
   canChoose?: boolean
   /** What the items stand on (P8-170): the tray, the real surface (no tray drawn: the

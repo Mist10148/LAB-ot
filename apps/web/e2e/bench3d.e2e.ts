@@ -1,4 +1,4 @@
-// Direct manipulation on the 3D bench and the interaction modes (P8-22, P8-23).
+// Touch & mouse on the 3D bench and the interaction modes (P8-22, P8-23).
 import { expect, test, type Page } from '@playwright/test'
 import { trackErrors } from './helpers'
 import { FAKE_CAMERA } from './browserArgs'
@@ -74,15 +74,18 @@ test('Buttons only and View only change what pours', async ({ page }) => {
   const pick = async (name: string) => {
     await page.getByRole('button', { name: 'Bench tools' }).click()
     const sheet = page.getByRole('dialog', { name: 'Bench tools' })
-    await sheet.getByRole('group', { name: 'Touch controls' }).getByRole('button', { name }).click()
+    await sheet
+      .getByRole('group', { name: 'How you work the bench' })
+      .getByRole('button', { name })
+      .click()
     await page.keyboard.press('Escape')
     await expect(sheet).toHaveCount(0)
   }
   await pick('View only')
   await expect(page.getByRole('group', { name: 'Pour into' })).toHaveCount(0)
-  await pick('Buttons only')
+  await pick('Buttons')
   await expect(page.getByText('Drag a bottle over a cup')).toHaveCount(0)
-  await pick('Direct')
+  await pick('Touch & mouse')
 })
 
 test('camera overlay: pinch and drag move the setup, arrows still work', async ({ page }) => {

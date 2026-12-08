@@ -9,8 +9,14 @@ import {
 } from './settings'
 
 describe('settings migration (P8-17)', () => {
-  it('is at version 5', () => {
-    expect(SETTINGS_VERSION).toBe(5)
+  it('is at version 6', () => {
+    expect(SETTINGS_VERSION).toBe(6)
+  })
+  it('v6 renames Direct to Touch & mouse and keeps the other modes (P8-174)', () => {
+    expect(migrateSettings({ arInteraction: 'direct' }, 5).arInteraction).toBe('touch')
+    expect(migrateSettings({ arInteraction: 'buttons' }, 5).arInteraction).toBe('buttons')
+    expect(migrateSettings({ arInteraction: 'view' }, 4).arInteraction).toBe('view')
+    expect(migrateSettings({ arInteraction: 'touch' }, 6).arInteraction).toBe('touch')
   })
   it('v5 adds the tray choice as Auto, so everyone keeps the old bench (P8-169)', () => {
     expect(migrateSettings({ locale: 'en' }, 4).benchTray).toBe('auto')
@@ -36,7 +42,7 @@ describe('settings migration (P8-17)', () => {
     })
     expect(s.graphics).toEqual(DEFAULT_GRAPHICS)
     expect(s.benchView).toBe('auto')
-    expect(s.arInteraction).toBe('direct')
+    expect(s.arInteraction).toBe('touch')
   })
   it('keeps the Hiligaynon to Filipino migration for v0 saves', () => {
     expect(migrateSettings({ locale: 'hil' }, 0).locale).toBe('fil')
@@ -51,7 +57,7 @@ describe('settings migration (P8-17)', () => {
     const s = useSettings.getState()
     expect(s.graphics.preset).toBe('auto')
     expect(s.benchView).toBe('auto')
-    expect(s.arInteraction).toBe('direct')
+    expect(s.arInteraction).toBe('touch')
   })
 })
 

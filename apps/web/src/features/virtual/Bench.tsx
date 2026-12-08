@@ -17,6 +17,7 @@ import { BenchToolbar } from './BenchTools'
 import { useBenchPour, type BenchProps } from './bench-shared'
 import { useBenchQuality } from './useBenchQuality'
 import type { SharedBench } from '@/features/shared-ar/types'
+import { flags } from '@/lib/flags'
 
 // three.js + WebXR (~1 MB) load only when the 3D bench is shown (P8-07).
 // A chunk that will not load falls back to 2D instead of reloading mid-lesson (B-111).
@@ -49,7 +50,9 @@ export function Bench(props: BenchHostProps) {
   const { t } = useTranslation()
   const benchView = useSettings((s) => s.benchView)
   const graphics = useSettings((s) => s.graphics)
-  const interaction = useSettings((s) => s.arInteraction)
+  const saved = useSettings((s) => s.arInteraction)
+  // A saved Hand choice works as Touch & mouse in a build without hand tracking (P8-174).
+  const interaction = saved === 'hand' && !flags.handTracking ? 'touch' : saved
   const update = useSettings((s) => s.update)
   const webgl = useWebgl()
   const device = useMemo(() => readDevice(webgl), [webgl])

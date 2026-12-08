@@ -375,7 +375,7 @@ export function VirtualBench({
   mat: matInfo,
   pour: shared,
   onFailure,
-  interaction = 'direct',
+  interaction = 'touch',
   physics = 'simple',
   detail,
   probe = null,
@@ -390,7 +390,7 @@ export function VirtualBench({
   /** Time this detail level for the device check (P8-58), then report it. */
   probe?: Detail | null
   onProbe?: (detail: Detail, fps: number) => void
-  /** Direct: tap and drag in the scene. Buttons only: the DOM controls. View only: nothing pours. */
+  /** Touch & mouse (and Hand): tap and drag in the scene. Buttons only: the DOM controls. View only: nothing pours. */
   interaction?: ArInteraction
   /** 3D stopped working (WebGL context lost, renderer could not start): show 2D (P8-16). */
   onFailure?: () => void
@@ -436,7 +436,8 @@ export function VirtualBench({
   const own = useBenchPour({ vessels, sources, onPour, onKnock, onStandUp, stepId, t })
 
   const bench = shared ?? own
-  const direct = interaction === 'direct'
+  // Hand mode keeps touch working; the hand cursor adds to it (P8-178).
+  const direct = interaction === 'touch' || interaction === 'hand'
   const [arError, setArError] = useState(false)
   const [overlay, setOverlay] = useState<OverlayTransform>(OVERLAY_HOME)
   const overlayNow = useRef(overlay)

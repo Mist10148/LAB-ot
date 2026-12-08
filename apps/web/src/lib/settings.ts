@@ -11,8 +11,10 @@ export type ThemePref = 'system' | 'light' | 'dark'
 export type GraphicsPreset = 'auto' | 'low' | 'medium' | 'high' | 'custom'
 /** Which bench to show: Auto picks 2D without WebGL 2 or on the Low preset. */
 export type BenchView = 'auto' | '3d' | '2d'
-/** How the bench responds to touch: drag and gestures, the pour buttons only, or nothing. */
-export type ArInteraction = 'direct' | 'buttons' | 'view'
+/** How the bench is worked (P8-174): Hand (camera hand tracking, behind a flag; touch still
+ *  works), Touch & mouse (drag and gestures), Buttons (the pour buttons and keys) or View
+ *  only. Before v6, Touch & mouse was called Direct. */
+export type ArInteraction = 'hand' | 'touch' | 'buttons' | 'view'
 /** What the bench stands on (P8-169): see features/bench/surface.ts. */
 export type { BenchTray } from '@/features/bench/surface'
 /** How detailed the bench items are drawn (P8-56). Auto follows the device check. */
@@ -57,7 +59,7 @@ export interface DeviceCheck {
 }
 
 /** Persisted settings version; see `migrateSettings`. */
-export const SETTINGS_VERSION = 5
+export const SETTINGS_VERSION = 6
 
 export const DEFAULT_GRAPHICS: GraphicsSettings = {
   preset: 'auto',
@@ -112,7 +114,7 @@ export const useSettings = create<SettingsState>()(
       theme: 'system',
       graphics: DEFAULT_GRAPHICS,
       benchView: 'auto',
-      arInteraction: 'direct',
+      arInteraction: 'touch',
       benchTray: 'auto',
       deviceCheck: null,
       accountPromptSnoozedUntil: null,
@@ -153,6 +155,7 @@ type Persisted = Partial<Omit<SettingsState, 'setLocale' | 'update'>> & { locale
  *   (Custom keeps High-poly when realistic glass was on, else Mid-poly); physics is Auto.
  * - v4 added the account prompt's "Not now" time (P8-109): none yet.
  * - v5 added the bench tray choice (P8-169): Auto, which is what everyone had before.
+ * - v6 renamed the Direct interaction to Touch & mouse (P8-174): same behaviour.
  */
 export function migrateSettings(persisted: unknown, version: number): Persisted {
   const s = { ...((persisted ?? {}) as Persisted) }
@@ -160,7 +163,7 @@ export function migrateSettings(persisted: unknown, version: number): Persisted 
   if (version < 2) {
     s.graphics = { ...DEFAULT_GRAPHICS, ...s.graphics }
     s.benchView ??= 'auto'
-    s.arInteraction ??= 'direct'
+    s.arInteraction ??= 'touch'
   }
   if (version < 3) {
     // Read the save's own fields: the v2 step above already filled defaults in.
@@ -176,6 +179,7 @@ export function migrateSettings(persisted: unknown, version: number): Persisted 
   }
   if (version < 4) s.accountPromptSnoozedUntil ??= null
   if (version < 5) s.benchTray ??= 'auto'
+  if (version < 6 && (s.arInteraction as string | undefined) === 'direct') s.arInteraction = 'touch'
   return s
 }
 

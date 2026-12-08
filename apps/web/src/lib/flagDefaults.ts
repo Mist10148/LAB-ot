@@ -15,6 +15,7 @@ export const FLAG_DEFAULTS = {
   VITE_FEATURE_PAPER_MODE: false,
   VITE_FEATURE_PHYSICS: true,
   VITE_FEATURE_SANDBOX: true,
+  VITE_FEATURE_HAND_TRACKING: false,
 } as const satisfies Record<string, boolean>
 
 export type FlagName = keyof typeof FLAG_DEFAULTS

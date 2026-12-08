@@ -548,6 +548,10 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 - [x] **P8-172** 2D with no tray: a plain table top instead of the tray drawing; cups still tip and stand up. *Owner:* FE · *Effort:* S
 - [x] **P8-173** Tray picker in Settings and the Bench tools sheet, plus six snapshots (`tray-{auto,virtual,none}-{2d,3d}`). *Owner:* FE · *Effort:* S · *Linux snapshots wait for the "Update visual snapshots" workflow.*
 
+**Task 3 — Hand / Touch & mouse / Buttons / View** (plan: `docs/plans/bench-ux-research.md` §Task 3)
+
+- [x] **P8-174** Settings v6: `arInteraction` is `hand` / `touch` / `buttons` / `view`; Direct becomes Touch & mouse with the same behaviour. `VITE_FEATURE_HAND_TRACKING` (off by default) hides Hand, and a saved Hand works as Touch & mouse without it. *Owner:* FE · *Effort:* S
+
 **Exit criteria**
 
 - Every quality-gate item in [TESTING §7](TESTING-AND-EVALUATION.md#7-release-checklist-quality-gate) is checked, or a gap is documented with a reason.
