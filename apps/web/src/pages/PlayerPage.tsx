@@ -21,6 +21,7 @@ import { useDetector } from '@/features/detection/useDetector'
 import { buildInventory } from '@/features/finder/inventory'
 import { CheckFeedback } from '@/features/lesson/components/CheckFeedback'
 import { ColorGuideOverlay } from '@/features/lesson/components/ColorGuide'
+import { ContentsChips } from '@/features/lesson/components/ContentsChips'
 import { KitCheck } from '@/features/lesson/components/KitCheck'
 import { MaterialsPanel } from '@/features/lesson/components/MaterialsPanel'
 import { ObservePanel } from '@/features/lesson/components/ObservePanel'
@@ -34,6 +35,7 @@ import { StepCard } from '@/features/lesson/components/StepCard'
 import { voiceAllowed } from '@/features/lesson/voice'
 import { usePlayer, withManual, withoutRejected } from '@/features/lesson/usePlayer'
 import { kitStatus, needsKitCheck } from '@/features/lesson/kitGate'
+import { containersSeen } from '@/features/lesson/scanRoute'
 import {
   directOnly,
   substituteOptions,
@@ -373,6 +375,15 @@ export function PlayerPage() {
             />
           )}
           {kitScan && scanAsk}
+          {kitScan && (
+            <ContentsChips
+              lesson={lesson}
+              containers={containersSeen(lesson, confirmedLabels, materialById)}
+              covered={kit.items.filter((i) => i.covered).map((i) => i.id)}
+              locale={locale}
+              onPick={actions.confirmContents}
+            />
+          )}
           <KitCheck
             lesson={lesson}
             status={kit}

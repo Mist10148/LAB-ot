@@ -56,6 +56,17 @@ for (const m of materials.materials) {
       )
   }
 }
+// containedIn (P8-209): each class must be some material's detect class (a container the
+// camera can confirm), and only for things that have no detect class of their own.
+const allDetectClasses = new Set(materials.materials.flatMap((m) => m.detectClasses ?? []))
+for (const m of materials.materials) {
+  if (m.containedIn === undefined) continue
+  if (!Array.isArray(m.containedIn) || !m.containedIn.length)
+    err('materials.json', m.id + ' containedIn must be a non-empty list')
+  for (const c of m.containedIn ?? [])
+    if (!allDetectClasses.has(c))
+      err('materials.json', m.id + ' containedIn ' + c + ' is not a detect class of any material')
+}
 
 // ---- catalog.json
 const catalog = read(join(dir, 'catalog.json'))

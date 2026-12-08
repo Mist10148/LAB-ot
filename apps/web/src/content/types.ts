@@ -34,6 +34,11 @@ export interface Material {
   category: string
   icon?: string
   detectClasses: string[]
+  /**
+   * Container classes this liquid or powder is carried in (P8-209). The camera can't see
+   * what is inside, so a confirmed container makes the kit check ask "What's in it?".
+   */
+  containedIn?: string[]
   roleLabel?: LStr
   substitutes: Substitute[]
   virtual: boolean

@@ -317,6 +317,36 @@ export function usePlayer(sessionId: string) {
     [log, step],
   )
 
+  /**
+   * The group answered "What's in it?" for a container the camera confirmed (P8-209).
+   * It counts as the group's confirmation, logged like any other answer to a scan
+   * question, never as a camera detection. A material that needs an adult keeps its
+   * supervision whatever the camera says next (supervision.ts reads the lesson, not
+   * the scan).
+   */
+  const confirmContents = useCallback(
+    (lessonMaterialId: string, container: string) => {
+      if (!progressRef.current.loggedMaterials.includes(lessonMaterialId))
+        log(
+          'material_detected',
+          {
+            materialId: lessonMaterialId,
+            source: 'manual',
+            confirmedBy: 'group',
+            question: [container, 'contents'],
+            answer: lessonMaterialId,
+          },
+          step?.id,
+        )
+      update((p) => ({
+        ...p,
+        manual: [...new Set([...p.manual, lessonMaterialId])],
+        loggedMaterials: [...new Set([...p.loggedMaterials, lessonMaterialId])],
+      }))
+    },
+    [log, step, update],
+  )
+
   /** Untick a Full Kit checklist item before the lesson starts. */
   const unconfirmManual = useCallback(
     (materialId: string) => {
@@ -721,6 +751,7 @@ export function usePlayer(sessionId: string) {
       setSelfReport,
       predict,
       confirmManual,
+      confirmContents,
       answerScanQuestion,
       unconfirmManual,
       finishKitCheck,

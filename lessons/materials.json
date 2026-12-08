@@ -1,5 +1,5 @@
 {
-  "$comment": "Sinag Lab material ontology. detectClasses lists detector class names (v0 = COCO) that count as this material. substitutes = other material IDs that can replace this one, with quality 1.0 exact / 0.8 good / 0.5 workable. See docs/EXPERIMENT-FINDER.md.",
+  "$comment": "Sinag Lab material ontology. detectClasses lists detector class names (v0 = COCO) that count as this material. substitutes = other material IDs that can replace this one, with quality 1.0 exact / 0.8 good / 0.5 workable. containedIn (P8-209) lists the container classes a liquid or powder is carried in: the camera can't tell what is inside, so the kit check asks the group (\"What's in it?\") and logs the answer as group-confirmed. See docs/EXPERIMENT-FINDER.md.",
   "version": 2,
   "materials": [
     {
@@ -110,6 +110,7 @@
       "category": "liquid",
       "icon": "💧",
       "detectClasses": [],
+      "containedIn": ["cup", "bottle", "bowl", "wine glass", "lab_beaker"],
       "substitutes": [],
       "virtual": true,
       "estimatedCostPHP": 0
@@ -141,6 +142,7 @@
       "category": "acid",
       "icon": "🫙",
       "detectClasses": [],
+      "containedIn": ["cup", "bottle", "bowl", "wine glass", "lab_beaker"],
       "substitutes": [{ "id": "citrus", "quality": 0.8 }],
       "virtual": true,
       "estimatedCostPHP": 15
@@ -162,6 +164,7 @@
       "category": "base",
       "icon": "🧂",
       "detectClasses": ["baking_soda"],
+      "containedIn": ["cup", "bowl", "bottle"],
       "roleLabel": { "en": "base", "fil": "base" },
       "substitutes": [],
       "virtual": true,
@@ -173,6 +176,7 @@
       "category": "base",
       "icon": "🧼",
       "detectClasses": [],
+      "containedIn": ["cup", "bottle", "bowl", "wine glass", "lab_beaker"],
       "substitutes": [],
       "virtual": true,
       "supervision": "chemical",
@@ -195,6 +199,7 @@
       "category": "substance",
       "icon": "🧂",
       "detectClasses": [],
+      "containedIn": ["cup", "bowl", "bottle"],
       "substitutes": [{ "id": "sugar", "quality": 0.8 }],
       "virtual": true,
       "estimatedCostPHP": 5
@@ -205,6 +210,7 @@
       "category": "substance",
       "icon": "🍬",
       "detectClasses": [],
+      "containedIn": ["cup", "bowl", "bottle"],
       "substitutes": [{ "id": "salt", "quality": 0.8 }],
       "virtual": true,
       "estimatedCostPHP": 5
@@ -215,6 +221,7 @@
       "category": "substance",
       "icon": "🏖️",
       "detectClasses": [],
+      "containedIn": ["cup", "bowl", "bottle"],
       "substitutes": [],
       "virtual": true,
       "estimatedCostPHP": 0
@@ -225,6 +232,7 @@
       "category": "liquid",
       "icon": "🫗",
       "detectClasses": [],
+      "containedIn": ["cup", "bottle", "bowl", "wine glass", "lab_beaker"],
       "substitutes": [],
       "virtual": true,
       "estimatedCostPHP": 10
@@ -541,6 +549,7 @@
       "category": "indicator",
       "icon": "🧴",
       "detectClasses": [],
+      "containedIn": ["bottle", "cup"],
       "roleLabel": {
         "en": "Starch indicator",
         "fil": "Starch indicator"
@@ -559,6 +568,7 @@
       "category": "food",
       "icon": "🍚",
       "detectClasses": [],
+      "containedIn": ["cup", "bowl"],
       "substitutes": [],
       "virtual": true,
       "estimatedCostPHP": 5
@@ -572,6 +582,7 @@
       "category": "food",
       "icon": "🍠",
       "detectClasses": [],
+      "containedIn": ["cup", "bowl"],
       "substitutes": [
         {
           "id": "rice",
