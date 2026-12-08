@@ -324,9 +324,11 @@ export class Tracker {
       if (!usedB.has(b)) this.spawn(d, now, cut(d))
     })
     if (o.dedupe) this.mergeTwins(now)
-    // Forget tentative tracks that went away; confirmed ones stay in the tally.
+    // Forget tentative tracks that went away; confirmed ones stay in the tally. Dropped
+    // and merged tracks never count or match again, so they go too: a long scan no
+    // longer keeps every one of them (P8-157).
     this.tracks = this.tracks.filter(
-      (t) => t.confirmed || t.dropped || now - t.lastSeen <= o.forgetMs,
+      (t) => (t.confirmed && !t.dropped) || now - t.lastSeen <= o.forgetMs,
     )
     return this.tracks.filter((t) => t.visible && !t.dropped)
   }

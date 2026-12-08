@@ -50,18 +50,20 @@ export function ScanControls({
   }, [tableScale, detector.detections, t])
   // With the mat or size card in view, a look-alike question the size settles is answered
   // by the size (a 9 oz cup is not a 250 mL beaker), before the group is asked (P8-134).
+  // Runs when the boxes change, not on every render of the panel (P8-157).
   const settled = useRef(new Set<number>())
+  const { detections, answer } = detector
   useEffect(() => {
     if (!tableScale) return
-    for (const d of detector.detections) {
+    for (const d of detections) {
       if (!d.ask || settled.current.has(d.id)) continue
       const s = measure(d, tableScale)
       const label = s ? settleBySize(d.ask, matchSize(s)?.id ?? null) : null
       if (!label) continue
       settled.current.add(d.id)
-      detector.answer(d.id, label)
+      answer(d.id, label)
     }
-  }, [tableScale, detector])
+  }, [tableScale, detections, answer])
   return (
     <>
       <CameraView

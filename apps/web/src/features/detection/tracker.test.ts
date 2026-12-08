@@ -124,6 +124,16 @@ describe('tracker (P8-90)', () => {
     expect(t.tally().size).toBe(0)
   })
 
+  it('forgets dropped items after a while, so a long scan stays small (P8-157)', () => {
+    const t = new Tracker()
+    let now = 0
+    for (let i = 0; i < 4; i++) t.update([cupAt(100, 0)], (now += 100))
+    t.answer(t.all()[0].id, null)
+    for (let i = 0; i < 120; i++) t.update([], (now += 100)) // past forgetMs (10 s)
+    expect(t.all()).toHaveLength(0)
+    expect(t.tally().size).toBe(0)
+  })
+
   it('an item outside the lesson needs one more hit', () => {
     const t = new Tracker({ extraNeed: () => 1 })
     let now = 0
