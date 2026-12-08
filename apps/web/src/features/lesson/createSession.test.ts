@@ -41,3 +41,32 @@ describe('createSession and the Full Kit check', () => {
     expect(needsKitCheck('full_kit', { ...restored, kitReady: true })).toBe(false)
   })
 })
+
+describe('createSession on the demo path (P8-212)', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('skips the kit check, confirms the materials by hand and marks the session demo', async () => {
+    const refraction = getLesson('refraction-water')!
+    const s = await createSession(refraction, 'improvised', { ...owner, demo: true })
+    expect(s.demo).toBe(true)
+    expect(s.id.startsWith('demo-')).toBe(true)
+    expect(needsKitCheck(s.mode, progressOf(s))).toBe(false)
+    expect(progressOf(s).manual).toEqual(refraction.materials.map((m) => m.id))
+    expect(s.currentStepId).toBe(refraction.demo!.steps[0])
+  })
+
+  it('starts the separating-mixtures bench pre-mixed in Virtual', async () => {
+    const sep = getLesson('separating-mixtures')!
+    const s = await createSession(sep, 'virtual', { ...owner, demo: true })
+    const bench = progressOf(s).bench!
+    expect(bench.cupA.state).toBe('salt_water')
+    expect(bench.cupA.contents).toEqual({ water: 120, sand: 5, salt: 5 })
+    expect(bench.cupB.contents).toEqual({})
+  })
+
+  it('ignores the demo flag for a mode the demo does not support', async () => {
+    const s = await createSession(lesson, 'full_kit', { ...owner, demo: true })
+    expect(s.demo).toBeUndefined()
+    expect(needsKitCheck(s.mode, progressOf(s))).toBe(true)
+  })
+})

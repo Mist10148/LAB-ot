@@ -2,10 +2,11 @@
  * Lesson session lifecycle: create, load, persist. Sessions and events live in
  * IndexedDB first (local-first) and are queued for sync.
  */
+import { demoLesson, hasDemo } from '@/content/demo'
 import type { Lesson, Mode } from '@/content/types'
 import { makeEvent, newId } from '@/features/assessment/events'
-import { db, recordEvent, saveSession, type SessionRecord } from '@/lib/db'
-import type { BenchContents } from '@/features/rules/reactions'
+import { DEMO_SESSION_PREFIX, db, recordEvent, saveSession, type SessionRecord } from '@/lib/db'
+import { initialContents, type BenchContents } from '@/features/rules/reactions'
 import type { PaperStepState } from '@/features/paper/stepResult'
 
 export interface PlayerProgress {
@@ -173,17 +174,29 @@ export async function createSession(
     classCode: string
     classId?: string | null
     assignmentId?: string | null
+    /**
+     * Start the lesson's two-minute demo path (P8-212). The presenter vouches for the
+     * table, so the kit check is skipped and every material counts as confirmed by hand;
+     * a Virtual bench may start pre-filled. The session is marked `demo`, stays on the
+     * phone (never synced) and never counts towards progress, the dashboard or Challenge.
+     */
+    demo?: boolean
   },
 ): Promise<SessionRecord> {
   const { groupName, classCode } = owner
   const now = Date.now()
   const progress = emptyProgress()
+  const demo = !!owner.demo && hasDemo(lesson, mode)
   if (mode === 'virtual') progress.virtual = lesson.materials.map((m) => m.id)
   // Full Kit and Improvised start with the materials check; nothing is filled
   // virtually (P5-10, P5-12).
-  if (mode === 'full_kit' || mode === 'improvised') progress.kitReady = false
+  if ((mode === 'full_kit' || mode === 'improvised') && !demo) progress.kitReady = false
+  if (demo && mode !== 'virtual') progress.manual = lesson.materials.map((m) => m.id)
+  if (demo && mode === 'virtual' && lesson.virtual && lesson.demo?.benchStart)
+    progress.bench = { ...initialContents(lesson.virtual), ...lesson.demo.benchStart }
+  const path = demo ? demoLesson(lesson) : lesson
   const session: SessionRecord = {
-    id: newId(),
+    id: demo ? DEMO_SESSION_PREFIX + newId() : newId(),
     lessonId: lesson.id,
     mode,
     groupName: groupName || 'Group',
@@ -191,13 +204,14 @@ export async function createSession(
     classId: owner.classId ?? null,
     assignmentId: owner.assignmentId ?? null,
     status: 'in_progress',
-    currentStepId: lesson.stages[0]?.steps[0]?.id ?? null,
+    currentStepId: path.stages[0]?.steps[0]?.id ?? null,
     flag: null,
     startedAt: now,
     updatedAt: now,
     completedAt: null,
     state: progress,
     score: null,
+    ...(demo ? { demo: true } : {}),
   }
   await saveSession(session)
   await recordEvent(

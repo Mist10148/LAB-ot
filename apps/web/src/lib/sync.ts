@@ -8,7 +8,7 @@
  */
 import type { LabEvent } from '@/features/assessment/events'
 import { useAuth } from './auth'
-import { db, type OutboxItem, type SessionRecord } from './db'
+import { db, isDemoSessionId, type OutboxItem, type SessionRecord } from './db'
 import { functionsUrl, supabase } from './supabase'
 import { uuidv5 } from './uuidv5'
 
@@ -55,7 +55,7 @@ export function toRows(items: readonly OutboxItem[]) {
     if (it.table === 'sessions') {
       const s = it.payload as SessionRecord
       if (!s.demo) sessions.set(s.id, sessionRow(s)) // last write wins
-    } else {
+    } else if (!isDemoSessionId((it.payload as LabEvent).sessionId)) {
       events.push(eventRow(it.payload as LabEvent))
     }
   }

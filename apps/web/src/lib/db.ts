@@ -132,9 +132,21 @@ db.version(5).stores({
   corrections: '++id, at, from',
 })
 
+/**
+ * Sessions started on a lesson's demo path (P8-212) carry this id prefix. They and their
+ * events stay on the phone: nothing about a stage demo is queued for sync.
+ */
+export const DEMO_SESSION_PREFIX = 'demo-'
+export const isDemoSessionId = (id: string | null | undefined) =>
+  !!id && id.startsWith(DEMO_SESSION_PREFIX)
+
 /** Save an event locally and queue it for sync, atomically. */
 export async function recordEvent(event: LabEvent): Promise<void> {
   const owner = currentOwner()
+  if (isDemoSessionId(event.sessionId)) {
+    await db.events.put(event)
+    return
+  }
   await db.transaction('rw', db.events, db.outbox, async () => {
     await db.events.put(event)
     await db.outbox.put({
@@ -155,6 +167,10 @@ export async function saveSession(session: SessionRecord): Promise<void> {
   // A session started or continued while a learner is signed in is theirs.
   const owner = currentOwner()
   if (owner && !session.ownerId) session = { ...session, ownerId: owner }
+  if (isDemoSessionId(session.id)) {
+    await db.sessions.put(session)
+    return
+  }
   await db.transaction('rw', db.sessions, db.outbox, async () => {
     await db.sessions.put(session)
     const id = `session:${session.id}`

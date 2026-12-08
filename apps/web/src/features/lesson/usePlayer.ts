@@ -2,6 +2,7 @@
  * Lesson player state machine (P3-02). Wraps the rule engine, logs process
  * events, persists progress for pause/resume, and computes the final score.
  */
+import { demoLesson } from '@/content/demo'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   catalogById,
@@ -142,8 +143,12 @@ export function usePlayer(sessionId: string) {
   }, [sessionId])
 
   const lessonsVersion = useLessonsVersion()
+  // A demo session runs the lesson's short demo path (P8-212), derived from the full lesson.
   const lesson: Lesson | undefined = useMemo(
-    () => (session ? getLesson(session.lessonId) : undefined),
+    () => {
+      const full = session ? getLesson(session.lessonId) : undefined
+      return full && session?.demo && full.demo ? demoLesson(full) : full
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- re-read when custom lessons load (B-99)
     [session, lessonsVersion],
   )

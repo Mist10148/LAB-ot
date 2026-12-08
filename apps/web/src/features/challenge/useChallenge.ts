@@ -4,7 +4,7 @@ import { getLesson, labBook, lessons } from '@/content'
 import type { LabEvent } from '@/features/assessment/events'
 import { useFinderStore } from '@/features/finder/store'
 import { useAuth } from '@/lib/auth'
-import { db, type SessionRecord } from '@/lib/db'
+import { db, isDemoSessionId, type SessionRecord } from '@/lib/db'
 import { useSettings } from '@/lib/settings'
 import { collectedMaterials } from './almanac'
 import { labBookFrom, type LabBookView } from '@/features/labbook/unlock'
@@ -49,7 +49,11 @@ function subscribeData(fn: () => void) {
   listeners.add(fn)
   if (!subscription) {
     subscription = liveQuery(() =>
-      Promise.all([db.sessions.filter((s) => !s.demo).toArray(), db.events.toArray()]),
+      // Demo sessions and the demo path's events never count (P8-212).
+      Promise.all([
+        db.sessions.filter((s) => !s.demo).toArray(),
+        db.events.filter((e) => !isDemoSessionId(e.sessionId)).toArray(),
+      ]),
     ).subscribe({
       next: ([sessions, events]) => {
         data = { sessions, events, ready: true }

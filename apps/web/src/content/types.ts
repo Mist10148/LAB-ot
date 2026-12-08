@@ -301,6 +301,8 @@ export interface Lesson {
   challenges?: Challenge[]
   /** What the virtual bench holds and what mixes make (P8-28, LESSON-SPEC §16). */
   virtual?: LessonVirtual
+  /** A two-minute demo path through this lesson (P8-212); the full lesson stays the default. */
+  demo?: LessonDemo
 }
 
 // ---- Virtual bench (P8-28)
@@ -496,4 +498,23 @@ export interface LabBookTool {
 
 export interface LabBookFile {
   tools: LabBookTool[]
+}
+
+/**
+ * A short demo path (P8-212): some of the lesson's own steps, one prediction and one
+ * reflection. Not a copy of the lesson: `demoLesson()` derives the path from the full
+ * lesson, which stays the default.
+ */
+export interface LessonDemo {
+  modes: Mode[]
+  steps: string[]
+  predictions: string[]
+  reflections: string[]
+  /** Virtual only: vessels that start filled (vessel id -> what the engine would hold). */
+  benchStart?: Record<
+    string,
+    { contents: Record<string, number>; state: string | null; reaction?: string; pours?: number }
+  >
+  /** What the presenter says at the wow moment. */
+  say?: LStr
 }

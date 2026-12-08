@@ -406,6 +406,35 @@
           }
         }
       }
+    },
+    "demo": {
+      "description": "A short demo path through the full lesson (P8-212): some of its steps, one prediction and one reflection, for a two-minute stage demo. The full lesson is unchanged and stays the default; demo runs never count towards progress, the dashboard or Challenge.",
+      "type": "object",
+      "required": ["modes", "steps", "predictions", "reflections"],
+      "additionalProperties": false,
+      "properties": {
+        "$comment": { "type": "string" },
+        "modes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["full_kit", "improvised", "virtual"] } },
+        "steps": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
+        "predictions": { "type": "array", "maxItems": 2, "uniqueItems": true, "items": { "type": "string" } },
+        "reflections": { "type": "array", "maxItems": 2, "uniqueItems": true, "items": { "type": "string" } },
+        "benchStart": {
+          "description": "Virtual only: vessels that start already filled, as the reaction engine would have left them (separating-mixtures starts pre-mixed).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["contents", "state"],
+            "additionalProperties": false,
+            "properties": {
+              "contents": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } },
+              "state": { "type": ["string", "null"] },
+              "reaction": { "type": "string" },
+              "pours": { "type": "integer", "minimum": 0 }
+            }
+          }
+        },
+        "say": { "$ref": "#/definitions/lstr" }
+      }
     }
   },
   "additionalProperties": false

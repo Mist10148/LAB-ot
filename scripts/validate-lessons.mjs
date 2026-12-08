@@ -317,6 +317,36 @@ for (const d of lessonDirs) {
       if (!labels.has(label)) err(w, 'result uses unknown color label ' + label)
     }
   }
+  // Demo path (P8-212): its steps, predictions and reflections come from the lesson, the
+  // prediction and reflection are asked on one of its steps, and a bench start needs Virtual.
+  if (lesson.demo) {
+    const d = lesson.demo
+    const w = where + '#demo'
+    for (const m of d.modes)
+      if (!lesson.modes.includes(m)) err(w, 'mode ' + m + ' is not one of the lesson modes')
+    const demoSteps = steps.filter((s) => d.steps.includes(s.id))
+    for (const id of d.steps) if (!stepIds.has(id)) err(w, 'unknown step ' + id)
+    for (const p of d.predictions)
+      if (!demoSteps.some((s) => (s.predictions ?? []).includes(p)))
+        err(w, 'prediction ' + p + ' is not asked on a demo step')
+    for (const r of d.reflections)
+      if (!demoSteps.some((s) => (s.reflections ?? []).includes(r)))
+        err(w, 'reflection ' + r + ' is not asked on a demo step')
+    if (!d.predictions.length || !d.reflections.length)
+      err(w, 'needs one prediction and one reflection')
+    if (d.benchStart) {
+      if (!d.modes.includes('virtual') || !lesson.virtual)
+        err(w, 'benchStart needs Virtual mode and a virtual bench')
+      for (const [id, v] of Object.entries(d.benchStart)) {
+        if (!lesson.virtual?.vessels[id]) err(w, 'benchStart names unknown vessel ' + id)
+        for (const l of Object.keys(v.contents))
+          if (!BASE_LIQUIDS.has(l) && !labels.has(l))
+            err(w, 'benchStart vessel ' + id + ' holds unknown liquid ' + l)
+        if (v.state && !BASE_LIQUIDS.has(v.state) && !labels.has(v.state))
+          err(w, 'benchStart vessel ' + id + ' shows unknown state ' + v.state)
+      }
+    }
+  }
   const order = steps.map((s) => s.id)
   for (const step of steps)
     for (const c of step.checks)
