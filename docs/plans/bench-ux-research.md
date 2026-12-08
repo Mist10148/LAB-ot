@@ -250,6 +250,40 @@ The tray helps on a plain screen (it shows where the bench is), but over a real 
 | P8-172 | 2D: plain table top | `Bench2D.tsx` | `Bench2D.test.tsx` |
 | P8-173 | Tray picker; six snapshots `tray-{auto,virtual,none}-{2d,3d}` (win32; Linux waits for the workflow) | `components/TrayPicker.tsx`, `GraphicsSettings.tsx`, `BenchTools.tsx`, `e2e-visual/tray.visual.ts` | `BenchTools.test.tsx` |
 
+### Task 3: Hand / Touch & mouse / Buttons / View only
+
+Four ways to work the bench, picked in Settings or the Bench tools sheet:
+
+| Mode | What it does | Who it is for |
+|---|---|---|
+| Hand (flag `VITE_FEATURE_HAND_TRACKING`, off by default) | Show one hand to the front camera; pinch over a bottle to pick it up, move, turn the wrist to pour, open the hand to put it down, make a fist to put it back. Touch keeps working | Hands that are wet or gloved, a demo on a projector, play |
+| Touch & mouse (was Direct) | Drag a bottle to pour, tap to pick; one finger or left/right-drag turns the 3D view, pinch or the wheel zooms | Most people |
+| Buttons | The source radio group (arrow keys), "Pour into…" and "Stand up…" buttons; keys 1–9 pour into that cup and U stands a cup up | Screen readers, switch and keyboard users, very small screens |
+| View only | Nothing pours; the 3D view still turns and zooms | Demos and teachers explaining |
+
+**One intent layer** (`features/bench/input/intents.ts`): one table says what each mode may do, and `dispatchIntent` calls only `useBenchPour` and `PourDrag`. Hand mode turns its intents into the same pointer events touch makes (`pointerBridge.ts`). So a pour scores, logs and syncs the same way in every mode, and the Shared AR room's rules still apply.
+
+**Hand mode choices.** MediaPipe's hand landmarker (Apache-2.0): it runs in the browser on the phone, works offline after the first use, and gives 21 points per hand, enough for a pinch and the wrist's turn. Other browser hand trackers give only a box (no wrist turn) or are older and slower on phones. The runtime and model (17.5 MB) are served by LAB-ot, kept out of the install (the service worker caches them the first time Hand is chosen), and the default build has none of the code (`check:flags`).
+
+- Pinch: thumb tip to index tip over the palm's length, on below 0.25 and off above 0.35, over 2 frames.
+- Wrist turn: counted from the angle at the grab; 45° pours, and turning back 15° re-arms it.
+- Smoothing: One-Euro (1.0 / 0.02 / 1) on the cursor.
+- Lost hand: about 0.2 s, then the bottle goes back.
+- Speed: GPU first, then CPU, then back to Touch & mouse with a note when under 12 fps or over 80 ms per frame for 3 s.
+- Privacy: the front camera shows a small mirrored preview while it is on; frames and points stay in memory in the tab ([PRIVACY §2.1](../PRIVACY-AND-SAFETY.md)).
+- Not with the camera overlay or AR (they use the back camera) or in a shared room; a line says so and touch works.
+
+| ID | Task | Files | Tests |
+|---|---|---|---|
+| P8-174 | Settings v6 and labels; the flag | `lib/settings.ts`, `lib/flagDefaults.ts`, `components/InteractionPicker.tsx` | `settings.test.ts` |
+| P8-175 | Intent layer | `features/bench/input/intents.ts` | `intents.test.ts` |
+| P8-176 | Right-drag turns the 3D view | `VirtualBench.tsx` | `bench3d.e2e.ts` |
+| P8-177 | Bench keys | `BenchControls.tsx` | `bench-shared.test.tsx` |
+| P8-178 | Hand logic | `input/hand.ts`, `input/hand.fixture.ts` (synthetic poses) | `hand.test.ts` |
+| P8-179 | Hand runtime, toast | `input/useHandTracker.ts`, `input/handRuntime.ts`, `components/ui/toast.tsx`, `vite.config.ts`, `scripts/sync-assets.mjs` | `handAssets.test.ts`, `toast.test.tsx` |
+| P8-180 | Hand on the bench | `virtual/HandLayer.tsx`, `input/pointerBridge.ts`, `Bench.tsx` | `pointerBridge.test.ts`, `hand.e2e.ts` |
+| P8-181 | Switching modes mid-lesson | — | `modes.e2e.ts` |
+
 ## 4. Rules
 
 - New strings in `en.json` and `fil.json`; the Filipino is machine-drafted ([FIL-REVIEW](../FIL-REVIEW.md)).
@@ -263,4 +297,5 @@ The tray helps on a plain screen (it shows where the bench is), but over a real 
 - [ ] Landscape on the same phone: nothing cut off; the bottom bar does not hide the pour buttons.
 - [ ] Classroom light: the mat status and scan hints readable over a bright window and a dark desk.
 - [ ] No tray over the camera: the cups look real size on the table, and the outline shows only while dragging.
+- [ ] **Hand mode — COULD NOT RUN here (no phone, no real hand on camera):** on a low-end Android with a flag build: first use downloads and shows coaching; a pinch over a bottle picks it up; a wrist turn over a cup pours; a fist puts it back; it keeps 15 fps or more, or falls back to Touch & mouse with the note; works offline after the first use; the preview is mirrored; nothing about the hand shows in Network.
 - [ ] Mat lost on purpose (cover a corner): the coaching card shows, "Place by hand" works, the bench comes back when the mat is seen again.
