@@ -70,6 +70,9 @@ const SHORT_NAME: Partial<Record<ItemId, LStr>> = {
   bottle: { en: 'Bottle', fil: 'Bote' },
 }
 
+/** The short name a container gets on the bench ("Cup", not "Clear plastic cup"). */
+export const shortName = (item: ItemId): LStr => SHORT_NAME[item] ?? CATALOG[item].name
+
 export function emptySandbox(kind: SandboxKind): SandboxState {
   return {
     kind,
@@ -124,7 +127,7 @@ export function addVessel(
   const letter = LETTERS[s.nextVessel % LETTERS.length]
   const id = `v${s.nextVessel + 1}`
   // Short names keep the bench's labels from overlapping ("Cup A", not "Clear plastic cup A").
-  const name = SHORT_NAME[item] ?? CATALOG[item].name
+  const name = shortName(item)
   const label: LStr = { en: `${name.en} ${letter}`, fil: `${name.fil ?? name.en} ${letter}` }
   return {
     ...s,

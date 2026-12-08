@@ -1268,5 +1268,19 @@
     "fail_slow": "Hand mode is too slow on this phone. Switched to Touch & mouse.",
     "notWithCamera": "Hand mode pauses while the camera overlay is on; touch works as usual.",
     "notInRoom": "Hand mode is not used in a shared room; touch works as usual."
+  },
+  "scanBench": {
+    "title": "Put these on the bench?",
+    "line_one": "{{count}} {{name}}",
+    "line_other": "{{count}} × {{name}}",
+    "empty": "They go on the bench empty.",
+    "add_one": "Put 1 on the bench",
+    "add_other": "Put {{count}} on the bench",
+    "added_one": "1 container is on the bench.",
+    "added_other": "{{count}} containers are on the bench.",
+    "later_one": "No room for 1 more. Take something off the bench, then add the rest.",
+    "later_other": "No room for {{count}} more. Take something off the bench, then add the rest.",
+    "notYet": "Not on the bench yet: {{list}}.",
+    "blocked": "Nothing goes on the bench while a forbidden item is on the table."
   }
 }

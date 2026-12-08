@@ -30,6 +30,7 @@ When you translate a line, replace the placeholder and remove its row here.
 | `settings.interaction`, `settings.interaction_*`, `settings.interactionHint`, `settings.interactionHintHand` | Interaction modes renamed Hand / Touch & mouse / Buttons / View only (P8-174), machine-drafted Filipino |
 | `player.benchKeys`, `player.benchToolsControlHint` (reworded) | Bench key shortcuts and the Bench tools hint (P8-177), machine-drafted Filipino |
 | `hand.*` | Hand mode panel, coaching and fallback notes (P8-179, P8-180), machine-drafted Filipino |
+| `scanBench.*` | "Put these on the bench?" after a table scan (P8-185), machine-drafted Filipino |
 | `settings.tray`, `settings.tray_*`, `settings.trayHint` | Tray choice in Settings and the Bench tools sheet (P8-173), machine-drafted Filipino |
 
 ## Lessons

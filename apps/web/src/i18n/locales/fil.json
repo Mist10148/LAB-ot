@@ -1268,5 +1268,19 @@
     "fail_slow": "Masyadong mabagal ang Hand mode sa teleponong ito. Inilipat sa Pindot at mouse.",
     "notWithCamera": "Nakahinto ang Hand mode habang bukas ang camera overlay; gumagana pa rin ang pindot.",
     "notInRoom": "Hindi ginagamit ang Hand mode sa shared room; gumagana pa rin ang pindot."
+  },
+  "scanBench": {
+    "title": "Ilagay ang mga ito sa bench?",
+    "line_one": "{{count}} {{name}}",
+    "line_other": "{{count}} × {{name}}",
+    "empty": "Walang laman ang mga ito pagkalagay sa bench.",
+    "add_one": "Ilagay ang 1 sa bench",
+    "add_other": "Ilagay ang {{count}} sa bench",
+    "added_one": "Nasa bench na ang 1 lalagyan.",
+    "added_other": "Nasa bench na ang {{count}} lalagyan.",
+    "later_one": "Wala nang puwang para sa 1 pa. Mag-alis muna sa bench, saka idagdag ang iba.",
+    "later_other": "Wala nang puwang para sa {{count}} pa. Mag-alis muna sa bench, saka idagdag ang iba.",
+    "notYet": "Wala pa sa bench: {{list}}.",
+    "blocked": "Walang mailalagay sa bench habang may bawal na bagay sa mesa."
   }
 }
