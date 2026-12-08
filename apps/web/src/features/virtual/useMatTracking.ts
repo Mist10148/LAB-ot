@@ -86,6 +86,13 @@ export function useMatTracking(video: HTMLVideoElement | null, enabled: boolean)
     const worker = new Worker(new URL('../markers/marker.worker.ts', import.meta.url), {
       type: 'module',
     })
+    // No 2D canvas (memory pressure, a locked-down browser): no frame can ever be
+    // read, so say the mat is unavailable instead of searching forever (P8-156).
+    if (!ctx) {
+      worker.terminate()
+      setTrack((t) => ({ ...t, status: 'unavailable', matrix: null }))
+      return
+    }
     setTrack((t) => ({ ...t, status: 'searching', matrix: null }))
 
     const next = () => {

@@ -21,7 +21,9 @@ import { savedAdultAnswer, saveAdultAnswer, type AdultAnswer } from '@/features/
 import { AdultQuestion } from '@/features/sandbox/AdultQuestion'
 import {
   addSource,
+  addFromScan,
   addVessel,
+  roomForScan,
   clearBench,
   sawOnTable,
   startSandbox,
@@ -32,6 +34,7 @@ import {
   type SandboxKind,
   type SandboxState,
 } from '@/features/sandbox/bench'
+import type { ScanOffer } from '@/features/bench/scanToBench'
 import {
   cardFor,
   sandboxAdult,
@@ -110,6 +113,16 @@ function SandboxLab({ kind }: { kind: SandboxKind }) {
       setState(next)
     }
   }, [])
+
+  // Scanned containers onto the bench (P8-185): Real lab and Mixed.
+  const scanBench = {
+    room: roomForScan(state),
+    onAdd: (items: ScanOffer[]) => {
+      const { state: next, added } = addFromScan(latest.current, items)
+      if (added) commit(next)
+      return added
+    },
+  }
 
   // What the student seems to be trying (on the device, from the log only).
   const guess = useMemo(
@@ -278,7 +291,12 @@ function SandboxLab({ kind }: { kind: SandboxKind }) {
       )}
       {kind === 'real' ? (
         <div className="grid gap-5 lg:grid-cols-[minmax(18rem,26rem)_1fr]">
-          <TableScan locale={locale} title={t('sandbox.realTable')} onHave={onHave} />
+          <TableScan
+            locale={locale}
+            title={t('sandbox.realTable')}
+            onHave={onHave}
+            bench={scanBench}
+          />
           <Card className="h-fit space-y-4 p-4">
             {guide}
             {reporter}
@@ -294,7 +312,12 @@ function SandboxLab({ kind }: { kind: SandboxKind }) {
                 <summary className="cursor-pointer py-2 font-bold">
                   {t('sandbox.realTable')}
                 </summary>
-                <TableScan locale={locale} title={t('sandbox.realTable')} onHave={onHave} />
+                <TableScan
+                  locale={locale}
+                  title={t('sandbox.realTable')}
+                  onHave={onHave}
+                  bench={scanBench}
+                />
               </details>
             )}
             <SandboxShelf

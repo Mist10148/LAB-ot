@@ -2,6 +2,8 @@
 
 /* Dark mode follows a `.dark` class on <html> (set from Settings: system / light / dark). */
 @custom-variant dark (&:where(.dark, .dark *));
+/* A phone on its side (P8-164, bench-ux-research §2.3): two columns like `lg`. */
+@custom-variant phone-land (@media (orientation: landscape) and (max-height: 540px));
 
 /*
  * Sinag Lab design tokens: "warm sunrise".

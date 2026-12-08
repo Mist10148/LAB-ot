@@ -9,8 +9,23 @@ import {
 } from './settings'
 
 describe('settings migration (P8-17)', () => {
-  it('is at version 4', () => {
-    expect(SETTINGS_VERSION).toBe(4)
+  it('is at version 6', () => {
+    expect(SETTINGS_VERSION).toBe(6)
+  })
+  it('v6 renames Direct to Touch & mouse and keeps the other modes (P8-174)', () => {
+    expect(migrateSettings({ arInteraction: 'direct' }, 5).arInteraction).toBe('touch')
+    expect(migrateSettings({ arInteraction: 'buttons' }, 5).arInteraction).toBe('buttons')
+    expect(migrateSettings({ arInteraction: 'view' }, 4).arInteraction).toBe('view')
+    expect(migrateSettings({ arInteraction: 'touch' }, 6).arInteraction).toBe('touch')
+  })
+  it('v5 adds the tray choice as Auto, so everyone keeps the old bench (P8-169)', () => {
+    expect(migrateSettings({ locale: 'en' }, 4).benchTray).toBe('auto')
+    expect(migrateSettings({ locale: 'en', arInteraction: 'buttons' }, 2)).toMatchObject({
+      benchTray: 'auto',
+      arInteraction: 'buttons',
+    })
+    expect(migrateSettings({ benchTray: 'none' }, 4).benchTray).toBe('none')
+    expect(useSettings.getState().benchTray).toBe('auto')
   })
   it('v4 adds no account prompt snooze yet (P8-109)', () => {
     expect(migrateSettings({ locale: 'en' }, 3).accountPromptSnoozedUntil).toBeNull()
@@ -27,7 +42,7 @@ describe('settings migration (P8-17)', () => {
     })
     expect(s.graphics).toEqual(DEFAULT_GRAPHICS)
     expect(s.benchView).toBe('auto')
-    expect(s.arInteraction).toBe('direct')
+    expect(s.arInteraction).toBe('touch')
   })
   it('keeps the Hiligaynon to Filipino migration for v0 saves', () => {
     expect(migrateSettings({ locale: 'hil' }, 0).locale).toBe('fil')
@@ -42,7 +57,7 @@ describe('settings migration (P8-17)', () => {
     const s = useSettings.getState()
     expect(s.graphics.preset).toBe('auto')
     expect(s.benchView).toBe('auto')
-    expect(s.arInteraction).toBe('direct')
+    expect(s.arInteraction).toBe('touch')
   })
 })
 

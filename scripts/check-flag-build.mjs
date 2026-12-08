@@ -2,6 +2,7 @@
 // pages from the build (B-168). Builds apps/web with the flag off into a temporary folder and
 // checks that no sandbox chunk is in it, and that the default build (apps/web/dist, from
 // `npm run build`) has them.
+// It also checks that the default build has none of Hand mode's chunks (off by default, P8-174).
 //   npm run build && npm run check:flags
 import { execSync } from 'node:child_process'
 import { existsSync, readdirSync, rmSync } from 'node:fs'
@@ -10,6 +11,8 @@ import { fileURLToPath } from 'node:url'
 
 const web = fileURLToPath(new URL('../apps/web/', import.meta.url))
 const SANDBOX_CHUNKS = /^(SandboxPage|SandboxStartPage)-.*\.js$/
+// Hand mode is off by default (P8-174): the default build must not carry its code.
+const HAND_CHUNKS = /^(HandLayer|handRuntime|hand-tracking)-.*\.js$/
 
 const chunks = (dir) => (existsSync(dir) ? readdirSync(join(dir, 'assets')) : [])
 
@@ -21,6 +24,8 @@ const fail = (msg) => {
 const defaults = chunks(join(web, 'dist')).filter((f) => SANDBOX_CHUNKS.test(f))
 if (!existsSync(join(web, 'dist'))) fail('run `npm run build` first (apps/web/dist is missing)')
 if (defaults.length < 2) fail(`the default build has no sandbox chunks (found: ${defaults})`)
+const hand = chunks(join(web, 'dist')).filter((f) => HAND_CHUNKS.test(f))
+if (hand.length) fail(`the default build has Hand mode chunks: ${hand.join(', ')}`)
 
 const off = join(web, 'dist-flag-off')
 try {
@@ -35,5 +40,5 @@ try {
   rmSync(off, { recursive: true, force: true })
 }
 console.log(
-  `check-flag-build: default build has ${defaults.join(', ')}; VITE_FEATURE_SANDBOX=false has none.`,
+  `check-flag-build: default build has ${defaults.join(', ')} and no Hand mode chunks; VITE_FEATURE_SANDBOX=false has no sandbox chunks.`,
 )

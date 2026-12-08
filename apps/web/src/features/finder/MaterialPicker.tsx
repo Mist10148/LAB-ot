@@ -51,7 +51,7 @@ export function MaterialPicker({
                   onClick={() => onToggle(m.id, !on)}
                   aria-pressed={on}
                   className={cn(
-                    'inline-flex min-h-10 items-center gap-1.5 rounded-full border-2 px-3 text-sm font-semibold',
+                    'inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 px-3 text-sm font-semibold',
                     on
                       ? 'border-brand-700 bg-brand-50 dark:bg-brand-950/60 text-accent-ink'
                       : 'border-line bg-surface',

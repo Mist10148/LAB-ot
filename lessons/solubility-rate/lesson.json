@@ -7,6 +7,10 @@
     "en": "Run a fair test with two cups of water to find out how stirring and warm water change how fast sugar dissolves.",
     "fil": "Gumawa ng patas na pagsubok gamit ang dalawang baso ng tubig para malaman kung paano binabago ng paghalo at maligamgam na tubig ang bilis ng pagtunaw ng asukal."
   },
+  "learned": {
+    "en": "Stirring and warm water make sugar dissolve faster; a fair test changes one thing at a time so you know which one made the difference.",
+    "fil": "Mas mabilis matunaw ang asukal kapag hinalo at nasa maligamgam na tubig; isang bagay lang ang binabago sa patas na pagsubok para malaman kung alin ang may epekto."
+  },
   "subject": "chemistry",
   "gradeLevels": [7],
   "durationMinutes": 30,

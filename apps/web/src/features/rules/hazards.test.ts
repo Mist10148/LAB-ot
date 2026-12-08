@@ -1,5 +1,5 @@
-import { hazardsFile, materialById } from '@/content'
-import { checkCombos, matchSide } from './hazards'
+import { hazardsFile, materialById, materialsFile } from '@/content'
+import { checkCombos, hazardsSeen, matchSide } from './hazards'
 
 describe('dangerous combinations', () => {
   it('flags bleach with any acid material (vinegar, calamansi)', () => {
@@ -44,5 +44,27 @@ describe('dangerous combinations', () => {
 
   it('data: no hazard is also a library material', () => {
     for (const h of hazardsFile.hazards) expect(materialById.has(h.id)).toBe(false)
+  })
+})
+
+describe('hazardsSeen (P8-158)', () => {
+  const forbidden = [{ detectClass: 'bleach_bottle', hazard: 'bleach' }, { detectClass: 'odd' }]
+  it('turns a counted bleach bottle into the bleach hazard', () => {
+    expect(hazardsSeen(new Map([['bleach_bottle', 1]]), forbidden)).toEqual(['bleach'])
+  })
+  it('ignores items not seen and entries with no hazard id', () => {
+    expect(
+      hazardsSeen(
+        new Map([
+          ['odd', 2],
+          ['cup', 1],
+        ]),
+        forbidden,
+      ),
+    ).toEqual([])
+  })
+  it('the shipped bleach bottle names a real hazard, so the safety card shows it', () => {
+    const seen = hazardsSeen(new Map([['bleach_bottle', 1]]), materialsFile.forbidden)
+    expect(checkCombos([...seen, 'vinegar']).pairs.length).toBeGreaterThan(0)
   })
 })

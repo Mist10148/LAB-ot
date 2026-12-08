@@ -235,6 +235,8 @@ db.version(4).stores({
 })
 ```
 
+The paused player state (`SessionRecord.state`, `PlayerProgress` in `features/lesson/session.ts`) stays on the device; `sessionRow` does not upload it. Its optional `paper` field (P7-21, P7-25) holds, per lesson step id, the Paper Mode path (`paper` or `bench`), the stage and the last checked setup with labels replaced by the item type. Sessions saved without it load as before: the step starts on the paper path with no result, and a saved pass without a setup is not trusted, so the group checks the drawing again.
+
 - **Settings** (language, theme, group name, hint level, privacy notice, and since v2 `graphics`, `benchView` and `arInteraction`, and since v3 `modelDetail` and `physics`) are small and read at start-up, so they live in `localStorage` (`sinag-settings`, persist version 4; v4 adds `accountPromptSnoozedUntil` for the learner account offer's "Not now"). `migrateSettings` fills the newer defaults for older saves and still turns a saved Hiligaynon choice into Filipino.
 - **Classroom data** (the class's assignments and goal snapshot) is cached in `localStorage` (`sinag-classroom`) so assigned lessons and the lantern work offline.
 - **Built-in lessons** are bundled into the app and precached by the service worker; they are not copied into Dexie.

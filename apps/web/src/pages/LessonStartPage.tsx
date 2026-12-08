@@ -35,6 +35,8 @@ import { paperEligible } from '@/features/paper/lessons'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 import { supportsArMat } from '@/features/print/matSupport'
+import { onRadioKey } from '@/lib/radioKeys'
+import { useShallow } from 'zustand/react/shallow'
 
 const ICONS: Record<Mode, typeof FlaskConical> = {
   full_kit: FlaskConical,
@@ -50,7 +52,10 @@ export function LessonStartPage() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const { t } = useTranslation()
-  const { locale, groupName, classCode } = useSettings()
+  // Only the fields this page shows: a device-check save must not re-render it (P8-161).
+  const { locale, groupName, classCode } = useSettings(
+    useShallow((s) => ({ locale: s.locale, groupName: s.groupName, classCode: s.classCode })),
+  )
   const camera = useCapabilities((s) => s.camera)
   const checked = useCapabilities((s) => s.checked)
   const lesson = getLesson(lessonId)
@@ -170,14 +175,18 @@ export function LessonStartPage() {
       <Card className="space-y-4 lg:sticky lg:top-24">
         <h2 className="text-lg font-bold">{t('lessons.chooseMode')}</h2>
         <div className="space-y-2" role="radiogroup" aria-label={t('lessons.chooseMode')}>
-          {modes.map((m) => {
+          {modes.map((m, i) => {
             const Icon = ICONS[m]
             const on = mode === m
             return (
               <button
                 key={m}
+                type="button"
                 role="radio"
                 aria-checked={on}
+                // One tab stop; arrow keys move and choose (P8-160).
+                tabIndex={on || (!modes.includes(mode) && i === 0) ? 0 : -1}
+                onKeyDown={(e) => onRadioKey(e, i, modes, setMode)}
                 onClick={() => setMode(m)}
                 className={cn(
                   'flex w-full items-center gap-3 rounded-2xl border-2 p-4 text-left transition-colors',
@@ -293,14 +302,14 @@ export function LessonStartPage() {
               <Button
                 variant="outline"
                 onClick={() => void start('host')}
-                disabled={busy || !checked || (askAdult && adult !== 'yes')}
+                disabled={busy || !checked || !modes.length || (askAdult && adult !== 'yes')}
               >
                 {t('sharedAr.host')}
               </Button>
               <Button
                 variant="outline"
                 onClick={() => void start('join')}
-                disabled={busy || !checked || (askAdult && adult !== 'yes')}
+                disabled={busy || !checked || !modes.length || (askAdult && adult !== 'yes')}
               >
                 {t('sharedAr.join')}
               </Button>

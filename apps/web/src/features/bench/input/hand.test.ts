@@ -1,0 +1,218 @@
+// Hand mode logic (P8-178), tested with synthetic poses (hand.fixture.ts), not recordings.
+import { describe, expect, it } from 'vitest'
+import {
+  angleDiff,
+  imageToStage,
+  judgeSpeed,
+  HandMachine,
+  isFist,
+  LOST_FRAMES,
+  PinchGate,
+  pinchRatio,
+  PointSmoother,
+  rollDeg,
+  type HandView,
+  type Pt,
+} from './hand'
+import { pose, type PoseOptions } from './hand.fixture'
+import { POUR_TILT_DEG, type BenchIntent } from './intents'
+
+describe('hand measures', () => {
+  it('pinch ratio: open well above the off edge, pinched well below the on edge', () => {
+    expect(pinchRatio(pose())).toBeGreaterThan(0.35)
+    expect(pinchRatio(pose({ pinch: true }))).toBeLessThan(0.25)
+  })
+  it('the pinch ratio does not change with distance from the camera', () => {
+    const near = pose({ pinch: true }).map((p) => ({ x: p.x * 2, y: p.y * 2 }))
+    expect(pinchRatio(near)).toBeCloseTo(pinchRatio(pose({ pinch: true })), 6)
+  })
+  it('a fist is a fist; an open or pinching hand is not', () => {
+    expect(isFist(pose({ fist: true }))).toBe(true)
+    expect(isFist(pose())).toBe(false)
+    expect(isFist(pose({ pinch: true }))).toBe(false)
+  })
+  it('roll follows the turn of the hand', () => {
+    for (const r of [-70, 0, 30, 90])
+      expect(angleDiff(rollDeg(pose({ roll: r })), rollDeg(pose()))).toBeCloseTo(r, 6)
+  })
+  it('angleDiff wraps across ±180', () => {
+    expect(angleDiff(170, -170)).toBeCloseTo(-20)
+    expect(angleDiff(-170, 170)).toBeCloseTo(20)
+    expect(angleDiff(10, 10)).toBe(0)
+  })
+})
+
+describe('PinchGate', () => {
+  it('turns on and off only after two frames past the far edge', () => {
+    const g = new PinchGate()
+    expect(g.update(0.1)).toBe(false)
+    expect(g.update(0.1)).toBe(true)
+    // Between the edges keeps the state; one open frame does not drop it.
+    expect(g.update(0.3)).toBe(true)
+    expect(g.update(0.5)).toBe(true)
+    expect(g.update(0.2)).toBe(true)
+    expect(g.update(0.5)).toBe(true)
+    expect(g.update(0.5)).toBe(false)
+  })
+})
+
+describe('PointSmoother', () => {
+  it('steadies a jittery still hand', () => {
+    const s = new PointSmoother()
+    const raw: Pt[] = []
+    const out: Pt[] = []
+    for (let i = 0; i < 60; i++) {
+      const p = pose({ jitter: { size: 0.01, seed: i + 1 } })[8]
+      raw.push(p)
+      out.push(s.filter(p, i * 33))
+    }
+    const spread = (ps: Pt[]) => Math.max(...ps.map((p) => p.x)) - Math.min(...ps.map((p) => p.x))
+    expect(spread(out.slice(10))).toBeLessThan(spread(raw.slice(10)) / 2)
+  })
+})
+
+/** A bench with one source, the jar, on the left half of the picture. */
+function machine() {
+  return new HandMachine({
+    pick: (p) => (p.x < 0.5 ? 'jar' : null),
+    toBench: (p) => ({ x: Math.round(p.x * 100), z: Math.round(p.y * 100) }),
+  })
+}
+
+function run(m: HandMachine, frames: (PoseOptions | null)[]) {
+  const intents: BenchIntent[] = []
+  let view: HandView | undefined
+  for (const f of frames) {
+    const r = m.step(f ? pose(f) : null, (clock += 33))
+    intents.push(...r.intents)
+    view = r.view
+  }
+  return { intents, view: view!, types: intents.map((x) => x.type) }
+}
+let clock = 0
+
+const overJar: Pt = { x: 0.45, y: 0.7 }
+const overCups: Pt = { x: 0.8, y: 0.7 }
+
+describe('HandMachine (P8-178)', () => {
+  it('hovers over a source, then a pinch picks it up', () => {
+    const m = machine()
+    expect(run(m, [{ at: overJar }]).view.phase).toBe('hover')
+    const r = run(m, [
+      { at: overJar, pinch: true },
+      { at: overJar, pinch: true },
+    ])
+    expect(r.types).toEqual(['carry'])
+    expect(r.intents[0]).toMatchObject({ type: 'carry', sourceId: 'jar' })
+    expect(r.view.phase).toBe('grabbed')
+  })
+  it('a pinch over nothing picks nothing up', () => {
+    const r = run(machine(), [
+      { at: overCups, pinch: true },
+      { at: overCups, pinch: true },
+      { at: overCups, pinch: true },
+    ])
+    expect(r.types).toEqual([])
+    expect(r.view.phase).toBe('idle')
+  })
+  it('carries, tilts once past the pour angle, and lets go on an open hand', () => {
+    const m = machine()
+    run(m, [
+      { at: overJar, pinch: true },
+      { at: overJar, pinch: true },
+    ])
+    const r = run(m, [
+      { at: overCups, pinch: true },
+      { at: overCups, pinch: true, roll: POUR_TILT_DEG + 10 },
+      { at: overCups, pinch: true, roll: POUR_TILT_DEG + 20 },
+      { at: overCups },
+      { at: overCups },
+    ])
+    expect(r.types.filter((t) => t === 'tilt')).toHaveLength(1)
+    expect(r.types.at(-1)).toBe('release')
+    expect(r.types.filter((t) => t === 'move').length).toBeGreaterThanOrEqual(3)
+    expect(r.view.phase).toBe('idle')
+  })
+  it('counts the roll from the angle at the grab', () => {
+    const m = machine()
+    // Turned 40°, the pinch point sits further right: start further left over the jar.
+    const left = { x: 0.3, y: 0.7 }
+    run(m, [
+      { at: left, pinch: true, roll: 40 },
+      { at: left, pinch: true, roll: 40 },
+    ])
+    // Held at 40° from the start: upright, no pour.
+    const still = run(m, [{ at: overCups, pinch: true, roll: 40 }])
+    expect(still.types).toEqual(['move'])
+    expect(still.view.tiltDeg).toBeCloseTo(0, 6)
+  })
+  it('rolling back re-arms the tilt', () => {
+    const m = machine()
+    run(m, [
+      { at: overJar, pinch: true },
+      { at: overJar, pinch: true },
+    ])
+    const r = run(m, [
+      { at: overCups, pinch: true, roll: 60 },
+      { at: overCups, pinch: true, roll: 0 },
+      { at: overCups, pinch: true, roll: 60 },
+    ])
+    expect(r.types.filter((t) => t === 'tilt')).toHaveLength(2)
+  })
+  it('a fist puts the bottle back without pouring', () => {
+    const m = machine()
+    run(m, [
+      { at: overJar, pinch: true },
+      { at: overJar, pinch: true },
+    ])
+    const r = run(m, [{ at: overCups, fist: true }])
+    expect(r.types).toEqual(['cancel'])
+  })
+  it('a lost hand puts the bottle back after a few frames, and asks for a hand', () => {
+    const m = machine()
+    run(m, [
+      { at: overJar, pinch: true },
+      { at: overJar, pinch: true },
+    ])
+    const short = run(m, Array(LOST_FRAMES - 2).fill(null))
+    expect(short.types).toEqual([])
+    const long = run(m, [null, null])
+    expect(long.types).toEqual(['cancel'])
+    expect(long.view).toMatchObject({ phase: 'idle', cursor: null, coach: 'showHand' })
+  })
+  it('reset cancels a carry and forgets the hand', () => {
+    const m = machine()
+    run(m, [
+      { at: overJar, pinch: true },
+      { at: overJar, pinch: true },
+    ])
+    expect(m.reset()).toEqual([{ type: 'cancel' }])
+    expect(m.reset()).toEqual([])
+  })
+})
+
+describe('imageToStage', () => {
+  it('mirrors the front camera and stretches the middle of the picture', () => {
+    expect(imageToStage({ x: 0.5, y: 0.5 })).toEqual({ x: 0.5, y: 0.5 })
+    expect(imageToStage({ x: 0.15, y: 0.15 })).toEqual({ x: 1, y: 0 })
+    expect(imageToStage({ x: 0.85, y: 0.85 })).toEqual({ x: 0, y: 1 })
+    expect(imageToStage({ x: 0, y: 1 })).toEqual({ x: 1, y: 1 })
+    expect(imageToStage({ x: 0.15, y: 0.5 }, false).x).toBe(0)
+  })
+})
+
+describe('judgeSpeed (fps watchdog)', () => {
+  const frames = (fps: number, ms: number, seconds = 4) =>
+    Array.from({ length: fps * seconds }, (_, i) => ({ t: (i * 1000) / fps, ms }))
+  it('waits for three seconds of frames', () => {
+    expect(judgeSpeed([], 0)).toBe('wait')
+    expect(judgeSpeed(frames(30, 20, 2), 2000)).toBe('wait')
+  })
+  it('30 fps with quick frames is fine', () => {
+    expect(judgeSpeed(frames(30, 20), 4000)).toBe('ok')
+  })
+  it('under 12 fps, or frames over 80 ms, is too slow', () => {
+    expect(judgeSpeed(frames(8, 20), 4000)).toBe('slow')
+    expect(judgeSpeed(frames(20, 95), 4000)).toBe('slow')
+  })
+})

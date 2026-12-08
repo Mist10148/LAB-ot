@@ -40,9 +40,8 @@ import {
   withAcceptedSubstitutes,
 } from '@/features/lesson/substitutes'
 import { availableModes, lessonHasBench, showsBench, switchTargets } from '@/features/lesson/modes'
-import { paperStageAt } from '@/features/paper/lessons'
 import { PaperPathChoice } from '@/features/paper/PaperPathChoice'
-import { paperPassed, paperUse } from '@/features/paper/stepResult'
+import { paperUse } from '@/features/paper/stepResult'
 import { virtualForMode } from '@/features/lesson/session'
 import { useCapabilities } from '@/lib/capabilities'
 import { cameraCanRuleOut, resolveMaterials } from '@/features/rules/engine'
@@ -72,6 +71,7 @@ import { useClassroom } from '@/features/classroom/store'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 import { recordCorrection } from '@/features/detection/corrections'
+import { useShallow } from 'zustand/react/shallow'
 
 // three.js + WebXR (~1 MB) load only when a step shows the virtual bench (P8-07).
 // Through lazyRetry: after a deploy the old chunk is gone and a plain lazy() crashes (B-96).
@@ -103,7 +103,10 @@ export function PlayerPage() {
   const location = useLocation()
   const navigate = useNavigate()
   const { t } = useTranslation()
-  const settings = useSettings()
+  // Only the fields the player uses: a device-check save must not re-render it (P8-161).
+  const settings = useSettings(
+    useShallow((s) => ({ locale: s.locale, hintLevel: s.hintLevel, voice: s.voice })),
+  )
   const locale = settings.locale
   const P = usePlayer(sessionId)
   const { lesson, step, progress, session, actions } = P
@@ -432,34 +435,37 @@ export function PlayerPage() {
   // steps; both are Virtual mode only (P5-13).
   const circuitGoal = step.bench?.circuit
   const hasBench = lessonHasBench(lesson)
-  // Paper Mode (P7-21): at a supported setup step of a Virtual session the group draws the
-  // step's setup, or picks the on-screen bench instead. Every other step runs as before.
-  const paperStage = paperStageAt(lesson, step, {
-    mode,
-    allowed: assignment?.allowedModes,
-  })
-  const onPaper = !!paperStage && paperUse(progress, step.id) === 'paper'
+  // Paper Mode (P7-21, P7-25): at a supported setup step of a Virtual session the group
+  // draws the step's setup, or picks the on-screen bench instead. On paper, the saved setup
+  // check answers the step's self-reports and gates Next; every other step runs as before.
+  const { stage: paperStage, onPaper, passed: paperPassed } = P.paper
   const showBench = !onPaper && showsBench(mode, step, P.steps, hasBench)
   const needsCheck = step.checks.length > 0
 
   async function onCheck() {
     if (busy) return
     setBusy(true)
-    // The check itself is synchronous: give the "Checking…" label one frame to paint
-    // first (it used to be set and cleared in the same task, so it never showed, B-116).
-    await new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r, 0)))
-    const colors = usesCamera && colorRegions.length ? await readColorsNow() : undefined
-    actions.check({
-      inventory,
-      detectedClasses: new Set(detector.confirmed.keys()),
-      colors,
-      detector: usesCamera ? detector.health() : undefined,
-    })
-    setBusy(false)
+    try {
+      // The check itself is synchronous: give the "Checking…" label one frame to paint
+      // first (it used to be set and cleared in the same task, so it never showed, B-116).
+      await new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r, 0)))
+      // A colour read that fails (its chunk cannot load offline) checks without colours
+      // instead of leaving the button stuck on "Checking…" (P8-154).
+      const colors =
+        usesCamera && colorRegions.length ? await readColorsNow().catch(() => undefined) : undefined
+      actions.check({
+        inventory,
+        detectedClasses: new Set(detector.confirmed.keys()),
+        colors,
+        detector: usesCamera ? detector.health() : undefined,
+      })
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function onReadColors() {
-    const colors = isVirtual ? undefined : await readColorsNow()
+    const colors = isVirtual ? undefined : await readColorsNow().catch(() => undefined)
     if (colors) actions.setColors(colors)
     setTimeout(() => actions.recordObservations(step?.observe ?? []), 0)
   }
@@ -528,7 +534,8 @@ export function PlayerPage() {
   }
 
   async function onNext() {
-    const r = await actions.next()
+    // A failed save must not become an unhandled rejection; the step stays put (P8-154).
+    const r = await actions.next().catch(() => null)
     if (r === 'done') navigate(`/summary/${session!.id}`)
   }
 
@@ -602,6 +609,104 @@ export function PlayerPage() {
     )
   }
 
+  // The play area: the camera, the paper step or the bench (bench-ux-research D1).
+  const stage = (
+    <div className="space-y-3 lg:sticky lg:top-6 lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:self-start phone-land:col-start-1 phone-land:row-span-3 phone-land:row-start-1 phone-land:self-start">
+      {usesCamera && (
+        <>
+          <CameraView
+            videoRef={camera.videoRef}
+            status={camera.status}
+            onStart={() => void startCameraAndDetector()}
+            otherModesHref={`/lessons/${lesson.id}`}
+            detections={detector.detections}
+            confirmedLabels={confirmedLabels}
+            frameSize={detector.frameSize}
+            hint={detector.hint}
+            overlay={
+              lesson.colorGuide && colorRegions.length > 0 ? (
+                <ColorGuideOverlay
+                  guide={lesson.colorGuide}
+                  table={lesson.colorTable ?? []}
+                  readings={progress.colors}
+                  highlight={colorRegions}
+                />
+              ) : undefined
+            }
+          />
+          {scanAsk}
+          {lesson.colorGuide && colorRegions.length > 0 && (
+            <p className="text-sm text-ink-muted">{t('player.alignCups')}</p>
+          )}
+          {(() => {
+            // Say exactly what is wrong (the white card, or a cup out of view), so the
+            // group can fix it.
+            const reason = colorRegions
+              .map((r) => progress.colors[r]?.reason)
+              .find((x) => x?.startsWith('white_') || x === 'out_of_view')
+            return reason ? (
+              <p className="text-sm font-semibold text-amber-800 dark:text-amber-200" role="status">
+                {t(`player.${reason}`)}
+              </p>
+            ) : null
+          })()}
+        </>
+      )}
+
+      {onPaper && paperStage && (
+        <Suspense
+          fallback={
+            <div className="grid aspect-[4/3] place-items-center rounded-3xl bg-surface-2 text-ink-soft">
+              {t('paper.loading')}
+            </div>
+          }
+        >
+          <PaperStep
+            key={step.id}
+            lesson={lesson}
+            stepId={step.id}
+            passed={paperPassed}
+            onChecked={actions.recordPaperCheck}
+            onChanged={actions.invalidatePaperCheck}
+            onUseBench={() => actions.setPaperUse('bench')}
+          />
+        </Suspense>
+      )}
+
+      {showBench && (
+        <Suspense
+          fallback={
+            <div className="grid aspect-[4/3] place-items-center rounded-3xl bg-surface-2 text-ink-soft">
+              {t('player.benchLoading')}
+            </div>
+          }
+        >
+          {circuitGoal ? (
+            <CircuitBuilder
+              key={step.id}
+              storeKey={session.id}
+              goal={circuitGoal}
+              onGoal={() => {
+                // The solver confirms the goal: tick this step's self-reports.
+                for (const c of step.checks)
+                  if (c.type === 'self_report') actions.setSelfReport(c.id, true)
+              }}
+            />
+          ) : (
+            <BenchForStep
+              sharedEligible={
+                mode === 'virtual' && lesson.id === 'red-cabbage-ph' && step.id === 'do-a'
+              }
+              room={sharedRoom}
+              {...sharedOptions}
+              {...benchProps}
+            />
+          )}
+        </Suspense>
+      )}
+    </div>
+  )
+
   return (
     <div className="space-y-4 pb-28">
       {isVirtual &&
@@ -634,15 +739,17 @@ export function PlayerPage() {
         </p>
       )}
 
+      {/* Phones: step, then the stage, then what to do with it (bench-ux-research D1).
+          Wide screens and a phone on its side: the stage in a sticky left column (D4, D5). */}
       <div
         className={cn(
           'space-y-4',
           hasMedia
-            ? 'lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-6 lg:gap-y-4 lg:space-y-0'
+            ? 'lg:grid lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-6 lg:gap-y-4 lg:space-y-0 phone-land:grid phone-land:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] phone-land:grid-rows-[auto_auto_1fr] phone-land:items-start phone-land:gap-x-4 phone-land:gap-y-3 phone-land:space-y-0'
             : 'mx-auto max-w-3xl',
         )}
       >
-        <div className="space-y-4 lg:col-start-2">
+        <div className="space-y-4 lg:col-start-2 lg:row-start-1 phone-land:col-start-2 phone-land:row-start-1">
           {flags.challenge && <RoleChip stepIndex={progress.stepIndex} />}
           <StepCard
             step={step}
@@ -650,7 +757,9 @@ export function PlayerPage() {
             speechLocale={replyLocale}
             readAloud={voice.readAloud}
           />
-
+        </div>
+        {hasMedia && stage}
+        <div className="space-y-4 lg:col-start-2 lg:row-start-2 phone-land:col-start-2 phone-land:row-start-2">
           <SupervisionNotice
             kinds={P.supervision}
             confirmed={P.supervised}
@@ -667,6 +776,11 @@ export function PlayerPage() {
           {/* Virtual: draw this step's setup on paper, or use the on-screen bench (P7-21). */}
           {paperStage && (
             <PaperPathChoice use={paperUse(progress, step.id)} onChange={actions.setPaperUse} />
+          )}
+          {onPaper && !paperPassed && !progress.completedSteps.includes(step.id) && (
+            <p id="paper-check-first" role="status" className="text-sm font-semibold">
+              {t('paper.checkFirst')}
+            </p>
           )}
           {/* Virtual without a bench: the step's result stands in for the observation. */}
           {isVirtual && !hasBench && step.result?.text && (
@@ -706,105 +820,7 @@ export function PlayerPage() {
             />
           )}
         </div>
-        {hasMedia && (
-          <div className="space-y-3 lg:sticky lg:top-6 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start">
-            {usesCamera && (
-              <>
-                <CameraView
-                  videoRef={camera.videoRef}
-                  status={camera.status}
-                  onStart={() => void startCameraAndDetector()}
-                  otherModesHref={`/lessons/${lesson.id}`}
-                  detections={detector.detections}
-                  confirmedLabels={confirmedLabels}
-                  frameSize={detector.frameSize}
-                  hint={detector.hint}
-                  overlay={
-                    lesson.colorGuide && colorRegions.length > 0 ? (
-                      <ColorGuideOverlay
-                        guide={lesson.colorGuide}
-                        table={lesson.colorTable ?? []}
-                        readings={progress.colors}
-                        highlight={colorRegions}
-                      />
-                    ) : undefined
-                  }
-                />
-                {scanAsk}
-                {lesson.colorGuide && colorRegions.length > 0 && (
-                  <p className="text-sm text-ink-muted">{t('player.alignCups')}</p>
-                )}
-                {(() => {
-                  // Say exactly what is wrong (the white card, or a cup out of view), so the
-                  // group can fix it.
-                  const reason = colorRegions
-                    .map((r) => progress.colors[r]?.reason)
-                    .find((x) => x?.startsWith('white_') || x === 'out_of_view')
-                  return reason ? (
-                    <p
-                      className="text-sm font-semibold text-amber-800 dark:text-amber-200"
-                      role="status"
-                    >
-                      {t(`player.${reason}`)}
-                    </p>
-                  ) : null
-                })()}
-              </>
-            )}
-
-            {onPaper && paperStage && (
-              <Suspense
-                fallback={
-                  <div className="grid aspect-[4/3] place-items-center rounded-3xl bg-surface-2 text-ink-soft">
-                    {t('paper.loading')}
-                  </div>
-                }
-              >
-                <PaperStep
-                  key={step.id}
-                  lesson={lesson}
-                  stepId={step.id}
-                  passed={paperPassed(progress, lesson.id, step.id)}
-                  onChecked={(passed) => actions.recordPaperCheck(paperStage, passed)}
-                  onUseBench={() => actions.setPaperUse('bench')}
-                />
-              </Suspense>
-            )}
-
-            {showBench && (
-              <Suspense
-                fallback={
-                  <div className="grid aspect-[4/3] place-items-center rounded-3xl bg-surface-2 text-ink-soft">
-                    {t('player.benchLoading')}
-                  </div>
-                }
-              >
-                {circuitGoal ? (
-                  <CircuitBuilder
-                    key={step.id}
-                    storeKey={session.id}
-                    goal={circuitGoal}
-                    onGoal={() => {
-                      // The solver confirms the goal: tick this step's self-reports.
-                      for (const c of step.checks)
-                        if (c.type === 'self_report') actions.setSelfReport(c.id, true)
-                    }}
-                  />
-                ) : (
-                  <BenchForStep
-                    sharedEligible={
-                      mode === 'virtual' && lesson.id === 'red-cabbage-ph' && step.id === 'do-a'
-                    }
-                    room={sharedRoom}
-                    {...sharedOptions}
-                    {...benchProps}
-                  />
-                )}
-              </Suspense>
-            )}
-          </div>
-        )}
-        <div className="space-y-4 lg:col-start-2">
+        <div className="space-y-4 lg:col-start-2 lg:row-start-3 phone-land:col-start-2 phone-land:row-start-3">
           {step.predictions?.map((id) => {
             const pred = lesson.predictions.find((p) => p.id === id)
             return pred ? (
@@ -819,7 +835,8 @@ export function PlayerPage() {
           })}
 
           <SelfReport
-            checks={step.checks}
+            // On paper, the setup check answers the step's self-reports (P7-25).
+            checks={onPaper ? step.checks.filter((c) => c.type !== 'self_report') : step.checks}
             confirmed={progress.selfReports}
             onToggle={actions.setSelfReport}
             canRuleOut={canRuleOut}
@@ -904,7 +921,7 @@ export function PlayerPage() {
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 p-3 backdrop-blur">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 p-3 backdrop-blur phone-land:py-1.5">
         <div
           className={cn('mx-auto flex items-center gap-2', hasMedia ? 'max-w-6xl' : 'max-w-3xl')}
         >
@@ -930,7 +947,9 @@ export function PlayerPage() {
               className="flex-1"
               size="lg"
               onClick={() => void onCheck()}
-              disabled={busy || !P.supervised}
+              // On paper, the drawing's setup check comes first (P7-25).
+              disabled={busy || !P.supervised || (onPaper && !paperPassed)}
+              aria-describedby={onPaper && !paperPassed ? 'paper-check-first' : undefined}
             >
               {busy ? t('player.checking') : t('player.check')}
             </Button>

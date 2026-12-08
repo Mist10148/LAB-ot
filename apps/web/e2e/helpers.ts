@@ -16,7 +16,11 @@ export function trackErrors() {
     page.on('pageerror', (e) => list.push(e.message))
     page.on('console', (m) => {
       // A 429 is the browser's own log of an answered limit (solo-ai.e2e.ts), not a bug.
-      if (m.type() === 'error' && !/serviceworker|favicon|net::ERR|status of 429/i.test(m.text()))
+      // MediaPipe (Hand mode) prints its own "INFO: …" lines through console.error.
+      if (
+        m.type() === 'error' &&
+        !/serviceworker|favicon|net::ERR|status of 429|^INFO: /i.test(m.text())
+      )
         list.push(m.text())
     })
   })

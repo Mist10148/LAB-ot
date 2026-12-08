@@ -65,11 +65,16 @@ export function sandboxRecord(
   }
 }
 
-/** Events for what is new since the last save: each material and experiment once. */
+/**
+ * Events for what is new since the last save: each material and experiment once, and each
+ * scanned container put on the bench (P8-186) as a `material_detected` event with
+ * `{ source: 'scan', bench: true, itemId, count }` (no new event type, so the server's
+ * event check is unchanged).
+ */
 export function sandboxEvents(
   sessionId: string,
-  before: Pick<SandboxState, 'explored' | 'found'> | null,
-  after: Pick<SandboxState, 'explored' | 'found'>,
+  before: Pick<SandboxState, 'explored' | 'found' | 'scanAdds'> | null,
+  after: Pick<SandboxState, 'explored' | 'found' | 'scanAdds'>,
 ): LabEvent[] {
   const out: LabEvent[] = []
   for (const id of after.explored)
@@ -78,5 +83,14 @@ export function sandboxEvents(
   for (const id of after.found)
     if (!before?.found.includes(id))
       out.push(makeEvent(sessionId, 'sandbox_found', { experimentId: id }))
+  for (const a of (after.scanAdds ?? []).slice(before?.scanAdds?.length ?? 0))
+    out.push(
+      makeEvent(sessionId, 'material_detected', {
+        source: 'scan',
+        bench: true,
+        itemId: a.item,
+        count: a.count,
+      }),
+    )
   return out
 }

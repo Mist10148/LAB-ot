@@ -9,6 +9,7 @@ import { PAPER_SHEET_PARAM } from './lessons'
 import { PaperScan } from './PaperScan'
 import type { PixelImage } from './scan'
 import { SetupRecognition } from './SetupRecognition'
+import type { PaperSetup } from '../../../../../supabase/functions/_shared/paper-setups.ts'
 
 /**
  * Paper Mode inside the lesson player (P7-21): draw the current step's setup on the
@@ -22,6 +23,7 @@ export function PaperStep({
   stepId,
   passed,
   onChecked,
+  onChanged,
   onUseBench,
 }: {
   lesson: Lesson
@@ -29,7 +31,10 @@ export function PaperStep({
   stepId: string
   /** This step's drawing already passed its setup check. */
   passed: boolean
-  onChecked: (passed: boolean) => void
+  /** The setup the students checked; the player works out and saves its result. */
+  onChecked: (setup: PaperSetup) => void
+  /** The drawing changed, so its earlier result no longer counts (P7-25). */
+  onChanged: () => void
   /** Do this step on the on-screen bench instead. */
   onUseBench: () => void
 }) {
@@ -83,7 +88,8 @@ export function PaperStep({
           page={page}
           available={isSupabaseConfigured}
           onFallback={onUseBench}
-          onChecked={(result) => onChecked(result.passed)}
+          onChecked={(_result, setup) => onChecked(setup)}
+          onChanged={onChanged}
         />
       </section>
       <p className="text-sm text-ink-muted" data-overlay-planned>

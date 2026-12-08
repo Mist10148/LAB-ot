@@ -3,16 +3,20 @@ import { BookMarked, ChevronRight, Gamepad2 } from 'lucide-react'
 import { Link } from 'react-router'
 import { useChallenge } from './useChallenge'
 
-/** Shortcuts to the Lab Almanac and the mini-games. */
+/** Shortcuts to the Lab Book and the mini-games. */
 export function ExtrasLinks() {
   const { t } = useTranslation()
-  const { almanac } = useChallenge()
+  const { almanac, labBook } = useChallenge()
+  const found =
+    almanac.size +
+    labBook.lessons.filter((l) => l.progress === 'done').length +
+    labBook.tools.filter((x) => x.found).length
   const items = [
     {
-      to: '/almanac',
+      to: '/labbook',
       icon: BookMarked,
-      title: t('almanac.title'),
-      note: t('almanac.short', { n: almanac.size }),
+      title: t('labbook.title'),
+      note: t('labbook.short', { n: found }),
     },
     { to: '/games', icon: Gamepad2, title: t('games.title'), note: t('games.short') },
   ]

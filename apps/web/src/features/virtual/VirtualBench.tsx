@@ -25,6 +25,7 @@ import {
   useXRInputSourceEvent,
 } from '@react-three/xr'
 import {
+  MOUSE,
   Matrix4,
   Plane,
   Raycaster,
@@ -48,10 +49,12 @@ import {
   type Detail,
 } from '@/lib/graphics'
 import { useSettings, type ArInteraction } from '@/lib/settings'
+import { intentAllowed } from '@/features/bench/input/intents'
 import { useCamera } from '@/features/camera/useCamera'
 import { useMatTracking, type MatTrack } from './useMatTracking'
 import { layoutBench, type BenchLayout } from '@/features/bench/layout'
 import { fitBenchToMat } from '@/features/bench/matFit'
+import { realSize, resolveSurface } from '@/features/bench/surface'
 import { useIsDark } from '@/features/bench/palette'
 import { MM } from './three/geometry'
 import {
@@ -339,7 +342,7 @@ function Placement({
               trayScaleRef.current?.scale.set(1, 1, 1)
               ref.current?.rotation.set(0, 0, 0)
             }}
-            onExit={() => void session.end()}
+            onExit={() => void session.end().catch(() => undefined)}
           />
         </XRDomOverlay>
       )}
@@ -374,7 +377,7 @@ export function VirtualBench({
   mat: matInfo,
   pour: shared,
   onFailure,
-  interaction = 'direct',
+  interaction = 'touch',
   physics = 'simple',
   detail,
   probe = null,
@@ -389,7 +392,7 @@ export function VirtualBench({
   /** Time this detail level for the device check (P8-58), then report it. */
   probe?: Detail | null
   onProbe?: (detail: Detail, fps: number) => void
-  /** Direct: tap and drag in the scene. Buttons only: the DOM controls. View only: nothing pours. */
+  /** Touch & mouse (and Hand): tap and drag in the scene. Buttons only: the DOM controls. View only: nothing pours. */
   interaction?: ArInteraction
   /** 3D stopped working (WebGL context lost, renderer could not start): show 2D (P8-16). */
   onFailure?: () => void
@@ -435,7 +438,8 @@ export function VirtualBench({
   const own = useBenchPour({ vessels, sources, onPour, onKnock, onStandUp, stepId, t })
 
   const bench = shared ?? own
-  const direct = interaction === 'direct'
+  // What each mode may do comes from one table (P8-175); Hand keeps touch working.
+  const direct = intentAllowed(interaction, 'carry')
   const [arError, setArError] = useState(false)
   const [overlay, setOverlay] = useState<OverlayTransform>(OVERLAY_HOME)
   const overlayNow = useRef(overlay)
@@ -479,12 +483,32 @@ export function VirtualBench({
     tracking && cameraStatus === 'on' ? cameraVideoRef.current : null,
     tracking && cameraStatus === 'on',
   )
+  const [searchedLong, setSearchedLong] = useState(false)
+  const searching = cameraOverlay && useMat && mat.status === 'searching'
+  useEffect(() => {
+    if (!searching) return
+    const id = window.setTimeout(() => setSearchedLong(true), 10_000)
+    return () => {
+      window.clearTimeout(id)
+      setSearchedLong(false)
+    }
+  }, [searching])
   // The last pose is kept while the mat is briefly out of view ("lost"), never from an
   // earlier tracking run (B-124).
   const anchored =
     tracking &&
     mat.matrix !== null &&
     (sharedLab ? mat.status === 'tracking' : mat.status !== 'searching')
+  // What the bench stands on (P8-170). The Shared AR room keeps today's mat rules.
+  const benchTray = useSettings((s) => s.benchTray)
+  const surface = resolveSurface({
+    tray: sharedLab ? 'auto' : benchTray,
+    anchored: !!anchored,
+    inXR,
+    cameraOverlay,
+  })
+  // No tray on the real table: real size, not fitted to the mat (Task 2).
+  const realSizeOn = !sharedLab && realSize(benchTray, surface)
   const reportTracking = sharedLab?.onTracking
   useEffect(() => {
     reportTracking?.(!!anchored)
@@ -613,7 +637,7 @@ export function VirtualBench({
               ? matScale * sharedLab.placement.scale
               : cameraOverlay && !anchored
                 ? overlay.scale
-                : anchored
+                : anchored && !realSizeOn
                   ? matScale
                   : 1
           }
@@ -623,9 +647,9 @@ export function VirtualBench({
             stepId={stepId}
             vessels={vessels}
             sources={sources}
-            layout={anchored ? matLayout : layout}
-            // On the mat the paper is the tray.
-            hideTray={anchored}
+            layout={anchored && !realSizeOn ? matLayout : layout}
+            // On the mat the paper is the tray; No tray stands on the real table (P8-171).
+            surface={surface}
             // Real glass needs the in-scene backdrop behind it (not the camera feed).
             seeThrough={!cameraOverlay && !inXR}
             // Labels keep about 11 px text: larger in metres when the bench is narrow.
@@ -637,7 +661,7 @@ export function VirtualBench({
             // In AR, the overlay's gesture layer handles every touch (see Placement).
             interactive={!sharedLab && placedOrNotAR && direct && !inXR}
             // Buttons only still lets a tap choose a source, as in 2D (B-126).
-            canChoose={!sharedLab && placedOrNotAR && interaction !== 'view' && !inXR}
+            canChoose={!sharedLab && placedOrNotAR && intentAllowed(interaction, 'select') && !inXR}
             dragEnabled={!sharedLab && direct && bench.canPour}
             onDragChange={setDragging}
             grabbedPointer={grabbedPointer}
@@ -659,16 +683,44 @@ export function VirtualBench({
         pour={bench}
         variant="overlay"
         showSummary={false}
-        showPour={interaction !== 'view'}
+        showPour={intentAllowed(interaction, 'pour')}
       />
     </>
   )
+
+  // What the camera overlay is doing, said in the picture on a dark scrim so it reads over
+  // any camera image (bench-ux-research D6, WCAG 1.4.3).
+  const matMessage =
+    t(
+      sharedLab && !anchored
+        ? 'sharedAr.align'
+        : !useMat
+          ? 'player.matOff'
+          : mat.status === 'tracking'
+            ? matScale < 1
+              ? 'player.matAnchored'
+              : 'player.matAnchoredReal'
+            : mat.status === 'lost'
+              ? 'player.matLost'
+              : mat.status === 'unavailable'
+                ? 'player.matUnavailable'
+                : 'player.matSearching',
+    ) +
+    (useMat && mat.status === 'tracking' && matScale < 1
+      ? ` ${t('player.matScaled', { pct: Math.round(matScale * 100) })}`
+      : '')
+  // Lost, or not found for 10 s: coach the group and offer the way out (D7).
+  const coach =
+    cameraOverlay &&
+    useMat &&
+    !sharedLab &&
+    (mat.status === 'lost' || (mat.status === 'searching' && searchedLong))
 
   return (
     <div className="space-y-2">
       <div
         ref={boxRef}
-        className={`relative overflow-hidden rounded-2xl bench-backdrop ${cameraOverlay ? 'h-[min(55vh,420px)]' : 'h-64'}`}
+        className={`relative overflow-hidden rounded-2xl bench-backdrop ${cameraOverlay ? 'h-[min(55vh,420px)]' : 'h-64 phone-land:h-48'}`}
         style={overlayGestures || sharedLab ? { touchAction: 'none' } : undefined}
         data-testid="bench-3d"
         {...gestureProps}
@@ -752,9 +804,12 @@ export function VirtualBench({
             )}
           {probe && onProbe && <FpsProbe key={probe} detail={probe} onDone={onProbe} />}
           {/* Orbiting pauses while a bottle is held, and over the camera feed touches move
-              the setup instead. */}
+              the setup instead. Every mode may look around (P8-176): one finger or the left
+              or right mouse button turns the view, a pinch or the wheel zooms. Right-drag
+              turns too, so a mouse can turn the view from on top of a bottle. */}
           <OrbitControls
             makeDefault
+            mouseButtons={{ LEFT: MOUSE.ROTATE, MIDDLE: MOUSE.DOLLY, RIGHT: MOUSE.ROTATE }}
             enabled={!dragging && !overlayGestures && !anchored}
             target={view.target}
             enablePan={false}
@@ -763,6 +818,28 @@ export function VirtualBench({
             maxPolarAngle={Math.PI * 0.47}
           />
         </Canvas>
+        {cameraOverlay && (
+          <p
+            role="status"
+            data-testid="mat-status"
+            className="pointer-events-none absolute inset-x-2 top-2 z-10 mx-auto w-fit rounded-xl bg-black/70 px-3 py-1.5 text-center text-sm font-semibold text-white"
+          >
+            {matMessage}
+          </p>
+        )}
+        {coach && (
+          <div
+            data-testid="mat-coach"
+            // Its button must not also start a drag on the overlay underneath.
+            onPointerDown={(e) => e.stopPropagation()}
+            className="absolute inset-x-3 bottom-3 z-10 space-y-2 rounded-2xl bg-black/80 p-3 text-sm text-white"
+          >
+            <p className="font-semibold">{t('player.matCoach')}</p>
+            <Button variant="secondary" size="sm" onClick={() => setUseMat(false)}>
+              {t('player.matCoachByHand')}
+            </Button>
+          </div>
+        )}
       </div>
       {quality.suggest2d && (
         <p className="flex flex-wrap items-center gap-2 text-sm text-ink-soft">
@@ -785,7 +862,7 @@ export function VirtualBench({
           vessels={vessels}
           sources={sources}
           pour={bench}
-          showPour={interaction !== 'view'}
+          showPour={intentAllowed(interaction, 'pour')}
         />
       )}
       {!sharedLab && webxrAR && (
@@ -797,6 +874,7 @@ export function VirtualBench({
             setArError(false)
             stopCamera()
             onCameraOverlayChange(false)
+            // AR that will not start falls back to the live camera overlay (ar.e2e.ts).
             void withLightEstimation(() => xrStore.enterAR()).catch(() => {
               setArError(true)
               if (cameraAvailable) onCameraOverlayChange(true)
@@ -811,41 +889,8 @@ export function VirtualBench({
           {t('player.arError')}
         </p>
       )}
-      {!sharedLab && cameraAvailable && (
-        <Button
-          variant="outline"
-          size="sm"
-          className="min-h-11"
-          onClick={() => {
-            setArError(false)
-            onCameraOverlayChange(!cameraOverlay)
-          }}
-        >
-          {t(cameraOverlay ? 'player.cameraOverlayStop' : 'player.cameraOverlayStart')}
-        </Button>
-      )}
-      {cameraOverlay && (
+      {cameraOverlay && !sharedLab && (
         <div className="flex flex-wrap items-center gap-2">
-          <p role="status" className="min-w-0 flex-1 text-sm font-semibold text-ink">
-            {t(
-              sharedLab && !anchored
-                ? 'sharedAr.align'
-                : !useMat
-                  ? 'player.matOff'
-                  : mat.status === 'tracking'
-                    ? matScale < 1
-                      ? 'player.matAnchored'
-                      : 'player.matAnchoredReal'
-                    : mat.status === 'lost'
-                      ? 'player.matLost'
-                      : mat.status === 'unavailable'
-                        ? 'player.matUnavailable'
-                        : 'player.matSearching',
-            )}
-            {useMat && mat.status === 'tracking' && matScale < 1 && (
-              <> {t('player.matScaled', { pct: Math.round(matScale * 100) })}</>
-            )}
-          </p>
           {!sharedLab && (
             <Button
               variant="outline"
@@ -912,6 +957,11 @@ export function VirtualBench({
             </Button>
           ))}
         </div>
+      )}
+      {cameraOverlay && cameraStatus === 'starting' && (
+        <p role="status" className="text-sm text-ink-soft">
+          {t('player.cameraStarting')}
+        </p>
       )}
       {cameraOverlay && ['denied', 'unsupported', 'error'].includes(cameraStatus) && (
         <p role="alert" className="text-sm text-danger">

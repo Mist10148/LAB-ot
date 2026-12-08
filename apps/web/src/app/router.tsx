@@ -41,8 +41,8 @@ const KitChallengePage = lazy(
     import('@/pages/KitChallengePage').then((m) => ({ default: m.KitChallengePage })),
   ),
 )
-const AlmanacPage = lazy(
-  lazyRetry(() => import('@/pages/AlmanacPage').then((m) => ({ default: m.AlmanacPage }))),
+const LabBookPage = lazy(
+  lazyRetry(() => import('@/pages/LabBookPage').then((m) => ({ default: m.LabBookPage }))),
 )
 const DetectionCorrectionsPage = lazy(
   lazyRetry(() =>
@@ -88,6 +88,12 @@ const TeacherPage = lazy(
   lazyRetry(() => import('@/pages/TeacherPage').then((m) => ({ default: m.TeacherPage }))),
 )
 
+/** A new lesson gets a fresh start page: its mode and adult answer never carry over (P8-161). */
+function LessonStartRoute() {
+  const { lessonId = '' } = useParams()
+  return <LessonStartPage key={lessonId} />
+}
+
 function LegacyPaperRedirect() {
   const { lessonId = '' } = useParams()
   return <Navigate to={legacyPaperRedirect(lessonId)} replace />
@@ -112,7 +118,7 @@ export const router = createBrowserRouter([
       { index: true, element: <HomePage /> },
       { path: 'finder', element: page(<FinderPage />) },
       { path: 'lessons', element: <LessonsPage /> },
-      { path: 'lessons/:lessonId', element: <LessonStartPage /> },
+      { path: 'lessons/:lessonId', element: <LessonStartRoute /> },
       { path: 'lessons/:lessonId/kit', element: <KitGuidePage /> },
       ...(flags.paperMode
         ? [
@@ -132,7 +138,9 @@ export const router = createBrowserRouter([
             { path: 'games', element: page(<GamesPage />) },
             { path: 'games/:gameId', element: page(<GamesPage />) },
             { path: 'kit', element: page(<KitChallengePage />) },
-            { path: 'almanac', element: page(<AlmanacPage />) },
+            { path: 'labbook', element: page(<LabBookPage />) },
+            // The Lab Almanac became the Lab Book (P8-189): old links and bookmarks still work.
+            { path: 'almanac', element: <Navigate to="/labbook" replace /> },
           ]
         : []),
       ...(SANDBOX_ON

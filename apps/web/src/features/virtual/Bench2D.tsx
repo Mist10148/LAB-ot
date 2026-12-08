@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next'
 import { CATALOG, itemHeight, type ItemId } from '@/features/bench/catalog'
 import { mouthLow, pivotOf, spillRadius } from '@/features/bench/restPose'
 import { PourDrag, type Target } from '@/features/bench/interaction'
+import { intentAllowed } from '@/features/bench/input/intents'
 import { BALLOON_HEIGHT, layoutBench, type BenchLayout } from '@/features/bench/layout'
 import { liquidTable } from '@/features/bench/liquids'
 import { isMoving, poseAt, type Pose } from '@/features/bench/motion'
@@ -24,7 +25,8 @@ import { levelForVolume, mouthRadius, outerRadiusAt, rimY } from '@/features/ben
 import type { BenchBackend, Detail } from '@/lib/graphics'
 import { isTap } from '@/lib/gestures'
 import { usePrefersReducedMotion } from '@/lib/motion'
-import { useSettings } from '@/lib/settings'
+import { useSettings, type ArInteraction } from '@/lib/settings'
+import { resolveSurface } from '@/features/bench/surface'
 import { cn } from '@/lib/utils'
 import { BenchControls } from './BenchControls'
 import { benchBodies, useBenchPhysics } from './bench-physics'
@@ -47,7 +49,7 @@ export const VIEW_H = 240
 const DEPTH = 0.32
 const BASE_TABLE = liquidTable()
 
-type Interaction = 'direct' | 'buttons' | 'view'
+type Interaction = ArInteraction
 type Frame = ReturnType<typeof frame2D>
 
 /** Fits the tray in the view: px per mm, the tray's centre and the back row's base line. */
@@ -89,7 +91,7 @@ export function Bench2D({
   event,
   stepId,
   pour: shared,
-  interaction = 'direct',
+  interaction = 'touch',
   showControls = true,
   physics = 'simple',
   detail = 'low',
@@ -113,10 +115,18 @@ export function Bench2D({
   const bench = shared ?? own
   const reduced = usePrefersReducedMotion()
   const animations = useSettings((s) => s.graphics.animations)
+  // The 2D bench never has a camera: No tray is a plain table top (P8-172).
+  const surface = resolveSurface({
+    tray: useSettings((s) => s.benchTray),
+    anchored: false,
+    inXR: false,
+    cameraOverlay: false,
+  })
   const still = reduced || !animations
   const svgRef = useRef<SVGSVGElement>(null)
-  const direct = interaction === 'direct' && bench.canPour
-  const pointerOn = interaction !== 'view'
+  // What each mode may do comes from one table (P8-175); Hand keeps touch working.
+  const direct = intentAllowed(interaction, 'carry') && bench.canPour
+  const pointerOn = intentAllowed(interaction, 'select')
 
   const layout = useMemo(() => layoutBench(vessels, sources), [vessels, sources])
   const f = useMemo(() => frame2D(layout), [layout])
@@ -317,7 +327,7 @@ export function Bench2D({
       }
       return
     }
-    // Tapping a vessel pours only in Direct mode, as in 3D (B-118).
+    // Tapping a vessel pours only in Touch & mouse (and Hand) mode, as in 3D (B-118).
     if (direct && !drag.active) bench.pour(id, undefined, 'tap')
   }
 
@@ -334,7 +344,7 @@ export function Bench2D({
           viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
           role="img"
           aria-label={t('player.bench2dLabel')}
-          className="block h-64 w-full select-none"
+          className="block h-64 w-full select-none phone-land:h-48"
           data-testid="bench-2d"
         >
           <defs>
@@ -346,34 +356,55 @@ export function Bench2D({
               <feGaussianBlur stdDeviation="3" />
             </filter>
           </defs>
-          {/* The tray: a soft shadow, the top face and its rounded front edge. */}
-          <rect
-            x={trayL.x + 4}
-            y={trayL.y + 4}
-            width={trayR.x - trayL.x}
-            height={trayR.y - trayL.y + 6}
-            rx="10"
-            fill="#3b2a1f"
-            opacity="0.16"
-            filter="url(#bench-tray-soft)"
-          />
-          <rect
-            x={trayL.x}
-            y={trayL.y}
-            width={trayR.x - trayL.x}
-            height={trayR.y - trayL.y}
-            rx="10"
-            fill="url(#bench-tray)"
-            stroke="currentColor"
-            strokeOpacity="0.25"
-            strokeWidth="1.2"
-          />
-          <path
-            d={`M ${trayL.x + 10} ${trayR.y + 0.5} L ${trayR.x - 10} ${trayR.y + 0.5}`}
-            stroke="#d9cbbb"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
+          {surface === 'table' ? (
+            // No tray (P8-172): a plain table top from edge to edge.
+            <g data-testid="bench-table-2d">
+              <rect
+                x={0}
+                y={trayL.y}
+                width={VIEW_W}
+                height={VIEW_H - trayL.y}
+                className="fill-[#e8d9c6] dark:fill-[#6b5a4c]"
+              />
+              <path
+                d={`M 0 ${trayL.y} L ${VIEW_W} ${trayL.y}`}
+                stroke="currentColor"
+                strokeOpacity="0.25"
+                strokeWidth="1.2"
+              />
+            </g>
+          ) : (
+            // The tray: a soft shadow, the top face and its rounded front edge.
+            <g data-testid="bench-tray-2d">
+              <rect
+                x={trayL.x + 4}
+                y={trayL.y + 4}
+                width={trayR.x - trayL.x}
+                height={trayR.y - trayL.y + 6}
+                rx="10"
+                fill="#3b2a1f"
+                opacity="0.16"
+                filter="url(#bench-tray-soft)"
+              />
+              <rect
+                x={trayL.x}
+                y={trayL.y}
+                width={trayR.x - trayL.x}
+                height={trayR.y - trayL.y}
+                rx="10"
+                fill="url(#bench-tray)"
+                stroke="currentColor"
+                strokeOpacity="0.25"
+                strokeWidth="1.2"
+              />
+              <path
+                d={`M ${trayL.x + 10} ${trayR.y + 0.5} L ${trayR.x - 10} ${trayR.y + 0.5}`}
+                stroke="#d9cbbb"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
+            </g>
+          )}
 
           {/* Back row: vessels (pour targets). */}
           {vessels.map((v) => {
@@ -443,7 +474,8 @@ export function Bench2D({
                 onPointerMove={onSourceMove}
                 onPointerUp={onSourceUp}
                 onPointerCancel={() => {
-                  drag.end()
+                  // A cancelled pointer never pours (P8-153).
+                  drag.cancel()
                   host.hold(null)
                   kick.current()
                   press.current = null
@@ -516,7 +548,7 @@ export function Bench2D({
           vessels={vessels}
           sources={sources}
           pour={bench}
-          showPour={interaction !== 'view'}
+          showPour={intentAllowed(interaction, 'pour')}
         />
       )}
     </div>

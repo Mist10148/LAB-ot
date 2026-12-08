@@ -44,6 +44,8 @@ export interface Material {
 
 export interface ForbiddenItem {
   detectClass: string
+  /** The hazards.json id it is (P8-158), so a seen one reaches the safety checks. */
+  hazard?: string
   reason: LStr
   /**
    * Detector classes that look like this item when the model can't recognise it
@@ -268,6 +270,8 @@ export interface Lesson {
   version: number
   title: LStr
   summary: LStr
+  /** What the lesson teaches, shown in the Lab Book once it is done (P8-187). */
+  learned?: LStr
   subject: Subject
   gradeLevels: number[]
   durationMinutes: number
@@ -469,4 +473,22 @@ export interface MiniGamesFile {
 export interface AlmanacFile {
   version: number
   facts: Record<string, LStr>
+}
+
+/** A lab tool in the Lab Book (lessons/labbook.json, P8-187): one per bench item. */
+export interface LabBookTool {
+  /** A bench catalog item id (features/bench/catalog.ts gives its name). */
+  id: string
+  /** Material ids whose finding counts as finding this tool. */
+  materials: string[]
+  /** Detector classes that count as finding it. */
+  detectClasses: string[]
+  about: LStr
+  /** How to use it, 2 to 4 short steps. */
+  howTo: LStr[]
+  safety: LStr
+}
+
+export interface LabBookFile {
+  tools: LabBookTool[]
 }

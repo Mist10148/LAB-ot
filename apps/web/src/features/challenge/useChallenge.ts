@@ -1,12 +1,13 @@
 import { useMemo, useSyncExternalStore } from 'react'
 import { liveQuery, type Subscription } from 'dexie'
-import { getLesson } from '@/content'
+import { getLesson, labBook, lessons } from '@/content'
 import type { LabEvent } from '@/features/assessment/events'
 import { useFinderStore } from '@/features/finder/store'
 import { useAuth } from '@/lib/auth'
 import { db, type SessionRecord } from '@/lib/db'
 import { useSettings } from '@/lib/settings'
 import { collectedMaterials } from './almanac'
+import { labBookFrom, type LabBookView } from '@/features/labbook/unlock'
 import {
   computeProgress,
   isLooseEvent,
@@ -155,6 +156,8 @@ export interface ChallengeView extends ChallengeProgress {
   weekStars: number
   /** Material id -> first time found (Lab Almanac). */
   almanac: Map<string, number>
+  /** Lessons and tools found, for the Lab Book (P8-188). */
+  labBook: LabBookView
 }
 
 /** The last computed view, shared by every component with the same inputs (perf). */
@@ -208,6 +211,7 @@ function buildView(
   )
   const mine = groupData(sessions, events, group)
   const lessonOf = new Map(mine.sessions.map((s) => [s.id, getLesson(s.lessonId)]))
+  const almanac = collectedMaterials(mine.events, (id) => lessonOf.get(id), finderSeen)
   return {
     ...progress,
     ready,
@@ -221,7 +225,8 @@ function buildView(
       now,
       choices.acceptedAt?.[week],
     ),
-    almanac: collectedMaterials(mine.events, (id) => lessonOf.get(id), finderSeen),
+    almanac,
+    labBook: labBookFrom(mine.sessions, mine.events, { lessons, tools: labBook.tools }, almanac),
   }
 }
 

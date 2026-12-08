@@ -7,6 +7,10 @@
     "en": "Drop diluted iodine into rice washing water, kamote water, plain water and sugar water. The liquids with starch turn blue-black.",
     "fil": "Drop diluted iodine into rice washing water, kamote water, plain water and sugar water. The liquids with starch turn blue-black."
   },
+  "learned": {
+    "en": "Iodine turns blue-black where there is starch, so it tells starchy liquids like rice water apart from plain or sugar water.",
+    "fil": "Nagiging asul-itim ang iodine kapag may starch, kaya natutukoy nito ang may starch na likido gaya ng hugas-bigas kumpara sa tubig o tubig na may asukal."
+  },
   "subject": "chemistry",
   "gradeLevels": [5, 7],
   "durationMinutes": 30,

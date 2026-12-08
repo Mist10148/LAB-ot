@@ -49,7 +49,8 @@ import {
 } from './three/effects3d'
 import { MM } from './three/geometry'
 import { ItemShell, Liquid3D, liquidRadiusAt, SourceLiquid, type ItemLook } from './three/items3d'
-import { BakedShadow, Tray, TrayShadows } from './three/stage3d'
+import { BakedShadow, TableTop, Tray, TrayShadows, WorkArea } from './three/stage3d'
+import type { BenchSurface } from '@/features/bench/surface'
 
 /** Quality for the scene's meshes (segments, glass, labels, animations). */
 export const QualityContext = createContext<Quality | null>(null)
@@ -160,6 +161,8 @@ export interface BottleDragApi {
   /** Move the dragged item under a world-space ray. */
   move: (worldRay: Ray) => void
   end: () => void
+  /** Drop the drag without pouring (a cancelled pointer, P8-153). */
+  cancel: () => void
   dragging: () => boolean
 }
 
@@ -521,7 +524,7 @@ export function BenchScene({
   dark,
   seeThrough = true,
   labelHeight = 0.03,
-  hideTray = false,
+  surface = 'tray',
   canChoose = interactive,
   stepId,
   physics = 'simple',
@@ -530,11 +533,12 @@ export function BenchScene({
   physics?: BenchBackend
   /** The lesson step: a new step drops any drag in progress. */
   stepId?: string
-  /** Taps choose a source and stand a tipped vessel up (Direct and Buttons only, not View
+  /** Taps choose a source and stand a tipped vessel up (Touch & mouse, Hand and Buttons, not View
    *  only): the same as on the 2D bench. */
   canChoose?: boolean
-  /** No tray (on the printed mat the paper is the tray). */
-  hideTray?: boolean
+  /** What the items stand on (P8-170): the tray, the real surface (no tray drawn: the
+   *  mat, the AR plane or the camera picture) or a plain table top. */
+  surface?: BenchSurface
   /** One label line's height, metres: the bench makes labels larger on small screens. */
   labelHeight?: number
   vessels: BenchVessel[]
@@ -698,6 +702,13 @@ export function BenchScene({
       onDragChange(false)
       setShadowVersion((n) => n + 1)
     },
+    cancel() {
+      if (!drag.active) return
+      drag.cancel()
+      host.hold(null)
+      update()
+      onDragChange(false)
+    },
   }))
   // Read lazily: the handle is attached after the first commit.
   const getApi = () => (apiRef as { current: BottleDragApi | null }).current
@@ -738,6 +749,16 @@ export function BenchScene({
     const api = getApi()
     if (api?.dragging()) api.end()
     else bench.setSource(p.id) // a tap chooses the source (tap-to-pour)
+    press.current = null
+    grabbedPointer.current = null
+    if (controls) controls.enabled = controlsWere.current
+  }
+  // A cancelled pointer (a system gesture, a scroll taking over) drops the drag without
+  // pouring and without choosing: only a real release pours (P8-153).
+  const onCancel = (e: ThreeEvent<PointerEvent>) => {
+    const p = press.current
+    if (!p || p.pointerId !== e.pointerId) return
+    getApi()?.cancel()
     press.current = null
     grabbedPointer.current = null
     if (controls) controls.enabled = controlsWere.current
@@ -817,7 +838,15 @@ export function BenchScene({
   return (
     <>
       <group ref={trayScaleRef}>
-        {!hideTray && <Tray width={layout.tray.width} depth={layout.tray.depth} dark={dark} />}
+        {surface === 'tray' && (
+          <Tray width={layout.tray.width} depth={layout.tray.depth} dark={dark} />
+        )}
+        {surface === 'table' && (
+          <TableTop width={layout.tray.width} depth={layout.tray.depth} dark={dark} />
+        )}
+        {surface === 'surface' && (
+          <WorkArea width={layout.tray.width} depth={layout.tray.depth} visible={held !== null} />
+        )}
       </group>
       {q.tier === 'low' ? (
         layout.items
@@ -911,6 +940,7 @@ export function BenchScene({
             onPointerDown={onDown(s.id)}
             onPointerMove={onMove}
             onPointerUp={onUp}
+            onPointerCancel={onCancel}
           />
         )
       })}
@@ -965,6 +995,7 @@ function SourceItem({
   onPointerDown,
   onPointerMove,
   onPointerUp,
+  onPointerCancel,
   body,
 }: {
   /** Real physics (P8-55): the held item's pose from the hand's body, read every frame. */
@@ -977,6 +1008,7 @@ function SourceItem({
   onPointerDown: (e: ThreeEvent<PointerEvent>) => void
   onPointerMove: (e: ThreeEvent<PointerEvent>) => void
   onPointerUp: (e: ThreeEvent<PointerEvent>) => void
+  onPointerCancel: (e: ThreeEvent<PointerEvent>) => void
 }) {
   const item = source.item ?? 'bottle'
   const spec = CATALOG[item]
@@ -1021,7 +1053,7 @@ function SourceItem({
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
+      onPointerCancel={onPointerCancel}
     >
       {/* Tip about the middle so the spout swings over the target. */}
       <group ref={tip}>

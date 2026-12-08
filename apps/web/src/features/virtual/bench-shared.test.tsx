@@ -100,6 +100,38 @@ describe('BenchControls', () => {
     expect(screen.queryByRole('button', { name: /Pour into/ })).toBeNull()
     expect(screen.getByText('Cup A: pink-red')).toBeInTheDocument()
   })
+  it('number keys pour into that cup and U stands a cup up (P8-177)', () => {
+    const onPour = vi.fn()
+    const tippedB = [
+      vessels[0],
+      { ...vessels[1], tipped: { dir: { x: 1, z: 0 }, spilledMl: 0, spill: null } },
+    ]
+    function Harness() {
+      const pour = useBenchPour({ vessels: tippedB, sources, onPour, stepId: 's1' })
+      const standUp = (id: string) => {
+        onStand(id)
+        pour.standUp(id)
+      }
+      return <BenchControls vessels={tippedB} sources={sources} pour={{ ...pour, standUp }} />
+    }
+    const onStand = vi.fn()
+    render(<Harness />)
+    const radio = screen.getByRole('radio', { name: /Vinegar/ })
+    radio.focus()
+    fireEvent.keyDown(radio, { key: '2' })
+    expect(onPour).toHaveBeenCalledWith('vinegar', 'B', 'button')
+    fireEvent.keyDown(radio, { key: 'u' })
+    expect(onStand).toHaveBeenCalledWith('B')
+    // Keys with a modifier are the browser's, and a number with no cup does nothing.
+    fireEvent.keyDown(radio, { key: '1', ctrlKey: true })
+    fireEvent.keyDown(radio, { key: '9' })
+    expect(onPour).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('button', { name: 'Pour into Cup B' })).toHaveAttribute(
+      'aria-keyshortcuts',
+      '2',
+    )
+    expect(screen.getByText(/Keys: 1–9 pour/)).toBeInTheDocument()
+  })
 })
 
 describe('pour state fixes', () => {

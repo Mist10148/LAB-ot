@@ -312,3 +312,45 @@ export async function withLightEstimation<T>(enter: () => Promise<T>): Promise<T
     xr.requestSession = original
   }
 }
+
+/**
+ * No tray and no camera (P8-171): a plain table top under the items, wider than the work
+ * area, its top half a millimetre below y = 0 like the tray's.
+ */
+export function TableTop({ width, depth, dark }: { width: number; depth: number; dark: boolean }) {
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.0005, 0]} renderOrder={0}>
+      <planeGeometry args={[width * 1.8 * MM, depth * 2.4 * MM]} />
+      <meshStandardMaterial color={dark ? '#6b5a4c' : '#e8d9c6'} roughness={0.85} metalness={0} />
+    </mesh>
+  )
+}
+
+/**
+ * The invisible work area on a real surface (P8-171): items stay inside it; its faint
+ * outline shows only while something is dragged, so the group sees where it may go.
+ */
+export function WorkArea({
+  width,
+  depth,
+  visible,
+}: {
+  width: number
+  depth: number
+  visible: boolean
+}) {
+  const points = useMemo(() => {
+    const w = (width * MM) / 2
+    const d = (depth * MM) / 2
+    return new Float32Array([-w, 0, -d, w, 0, -d, w, 0, d, -w, 0, d])
+  }, [width, depth])
+  if (!visible) return null
+  return (
+    <lineLoop position={[0, 0.0008, 0]} renderOrder={1}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[points, 3]} />
+      </bufferGeometry>
+      <lineBasicMaterial color="#ffffff" transparent opacity={0.55} depthWrite={false} />
+    </lineLoop>
+  )
+}

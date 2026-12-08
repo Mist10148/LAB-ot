@@ -120,6 +120,10 @@ export default defineConfig({
           '**/assets/physics-*',
           '**/assets/rapier3d-*',
           '**/assets/planck2d-*',
+          // Hand mode (P8-179): its runtime, wasm and model download only when it is used.
+          '**/assets/hand-tracking-*',
+          '**/mediapipe/**',
+          '**/*.task',
         ],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: '/index.html',
@@ -156,12 +160,26 @@ export default defineConfig({
             },
           },
           {
+            // Hand mode (P8-179): MediaPipe's runtime chunk and wasm, cached the first time
+            // Hand mode is turned on so it works offline afterwards. The model is under
+            // /models/ (next rule). Versioned paths and hashed names: old ones age out.
+            urlPattern: ({ url }) =>
+              /\/mediapipe\//.test(url.pathname) ||
+              /\/assets\/hand-tracking-[^/]+\.js$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'lab-ot-hand',
+              expiration: { maxEntries: 6, maxAgeSeconds: 60 * 60 * 24 * 60 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          {
             urlPattern: ({ url }) => /\/(models|ort)\//.test(url.pathname),
             handler: 'CacheFirst',
             options: {
               cacheName: 'sinag-models',
               // URLs are versioned, so old runtimes and models age out of the cache.
-              expiration: { maxEntries: 8, maxAgeSeconds: 60 * 60 * 24 * 60 },
+              expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 * 60 },
               // Never cache an error page or an SPA fallback as the model.
               cacheableResponse: { statuses: [200] },
             },
@@ -196,6 +214,8 @@ export default defineConfig({
             // physics files share code with the player.
             { name: 'physics-rapier3d', test: vendor('@dimforge/rapier3d-compat'), priority: 50 },
             { name: 'physics-planck', test: vendor('planck'), priority: 50 },
+            // Hand mode's MediaPipe runtime (P8-179): lazy, its own chunk, not precached.
+            { name: 'hand-tracking', test: vendor('@mediapipe/tasks-vision'), priority: 50 },
             { name: 'react', test: vendor('react|react-dom|react-router|scheduler'), priority: 40 },
             { name: 'i18n', test: vendor('i18next|react-i18next'), priority: 30 },
             { name: 'dexie', test: vendor('dexie|dexie-react-hooks'), priority: 20 },

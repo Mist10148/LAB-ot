@@ -1,6 +1,6 @@
 # Bug-Fix Log
 
-Every bug found in the December 2026 audits (§1–6 first audit, §7 second audit, §8 third audit, §9 fourth audit during the bench overhaul, §10 fifth audit with real physics, §11 sixth audit before the sandbox work, §12 seventh audit before the tilt, scanning and accounts work, §13 eighth audit with the sandbox default, the tray and the detection work), what it did, and how it was fixed. IDs (`B-xx` for code, `C-xx` for lesson content) are grouped by area, so numbers are not consecutive; code IDs are used in the regression tests (search the test files for the ID). Severity: **High** affects correctness, safety or data integrity in a real classroom; **Medium** gives wrong feedback or a broken flow; **Low** is cosmetic or an edge case.
+Every bug found in the December 2026 audits (§1–6 first audit, §7 second audit, §8 third audit, §9 fourth audit during the bench overhaul, §10 fifth audit with real physics, §11 sixth audit before the sandbox work, §12 seventh audit before the tilt, scanning and accounts work, §13 eighth audit with the sandbox default, the tray and the detection work, §14 ninth audit before the bench layout and Lab Book work), what it did, and how it was fixed. IDs (`B-xx` for code, `C-xx` for lesson content) are grouped by area, so numbers are not consecutive; code IDs are used in the regression tests (search the test files for the ID). Severity: **High** affects correctness, safety or data integrity in a real classroom; **Medium** gives wrong feedback or a broken flow; **Low** is cosmetic or an edge case.
 
 > Related: [PHASE-TASKS](PHASE-TASKS.md) · [TESTING-AND-EVALUATION](TESTING-AND-EVALUATION.md)
 
@@ -287,4 +287,22 @@ A second pass over the whole app while reframing it for the revised proposal. Ev
 | B-178 | Low | Detection | The camera's pan was the median shift of every matched item, including matches made by closeness alone, so one wrong far match among few items could jump the pan and misplace every item out of view. | The pan comes from overlapping matches when there are any. Covered by `tracker.consistency.test.ts`. |
 | B-179 | Low | Detection | When the scan context changed (another lesson step or mode), frames still being read for the old context were fed to the new tracker. | A new tracker ignores results of frames sent before it (`resetAt`). |
 | B-180 | Low | Detection | Answering "Neither" to "Is this a beaker or a cup?" was not recorded anywhere (`answerScanQuestion` returned early), and the Finder recorded no answers at all. | Every answer, "Neither" included, is counted in the on-device corrections (P8-136). |
+
+## 14. Ninth audit (before the bench layout, tray, interaction and Lab Book work, 8 December 2026)
+
+Found by reading the bench, camera, scan and Almanac code before P8-163. Each fix has a regression test unless it says otherwise.
+
+| ID | Sev. | Area | Symptom | Fix |
+|----|------|------|---------|-----|
+| B-181 | Medium | Bench | A cancelled pointer (a system gesture, a scroll taking over) poured: Bench2D's `onPointerCancel` and the 3D source's (wired to `onPointerUp`) both called `PourDrag.end()`, which pours when the spout is near a mouth. | Both call `cancel()`; the 3D drag API gained `cancel` (P8-153). |
+| B-182 | Medium | Lesson player | If the colour read failed (its chunk can't load offline), Check stayed on "Checking…" for good; `onReadColors`, `onNext` and Shared AR's exit could reject unhandled. | `try/finally` and catches; a failed read checks without colours (P8-154; reviewed, no page test). |
+| B-183 | Low | Camera | A camera `error` showed only "Turn on camera" with no reason, and nothing said the camera was starting. | One `CameraStatusCard` for every state, with a reason, Retry and another mode (P8-155). |
+| B-184 | Low | Camera overlay | With no 2D canvas, mat tracking said "searching" forever. | `unavailable` at once (P8-156). |
+| B-185 | Low | Detection | Dropped and merged tracks were kept for the whole scan; ScanPanel's size-settling effect ran on every render. | Forgotten after `forgetMs`; the effect depends on the boxes only (P8-157). |
+| B-186 | Medium | Safety | A counted `bleach_bottle` never reached the Finder or sandbox safety card: no data tied the class to the `bleach` hazard id. Neither model has the class yet, so only a future model or the group's own marking could trigger it. | `forbidden[].hazard` and `hazardsSeen` feed it in (P8-158). |
+| B-187 | Low | Almanac | Answers to "Is this a beaker or a cup?" log an ontology id, which the Almanac looked up as a lesson material id and dropped; an accepted substitute unlocked the item it replaced instead of the one used. | Ontology ids are credited directly; substitutes come from the session's `gap_filled` (P8-159). |
+| B-188 | Low | Accessibility | Small buttons were 40 px (Back, Retry, the scan's "Clear", the adult question); the lesson mode radio group had no arrow keys; a box at the top edge hid its label. | `sm` buttons are 44 px; a shared `onRadioKey`; the label moves inside the box (P8-160). |
+| B-189 | Low | Lesson start | Moving from one lesson's start page to another kept the first one's picked mode and adult answer; the Shared AR start buttons stayed enabled when the phone offered no mode. PlayerPage re-rendered on every settings write. | The route is keyed by lesson; the buttons check the modes; field selectors (P8-161; reviewed, no page test). |
+
+Checked and not changed: a failed AR start turning the camera overlay on (that is the designed fallback, `ar.e2e.ts`; a first P8-156 change to it was reverted in P8-165), the WebGL context-loss listener (it goes with its canvas), a StrictMode physics dispose (the engine loads after the remount, a test showed no stale engine), TableScan's `onHave` (stable, memoised) and the tracker's `relabel` with no votes (falls back to the family).
 

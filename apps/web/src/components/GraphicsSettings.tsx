@@ -6,6 +6,7 @@
 import { ChevronDown } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { InteractionPicker } from '@/components/InteractionPicker'
+import { TrayPicker } from '@/components/TrayPicker'
 import { Segmented } from '@/components/ui/segmented'
 import { useBenchQuality } from '@/features/virtual/useBenchQuality'
 import { useWebgl } from '@/lib/capabilities'
@@ -100,6 +101,12 @@ export function GraphicsSettings() {
         <span className="block text-sm font-bold">{t('settings.interaction')}</span>
         <InteractionPicker />
         <p className="text-xs text-ink-soft">{t('settings.interactionHint')}</p>
+      </div>
+
+      <div className="space-y-1.5">
+        <span className="block text-sm font-bold">{t('settings.tray')}</span>
+        <TrayPicker />
+        <p className="text-xs text-ink-soft">{t('settings.trayHint')}</p>
       </div>
 
       <label className="flex min-h-11 items-start gap-3">

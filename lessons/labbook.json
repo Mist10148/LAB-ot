@@ -1,0 +1,194 @@
+{
+  "$comment": "Lab Book tools (P8-187): one entry per bench catalog item (apps/web/src/features/bench/catalog.ts gives the names). `materials` are the material ids whose finding counts as finding the tool; `detectClasses` the detector classes that do. Filipino is machine-drafted (_review), see docs/FIL-REVIEW.md.",
+  "_review": true,
+  "tools": [
+    {
+      "id": "cup",
+      "materials": ["container_clear"],
+      "detectClasses": ["cup", "cup_clear", "wine glass"],
+      "about": {
+        "en": "A clear cup lets you see colour changes from the side, so it works as a simple test container.",
+        "fil": "Nakikita mula sa gilid ang pagbabago ng kulay sa malinaw na baso, kaya magagamit itong simpleng lalagyan sa pagsubok."
+      },
+      "howTo": [
+        { "en": "Stand it on a flat surface.", "fil": "Itayo ito sa patag na lugar." },
+        { "en": "Fill it no more than halfway, so nothing spills when you stir.", "fil": "Punuin nang hindi lalampas sa kalahati para walang matapon kapag hinalo." },
+        { "en": "Label it (A, B, C…) before you pour.", "fil": "Lagyan ng label (A, B, C…) bago magbuhos." }
+      ],
+      "safety": {
+        "en": "Never drink from a cup used in an experiment.",
+        "fil": "Huwag kailanman inumin ang laman ng basong ginamit sa eksperimento."
+      }
+    },
+    {
+      "id": "dish",
+      "materials": ["bowl"],
+      "detectClasses": ["bowl"],
+      "about": {
+        "en": "A shallow dish spreads a liquid thin, so water evaporates faster and leaves what was dissolved behind.",
+        "fil": "Pinanipis ng mababaw na pinggan ang likido, kaya mas mabilis sumingaw ang tubig at naiiwan ang natunaw dito."
+      },
+      "howTo": [
+        { "en": "Pour in only a thin layer.", "fil": "Magbuhos lang ng manipis na patong." },
+        { "en": "Leave it in the sun and check it later.", "fil": "Iwan ito sa araw at tingnan mamaya." }
+      ],
+      "safety": {
+        "en": "Keep it where no one will knock it over or taste it.",
+        "fil": "Ilagay kung saan walang makakatumba o makakatikim nito."
+      }
+    },
+    {
+      "id": "jar",
+      "materials": [],
+      "detectClasses": ["jar"],
+      "about": {
+        "en": "A jar with a lid keeps a liquid, like cabbage extract, until you need it.",
+        "fil": "Iniingatan ng garapon na may takip ang likido, gaya ng katas ng repolyo, hanggang kailanganin."
+      },
+      "howTo": [
+        { "en": "Pour slowly, with the jar close to the cup.", "fil": "Magbuhos nang dahan-dahan, malapit ang garapon sa baso." },
+        { "en": "Close the lid when you are done.", "fil": "Isara ang takip pagkatapos." }
+      ],
+      "safety": {
+        "en": "Glass breaks: hold it with both hands and keep it away from the table edge.",
+        "fil": "Nababasag ang salamin: hawakan gamit ang dalawang kamay at ilayo sa gilid ng mesa."
+      }
+    },
+    {
+      "id": "bottle",
+      "materials": ["bottle"],
+      "detectClasses": ["bottle", "lab_reagent_bottle", "lab_wash_bottle"],
+      "about": {
+        "en": "A bottle's narrow neck lets you pour in a thin stream and fit a balloon over the top.",
+        "fil": "Dahil makitid ang leeg ng bote, makapagbubuhos ka nang paunti-unti at maisusuot ang lobo sa bibig nito."
+      },
+      "howTo": [
+        { "en": "Tip it slowly; the liquid speeds up near the neck.", "fil": "Ikiling nang dahan-dahan; bumibilis ang likido malapit sa leeg." },
+        { "en": "Wipe the neck before you fit a balloon.", "fil": "Punasan ang leeg bago isuot ang lobo." }
+      ],
+      "safety": {
+        "en": "Only use bottles you know held food or water, never ones from cleaning products.",
+        "fil": "Gamitin lang ang boteng alam mong pinaglagyan ng pagkain o tubig, hindi ng panlinis."
+      }
+    },
+    {
+      "id": "spoon",
+      "materials": ["spoon", "plastic_spoon"],
+      "detectClasses": ["spoon", "plastic_spoon"],
+      "about": {
+        "en": "A teaspoon measures small, equal amounts of a powder and stirs it in.",
+        "fil": "Sinusukat ng kutsarita ang maliit at pantay na dami ng pulbos at ginagamit itong panghalo."
+      },
+      "howTo": [
+        { "en": "Level the powder off with a flat edge for a fair amount.", "fil": "Pantayin ang pulbos gamit ang patag na gilid para patas ang dami." },
+        { "en": "Stir gently, the same number of times in each cup.", "fil": "Haluin nang marahan, pareho ang bilang ng beses sa bawat baso." }
+      ],
+      "safety": {
+        "en": "Use a clean spoon for each material, and never taste from it.",
+        "fil": "Gumamit ng malinis na kutsara sa bawat materyal, at huwag tikman ang laman nito."
+      }
+    },
+    {
+      "id": "funnel",
+      "materials": ["funnel"],
+      "detectClasses": ["funnel", "lab_funnel"],
+      "about": {
+        "en": "A funnel guides a liquid or powder into a narrow opening without spilling, and holds a filter.",
+        "fil": "Ginagabayan ng embudo ang likido o pulbos papasok sa makitid na bibig nang hindi natatapon, at hawak nito ang salaan."
+      },
+      "howTo": [
+        { "en": "Rest it in the bottle's neck and hold it steady.", "fil": "Ipatong sa leeg ng bote at hawakan nang matatag." },
+        { "en": "Pour slowly so it does not overflow.", "fil": "Magbuhos nang dahan-dahan para hindi umapaw." }
+      ],
+      "safety": {
+        "en": "Keep a gap so air can escape, or the liquid will back up.",
+        "fil": "Mag-iwan ng siwang para makalabas ang hangin, kundi aatras ang likido."
+      }
+    },
+    {
+      "id": "dropper",
+      "materials": [],
+      "detectClasses": ["lab_pipette"],
+      "about": {
+        "en": "A dropper adds a liquid one drop at a time, for small, careful amounts like iodine.",
+        "fil": "Nagdadagdag ang dropper ng likido nang isang patak sa bawat pagkakataon, para sa maliit at maingat na dami gaya ng iodine."
+      },
+      "howTo": [
+        { "en": "Squeeze the bulb, dip the tip, then let go to fill it.", "fil": "Pisilin ang bulb, isawsaw ang dulo, saka bitawan para mapuno." },
+        { "en": "Hold it straight above the cup and squeeze gently.", "fil": "Hawakan nang tuwid sa itaas ng baso at pisilin nang marahan." }
+      ],
+      "safety": {
+        "en": "Rinse it between liquids, and never point it at anyone's eyes.",
+        "fil": "Banlawan ito sa pagitan ng mga likido, at huwag itutok sa mata ng sinuman."
+      }
+    },
+    {
+      "id": "balloon",
+      "materials": ["balloon"],
+      "detectClasses": ["balloon"],
+      "about": {
+        "en": "A balloon over a bottle catches a gas, so you can see how much a reaction makes.",
+        "fil": "Sinasalo ng lobong nakasuot sa bote ang gas, kaya makikita mo kung gaano karami ang nagagawa ng reaksiyon."
+      },
+      "howTo": [
+        { "en": "Stretch it a few times first so it fills easily.", "fil": "Banatin muna nang ilang beses para madaling mapuno." },
+        { "en": "Fit the opening all the way over the bottle's neck.", "fil": "Isuot nang buo ang bibig nito sa leeg ng bote." }
+      ],
+      "safety": {
+        "en": "Do not blow up a balloon that held chemicals, and keep it away from small children.",
+        "fil": "Huwag hipan ang lobong nilagyan ng kemikal, at ilayo sa maliliit na bata."
+      }
+    },
+    {
+      "id": "beaker",
+      "materials": [],
+      "detectClasses": ["beaker", "lab_beaker"],
+      "about": {
+        "en": "A beaker is a lab container with a spout and rough volume marks, made to pour from and to heat in.",
+        "fil": "Ang beaker ay lalagyan sa laboratoryo na may tulusan at tantiyang marka ng dami, gawa para pagbuhusan at painitin."
+      },
+      "howTo": [
+        { "en": "Read the marks at eye level for a rough amount.", "fil": "Basahin ang marka nang kapantay ng mata para sa tantiyang dami." },
+        { "en": "Pour from the spout.", "fil": "Magbuhos mula sa tulusan." }
+      ],
+      "safety": {
+        "en": "Hot glass looks like cold glass: let it cool before you touch it.",
+        "fil": "Mukhang malamig ang mainit na salamin: hintaying lumamig bago hawakan."
+      }
+    },
+    {
+      "id": "flask",
+      "materials": [],
+      "detectClasses": ["lab_conical_flask", "lab_volumetric_flask"],
+      "about": {
+        "en": "A flask's wide base and narrow neck let you swirl a liquid without spilling it.",
+        "fil": "Dahil malapad ang ilalim at makitid ang leeg ng flask, maiikot mo ang likido nang hindi natatapon."
+      },
+      "howTo": [
+        { "en": "Hold it by the neck and swirl in small circles.", "fil": "Hawakan sa leeg at ikutin nang paikot-ikot nang maliit." },
+        { "en": "Pour through a funnel to fill it.", "fil": "Magbuhos gamit ang embudo para punuin ito." }
+      ],
+      "safety": {
+        "en": "Never close a flask tightly while a reaction makes gas.",
+        "fil": "Huwag isarang mahigpit ang flask habang gumagawa ng gas ang reaksiyon."
+      }
+    },
+    {
+      "id": "testTube",
+      "materials": [],
+      "detectClasses": ["lab_test_tube"],
+      "about": {
+        "en": "A test tube holds a small sample, so you can try many tests with a little of each liquid.",
+        "fil": "May hawak na maliit na sample ang test tube, kaya maraming pagsubok ang magagawa gamit ang kaunting likido."
+      },
+      "howTo": [
+        { "en": "Stand it in a rack or a cup so it does not roll.", "fil": "Itayo sa rack o baso para hindi gumulong." },
+        { "en": "Fill it no more than a third.", "fil": "Punuin nang hindi lalampas sa ikatlong bahagi." }
+      ],
+      "safety": {
+        "en": "Point the open end away from people, especially when you shake or heat it.",
+        "fil": "Ituro ang bukas na dulo palayo sa tao, lalo na kapag inaalog o pinaiinit."
+      }
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-// Direct manipulation on the 3D bench and the interaction modes (P8-22, P8-23).
+// Touch & mouse on the 3D bench and the interaction modes (P8-22, P8-23).
 import { expect, test, type Page } from '@playwright/test'
 import { trackErrors } from './helpers'
 import { FAKE_CAMERA } from './browserArgs'
@@ -67,15 +67,51 @@ test('drags the calamansi bottle over cup A and tilts it to pour', async ({ page
   await expect(page.getByText(/Cup B: purple/)).toBeVisible()
 })
 
-test('Buttons only and View only change what pours', async ({ page }) => {
+test('Buttons and View only change what pours', async ({ page }) => {
   await startVirtual(page)
   await use3D(page)
-  const modes = page.getByRole('group', { name: 'Touch controls' }).first()
-  await modes.getByRole('button', { name: 'View only' }).click()
+  // The interaction modes live in the Bench tools sheet (P8-164).
+  const pick = async (name: string) => {
+    await page.getByRole('button', { name: 'Bench tools' }).click()
+    const sheet = page.getByRole('dialog', { name: 'Bench tools' })
+    await sheet
+      .getByRole('group', { name: 'How you work the bench' })
+      .getByRole('button', { name })
+      .click()
+    await page.keyboard.press('Escape')
+    await expect(sheet).toHaveCount(0)
+  }
+  await pick('View only')
   await expect(page.getByRole('group', { name: 'Pour into' })).toHaveCount(0)
-  await modes.getByRole('button', { name: 'Buttons only' }).click()
+  await pick('Buttons')
   await expect(page.getByText('Drag a bottle over a cup')).toHaveCount(0)
-  await modes.getByRole('button', { name: 'Direct' }).click()
+  await pick('Touch & mouse')
+})
+
+test('the wheel zooms and a right-drag turns the view, even in View only (P8-176)', async ({
+  page,
+}) => {
+  await startVirtual(page)
+  await use3D(page)
+  await page.getByRole('button', { name: 'Bench tools' }).click()
+  await page
+    .getByRole('dialog', { name: 'Bench tools' })
+    .getByRole('group', { name: 'How you work the bench' })
+    .getByRole('button', { name: 'View only' })
+    .click()
+  await page.keyboard.press('Escape')
+  const box = (await page.getByTestId('bench-3d').boundingBox())!
+  const mid = { x: box.x + box.width / 2, y: box.y + box.height * 0.8 }
+  const at = (p: { x: number; y: number }) => `${Math.round(p.x)},${Math.round(p.y)}`
+  const start = at(await toScreen(page, 'cupA'))
+  await page.mouse.move(mid.x, mid.y)
+  await page.mouse.wheel(0, -400)
+  await expect.poll(async () => at(await toScreen(page, 'cupA'))).not.toBe(start)
+  const zoomed = at(await toScreen(page, 'cupA'))
+  await page.mouse.down({ button: 'right' })
+  await page.mouse.move(mid.x + 120, mid.y, { steps: 6 })
+  await page.mouse.up({ button: 'right' })
+  await expect.poll(async () => at(await toScreen(page, 'cupA'))).not.toBe(zoomed)
 })
 
 test('camera overlay: pinch and drag move the setup, arrows still work', async ({ page }) => {

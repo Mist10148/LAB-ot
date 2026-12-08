@@ -25,6 +25,10 @@ test('the camera overlay anchors the tray to the printed mat', async ({ page }) 
   await expect(page.locator('[data-testid="bench-3d"] canvas')).toBeVisible({ timeout: 20_000 })
   await page.getByRole('button', { name: 'Show 3D over camera' }).click()
   await expect(page.getByText(/On the printed mat/)).toBeVisible({ timeout: 20_000 })
+  // Said in the picture, white on a dark scrim, so it reads over any camera image (P8-165).
+  const pill = page.getByTestId('mat-status')
+  await expect(pill).toHaveCSS('color', 'rgb(255, 255, 255)')
+  await expect(pill).toHaveCSS('background-color', /rgba\(0, 0, 0, 0\.7\)|oklab\(0 0 0 \/ 0\.7\)/)
   // The five-cup bench is drawn smaller to fit the A4 mat (Job A)…
   await expect(page.getByText(/Shown at \d+% size to fit the mat/)).toBeVisible()
   // …and every item stands inside the mat's outline in the camera image.

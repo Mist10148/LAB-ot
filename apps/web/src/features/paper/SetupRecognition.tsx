@@ -44,6 +44,7 @@ export function SetupRecognition({
   page,
   onFallback,
   onChecked,
+  onChanged,
   encode = encodePage,
   recognize = recognizeSetup,
   available = true,
@@ -56,7 +57,9 @@ export function SetupRecognition({
   /** Do the step on the on-screen bench instead. */
   onFallback: () => void
   /** Called with each setup check of the drawing. */
-  onChecked?: (result: SetupResult) => void
+  onChecked?: (result: SetupResult, setup: PaperSetup) => void
+  /** The drawing or its draft changed: any earlier check no longer counts (P7-25). */
+  onChanged?: () => void
   /** Injectable for tests. */
   encode?: (page: PixelImage) => Promise<string>
   recognize?: typeof recognizeSetup
@@ -83,11 +86,16 @@ export function SetupRecognition({
     }
   }, [])
 
-  // A new scan replaces the page, so an earlier result no longer matches it.
+  // A new scan replaces the page, so an earlier result no longer matches it. The first
+  // run (opening the step, or coming back after a refresh) keeps a saved result.
+  const lastPage = useRef(page)
   useEffect(() => {
+    if (lastPage.current === page) return
+    lastPage.current = page
     abort.current?.abort()
     setView((v) => (v.kind === 'edit' && !v.fromAi ? v : { kind: 'idle' }))
-  }, [page])
+    onChanged?.()
+  }, [page, onChanged])
 
   if (!spec) return null
 
@@ -103,8 +111,10 @@ export function SetupRecognition({
         { lessonId: lesson.id, stepId, language: locale === 'fil' ? 'fil' : 'en', imageBase64 },
         ctrl.signal,
       )
-      if (!ctrl.signal.aborted)
+      if (!ctrl.signal.aborted) {
         setView({ kind: 'edit', setup, fromAi: true, ignored, key: ++seq.current })
+        onChanged?.()
+      }
     } catch (e) {
       if (ctrl.signal.aborted) return
       const reason = e instanceof RecognitionError ? e.reason : 'provider'
@@ -121,8 +131,10 @@ export function SetupRecognition({
     setView({ kind: 'idle' })
   }
 
-  const byHand = () =>
+  const byHand = () => {
     setView({ kind: 'edit', setup: emptySetup(), fromAi: false, ignored: 0, key: ++seq.current })
+    onChanged?.()
+  }
 
   if (view.kind === 'edit')
     return (
@@ -140,9 +152,16 @@ export function SetupRecognition({
           initial={view.setup}
           fromAi={view.fromAi}
           onChecked={onChecked}
+          onChanged={onChanged}
         />
         <div className="flex flex-wrap gap-2 border-t border-line pt-4">
-          <Button variant="ghost" onClick={() => setView({ kind: 'idle' })}>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setView({ kind: 'idle' })
+              onChanged?.()
+            }}
+          >
             <RotateCcw className="size-4" aria-hidden /> {t('paper.startOver')}
           </Button>
           <Button variant="ghost" onClick={onFallback}>

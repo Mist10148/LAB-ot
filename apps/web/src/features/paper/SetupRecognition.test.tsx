@@ -199,6 +199,49 @@ describe('SetupRecognition', () => {
     expect(screen.getByText('Your setup matches this step.')).toBeInTheDocument()
   })
 
+  it('reports the checked setup and every change that makes an earlier result stale (P7-25)', () => {
+    const onChecked = vi.fn()
+    const onChanged = vi.fn()
+    const { rerender } = render(
+      <SetupRecognition
+        lesson={lesson}
+        stepId="do-evaporate"
+        page={null}
+        onFallback={() => {}}
+        onChecked={onChecked}
+        onChanged={onChanged}
+      />,
+    )
+    // Opening the step (or coming back after a reload) keeps a saved result.
+    expect(onChanged).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Enter the setup by hand' }))
+    expect(onChanged).toHaveBeenCalledTimes(1)
+    fireEvent.change(screen.getByRole('combobox', { name: 'Add a missed item' }), {
+      target: { value: 'shallow_dish' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+    expect(onChanged).toHaveBeenCalledTimes(2)
+    fireEvent.click(screen.getByRole('button', { name: 'Check the setup' }))
+    expect(onChecked).toHaveBeenCalledTimes(1)
+    expect(onChecked.mock.calls[0][1].apparatus.map((a: { type: string }) => a.type)).toEqual([
+      'shallow_dish',
+    ])
+    // Going back to edit, and a new scan, both make the result stale.
+    fireEvent.click(screen.getByRole('button', { name: 'Edit the setup' }))
+    expect(onChanged).toHaveBeenCalledTimes(3)
+    rerender(
+      <SetupRecognition
+        lesson={lesson}
+        stepId="do-evaporate"
+        page={page}
+        onFallback={() => {}}
+        onChecked={onChecked}
+        onChanged={onChanged}
+      />,
+    )
+    expect(onChanged).toHaveBeenCalledTimes(4)
+  })
+
   it('offers only the active step’s apparatus for hand entry (P7-23)', () => {
     const typesAt = (stepId: string) => {
       const { unmount } = render(

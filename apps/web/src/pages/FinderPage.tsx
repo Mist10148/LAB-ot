@@ -75,7 +75,7 @@ export function FinderPage() {
         <div className="space-y-4 lg:sticky lg:top-24">
           <ScanControls scan={scan} />
           <InventoryCard scan={scan} locale={locale} />
-          <SafetyCheckCard inventoryIds={[...inventory.keys()]} />
+          <SafetyCheckCard inventoryIds={[...inventory.keys(), ...scan.hazards]} />
         </div>
 
         <div className="space-y-8">

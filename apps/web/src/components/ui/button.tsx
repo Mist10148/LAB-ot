@@ -18,7 +18,8 @@ const variants: Record<Variant, string> = {
 }
 
 const sizes: Record<Size, string> = {
-  sm: 'min-h-10 px-3 text-sm',
+  // 44 px at the smallest: WCAG 2.5.5 and Apple HIG (P8-160).
+  sm: 'min-h-11 min-w-11 px-3 text-sm',
   md: 'min-h-12 px-4 text-base',
   lg: 'min-h-14 px-6 text-lg',
 }
@@ -46,7 +47,7 @@ export function buttonClasses(
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, StyleProps {}
 
-/** Large, high-contrast button. Touch targets are at least 40–56 px (NFR-15). */
+/** Large, high-contrast button. Touch targets are at least 44–56 px (NFR-15, P8-160). */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { className, variant, size, block, type = 'button', ...props },
   ref,

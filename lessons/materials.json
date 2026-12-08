@@ -585,6 +585,7 @@
   "forbidden": [
     {
       "detectClass": "bleach_bottle",
+      "hazard": "bleach",
       "lookalikes": ["bottle"],
       "reason": {
         "en": "Bleach is never allowed. Mixed with acids like vinegar it releases toxic chlorine gas.",

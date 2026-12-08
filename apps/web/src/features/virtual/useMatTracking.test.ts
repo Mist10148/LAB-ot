@@ -19,11 +19,25 @@ class FakeWorker {
 
 describe('useMatTracking', () => {
   const RealWorker = globalThis.Worker
+  let getContext: ReturnType<typeof vi.spyOn>
   beforeEach(() => {
     globalThis.Worker = FakeWorker as unknown as typeof Worker
+    // jsdom has no 2D canvas: hand the hook a stand-in context.
+    getContext = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue({} as unknown as CanvasRenderingContext2D)
   })
   afterEach(() => {
     globalThis.Worker = RealWorker
+    getContext.mockRestore()
+  })
+
+  it('says the mat is unavailable when no 2D canvas can be made (P8-156)', () => {
+    getContext.mockReturnValue(null)
+    const video = document.createElement('video')
+    const { result } = renderHook(() => useMatTracking(video, true))
+    expect(result.current.status).toBe('unavailable')
+    expect(FakeWorker.last!.terminate).toHaveBeenCalled()
   })
 
   it('says the mat is unavailable when its worker fails, instead of searching forever (B-156)', () => {

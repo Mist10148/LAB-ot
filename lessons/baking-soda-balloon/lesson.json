@@ -7,6 +7,10 @@
     "en": "Mix baking soda and vinegar in a bottle and use the gas to blow up a balloon.",
     "fil": "Paghaluin ang baking soda at suka sa bote at gamitin ang gas para palakihin ang lobo."
   },
+  "learned": {
+    "en": "An acid and a base can react and make a gas (carbon dioxide), and that gas takes up space: it filled the balloon.",
+    "fil": "Ang asido at base ay puwedeng magreaksiyon at gumawa ng gas (carbon dioxide), at kumukuha ng espasyo ang gas na iyon: pinalobo nito ang lobo."
+  },
   "subject": "chemistry",
   "gradeLevels": [6, 10],
   "durationMinutes": 30,

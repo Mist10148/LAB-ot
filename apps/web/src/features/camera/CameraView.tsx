@@ -1,8 +1,5 @@
 import type { ReactNode, RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
-import { Camera, RotateCcw } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { materialsFile, tr } from '@/content'
 import type { Detection } from '@/features/detection/decode'
 import type { TrackedDetection } from '@/features/detection/useDetector'
@@ -10,6 +7,7 @@ import { materialsForClass } from '@/features/finder/inventory'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 import type { CameraStatus } from './useCamera'
+import { CameraStatusCard } from './CameraStatusCard'
 import type { QualityHint } from '@/features/detection/scanQuality'
 
 const FORBIDDEN = new Set(materialsFile.forbidden.map((f) => f.detectClass))
@@ -62,35 +60,7 @@ export function CameraView({
         aria-label={t('player.camera')}
       />
       {status !== 'on' && (
-        <div className="flex aspect-video flex-col items-center justify-center gap-3 p-4 text-center text-white">
-          <Camera className="size-10 opacity-70" aria-hidden />
-          {status === 'denied' || status === 'unsupported' ? (
-            <>
-              <p className="text-sm">
-                {t(status === 'denied' ? 'player.cameraDenied' : 'player.cameraUnsupported')}
-              </p>
-              <div className="flex flex-wrap justify-center gap-2">
-                {status === 'denied' && (
-                  <Button variant="secondary" size="sm" onClick={onStart}>
-                    <RotateCcw className="size-4" aria-hidden /> {t('player.cameraRetry')}
-                  </Button>
-                )}
-                {otherModesHref && (
-                  <Link
-                    to={otherModesHref}
-                    className="inline-flex min-h-10 items-center rounded-2xl px-3 text-sm font-semibold underline"
-                  >
-                    {t('player.otherMode')}
-                  </Link>
-                )}
-              </div>
-            </>
-          ) : (
-            <Button variant="secondary" onClick={onStart} disabled={status === 'starting'}>
-              {t('player.cameraStart')}
-            </Button>
-          )}
-        </div>
+        <CameraStatusCard status={status} onStart={onStart} otherModesHref={otherModesHref} />
       )}
       {status === 'on' && (
         <div className="pointer-events-none absolute inset-0">
@@ -117,6 +87,8 @@ export function CameraView({
                 ? !tracked.confirmed || !!tracked.ask
                 : !!confirmedLabels && !confirmedLabels.has(d.label))
             const size = tracked ? sizes?.get(tracked.id) : undefined
+            // A box at the top edge keeps its label inside it, where it can be read (P8-160).
+            const atTop = d.y1 / fh < 0.1
             return (
               <div
                 key={tracked ? `t${tracked.id}` : i}
@@ -124,7 +96,8 @@ export function CameraView({
                 className={cn(
                   'absolute rounded-lg border-2',
                   forbidden ? 'border-danger' : 'border-sun-300',
-                  guess && 'border-dashed opacity-70',
+                  // Only the border fades: the label of a guess stays readable (D9).
+                  guess && 'border-dashed border-sun-300/60',
                 )}
                 style={{
                   left: `${(d.x1 / fw) * 100}%`,
@@ -135,7 +108,8 @@ export function CameraView({
               >
                 <span
                   className={cn(
-                    'absolute -top-7 left-0 whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-bold shadow',
+                    'absolute left-0 whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-bold shadow',
+                    atTop ? 'top-1' : '-top-7',
                     forbidden
                       ? 'bg-danger text-white'
                       : guess

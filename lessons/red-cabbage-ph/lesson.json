@@ -7,6 +7,10 @@
     "en": "Use red cabbage extract to find out which household liquids are acids and which are bases.",
     "fil": "Gamitin ang katas ng pulang repolyo para malaman kung aling likido sa bahay ang asido at alin ang base."
   },
+  "learned": {
+    "en": "An indicator changes colour with acids and bases: red cabbage turns pink-red in acids and blue, green or yellow in bases.",
+    "fil": "Nagbabago ng kulay ang indicator sa asido at base: nagiging pink-pula ang pulang repolyo sa asido at asul, berde o dilaw sa base."
+  },
   "subject": "chemistry",
   "gradeLevels": [7, 10],
   "durationMinutes": 45,

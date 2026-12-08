@@ -16,7 +16,7 @@ This document explains how we make sure LAB-ot **works** (software tests), **see
 | Component | Vitest + Testing Library | Page smoke tests, step components, chat panel | Every commit (CI) |
 | Accessibility | axe-core in Vitest (nine pages and the 2D bench); colour contrast in Playwright | Labels, roles, heading order, names; WCAG AA contrast in light theme | Every commit (CI) |
 | End-to-end | Playwright (`npm run test:e2e`) on phone (Pixel 7), tablet (Galaxy Tab S4) and desktop (1440×900) | 138 executions (46 cases per viewport; 135 before P8-115 added the check that a default build offers no Paper Mode), including Sandbox mode against the default build, where it is on since P8-114 (the Virtual sandbox mix and guide, the blocked bleach + vinegar pair, the Real lab with a fake camera), and the Paper Mode entry against a build with Paper Mode on; first-launch notice, Home / Missions / Badges, starting a virtual lesson, bug hunt, teacher demo dashboard, lessons / settings / kit guide / print / join, Finder with hand-ticked materials, Safe or Not?, Almanac and Colour Detective, the fake-camera scan, the Finder's bleach + vinegar warning, Never Mix, the Limited Kit Challenge, the circuit board lighting the bulb, the camera overlay and AR fallback, **the whole virtual lesson on the 2D bench with WebGL disabled, a bottle drag in 2D, falling back to 2D when the WebGL context is lost, dragging a bottle over a cup to pour in 3D, the interaction modes, and camera-overlay gestures, and the camera overlay anchoring the tray to a printed mat shown to the fake camera**; no horizontal scroll, no console errors | Every push (CI, after the build) |
-| Database | pgTAP (`supabase/tests/rls.test.sql` and `ai_solo.test.sql`, run with `supabase test db`) | RLS: a group cannot read or write another class's data or become a teacher; a teacher sees only their own classes | Before release (needs a local Supabase stack) |
+| Database | pgTAP (`supabase/tests/rls.test.sql` and `ai_solo.test.sql`, run with `supabase test db`) | RLS: a group cannot read or write another class's data or become a teacher; a teacher sees only their own classes; a learner sees only their own rows | Every push (CI `database` job since P8-80; passed in run 47787163946, 40 tests in 3 files) |
 | Security | `npm run check:secrets` | No API keys, private keys or service-role JWTs in the production build | Every commit (CI) |
 | Device | Manual checklist | Real phones: camera, detection FPS, AR, voice, offline | Each phase end |
 | Accuracy | Python scripts / notebooks | Detection mAP, precision, recall; color accuracy | After each model version |
@@ -388,7 +388,7 @@ Run a **simulated pilot** with team members and volunteer peers, and label it cl
 ## 7. Release checklist (quality gate)
 
 - [x] CI green: types, lint, schema, unit, component, end-to-end (CI run 47523424789; bench visual run 47523424821)
-- [ ] RLS tests pass (pgTAP `rls.test.sql` and `ai_solo.test.sql` written; not yet run: needs a local Supabase stack with Docker, P8-10)
+- [x] RLS tests pass (pgTAP `rls.test.sql`, `ai_solo.test.sql` and `learner.test.sql`: 40 tests, PASS in CI run 47787163946 on 7 December 2026; P8-10, P8-162)
 - [ ] Lesson completed offline on an entry-level phone
 - [ ] CV targets met, or the gaps are documented
 - [ ] AI safety red-team at 100% (43 scenarios incl. 3 for a student alone are validated in CI; the live model run needs an API key, P4-14)

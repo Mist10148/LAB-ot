@@ -7,6 +7,10 @@
     "en": "Put a pencil in a cup of water and make a hidden coin appear, then explain both with the refraction of light.",
     "fil": "Maglagay ng lapis sa baso ng tubig at palitawin ang nakatagong barya, saka ipaliwanag ang dalawa gamit ang repraksiyon ng liwanag."
   },
+  "learned": {
+    "en": "Light bends when it passes from water into air (refraction), so the pencil looks broken and the hidden coin comes into view.",
+    "fil": "Bumabaluktot ang liwanag kapag dumaan mula tubig papuntang hangin (refraction), kaya mukhang putol ang lapis at lumilitaw ang nakatagong barya."
+  },
   "subject": "physics",
   "gradeLevels": [8],
   "durationMinutes": 25,

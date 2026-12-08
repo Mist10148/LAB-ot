@@ -26,6 +26,14 @@ When you translate a line, replace the placeholder and remove its row here.
 | `account.*`, `teacherx.learnerAccount`, `teacherx.learnerSignedIn`, `common.cancel` | Optional learner accounts (P8-110), machine-drafted Filipino |
 | `scanHint.*`, `corrections.*` | Scan quality hints and the Scan corrections page (P8-131, P8-136), machine-drafted Filipino |
 | `finder.scanOnce`, `finder.countFewer`, `finder.countMore`, `finder.counted`, `finder.panSlowly`, `scan.*`, `print.card*` | Scan accuracy: Scan once, count stepper, "beaker or cup?", sizes and the size card (P8-93, P8-94), machine-drafted Filipino |
+| `player.cameraError`, `player.cameraStarting`, `player.benchTools*`, `player.cameraShort`, `player.matCoach*` | Camera status card, the bench toolbar and the mat coaching card (P8-155, P8-164, P8-165), machine-drafted Filipino |
+| `settings.interaction`, `settings.interaction_*`, `settings.interactionHint`, `settings.interactionHintHand` | Interaction modes renamed Hand / Touch & mouse / Buttons / View only (P8-174), machine-drafted Filipino |
+| `player.benchKeys`, `player.benchToolsControlHint` (reworded) | Bench key shortcuts and the Bench tools hint (P8-177), machine-drafted Filipino |
+| `hand.*` | Hand mode panel, coaching and fallback notes (P8-179, P8-180), machine-drafted Filipino |
+| `scanBench.*` | "Put these on the bench?" after a table scan (P8-185), machine-drafted Filipino |
+| `labbook.*` | Lab Book page, tabs, hints and the "New in your Lab Book" note (P8-189, P8-190), machine-drafted Filipino |
+| `lessons/labbook.json` (`about`, `howTo`, `safety`), `learned` in each `lessons/*/lesson.json` | Lab Book tools and what each lesson teaches (P8-187), machine-drafted Filipino (`_review: true`) |
+| `settings.tray`, `settings.tray_*`, `settings.trayHint` | Tray choice in Settings and the Bench tools sheet (P8-173), machine-drafted Filipino |
 
 ## Lessons
 
