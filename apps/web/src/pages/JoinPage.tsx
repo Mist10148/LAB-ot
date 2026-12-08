@@ -8,7 +8,7 @@ import { PageHeader } from '@/components/ui/page'
 import { useClassroom } from '@/features/classroom/store'
 import { joinClass, looksLikeFullName, useAuth, type JoinError } from '@/lib/auth'
 import { useSettings } from '@/lib/settings'
-import { isSupabaseConfigured } from '@/lib/supabase'
+import { isSupabaseConfigured } from '@/lib/backend'
 import { cn } from '@/lib/utils'
 
 const input =

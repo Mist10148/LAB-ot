@@ -6,7 +6,7 @@ import { materialById, tr } from '@/content'
 import { askPicks, TutorUnavailableError, type Pick } from '@/features/ai/client'
 import { failureNoteKey } from '@/features/ai/AiTeacherPanel'
 import { useOnline } from '@/lib/useOnline'
-import { isSupabaseConfigured } from '@/lib/supabase'
+import { isSupabaseConfigured } from '@/lib/backend'
 import { useSettings } from '@/lib/settings'
 import type { Suggestion } from './score'
 
