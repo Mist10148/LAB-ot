@@ -18,6 +18,7 @@ import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 import type { Availability, Suggestion } from './score'
 import { suggestionHref } from './virtualRoute'
+import { MaterialIcon } from '@/components/MaterialIcon'
 
 const TIER_ICON = {
   ready: <CheckCircle2 className="size-7 shrink-0 text-ok" aria-hidden />,
@@ -43,7 +44,7 @@ export function SuggestionCard({
   const { t } = useTranslation()
   const locale = useSettings((st) => st.locale)
   const name = (id?: string) => (id ? tr(materialById.get(id)?.name, locale) : '')
-  const icon = (id: string) => materialById.get(id)?.icon
+  const icon = (id: string) => <MaterialIcon id={id} fallback={materialById.get(id)?.icon} />
   // A virtual-tier card starts the whole lesson in Virtual mode. Missing items are never
   // offered as virtual stand-ins for a physical setup (P5-13).
   const virtualMode = s.tier === 'virtual' && canVirtual

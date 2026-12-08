@@ -10,6 +10,7 @@ import { lessons, materialById, tr, useLessonsVersion } from '@/content'
 import { db } from '@/lib/db'
 import { useClassroom, assignmentFor } from '@/features/classroom/store'
 import { useSettings } from '@/lib/settings'
+import { MaterialIcon } from '@/components/MaterialIcon'
 
 export function LessonsPage() {
   // Custom lessons may finish loading after the first render (B-99).
@@ -55,8 +56,8 @@ export function LessonsPage() {
         {ordered.map((l) => {
           const icons = l.materials
             .slice(0, 5)
-            .map((m) => materialById.get(m.materialIds[0])?.icon)
-            .filter(Boolean)
+            .map((m) => materialById.get(m.materialIds[0]))
+            .filter((m) => m !== undefined)
           return (
             <li key={l.id}>
               <Link
@@ -64,8 +65,19 @@ export function LessonsPage() {
                 className="group flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift"
               >
                 <div className="bg-sinag flex items-center justify-between px-5 py-4 text-white">
-                  <span className="text-2xl tracking-widest" aria-hidden>
-                    {icons.join(' ')}
+                  <span className="flex gap-1.5" aria-hidden>
+                    {icons.map((m, i) => (
+                      <span
+                        key={`${m.id}-${i}`}
+                        className="grid size-9 place-items-center rounded-[10px] bg-white"
+                      >
+                        <MaterialIcon
+                          id={m.id}
+                          fallback={m.icon}
+                          className="size-7 dark:bg-transparent"
+                        />
+                      </span>
+                    ))}
                   </span>
                   <span className="flex gap-1.5">
                     {assignmentFor(assignments, l.id) && (

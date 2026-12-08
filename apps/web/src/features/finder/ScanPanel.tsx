@@ -15,6 +15,7 @@ import { useSettings } from '@/lib/settings'
 import { MaterialPicker } from './MaterialPicker'
 import { useFinderStore } from './store'
 import type { InventoryScan } from './useInventoryScan'
+import { MaterialIcon } from '@/components/MaterialIcon'
 
 /**
  * The camera with its scan buttons and detector status (Finder and sandbox, P8-69): Scan,
@@ -160,7 +161,7 @@ export function InventoryCard({
                 tone={item.source === 'detected' ? 'info' : 'brand'}
                 className="py-1 text-sm"
               >
-                {m?.icon} {tr(m?.name, locale)}
+                <MaterialIcon id={m?.id} fallback={m?.icon} /> {tr(m?.name, locale)}
                 {item.source !== 'manual' && (
                   // "Cups × 3", with − and + to fix a count the camera got wrong (P8-94).
                   <span className="inline-flex items-center">

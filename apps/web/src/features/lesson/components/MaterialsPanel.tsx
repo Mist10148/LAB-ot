@@ -8,6 +8,7 @@ import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 import type { SubstituteOption } from '../substitutes'
 import { SubstitutePicker } from './KitCheck'
+import { MaterialIcon } from '@/components/MaterialIcon'
 
 /**
  * Step materials with live status for Full Kit and Improvised (FR-13, FR-40–FR-44). A
@@ -68,9 +69,7 @@ export function MaterialsPanel({
                     : 'border-line bg-surface',
               )}
             >
-              <span aria-hidden className="text-xl">
-                {onto?.icon}
-              </span>
+              <MaterialIcon id={onto?.id} fallback={onto?.icon} className="size-7 text-xl" />
               <span className="flex-1 font-semibold">
                 {name}
                 {st.source === 'substitute' && substituteNames[id] && (
