@@ -25,7 +25,8 @@
     { "id": "water", "materialIds": ["water"], "name": { "en": "Clean water (half a cup)", "fil": "Malinis na tubig (kalahating tasa)" }, "quantity": 1, "required": true },
     { "id": "cloth", "materialIds": ["cloth"], "name": { "en": "Clean thin cotton cloth (old handkerchief or T-shirt piece)", "fil": "Malinis at manipis na telang koton (lumang panyo o piraso ng T-shirt)" }, "quantity": 1, "required": true },
     { "id": "funnel", "materialIds": ["funnel"], "name": { "en": "Funnel (or the top of a plastic bottle, cut off by an adult)", "fil": "Embudo (o itaas ng plastik na bote na pinutol ng nakatatanda)" }, "quantity": 1, "required": false },
-    { "id": "spoon", "materialIds": ["spoon"], "name": { "en": "Spoon (for measuring and stirring)", "fil": "Kutsara (pansukat at panghalo)" }, "quantity": 1, "required": false }
+    { "id": "spoon", "materialIds": ["spoon"], "name": { "en": "Spoon (for measuring and stirring)", "fil": "Kutsara (pansukat at panghalo)" }, "quantity": 1, "required": false },
+    { "id": "dish", "materialIds": ["dish"], "name": { "en": "Saucer or small plate (for drying)", "fil": "Platito o maliit na plato (pampatuyo)", "_review": true }, "quantity": 1, "required": false }
   ],
   "virtual": {
     "$comment": "The virtual bench (LESSON-SPEC §16), step by step as in the lesson: water, a spoonful of sand and a spoonful of salt go into Cup A (the salt dissolves, the sand sinks), Cup A is poured through the cloth over Cup B (the sand stays behind), a little filtrate goes into a shallow dish, and the dish is left in the sun until only salt crystals are left.",
@@ -219,7 +220,7 @@
           "id": "do-evaporate",
           "title": { "en": "Evaporate the water in the sun", "fil": "Pasingawin ang tubig sa araw" },
           "instruction": { "en": "Pour about 3 spoonfuls of the clear filtrate into a shallow dish, saucer, or plastic lid so it makes a thin layer. Put it in a sunny spot where no one will knock it over. Check it after one or two days. Wash your hands when you finish today. To see crystals today, put 1 spoonful on a dark plate in direct sun for 30–60 minutes.", "fil": "Magbuhos ng mga 3 kutsara ng malinaw na filtrate sa mababaw na pinggan, platito, o plastik na takip para manipis ang patong. Ilagay sa maaraw na lugar kung saan walang makakatabig. Tingnan pagkalipas ng isa o dalawang araw. Maghugas ng kamay pagkatapos ngayong araw. Para makita ngayon ang kristal, maglagay ng 1 kutsara sa madilim na plato sa tirik na araw nang 30–60 minuto.", "_review": true },
-          "materials": ["cups"],
+          "materials": ["cups", "dish"],
           "safetyNotes": ["no-flame", "wash-hands"],
           "compareWith": "pred-evap",
           "checks": [

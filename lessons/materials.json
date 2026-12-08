@@ -39,6 +39,16 @@
       "estimatedCostPHP": 0
     },
     {
+      "id": "dish",
+      "name": { "en": "Saucer or small plate", "fil": "Platito o maliit na plato", "_review": true },
+      "category": "container",
+      "icon": "🍽️",
+      "detectClasses": [],
+      "substitutes": [{ "id": "bowl", "quality": 0.8 }],
+      "virtual": true,
+      "estimatedCostPHP": 0
+    },
+    {
       "id": "measuring_cup",
       "name": { "en": "Measuring cup", "fil": "Panukat na tasa" },
       "category": "container",
