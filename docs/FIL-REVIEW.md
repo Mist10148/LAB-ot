@@ -31,6 +31,8 @@ When you translate a line, replace the placeholder and remove its row here.
 | `player.benchKeys`, `player.benchToolsControlHint` (reworded) | Bench key shortcuts and the Bench tools hint (P8-177), machine-drafted Filipino |
 | `hand.*` | Hand mode panel, coaching and fallback notes (P8-179, P8-180), machine-drafted Filipino |
 | `scanBench.*` | "Put these on the bench?" after a table scan (P8-185), machine-drafted Filipino |
+| `labbook.*` | Lab Book page, tabs, hints and the "New in your Lab Book" note (P8-189, P8-190), machine-drafted Filipino |
+| `lessons/labbook.json` (`about`, `howTo`, `safety`), `learned` in each `lessons/*/lesson.json` | Lab Book tools and what each lesson teaches (P8-187), machine-drafted Filipino (`_review: true`) |
 | `settings.tray`, `settings.tray_*`, `settings.trayHint` | Tray choice in Settings and the Bench tools sheet (P8-173), machine-drafted Filipino |
 
 ## Lessons

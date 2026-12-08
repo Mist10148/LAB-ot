@@ -568,6 +568,15 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 - [x] **P8-185** "Put these on the bench?" card (`sandbox/AddToBench.tsx`) in the Real-lab and Mixed table scan: ticks, one button, empty containers, "add the rest later", a later scan offers only the rest. **Lessons (KitCheck) not done:** a lesson's vessels come from its file and the rules engine refuses pours into others, so this stays in the sandbox for now. *Owner:* FE · *Effort:* M
 - [x] **P8-186** Recorded as `material_detected` `{ source: 'scan', bench: true, itemId, count }` (no new event type, no migration); e2e `scan-bench.e2e.ts`: three ChemEq25 beakers on a canvas camera are scanned, confirmed and on the bench. *Owner:* FE · *Effort:* S
 
+**Task 5 — the Almanac becomes the Lab Book** (spec: `docs/ASSESSMENT.md` §7.9)
+
+- [x] **P8-187** Content: `lessons/labbook.json`, a tool for each of the 11 bench items (what it is for, 2–4 steps, a safety tip, en and fil), and `learned` in each of the 8 lessons (schema, compiled validator, `lessons:validate`, `labbook.test.ts`). Filipino machine-drafted. *Owner:* Content · *Effort:* M
+- [x] **P8-188** `features/labbook/unlock.ts`: lessons done or started, tools found on a virtual bench, for real or by a scan onto the bench, hints for locked ones; from the sessions and events already kept. *Owner:* FE · *Effort:* S
+- [x] **P8-189** `LabBookPage`: Materials / Lessons / Tools tabs (arrow keys), search, filter, progress per tab, locked cards with hints, Play again; `/almanac` redirects to `/labbook`. *Owner:* FE · *Effort:* M
+- [x] **P8-190** Shared toast and `LabBookUnlocks`: one note naming what is new, with a link; nothing on start-up or when the group changes. *Owner:* FE · *Effort:* S
+- [x] **P8-191** e2e `labbook.e2e.ts`: start and finish the red-cabbage lesson in Virtual, then the Lab Book shows the lesson done with what it teaches and its three tools found. *Owner:* QA · *Effort:* S
+- [x] **P8-192** Docs: README, ARCHITECTURE, ASSESSMENT §7.9, PRIVACY (nothing new stored), FIL-REVIEW. *Owner:* PM · *Effort:* S
+
 **Exit criteria**
 
 - Every quality-gate item in [TESTING §7](TESTING-AND-EVALUATION.md#7-release-checklist-quality-gate) is checked, or a gap is documented with a reason.

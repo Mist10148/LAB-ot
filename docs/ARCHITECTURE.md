@@ -74,7 +74,7 @@ flowchart TB
     subgraph Pages["Pages (app/router.tsx, lazy routes with one retry)"]
         P1["Home · Finder · Lessons · Lesson start · Kit guide"]
         P2["Player · Summary"]
-        P3["Missions · Badges · Bug hunt · Games · Kit challenge · Almanac"]
+        P3["Missions · Badges · Bug hunt · Games · Kit challenge · Lab Book"]
         P4["Teacher · Join · Builder · Print · Settings"]
     end
 
@@ -152,6 +152,7 @@ flowchart TB
 | **Classroom (group side)** | Joins a class, caches assignments and the class goal | Main thread | RPC `join_class`, localStorage |
 | **Teacher dashboard** | Sign-in, classes and join codes, assignments, class goals, live status, scores, CSV export; demo data when no backend is configured | Browser | React, Recharts, Supabase Auth + Realtime |
 | **Challenge Mode** | Points, levels, medals, mission path, bug hunts, quests, Limited Kit Challenge, mini-games, almanac, roles, class lantern; computed from local events | Main thread | Pure TypeScript (`features/challenge`), behind `VITE_FEATURE_CHALLENGE_MODE` |
+| **Lab Book** | What the group has found, in three tabs: materials (the Almanac's cards), lessons (done, started or not yet, with what each teaches: `learned` in each lesson file) and tools (the bench items: `lessons/labbook.json`). Worked out from the sessions and events already on the phone (`features/labbook/unlock.ts`); a note says what is new (`LabBookUnlocks`). `/almanac` redirects to `/labbook` | Main thread (lazy route) | Pure TypeScript, Challenge Mode flag |
 | **Sandbox mode** | Free play with no lesson and no steps (Virtual, Real lab, Mixed): one reaction table built from the lessons' `virtual` blocks, the hazard gate (`checkCombos`), material cards from existing data, the shared bench and inventory scan, an on-device experiment matcher and the AI Lab Guide's prompt ([plan](plans/sandbox-mode.md)) | Main thread (lazy route) | Pure TypeScript (`features/sandbox`), `VITE_FEATURE_SANDBOX` (on by default since P8-114) |
 | **Lesson builder** | Duplicate, edit (text, materials, AI options), import and export lessons; validates against the precompiled schema plus material and never-mix rules; stores custom lessons in Dexie | Main thread | Ajv standalone validator, Dexie, behind `VITE_FEATURE_LESSON_BUILDER` |
 | **Print** | Kit guide and the A4 colour reference mat (SVG generated from the lesson's colour guide) | Main thread | Print CSS, SVG |

@@ -213,9 +213,15 @@ The proposal's "complete an experiment with limited materials" puzzle, built fro
 - **Rewards.** 20 points once a week; a spotted hazard counts toward the Safety Steward medal. The answer screen lists every experiment the kit allows.
 - **Checked by tests** over 30 weeks: every answer agrees with the Finder and the hazard data.
 
-### 7.9 Lab Almanac (collection)
+### 7.9 Lab Book (collection; was the Lab Almanac)
 
-Every material the group really uses in a lesson (not virtual ones) or has on the table in the Experiment Finder becomes an almanac card: the name in **English and Filipino**, its category, its lab role ("in the lab: beaker") and a short fact (`lessons/almanac.json`). Collecting builds vocabulary and sends groups back to the Finder to look for real materials.
+Three tabs, all worked out from the group's own sessions and events (nothing new is stored):
+
+- **Materials:** every material the group really uses in a lesson (not virtual ones) or has on the table in the Experiment Finder becomes a card: the name in **English and Filipino**, its category, its lab role ("in the lab: beaker") and a short fact (`lessons/almanac.json`).
+- **Lessons:** done, started or not yet; a finished lesson shows what it teaches (`learned` in the lesson file) and the modes it was played in, with a link to play it again.
+- **Tools:** the bench items (cup, beaker, flask…), found by using them on a lesson's virtual bench, finding the matching material for real, or scanning one onto the sandbox bench (`material_detected` with `bench: true`). Each says what it is for, how to use it in 2–4 steps, and a safety tip (`lessons/labbook.json`). A locked tool says where to find it.
+
+Search, a found/still-to-find filter and progress per tab. A short note ("New in your Lab Book: Beaker") appears when something is found. Collecting builds vocabulary and sends groups back to the Finder to look for real materials.
 
 ## 8. Fairness notes
 
