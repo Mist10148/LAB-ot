@@ -339,7 +339,7 @@ function Placement({
               trayScaleRef.current?.scale.set(1, 1, 1)
               ref.current?.rotation.set(0, 0, 0)
             }}
-            onExit={() => void session.end()}
+            onExit={() => void session.end().catch(() => undefined)}
           />
         </XRDomOverlay>
       )}

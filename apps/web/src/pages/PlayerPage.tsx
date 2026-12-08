@@ -445,21 +445,27 @@ export function PlayerPage() {
   async function onCheck() {
     if (busy) return
     setBusy(true)
-    // The check itself is synchronous: give the "Checking…" label one frame to paint
-    // first (it used to be set and cleared in the same task, so it never showed, B-116).
-    await new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r, 0)))
-    const colors = usesCamera && colorRegions.length ? await readColorsNow() : undefined
-    actions.check({
-      inventory,
-      detectedClasses: new Set(detector.confirmed.keys()),
-      colors,
-      detector: usesCamera ? detector.health() : undefined,
-    })
-    setBusy(false)
+    try {
+      // The check itself is synchronous: give the "Checking…" label one frame to paint
+      // first (it used to be set and cleared in the same task, so it never showed, B-116).
+      await new Promise<void>((r) => requestAnimationFrame(() => setTimeout(r, 0)))
+      // A colour read that fails (its chunk cannot load offline) checks without colours
+      // instead of leaving the button stuck on "Checking…" (P8-154).
+      const colors =
+        usesCamera && colorRegions.length ? await readColorsNow().catch(() => undefined) : undefined
+      actions.check({
+        inventory,
+        detectedClasses: new Set(detector.confirmed.keys()),
+        colors,
+        detector: usesCamera ? detector.health() : undefined,
+      })
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function onReadColors() {
-    const colors = isVirtual ? undefined : await readColorsNow()
+    const colors = isVirtual ? undefined : await readColorsNow().catch(() => undefined)
     if (colors) actions.setColors(colors)
     setTimeout(() => actions.recordObservations(step?.observe ?? []), 0)
   }
@@ -528,7 +534,8 @@ export function PlayerPage() {
   }
 
   async function onNext() {
-    const r = await actions.next()
+    // A failed save must not become an unhandled rejection; the step stays put (P8-154).
+    const r = await actions.next().catch(() => null)
     if (r === 'done') navigate(`/summary/${session!.id}`)
   }
 
