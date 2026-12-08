@@ -37,6 +37,7 @@ LAB-ot is used by minors, in classrooms, with a camera pointed at real materials
 | Scan corrections (P8-136) | **On this phone only** (labels, kind and time; never synced, no image) | Shows which items the camera gets wrong most; Settings → Scan corrections can export a CSV or delete them |
 | Camera frames sent to AI | Only on **Ask/Check**, cropped and downscaled, not stored | The AI Lab Guide needs to see the setup |
 | Paper Mode sheet image sent to AI | Only when students tap **Send for AI analysis**: one straightened page (printed sheet or plain paper), downscaled, not stored | Names the drawn apparatus so students can correct and check their setup (feature flag, off by default) |
+| Hand landmarks in Hand mode (P8-178 to P8-181) | **No** (21 points for one hand per camera frame, in memory in the tab only; never stored, never sent, not used to tell people apart; the front-camera picture is shown back as a small preview and never kept) | Working the bench with a pinch and a wrist turn. Feature flag, off by default; the model and runtime are served by LAB-ot itself, not a third party |
 | Faces / biometrics | **No** | Prohibited by policy and design |
 | Location, contacts, device IDs | **No** | Not needed |
 | Solo AI usage (no class) | Yes, server-side: who called (`solo`), model, token estimates, and a **salted hash** of the network address, never the address or any content; deleted after 30 days | Daily limits per device and per network (§2.5) |

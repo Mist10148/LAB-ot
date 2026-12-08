@@ -1254,5 +1254,19 @@
     "download": "I-download ang CSV",
     "clear": "Burahin ang mga bilang",
     "privacy": "Ang mga pangalan at bilang lang ng gamit ang itinatabi, sa phone na ito. Walang larawan, at walang ipinapadala."
+  },
+  "hand": {
+    "starting": "Binubuksan ang camera sa harap para sa Hand mode…",
+    "downloading": "Inihahanda ang Hand mode ({{mb}} MB, sa unang beses lang)…",
+    "coachShow": "Ipakita ang isang kamay sa camera, mga isang braso ang layo.",
+    "coachUse": "Kurutin sa ibabaw ng bote para damputin ito.",
+    "coachCarry": "Ilipat sa ibabaw ng tasa at ipihit ang pulso para magbuhos. Ibukas ang kamay para ibaba ito, o isara ang kamao para ibalik.",
+    "stop": "Itigil ang Hand mode",
+    "fail_camera": "Kailangan ng Hand mode ang camera sa harap. Inilipat sa Pindot at mouse.",
+    "fail_nosimd": "Hindi kaya ng browser na ito ang Hand mode. Inilipat sa Pindot at mouse.",
+    "fail_load": "Hindi ma-load ang Hand mode (kailangan ng internet sa unang beses). Inilipat sa Pindot at mouse.",
+    "fail_slow": "Masyadong mabagal ang Hand mode sa teleponong ito. Inilipat sa Pindot at mouse.",
+    "notWithCamera": "Nakahinto ang Hand mode habang bukas ang camera overlay; gumagana pa rin ang pindot.",
+    "notInRoom": "Hindi ginagamit ang Hand mode sa shared room; gumagana pa rin ang pindot."
   }
 }

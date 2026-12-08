@@ -50,14 +50,19 @@ export default defineConfig({
       timeout: 300_000,
     },
     {
-      // A build with Paper Mode on (and Sandbox mode, on by default since P8-114), for the
+      // A build with Paper Mode and Hand mode on (and Sandbox mode, on by default since P8-114), for the
       // sandbox's Paper Mode entry. Paper Mode stays off by default in production. `vite build` skips `prebuild`, so
       // copy the detector runtime and lessons first, as `npm run build` does (a fresh CI
       // checkout has no public/ort, and the Real-lab scan needs it).
       command:
         'node ../../scripts/sync-assets.mjs && npx vite build --mode e2e-sandbox --outDir dist-sandbox --emptyOutDir && npx vite preview --outDir dist-sandbox --port 4175 --strictPort --bypass-lock',
       url: 'http://localhost:4175',
-      env: { VITE_FEATURE_SANDBOX: 'true', VITE_FEATURE_PAPER_MODE: 'true' },
+      // Hand mode too (P8-181): off by default in production, tested here.
+      env: {
+        VITE_FEATURE_SANDBOX: 'true',
+        VITE_FEATURE_PAPER_MODE: 'true',
+        VITE_FEATURE_HAND_TRACKING: 'true',
+      },
       reuseExistingServer: !process.env.CI,
       timeout: 300_000,
     },

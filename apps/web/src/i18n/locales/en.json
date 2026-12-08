@@ -1254,5 +1254,19 @@
     "download": "Download CSV",
     "clear": "Delete the counts",
     "privacy": "Only the item names and counts are kept, on this phone. No pictures, and nothing is sent."
+  },
+  "hand": {
+    "starting": "Starting the front camera for Hand mode…",
+    "downloading": "Getting Hand mode ready ({{mb}} MB, first time only)…",
+    "coachShow": "Show one hand to the camera, about an arm's length away.",
+    "coachUse": "Pinch over a bottle to pick it up.",
+    "coachCarry": "Move over a cup and turn your wrist to pour. Open your hand to put it down, or make a fist to put it back.",
+    "stop": "Stop Hand mode",
+    "fail_camera": "Hand mode needs the front camera. Switched to Touch & mouse.",
+    "fail_nosimd": "This browser cannot run Hand mode. Switched to Touch & mouse.",
+    "fail_load": "Hand mode could not load (it needs the internet the first time). Switched to Touch & mouse.",
+    "fail_slow": "Hand mode is too slow on this phone. Switched to Touch & mouse.",
+    "notWithCamera": "Hand mode pauses while the camera overlay is on; touch works as usual.",
+    "notInRoom": "Hand mode is not used in a shared room; touch works as usual."
   }
 }
