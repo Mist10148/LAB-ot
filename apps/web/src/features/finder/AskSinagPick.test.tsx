@@ -3,6 +3,7 @@ import '@/i18n'
 import { AskSinagPick, PICK_TIMEOUT_MS } from './AskSinagPick'
 import type { Suggestion } from './score'
 
+vi.mock('@/lib/backend', () => ({ isSupabaseConfigured: true }))
 vi.mock('@/lib/supabase', () => ({
   isSupabaseConfigured: true,
   functionsUrl: () => 'https://example.test/functions/v1/ai-teacher',

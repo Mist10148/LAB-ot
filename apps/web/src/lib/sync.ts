@@ -9,7 +9,7 @@
 import type { LabEvent } from '@/features/assessment/events'
 import { useAuth } from './auth'
 import { db, isDemoSessionId, type OutboxItem, type SessionRecord } from './db'
-import { functionsUrl, supabase } from './supabase'
+import { functionsUrl, isSupabaseConfigured, loadSupabase } from './backend'
 import { uuidv5 } from './uuidv5'
 
 export const MAX_ATTEMPTS = 8
@@ -195,7 +195,7 @@ export async function pruneLocalOnly(now = Date.now()): Promise<number> {
  */
 export async function uploadableCount(): Promise<number | null> {
   const auth = useAuth.getState()
-  if (!supabase) return null
+  if (!isSupabaseConfigured) return null
   const inClass =
     auth.classId && (auth.role === 'group' || auth.role === 'learner')
       ? new Set(await db.sessions.where('classId').equals(auth.classId).primaryKeys())
@@ -221,6 +221,7 @@ type Rows = ReturnType<typeof toRows>
 type UploadError = { code?: string; message?: string } | null
 
 async function upload({ sessions, events }: Rows): Promise<UploadError> {
+  const supabase = await loadSupabase()
   if (!supabase) return { message: 'not configured' }
   // Sessions first so events satisfy the foreign key.
   if (sessions.length) {
@@ -308,9 +309,11 @@ async function requestServerScores(sessionIds: string[], token: string) {
 let flushing = false
 
 export async function flushOutbox(): Promise<{ sent: number; failed: number }> {
-  if (!supabase || flushing || !navigator.onLine) return { sent: 0, failed: 0 }
+  if (!isSupabaseConfigured || flushing || !navigator.onLine) return { sent: 0, failed: 0 }
   flushing = true
   try {
+    const supabase = await loadSupabase()
+    if (!supabase) return { sent: 0, failed: 0 }
     // Never create an account just to sync: a group that joined a class sends that
     // class's rows (RLS checks the class); a learner sends the rows it owns (P8-105).
     const { data } = await supabase.auth.getSession()
@@ -401,7 +404,7 @@ export async function retryDeadLetters(): Promise<number> {
 
 /** Start background sync triggers. Returns a cleanup function. */
 export function startSync(): () => void {
-  if (!supabase) return () => undefined
+  if (!isSupabaseConfigured) return () => undefined
   const run = () => void flushOutbox()
   void pruneLocalOnly().catch(() => undefined)
   // Coming back online also gives dead rows another round, in case they died offline (B-93).

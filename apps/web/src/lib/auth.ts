@@ -8,8 +8,8 @@
  */
 import type { Session } from '@supabase/supabase-js'
 import { create } from 'zustand'
+import { isSupabaseConfigured, loadSupabase } from './backend'
 import { setOwner } from './owner'
-import { supabase } from './supabase'
 
 export type Role = 'teacher' | 'group' | 'learner'
 
@@ -32,7 +32,7 @@ const SIGNED_OUT: AuthState = {
   classId: null,
 }
 
-export const useAuth = create<AuthState>(() => ({ ...SIGNED_OUT, ready: !supabase }))
+export const useAuth = create<AuthState>(() => ({ ...SIGNED_OUT, ready: !isSupabaseConfigured }))
 // What is saved while a learner is signed in belongs to them (P8-105).
 useAuth.subscribe((s) => setOwner(s.role === 'learner' ? s.userId : null))
 
@@ -72,18 +72,29 @@ export function stateFromSession(session: Session | null): AuthState {
 
 /** Keep `useAuth` in sync with Supabase. Returns an unsubscribe function. */
 export function startAuth(): () => void {
-  if (!supabase) return () => {}
-  void supabase.auth
-    .getSession()
-    .then(({ data }) => useAuth.setState(stateFromSession(data.session)))
-  const { data } = supabase.auth.onAuthStateChange((_event, session) =>
-    useAuth.setState(stateFromSession(session)),
-  )
-  return () => data.subscription.unsubscribe()
+  if (!isSupabaseConfigured) return () => {}
+  // The client loads after start-up (P8-228); an unsubscribe before then stops it subscribing.
+  let stopped = false
+  let unsubscribe = () => {}
+  void loadSupabase().then((supabase) => {
+    if (!supabase || stopped) return
+    void supabase.auth
+      .getSession()
+      .then(({ data }) => useAuth.setState(stateFromSession(data.session)))
+    const { data } = supabase.auth.onAuthStateChange((_event, session) =>
+      useAuth.setState(stateFromSession(session)),
+    )
+    unsubscribe = () => data.subscription.unsubscribe()
+  })
+  return () => {
+    stopped = true
+    unsubscribe()
+  }
 }
 
 /** Re-issue the JWT so new claims (teacher or learner role, class id) apply. */
 export async function refresh(): Promise<void> {
+  const supabase = await loadSupabase()
   if (!supabase) return
   const { data, error } = await supabase.auth.refreshSession()
   // Offline or a network blip: keep the current session instead of showing "signed out".
@@ -111,6 +122,7 @@ export const fail = (e: unknown): AuthResult => ({
 
 /** Create the teacher profile if needed, then refresh so the JWT says `teacher`. */
 export async function ensureTeacherProfile(displayName = ''): Promise<AuthResult> {
+  const supabase = await loadSupabase()
   if (!supabase) return { ok: false, message: 'offline' }
   const uid = useAuth.getState().userId
   if (!uid) return { ok: false, message: 'not signed in' }
@@ -126,6 +138,7 @@ export async function ensureTeacherProfile(displayName = ''): Promise<AuthResult
 }
 
 export async function teacherSignIn(email: string, password: string): Promise<AuthResult> {
+  const supabase = await loadSupabase()
   if (!supabase) return { ok: false, message: 'offline' }
   const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
   if (error) return fail(error)
@@ -148,6 +161,7 @@ export async function teacherSignUp(
   password: string,
   displayName: string,
 ): Promise<AuthResult> {
+  const supabase = await loadSupabase()
   if (!supabase) return { ok: false, message: 'offline' }
   const { data, error } = await supabase.auth.signUp({ email: email.trim(), password })
   if (error) return fail(error)
@@ -158,6 +172,7 @@ export async function teacherSignUp(
 }
 
 export async function signOut(): Promise<void> {
+  const supabase = await loadSupabase()
   if (!supabase) return
   await supabase.auth.signOut()
   useAuth.setState(SIGNED_OUT)
@@ -187,6 +202,7 @@ export function joinErrorReason(code: string | undefined): JoinError {
 }
 
 export async function joinClass(code: string, groupName: string): Promise<JoinResult> {
+  const supabase = await loadSupabase()
   if (!supabase) return { ok: false, reason: 'offline' }
   const { data: s } = await supabase.auth.getSession()
   // A teacher never joins as a group; a learner account may (P8-104).

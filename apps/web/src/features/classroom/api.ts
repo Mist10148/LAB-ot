@@ -7,7 +7,7 @@ import type { Mode } from '@/content/types'
 import type { LabEvent } from '@/features/assessment/events'
 import type { SessionRecord } from '@/lib/db'
 import type { HintLevel } from '@/lib/settings'
-import { supabase } from '@/lib/supabase'
+import { loadSupabase } from '@/lib/backend'
 
 export interface ClassRow {
   id: string
@@ -135,11 +135,13 @@ async function rows(q: PromiseLike<{ data: Row[] | null; error: unknown }>): Pro
 }
 
 export async function listClasses(): Promise<ClassRow[]> {
+  const supabase = await loadSupabase()
   if (!supabase) return []
   return (await rows(supabase.from('classes').select('*').order('created_at'))).map(classFromRow)
 }
 
 export async function createClass(name: string, grade: number | null): Promise<ClassRow> {
+  const supabase = await loadSupabase()
   if (!supabase) throw new Error('offline')
   const { data, error } = await supabase.rpc('create_class', { p_name: name, p_grade: grade })
   if (error) throw error
@@ -147,6 +149,7 @@ export async function createClass(name: string, grade: number | null): Promise<C
 }
 
 export async function setJoinOpen(classId: string, open: boolean): Promise<void> {
+  const supabase = await loadSupabase()
   if (!supabase) return
   const { error } = await supabase.from('classes').update({ join_open: open }).eq('id', classId)
   if (error) throw error
@@ -154,6 +157,7 @@ export async function setJoinOpen(classId: string, open: boolean): Promise<void>
 
 /** Teachers pass a class id; groups omit it (RLS limits them to their class). */
 export async function listAssignments(classId?: string): Promise<Assignment[]> {
+  const supabase = await loadSupabase()
   if (!supabase) return []
   let q = supabase.from('assignments').select('*')
   if (classId) q = q.eq('class_id', classId)
@@ -161,6 +165,7 @@ export async function listAssignments(classId?: string): Promise<Assignment[]> {
 }
 
 export async function createAssignment(a: Omit<Assignment, 'id'>): Promise<Assignment> {
+  const supabase = await loadSupabase()
   if (!supabase) throw new Error('offline')
   const { data, error } = await supabase
     .from('assignments')
@@ -181,12 +186,14 @@ export async function createAssignment(a: Omit<Assignment, 'id'>): Promise<Assig
 }
 
 export async function deleteAssignment(id: string): Promise<void> {
+  const supabase = await loadSupabase()
   if (!supabase) return
   const { error } = await supabase.from('assignments').delete().eq('id', id)
   if (error) throw error
 }
 
 export async function listGoals(classId?: string): Promise<Goal[]> {
+  const supabase = await loadSupabase()
   if (!supabase) return []
   let q = supabase.from('class_goals').select('*').order('created_at', { ascending: false })
   if (classId) q = q.eq('class_id', classId)
@@ -196,6 +203,7 @@ export async function listGoals(classId?: string): Promise<Goal[]> {
 export async function createGoal(
   g: Pick<Goal, 'classId' | 'title' | 'metric' | 'target'>,
 ): Promise<Goal> {
+  const supabase = await loadSupabase()
   if (!supabase) throw new Error('offline')
   const { data, error } = await supabase
     .from('class_goals')
@@ -207,6 +215,7 @@ export async function createGoal(
 }
 
 export async function goalProgress(goalId: string): Promise<number> {
+  const supabase = await loadSupabase()
   if (!supabase) return 0
   const { data, error } = await supabase.rpc('class_goal_progress', { p_goal: goalId })
   if (error) throw error
@@ -243,7 +252,7 @@ export function chunks<T>(list: readonly T[], size: number): T[][] {
 
 /** Every session of a class, newest first (the score CSV must not stop at 200, B-94). */
 export async function fetchClassSessions(classId: string): Promise<SessionRecord[]> {
-  const client = supabase
+  const client = await loadSupabase()
   if (!client) return []
   return (
     await allPages((from, to) =>
@@ -263,7 +272,7 @@ export async function fetchClassEvents(
   sessionIds: string[],
   types: readonly string[] = ['check_attempt'],
 ): Promise<LabEvent[]> {
-  const client = supabase
+  const client = await loadSupabase()
   if (!client || !sessionIds.length) return []
   const out: LabEvent[] = []
   for (const ids of chunks(sessionIds, IDS_PER_QUERY)) {
@@ -287,7 +296,7 @@ export const fetchCheckEvents = (ids: string[]) => fetchClassEvents(ids, ['check
 
 /** Every event of one session, oldest first (group timeline, P6-11). */
 export async function fetchSessionEvents(sessionId: string): Promise<LabEvent[]> {
-  const client = supabase
+  const client = await loadSupabase()
   if (!client) return []
   return (
     await allPages((from, to) =>
@@ -304,6 +313,7 @@ export async function fetchSessionEvents(sessionId: string): Promise<LabEvent[]>
 
 /** Ask the server to recompute scores (Edge Function score-session, P6-08). */
 export async function recomputeScores(sessionIds: string[]): Promise<number> {
+  const supabase = await loadSupabase()
   if (!supabase || !sessionIds.length) return 0
   const { data, error } = await supabase.functions.invoke('score-session', {
     body: { sessionIds: sessionIds.slice(0, 50) },
@@ -317,21 +327,29 @@ export function subscribeClassSessions(
   classId: string,
   onChange: (s: SessionRecord) => void,
 ): () => void {
-  const client = supabase
-  if (!client) return () => {}
-  // A unique topic per subscription: realtime-js returns the existing channel for a
-  // topic, and re-subscribing (StrictMode, A→B→A) would add listeners to a joined
-  // channel, which throws.
-  const channel = client
-    .channel(`class-${classId}-${crypto.randomUUID?.() ?? Math.random().toString(36).slice(2)}`)
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'sessions', filter: `class_id=eq.${classId}` },
-      (payload) => {
-        if (payload.new && typeof payload.new === 'object' && 'id' in payload.new)
-          onChange(sessionFromRow(payload.new as Row))
-      },
-    )
-    .subscribe()
-  return () => void client.removeChannel(channel)
+  // The client loads on first use (P8-228); an unsubscribe before then stops it subscribing.
+  let stopped = false
+  let unsubscribe = () => {}
+  void loadSupabase().then((client) => {
+    if (!client || stopped) return
+    // A unique topic per subscription: realtime-js returns the existing channel for a
+    // topic, and re-subscribing (StrictMode, A→B→A) would add listeners to a joined
+    // channel, which throws.
+    const channel = client
+      .channel(`class-${classId}-${crypto.randomUUID?.() ?? Math.random().toString(36).slice(2)}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'sessions', filter: `class_id=eq.${classId}` },
+        (payload) => {
+          if (payload.new && typeof payload.new === 'object' && 'id' in payload.new)
+            onChange(sessionFromRow(payload.new as Row))
+        },
+      )
+      .subscribe()
+    unsubscribe = () => void client.removeChannel(channel)
+  })
+  return () => {
+    stopped = true
+    unsubscribe()
+  }
 }

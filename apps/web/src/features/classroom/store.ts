@@ -5,7 +5,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { useAuth } from '@/lib/auth'
-import { supabase } from '@/lib/supabase'
+import { isSupabaseConfigured } from '@/lib/backend'
 import {
   goalProgress,
   isOpen,
@@ -40,7 +40,7 @@ export const useClassroom = create<ClassroomState>()(
       fetchedAt: null,
       refresh: async () => {
         const { role, classId } = useAuth.getState()
-        if (!supabase || role !== 'group' || !classId) return
+        if (!isSupabaseConfigured || role !== 'group' || !classId) return
         try {
           const [assignments, goals] = await Promise.all([listAssignments(), listGoals()])
           const g = goals[0]

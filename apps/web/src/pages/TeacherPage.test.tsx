@@ -17,6 +17,8 @@ vi.mock('@/lib/backend', () => ({
   get isSupabaseConfigured() {
     return env.backend
   },
+  loadSupabase: async () => null,
+  functionsUrl: () => null,
 }))
 vi.mock('@/lib/supabase', () => ({
   supabase: null,
