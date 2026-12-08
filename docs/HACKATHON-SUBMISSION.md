@@ -72,7 +72,7 @@ Upload everything to our team folder in the official Google Drive (the link is i
 | Criterion | Weight | Where we address it |
 |-----------|--------|---------------------|
 | Originality & Innovation | 20% | [PRD §3.4, §8](PRD.md) — starts from what students have, safe improvisation, checks real work, documented substitutes and Virtual mode for missing materials |
-| Functionality & User Experience | 20% | End-to-end flow; [PHASE-TASKS P8](PHASE-TASKS.md#phase-8-quality-accuracy-and-polish) usability testing |
+| Functionality & User Experience | 20% | End-to-end flow; a bench that works by touch, by buttons and keys, or view-only, with an optional tray ([bench-ux-research](plans/bench-ux-research.md)); scanned cups and bottles go onto the sandbox bench; the Lab Book records lessons, tools and materials found; [PHASE-TASKS P8](PHASE-TASKS.md#phase-8-quality-accuracy-and-polish) usability testing |
 | Technical Implementation | 20% | [ARCHITECTURE](ARCHITECTURE.md), [COMPUTER-VISION](COMPUTER-VISION.md), [AI-LAB-GUIDE](AI-LAB-GUIDE.md) |
 | Design & Presentation | 20% | UI polish; [DEMO-SCRIPT](DEMO-SCRIPT.md) |
 | Completeness & Polish | 10% | Runnable APK + web build; quality gate |

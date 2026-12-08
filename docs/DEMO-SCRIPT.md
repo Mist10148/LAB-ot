@@ -28,11 +28,11 @@ The phone screen is mirrored to the projector (screen cast or USB mirroring). Th
 | 4:30–5:30 | **Predict and safety** | Prediction for calamansi: the student picks pink-red. A safety card appears ("Never taste"). They acknowledge it. | Functionality, Impact |
 | 5:30–6:30 | **Check my step** | Add calamansi, then tap Check → color reading "pink-red, acidic, about pH 2–3" → the prediction is compared with the result. (Stars come at the end: predicting before acting earns the Scientist Star, safe work the Safety Star.) | Technical |
 | 6:30–7:30 | **Mistake and self-correction** | Cup C has too little extract → **Not yet**. The student fixes it → Correct. A self-correction is logged. | Originality (process assessment) |
-| 7:30–8:30 | **Missing material** | Baking soda is missing: the materials list offers "We have it" and its documented substitutes, clearly labelled. Then switch the same session to Virtual mode: the virtual baking soda turns the cup blue-green. | Originality |
+| 7:30–8:30 | **Missing material** | Baking soda is missing: the materials list offers "We have it" and its documented substitutes, clearly labelled. Then switch the same session to Virtual mode: the virtual baking soda turns the cup blue-green. Open **Bench tools**: switch **Touch & mouse** to **Buttons** (or press 1–9 to pour) and back, and set the tray to **No tray**; the step and the progress stay. A note pops up: *New in your Lab Book: Beaker*. | Originality, Design |
 | 8:30–9:45 | **AI Lab Guide** | The student asks by voice in Filipino: *"Bakit hindi nagbago ang kulay?"* The AI replies with a guiding question about the actual cup. Then a short Taglish chat exchange shown on screen. | Originality, Technical |
 | 9:45–10:30 | **Offline moment** | Turn on airplane mode → the next check still works, and the AI panel shows saved hints. | Technical, Impact |
 | 10:30–11:30 | **Teacher dashboard** | Live grid with Group 3 finished. Process scores by criterion, common mistakes, competency mapping. | Functionality, Impact |
-| 11:30–12:15 | **Challenge Mode** | The Summary shows the stars and the points gained. Open **Missions**: the path unlocked a bug hunt. In "Lina's messy table" the group finds the wrong liquid in a cup and fixes it (+20, Fixer medal). Flash this week's **Limited Kit Challenge** (spot the hazard in the kit) and one **Never Mix** card. Show **Badges** and the class lantern filling. Point out: no leaderboard, nothing is ever taken away. | Originality, Design |
+| 11:30–12:15 | **Challenge Mode** | The Summary shows the stars and the points gained. Open **Missions**: the path unlocked a bug hunt. In "Lina's messy table" the group finds the wrong liquid in a cup and fixes it (+20, Fixer medal). Flash this week's **Limited Kit Challenge** (spot the hazard in the kit) and one **Never Mix** card. Show **Badges** and the class lantern filling. Open the **Lab Book**: the lesson, the tools used on the bench and the materials scanned are found; the rest show a hint on how to find them. Point out: no leaderboard, nothing is ever taken away. | Originality, Design |
 | 12:15–13:00 | **Tech and impact close** | Architecture in one slide (on-device YOLO, color correction, rules first and AI second, provider-agnostic AI, offline sync). Pilot results (*g*), roadmap, and the closing line. | Technical, Impact, Presentation |
 
 **Closing line:** *"No lab? No problem. With LAB-ot, every Filipino student can do real science with what they have: safely, guided, and in Filipino or English."*
@@ -48,6 +48,7 @@ The phone screen is mirrored to the projector (screen cast or USB mirroring). Th
 - [ ] Printed reference mat (from `/print` or `docs/print/red-cabbage-ph-reference-mat.svg`, at 100% scale) and the kit guide (`/lessons/red-cabbage-ph/kit`)
 - [ ] Challenge Mode ready: the demo group has finished the red-cabbage lesson once, so the bug hunt is unlocked
 - [ ] Paper towels; small tray for spills
+- [ ] Hand mode stays **off** in the demo build (`VITE_FEATURE_HAND_TRACKING` unset): it is not checked on a real phone yet, so do not show it
 - [ ] Screen mirroring tested with the venue projector
 - [ ] Mobile hotspot as a backup for venue Wi-Fi
 - [ ] **Backup video** of the full demo on the laptop and on a USB drive
@@ -60,6 +61,7 @@ The phone screen is mirrored to the projector (screen cast or USB mirroring). Th
 | Color reading uncertain | Adjust the angle and light; then show a pre-recorded reading clip |
 | AI provider slow or down | Toggle to the alternative provider (env already set on a second function), or show offline hints and say so honestly |
 | Voice not recognized | Type the same question |
+| Dragging on the bench is awkward on the projector phone | Bench tools → **Buttons**: every pour and stand-up is a labelled button |
 | WebXR fails | Plain 3D view (the marker mat is planned, not built) |
 | Phone crashes | Backup phone (already at the same step) |
 | Everything fails | Play the backup video and narrate live |
@@ -77,4 +79,5 @@ The phone screen is mirrored to the projector (screen cast or USB mirroring). Th
 | Did you use AI to code? | Yes, as an assistant (disclosed in CREDITS). The design and implementation are ours, and we can explain every module |
 | How do you know a suggested experiment is safe? | The Finder only suggests from a curated, safety-reviewed catalog, never from free-form AI; the hazard list cites health-agency guidance; S2 experiments need a teacher |
 | Does the AI replace the teacher? | No. It handles routine questions during group work; the teacher stays in charge of the lesson and the final assessment |
+| Can a student who can't drag use the bench? | Yes: Buttons mode and the keys 1–9 and U do every bench action; the 2D bench works on low-end phones and with reduced motion |
 | What's next? | More improvised lessons, Paper Mode, a detector trained on local items, community library, offline small language model, division pilots |
