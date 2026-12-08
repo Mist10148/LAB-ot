@@ -88,6 +88,12 @@ const TeacherPage = lazy(
   lazyRetry(() => import('@/pages/TeacherPage').then((m) => ({ default: m.TeacherPage }))),
 )
 
+/** A new lesson gets a fresh start page: its mode and adult answer never carry over (P8-161). */
+function LessonStartRoute() {
+  const { lessonId = '' } = useParams()
+  return <LessonStartPage key={lessonId} />
+}
+
 function LegacyPaperRedirect() {
   const { lessonId = '' } = useParams()
   return <Navigate to={legacyPaperRedirect(lessonId)} replace />
@@ -112,7 +118,7 @@ export const router = createBrowserRouter([
       { index: true, element: <HomePage /> },
       { path: 'finder', element: page(<FinderPage />) },
       { path: 'lessons', element: <LessonsPage /> },
-      { path: 'lessons/:lessonId', element: <LessonStartPage /> },
+      { path: 'lessons/:lessonId', element: <LessonStartRoute /> },
       { path: 'lessons/:lessonId/kit', element: <KitGuidePage /> },
       ...(flags.paperMode
         ? [

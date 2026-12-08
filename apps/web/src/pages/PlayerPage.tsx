@@ -72,6 +72,7 @@ import { useClassroom } from '@/features/classroom/store'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 import { recordCorrection } from '@/features/detection/corrections'
+import { useShallow } from 'zustand/react/shallow'
 
 // three.js + WebXR (~1 MB) load only when a step shows the virtual bench (P8-07).
 // Through lazyRetry: after a deploy the old chunk is gone and a plain lazy() crashes (B-96).
@@ -103,7 +104,10 @@ export function PlayerPage() {
   const location = useLocation()
   const navigate = useNavigate()
   const { t } = useTranslation()
-  const settings = useSettings()
+  // Only the fields the player uses: a device-check save must not re-render it (P8-161).
+  const settings = useSettings(
+    useShallow((s) => ({ locale: s.locale, hintLevel: s.hintLevel, voice: s.voice })),
+  )
   const locale = settings.locale
   const P = usePlayer(sessionId)
   const { lesson, step, progress, session, actions } = P

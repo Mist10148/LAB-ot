@@ -26,6 +26,7 @@ import { paperEligible } from '@/features/paper/lessons'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 import { onRadioKey } from '@/lib/radioKeys'
+import { useShallow } from 'zustand/react/shallow'
 
 const ICONS: Record<Mode, typeof FlaskConical> = {
   full_kit: FlaskConical,
@@ -41,7 +42,10 @@ export function LessonStartPage() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const { t } = useTranslation()
-  const { locale, groupName, classCode } = useSettings()
+  // Only the fields this page shows: a device-check save must not re-render it (P8-161).
+  const { locale, groupName, classCode } = useSettings(
+    useShallow((s) => ({ locale: s.locale, groupName: s.groupName, classCode: s.classCode })),
+  )
   const camera = useCapabilities((s) => s.camera)
   const checked = useCapabilities((s) => s.checked)
   const lesson = getLesson(lessonId)
@@ -275,14 +279,14 @@ export function LessonStartPage() {
               <Button
                 variant="outline"
                 onClick={() => void start('host')}
-                disabled={busy || !checked || (askAdult && adult !== 'yes')}
+                disabled={busy || !checked || !modes.length || (askAdult && adult !== 'yes')}
               >
                 {t('sharedAr.host')}
               </Button>
               <Button
                 variant="outline"
                 onClick={() => void start('join')}
-                disabled={busy || !checked || (askAdult && adult !== 'yes')}
+                disabled={busy || !checked || !modes.length || (askAdult && adult !== 'yes')}
               >
                 {t('sharedAr.join')}
               </Button>
