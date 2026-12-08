@@ -22,6 +22,7 @@ When you translate a line, replace the placeholder and remove its row here.
 | `settings.modelDetail*`, `settings.physics*`, `settings.autoChoseBench`, `settings.checkingDevice`, `settings.retestDevice` | Physics and model detail (P8-49), machine-drafted Filipino |
 | `player.matUnavailable` | Mat tracking error (B-156), drafted Filipino |
 | `paper.replay`, `paper.replayAgain`, `paper.replayRunning`, `paper.replayNote` | Showing a passed Paper Mode drawing on the bench (P7-29), machine-drafted Filipino |
+| `paper.overlayTitle`, `paper.overlayAlt`, `paper.overlayPhotoNote` | Checked drawing marked on the scanned photo (P7-31), machine-drafted Filipino |
 | `sandbox.*`, `challenge.skill_curious*`, `teacher.sandbox*`, `teacher.ev_sandbox_*` | Sandbox mode (P8-63 to P8-79), drafted Filipino |
 | `settings.syncLocalOnly` | Sync card for work that stays on the phone (B-165), machine-drafted Filipino |
 | `account.*`, `teacherx.learnerAccount`, `teacherx.learnerSignedIn`, `common.cancel` | Optional learner accounts (P8-110), machine-drafted Filipino |

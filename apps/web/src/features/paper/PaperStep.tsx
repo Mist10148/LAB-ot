@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/card'
 import type { Lesson } from '@/content/types'
 import { isSupabaseConfigured } from '@/lib/backend'
 import { PAPER_SHEET_PARAM } from './lessons'
+import { PaperOverlay } from './PaperOverlay'
 import { PaperScan } from './PaperScan'
 import type { PixelImage } from './scan'
 import { SetupRecognition } from './SetupRecognition'
@@ -40,6 +41,13 @@ export function PaperStep({
 }) {
   const { t } = useTranslation()
   const [page, setPage] = useState<PixelImage | null>(null)
+  // The setup the students just checked, for marking it on their photo (P7-31). It is
+  // forgotten when the drawing is edited or the page is photographed again.
+  const [checked, setChecked] = useState<PaperSetup | null>(null)
+  const scanned = (p: PixelImage | null) => {
+    setPage(p)
+    setChecked(null)
+  }
   return (
     <Card className="space-y-5" data-paper-step={stepId}>
       <div className="space-y-1">
@@ -78,7 +86,7 @@ export function PaperStep({
       </section>
       <section className="space-y-2">
         <h3 className="font-bold">{t('paper.step3')}</h3>
-        <PaperScan onFallback={onUseBench} onScanned={setPage} />
+        <PaperScan onFallback={onUseBench} onScanned={scanned} />
       </section>
       <section className="space-y-2">
         <h3 className="font-bold">{t('paper.step4')}</h3>
@@ -88,10 +96,22 @@ export function PaperStep({
           page={page}
           available={isSupabaseConfigured}
           onFallback={onUseBench}
-          onChecked={(_result, setup) => onChecked(setup)}
-          onChanged={onChanged}
+          onChecked={(_result, setup) => {
+            setChecked(setup)
+            onChecked(setup)
+          }}
+          onChanged={() => {
+            setChecked(null)
+            onChanged()
+          }}
         />
       </section>
+      {passed && page && checked && (
+        <section className="space-y-2">
+          <h3 className="font-bold">{t('paper.overlayTitle')}</h3>
+          <PaperOverlay page={page} setup={checked} />
+        </section>
+      )}
       <p className="text-sm text-ink-muted" data-overlay-planned>
         {t('paper.overlayPlanned')}
       </p>

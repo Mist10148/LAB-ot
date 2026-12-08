@@ -293,6 +293,10 @@ Behind `VITE_FEATURE_PAPER_MODE` (off by default), Paper Mode runs inside the le
 **Evidence so far:** unit tests with synthetic photos (tilted, upside down, a covered corner, blank, mirrored, inconsistent and too-small pages) and a local check that scanned three Chromium-rendered photos of the real printable SVG (tilted, upside down, angled and far), all with a fit error under 1 px. Plain paper (P7-22) is tested with synthetic photos of a notebook page: tilted and ruled, strong perspective, turned about 35°, low contrast against the table, running off the photo, blank, tapped corners in any order and invalid selections. **Not yet done:** a real phone camera, a printed sheet, real notebook and scratch paper, real lighting, shadows and hand-drawn content. The AR overlay (P7-07) is not built.
 
 
+### 6.2b Built so far: the checked drawing on the photo and the bench (P7-31, P7-29)
+
+After a drawing passes its step's check, two views of it are offered. On the **scanned photo** (`features/paper/PaperOverlay.tsx`, P7-31), each item and pour is marked in page millimetres over the straightened page, so the marks fit printed-sheet and plain-page photos alike. This is a still photo, never live or tracked: moving the page means a new photo or the bench, and an edit clears it. On the **Virtual bench** (`features/paper/benchReplay.ts`, `PaperReplay.tsx`, P7-29), the lesson's own pours for that step are played through the reaction engine. Neither view appears for a failed, unreviewed, stale or other-step drawing. Live labels on the printed sheet (P7-07) are separate and not built yet. Evidence: unit and component tests with synthetic photos only; not tried on a real phone or real paper.
+
 ### 6.3 Built so far: apparatus recognition, correction and setup check (P7-04, P7-05)
 
 Step 4 of the Paper Mode panel (`features/paper/PaperStep.tsx`, `SetupRecognition.tsx`, `SetupEditor.tsx`), behind the same flag. In a build without the AI service, or after the server reports that `AI_PAPER_SETUP` is off, the Send button is replaced by a note, and hand entry and the on-screen bench remain.

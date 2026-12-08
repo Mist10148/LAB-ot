@@ -369,6 +369,19 @@ h3 {
     opacity: 0;
   }
 }
+@keyframes paper-flow {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+.paper-flow {
+  animation: paper-flow 1.2s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .paper-flow {
+    animation: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .bench-bubbles,
   .bench-vapor {
