@@ -39,13 +39,26 @@ const context = await browser.newContext({
   deviceScaleFactor: 1,
   serviceWorkers: 'block',
 })
+// Every screen as a returning group: the first-run card is accepted before the app loads.
+const returning = () => {
+  const raw = localStorage.getItem('sinag-settings')
+  const saved = raw ? JSON.parse(raw) : { state: {}, version: 2 }
+  if (!saved.state?.privacyAccepted) {
+    saved.state = { ...saved.state, privacyAccepted: true }
+    localStorage.setItem('sinag-settings', JSON.stringify(saved))
+  }
+}
+await context.addInitScript(returning)
 const page = await context.newPage()
 
 async function go(path) {
   await page.goto(base + path)
-  const ok = page.getByRole('button', { name: "OK, let's start" })
-  if (await ok.isVisible({ timeout: 2500 }).catch(() => false)) await ok.click()
   await page.waitForTimeout(600)
+}
+// Toasts (like "New in your Lab Book") would cover what the shot is about.
+const closeToasts = async () => {
+  for (const b of await page.getByRole('button', { name: 'Close' }).all())
+    await b.click().catch(() => {})
 }
 const shot = (name) => page.screenshot({ path: resolve(out, `${name}.png`) })
 
@@ -65,10 +78,13 @@ try {
     .getByRole('button', { name: /Bleach/ })
     .first()
     .click()
+  await closeToasts()
+  // Centre the Stop card so the bottom bar never covers it.
   await page
-    .getByText(/Never mix .* chlorine gas/)
+    .getByRole('alert')
     .first()
-    .scrollIntoViewIfNeeded()
+    .evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  await page.waitForTimeout(400)
   await shot('finder-safety')
 
   await go('/games/never-mix')
@@ -92,6 +108,21 @@ try {
     .waitFor()
   await page.waitForTimeout(800)
   await shot('teacher')
+
+  // Home on the other two sizes: an iPad in landscape (touch, bottom bar) and a laptop
+  // (mouse, top bar with Scan in the middle).
+  for (const [name, options] of [
+    ['home-tablet', { ...devices['iPad Pro 11 landscape'], deviceScaleFactor: 1 }],
+    ['home-laptop', { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }],
+  ]) {
+    const ctx = await browser.newContext({ ...options, serviceWorkers: 'block' })
+    await ctx.addInitScript(returning)
+    const p = await ctx.newPage()
+    await p.goto(base + '/')
+    await p.waitForTimeout(800)
+    await p.screenshot({ path: resolve(out, `${name}.png`) })
+    await ctx.close()
+  }
   console.log(`screenshots saved to ${out}`)
 } finally {
   await browser.close()
