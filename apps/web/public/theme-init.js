@@ -9,7 +9,7 @@
       (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
     if (dark) document.documentElement.classList.add('dark')
     var meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) meta.setAttribute('content', dark ? '#0c0e1d' : '#b53418')
+    if (meta) meta.setAttribute('content', dark ? '#0f1630' : '#f7f6f1')
   } catch (e) {
     /* storage blocked: the app applies the theme once it starts */
   }
