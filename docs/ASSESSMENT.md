@@ -26,7 +26,7 @@ LAB-ot assesses **how** students do an experiment, not only their final answer. 
 | Event type | When | Payload (examples) |
 |------------|------|--------------------|
 | `session_started` | Lesson opened | `mode`, `language` |
-| `material_detected` | A material is confirmed | `materialId`, `source` (`detected` / `manual`; older sessions may also hold `virtual` / `substitute`), `confidence` |
+| `material_detected` | A material is confirmed; or (sandbox, P8-186) scanned containers are put on the bench | `materialId`, `source` (`detected` / `manual`; older sessions may also hold `virtual` / `substitute`), `confidence`. Scan to bench: `source: 'scan'`, `bench: true`, `itemId` (cup, beaker, jar, testTube, flask, bottle), `count`, and no `materialId` |
 | `gap_filled` | A documented substitute is accepted in Improvised | `materialId`, `how: "substitute"`, `substituteId`. Sessions saved before P5-13 may also hold `how: "virtual"` from the retired virtual fill; these are kept and shown as such |
 | `prediction_made` | The student commits a prediction | `predictionId`, `choice` |
 | `safety_ack` | A safety note is acknowledged | `noteId`. An adult's supervision confirmation uses `supervision:<stepId>`; it is recorded but not scored, like teacher-only notes |

@@ -559,6 +559,14 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 - [x] **P8-180** Hand on the bench (`HandLayer`, lazy, flag builds only): mirrored camera preview, coaching ("Show one hand…", "Pinch over a bottle…"), a cursor over the bench, Stop. The hand works the bench through the same pointer path as touch (`pointerBridge.ts`), so pours, knocks, scores and Shared AR rules do not change. Paused with the camera overlay and not used in a shared room, with a line saying why. *Owner:* FE · *Effort:* M
 - [x] **P8-181** e2e: Touch & mouse → Buttons → View only → Touch & mouse mid-step keeps the step and the pours, and the lesson moves on (`modes.e2e.ts`); Hand mode in the flag build loads its runtime from LAB-ot, coaches and stops (`hand.e2e.ts`). Real-phone Hand checks are listed in the plan as **could not run** here. *Owner:* FE · *Effort:* S
 
+**Task 4 — scanned items onto the bench** (plan: `docs/plans/sandbox-mode.md` §8)
+
+- [x] **P8-182** `features/bench/scanToBench.ts`: one table from detector class to bench container (cup, beaker, jar, test tube, flask, bottle); counts from the tracker's tally (confirmed only) with the group's edits; anything else listed as "not on the bench yet". *Owner:* FE · *Effort:* S
+- [x] **P8-183** Hazard block: a forbidden item on the table (bleach) blocks the whole offer, and the bleach bottle is never a bottle on the bench. *Owner:* FE · *Effort:* S
+- [x] **P8-184** What fits: `fitOnBench` and `roomForScan`; the Real lab's unused empty starter cups make way, nothing that holds anything is taken off; the bench lays items out itself, so they never overlap. *Owner:* FE · *Effort:* S
+- [x] **P8-185** "Put these on the bench?" card (`sandbox/AddToBench.tsx`) in the Real-lab and Mixed table scan: ticks, one button, empty containers, "add the rest later", a later scan offers only the rest. **Lessons (KitCheck) not done:** a lesson's vessels come from its file and the rules engine refuses pours into others, so this stays in the sandbox for now. *Owner:* FE · *Effort:* M
+- [x] **P8-186** Recorded as `material_detected` `{ source: 'scan', bench: true, itemId, count }` (no new event type, no migration); e2e `scan-bench.e2e.ts`: three ChemEq25 beakers on a canvas camera are scanned, confirmed and on the bench. *Owner:* FE · *Effort:* S
+
 **Exit criteria**
 
 - Every quality-gate item in [TESTING §7](TESTING-AND-EVALUATION.md#7-release-checklist-quality-gate) is checked, or a gap is documented with a reason.
