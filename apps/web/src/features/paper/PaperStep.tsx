@@ -6,9 +6,10 @@ import { Card } from '@/components/ui/card'
 import type { Lesson } from '@/content/types'
 import { isSupabaseConfigured } from '@/lib/backend'
 import { PAPER_SHEET_PARAM } from './lessons'
+import { PaperLive } from './PaperLive'
 import { PaperOverlay } from './PaperOverlay'
 import { PaperScan } from './PaperScan'
-import type { PixelImage } from './scan'
+import type { PixelImage, ScanMethod } from './scan'
 import { SetupRecognition } from './SetupRecognition'
 import type { PaperSetup } from '../../../../../supabase/functions/_shared/paper-setups.ts'
 
@@ -44,8 +45,14 @@ export function PaperStep({
   // The setup the students just checked, for marking it on their photo (P7-31). It is
   // forgotten when the drawing is edited or the page is photographed again.
   const [checked, setChecked] = useState<PaperSetup | null>(null)
-  const scanned = (p: PixelImage | null) => {
+  // Whether the page was found by the printed sheet's corner marks, and the live view's
+  // camera (P7-07): only a printed sheet can be followed live, and the live view and a new
+  // photo never hold the camera at once.
+  const [method, setMethod] = useState<ScanMethod | null>(null)
+  const [live, setLive] = useState(false)
+  const scanned = (p: PixelImage | null, m?: ScanMethod) => {
     setPage(p)
+    setMethod(p ? (m ?? null) : null)
     setChecked(null)
   }
   return (
@@ -86,7 +93,11 @@ export function PaperStep({
       </section>
       <section className="space-y-2">
         <h3 className="font-bold">{t('paper.step3')}</h3>
-        <PaperScan onFallback={onUseBench} onScanned={scanned} />
+        <PaperScan
+          onFallback={onUseBench}
+          onScanned={scanned}
+          onCameraStart={() => setLive(false)}
+        />
       </section>
       <section className="space-y-2">
         <h3 className="font-bold">{t('paper.step4')}</h3>
@@ -110,6 +121,9 @@ export function PaperStep({
         <section className="space-y-2">
           <h3 className="font-bold">{t('paper.overlayTitle')}</h3>
           <PaperOverlay page={page} setup={checked} />
+          {method === 'markers' && (
+            <PaperLive setup={checked} on={live} onChange={setLive} onFallback={onUseBench} />
+          )}
         </section>
       )}
       <p className="text-sm text-ink-muted" data-overlay-planned>

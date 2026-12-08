@@ -18,6 +18,7 @@ import {
   straightenPage,
   type PhotoScan,
   type PixelImage,
+  type ScanMethod,
   type ScanSuccess,
 } from './scan'
 
@@ -73,12 +74,15 @@ type View =
 export function PaperScan({
   onFallback,
   onScanned,
+  onCameraStart,
   decode = decodeImageFile,
 }: {
   /** Do the step on the on-screen bench instead (no printer or camera needed). */
   onFallback: () => void
   /** The straightened page after a successful scan, or null when a new scan starts. */
-  onScanned?: (page: PixelImage | null) => void
+  onScanned?: (page: PixelImage | null, method?: ScanMethod) => void
+  /** The scan is about to open the camera: any live view must let go of it first (P7-07). */
+  onCameraStart?: () => void
   /** Injectable for tests; defaults to decoding with the browser. */
   decode?: (file: File) => Promise<PixelImage>
 }) {
@@ -105,7 +109,7 @@ export function PaperScan({
       const out = scanPhoto(photo)
       if (out.kind === 'page') {
         setView({ kind: 'result', source, result: out.result, photo })
-        onScanned?.(out.result.page)
+        onScanned?.(out.result.page, out.result.method)
       } else if (out.kind === 'corners')
         setView({
           kind: 'corners',
@@ -124,7 +128,7 @@ export function PaperScan({
     const out = straightenPage(photo, corners, 'corners')
     if (!out.ok) return out.problem
     setView({ kind: 'result', source, result: out, photo })
-    onScanned?.(out.page)
+    onScanned?.(out.page, out.method)
     return null
   }
 
@@ -155,8 +159,10 @@ export function PaperScan({
 
   function again(source: Source) {
     setView({ kind: 'idle' })
-    if (source === 'camera') void camera.start()
-    else fileRef.current?.click()
+    if (source === 'camera') {
+      onCameraStart?.()
+      void camera.start()
+    } else fileRef.current?.click()
   }
 
   const cameraBlocked = camera.status === 'denied' || camera.status === 'unsupported'
@@ -193,6 +199,7 @@ export function PaperScan({
             <Button
               onClick={() => {
                 setView({ kind: 'idle' })
+                onCameraStart?.()
                 void camera.start()
               }}
             >

@@ -54,7 +54,10 @@ describe('PaperScan', () => {
     expect(screen.getByRole('img', { name: 'Straightened photo of the page' })).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     // The straightened page (A4 at 3 px/mm) is handed to step 4, which sends nothing by itself.
-    expect(onScanned).toHaveBeenLastCalledWith(expect.objectContaining({ width: 630, height: 891 }))
+    expect(onScanned).toHaveBeenLastCalledWith(
+      expect.objectContaining({ width: 630, height: 891 }),
+      'markers',
+    )
     // The printed sheet's outline comes from its markers: nothing to correct by hand.
     expect(screen.queryByRole('button', { name: 'Fix the page corners' })).toBeNull()
   })
@@ -157,6 +160,7 @@ describe('PaperScan on plain paper', () => {
       ).toBeInTheDocument()
       expect(onScanned).toHaveBeenLastCalledWith(
         expect.objectContaining({ width: 630, height: 891 }),
+        'edges',
       )
       fireEvent.click(screen.getByRole('button', { name: 'Fix the page corners' }))
       expect(screen.getByText('4 of 4 corners marked.')).toBeInTheDocument()
@@ -186,6 +190,7 @@ describe('PaperScan on plain paper', () => {
       expect(screen.getByText('Page straightened from your corners')).toBeInTheDocument()
       expect(onScanned).toHaveBeenLastCalledWith(
         expect.objectContaining({ width: 630, height: 891 }),
+        'corners',
       )
     },
   )
@@ -202,7 +207,10 @@ describe('PaperScan on plain paper', () => {
       tapPhoto(p)
     fireEvent.click(screen.getByRole('button', { name: 'Straighten the page' }))
     expect(screen.getByRole('alert')).toHaveTextContent('These corners do not make a page shape.')
-    expect(onScanned).not.toHaveBeenCalledWith(expect.objectContaining({ width: 630 }))
+    expect(onScanned).not.toHaveBeenCalledWith(
+      expect.objectContaining({ width: 630 }),
+      expect.anything(),
+    )
     // With four set, a tap moves the nearest corner: fix the wrong one and try again.
     tapPhoto(pageCorners[3])
     fireEvent.click(screen.getByRole('button', { name: 'Straighten the page' }))

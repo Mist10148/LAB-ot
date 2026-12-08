@@ -11,15 +11,27 @@ import type { PaperSetup } from '../../../../../supabase/functions/_shared/paper
 
 const page: PixelImage = { width: 6, height: 9, data: new Uint8ClampedArray(6 * 9 * 4) }
 const hooks: {
-  scanned?: (p: PixelImage | null) => void
+  scanned?: (p: PixelImage | null, m?: 'markers' | 'edges' | 'corners') => void
+  cameraStart?: () => void
+  live?: { on: boolean; onChange: (on: boolean) => void }
   checked?: (r: unknown, s: PaperSetup) => void
   changed?: () => void
 } = {}
 
 vi.mock('./PaperScan', () => ({
-  PaperScan: (p: { onScanned: (x: PixelImage | null) => void }) => {
+  PaperScan: (p: {
+    onScanned: (x: PixelImage | null, m?: 'markers' | 'edges' | 'corners') => void
+    onCameraStart?: () => void
+  }) => {
     hooks.scanned = p.onScanned
+    hooks.cameraStart = p.onCameraStart
     return null
+  },
+}))
+vi.mock('./PaperLive', () => ({
+  PaperLive: (p: { on: boolean; onChange: (on: boolean) => void }) => {
+    hooks.live = p
+    return <div data-testid="live" data-on={String(p.on)} />
   },
 }))
 vi.mock('./SetupRecognition', () => ({
@@ -84,5 +96,45 @@ describe('the overlay on the scanned photo (P7-31)', () => {
     expect(overlay()).not.toBeNull()
     act(() => hooks.scanned!(page))
     expect(overlay()).toBeNull()
+  })
+})
+
+describe('the live view on the printed sheet (P7-07)', () => {
+  it('is offered only for a passed drawing on a photographed printed sheet', () => {
+    show(true)
+    act(() => hooks.scanned!(page, 'markers'))
+    expect(screen.queryByTestId('live')).toBeNull()
+    act(() => hooks.checked!({}, filterWithFunnel()))
+    expect(screen.getByTestId('live')).toBeInTheDocument()
+  })
+
+  it('is never offered for a plain page, which has no marks to follow', () => {
+    show(true)
+    act(() => hooks.scanned!(page, 'edges'))
+    act(() => hooks.checked!({}, filterWithFunnel()))
+    expect(screen.queryByTestId('live')).toBeNull()
+    expect(document.querySelector('[data-paper-overlay]')).not.toBeNull()
+    act(() => hooks.scanned!(page, 'corners'))
+    act(() => hooks.checked!({}, filterWithFunnel()))
+    expect(screen.queryByTestId('live')).toBeNull()
+  })
+
+  it('is never offered for a drawing that did not pass', () => {
+    show(false)
+    act(() => hooks.scanned!(page, 'markers'))
+    act(() => hooks.checked!({}, filterWithFunnel()))
+    expect(screen.queryByTestId('live')).toBeNull()
+  })
+
+  it('lets go of the camera when a new photo needs it, and goes away with an edit', () => {
+    show(true)
+    act(() => hooks.scanned!(page, 'markers'))
+    act(() => hooks.checked!({}, filterWithFunnel()))
+    act(() => hooks.live!.onChange(true))
+    expect(screen.getByTestId('live')).toHaveAttribute('data-on', 'true')
+    act(() => hooks.cameraStart!())
+    expect(screen.getByTestId('live')).toHaveAttribute('data-on', 'false')
+    act(() => hooks.changed!())
+    expect(screen.queryByTestId('live')).toBeNull()
   })
 })
