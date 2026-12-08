@@ -6,49 +6,60 @@
 @custom-variant phone-land (@media (orientation: landscape) and (max-height: 540px));
 
 /*
- * Sinag Lab design tokens: "warm sunrise".
- * Brand: sunrise coral (warm, energetic; white text passes AA on 700).
- * Accent: "sinag" sun amber (highlights, rewards). Lagoon teal: science details.
- * Neutrals are warm in light mode; dark mode is a deep indigo night with glowing amber.
- * Surfaces and text are semantic variables so light and dark themes swap in one place.
+ * LAB-ot design tokens: "Field Kit" (F2).
+ * Brand: action blue (white text 5.5:1 on 600). Sun: Scan, rewards and talk (ink text).
+ * Lagoon: indicator teal for results and stamps. Each ramp step keeps the brightness of
+ * the step it replaced, so every text/background pair keeps its contrast.
+ * Ground is notebook paper with a blue grid; night is a deep navy with a dim grid.
  */
 @theme {
-  --color-brand-50: #fff5ef;
-  --color-brand-100: #ffe6d6;
-  --color-brand-200: #ffc9aa;
-  --color-brand-300: #ffa474;
-  --color-brand-400: #fb7c45;
-  --color-brand-500: #f2592a;
-  --color-brand-600: #dc431c;
-  --color-brand-700: #b53418;
-  --color-brand-800: #8f2d19;
-  --color-brand-900: #742819;
-  --color-brand-950: #3f110a;
+  --color-brand-50: #f4f7fe;
+  --color-brand-100: #e1ebff;
+  --color-brand-200: #c1d4fe;
+  --color-brand-300: #9bbafe;
+  --color-brand-400: #769dfe;
+  --color-brand-500: #5886fe;
+  --color-brand-600: #2f5bea;
+  --color-brand-700: #2e51b5;
+  --color-brand-800: #2948a2;
+  --color-brand-900: #243d82;
+  --color-brand-950: #0f1e47;
 
-  --color-lagoon-50: #effcf9;
-  --color-lagoon-100: #c9f6ec;
-  --color-lagoon-300: #57dbc4;
-  --color-lagoon-500: #0ea591;
-  --color-lagoon-700: #0c6a60;
-  --color-lagoon-900: #114742;
+  --color-lagoon-50: #e7fffa;
+  --color-lagoon-100: #bff8ee;
+  --color-lagoon-300: #63d9c8;
+  --color-lagoon-500: #0ba594;
+  --color-lagoon-700: #016b60;
+  --color-lagoon-900: #014841;
 
-  --color-sun-50: #fffaeb;
-  --color-sun-100: #fff0c6;
-  --color-sun-200: #ffe088;
-  --color-sun-300: #ffcb4a;
-  --color-sun-400: #ffb420;
-  --color-sun-500: #f99107;
-  --color-sun-600: #dd6a02;
-  --color-sun-700: #b74906;
-  --color-sun-800: #943a0c;
-  --color-sun-900: #7a300d;
-  --color-sun-950: #461602;
+  --color-sun-50: #fffaee;
+  --color-sun-100: #ffefcf;
+  --color-sun-200: #ffdf9a;
+  --color-sun-300: #ffc83d;
+  --color-sun-400: #f3b90a;
+  --color-sun-500: #dd9f0c;
+  --color-sun-600: #bb7f06;
+  --color-sun-700: #975f01;
+  --color-sun-800: #804901;
+  --color-sun-900: #6e3901;
+  --color-sun-950: #3e1d00;
 
-  --color-ok: #16a34a;
-  --color-warn: #d97706;
-  --color-danger: #dc2626;
+  /* Result colours from the red-cabbage indicator (data, not chrome). */
+  --color-ph-pink: #e2336b;
+  --color-ph-purple: #7a4fb5;
+  --color-ph-magenta: #b0428f;
+  --color-ph-teal: #1f9e8f;
 
-  --font-sans: 'Inter Variable', 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --color-ok: #0b7a6c;
+  --color-warn: #8d5318;
+  --color-danger: #d62f45;
+  --color-stamp: #04655b;
+
+  --font-sans:
+    'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui,
+    -apple-system, Roboto, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, Consolas, monospace;
   --radius-xl: 1rem;
   --radius-2xl: 1.25rem;
   --radius-3xl: 1.75rem;
@@ -57,13 +68,17 @@
   --shadow-soft: 0 1px 2px rgb(66 32 12 / 0.05), 0 6px 20px -6px rgb(66 32 12 / 0.1);
   --shadow-lift: 0 2px 6px rgb(66 32 12 / 0.06), 0 18px 40px -12px rgb(66 32 12 / 0.22);
 
-  --animate-pop: pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  --animate-rise: rise 360ms ease-out both;
-  --animate-glow: glow 2.4s ease-in-out infinite;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-spring: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Motion spec (F2DS, Motion): short, no bounce, one-off; Lite and reduced motion fade. */
+  --animate-pop: pop 240ms cubic-bezier(0.2, 0, 0, 1) both;
+  --animate-rise: rise 250ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  --animate-glow: glow 1.2s ease-out 1;
 
   @keyframes pop {
     0% {
-      transform: scale(0.6);
+      transform: scale(1.4);
       opacity: 0;
     }
     100% {
@@ -73,7 +88,7 @@
   }
   @keyframes rise {
     0% {
-      transform: translateY(10px);
+      transform: translateY(12px);
       opacity: 0;
     }
     100% {
@@ -84,10 +99,10 @@
   @keyframes glow {
     0%,
     100% {
-      box-shadow: 0 0 0 0 rgb(255 180 32 / 0.45);
+      box-shadow: 0 0 0 0 rgb(255 200 61 / 0.55);
     }
     50% {
-      box-shadow: 0 0 0 10px rgb(255 180 32 / 0);
+      box-shadow: 0 0 0 10px rgb(255 200 61 / 0);
     }
   }
 }
@@ -102,33 +117,36 @@
   --color-ink-muted: var(--ink-muted);
   --color-ink-soft: var(--ink-soft);
   --color-accent-ink: var(--accent-ink);
+  --color-focus: var(--focus);
 }
 
 :root {
   color-scheme: light;
   -webkit-tap-highlight-color: transparent;
-  --canvas: #fbf7f2;
+  --canvas: #f7f6f1; /* notebook paper */
   --surface: #ffffff;
-  --surface-2: #f6efe7;
-  --line: #ebe1d6;
-  --ink: #1f1510;
-  --ink-muted: #594a40;
-  --ink-soft: #6b5c52; /* 5.4:1 on surface-2, AA for small text (P8-08) */
-  --accent-ink: #b53418; /* 5.9:1 on white */
-  --glow: rgb(255 170 90 / 0.22);
+  --surface-2: #efeee6;
+  --line: #d5d9e3;
+  --grid: #dde6f1;
+  --ink: #1b1b2f; /* 15.6:1 on paper */
+  --ink-muted: #3a3a52; /* 10.2:1 */
+  --ink-soft: #5f6074; /* 5.3:1 on surface-2 */
+  --accent-ink: #2e51b5; /* link blue, 6.6:1 on paper */
+  --focus: #2f5bea; /* 5.1:1 on paper (1.4.11) */
 }
 
 .dark {
   color-scheme: dark;
-  --canvas: #0c0e1d;
-  --surface: #141831;
-  --surface-2: #1b2040;
-  --line: #2a3059;
-  --ink: #eef0fb;
-  --ink-muted: #b4b9da;
-  --ink-soft: #9096c4; /* 5.3:1 on dark surface-2 */
-  --accent-ink: #ffb27a; /* glowing amber */
-  --glow: rgb(255 150 80 / 0.12);
+  --canvas: #0f1630; /* night */
+  --surface: #172042;
+  --surface-2: #1e2a55;
+  --line: #2c3a6b;
+  --grid: #1a2446;
+  --ink: #f2f3fa;
+  --ink-muted: #c5cae4;
+  --ink-soft: #a3abd3; /* 6.1:1 on dark surface-2 */
+  --accent-ink: #aec3ff;
+  --focus: #aec3ff;
 }
 
 html,
@@ -140,22 +158,27 @@ body,
 body {
   @apply bg-canvas text-ink antialiased;
   font-size: 16px;
-  font-feature-settings: 'cv11', 'ss01';
-  /* A soft sunrise glow in the top corner, fixed behind the content. */
-  background-image: radial-gradient(1100px 520px at 100% -8%, var(--glow), transparent 70%);
-  background-attachment: fixed;
+  /* Notebook paper: a 24 px grid. Flat on the Lite tier (no texture work on low-end phones). */
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+:root[data-tier='lite'] body {
+  background-image: none;
 }
 
 h1,
 h2,
 h3 {
+  font-family: var(--font-display);
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
 /* One consistent, visible focus ring for keyboard users. */
 :focus-visible {
-  outline: 3px solid var(--color-sun-400);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -166,24 +189,19 @@ h3 {
   padding-top: env(safe-area-inset-top);
 }
 
-/* Sunrise gradient behind hero sections (white text stays AA on every stop). */
+/* Ink block behind hero sections: flat, no gradient (white text 16:1). Kept as `bg-sinag`
+   so existing screens keep working until each one is redesigned. */
 @utility bg-sinag {
-  background-image:
-    radial-gradient(110% 90% at 100% 0%, rgb(255 196 92 / 0.5) 0%, transparent 55%),
-    linear-gradient(135deg, #4a1a0e 0%, var(--color-brand-800) 45%, #b8401b 100%);
+  background-color: #1b1b2f;
+  background-image: none;
 }
-/* At night the hero is a deep indigo sky with the sun just rising. */
 .dark .bg-sinag {
-  background-image:
-    radial-gradient(110% 90% at 100% 0%, rgb(255 150 70 / 0.42) 0%, transparent 55%),
-    linear-gradient(135deg, #12153a 0%, #2a1f5c 55%, #5a2752 100%);
+  background-color: #0a0f24;
 }
 
-/* Frosted surface for sticky bars and floating panels. */
+/* Sticky bars and floating panels: solid paper, no blur (cheap on low-end phones). */
 @utility glass {
-  background-color: color-mix(in srgb, var(--surface) 82%, transparent);
-  backdrop-filter: saturate(1.4) blur(14px);
-  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  background-color: color-mix(in srgb, var(--surface) 96%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -208,10 +226,11 @@ h3 {
     --ink: #000;
     --ink-muted: #27272a;
     --ink-soft: #52525b;
-    --accent-ink: #b53418;
+    --accent-ink: #2e51b5;
   }
   body {
     background: white;
+    background-image: none;
     color: black;
   }
   .no-print {
