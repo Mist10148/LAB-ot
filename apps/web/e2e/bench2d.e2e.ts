@@ -47,7 +47,7 @@ test('without WebGL the virtual lesson runs on the 2D bench to the end', async (
   await expect(page.getByTestId('save-progress')).toHaveCount(0)
 })
 
-test('pours by dragging a bottle on the 2D bench', async ({ page }) => {
+test('pours by carrying a bottle and tipping it by hand on the 2D bench', async ({ page }) => {
   await disableWebGL(page)
   await startVirtual(page)
   await completeStep(page, 1)
@@ -62,11 +62,17 @@ test('pours by dragging a bottle on the 2D bench', async ({ page }) => {
   const to = (await cup.boundingBox())!
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
   await page.mouse.down()
-  // Over the middle of cup A: the bottle tips and its spout reaches the mouth.
-  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 3, { steps: 8 })
+  // Over the middle of cup A, upright: it is only carried, nothing pours (P8-197).
+  const over = { x: to.x + to.width / 2, y: to.y + to.height / 3 }
+  await page.mouse.move(over.x, over.y, { steps: 8 })
+  await page.waitForTimeout(500)
+  await expect(page.getByText('Cup A: purple')).toHaveCount(0)
+  // Hold still, then pull down: the stream falls into cup A and the engine pours.
+  await page.mouse.move(over.x, over.y + 95, { steps: 4 })
   await expect(cup).toHaveAttribute('data-target', 'true')
-  await page.mouse.up()
+  await expect(page.getByTestId('hand-stream')).toBeVisible()
   await expect(page.getByText('Cup A: purple')).toBeVisible()
+  await page.mouse.up()
 })
 
 test('falls back to 2D when the WebGL context is lost', async ({ page }) => {
@@ -81,7 +87,7 @@ test('falls back to 2D when the WebGL context is lost', async ({ page }) => {
   await expect(page.locator('canvas')).toHaveCount(0)
 })
 
-test('a fast swipe tips a cup over, and Stand it up sets it back (Job D)', async ({ page }) => {
+test('a fast swipe across the cups knocks none over (P8-197)', async ({ page }) => {
   await disableWebGL(page)
   await startVirtual(page)
   await completeStep(page, 1)
@@ -96,15 +102,10 @@ test('a fast swipe tips a cup over, and Stand it up sets it back (Job D)', async
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
   await page.mouse.down()
   await page.mouse.move(a.x - 10, a.y + a.height / 3, { steps: 3 })
-  // A flick across the cups: far faster than a pour.
+  // A flick across the cups, far faster than a carry: carrying is always safe.
   await page.mouse.move(e.x + e.width + 10, e.y + e.height / 3, { steps: 4 })
   await page.mouse.up()
-
-  const tipped = page.locator('[data-tipped="true"]')
-  await expect(tipped.first()).toBeVisible()
-  const stand = page.getByRole('button', { name: /^Stand Cup [A-E] up$/ }).first()
-  await expect(stand).toBeVisible()
-  const count = await tipped.count()
-  await stand.click()
-  await expect(tipped).toHaveCount(count - 1)
+  await page.waitForTimeout(800)
+  await expect(page.locator('[data-tipped="true"]')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^Stand Cup [A-E] up$/ })).toHaveCount(0)
 })

@@ -1,10 +1,12 @@
 import { AlertOctagon, CheckCircle2, CircleHelp, Lightbulb, XCircle } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { tr } from '@/content'
 import type { Step } from '@/content/types'
 import type { StepResult } from '@/features/rules/engine'
 import { useSettings } from '@/lib/settings'
+import { playSfx } from '@/lib/sfx'
 import { cn } from '@/lib/utils'
 
 const STYLE = {
@@ -50,6 +52,14 @@ export function CheckFeedback({
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
   const s = STYLE[result.status]
+  // A chime for a step done; a soft buzz for "not yet" or a safety stop.
+  const sounded = useRef<StepResult | null>(null)
+  useEffect(() => {
+    if (sounded.current === result) return
+    sounded.current = result
+    if (result.status === 'correct') playSfx('success')
+    else if (result.status !== 'uncertain') playSfx('error')
+  }, [result])
   const issue = result.firstIssue
   const hints = issue ? step.offlineHints?.[issue.id] : undefined
   const list = hints ? (hints[locale] ?? hints.en) : []

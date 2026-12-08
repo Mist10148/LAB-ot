@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { HAND_POINTER_ID, PointerBridge } from './pointerBridge'
+import {
+  BENCH_TILT_EVENT,
+  HAND_POINTER_ID,
+  PointerBridge,
+  type BenchTiltDetail,
+} from './pointerBridge'
 
 function setup() {
   const a = document.createElement('div')
@@ -35,17 +40,24 @@ describe('PointerBridge (P8-180)', () => {
     ])
     expect(bridge.pressed).toBe(false)
   })
-  it('a wrist tilt lifts right there; later moves and the release send nothing', () => {
+  it('a wrist tilt tips the held source and keeps it held (P8-202)', () => {
     const { bridge, log } = setup()
+    const tilts: number[] = []
+    const on = (e: Event) => void tilts.push((e as CustomEvent<BenchTiltDetail>).detail.deg)
+    window.addEventListener(BENCH_TILT_EVENT, on)
     bridge.apply([
       { type: 'carry', sourceId: 'bench', at: { x: 10, z: 20 } },
       { type: 'move', at: { x: 160, z: 20 } },
-      { type: 'tilt', deg: 60 },
+      { type: 'tilt', deg: 80 },
       { type: 'move', at: { x: 170, z: 20 } },
       { type: 'release' },
+      { type: 'tilt', deg: 90 }, // nothing held: nothing to tip
     ])
+    window.removeEventListener(BENCH_TILT_EVENT, on)
+    expect(tilts).toEqual([80])
     expect(log.map((l) => l.split('@')[0])).toEqual([
       'a:pointerdown',
+      'a:pointermove',
       'a:pointermove',
       'a:pointerup',
     ])

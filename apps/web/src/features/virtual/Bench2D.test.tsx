@@ -2,11 +2,12 @@ import '@/i18n'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import axe from 'axe-core'
 import { layoutBench } from '@/features/bench/layout'
-import { pourZone } from '@/features/bench/interaction'
+import { COMMIT_MS, HOLD_STILL_MS, pourZone } from '@/features/bench/interaction'
 import { CATALOG } from '@/features/bench/catalog'
 import { Bench2D, frame2D, toView2D } from './Bench2D'
 import { sources, vessel } from './fixtures.test-utils'
 import { useSettings } from '@/lib/settings'
+import { BENCH_TILT_EVENT } from '@/features/bench/input/pointerBridge'
 
 const vessels = [vessel('A', 'A', 'pink_red'), vessel('B', 'B')]
 
@@ -39,6 +40,22 @@ function drag(id: string, path: { x: number; y: number }[], offsetX = 0) {
   const last = path.at(-1)!
   return () =>
     fireEvent.pointerUp(bottle, { pointerId: 1, clientX: last.x + offsetX, clientY: last.y })
+}
+
+/**
+ * Carry a source to `path`, hold still, pull down to tip it past the pour angle, keep it
+ * there for `holdMs`, and let go (P8-198). Needs fake timers (the gesture reads the time).
+ */
+function tipOver(id: string, path: { x: number; y: number }[], holdMs: number, offsetX = 0) {
+  const bottle = screen.getByTestId(`bottle-${id}`)
+  drag(id, path, offsetX)
+  const last = path.at(-1)!
+  act(() => void vi.advanceTimersByTime(HOLD_STILL_MS))
+  fireEvent.pointerMove(bottle, { pointerId: 1, clientX: last.x + offsetX, clientY: last.y + 90 })
+  act(() => void vi.advanceTimersByTime(holdMs))
+  // Any move lets the bench count the time the stream spent in the mouth.
+  fireEvent.pointerMove(bottle, { pointerId: 1, clientX: last.x + offsetX, clientY: last.y + 91 })
+  return () => fireEvent.pointerUp(bottle, { pointerId: 1 })
 }
 
 describe('Bench2D (P8-14, P8-37)', () => {
@@ -153,17 +170,21 @@ describe('Bench2D (P8-14, P8-37)', () => {
     expect(g.style.getPropertyValue('--bench-fade-delay')).toBe('300ms')
   })
 
-  it('pours once the dragged source rests tipped over a cup, not on the way past cup A', () => {
+  it('carrying over the cups pours nothing; tipping it over a cup pours once (P8-198)', () => {
     vi.useFakeTimers()
     const onPour = setup()
     const g = geometry()
-    const release = drag('soap', [g.over('B', -150), g.over('B', -60), g.over('B')])
-    expect(screen.getByTestId('cup-B')).toHaveAttribute('data-target', 'true')
-    expect(screen.queryByTestId('pour-stream')).not.toBeInTheDocument()
-    act(() => void vi.advanceTimersByTime(300))
+    drag('soap', [g.over('A'), g.over('B', -60), g.over('B')])
+    expect(screen.queryByTestId('hand-stream')).not.toBeInTheDocument()
     expect(onPour).not.toHaveBeenCalled()
-    release()
+    fireEvent.pointerUp(screen.getByTestId('bottle-soap'), { pointerId: 1 })
+    expect(onPour).not.toHaveBeenCalled()
+    const release = tipOver('soap', [g.over('B', -60), g.over('B')], COMMIT_MS + 50)
+    expect(screen.getByTestId('cup-B')).toHaveAttribute('data-target', 'true')
+    expect(screen.getByTestId('hand-stream')).toBeInTheDocument()
+    expect(screen.getByTestId('tilt-gauge')).toBeInTheDocument()
     expect(onPour).toHaveBeenCalledWith('soap', 'B', 'tilt')
+    release()
     expect(onPour).toHaveBeenCalledTimes(1)
     vi.useRealTimers()
   })
@@ -177,24 +198,44 @@ describe('Bench2D (P8-14, P8-37)', () => {
     expect(screen.queryByTestId('pour-stream')).not.toBeInTheDocument()
   })
 
-  it('pours a near miss when let go, and nothing when let go far away', () => {
+  it('a wrist tilt from Hand mode tips the held source and pours (P8-202)', () => {
+    vi.useFakeTimers()
     const onPour = setup()
     const g = geometry()
-    drag('vinegar', [g.over('A', -(g.zone + 5))])()
-    expect(onPour).toHaveBeenCalledWith('vinegar', 'A', 'drag')
-    onPour.mockClear()
-    drag('vinegar', [g.over('A', -260)])()
+    drag('soap', [g.over('B', -60), g.over('B')])
+    const wrist = (deg: number) =>
+      act(() => void window.dispatchEvent(new CustomEvent(BENCH_TILT_EVENT, { detail: { deg } })))
+    wrist(90)
+    expect(screen.getByRole('meter', { name: 'Tilt' })).toHaveAttribute('aria-valuenow', '90')
+    act(() => void vi.advanceTimersByTime(COMMIT_MS + 50))
+    wrist(91)
+    expect(onPour).toHaveBeenCalledWith('soap', 'B', 'tilt')
+    fireEvent.pointerUp(screen.getByTestId('bottle-soap'), { pointerId: 1 })
+    expect(onPour).toHaveBeenCalledTimes(1)
+    vi.useRealTimers()
+  })
+
+  it('a stream over the tray leaves a puddle and pours nothing (P8-199)', () => {
+    vi.useFakeTimers()
+    const onPour = setup()
+    const g = geometry()
+    expect(screen.queryAllByTestId('puddle')).toHaveLength(0)
+    tipOver('vinegar', [g.over('A', -260)], 1000)()
     expect(onPour).not.toHaveBeenCalled()
+    expect(screen.getAllByTestId('puddle')).toHaveLength(1)
+    vi.useRealTimers()
   })
 
   it('follows the finger when the drawing is letterboxed in a wide box (B-107)', () => {
+    vi.useFakeTimers()
     const onPour = setup()
     // A 720×240 box shows the 360×240 drawing at scale 1, centred: 180 px bands each side.
     screen.getByTestId('bench-2d').getBoundingClientRect = () =>
       ({ left: 0, top: 0, width: 720, height: 240, right: 720, bottom: 240 }) as DOMRect
     const g = geometry()
-    drag('soap', [g.over('B', -80), g.over('B')], 180)()
-    expect(onPour).toHaveBeenCalledWith('soap', 'B', 'drag')
+    tipOver('soap', [g.over('B', -80), g.over('B')], COMMIT_MS + 50, 180)()
+    expect(onPour).toHaveBeenCalledWith('soap', 'B', 'tilt')
+    vi.useRealTimers()
   })
 
   it('pours by tapping a source and then a cup', () => {

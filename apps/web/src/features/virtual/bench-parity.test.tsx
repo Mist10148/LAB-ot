@@ -7,15 +7,20 @@
 import '@/i18n'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { Matrix4, PerspectiveCamera, Raycaster, Vector2, Vector3 } from 'three'
-import { CATALOG, itemHeight } from '@/features/bench/catalog'
-import { PourDrag, type PourVia } from '@/features/bench/interaction'
+import { CATALOG } from '@/features/bench/catalog'
+import {
+  COMMIT_MS,
+  HOLD_STILL_MS,
+  PourDrag,
+  resolvePourTarget,
+  TiltGesture,
+  type PourVia,
+} from '@/features/bench/interaction'
 import { layoutBench } from '@/features/bench/layout'
-import { retainedMl } from '@/features/bench/motion'
 import { rimY } from '@/features/bench/profile'
-import { tip, totalMl, type BenchContents } from '@/features/rules/reactions'
 import { Bench2D, frame2D, toView2D } from './Bench2D'
 import { sources, vessel } from './fixtures.test-utils'
-import { rayToTray } from './scene3d'
+import { rayToTray, steerLiftMm } from './scene3d'
 import { MM } from './three/geometry'
 import { fitView } from './VirtualBench'
 
@@ -24,11 +29,16 @@ const layout = layoutBench(vessels, sources)
 const at = (id: string) => layout.items.find((i) => i.id === id)!
 type Call = [string, string, PourVia]
 
-/** The scripted lesson: drag soap over C and hold, release; drag vinegar to just short of A. */
+/**
+ * The scripted lesson (P8-198): carry soap over C, hold still, pull down to tip it and keep
+ * pouring; carry vinegar to the tray left of A and tip it there (a miss: nothing poured).
+ */
 const SCRIPT = [
-  { source: 'soap', path: [-200, -90, -20, 0], over: 'C', hold: true },
-  { source: 'vinegar', path: [-260, -110, -58], over: 'A', hold: false },
+  { source: 'soap', path: [-200, -90, -20, 0], over: 'C' },
+  { source: 'vinegar', path: [-260, -230, -200], over: 'A' },
 ]
+/** Pixels pulled down after the rest: well past the pour angle. */
+const PULL_PX = 90
 
 function run2D(): Call[] {
   vi.useFakeTimers()
@@ -46,11 +56,15 @@ function run2D(): Call[] {
     const el = screen.getByTestId(`bottle-${step.source}`)
     const home = toView2D(f, at(step.source).x, 40, at(step.source).z)
     fireEvent.pointerDown(el, { pointerId: 1, clientX: home.x, clientY: home.y })
+    let p = home
     for (const dx of step.path) {
-      const p = toView2D(f, at(step.over).x + dx, 120, at(step.over).z)
+      p = toView2D(f, at(step.over).x + dx, 120, at(step.over).z)
       fireEvent.pointerMove(el, { pointerId: 1, clientX: p.x, clientY: p.y })
     }
-    if (step.hold) act(() => void vi.advanceTimersByTime(400))
+    act(() => void vi.advanceTimersByTime(HOLD_STILL_MS))
+    fireEvent.pointerMove(el, { pointerId: 1, clientX: p.x, clientY: p.y + PULL_PX })
+    act(() => void vi.advanceTimersByTime(COMMIT_MS + 50))
+    fireEvent.pointerMove(el, { pointerId: 1, clientX: p.x, clientY: p.y + PULL_PX + 1 })
     fireEvent.pointerUp(el, { pointerId: 1 })
   }
   fireEvent.click(screen.getByRole('radio', { name: /Soap/ }))
@@ -80,22 +94,31 @@ function run3D(): Call[] {
   const drag = new PourDrag(
     () => targets,
     pour,
-    (id) => itemHeight(CATALOG[sources.find((s) => s.id === id)!.item!]),
+    (id) => CATALOG[sources.find((s) => s.id === id)!.item!],
   )
-  const lift = Math.max(...targets.map((t) => rimY(t.spec))) + 30
+  const lift = steerLiftMm(targets.map((t) => rimY(t.spec)))
   const ray = new Raycaster()
+  // As BenchScene: a finger's screen pixels drive the same TiltGesture (800×500 canvas).
+  const px = (ndc: Vector3) => ({ x: (ndc.x + 1) * 400, y: (1 - ndc.y) * 250 })
+  const gesture = new TiltGesture()
   for (const step of SCRIPT) {
     drag.begin(step.source, { x: at(step.source).x, z: at(step.source).z })
-    for (const dx of step.path) {
+    let finger = { x: 0, y: 0 }
+    for (const [i, dx] of step.path.entries()) {
       // A finger at the screen point above that tray position.
       const ndc = new Vector3((at(step.over).x + dx) * MM, lift * MM, at(step.over).z * MM).project(
         cam,
       )
+      finger = px(ndc)
+      if (i === 0) gesture.start(finger.x, finger.y, Date.now())
+      const tilt = gesture.point(finger.x, finger.y, Date.now(), drag.tilt)
       ray.setFromCamera(new Vector2(ndc.x, ndc.y), cam)
-      const p = rayToTray(ray.ray, tray, lift, layout)!
-      drag.move(p)
+      if (tilt === null) drag.move(rayToTray(ray.ray, tray, lift, layout)!)
     }
-    if (step.hold) vi.advanceTimersByTime(400)
+    vi.advanceTimersByTime(HOLD_STILL_MS)
+    drag.setTilt(gesture.point(finger.x, finger.y + PULL_PX, Date.now(), drag.tilt)!)
+    vi.advanceTimersByTime(COMMIT_MS + 50)
+    drag.tick()
     drag.end()
   }
   // Tap: choose soap, tap cup B (BenchScene: bench.pour(id, undefined, 'tap')); button.
@@ -107,12 +130,11 @@ function run3D(): Call[] {
 }
 
 describe('2D and 3D send the same engine calls (P8-29)', () => {
-  it('for drags, holds, near misses, taps and buttons', () => {
+  it('for tipping by hand, misses, taps and buttons', () => {
     const two = run2D()
     const three = run3D()
     expect(two).toEqual([
       ['soap', 'C', 'tilt'],
-      ['vinegar', 'A', 'drag'],
       ['soap', 'B', 'tap'],
       ['soap', 'C', 'button'],
     ])
@@ -121,17 +143,17 @@ describe('2D and 3D send the same engine calls (P8-29)', () => {
 })
 
 /**
- * Knocks (Job D): a fast drag of the vinegar across cups A and B tips them, a slower one
- * over C only wobbles it. 2D through its DOM, 3D through rays and the shared PourDrag.
+ * Carrying (P8-197): a drag never knocks anything, however fast. The vinegar is swept
+ * across cups A and B quickly and the soap slowly over C, in both benches; no vessel is
+ * knocked and nothing is poured (nobody tipped the source).
  */
 type Knocked = [string, string, string]
-type Tip = [string, { x: number; z: number }]
-const KNOCKS = [
+const CARRIES = [
   { source: 'vinegar', over: 'A', path: [-160, -100, -40, 20, 80, 140, 200], ms: 10 },
-  { source: 'soap', over: 'C', path: [-70, -62, -54, -46, -38, -30, -22], ms: 10 },
+  { source: 'soap', over: 'C', path: [-70, -62, -54, -46, -38, -30, -22], ms: 60 },
 ]
 
-function knock2D(tips: Tip[] = []): Knocked[] {
+function carry2D(): Knocked[] {
   vi.useFakeTimers()
   const calls: Knocked[] = []
   render(
@@ -139,15 +161,12 @@ function knock2D(tips: Tip[] = []): Knocked[] {
       vessels={vessels}
       sources={sources}
       onPour={(s, v, via) => void calls.push(['pour', `${s}>${v}`, via])}
-      onKnock={(v, kind, dir) => {
-        calls.push(['knock', v, kind])
-        if (kind === 'tip') tips.push([v, dir])
-      }}
+      onKnock={(v, kind) => void calls.push(['knock', v, kind])}
       stepId="s1"
     />,
   )
   const f = frame2D(layout)
-  for (const step of KNOCKS) {
+  for (const step of CARRIES) {
     const el = screen.getByTestId(`bottle-${step.source}`)
     const home = toView2D(f, at(step.source).x, 40, at(step.source).z)
     fireEvent.pointerDown(el, { pointerId: 1, clientX: home.x, clientY: home.y })
@@ -163,7 +182,7 @@ function knock2D(tips: Tip[] = []): Knocked[] {
   return calls
 }
 
-function knock3D(tips: Tip[] = []): Knocked[] {
+function carry3D(): Knocked[] {
   vi.useFakeTimers()
   const calls: Knocked[] = []
   const view = fitView(layout, 1.6)
@@ -180,28 +199,19 @@ function knock3D(tips: Tip[] = []): Knocked[] {
   const drag = new PourDrag(
     () => targets,
     (s, v, via) => void calls.push(['pour', `${s}>${v}`, via]),
-    (id) => itemHeight(CATALOG[sources.find((s) => s.id === id)!.item!]),
+    (id) => CATALOG[sources.find((s) => s.id === id)!.item!],
   )
-  // As BenchScene sets it up.
-  drag.knocks = {
-    standing: () => vessels.map((v) => ({ ...at(v.id), r: CATALOG[v.item].footprint })),
-    radius: (id) => CATALOG[sources.find((s) => s.id === id)!.item!].footprint,
-    onKnock: (v, kind, dir) => {
-      calls.push(['knock', v, kind])
-      if (kind === 'tip') tips.push([v, dir])
-    },
-  }
-  const lift = Math.max(...targets.map((t) => rimY(t.spec))) + 30
+  const lift = steerLiftMm(targets.map((t) => rimY(t.spec)))
   const ray = new Raycaster()
-  for (const step of KNOCKS) {
-    drag.begin(step.source, { x: at(step.source).x, z: at(step.source).z })
+  for (const step of CARRIES) {
+    drag.begin(step.source, { x: at(step.source).x, z: at(step.source).z }, Date.now())
     for (const dx of step.path) {
       vi.advanceTimersByTime(step.ms)
       const ndc = new Vector3((at(step.over).x + dx) * MM, lift * MM, at(step.over).z * MM).project(
         cam,
       )
       ray.setFromCamera(new Vector2(ndc.x, ndc.y), cam)
-      drag.move(rayToTray(ray.ray, new Matrix4(), lift, layout)!)
+      drag.move(rayToTray(ray.ray, new Matrix4(), lift, layout)!, Date.now())
     }
     drag.end()
     vi.advanceTimersByTime(1000)
@@ -210,57 +220,41 @@ function knock3D(tips: Tip[] = []): Knocked[] {
   return calls
 }
 
-describe('2D and 3D knock the same items over (Job D)', () => {
-  it('a fast drag tips, a slower one wobbles, in both benches', () => {
-    const two = knock2D()
-    const three = knock3D()
-    const knocks = two.filter((c) => c[0] === 'knock')
-    expect(knocks).toContainEqual(['knock', 'A', 'tip'])
-    expect(knocks).toContainEqual(['knock', 'B', 'tip'])
-    expect(knocks).toContainEqual(['knock', 'C', 'wobble'])
-    expect(three).toEqual(two)
+describe('a carry knocks nothing, in 2D and 3D alike (P8-197)', () => {
+  it('neither a fast nor a slow carry over the cups knocks or pours', () => {
+    expect(carry2D()).toEqual([])
+    expect(carry3D()).toEqual([])
   })
 })
 
-/**
- * The rules engine's outcome (P8-60): the same scripted drag on the simple (Quirky)
- * backend tips the same vessels and spills the same amounts in 2D and 3D. Real physics
- * may differ in exact poses, never in what the rules engine is asked.
- */
-describe('2D and 3D give the rules engine the same outcome (P8-60)', () => {
-  const start: BenchContents = {
-    A: { contents: { water: 60 }, state: 'water' },
-    B: { contents: { water: 40 }, state: 'water' },
-    C: { contents: { water: 20 }, state: 'water' },
-  }
-  /** Applies each tip as the lesson player does (`tipVessel` → `tip`). */
-  function outcome(tips: Tip[]) {
-    let c = start
-    for (const [id, dir] of tips) {
-      const out = tip(c, id, dir, (ml) => retainedMl('cup', ml))
-      if (out) c = out.contents
+describe('pointing at a cup pours into it (B-193)', () => {
+  it('a finger on a cup mouth on screen aims the held mouth over that cup', () => {
+    const view = fitView(layout, 1.6)
+    const cam = new PerspectiveCamera(32, 1.6, 0.01, 20)
+    cam.position.set(...view.position)
+    cam.lookAt(...view.target)
+    cam.updateMatrixWorld()
+    const targets = vessels.map((v) => ({
+      id: v.id,
+      x: at(v.id).x,
+      z: at(v.id).z,
+      spec: CATALOG[v.item],
+    }))
+    const lift = steerLiftMm(targets.map((t) => rimY(t.spec)))
+    const ray = new Raycaster()
+    for (const t of targets) {
+      const drag = new PourDrag(
+        () => targets,
+        () => true,
+        () => CATALOG.bottle,
+      )
+      drag.begin('soap', { x: at('soap').x, z: at('soap').z })
+      // The point the student sees: the middle of the cup's mouth.
+      const ndc = new Vector3(t.x * MM, rimY(t.spec) * MM, t.z * MM).project(cam)
+      ray.setFromCamera(new Vector2(ndc.x, ndc.y), cam)
+      drag.move(rayToTray(ray.ray, new Matrix4(), lift, layout)!)
+      drag.setTilt(100)
+      expect(resolvePourTarget(drag.spoutPoint(), 100, targets)?.id).toBe(t.id)
     }
-    return Object.fromEntries(
-      Object.entries(c).map(([id, v]) => [
-        id,
-        v.tipped ? { tipped: true, spilledMl: v.tipped.spilledMl, left: totalMl(v) } : null,
-      ]),
-    )
-  }
-
-  it('the same vessels tip and the same liquid spills', () => {
-    const two: Tip[] = []
-    const three: Tip[] = []
-    knock2D(two)
-    knock3D(three)
-    const o2 = outcome(two)
-    expect(o2).toEqual({
-      A: { tipped: true, spilledMl: 60, left: 0 },
-      B: { tipped: true, spilledMl: 40, left: 0 },
-      // The fast drag runs on past B and stops over C: that is a pour into C, not a hit
-      // (B-172), so C stays up in both benches.
-      C: null,
-    })
-    expect(outcome(three)).toEqual(o2)
   })
 })

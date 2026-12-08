@@ -1,9 +1,9 @@
 /**
  * Hand mode drives the bench through the same pointer path as Touch & mouse (P8-180): a
- * pinch is a press where the hand cursor is, moving the hand drags, letting go lifts, a
- * fist or a lost hand cancels, and a wrist tilt lifts right there (so a bottle over a cup
- * pours into it, as a near miss does on touch). The benches cannot tell the difference,
- * so pouring, knocking, standing up, scoring and Shared AR rules stay the same.
+ * pinch is a press where the hand cursor is, moving the hand drags, letting go lifts, and
+ * a fist or a lost hand cancels. The wrist's tilt goes out as a `BENCH_TILT_EVENT` (the
+ * pointer has no tilt of its own), which a bench treats as the wheel or a pulled finger:
+ * it tips the held source (P8-202). Pouring, scoring and Shared AR rules stay the same.
  *
  * Events go to the element under the cursor at the press and then to that same element,
  * as pointer capture would send them.
@@ -12,6 +12,10 @@ import type { BenchIntent } from './intents'
 
 /** The mouse's pointer id: always an active pointer, so benches may capture it. */
 export const HAND_POINTER_ID = 1
+
+/** Sent on `window` with `{ deg }`: tip the held source to `deg` from upright. */
+export const BENCH_TILT_EVENT = 'sinag:bench-tilt'
+export type BenchTiltDetail = { deg: number }
 
 export class PointerBridge {
   private down: Element | null = null
@@ -40,6 +44,11 @@ export class PointerBridge {
           if (this.down) this.send('pointermove', this.last)
           break
         case 'tilt':
+          if (this.down)
+            window.dispatchEvent(
+              new CustomEvent<BenchTiltDetail>(BENCH_TILT_EVENT, { detail: { deg: i.deg } }),
+            )
+          break
         case 'release':
           if (this.down) this.send('pointerup', this.last)
           this.down = null

@@ -107,7 +107,7 @@ export default defineConfig({
       },
       workbox: {
         // Precache the app shell; large model/runtime files are cached on first use.
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,json,glb}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,json,glb,mp3}'],
         // Skip model/runtime binaries and the WebXR desktop-emulator room assets.
         globIgnores: [
           '**/ort/**',

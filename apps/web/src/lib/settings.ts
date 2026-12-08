@@ -84,6 +84,8 @@ interface SettingsState {
   /** Talk to LAB-ot and read aloud on this device (solo mode). A teacher's assignment
    *  still decides talking when a class is joined (`voiceAllowed`). */
   voice: boolean
+  /** Short bench and lesson sounds (pouring, splashes, a step done). */
+  sounds: boolean
   privacyAccepted: boolean
   theme: ThemePref
   graphics: GraphicsSettings
@@ -110,6 +112,7 @@ export const useSettings = create<SettingsState>()(
       teacherSupervision: true,
       hintLevel: 'balanced',
       voice: true,
+      sounds: true,
       privacyAccepted: false,
       theme: 'system',
       graphics: DEFAULT_GRAPHICS,

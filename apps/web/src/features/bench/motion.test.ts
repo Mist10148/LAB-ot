@@ -1,83 +1,17 @@
 import { CATALOG } from './catalog'
 import {
-  contacts,
   FALL_MS,
   isMoving,
-  KNOCK_COOLDOWN_MS,
-  knockKind,
-  knocksAt,
   landOnTray,
   lyingSpot,
   poseAt,
   retainedMl,
   retainedShare,
-  SpeedTracker,
-  TIP_MM_S,
   TIPPED_DEG,
-  WOBBLE_MM_S,
   WOBBLE_MS,
   wobbleAngle,
 } from './motion'
 import { leanLift, lowestPoint, restTilt } from './restPose'
-
-describe('knock thresholds (Job D)', () => {
-  it('does nothing below the wobble speed, wobbles between, tips at the tip speed', () => {
-    expect(knockKind(0)).toBe('none')
-    expect(knockKind(WOBBLE_MM_S - 1)).toBe('none')
-    expect(knockKind(WOBBLE_MM_S)).toBe('wobble')
-    expect(knockKind(TIP_MM_S - 1)).toBe('wobble')
-    expect(knockKind(TIP_MM_S)).toBe('tip')
-    expect(knockKind(Number.NaN)).toBe('none')
-  })
-
-  it('measures speed and heading from recent drag samples only', () => {
-    const s = new SpeedTracker(90)
-    s.add(0, 0, 0)
-    s.add(50, 0, 50) // 1000 mm/s to the right
-    expect(s.velocity().speed).toBeCloseTo(1000)
-    expect(s.velocity().dir).toEqual({ x: 1, z: 0 })
-    // A pause: the old fast samples drop out of the window.
-    s.add(50, 0, 400)
-    s.add(51, 0, 450)
-    expect(s.velocity().speed).toBeLessThan(WOBBLE_MM_S)
-  })
-
-  it('has no speed without two samples at different times', () => {
-    const s = new SpeedTracker()
-    expect(s.velocity().speed).toBe(0)
-    s.add(10, 10, 5)
-    expect(s.velocity().speed).toBe(0)
-  })
-
-  it('only hits items the held footprint touches', () => {
-    const standing = [
-      { id: 'A', x: 0, z: 0, r: 40 },
-      { id: 'B', x: 200, z: 0, r: 40 },
-    ]
-    expect(contacts({ x: 50, z: 0, r: 20 }, standing)).toEqual(['A'])
-    expect(contacts({ x: 100, z: 0, r: 20 }, standing)).toEqual([])
-  })
-
-  it('tips the hit item the way the dragged item was moving, once per cool-down', () => {
-    const last = new Map<string, number>()
-    const standing = [{ id: 'A', x: 0, z: 0, r: 40 }]
-    const fast = { speed: TIP_MM_S + 100, dir: { x: 0, z: -1 } }
-    expect(knocksAt({ x: 10, z: 10, r: 20 }, fast, standing, 1000, last)).toEqual([
-      { id: 'A', kind: 'tip', dir: { x: 0, z: -1 } },
-    ])
-    expect(knocksAt({ x: 10, z: 10, r: 20 }, fast, standing, 1100, last)).toEqual([])
-    expect(
-      knocksAt({ x: 10, z: 10, r: 20 }, fast, standing, 1000 + KNOCK_COOLDOWN_MS, last),
-    ).toHaveLength(1)
-  })
-
-  it('a slow drag over a cup (pouring) never knocks it', () => {
-    const slow = { speed: 120, dir: { x: 1, z: 0 } }
-    expect(
-      knocksAt({ x: 0, z: 0, r: 30 }, slow, [{ id: 'A', x: 0, z: 0, r: 48 }], 0, new Map()),
-    ).toEqual([])
-  })
-})
 
 describe('spill volume (Job D)', () => {
   it('a cup or beaker on its side keeps nothing', () => {

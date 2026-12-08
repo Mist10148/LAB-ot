@@ -18,7 +18,8 @@ import {
   type Object3D,
 } from 'three'
 import { XREstimatedLight } from 'three/examples/jsm/webxr/XREstimatedLight.js'
-import { MM } from './geometry'
+import { MM, MODEL_TRAY, trayModelFits } from './geometry'
+import { modelFile, useBenchModel } from './items3d'
 
 /** The light direction shared with the 2D bench: key from the upper left, in front. */
 export const KEY_LIGHT = { azimuthDeg: -35, elevationDeg: 50 }
@@ -230,8 +231,31 @@ function roundedRect(w: number, d: number, r: number) {
  * A lab tray: a slightly rough, warm-white plastic slab with a rounded, bevelled edge,
  * sitting just below y = 0 so items stand on its top face.
  */
-export function Tray({ width, depth, dark }: { width: number; depth: number; dark: boolean }) {
+export function Tray({
+  width,
+  depth,
+  dark,
+  segments = 16,
+}: {
+  width: number
+  depth: number
+  dark: boolean
+  /** Detail level: above Low, the moulded tray model where it fits the layout (P8-203). */
+  segments?: number
+}) {
   const shape = useMemo(() => roundedRect(width * MM, depth * MM, 0.03), [width, depth])
+  const model = useBenchModel(trayModelFits(width, depth) ? modelFile('tray', segments) : null)
+  const color = dark ? '#ded6cc' : '#f4ece2'
+  if (model)
+    return (
+      <mesh
+        geometry={model}
+        scale={[width / MODEL_TRAY.width, 1, depth / MODEL_TRAY.depth]}
+        renderOrder={0}
+      >
+        <meshStandardMaterial color={color} roughness={0.72} metalness={0} />
+      </mesh>
+    )
   return (
     // The slab is 12 mm thick plus a 4 mm bevel: its top face sits half a millimetre
     // below y = 0, so item bases never z-fight with it.
@@ -249,7 +273,7 @@ export function Tray({ width, depth, dark }: { width: number; depth: number; dar
           },
         ]}
       />
-      <meshStandardMaterial color={dark ? '#ded6cc' : '#f4ece2'} roughness={0.72} metalness={0} />
+      <meshStandardMaterial color={color} roughness={0.72} metalness={0} />
     </mesh>
   )
 }

@@ -2,8 +2,8 @@
  * Wobbles and tipping (Job D): the **simple** physics backend, shown to students as
  * **Quirky** physics (P8-50). It needs no engine: a standing item hit by a dragged one
  * *wobbles* (a damped sway), a harder hit *tips it over* (an eased fall onto its side),
- * and an item let go off the tray *drops back* onto it. Knocks come from the drag's speed
- * (≥ 500 mm/s wobbles, ≥ 1500 mm/s tips).
+ * and an item let go off the tray *drops back* onto it. A drag never knocks anything
+ * (P8-197): carrying a source over the cups is always safe.
  *
  * Capable devices can run **Realistic** physics instead: a real rigid-body engine (Rapier
  * in 3D, planck.js in 2D, `physics/`), loaded lazily in its own chunk. A rigid-body engine
@@ -24,12 +24,6 @@ import { shellOf } from './physics/model.ts'
 import { leanLift } from './restPose.ts'
 import { keptWhenTipped } from './tilt.ts'
 
-/** Below this hit speed nothing happens (mm/s on the tray). */
-export const WOBBLE_MM_S = 500
-/** At or above this hit speed the item tips over instead of wobbling. */
-export const TIP_MM_S = 1500
-/** An item just knocked ignores further hits for this long. */
-export const KNOCK_COOLDOWN_MS = 700
 /** How long a wobble sways, and how far at most. */
 export const WOBBLE_MS = 900
 export const WOBBLE_MAX_DEG = 9
@@ -46,77 +40,10 @@ export interface Dir {
   z: number
 }
 
-/** What a hit at this speed does. */
-export function knockKind(speedMmS: number): Knock {
-  if (!(speedMmS >= WOBBLE_MM_S)) return 'none'
-  return speedMmS >= TIP_MM_S ? 'tip' : 'wobble'
-}
-
 /** A unit direction, or `fallback` when the vector is too short to have one. */
 export function unit(v: Dir, fallback: Dir = { x: 1, z: 0 }): Dir {
   const len = Math.hypot(v.x, v.z)
   return len > 1e-6 ? { x: v.x / len, z: v.z / len } : fallback
-}
-
-/**
- * Speed and heading of a dragged item from its recent positions. Keeps about the last
- * `windowMs` of samples, so a pause resets the speed and a flick shows up at once.
- */
-export class SpeedTracker {
-  private samples: { x: number; z: number; t: number }[] = []
-  constructor(private windowMs = 90) {}
-
-  reset() {
-    this.samples = []
-  }
-
-  add(x: number, z: number, t: number) {
-    this.samples.push({ x, z, t })
-    while (this.samples.length > 2 && t - this.samples[0].t > this.windowMs) this.samples.shift()
-  }
-
-  /** mm/s and unit heading; zero speed without two samples at different times. */
-  velocity(): { speed: number; dir: Dir } {
-    const a = this.samples[0]
-    const b = this.samples[this.samples.length - 1]
-    if (!a || !b || b.t <= a.t) return { speed: 0, dir: { x: 1, z: 0 } }
-    const dx = b.x - a.x
-    const dz = b.z - a.z
-    return { speed: (Math.hypot(dx, dz) / (b.t - a.t)) * 1000, dir: unit({ x: dx, z: dz }) }
-  }
-}
-
-/** Standing items the held item's footprint touches. */
-export function contacts(
-  held: { x: number; z: number; r: number },
-  standing: readonly Footprint[],
-): string[] {
-  return standing
-    .filter((s) => Math.hypot(s.x - held.x, s.z - held.z) < s.r + held.r)
-    .map((s) => s.id)
-}
-
-/**
- * Decides what a drag sample does to the standing items it touches. `last` holds when
- * each item was last knocked (for the cool-down) and is updated.
- */
-export function knocksAt(
-  held: { x: number; z: number; r: number },
-  velocity: { speed: number; dir: Dir },
-  standing: readonly Footprint[],
-  now: number,
-  last: Map<string, number>,
-): { id: string; kind: Exclude<Knock, 'none'>; dir: Dir }[] {
-  const kind = knockKind(velocity.speed)
-  if (kind === 'none') return []
-  const out: { id: string; kind: Exclude<Knock, 'none'>; dir: Dir }[] = []
-  for (const id of contacts(held, standing)) {
-    const at = last.get(id)
-    if (at !== undefined && now - at < KNOCK_COOLDOWN_MS) continue
-    last.set(id, now)
-    out.push({ id, kind, dir: velocity.dir })
-  }
-  return out
 }
 
 // ---------------------------------------------------------------- spills

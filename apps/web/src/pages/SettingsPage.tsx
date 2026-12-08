@@ -261,6 +261,18 @@ export function SettingsPage() {
                 <span className="block text-xs text-ink-soft">{t('settings.voiceHint')}</span>
               </span>
             </label>
+            <label className="flex items-start gap-3 rounded-2xl bg-surface-2 p-3">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-6 shrink-0 accent-brand-700"
+                checked={s.sounds}
+                onChange={(e) => s.update({ sounds: e.target.checked })}
+              />
+              <span>
+                <span className="block font-semibold">{t('settings.sounds')}</span>
+                <span className="block text-xs text-ink-soft">{t('settings.soundsHint')}</span>
+              </span>
+            </label>
             <Field label={t('settings.hintLevel')} group>
               <Segmented
                 options={HINTS.map((h) => ({ value: h, label: t(`settings.hint_${h}`) }))}

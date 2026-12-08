@@ -6,22 +6,15 @@
  * one `requestPour` call. No React, no three.js.
  */
 import { POUR_TILT_DEG, tiltFor } from '@/lib/gestures'
-import type { ItemSpec } from './catalog'
+import { itemHeight, type ItemSpec } from './catalog'
 import { mouthRadius, rimY } from './profile'
-import type { Footprint } from './footprints'
-import { knocksAt, SpeedTracker, type Dir, type Knock } from './motion'
+import type { Dir, Knock } from './motion'
 
 /** How a pour was made (for the lesson's event log and the parity test). */
 export type PourVia = 'drag' | 'tilt' | 'tap' | 'button'
 
 /** A near miss closer than this (mm) beyond the rim still pours: a gentle snap. */
 export const SNAP_MM = 8
-/**
- * How long a tipped spout must stay over the same mouth before it pours, ms. Real
- * pouring takes a moment, and it stops a source dragged past cup A to cup B from
- * pouring into A on the way.
- */
-export const DWELL_MS = 250
 /** The pour zone reaches this far above the rim, mm. */
 export const ZONE_HEIGHT_MM = 120
 
@@ -80,8 +73,19 @@ export function resolvePourTarget(
     : null
 }
 
+/**
+ * Height (mm) of a held item's middle so its lowest corner, leaning `tiltDeg`, sits
+ * `CARRY_CLEAR_MM` over a rim at `rimMm`. Hand pours and tap pours both hang it here (B-194).
+ */
+export function heldMiddleY(spec: ItemSpec, tiltDeg: number, rimMm: number) {
+  const a = (tiltDeg * Math.PI) / 180
+  const mid = itemHeight(spec) / 2
+  const r = Math.max(...spec.outer.map((p) => p[0]))
+  return rimMm + CARRY_CLEAR_MM + mid * Math.abs(Math.cos(a)) + r * Math.sin(a)
+}
+
 /** The most a held item leans, right over a target's mouth (degrees). */
-export const MAX_TILT_DEG = 110
+export const MAX_TILT_DEG = 120
 
 /**
  * How far from a target the held spout starts to lean: chosen so it reaches the pour
@@ -122,20 +126,22 @@ export { separate, type Footprint } from './footprints'
 
 // ---------------------------------------------------------------- the pour path
 
-/** The single way a bench pours (BENCH-ART §1): every bench calls this. */
-export type RequestPour = (sourceId: string, vesselId: string, via: PourVia) => void
+/**
+ * The single way a bench pours (BENCH-ART §1): every bench calls this. `false` means the
+ * engine refused it (full, tipped, the wrong vessel).
+ */
+export type RequestPour = (sourceId: string, vesselId: string, via: PourVia) => boolean | void
 
 /** A dragged item hit a standing one fast enough to move it (Job D). */
 export type RequestKnock = (itemId: string, kind: Exclude<Knock, 'none'>, dir: Dir) => void
 
-/** What a drag needs to knock things over: who stands where, and the held item's size. */
-export interface KnockSetup {
-  /** Standing items that can be knocked (not the held one, not tipped ones). */
-  standing: () => readonly Footprint[]
-  /** Footprint radius of a held source, mm. */
-  radius: (sourceId: string) => number
-  onKnock: RequestKnock
-}
+/**
+ * How long the stream must stay in one mouth before the engine is asked, ms (P8-197). A
+ * stream swept across a cup on its way to another does not pour into it.
+ */
+export const COMMIT_MS = 350
+/** The carried source's lowest point stays this far above the highest rim, mm. */
+export const CARRY_CLEAR_MM = 8
 
 /** Where a held item is drawn: its base centre (mm), lean and lean direction. */
 export interface HeldPose {
@@ -147,191 +153,269 @@ export interface HeldPose {
 }
 
 /**
- * A held source being dragged over the tray. Both benches feed it the point the user
- * steers (the item's spout, mm on the tray); it decides the lean, the target and when
- * the pour happens:
- * - the item leans towards the nearest target as its spout comes near, and reaches the
- *   pour angle just as the spout enters that target's pour zone; once the spout has
- *   stayed there for `DWELL_MS`, it stages that target once;
- * - on release, a spout still leaning towards a target that has not poured yet pours if
- *   it is within the snap distance of the zone (a near miss still counts). Staged
- *   targets are submitted only on release, so a cancelled gesture has no pour.
+ * A held source carried over the tray and tipped by the student (P8-197, BENCH-ART §9).
+ * Both benches feed it the point the user steers (the item's mouth, mm on the tray) and
+ * the tilt the user asks for; nearness to a cup never tips it:
+ * - it is carried high enough that nothing it holds passes through a cup;
+ * - past `POUR_TILT_DEG` a stream leaves the mouth. Once the stream has stayed in one
+ *   mouth for `COMMIT_MS`, that vessel is poured into once (the engine decides the amount);
+ *   a refusal stops the stream into that mouth;
+ * - a stream that falls on the tray instead is reported to `onMiss` when it stops, for a
+ *   puddle the engine describes (nothing is poured or recorded);
+ * - letting go or cancelling never pours: what was poured during the gesture stands.
+ * Time comes from the callers (`now`), so tests run without timers.
  */
 export class PourDrag {
   source: string | null = null
-  /** The steered spout point, mm. */
+  /** The steered mouth point, mm. */
   at: { x: number; z: number } = { x: 0, z: 0 }
+  /** Degrees from upright, as the user tipped it. */
   tilt = 0
   dir = { x: 1, z: 0 }
+  /** The mouth the stream falls into (null: no stream, or it misses every mouth). */
   target: string | null = null
-  private poured = new Set<string>()
-  private pending: string[] = []
+  private committed = new Set<string>()
+  private refused = new Set<string>()
+  private inMouth = 0
+  private missMs = 0
+  private missAt = { x: 0, z: 0 }
+  private last = 0
 
-  private dwell: { target: string; timer: ReturnType<typeof setTimeout> | null } | null = null
-  private speed = new SpeedTracker()
-  private lastKnock = new Map<string, number>()
-  /** Set by a bench to let fast drags wobble and tip standing items (Job D). */
-  knocks?: KnockSetup
+  /** Called when the engine was asked mid-gesture, so a bench can redraw. */
+  onChange?: () => void
+  /** A stream that fell on the tray for `ms` stopped (tilted back, reached a mouth, let go). */
+  onMiss?: (sourceId: string, ms: number, at: { x: number; z: number }) => void
 
   constructor(
     private targets: () => readonly Target[],
     private request: RequestPour,
-    /** Height of a source item's spout above its base when upright, mm. */
-    private itemHeight: (sourceId: string) => number,
-    /** How long the spout must stay over a mouth before it pours (0: at once). */
-    private dwellMs = DWELL_MS,
+    /** The held source's catalog item. */
+    private specOf: (sourceId: string) => ItemSpec,
+    private commitMs = COMMIT_MS,
   ) {}
-
-  private clearDwell() {
-    if (this.dwell?.timer) clearTimeout(this.dwell.timer)
-    this.dwell = null
-  }
-
-  private pourNow(id: string, via: 'tilt' | 'drag') {
-    if (!this.source || this.poured.has(id)) return
-    this.poured.add(id)
-    this.request(this.source, id, via)
-  }
 
   get active() {
     return this.source !== null
   }
 
-  begin(sourceId: string, at: { x: number; z: number }) {
+  /** Liquid leaves the mouth: tipped past the pour angle and not into a mouth that refused. */
+  get streaming() {
+    return (
+      this.source !== null &&
+      this.tilt >= POUR_TILT_DEG &&
+      !(this.target !== null && this.refused.has(this.target))
+    )
+  }
+
+  /** Has the engine been asked to pour into this vessel during this gesture? */
+  poured(vesselId: string) {
+    return this.committed.has(vesselId)
+  }
+
+  begin(sourceId: string, at: { x: number; z: number }, now = Date.now()) {
     this.source = sourceId
     this.at = at
     this.tilt = 0
     this.target = null
-    this.poured = new Set()
-    this.pending = []
-    this.pendingKnock = null
-    this.speed.reset()
+    this.committed = new Set()
+    this.refused = new Set()
+    this.inMouth = 0
+    this.missMs = 0
+    this.last = now
   }
 
-  /** `now` (ms) is for tests; benches use the clock. */
+  /** Carry the mouth to a point on the tray. */
   move(at: { x: number; z: number }, now = Date.now()) {
     if (!this.source) return
+    this.advance(now)
     this.at = at
-    this.knock(now)
-    const lean = leanTowards(at, this.targets())
-    if (lean.target) {
-      const dx = lean.target.x - at.x
-      const dz = lean.target.z - at.z
-      const len = Math.hypot(dx, dz)
-      // Lean away from the hand towards the target; right over it keep the last way.
-      if (len > 1) this.dir = { x: dx / len, z: dz / len }
+    // Aim the lean at the nearest cup while it is still nearly upright; once it pours,
+    // keep the way it leans so it never flips over a mouth.
+    if (this.tilt < 20) {
+      const lean = leanTowards(at, this.targets())
+      if (lean.target) {
+        const dx = lean.target.x - at.x
+        const dz = lean.target.z - at.z
+        const len = Math.hypot(dx, dz)
+        if (len > 1) this.dir = { x: dx / len, z: dz / len }
+      }
     }
-    this.tilt = lean.tilt
-    const hit = resolvePourTarget(this.spoutPoint(), this.tilt, this.targets())
-    this.target = hit?.id ?? null
-    if (!hit || this.poured.has(hit.id)) {
-      if (this.dwell && this.dwell.target !== hit?.id) this.clearDwell()
-      return
-    }
-    if (this.dwellMs <= 0) {
-      this.poured.add(hit.id)
-      this.pending.push(hit.id)
-      return
-    }
-    if (this.dwell?.target === hit.id) return
-    this.clearDwell()
-    const id = hit.id
-    this.dwell = {
-      target: id,
-      timer: setTimeout(() => {
-        // Still tipped over the same mouth: pour.
-        if (this.target === id && !this.poured.has(id)) {
-          this.poured.add(id)
-          this.pending.push(id)
-        }
-        this.dwell = null
-        this.onChange?.()
-      }, this.dwellMs),
-    }
+    this.aim()
   }
 
-  /** A fast pass over a standing item wobbles or tips it (motion.ts decides which). */
-  private knock(now: number) {
-    const k = this.knocks
-    if (!k || !this.source) return
-    this.speed.add(this.at.x, this.at.z, now)
-    const held = { x: this.at.x, z: this.at.z, r: k.radius(this.source) }
-    // A fast hit on the cup the spout is over waits: if the drag goes on past it, it was a
-    // knock; if it stops there to pour (or ends), it was a pour, and nothing tips (B-172).
-    const lean = leanTowards(this.at, this.targets())
-    const aimed =
-      lean.target && lean.distance <= pourZone(lean.target).radius + SNAP_MM ? lean.target.id : null
-    const wait = this.pendingKnock
-    if (wait && wait.id !== aimed) {
-      this.pendingKnock = null
-      k.onKnock(wait.id, wait.kind, wait.dir)
-    }
-    const standing = k.standing().filter((s) => s.id !== this.source)
-    for (const hit of knocksAt(held, this.speed.velocity(), standing, now, this.lastKnock)) {
-      if (hit.id === aimed) this.pendingKnock = hit
-      else k.onKnock(hit.id, hit.kind, hit.dir)
-    }
+  /** Tip it by `deg` from upright (0 to `MAX_TILT_DEG`), as the user asks. */
+  setTilt(deg: number, now = Date.now()) {
+    if (!this.source) return
+    this.advance(now)
+    this.tilt = Math.max(0, Math.min(MAX_TILT_DEG, deg))
+    this.aim()
+    if (!this.streaming) this.flushMiss()
   }
 
-  /** A hit on the aimed cup, held back until the drag shows it was not a pour (B-172). */
-  private pendingKnock: { id: string; kind: Exclude<Knock, 'none'>; dir: Dir } | null = null
+  /** Let time pass while nothing moves (the stream keeps flowing). */
+  tick(now = Date.now()) {
+    if (this.source) this.advance(now)
+  }
 
-  /** Called after a dwell, so a bench can redraw. */
-  onChange?: () => void
-
+  /** Let go: set it down. Nothing more pours. */
   end() {
-    this.clearDwell()
-    this.pendingKnock = null
-    const src = this.source
-    if (src) {
-      for (const id of this.pending) this.request(src, id, 'tilt')
-      const lean = leanTowards(this.at, this.targets())
-      const t = lean.target
-      if (t && !this.poured.has(t.id) && lean.distance <= pourZone(t).radius + SNAP_MM)
-        this.pourNow(t.id, 'drag')
-    }
-    this.source = null
-    this.pending = []
-    this.tilt = 0
-    this.target = null
+    this.flushMiss()
+    this.reset()
   }
 
   /**
-   * Drop the drag without pouring: the step changed or the scene went away mid-drag
-   * (B-142). A pending dwell pour is cancelled too.
+   * Drop the drag (a cancelled pointer, a new step, the scene going away). A pour the
+   * engine already made during the gesture stands; nothing new is poured (P8-153).
    */
   cancel() {
-    this.clearDwell()
-    this.pendingKnock = null
-    this.source = null
-    this.pending = []
-    this.tilt = 0
-    this.target = null
+    this.flushMiss()
+    this.reset()
   }
 
-  /** The held item's pose: tipped about its middle so the spout stays on the pointer. */
+  private reset() {
+    this.source = null
+    this.tilt = 0
+    this.target = null
+    this.inMouth = 0
+    this.missMs = 0
+  }
+
+  /** Which mouth the stream falls into now. */
+  private aim() {
+    const hit =
+      this.tilt >= POUR_TILT_DEG
+        ? resolvePourTarget(this.spoutPoint(), this.tilt, this.targets())
+        : null
+    const id = hit?.id ?? null
+    if (id !== this.target) this.inMouth = 0
+    if (id !== null) this.flushMiss()
+    this.target = id
+  }
+
+  /** Time since the last call flows into the mouth, or onto the tray. */
+  private advance(now: number) {
+    const dt = Math.max(0, now - this.last)
+    this.last = now
+    if (!this.streaming || !this.source) return
+    if (this.target === null) {
+      this.missMs += dt
+      this.missAt = this.lipPoint()
+      return
+    }
+    if (this.committed.has(this.target)) return
+    this.inMouth += dt
+    if (this.inMouth < this.commitMs) return
+    const id = this.target
+    this.committed.add(id)
+    if (this.request(this.source, id, 'tilt') === false) this.refused.add(id)
+    this.onChange?.()
+  }
+
+  private flushMiss() {
+    if (this.missMs > 0 && this.source) this.onMiss?.(this.source, this.missMs, this.missAt)
+    this.missMs = 0
+  }
+
+  /**
+   * The held item's pose: turned about its middle so the mouth stays on the pointer, and
+   * lifted so its lowest point (at this lean) clears the highest rim.
+   */
   pose(): HeldPose | null {
     if (!this.source) return null
-    const h = this.itemHeight(this.source)
-    const mid = h / 2
+    const spec = this.specOf(this.source)
+    const mid = itemHeight(spec) / 2
     const a = (this.tilt * Math.PI) / 180
-    const rims = this.targets().map((t) => rimY(t.spec))
-    const clear = (rims.length ? Math.max(...rims) : 0) + 25
-    // Lift the item so its spout, at this lean, is 25 mm above the highest rim.
-    const spoutAbovePivot = Math.cos(a) * mid
-    const y = Math.max(15, clear - mid - spoutAbovePivot)
+    const pivot = this.pivotY(spec, a)
     return {
       x: this.at.x - this.dir.x * Math.sin(a) * mid,
-      y,
+      y: pivot - mid,
       z: this.at.z - this.dir.z * Math.sin(a) * mid,
       tilt: this.tilt,
       dir: this.dir,
     }
   }
 
-  /** The spout, for the pour zone check: on the pointer, just above the rims. */
-  private spoutPoint(): Vec3 {
+  /** Height of the middle: its lowest corner at this lean sits `CARRY_CLEAR_MM` over the rims. */
+  private pivotY(spec: ItemSpec, a: number) {
     const rims = this.targets().map((t) => rimY(t.spec))
-    return { x: this.at.x, y: (rims.length ? Math.max(...rims) : 0) + 10, z: this.at.z }
+    return heldMiddleY(spec, (a * 180) / Math.PI, rims.length ? Math.max(...rims) : 0)
+  }
+
+  /** Where the stream leaves: the low side of the lip, on the tray (mm). */
+  private lipPoint() {
+    const lip = this.source ? mouthRadius(this.specOf(this.source)) : 0
+    const k = lip * Math.abs(Math.cos((this.tilt * Math.PI) / 180))
+    return { x: this.at.x + this.dir.x * k, z: this.at.z + this.dir.z * k }
+  }
+
+  /** The mouth, for the pour zone check: on the pointer, at its real height. */
+  spoutPoint(): Vec3 {
+    if (!this.source) return { ...this.at, y: 0 }
+    const spec = this.specOf(this.source)
+    const a = (this.tilt * Math.PI) / 180
+    return {
+      x: this.at.x,
+      y: this.pivotY(spec, a) + (itemHeight(spec) / 2) * Math.cos(a),
+      z: this.at.z,
+    }
+  }
+}
+
+// ---------------------------------------------------------------- tilting by hand
+
+/** Hold the carried source this still (px) for this long (ms), then pull down to tip it. */
+export const HOLD_STILL_MS = 300
+export const STILL_PX = 6
+/** Degrees of tilt per pixel pulled down (about 130 px from upright to the full 120°). */
+export const DEG_PER_PX = 0.9
+/** Degrees per wheel notch or arrow-key press while a source is held. */
+export const TILT_STEP_DEG = 10
+
+/**
+ * Turns one pointer's screen motion into carry or tilt (P8-198), the same in 2D and 3D:
+ * the pointer carries the source until it has rested for `HOLD_STILL_MS`; a downward
+ * pull after that tips it (`DEG_PER_PX`), an upward one tips it back. Back at upright, a
+ * further move carries again. A sideways move after the rest carries; it never tips.
+ */
+export class TiltGesture {
+  tilting = false
+  private x = 0
+  private y = 0
+  private since = 0
+
+  start(x: number, y: number, now: number) {
+    this.tilting = false
+    this.x = x
+    this.y = y
+    this.since = now
+  }
+
+  /** Has the pointer rested long enough that a pull would tip (for the coaching cue)? */
+  ready(now: number) {
+    return this.tilting || now - this.since >= HOLD_STILL_MS
+  }
+
+  /** A pointer move: the new tilt while tipping, or null to carry to this point. */
+  point(x: number, y: number, now: number, tilt: number): number | null {
+    const dx = x - this.x
+    const dy = y - this.y
+    if (!this.tilting) {
+      if (Math.hypot(dx, dy) < STILL_PX) return null
+      const rested = now - this.since >= HOLD_STILL_MS
+      if (!rested || dy <= 0 || Math.abs(dx) > dy) {
+        this.start(x, y, now)
+        return null
+      }
+      this.tilting = true
+    }
+    this.x = x
+    this.y = y
+    const next = Math.max(0, Math.min(MAX_TILT_DEG, tilt + dy * DEG_PER_PX))
+    if (next === 0 && dy < 0) {
+      // Back upright and still pulling up: carry from here.
+      this.start(x, y, now)
+      return 0
+    }
+    return next
   }
 }

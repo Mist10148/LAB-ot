@@ -33,7 +33,17 @@ import { isTap as isTapPx, TAP_SLOP_PX } from '@/lib/gestures'
 import { CATALOG, itemHeight, type ItemId } from '@/features/bench/catalog'
 import { ORDER } from './three/materials3d'
 import { pivotOf, spillRadius } from '@/features/bench/restPose'
-import { PourDrag, pourZone, type HeldPose, type Target } from '@/features/bench/interaction'
+import {
+  DEG_PER_PX,
+  heldMiddleY,
+  PourDrag,
+  pourZone,
+  TILT_STEP_DEG,
+  TiltGesture,
+  type HeldPose,
+  type Target,
+} from '@/features/bench/interaction'
+import { BENCH_TILT_EVENT, type BenchTiltDetail } from '@/features/bench/input/pointerBridge'
 import type { BenchLayout } from '@/features/bench/layout'
 import { liquidTable } from '@/features/bench/liquids'
 import { levelForVolume, mouthRadius, rimY } from '@/features/bench/profile'
@@ -43,13 +53,19 @@ import { benchBodies, useBenchPhysics } from './bench-physics'
 import { Label3D, labelText } from './Label3D'
 import {
   fallsIn,
+  sourceVolume,
   streamLook,
+  usePoured,
+  usePuddles,
   vesselSpot,
   type BenchEvent,
   type BenchPour,
   type BenchSource,
   type BenchVessel,
+  type TrayPuddle,
+  usePourSound,
 } from './bench-shared'
+import { playSfx } from '@/lib/sfx'
 import {
   Balloon3D,
   Bubbles,
@@ -59,9 +75,10 @@ import {
   useEventClock,
 } from './three/effects3d'
 import { MM } from './three/geometry'
-import { ItemShell, Liquid3D, liquidRadiusAt, SourceLiquid, type ItemLook } from './three/items3d'
+import { ItemShell, Liquid3D, liquidRadiusAt, type ItemLook } from './three/items3d'
 import { BakedShadow, TableTop, Tray, TrayShadows, WorkArea } from './three/stage3d'
 import {
+  byHand,
   POUR_FLOW_MS,
   POUR_LIFT_MS,
   POUR_RETURN_MS,
@@ -173,6 +190,13 @@ export function rayToTray(
   }
 }
 
+/**
+ * The height (mm) a held item is steered on (`rayToTray`): the rims, so the student points
+ * at a cup's mouth and the held mouth hangs over it. 30 mm above them aimed ~50 mm toward
+ * the camera, past the pour zone (B-193).
+ */
+export const steerLiftMm = (rims: readonly number[]) => (rims.length ? Math.max(...rims) : 80)
+
 /** Imperative drag API, so AR (which raycasts touches itself) drives the same logic. */
 export interface BottleDragApi {
   begin: (sourceId: string) => void
@@ -182,6 +206,10 @@ export interface BottleDragApi {
   /** Drop the drag without pouring (a cancelled pointer, P8-153). */
   cancel: () => void
   dragging: () => boolean
+  /** Tip the held source to `deg` from upright (P8-198): the hand's wrist, a wheel, keys. */
+  tilt: (deg: number) => void
+  /** The held source's tilt now, degrees (0 when nothing is held). */
+  tiltNow: () => number
 }
 
 const BASE_TABLE = liquidTable()
@@ -272,6 +300,30 @@ export function Spill3D({
 
 /** How high the pool lies above the tray, m (the polygon offset does the rest). */
 const SPILL_Y = 0.0005
+
+/** A puddle a missed stream left on the tray (P8-199): round, as poured from above. */
+function Puddle3D({ puddle }: { puddle: TrayPuddle }) {
+  const r = spillRadius(puddle.ml)
+  return (
+    <mesh
+      position={[puddle.x * MM, SPILL_Y, puddle.z * MM]}
+      rotation={[-Math.PI / 2, 0, 0]}
+      renderOrder={ORDER.liquid}
+    >
+      <circleGeometry args={[r * MM, 24]} />
+      <meshStandardMaterial
+        color={rgbColor(puddle.rgb)}
+        transparent
+        opacity={0.55}
+        roughness={0.15}
+        depthWrite={false}
+        polygonOffset
+        polygonOffsetFactor={-1}
+        polygonOffsetUnits={-4}
+      />
+    </mesh>
+  )
+}
 
 /** A vessel: its wall, liquid, effects, balloon and label. */
 function Vessel({
@@ -471,12 +523,12 @@ function PourRipple({ event, vessel }: { event: BenchEvent; vessel: BenchVessel 
   useFrame((state) => {
     const mesh = ref.current
     if (!mesh) return
-    const elapsed = clock() - POUR_LIFT_MS
+    const elapsed = clock() - (byHand(event) ? 0 : POUR_LIFT_MS)
     const t = Math.max(0, Math.min(1, elapsed / 500))
     mesh.visible = elapsed >= 0 && elapsed < 500
     mesh.scale.setScalar(0.3 + 0.7 * t)
     ;(mesh.material as MeshBasicMaterial).opacity = 0.45 * (1 - t)
-    const ml = Math.max(0, vessel.volumeMl - event.addedMl * (1 - transferProgress(clock())))
+    const ml = Math.max(0, vessel.volumeMl - event.addedMl * (1 - transferProgress(clock(), event)))
     mesh.position.y = (levelForVolume(CATALOG[vessel.item], ml) + 0.4) * MM
     if (elapsed < 500) state.invalidate()
   })
@@ -573,7 +625,10 @@ export function BenchScene({
   canChoose = interactive,
   stepId,
   physics = 'simple',
+  onTiltChange,
 }: {
+  /** The held source's tilt, whole degrees, or null when nothing is held (the gauge). */
+  onTiltChange?: (tilt: number | null) => void
   /** Physics engine (P8-55): 'rapier3d' for Realistic, else today's Quirky motion. */
   physics?: BenchBackend
   /** The lesson step: a new step drops any drag in progress. */
@@ -623,7 +678,7 @@ export function BenchScene({
   const controls = useThree((s) => s.controls) as { enabled: boolean } | null
   const controlsWere = useRef(true)
   const press = useRef<{ id: string; pointerId: number; x: number; y: number } | null>(null)
-  const [held, setHeld] = useState<(HeldPose & { id: string; target: string | null }) | null>(null)
+  const [held, setHeld] = useState<HeldSource | null>(null)
   const [shadowVersion, setShadowVersion] = useState(0)
   const physicsMoving = useRef(false)
   const [bodiesMoving, setBodiesMoving] = useState(false)
@@ -654,47 +709,37 @@ export function BenchScene({
       new PourDrag(
         () => latest.current.targets,
         (s, v, via) => latest.current.bench.pour(v, s, via),
-        (id) =>
-          itemHeight(CATALOG[latest.current.sources.find((s) => s.id === id)?.item ?? 'bottle']),
+        (id) => CATALOG[latest.current.sources.find((s) => s.id === id)?.item ?? 'bottle'],
       ),
     [],
   )
-  // A pour after the spout rests over a mouth happens between pointer moves: redraw.
+  // The engine was asked mid-gesture (the stream rested in a mouth): redraw.
   drag.onChange = () => update()
-  // A fast drag over a standing vessel wobbles or tips it (Job D, motion.ts), as in 2D.
-  // With real physics the contacts decide instead.
-  drag.knocks = host.realistic
-    ? undefined
-    : {
-        standing: () =>
-          latest.current.vessels
-            .filter((v) => !v.tipped)
-            .map((v) => {
-              const p = place.get(v.id)
-              return { id: v.id, x: p?.x ?? 0, z: p?.z ?? 0, r: CATALOG[v.item].footprint }
-            }),
-        radius: (id) =>
-          CATALOG[latest.current.sources.find((s) => s.id === id)?.item ?? 'bottle'].footprint,
-        onKnock: (id, kind, dir) => {
-          latest.current.bench.knock(id, kind, dir)
-          invalidate()
-        },
-      }
-  /** The held source's target for the hand's body: the pointer and tilt (P8-55). */
-  const holdNow = () => {
-    if (!host.realistic) return
-    const id = drag.source
-    const item = id
-      ? (latest.current.sources.find((s) => s.id === id)?.item ?? 'bottle')
-      : undefined
-    host.hold(id, drag.pose(), item)
-    invalidate()
-  }
+  const [puddles, addPuddle] = usePuddles(stepId, sources)
+  drag.onMiss = addPuddle
+  const poured = usePoured(event)
+  usePourSound(!!held?.streaming)
+  const puddleCount = useRef(0)
+  puddleCount.current = puddles.length
+  const tiltChange = useRef(onTiltChange)
+  tiltChange.current = onTiltChange
+  const tiltGesture = useMemo(() => new TiltGesture(), [])
   const update = () => {
     const pose = drag.pose()
-    setHeld(pose && drag.source ? { ...pose, id: drag.source, target: drag.target } : null)
+    setHeld(
+      pose && drag.source
+        ? { ...pose, id: drag.source, target: drag.target, streaming: drag.streaming }
+        : null,
+    )
+    tiltChange.current?.(drag.active ? Math.round(drag.tilt) : null)
     invalidate()
   }
+  // While liquid flows the stream's time in a mouth counts even with the pointer still.
+  useFrame((st) => {
+    if (!drag.active) return
+    drag.tick(Date.now())
+    if (drag.streaming) st.invalidate()
+  })
   // A new step, or the scene going away mid-drag (a canvas remount when the quality
   // steps down): drop the drag without pouring and give the camera back (B-142, B-143).
   const dragChange = useRef(onDragChange)
@@ -715,10 +760,7 @@ export function BenchScene({
     },
     [drag],
   )
-  const liftPlane = () => {
-    const rims = latest.current.targets.map((t) => rimY(t.spec))
-    return ((rims.length ? Math.max(...rims) : 80) + 30) * MM
-  }
+  const liftPlane = () => steerLiftMm(latest.current.targets.map((t) => rimY(t.spec))) * MM
 
   useImperativeHandle(apiRef, () => ({
     dragging: () => drag.active,
@@ -727,7 +769,7 @@ export function BenchScene({
       if (!p) return
       bench.setSource(id)
       drag.begin(id, { x: p.x, z: p.z })
-      holdNow()
+      playSfx('pickup')
       update()
       onDragChange(true)
     },
@@ -737,11 +779,11 @@ export function BenchScene({
       const at = rayToTray(worldRay, tray.matrixWorld, liftPlane() / MM, layout)
       if (!at) return
       drag.move(at)
-      holdNow()
       update()
     },
     end() {
       drag.end()
+      playSfx('putdown')
       host.hold(null)
       update()
       onDragChange(false)
@@ -754,6 +796,12 @@ export function BenchScene({
       update()
       onDragChange(false)
     },
+    tilt(deg) {
+      if (!drag.active) return
+      drag.setTilt(deg)
+      update()
+    },
+    tiltNow: () => drag.tilt,
   }))
   // Read lazily: the handle is attached after the first commit.
   const getApi = () => (apiRef as { current: BottleDragApi | null }).current
@@ -761,6 +809,8 @@ export function BenchScene({
   // R3F pointer handlers for sources (mouse/touch on the canvas; AR uses the API directly).
   const onDown = (id: string) => (e: ThreeEvent<PointerEvent>) => {
     if (!interactive && !canChoose) return
+    // A second finger while one holds a source tips it (below); it never grabs another.
+    if (press.current) return
     e.stopPropagation()
     if (controls) {
       controlsWere.current = controls.enabled
@@ -779,12 +829,17 @@ export function BenchScene({
     const p = press.current
     const api = getApi()
     if (!p || p.pointerId !== e.pointerId || !api) return
+    const { clientX, clientY } = e.nativeEvent
     if (!api.dragging()) {
       if (!dragEnabled) return
-      if (isTapPx(e.nativeEvent.clientX - p.x, e.nativeEvent.clientY - p.y)) return
+      if (isTapPx(clientX - p.x, clientY - p.y)) return
       api.begin(p.id)
+      tiltGesture.start(clientX, clientY, Date.now())
     }
-    api.move(e.ray)
+    // Carry; or, after holding still, pull down to tip it (P8-198).
+    const tilt = tiltGesture.point(clientX, clientY, Date.now(), api.tiltNow())
+    if (tilt === null) api.move(e.ray)
+    else api.tilt(tilt)
   }
   const onUp = (e: ThreeEvent<PointerEvent>) => {
     const p = press.current
@@ -825,6 +880,61 @@ export function BenchScene({
     return () => canvas.removeEventListener('pointercancel', cancel)
   })
 
+  // Other ways to tip a held source (P8-198): the wheel, the ↑/↓ keys, a second finger
+  // dragged up or down anywhere on the canvas, and the wrist in Hand mode (P8-202).
+  useEffect(() => {
+    const nudge = (deg: number) => {
+      const api = getApi()
+      if (api?.dragging()) api.tilt(api.tiltNow() + deg)
+    }
+    const wheel = (e: WheelEvent) => {
+      if (!drag.active) return
+      e.preventDefault()
+      nudge(Math.sign(e.deltaY) * TILT_STEP_DEG)
+    }
+    const key = (e: KeyboardEvent) => {
+      if (!drag.active || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return
+      e.preventDefault()
+      nudge(e.key === 'ArrowDown' ? TILT_STEP_DEG : -TILT_STEP_DEG)
+    }
+    let second: { id: number; y: number } | null = null
+    const down = (e: PointerEvent) => {
+      const p = press.current
+      if (drag.active && p && e.pointerId !== p.pointerId)
+        second = { id: e.pointerId, y: e.clientY }
+    }
+    const move = (e: PointerEvent) => {
+      if (!second || e.pointerId !== second.id) return
+      nudge((e.clientY - second.y) * DEG_PER_PX)
+      second.y = e.clientY
+    }
+    const up = (e: PointerEvent) => {
+      if (second?.id === e.pointerId) second = null
+    }
+    // Hand mode: the wrist's tilt, bridged from the hand tracker (pointerBridge.ts).
+    const wrist = (e: Event) => {
+      const api = getApi()
+      if (api?.dragging()) api.tilt((e as CustomEvent<BenchTiltDetail>).detail.deg)
+    }
+    canvas.addEventListener('wheel', wheel, { passive: false })
+    window.addEventListener('keydown', key)
+    window.addEventListener(BENCH_TILT_EVENT, wrist)
+    canvas.addEventListener('pointerdown', down)
+    canvas.addEventListener('pointermove', move)
+    canvas.addEventListener('pointerup', up)
+    canvas.addEventListener('pointercancel', up)
+    return () => {
+      canvas.removeEventListener('wheel', wheel)
+      window.removeEventListener('keydown', key)
+      window.removeEventListener(BENCH_TILT_EVENT, wrist)
+      canvas.removeEventListener('pointerdown', down)
+      canvas.removeEventListener('pointermove', move)
+      canvas.removeEventListener('pointerup', up)
+      canvas.removeEventListener('pointercancel', up)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reads the latest API through its ref
+  }, [canvas, drag])
+
   // The physics loop: steps the world each frame while anything moves; render on demand
   // goes idle once every body sleeps.
   useFrame((st, dt) => {
@@ -852,6 +962,8 @@ export function BenchScene({
     w.__bench3d = {
       /** Frames the scene has rendered (the frame-rate check counts real renders). */
       frames: () => frames.current,
+      /** Puddles missed streams left on the tray (P8-199). */
+      puddles: () => puddleCount.current,
       /** Screen point above an item: a vessel's mouth, a source's middle; `lift` in mm. */
       screen(id: string, lift = 0) {
         const p = place.get(id)
@@ -896,7 +1008,12 @@ export function BenchScene({
     <>
       <group ref={trayScaleRef}>
         {surface === 'tray' && (
-          <Tray width={layout.tray.width} depth={layout.tray.depth} dark={dark} />
+          <Tray
+            width={layout.tray.width}
+            depth={layout.tray.depth}
+            dark={dark}
+            segments={look.segments}
+          />
         )}
         {surface === 'table' && (
           <TableTop width={layout.tray.width} depth={layout.tray.depth} dark={dark} />
@@ -927,6 +1044,9 @@ export function BenchScene({
           version={shadowVersion + vessels.length * 7 + sources.length}
         />
       )}
+      {puddles.map((p) => (
+        <Puddle3D key={p.key} puddle={p} />
+      ))}
       {vessels.map((v) => {
         if (!place.get(v.id)) return null
         // A tipped vessel shifts so its lying body stays on the tray (Job D).
@@ -966,10 +1086,11 @@ export function BenchScene({
         !held &&
         !sources.some((s) => s.id === event.source && !s.from) &&
         (() => {
+          // Where the cups are now (with real physics, where they slid: B-195).
           const v = vessels.find((x) => x.id === event.vessel)
-          const p = v && place.get(v.id)
+          const p = v && targets.find((t) => t.id === v.id)
           const fv = event.from ? vessels.find((x) => x.id === event.from) : undefined
-          const fp = fv && place.get(fv.id)
+          const fp = fv && targets.find((t) => t.id === fv.id)
           return v && p ? (
             <ButtonPour
               key={event.seq}
@@ -992,15 +1113,25 @@ export function BenchScene({
             source={s}
             home={[p.x, p.z]}
             pose={held?.id === s.id ? held : null}
-            body={host.realistic ? host.pose : undefined}
+            volumeMl={sourceVolume(s.item ?? 'bottle', poured.get(s.id))}
+            into={
+              held?.id === s.id && held.target
+                ? (() => {
+                    const t = targets.find((x) => x.id === held.target)
+                    const v = vessels.find((x) => x.id === held.target)
+                    return t && v ? { x: t.x, z: t.z, vessel: v } : null
+                  })()
+                : null
+            }
             chosen={bench.source === s.id}
             event={event?.source === s.id ? event : null}
             destination={
               event?.source === s.id
                 ? (() => {
+                    // Where the cup is now: with real physics, where it slid (B-195).
                     const v = vessels.find((v) => v.id === event.vessel)
-                    const p = v && place.get(v.id)
-                    return v && p ? { x: p.x, z: p.z, vessel: v } : null
+                    const t = targets.find((t) => t.id === event.vessel)
+                    return v && t ? { x: t.x, z: t.z, vessel: v } : null
                   })()
                 : null
             }
@@ -1033,14 +1164,25 @@ export function BenchScene({
   )
 }
 
-/** A source standing at home, or held and tipped (eased, never jumping). */
-const HELD_Q = new Quaternion()
-const HELD_UP = new Vector3()
+/** A held source: its pose, the mouth its stream falls into, and whether liquid flows. */
+type HeldSource = HeldPose & { id: string; target: string | null; streaming: boolean }
 
+/** A hand-poured stream keeps falling this long after the source is tipped back, ms. */
+const STREAM_TAIL_MS = 150
+
+/**
+ * A source standing at home, or held and tipped by the student (eased, never jumping).
+ * Held past the pour angle, a stream leaves the lowest point of its lip and falls into
+ * the mouth below it or onto the tray, ending with a short tail (P8-198). A tap or button
+ * pour plays the scripted lift, pour and return instead. Its liquid stays level as it
+ * tips and drops by what the engine says it poured, on the receiving cup's timing.
+ */
 function SourceItem({
   source,
   home,
   pose,
+  volumeMl,
+  into,
   chosen,
   event,
   destination,
@@ -1049,13 +1191,14 @@ function SourceItem({
   onPointerMove,
   onPointerUp,
   onPointerCancel,
-  body,
 }: {
-  /** Real physics (P8-55): the held item's pose from the hand's body, read every frame. */
-  body?: (id: string) => BodyPose | null
   source: BenchSource
   home: [number, number]
-  pose: HeldPose | null
+  pose: HeldSource | null
+  /** The liquid drawn in it, mL (`sourceVolume`). */
+  volumeMl: number
+  /** Where a held source's stream falls (null: onto the tray). */
+  into: { x: number; z: number; vessel: BenchVessel } | null
   chosen: boolean
   event: BenchEvent | null
   destination: { x: number; z: number; vessel: BenchVessel } | null
@@ -1068,6 +1211,7 @@ function SourceItem({
   const item = source.item ?? 'bottle'
   const spec = CATALOG[item]
   const pivot = itemHeight(spec) / 2
+  const lip = mouthRadius(spec)
   const outer = useRef<Group>(null)
   const tip = useRef<Group>(null)
   const goalQ = useMemo(() => new Quaternion(), [])
@@ -1075,79 +1219,113 @@ function SourceItem({
   const from = useMemo(() => new Vector3(), [])
   const to = useMemo(() => new Vector3(), [])
   const [flowing, setFlowing] = useState(false)
+  // A hand-poured stream: when it started, and when it stopped (for the tail).
+  const hand = useRef({ on: false, start: 0, stop: -Infinity })
+  const handStream = !!pose?.streaming && fallsIn(source.action) && !look.still
   useFrame((st, dt) => {
     if (!outer.current || !tip.current) return
-    const bp = pose ? body?.(source.id) : null
-    if (bp) {
-      // Drawn where the hand's body is (a heavy cup can stop it), turned about its base:
-      // the middle is half the height up the body's own axis.
-      HELD_Q.set(bp.q[0], bp.q[1], bp.q[2], bp.q[3])
-      HELD_UP.set(0, pivot * MM, 0).applyQuaternion(HELD_Q)
-      outer.current.position.set(
-        bp.x * MM + HELD_UP.x,
-        bp.y * MM + HELD_UP.y,
-        bp.z * MM + HELD_UP.z,
-      )
-      tip.current.quaternion.copy(HELD_Q)
-      return
-    }
     const elapsed = clock()
-    const active =
+    const now = performance.now()
+    const scripted =
+      !pose &&
       !!event &&
       !!destination &&
+      !byHand(event) &&
       fallsIn(event.action) &&
       !look.still &&
       elapsed < POUR_LIFT_MS + POUR_FLOW_MS + POUR_RETURN_MS
-    const weight = active ? pourPoseWeight(elapsed) : 0
+    const weight = scripted ? pourPoseWeight(elapsed) : 0
     const dx = (destination?.x ?? home[0]) - home[0]
     const dz = (destination?.z ?? home[1]) - home[1]
     const length = Math.hypot(dx, dz) || 1
-    const dir = { x: dx / length, z: dz / length }
+    const dir = pose?.dir ?? { x: dx / length, z: dz / length }
     const angle = (105 * Math.PI) / 180
     const target: [number, number, number] = pose
       ? [pose.x * MM, (pose.y + pivot) * MM, pose.z * MM]
-      : destination && active
+      : destination && scripted
         ? [
             (home[0] + (destination.x - dir.x * Math.sin(angle) * pivot - home[0]) * weight) * MM,
+            // Hung clear of the rim, as a hand pour is: never into the cup (B-194).
             (pivot +
-              (rimY(CATALOG[destination.vessel.item]) + 25 - Math.cos(angle) * pivot - pivot) *
-                weight) *
+              (heldMiddleY(spec, 105, rimY(CATALOG[destination.vessel.item])) - pivot) * weight) *
               MM,
             (home[1] + (destination.z - dir.z * Math.sin(angle) * pivot - home[1]) * weight) * MM,
           ]
         : [home[0] * MM, pivot * MM, home[1] * MM]
-    tiltQuaternion(pose?.dir.x ?? dir.x, pose?.dir.z ?? dir.z, pose?.tilt ?? 105 * weight, goalQ)
-    const show = active && elapsed >= POUR_LIFT_MS && elapsed < POUR_LIFT_MS + POUR_FLOW_MS
+    tiltQuaternion(dir.x, dir.z, pose?.tilt ?? 105 * weight, goalQ)
+    // The hand-poured stream and its tail.
+    const h = hand.current
+    if (handStream && !h.on) Object.assign(h, { on: true, start: now })
+    if (!handStream && h.on) Object.assign(h, { on: false, stop: now })
+    const tail = !h.on && now - h.stop < STREAM_TAIL_MS
+    const show =
+      h.on ||
+      tail ||
+      (scripted &&
+        !!source.liquid &&
+        elapsed >= POUR_LIFT_MS &&
+        elapsed < POUR_LIFT_MS + POUR_FLOW_MS)
     if (show !== flowing) setFlowing(show)
     if (look.still) {
       outer.current.position.set(...target)
       tip.current.quaternion.copy(goalQ)
-      return
-    }
-    // The scripted pose is already eased by its timeline. Do not filter it again:
-    // under slow rendering that lag can leave the mouth behind the stream.
-    const moved =
-      active && !pose
-        ? false
-        : easing.damp3(outer.current.position, target, pose ? 0.035 : 0.16, dt)
-    const turned =
-      active && !pose ? false : easing.dampQ(tip.current.quaternion, goalQ, pose ? 0.04 : 0.14, dt)
-    if (active && !pose) {
+    } else if (scripted) {
+      // The scripted pose is already eased by its timeline. Do not filter it again:
+      // under slow rendering that lag can leave the mouth behind the stream.
       outer.current.position.set(...target)
       tip.current.quaternion.copy(goalQ)
+    } else {
+      const moved = easing.damp3(outer.current.position, target, pose ? 0.035 : 0.16, dt)
+      const turned = easing.dampQ(tip.current.quaternion, goalQ, pose ? 0.04 : 0.14, dt)
+      if (moved || turned) st.invalidate()
+    }
+    if (scripted || h.on || tail) st.invalidate()
+    if (!show) return
+    if (pose || tail) {
+      // From the lowest point of the lip, down into the mouth below or onto the tray.
+      from
+        .set(dir.x * lip * MM, pivot * MM, dir.z * lip * MM)
+        .applyQuaternion(tip.current.quaternion)
+      if (into) {
+        const v = into.vessel
+        const pending =
+          event && event.vessel === v.id
+            ? event.addedMl * (1 - transferProgress(elapsed, event))
+            : 0
+        to.set(
+          into.x * MM - outer.current.position.x,
+          (levelForVolume(CATALOG[v.item], Math.max(0, v.volumeMl - pending)) + 1) * MM -
+            outer.current.position.y,
+          into.z * MM - outer.current.position.z,
+        )
+      } else to.set(from.x, -outer.current.position.y, from.z)
+      return
     }
     from.set(0, pivot * MM, 0).applyQuaternion(tip.current.quaternion)
     if (destination && event) {
       const v = destination.vessel
-      const amount = Math.max(0, v.volumeMl - event.addedMl * (1 - transferProgress(elapsed)))
+      const amount = Math.max(
+        0,
+        v.volumeMl - event.addedMl * (1 - transferProgress(elapsed, event)),
+      )
       to.set(
         destination.x * MM - outer.current.position.x,
         (levelForVolume(CATALOG[v.item], amount) + 1) * MM - outer.current.position.y,
         destination.z * MM - outer.current.position.z,
       )
     }
-    if (moved || turned || active) st.invalidate()
   })
+  const strength = () => {
+    const h = hand.current
+    const now = performance.now()
+    if (h.on) return Math.min(1, (now - h.start) / 100)
+    if (now - h.stop < STREAM_TAIL_MS) return 1 - (now - h.stop) / STREAM_TAIL_MS
+    return Math.min(
+      1,
+      Math.max(0, (clock() - POUR_LIFT_MS) / 100),
+      Math.max(0, (POUR_LIFT_MS + POUR_FLOW_MS - clock()) / 140),
+    )
+  }
   return (
     <group
       ref={outer}
@@ -1163,31 +1341,25 @@ function SourceItem({
         <group position={[0, -pivot * MM, 0]}>
           <ItemShell item={item} look={look} outline={chosen && !pose ? 'chosen' : null} />
           {source.liquid && spec.capacityMl > 0 && spec.receives && (
-            <SourceLiquid
+            <Liquid3D
               item={item}
+              volumeMl={volumeMl}
               liquid={source.liquid}
-              fill={0.55}
-              segments={look.segments}
               event={event}
-              still={look.still}
+              look={look}
             />
           )}
         </group>
       </group>
-      {flowing && source.liquid && (
+      {flowing && (
         <PourStream
           from={from}
           to={to}
-          color={rgbColor(source.liquid.rgb)}
-          opacity={source.liquid.opacity}
+          color={rgbColor(source.liquid?.rgb ?? [207, 232, 255]).multiplyScalar(0.72)}
+          opacity={source.liquid?.opacity ?? 0.5}
+          prominent
           look={streamLook(source.action)}
-          strength={() =>
-            Math.min(
-              1,
-              Math.max(0, (clock() - POUR_LIFT_MS) / 100),
-              Math.max(0, (POUR_LIFT_MS + POUR_FLOW_MS - clock()) / 140),
-            )
-          }
+          strength={strength}
         />
       )}
     </group>

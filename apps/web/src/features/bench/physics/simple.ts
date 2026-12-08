@@ -1,8 +1,7 @@
 /**
  * The simple backend (P8-50): Quirky physics, which is today's hand-made motion in
- * motion.ts, unchanged. Knocks still come from PourDrag's speed check (`knocksAt`) and
- * the benches draw each vessel with `poseAt`, so `pose()` returns null ("draw it as
- * before"). The only thing it adds is a rest offset per vessel: when a Realistic world
+ * motion.ts, unchanged. A drag knocks nothing (P8-197), and the benches draw each
+ * vessel with `poseAt`, so `pose()` returns null ("draw it as before"). The only thing it adds is a rest offset per vessel: when a Realistic world
  * hands over a cup that slid, the cup stays where it was (zero otherwise).
  */
 import type { Dir } from '../motion'

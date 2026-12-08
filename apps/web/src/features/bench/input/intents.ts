@@ -63,8 +63,11 @@ export function intentAllowed(mode: ArInteraction, type: IntentType): boolean {
   return ALLOWED[mode].has(type)
 }
 
-/** Degrees of wrist roll (or tilt) past which a carried source over a cup pours. */
-export const POUR_TILT_DEG = 45
+/**
+ * The pour angle, the same for a tipped source and a rolled wrist (P8-202): a `tilt`
+ * intent carries the source's tilt, which in Hand mode is the wrist's roll.
+ */
+export { POUR_TILT_DEG } from '@/lib/gestures'
 
 /** What `dispatchIntent` calls. Only the parts a bench has are needed. */
 export interface IntentTargets {
@@ -80,6 +83,7 @@ export interface IntentTargets {
     readonly target: string | null
     begin: (sourceId: string, at: { x: number; z: number }) => void
     move: (at: { x: number; z: number }, now?: number) => void
+    setTilt: (deg: number, now?: number) => void
     end: () => void
     cancel: () => void
   }
@@ -135,12 +139,11 @@ export function dispatchIntent(
       if (!drag?.source) return false
       drag.move(intent.at, intent.now)
       return done()
-    case 'tilt': {
-      // Tipped far enough over a cup: pour into it now, as a dwell would on touch.
-      if (!drag?.source || intent.deg < POUR_TILT_DEG || !drag.target) return false
-      bench.pour(drag.target, drag.source, 'tilt')
+    case 'tilt':
+      // The wrist tips the held source; PourDrag pours while its stream rests in a mouth.
+      if (!drag?.source) return false
+      drag.setTilt(intent.deg)
       return done()
-    }
     case 'release':
       if (!drag?.source) return false
       drag.end()

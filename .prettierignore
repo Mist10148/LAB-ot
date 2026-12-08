@@ -8,6 +8,7 @@ apps/web/public/lessons
 apps/web/src/content/*.gen.js
 # Authored content and generated data keep their own layout
 lessons/**/*.json
+assets/blender/profiles.json
 apps/web/public/models
 supabase/functions/ai-teacher/eval/scenarios.json
 .claude

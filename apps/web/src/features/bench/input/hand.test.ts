@@ -14,6 +14,7 @@ import {
   type HandView,
   type Pt,
 } from './hand'
+import { MAX_TILT_DEG } from '../interaction'
 import { pose, type PoseOptions } from './hand.fixture'
 import { POUR_TILT_DEG, type BenchIntent } from './intents'
 
@@ -115,7 +116,7 @@ describe('HandMachine (P8-178)', () => {
     expect(r.types).toEqual([])
     expect(r.view.phase).toBe('idle')
   })
-  it('carries, tilts once past the pour angle, and lets go on an open hand', () => {
+  it('carries, sends the wrist tilt as it changes, and lets go on an open hand', () => {
     const m = machine()
     run(m, [
       { at: overJar, pinch: true },
@@ -128,7 +129,10 @@ describe('HandMachine (P8-178)', () => {
       { at: overCups },
       { at: overCups },
     ])
-    expect(r.types.filter((t) => t === 'tilt')).toHaveLength(1)
+    const tilts = r.intents.flatMap((i) => (i.type === 'tilt' ? [i.deg] : []))
+    expect(tilts.length).toBeGreaterThanOrEqual(2)
+    // A wrist at the hand's pour angle tips the source to the bench's.
+    expect(tilts[0]).toBeCloseTo(Math.min(MAX_TILT_DEG, POUR_TILT_DEG + 10))
     expect(r.types.at(-1)).toBe('release')
     expect(r.types.filter((t) => t === 'move').length).toBeGreaterThanOrEqual(3)
     expect(r.view.phase).toBe('idle')
@@ -146,7 +150,7 @@ describe('HandMachine (P8-178)', () => {
     expect(still.types).toEqual(['move'])
     expect(still.view.tiltDeg).toBeCloseTo(0, 6)
   })
-  it('rolling back re-arms the tilt', () => {
+  it('rolling back tips it back, and a held wrist sends nothing new', () => {
     const m = machine()
     run(m, [
       { at: overJar, pinch: true },
@@ -154,10 +158,13 @@ describe('HandMachine (P8-178)', () => {
     ])
     const r = run(m, [
       { at: overCups, pinch: true, roll: 60 },
+      { at: overCups, pinch: true, roll: 60.5 },
       { at: overCups, pinch: true, roll: 0 },
       { at: overCups, pinch: true, roll: 60 },
     ])
-    expect(r.types.filter((t) => t === 'tilt')).toHaveLength(2)
+    const tilts = r.intents.flatMap((i) => (i.type === 'tilt' ? [i.deg] : []))
+    expect(tilts).toHaveLength(3)
+    ;[60, 0, 60].forEach((d, i) => expect(tilts[i]).toBeCloseTo(d, 3))
   })
   it('a fist puts the bottle back without pouring', () => {
     const m = machine()

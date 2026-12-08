@@ -12,10 +12,12 @@
  *   grab, so any comfortable starting angle is upright.
  *
  * State: idle → hover (the pinch point is over a source) → grabbed (pinched over it) →
- * tilting (rolled past `POUR_TILT_DEG`) → idle (let go, fist, or hand lost). Each step
+ * tilting (rolled past `POUR_TILT_DEG`) → idle (let go, fist, or hand lost). While carried,
+ * the wrist's roll is sent as the source's tilt whenever it changes (P8-202). Each step
  * returns the bench intents to dispatch; the bench decides what they do (intents.ts).
  */
 import { OneEuro } from '@/features/markers/pose'
+import { MAX_TILT_DEG } from '../interaction'
 import { POUR_TILT_DEG, type BenchIntent } from './intents'
 
 export interface Pt {
@@ -31,8 +33,10 @@ export const PINCH_OFF = 0.35
 export const PINCH_FRAMES = 2
 /** Frames without a hand before a carried bottle is put back (about 0.2 s at 30 fps). */
 export const LOST_FRAMES = 6
-/** Roll back this far under the pour angle before another tilt can pour. */
+/** Roll back this far under the pour angle before the phase shows "grabbed" again. */
 export const TILT_REARM_DEG = 15
+/** The wrist's tilt is sent again once it has changed this much, degrees (P8-202). */
+export const TILT_SEND_DEG = 2
 
 const dist = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y)
 
@@ -121,6 +125,7 @@ export class HandMachine {
   private lost = 0
   private wasPinched = false
   private neutral = 0
+  private sentTilt = 0
   private carried: string | null = null
   private view: HandView = {
     phase: 'idle',
@@ -164,12 +169,15 @@ export class HandMachine {
       } else {
         intents.push({ type: 'move', at: this.setup.toBench(cursor), now: tMs })
         tilt = Math.abs(angleDiff(roll, this.neutral))
-        if (this.phase === 'grabbed' && tilt >= POUR_TILT_DEG) {
-          intents.push({ type: 'tilt', deg: tilt })
-          this.phase = 'tilting'
-        } else if (this.phase === 'tilting' && tilt < POUR_TILT_DEG - TILT_REARM_DEG) {
-          this.phase = 'grabbed'
+        // The wrist tips the source as a pulled finger does (P8-202): send its tilt as it
+        // changes; the bench pours while it stays past the pour angle over a mouth.
+        if (Math.abs(tilt - this.sentTilt) >= TILT_SEND_DEG) {
+          intents.push({ type: 'tilt', deg: Math.min(MAX_TILT_DEG, tilt) })
+          this.sentTilt = tilt
         }
+        if (this.phase === 'grabbed' && tilt >= POUR_TILT_DEG) this.phase = 'tilting'
+        else if (this.phase === 'tilting' && tilt < POUR_TILT_DEG - TILT_REARM_DEG)
+          this.phase = 'grabbed'
       }
     }
     if (!this.carried) {
@@ -178,6 +186,7 @@ export class HandMachine {
         intents.push({ type: 'carry', sourceId: over, at: this.setup.toBench(cursor) })
         this.carried = over
         this.neutral = roll
+        this.sentTilt = 0
         this.phase = 'grabbed'
       } else {
         this.phase = over ? 'hover' : 'idle'

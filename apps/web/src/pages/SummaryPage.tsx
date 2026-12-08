@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
@@ -22,6 +22,7 @@ import { Medal } from '@/features/challenge/ui'
 import { SaveProgressCard } from '@/features/account/SaveProgressCard'
 import { db } from '@/lib/db'
 import { flags } from '@/lib/flags'
+import { playSfx } from '@/lib/sfx'
 import { useSettings } from '@/lib/settings'
 
 /** Student summary: stars, Challenge Mode gains and process feedback per criterion (P6-09). */
@@ -32,6 +33,11 @@ export function SummaryPage() {
   // null = loaded but missing; undefined = still loading.
   const session = useLiveQuery(async () => (await db.sessions.get(sessionId)) ?? null, [sessionId])
   const { sessions, events, ready } = useChallengeData()
+  // A chime for a lesson just finished, not for opening an old summary.
+  const justDone = !!session?.completedAt && Date.now() - session.completedAt < 60_000
+  useEffect(() => {
+    if (justDone) playSfx('complete')
+  }, [justDone])
   // Gains for the group that did this lesson (others may share the phone).
   const group = useMemo(
     () =>

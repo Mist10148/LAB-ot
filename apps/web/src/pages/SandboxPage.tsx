@@ -62,6 +62,7 @@ import { TableScan } from '@/features/sandbox/TableScan'
 import { Bench } from '@/features/virtual/Bench'
 import { benchVessels } from '@/features/virtual/benchModel'
 import type { BenchEvent, BenchSource, PourResult } from '@/features/virtual/bench-shared'
+import type { PourVia } from '@/features/bench/interaction'
 import { useAuth } from '@/lib/auth'
 import { useSettings } from '@/lib/settings'
 
@@ -162,7 +163,7 @@ function SandboxLab({ kind }: { kind: SandboxKind }) {
   const nameOfVessel = (id: string) => tr(state.vessels[id]?.label, locale)
   const liquidName = (liquid: string) => tr(sandboxTable.liquids.get(liquid)?.name, locale)
 
-  function onPour(source: string, vessel: string): PourResult {
+  function onPour(source: string, vessel: string, via?: PourVia): PourResult {
     const r = pourSandbox(latest.current, sandboxTable, source, vessel)
     commit(r.state)
     if (!r.ok) {
@@ -174,7 +175,7 @@ function SandboxLab({ kind }: { kind: SandboxKind }) {
       }
     }
     setStop(null)
-    setEvent({ ...r.event, seq: ++seq.current })
+    setEvent({ ...r.event, seq: ++seq.current, via })
     setNotice(
       r.nothing
         ? t('sandbox.nothingVisible')
@@ -203,6 +204,7 @@ function SandboxLab({ kind }: { kind: SandboxKind }) {
       icon: entry?.icon ?? mat?.icon,
       item: src.item,
       liquid: sandboxTable.liquids.get(liquid) ?? null,
+      pourMl: src.pourMl,
     }
   })
   const ready = vessels.length > 0 && sources.length > 0

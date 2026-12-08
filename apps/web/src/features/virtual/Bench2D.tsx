@@ -16,8 +16,9 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointer
 import { useTranslation } from 'react-i18next'
 import { CATALOG, itemHeight, type ItemId } from '@/features/bench/catalog'
 import { mouthLow, pivotOf, spillRadius } from '@/features/bench/restPose'
-import { PourDrag, type Target } from '@/features/bench/interaction'
+import { PourDrag, TILT_STEP_DEG, TiltGesture, type Target } from '@/features/bench/interaction'
 import { intentAllowed } from '@/features/bench/input/intents'
+import { BENCH_TILT_EVENT, type BenchTiltDetail } from '@/features/bench/input/pointerBridge'
 import { BALLOON_HEIGHT, layoutBench, type BenchLayout } from '@/features/bench/layout'
 import { liquidTable } from '@/features/bench/liquids'
 import { isMoving, poseAt, type Pose } from '@/features/bench/motion'
@@ -29,19 +30,25 @@ import { useSettings, type ArInteraction } from '@/lib/settings'
 import { resolveSurface } from '@/features/bench/surface'
 import { cn } from '@/lib/utils'
 import { BenchControls } from './BenchControls'
+import { TiltGauge } from './TiltGauge'
 import { benchBodies, useBenchPhysics } from './bench-physics'
 import { Item2D, Stream2D, useEased } from './items2d'
 import {
   fallsIn,
   labelText,
+  sourceVolume,
   streamLook,
+  usePoured,
+  usePuddles,
   useBenchPour,
   vesselSpot,
   type BenchPour,
   type BenchProps,
   type BenchSource,
   type BenchVessel,
+  usePourSound,
 } from './bench-shared'
+import { playSfx } from '@/lib/sfx'
 
 export const VIEW_W = 360
 export const VIEW_H = 240
@@ -158,37 +165,68 @@ export function Bench2D({
       new PourDrag(
         () => latest.current.targets,
         (s, v, via) => latest.current.bench.pour(v, s, via),
-        (id) =>
-          itemHeight(CATALOG[latest.current.sources.find((s) => s.id === id)?.item ?? 'bottle']),
+        (id) => CATALOG[latest.current.sources.find((s) => s.id === id)?.item ?? 'bottle'],
       ),
     [],
   )
-  // A pour after the spout rests over a mouth happens between pointer moves: redraw.
+  // The engine was asked mid-gesture (the stream rested in a mouth): redraw.
   drag.onChange = () => setTick((n) => n + 1)
-  // A fast drag over a standing vessel wobbles or tips it (Job D, motion.ts). With real
-  // physics the contacts decide instead.
-  drag.knocks = host.realistic
-    ? undefined
-    : {
-        standing: () =>
-          latest.current.vessels
-            .filter((v) => !v.tipped)
-            .map((v) => ({
-              id: v.id,
-              x: place.get(v.id)?.x ?? 0,
-              z: row,
-              r: CATALOG[v.item].footprint,
-            })),
-        radius: (id) =>
-          CATALOG[latest.current.sources.find((s) => s.id === id)?.item ?? 'bottle'].footprint,
-        onKnock: (id, kind, dir) => {
-          latest.current.bench.knock(id, kind, dir)
-          setTick((n) => n + 1)
-        },
-      }
+  const [puddles, addPuddle] = usePuddles(stepId, sources)
+  drag.onMiss = addPuddle
+  const poured = usePoured(event)
   const press = useRef<Press | null>(null)
+  const tiltGesture = useMemo(() => new TiltGesture(), [])
   const [, setTick] = useState(0)
   const redraw = () => setTick((n) => n + 1)
+  // The hand-poured stream: when it last stopped, for its short tail (P8-198).
+  const streamStop = useRef(-Infinity)
+  const streaming = drag.streaming && !still
+  usePourSound(drag.streaming)
+  const tail = !streaming && performance.now() - streamStop.current < STREAM_TAIL_MS
+  const wasStreaming = useRef(false)
+  if (wasStreaming.current && !streaming) streamStop.current = performance.now()
+  wasStreaming.current = streaming
+  // While liquid flows (or its tail falls), time counts with the pointer still: redraw.
+  useEffect(() => {
+    if (!streaming && !tail) return
+    const id = requestAnimationFrame(() => {
+      drag.tick(Date.now())
+      redraw()
+    })
+    return () => cancelAnimationFrame(id)
+  })
+  // The wheel, the ↑/↓ keys and the wrist (Hand mode) tip a held source too.
+  useEffect(() => {
+    const svg = svgRef.current
+    const nudge = (deg: number) => {
+      drag.setTilt(drag.tilt + deg)
+      redraw()
+    }
+    const wheel = (e: WheelEvent) => {
+      if (!drag.active) return
+      e.preventDefault()
+      nudge(Math.sign(e.deltaY) * TILT_STEP_DEG)
+    }
+    const key = (e: KeyboardEvent) => {
+      if (!drag.active || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return
+      e.preventDefault()
+      nudge(e.key === 'ArrowDown' ? TILT_STEP_DEG : -TILT_STEP_DEG)
+    }
+    // Hand mode: the wrist's tilt, bridged from the hand tracker (P8-202).
+    const wrist = (e: Event) => {
+      if (!drag.active) return
+      drag.setTilt((e as CustomEvent<BenchTiltDetail>).detail.deg)
+      redraw()
+    }
+    svg?.addEventListener('wheel', wheel, { passive: false })
+    window.addEventListener('keydown', key)
+    window.addEventListener(BENCH_TILT_EVENT, wrist)
+    return () => {
+      svg?.removeEventListener('wheel', wheel)
+      window.removeEventListener('keydown', key)
+      window.removeEventListener(BENCH_TILT_EVENT, wrist)
+    }
+  }, [drag])
   useEffect(() => {
     drag.cancel()
     host.hold(null)
@@ -238,14 +276,6 @@ export function Bench2D({
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
   }, [probe, onProbe])
-  /** The held source's kinematic target follows the pointer and tilt (P8-53). */
-  const holdNow = () => {
-    if (!host.realistic) return
-    const id = drag.source
-    const item = id ? (sources.find((s) => s.id === id)?.item ?? 'bottle') : undefined
-    host.hold(id, drag.pose(), item)
-    kick.current()
-  }
   // Redraw every frame while a vessel sways or falls; stop when all are at rest.
   const now = Date.now()
   const moving = !still && !host.realistic && vessels.some((v) => isMoving(bench.motion(v.id), now))
@@ -296,12 +326,20 @@ export function Bench2D({
       p.dragging = true
       bench.setSource(p.id)
       drag.begin(p.id, { x: place.get(p.id)?.x ?? 0, z: row })
+      playSfx('pickup')
+      tiltGesture.start(e.clientX, e.clientY, Date.now())
+    }
+    // After holding still, a pull down tips it instead of carrying it (P8-198).
+    const tilt = tiltGesture.point(e.clientX, e.clientY, Date.now(), drag.tilt)
+    if (tilt !== null) {
+      drag.setTilt(tilt)
+      redraw()
+      return
     }
     // The held item may go a little past the tray's edge; let go there, it drops back.
     const w = layout.tray.width / 2 + 60
     const at = fromView2D(f, toView(e).x, row)
     drag.move({ x: Math.max(-w, Math.min(w, at.x)), z: row })
-    holdNow()
     redraw()
   }
 
@@ -309,8 +347,10 @@ export function Bench2D({
     const p = press.current
     if (!p || e.pointerId !== p.pointerId) return
     e.currentTarget.releasePointerCapture?.(e.pointerId)
-    if (p.dragging) drag.end()
-    else bench.setSource(p.id)
+    if (p.dragging) {
+      drag.end()
+      playSfx('putdown')
+    } else bench.setSource(p.id)
     host.hold(null)
     kick.current()
     press.current = null
@@ -337,7 +377,7 @@ export function Bench2D({
 
   return (
     <div className="space-y-2">
-      <div className="bench-backdrop overflow-hidden rounded-2xl text-[#3d3530] dark:text-[#e8e2da]">
+      <div className="bench-backdrop relative overflow-hidden rounded-2xl text-[#3d3530] dark:text-[#e8e2da]">
         <svg
           ref={svgRef}
           viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
@@ -405,6 +445,24 @@ export function Bench2D({
             </g>
           )}
 
+          {/* Puddles a missed stream left on the tray (P8-199). */}
+          {puddles.map((p) => {
+            const c = toView2D(f, p.x, 0, row)
+            const rx = spillRadius(p.ml) * f.s
+            return (
+              <ellipse
+                key={p.key}
+                data-testid="puddle"
+                cx={c.x}
+                cy={c.y}
+                rx={rx}
+                ry={Math.max(1.5, rx * 0.22)}
+                fill={`rgb(${p.rgb.join(' ')})`}
+                opacity={0.55}
+              />
+            )
+          })}
+
           {/* Back row: vessels (pour targets). */}
           {vessels.map((v) => {
             if (!place.get(v.id)) return null
@@ -453,16 +511,10 @@ export function Bench2D({
             const held = drag.source === s.id ? pose : null
             const item = s.item ?? 'bottle'
             const spec = CATALOG[item]
-            // With real physics the held item is drawn where the hand's body is (it can be
-            // stopped by a heavy cup), turned about its base.
-            const body = held && host.realistic ? host.pose(s.id) : null
-            const pivot = body ? 0 : itemHeight(spec) / 2
-            const at = body
-              ? toView2D(f, body.x, body.y, row)
-              : held
-                ? toView2D(f, held.x, held.y, row)
-                : toView2D(f, p.x, 0, p.z)
-            const rot = body ? svgTurn(body.q) : held ? held.tilt * Math.sign(held.dir.x || 1) : 0
+            // The held item goes where the hand carries it: it never pushes a cup (P8-197).
+            const pivot = itemHeight(spec) / 2
+            const at = held ? toView2D(f, held.x, held.y, row) : toView2D(f, p.x, 0, p.z)
+            const rot = held ? held.tilt * Math.sign(held.dir.x || 1) : 0
             const chosen = bench.source === s.id
             return (
               <g
@@ -504,7 +556,9 @@ export function Bench2D({
                   item={item}
                   scale={f.s}
                   liquid={s.liquid && spec.receives && spec.capacityMl > 0 ? s.liquid : null}
-                  volumeMl={spec.capacityMl * 0.55}
+                  volumeMl={sourceVolume(item, poured.get(s.id))}
+                  // Tipped by hand, its liquid stays level (P8-198).
+                  lean={held ? rot : undefined}
                   detail={detail}
                   highlight={chosen && !held ? 'chosen' : null}
                   still={still}
@@ -513,7 +567,20 @@ export function Bench2D({
             )
           })}
 
+          {/* The hand-poured stream, from the low side of the lip (P8-198). */}
+          {(streaming || tail) && drag.source && (
+            <HandStream2D
+              source={sources.find((s) => s.id === drag.source)}
+              drag={drag}
+              vessels={vessels}
+              targets={targets}
+              f={f}
+              row={row}
+              fade={tail ? 1 - (performance.now() - streamStop.current) / STREAM_TAIL_MS : 1}
+            />
+          )}
         </svg>
+        {drag.active && <TiltGauge tilt={Math.round(drag.tilt)} />}
       </div>
       {showControls && (
         <BenchControls
@@ -524,6 +591,60 @@ export function Bench2D({
         />
       )}
     </div>
+  )
+}
+
+/** A hand-poured stream keeps falling this long after the source is tipped back, ms. */
+const STREAM_TAIL_MS = 150
+
+/**
+ * The stream from a source the student tips (P8-198): from the low side of its lip into
+ * the mouth below, onto that cup's liquid, or down to the tray.
+ */
+function HandStream2D({
+  source,
+  drag,
+  vessels,
+  targets,
+  f,
+  row,
+  fade,
+}: {
+  source: BenchSource | undefined
+  drag: PourDrag
+  vessels: BenchVessel[]
+  targets: Target[]
+  f: Frame
+  row: number
+  fade: number
+}) {
+  if (!source || !fallsIn(source.action)) return null
+  const spec = CATALOG[source.item ?? 'bottle']
+  const mouth = drag.spoutPoint()
+  const a = (drag.tilt * Math.PI) / 180
+  const side = Math.sign(drag.dir.x || 1)
+  const lip = mouthRadius(spec)
+  const top = toView2D(f, mouth.x, mouth.y, row)
+  const from = {
+    x: top.x + side * lip * Math.cos(a) * f.s,
+    y: top.y + lip * Math.sin(a) * f.s,
+  }
+  const t = drag.target ? targets.find((x) => x.id === drag.target) : undefined
+  const v = t && vessels.find((x) => x.id === t.id)
+  const to =
+    t && v
+      ? toView2D(f, t.x, levelForVolume(CATALOG[v.item], v.volumeMl) + 1, row)
+      : { x: from.x, y: toView2D(f, 0, 0, row).y }
+  return (
+    <g opacity={Math.max(0, Math.min(1, fade))} data-testid="hand-stream">
+      <Stream2D
+        from={from}
+        to={to}
+        liquid={source.liquid ?? null}
+        width={Math.max(2, 4 * f.s)}
+        look={streamLook(source.action)}
+      />
+    </g>
   )
 }
 

@@ -1,6 +1,11 @@
 import { POUR_TILT_DEG } from '@/lib/gestures'
-import { CATALOG } from './catalog'
+import { CATALOG, itemHeight } from './catalog'
 import {
+  heldMiddleY,
+  DEG_PER_PX,
+  HOLD_STILL_MS,
+  TiltGesture,
+  COMMIT_MS,
   fillState,
   inPourZone,
   leanTowards,
@@ -90,144 +95,202 @@ describe('collisions (P8-29)', () => {
   })
 })
 
-describe('PourDrag (P8-29)', () => {
-  const setup = () => {
+describe('PourDrag: the student tips the source (P8-197)', () => {
+  const bottle = CATALOG.bottle
+  const setup = (request?: (v: string) => boolean | void) => {
     const calls: [string, string, string][] = []
+    const misses: [string, number, number][] = []
     const drag = new PourDrag(
       () => [A, B],
-      (s, v, via) => calls.push([s, v, via]),
-      () => 205,
-      0,
+      (s, v, via) => {
+        calls.push([s, v, via])
+        return request?.(v)
+      },
+      () => bottle,
     )
-    return { calls, drag }
+    drag.onMiss = (s, ms, at) => void misses.push([s, ms, at.x])
+    return { calls, drag, misses }
   }
 
-  it('a quick drag onto a cup pours into it instead of knocking it over (B-172)', () => {
+  it('carrying over the cups never tips the source or pours', () => {
     const { calls, drag } = setup()
-    const knocks: string[] = []
-    drag.knocks = {
-      standing: () => [A, B].map((t) => ({ id: t.id, x: t.x, z: t.z, r: t.spec.footprint })),
-      radius: () => 33,
-      onKnock: (id, kind) => void knocks.push(`${id}:${kind}`),
+    drag.begin('vinegar', { x: -250, z: 0 }, 0)
+    let t = 0
+    for (const x of [-200, -100, -20, 0, 20, 55, 110, 0]) {
+      drag.move({ x, z: 0 }, (t += 400))
+      expect(drag.tilt).toBe(0)
+      expect(drag.streaming).toBe(false)
     }
-    drag.begin('vinegar', { x: -250, z: 0 })
-    // Three big jumps, as a fast hand (or Playwright's three-step move) makes them.
-    for (const [x, t] of [
-      [-170, 1000],
-      [-90, 1016],
-      [0, 1032],
-    ])
-      drag.move({ x, z: 0 }, t)
-    drag.end()
-    expect(knocks).toEqual([])
-    expect(calls.map((c) => c[1])).toContain('A')
-  })
-
-  it('a quick drag that passes on over a cup still knocks it', () => {
-    const { drag } = setup()
-    const knocks: string[] = []
-    drag.knocks = {
-      standing: () => [A, B].map((t) => ({ id: t.id, x: t.x, z: t.z, r: t.spec.footprint })),
-      radius: () => 33,
-      onKnock: (id, kind) => void knocks.push(`${id}:${kind}`),
-    }
-    drag.begin('vinegar', { x: -250, z: 0 })
-    for (const [x, t] of [
-      [-170, 1000],
-      [-90, 1016],
-      [0, 1032],
-      [90, 1048],
-      [250, 1064],
-    ])
-      drag.move({ x, z: x > 200 ? 150 : 0 }, t)
-    drag.end()
-    expect(knocks).toContain('A:tip')
-  })
-
-  it('cancel drops the drag with no pour, even over a cup (B-142)', () => {
-    const { calls, drag } = setup()
-    drag.begin('vinegar', { x: -250, z: 100 })
-    drag.move({ x: 0, z: 0 })
-    drag.cancel()
-    expect(drag.active).toBe(false)
+    drag.tick(t + 2000)
     drag.end()
     expect(calls).toEqual([])
   })
 
-  it('pours once as the spout tips into a cup, and not again for the same cup', () => {
+  it('tipped past the pour angle over a mouth, it pours once after COMMIT_MS', () => {
     const { calls, drag } = setup()
-    drag.begin('vinegar', { x: -250, z: 100 })
-    for (const x of [-200, -150, -100, -60, -30, 0, 10, 0]) drag.move({ x, z: 0 })
+    drag.begin('vinegar', { x: -250, z: 0 }, 0)
+    drag.move({ x: 0, z: 0 }, 100)
+    drag.setTilt(95, 200)
+    expect(drag.streaming).toBe(true)
+    expect(drag.target).toBe('A')
+    drag.tick(200 + COMMIT_MS - 1)
     expect(calls).toEqual([])
-    drag.end()
+    drag.tick(200 + COMMIT_MS)
     expect(calls).toEqual([['vinegar', 'A', 'tilt']])
+    drag.tick(5000)
+    drag.end()
+    expect(calls).toHaveLength(1)
   })
 
-  it('pours into each cup it tips over in one drag', () => {
+  it('below the pour angle nothing flows, however long it is held', () => {
     const { calls, drag } = setup()
-    drag.begin('vinegar', { x: -200, z: 0 })
-    for (const x of [-100, 0, 55, 110]) drag.move({ x, z: 0 })
-    drag.end()
-    expect(calls.map((c) => c[1])).toEqual(['A', 'B'])
+    drag.begin('vinegar', { x: 0, z: 0 }, 0)
+    drag.setTilt(POUR_TILT_DEG - 1, 0)
+    drag.tick(10_000)
+    expect(drag.streaming).toBe(false)
+    expect(calls).toEqual([])
   })
 
-  it('pours a near miss on release, and nothing when let go far away', () => {
-    const near = setup()
-    near.drag.begin('soap', { x: -300, z: 0 })
-    near.drag.move({ x: -(pourZone(A).radius + 4), z: 0 })
-    expect(near.calls).toEqual([])
-    near.drag.end()
-    expect(near.calls).toEqual([['soap', 'A', 'drag']])
-
-    const far = setup()
-    far.drag.begin('soap', { x: -300, z: 0 })
-    far.drag.move({ x: -260, z: 0 })
-    far.drag.end()
-    expect(far.calls).toEqual([])
+  it('a stream swept across a cup does not pour into it; resting in the next one does', () => {
+    const { calls, drag } = setup()
+    drag.begin('vinegar', { x: -60, z: 0 }, 0)
+    drag.setTilt(100, 0)
+    let t = 0
+    for (const x of [-20, 0, 20, 55, 90, 110]) drag.move({ x, z: 0 }, (t += 100))
+    drag.tick(t + COMMIT_MS)
+    expect(calls.map((c) => c[1])).toEqual(['B'])
   })
 
-  it('draws the body back from the spout and lifts it above the rims', () => {
+  it('cancel before the commit pours nothing; after it, the pour stands (P8-153)', () => {
+    const before = setup()
+    before.drag.begin('vinegar', { x: 0, z: 0 }, 0)
+    before.drag.setTilt(95, 0)
+    before.drag.tick(COMMIT_MS - 50)
+    before.drag.cancel()
+    expect(before.drag.active).toBe(false)
+    expect(before.calls).toEqual([])
+
+    const after = setup()
+    after.drag.begin('vinegar', { x: 0, z: 0 }, 0)
+    after.drag.setTilt(95, 0)
+    after.drag.tick(COMMIT_MS)
+    after.drag.cancel()
+    expect(after.calls).toEqual([['vinegar', 'A', 'tilt']])
+  })
+
+  it('tipping back stops the stream', () => {
     const { drag } = setup()
-    drag.begin('vinegar', { x: -200, z: 0 })
-    drag.move({ x: -10, z: 0 })
-    const pose = drag.pose()!
-    expect(pose.x).toBeLessThan(-10) // the body is on the hand's side of the spout
-    expect(pose.tilt).toBeGreaterThan(POUR_TILT_DEG)
-    const spoutY = pose.y + 102.5 + Math.cos((pose.tilt * Math.PI) / 180) * 102.5
-    expect(spoutY).toBeGreaterThan(rimY(cup))
+    drag.begin('vinegar', { x: 0, z: 0 }, 0)
+    drag.setTilt(95, 0)
+    expect(drag.streaming).toBe(true)
+    drag.setTilt(30, 10)
+    expect(drag.streaming).toBe(false)
+    expect(drag.target).toBeNull()
   })
 
-  it('pours only after the spout rests over a mouth, so passing over a cup does not pour', () => {
-    vi.useFakeTimers()
-    const calls: string[] = []
-    const drag = new PourDrag(
-      () => [A, B],
-      (_s, v) => calls.push(v),
-      () => 205,
-    )
-    drag.begin('vinegar', { x: -200, z: 0 })
-    for (const x of [-100, 0, 55, 110]) drag.move({ x, z: 0 }) // passes A on the way to B
+  it('a refused pour stops the stream into that mouth only', () => {
+    const { drag } = setup(() => false)
+    drag.begin('vinegar', { x: 0, z: 0 }, 0)
+    drag.setTilt(95, 0)
+    drag.tick(COMMIT_MS)
+    expect(drag.streaming).toBe(false)
+    drag.move({ x: -150, z: 0 }, COMMIT_MS + 10)
+    expect(drag.streaming).toBe(true)
+  })
+
+  it('a stream that misses every mouth is reported when it stops', () => {
+    const { calls, drag, misses } = setup()
+    drag.begin('soap', { x: -200, z: 0 }, 0)
+    drag.setTilt(100, 0)
+    drag.tick(400)
+    expect(misses).toEqual([])
+    drag.setTilt(0, 400)
+    // Where it fell: below the low side of the lip, not the middle of the mouth.
+    const lipX = -200 + mouthRadius(bottle) * Math.abs(Math.cos((100 * Math.PI) / 180))
+    expect(misses).toHaveLength(1)
+    expect(misses[0][0]).toBe('soap')
+    expect(misses[0][1]).toBe(400)
+    expect(misses[0][2]).toBeCloseTo(lipX)
     expect(calls).toEqual([])
-    vi.advanceTimersByTime(300)
-    expect(calls).toEqual([])
+  })
+
+  it('a missed stream also ends when it reaches a mouth or the hand lets go', () => {
+    const { drag, misses } = setup()
+    drag.begin('soap', { x: -200, z: 0 }, 0)
+    drag.setTilt(100, 0)
+    drag.move({ x: 0, z: 0 }, 300)
+    expect(misses.map((m) => m.slice(0, 2))).toEqual([['soap', 300]])
+    drag.move({ x: -200, z: 0 }, 400)
     drag.end()
-    expect(calls).toEqual(['B'])
-    vi.useRealTimers()
+    expect(misses).toHaveLength(1) // no time passed off target before the release
   })
 
-  it('cancels a completed dwell without committing a pour', () => {
-    vi.useFakeTimers()
-    const calls: string[] = []
-    const drag = new PourDrag(
-      () => [A],
-      (_s, v) => calls.push(v),
-      () => 205,
-    )
-    drag.begin('vinegar', { x: -200, z: 0 })
-    drag.move({ x: 0, z: 0 })
-    vi.advanceTimersByTime(300)
-    drag.cancel()
-    expect(calls).toEqual([])
-    vi.useRealTimers()
+  it('carries the source clear of every rim, upright and tipped, with the mouth on the pointer', () => {
+    const { drag } = setup()
+    const mid = itemHeight(bottle) / 2
+    const r = Math.max(...bottle.outer.map((p) => p[0]))
+    drag.begin('vinegar', { x: 0, z: 0 }, 0)
+    for (const deg of [0, 45, 70, 90, 110, 120]) {
+      drag.setTilt(deg, 0)
+      const pose = drag.pose()!
+      const a = (deg * Math.PI) / 180
+      const lowest = pose.y + mid - mid * Math.abs(Math.cos(a)) - r * Math.sin(a)
+      expect(lowest).toBeGreaterThanOrEqual(rimY(cup) + 8 - 1e-6)
+      // The body is drawn back from the mouth, which stays on the pointer.
+      expect(pose.x + pose.dir.x * Math.sin(a) * mid).toBeCloseTo(0, 6)
+      expect(drag.spoutPoint().y).toBeGreaterThan(rimY(cup))
+    }
+  })
+})
+
+describe('TiltGesture: hold still, then pull down (P8-198)', () => {
+  it('carries while moving and tips only after a rest and a downward pull', () => {
+    const g = new TiltGesture()
+    g.start(100, 100, 0)
+    expect(g.point(140, 100, 50, 0)).toBeNull() // carrying
+    expect(g.point(160, 140, 100, 0)).toBeNull() // still carrying: no rest yet
+    expect(g.ready(100 + HOLD_STILL_MS - 1)).toBe(false)
+    expect(g.ready(100 + HOLD_STILL_MS)).toBe(true)
+    const tilt = g.point(160, 190, 100 + HOLD_STILL_MS, 0)
+    expect(tilt).toBeCloseTo(50 * DEG_PER_PX)
+    expect(g.tilting).toBe(true)
+    // Pulling further tips further, up to the limit; pushing up tips back.
+    expect(g.point(160, 600, 500, tilt!)).toBe(120)
+    expect(g.point(160, 590, 520, 120)).toBeCloseTo(120 - 10 * DEG_PER_PX)
+  })
+
+  it('a sideways move after the rest carries and never tips', () => {
+    const g = new TiltGesture()
+    g.start(0, 0, 0)
+    expect(g.point(60, 10, 1000, 0)).toBeNull()
+    expect(g.tilting).toBe(false)
+  })
+
+  it('back at upright, pulling up carries again', () => {
+    const g = new TiltGesture()
+    g.start(0, 0, 0)
+    const t = g.point(0, 20, 400, 0)!
+    expect(g.point(0, -40, 450, t)).toBe(0)
+    expect(g.tilting).toBe(false)
+    expect(g.point(0, -80, 460, 0)).toBeNull()
+  })
+})
+
+describe('a tap pour hangs the source clear of the cup (B-194)', () => {
+  it('no point of the tilted bottle or jar dips below the rim', () => {
+    const rim = rimY(CATALOG.cup)
+    for (const item of ['bottle', 'jar'] as const) {
+      const spec = CATALOG[item]
+      const mid = itemHeight(spec) / 2
+      const a = (105 * Math.PI) / 180
+      const y = heldMiddleY(spec, 105, rim)
+      // Every outline point, on both sides, turned about the middle.
+      const low = Math.min(
+        ...spec.outer.flatMap(([r, h]) =>
+          [r, -r].map((x) => y + x * Math.sin(a) + (h - mid) * Math.cos(a)),
+        ),
+      )
+      expect(low).toBeGreaterThanOrEqual(rim)
+    }
   })
 })

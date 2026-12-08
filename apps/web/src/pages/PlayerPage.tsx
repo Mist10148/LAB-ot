@@ -55,6 +55,7 @@ import type {
   BenchVessel,
   PourResult,
 } from '@/features/virtual/bench-shared'
+import type { PourVia } from '@/features/bench/interaction'
 import type { ItemId } from '@/features/bench/catalog'
 import { liquidTable } from '@/features/bench/liquids'
 import type { Dir, Knock } from '@/features/bench/motion'
@@ -473,13 +474,13 @@ export function PlayerPage() {
   // The reaction engine alone decides what each pour makes (BENCH-ART §1, P8-30); the
   // bench only animates the event it returns. The latest contents live in a ref, so two
   // quick pours never both start from the same contents.
-  function onPour(sourceId: string, vesselId: string): PourResult {
+  function onPour(sourceId: string, vesselId: string, via?: PourVia): PourResult {
     if (!lesson || !step || !benchSetup) return { ok: false, reason: 'unknown_vessel' }
     const out = pourInto(benchSetup, benchNow(), { source: sourceId, vessel: vesselId }, capacityOf)
     if (!out.ok) return { ok: false, reason: out.reason }
     benchRef.current = { session: sessionId, contents: out.contents }
     actions.setBench(out.contents)
-    setBenchEvent({ ...out.event, seq: ++benchSeq.current })
+    setBenchEvent({ ...out.event, seq: ++benchSeq.current, via })
     // A cup on the colour guide reports its colour to the checks, as the camera would.
     // A state that is not an indicator band (acid with no extract) reads as no colour.
     reportColor(vesselId, out.event.state)
@@ -563,6 +564,7 @@ export function PlayerPage() {
       from: src.from,
       into: src.into,
       steps: src.steps,
+      pourMl: src.pourMl,
     }
   })
   const sources: BenchSource[] = allSources.filter((src) =>

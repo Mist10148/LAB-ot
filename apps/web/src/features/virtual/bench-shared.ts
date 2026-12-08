@@ -5,15 +5,18 @@
  * Spec: docs/plans/bench-art-step1.md
  */
 import type { ColorGuide, SourceAction } from '@/content/types'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { TFunction } from 'i18next'
 import type { ItemId } from '@/features/bench/catalog'
 import type { PourVia } from '@/features/bench/interaction'
 import { lyingShift, type Dir, type Knock, type MotionState } from '@/features/bench/motion'
 import { restTilt } from '@/features/bench/restPose'
+import { pourLoop, playSfx } from '@/lib/sfx'
+import { POUR_FLOW_MS, POUR_LIFT_MS } from './three/pourTiming'
 import { CATALOG } from '@/features/bench/catalog'
+import { SOURCE_FILL } from '@/features/bench/physics/model'
 import type { LiquidState } from '@/features/bench/liquids'
-import type { PourRefusalReason, ReactionEvent } from '@/features/rules/reactions'
+import { trayPuddle, type PourRefusalReason, type ReactionEvent } from '@/features/rules/reactions'
 
 /** A pour target, as the engine left it. */
 export interface BenchVessel {
@@ -54,6 +57,63 @@ export interface BenchSource {
   from?: string
   /** Only these vessels take it: the other "Pour into" buttons are not offered. */
   into?: string[]
+  /** How much one pour adds, mL: a missed stream's puddle is never more (P8-199). */
+  pourMl?: number
+}
+
+/**
+ * What each source has given so far, mL, from the engine's events (sources never run out
+ * in the engine): its drawn liquid drops by this, in step with the receiving cup.
+ */
+export function usePoured(event: BenchEvent | null | undefined) {
+  const [poured, setPoured] = useState<ReadonlyMap<string, number>>(new Map())
+  const counted = useRef(-1)
+  useEffect(() => {
+    if (!event || counted.current === event.seq) return
+    counted.current = event.seq
+    setPoured((m) =>
+      new Map(m).set(event.source, (m.get(event.source) ?? 0) + Math.max(0, event.addedMl)),
+    )
+  }, [event])
+  return poured
+}
+
+/** The liquid drawn in a source: what it starts with, less what it gave, never empty. */
+export const sourceVolume = (item: ItemId, pouredMl = 0) =>
+  Math.max(CATALOG[item].capacityMl * 0.15, CATALOG[item].capacityMl * SOURCE_FILL - pouredMl)
+
+/** A puddle a missed stream left on the tray (P8-199): tray mm, mL, colour. */
+export interface TrayPuddle {
+  key: number
+  x: number
+  z: number
+  ml: number
+  rgb: readonly number[]
+}
+/** At most this many puddles stay on the tray; the oldest dries first. */
+export const MAX_PUDDLES = 6
+
+/**
+ * The puddles on the tray for this step: `add` is the PourDrag's `onMiss`. The engine
+ * says how much (`trayPuddle`); nothing is recorded. A new step starts with a dry tray.
+ */
+export function usePuddles(stepId: string | undefined, sources: readonly BenchSource[]) {
+  const [puddles, setPuddles] = useState<TrayPuddle[]>([])
+  const seq = useRef(0)
+  const latest = useRef(sources)
+  latest.current = sources
+  useEffect(() => setPuddles([]), [stepId])
+  const add = useCallback((sourceId: string, ms: number, at: { x: number; z: number }) => {
+    const src = latest.current.find((s) => s.id === sourceId)
+    const p = src && trayPuddle(src, ms)
+    if (!src || !p) return
+    playSfx('splash')
+    const rgb = src.liquid?.rgb ?? [207, 232, 255]
+    setPuddles((l) =>
+      [...l, { key: ++seq.current, x: at.x, z: at.z, ml: p.ml, rgb }].slice(-MAX_PUDDLES),
+    )
+  }, [])
+  return [puddles, add] as const
 }
 
 /** How something falls into a vessel: a stream, powder from a spoon, or drops. */
@@ -74,8 +134,12 @@ export const isHeldSource = (s: Pick<BenchSource, 'from' | 'action'>) =>
 export type PourRefusal = PourRefusalReason | 'blocked'
 export type PourResult = { ok: true } | { ok: false; reason: PourRefusal }
 
-/** The last thing the engine did, for the benches to animate. `seq` changes every pour. */
-export type BenchEvent = ReactionEvent & { seq: number }
+/**
+ * The last thing the engine did, for the benches to animate. `seq` changes every pour;
+ * `via` says how it was asked: a hands-on pour (`tilt`, `drag`) was already shown by the
+ * student's own hand, so only a tap or button plays the scripted lift-and-pour (P8-198).
+ */
+export type BenchEvent = ReactionEvent & { seq: number; via?: PourVia }
 
 /** Every bench (2D or 3D) takes exactly these, so the lesson logic never changes. */
 export interface BenchProps {
@@ -113,9 +177,9 @@ export interface BenchPour {
   notice: string | null
   /**
    * Pour from `from` (default: the chosen source) into a vessel. `null` means the vessel
-   * with the balloon.
+   * with the balloon. False when nothing was poured (refused, or no source or vessel).
    */
-  pour: (vesselId: string | null, from?: string, via?: PourVia) => void
+  pour: (vesselId: string | null, from?: string, via?: PourVia) => boolean
   /** A fast drag knocked a vessel (Job D). */
   knock: (vesselId: string, kind: Exclude<Knock, 'none'>, dir: Dir) => void
   standUp: (vesselId: string) => void
@@ -167,13 +231,18 @@ export function useBenchPour({
     canPour,
     notice,
     pour: (vesselId, from, via = 'button') => {
-      if (!canPour) return
+      if (!canPour) return false
       const target = vesselId ?? latest.current.vessels.find((v) => v.balloon)?.id
-      if (!target) return
+      if (!target) return false
       const src = from && sources.some((s) => s.id === from) ? from : source
-      if (!src) return
+      if (!src) return false
       if (from && src !== source) setPicked(src)
       const result = onPour(src, target, via)
+      // A tap or button pour is scripted (lift, then flow): its sound follows the stream.
+      if (result && !result.ok) playSfx('error')
+      else if (via === 'tap' || via === 'button')
+        playSfx('pour', { delay: POUR_LIFT_MS / 1000, seconds: POUR_FLOW_MS / 1000 })
+      else playSfx('bubble')
       // A refused pour (full or tipped) is not "the cup poured into last" (B-144).
       if (!result || result.ok) setLastCup(target)
       const tr = latest.current.t
@@ -181,6 +250,7 @@ export function useBenchPour({
       const say = result && !result.ok ? REFUSAL_NOTICE[result.reason] : undefined
       if (say && tr) setNotice(tr(say, { target: cupName(tr, v?.label ?? target) }))
       else setNotice(null)
+      return !result || result.ok
     },
     knock: (vesselId, kind, dir) => {
       const v = latest.current.vessels.find((x) => x.id === vesselId)
@@ -262,3 +332,9 @@ export function colorSummary(t: TFunction, vessels: readonly BenchVessel[]): str
 /** A vessel's label: "A", or "A · pink-red" once there is a liquid (BENCH-ART §6). */
 export const labelText = (label: string, state?: string | null) =>
   state ? `${label} · ${state.toLowerCase()}` : label
+
+/** The hand-poured stream's sound follows the stream; it stops when the bench goes away. */
+export function usePourSound(streaming: boolean) {
+  useEffect(() => pourLoop(streaming), [streaming])
+  useEffect(() => () => pourLoop(false), [])
+}

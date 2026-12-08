@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { dispatchIntent, intentAllowed, POUR_TILT_DEG, type IntentTargets } from './intents'
+import { dispatchIntent, intentAllowed, type IntentTargets } from './intents'
 import type { ArInteraction } from '@/lib/settings'
 
 function targets(over: { canPour?: boolean; source?: string | null; target?: string | null } = {}) {
@@ -8,6 +8,7 @@ function targets(over: { canPour?: boolean; source?: string | null; target?: str
     target: over.target ?? null,
     begin: vi.fn(),
     move: vi.fn(),
+    setTilt: vi.fn(),
     end: vi.fn(),
     cancel: vi.fn(),
   }
@@ -105,13 +106,13 @@ describe('dispatchIntent (P8-175)', () => {
     expect(dispatchIntent('hand', { type: 'cancel' }, held)).toBe(true)
     expect(held.drag.cancel).toHaveBeenCalled()
   })
-  it('a wrist tilt pours into the cup under the spout only past the threshold', () => {
+  it('a wrist tilt tips the held source; it never pours by itself (P8-202)', () => {
     const t = targets({ source: 'jar', target: 'cup-b' })
-    expect(dispatchIntent('hand', { type: 'tilt', deg: POUR_TILT_DEG - 1 }, t)).toBe(false)
-    expect(dispatchIntent('hand', { type: 'tilt', deg: POUR_TILT_DEG + 10 }, t)).toBe(true)
-    expect(t.bench.pour).toHaveBeenCalledWith('cup-b', 'jar', 'tilt')
-    const nowhere = targets({ source: 'jar' })
-    expect(dispatchIntent('hand', { type: 'tilt', deg: 90 }, nowhere)).toBe(false)
+    expect(dispatchIntent('hand', { type: 'tilt', deg: 80 }, t)).toBe(true)
+    expect(t.drag.setTilt).toHaveBeenCalledWith(80)
+    expect(t.bench.pour).not.toHaveBeenCalled()
+    const empty = targets()
+    expect(dispatchIntent('hand', { type: 'tilt', deg: 90 }, empty)).toBe(false)
   })
   it('zoom and orbit reach the view, and need one', () => {
     const t = targets()

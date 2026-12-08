@@ -194,10 +194,11 @@ export interface Vec3 {
 }
 
 /**
- * The level surface's outline where it meets the inside wall (or the floor), item frame,
- * mm, for a vessel whose world "up" is `up` in its own frame (unit vector): one point per
- * azimuth step around the axis. The 3D bench fills it as the liquid's top. Empty when
- * there is no liquid or the vessel is upright.
+ * The level surface's outline where it meets the inside wall, item frame, mm, for a
+ * vessel whose world "up" is `up` in its own frame (unit vector). Built from `n` slices
+ * along the axis: each slice's chord across the surface gives a point on either wall,
+ * so it stays level and inside the glass at any lean up to past horizontal (B-191). The
+ * 3D bench fills it as the liquid's top. Empty when there is no liquid or it is upright.
  */
 export function surfaceRing(
   item: ItemId,
@@ -219,41 +220,37 @@ export function surfaceRing(
   const floor = spec.base
   const top = rimY(spec)
   const r = (y: number) => Math.max(0, innerRadiusAt(spec, y) - inset)
-  const out: Vec3[] = []
-  for (let i = 0; i < n; i++) {
-    const phi = (i / n) * Math.PI * 2
-    const cp = Math.cos(phi)
-    const sp = Math.sin(phi)
-    // Height of the wall point at axis height y on this side: y·cosθ − r(y)·cosφ·sinθ.
-    const h = (y: number) => y * cos - r(y) * cp * sin - s
-    let y: number
-    let rho: number
-    if (h(floor + 0.01) >= 0) {
-      // The surface meets the floor on this side, before the wall.
-      y = floor
-      rho = Math.abs(cp * sin) < 1e-9 ? 0 : (floor * cos - s) / (cp * sin)
-      rho = Math.max(0, Math.min(r(floor + 0.01), rho))
-    } else if (h(top) <= 0) {
-      // Above the rim on this side (only while a vessel falls): hold it at the rim.
-      y = top
-      rho = r(top)
-    } else {
-      let lo = floor + 0.01
-      let hi = top
-      for (let k = 0; k < 30; k++) {
-        const mid = (lo + hi) / 2
-        if (h(mid) < 0) lo = mid
-        else hi = mid
-      }
-      y = (lo + hi) / 2
-      rho = r(y)
-    }
-    // φ is measured from the low side, turning toward the item's +z × low side.
-    const ex = cp * lx - sp * lz
-    const ez = cp * lz + sp * lx
-    out.push({ x: rho * ex, y, z: rho * ez })
+  // The surface cuts each slice of the inside along a chord at x = c along the low side
+  // (as tilt.ts integrates it): its two ends, slice by slice, outline the cap exactly at
+  // any lean, a lying or upturned source included (B-191).
+  const right: Vec3[] = []
+  const left: Vec3[] = []
+  const at = (x: number, y: number, z: number): Vec3 => ({
+    x: x * lx - z * lz,
+    y,
+    z: x * lz + z * lx,
+  })
+  // Only the band of the axis the plane can reach (|c| < widest radius): a slight lean
+  // crosses just a few millimetres of it, and every slice should land there.
+  let lo = floor + 0.01
+  let hi = top
+  if (Math.abs(cos) > 1e-3) {
+    const R = Math.max(...spec.outer.map((p) => p[0]))
+    const a = (s - R * sin) / cos
+    const b = (s + R * sin) / cos
+    lo = Math.max(lo, Math.min(a, b))
+    hi = Math.min(hi, Math.max(a, b))
   }
-  return out
+  for (let i = 0; i <= n; i++) {
+    const y = lo + ((hi - lo) * i) / n
+    const ry = r(y)
+    const c = (y * cos - s) / sin
+    if (ry <= 0 || Math.abs(c) >= ry) continue
+    const q = Math.sqrt(ry * ry - c * c)
+    right.push(at(c, y, q))
+    left.push(at(c, y, -q))
+  }
+  return [...right, ...left.reverse()]
 }
 
 /**

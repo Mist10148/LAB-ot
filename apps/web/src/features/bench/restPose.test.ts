@@ -10,7 +10,8 @@ import {
   restTilt,
   surfaceRing,
 } from './restPose'
-import { keptWhenTipped } from './tilt'
+import { keptWhenTipped, volumeBelow } from './tilt'
+import { SOURCE_FILL } from './physics/model'
 import { shellOf } from './physics/model'
 import { wobbleAngle, WOBBLE_MS } from './motion'
 
@@ -90,7 +91,7 @@ describe('restPose: nothing passes through the tray (P8-117, B-170)', () => {
     const th = (35 * Math.PI) / 180
     const up = { x: -Math.sin(th), y: Math.cos(th), z: 0 }
     const ring = surfaceRing('beaker', 120, up, 24)
-    expect(ring).toHaveLength(24)
+    expect(ring.length).toBeGreaterThanOrEqual(6)
     const hs = ring.map((p) => p.x * up.x + p.y * up.y + p.z * up.z)
     expect(Math.max(...hs) - Math.min(...hs)).toBeLessThan(0.1)
     const spec = CATALOG.beaker
@@ -120,4 +121,32 @@ describe('restPose: nothing passes through the tray (P8-117, B-170)', () => {
     const rTop = spec.outer[spec.outer.length - 1][0]
     expect(Math.max(...drawnOutline('cup').map((p) => p[0]))).toBeGreaterThan(rTop)
   })
+})
+
+describe('a source held to pour keeps a level, capped liquid (B-191)', () => {
+  // The bottle and jar a lesson pours from, at their drawn fill, tipped up to 120°.
+  for (const item of ['bottle', 'jar'] as ItemId[]) {
+    const ml = CATALOG[item].capacityMl * SOURCE_FILL
+    const spec = CATALOG[item]
+    for (let deg = 5; deg <= 120; deg += 5) {
+      it(`${item} at ${deg}°: the cap is level, inside the wall and holds ${ml} mL`, () => {
+        const th = (deg * Math.PI) / 180
+        const up = { x: -Math.sin(th), y: Math.cos(th), z: 0 }
+        const ring = surfaceRing(item, ml, up, 32)
+        expect(ring.length).toBeGreaterThanOrEqual(6)
+        const hs = ring.map((p) => p.x * up.x + p.y * up.y + p.z * up.z)
+        // Level: every point of the cap on one horizontal plane (the free surface).
+        expect(Math.max(...hs) - Math.min(...hs)).toBeLessThan(0.2)
+        // Never through the wall, never above the rim or under the floor.
+        for (const p of ring) {
+          expect(p.y).toBeGreaterThanOrEqual(spec.base - 0.01)
+          expect(p.y).toBeLessThanOrEqual(rimY(spec) + 0.01)
+          expect(Math.hypot(p.x, p.z)).toBeLessThanOrEqual(innerRadiusAt(spec, p.y) + 0.1)
+        }
+        // The volume under the surface is the source's own (conserved as it leans).
+        const s = hs[0]
+        expect(volumeBelow(item, deg, s)).toBeCloseTo(ml, -1)
+      })
+    }
+  }
 })

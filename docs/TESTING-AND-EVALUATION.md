@@ -60,6 +60,9 @@ The bench's look has its own checks ([BENCH-ART §12](BENCH-ART.md#12-checks-and
 |---|---|---|
 | Item sizes, capacities, 50 mL ≈ 2 cm | `features/bench/profile.test.ts` | Real proportions; volume ↔ height round-trips |
 | Pour zones, snap, tilt threshold, dwell, levels and overflow, collisions | `features/bench/interaction.test.ts` | One interaction model for both benches |
+| Hands-on pour: carry never tips, hold still then pull down, 350 ms commit, one engine call per gesture and vessel, a miss leaves only a puddle (P8-197 to P8-199) | `features/bench/interaction.test.ts`, `features/rules/reactions.test.ts`, `features/virtual/Bench2D.test.tsx`, `e2e/bench3d.e2e.ts`, `e2e/bench2d.e2e.ts` | The student pours; the engine alone decides |
+| Cup A refill (B-190), source level under tilt, slosh settles in about 1 s | `e2e/bench3d.e2e.ts` (pixel probe), `features/bench/restPose.test.ts`, `features/bench/slosh.test.ts` | Levels never jump back; liquid stays level and bounded |
+| Bench models: outer and inner outline within ±0.5 mm of the catalog outside feature bands, pivot, Y-up metres, triangle and 300 KB budgets, `profiles.json` equal to the catalog (P8-203) | `features/bench/bench-assets.test.ts` | The Blender models cannot drift from the catalog the physics and liquids use |
 | Colour table ↔ engine states, tone curve ΔE, colour-blind report | `features/bench/liquids.test.ts`, `features/rules/reactions.test.ts` | Every state the engine returns has a colour and a name |
 | Reaction engine (indicator needed, any order, overflow refused, balloon timing) | `features/rules/reactions.test.ts` | The rules engine alone decides a mix |
 | 2D and 3D send the same engine calls | `features/virtual/bench-parity.test.tsx` | The 2D DOM path and the 3D ray path give identical `onPour` calls |

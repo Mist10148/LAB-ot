@@ -10,6 +10,8 @@ import {
   standUp,
   tip,
   totalMl,
+  trayPuddle,
+  PUDDLE_FILL_MS,
   virtualSetup,
   type BenchContents,
 } from './reactions'
@@ -281,5 +283,16 @@ describe('knocks (Job D)', () => {
     expect(next.ok && next.contents.cupB.state).toBe('red_pink')
     // Standing up a vessel that is not tipped changes nothing.
     expect(standUp(up, 'cupB')).toBe(up)
+  })
+})
+
+describe('a stream that misses every cup (P8-199)', () => {
+  it('leaves a puddle of what flowed, never more than one pour, and nothing else', () => {
+    expect(trayPuddle({ pourMl: 10 }, PUDDLE_FILL_MS / 2)).toEqual({ ml: 5 })
+    expect(trayPuddle({ pourMl: 10 }, PUDDLE_FILL_MS * 5)).toEqual({ ml: 10 })
+    expect(trayPuddle({}, PUDDLE_FILL_MS)!.ml).toBeGreaterThan(0)
+    expect(trayPuddle({ pourMl: 10 }, 1)).toBeNull()
+    expect(trayPuddle({ pourMl: 10, action: 'attach' }, 2000)).toBeNull()
+    expect(trayPuddle({ pourMl: 10, action: 'sun' }, 2000)).toBeNull()
   })
 })

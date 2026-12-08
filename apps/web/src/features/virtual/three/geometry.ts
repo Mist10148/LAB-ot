@@ -11,6 +11,15 @@ import { balloonOutline, liquidOutline, wallOutline } from '@/features/bench/pro
 
 export const MM = 0.001
 
+/**
+ * The size the tray model (public/bench/tray.glb) is built at: the red-cabbage bench.
+ * Within ±15 % it is stretched to the layout; further off the procedural tray is drawn so
+ * the moulded corners never distort. bench-assets.test.ts keeps it equal to the model.
+ */
+export const MODEL_TRAY = { width: 726, depth: 244 } as const
+export const trayModelFits = (width: number, depth: number) =>
+  Math.abs(width / MODEL_TRAY.width - 1) <= 0.15 && Math.abs(depth / MODEL_TRAY.depth - 1) <= 0.15
+
 /** Points (mm, r ≥ 0) as lathe points in metres; r is nudged off the axis to keep normals sane. */
 export const toLathe = (pts: readonly Pt[]) =>
   pts.map(([r, y]) => new Vector2(Math.max(r, 1e-5) * MM, y * MM))

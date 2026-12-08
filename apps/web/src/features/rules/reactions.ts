@@ -297,6 +297,27 @@ export function pour(
   }
 }
 
+// ---------------------------------------------------------------- misses (P8-199)
+
+/** A hand-poured stream lets out one pour's worth in this long, ms. */
+export const PUDDLE_FILL_MS = 600
+
+/**
+ * What a stream that missed every mouth leaves on the tray (P8-199): a puddle of what
+ * flowed while it was off target, never more than one pour. Nothing else changes: no
+ * vessel, no event, no score. Null when nothing falls (a balloon put on, the sun) or the
+ * stream was too short to leave any.
+ */
+export function trayPuddle(
+  src: { pourMl?: number; action?: SourceAction },
+  offTargetMs: number,
+): { ml: number } | null {
+  if (src.action === 'attach' || src.action === 'sun') return null
+  const pour = src.pourMl ?? DEFAULT_POUR_ML
+  const ml = Math.min(pour, (pour * Math.max(0, offTargetMs)) / PUDDLE_FILL_MS)
+  return ml >= 0.05 ? { ml } : null
+}
+
 // ---------------------------------------------------------------- knocks (Job D)
 
 /** What a knock did, for the benches to animate. */

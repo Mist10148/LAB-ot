@@ -81,6 +81,7 @@ export function PourStream({
   opacity,
   look = 'stream',
   strength,
+  prominent = false,
 }: {
   from: Vector3
   to: Vector3
@@ -90,6 +91,8 @@ export function PourStream({
   look?: StreamLook
   /** Optional animated stream width, in the range 0–1. */
   strength?: () => number
+  /** A slightly wider, more visible stream for a guided source pour. */
+  prominent?: boolean
 }) {
   const ref = useRef<Mesh>(null)
   const q = useMemo(() => new Quaternion(), [])
@@ -102,7 +105,8 @@ export function PourStream({
     m.position.copy(from)
     m.quaternion.copy(q)
     const width = Math.max(0, Math.min(1, strength?.() ?? 1))
-    m.scale.set(1.5 * MM * width, len, 1.5 * MM * width)
+    const radius = (prominent ? 2.6 : 1.5) * MM * width
+    m.scale.set(radius, len, radius)
   })
   if (look !== 'stream') {
     // Grains or drops spaced along the fall.
@@ -132,7 +136,7 @@ export function PourStream({
       <meshStandardMaterial
         color={color}
         transparent
-        opacity={Math.max(0.55, opacity)}
+        opacity={Math.max(prominent ? 0.9 : 0.55, opacity)}
         roughness={0.1}
         depthWrite={false}
       />

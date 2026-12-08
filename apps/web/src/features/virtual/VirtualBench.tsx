@@ -65,6 +65,7 @@ import {
   withLightEstimation,
 } from './three/stage3d'
 import { ArPanel } from './ArPanel'
+import { TiltGauge } from './TiltGauge'
 import { watchContextLoss } from './contextLoss'
 import { BenchControls } from './BenchControls'
 import type { SharedBench } from '@/features/shared-ar/types'
@@ -447,6 +448,8 @@ export function VirtualBench({
     overlayNow.current = overlay
   }, [overlay])
   const [dragging, setDragging] = useState(false)
+  /** The held source's tilt for the gauge (null: nothing held). */
+  const [tilt, setTilt] = useState<number | null>(null)
   const measuring = inXR || dragging || quality.frameloop === 'always'
   const apiRef = useRef<BottleDragApi | null>(null)
   const trayRef = useRef<Group | null>(null)
@@ -664,6 +667,7 @@ export function VirtualBench({
             canChoose={!sharedLab && placedOrNotAR && intentAllowed(interaction, 'select') && !inXR}
             dragEnabled={!sharedLab && direct && bench.canPour}
             onDragChange={setDragging}
+            onTiltChange={setTilt}
             grabbedPointer={grabbedPointer}
             apiRef={apiRef}
             trayRef={trayRef}
@@ -818,6 +822,7 @@ export function VirtualBench({
             maxPolarAngle={Math.PI * 0.47}
           />
         </Canvas>
+        {tilt !== null && !inXR && <TiltGauge tilt={tilt} below={cameraOverlay} />}
         {cameraOverlay && (
           <p
             role="status"
