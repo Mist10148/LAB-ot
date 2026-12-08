@@ -3,10 +3,10 @@
   python ml/data/build_dataset.py [--synthetic-share 0.15] [--out ml/datasets/sinag-v1]
 
 - Parts: ml/datasets/parts/<source>/{train,val}/{images,labels} with source.csv each
-  (extract_chemeq.py, fetch_openimages.py, fetch_coco.py, synthetic, classroom).
+  (extract_chemeq.py, fetch_openimages.py, fetch_coco.py, fetch_lvis.py, synthetic, classroom).
 - Duplicates: the same bytes (SHA-256) or near-same pictures (dHash, Hamming ≤ 8 of 64)
-  are kept once. A near-duplicate of any *test* image (the scan evaluation's sets) is
-  dropped from training, so no test picture leaks in.
+  are kept once. A near-duplicate of any *test* image (the scan evaluation's sets and the
+  tier-c hold-out) is dropped from training, so no test picture leaks in.
 - Synthetic images are kept to `--synthetic-share` of the training images.
 - `--augment 0.3` adds one phone-like copy (augment.py) of that share of the real training
   images, after the duplicate check (a copy is meant to look like its original).
@@ -29,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from data.common import DATASETS, classes  # noqa: E402
 
 PARTS = DATASETS / "parts"
-TESTS = [DATASETS / "scan-eval/full-kit", DATASETS / "scan-eval/improvised"]
+TESTS = [DATASETS / "scan-eval/full-kit", DATASETS / "scan-eval/improvised", DATASETS / "scan-eval/tierc-holdout"]
 NEAR = 8  # Hamming distance of 64-bit dHashes counted as the same picture
 THIN = 150  # fewer boxes than this: a thin class
 
