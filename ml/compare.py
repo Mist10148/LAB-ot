@@ -136,8 +136,7 @@ def main() -> None:
     ap.add_argument("--holdout-only", action="store_true", help="only the tier-c hold-out (quick)")
     args = ap.parse_args()
     if args.holdout_only:
-        print("
-".join(holdout(args.model)))
+        print("\n".join(holdout(args.model)))
         return
     out_dir = SETS / "results"
     out_dir.mkdir(parents=True, exist_ok=True)
