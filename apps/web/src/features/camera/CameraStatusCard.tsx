@@ -46,7 +46,10 @@ export function CameraStatusCard({
       )}
     >
       <Icon
-        className={cn('size-10 opacity-80', status === 'starting' && 'animate-spin motion-reduce:animate-none')}
+        className={cn(
+          'size-10 opacity-80',
+          status === 'starting' && 'animate-spin motion-reduce:animate-none',
+        )}
         aria-hidden
       />
       {message && (
