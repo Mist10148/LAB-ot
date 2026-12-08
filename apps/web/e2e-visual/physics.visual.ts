@@ -5,6 +5,9 @@
 import { expect, test, type Page } from '@playwright/test'
 
 async function open(page: Page, view: '2d' | '3d', physics: 'realistic' | 'quirky') {
+  // The dev server sends every module as its own request; the browser's default list of 250
+  // would drop the late engine download, and the checks below read that list.
+  await page.addInitScript(() => performance.setResourceTimingBufferSize(5000))
   await page.addInitScript(
     ({ view, physics }) => {
       localStorage.setItem(
