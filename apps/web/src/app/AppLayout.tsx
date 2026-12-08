@@ -187,7 +187,7 @@ export function AppLayout() {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="no-print pt-safe sticky top-0 z-30 border-b border-line bg-canvas/85 backdrop-blur-md">
+        <header className="no-print pt-safe sticky top-0 z-30 border-b border-line bg-canvas/85 backdrop-blur-md phone-land:static">
           <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 md:h-16 md:px-6">
             <span className={cn(!immersive && 'md:invisible')}>
               <Logo />
@@ -202,7 +202,8 @@ export function AppLayout() {
         <main
           id="main"
           className={cn(
-            'mx-auto w-full max-w-6xl flex-1 px-4 py-5 md:px-6 md:py-8',
+            // A phone on its side has little height: the header scrolls away (P8-164).
+            'mx-auto w-full max-w-6xl flex-1 px-4 py-5 md:px-6 md:py-8 phone-land:py-3',
             !immersive && 'pb-28 md:pb-10',
           )}
         >

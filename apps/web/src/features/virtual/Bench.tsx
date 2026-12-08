@@ -127,7 +127,7 @@ export function Bench(props: BenchHostProps) {
         <ErrorBoundary fallback={null} onError={fail}>
           <Suspense
             fallback={
-              <div className="grid h-64 place-items-center rounded-2xl bg-surface-2 text-ink-soft">
+              <div className="grid h-64 place-items-center rounded-2xl bg-surface-2 text-ink-soft phone-land:h-48">
                 {t('player.benchLoading')}
               </div>
             }

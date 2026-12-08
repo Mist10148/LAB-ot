@@ -615,7 +615,7 @@ export function PlayerPage() {
 
   // The play area: the camera, the paper step or the bench (bench-ux-research D1).
   const stage = (
-    <div className="space-y-3 lg:sticky lg:top-6 lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:self-start phone-land:sticky phone-land:top-2 phone-land:col-start-1 phone-land:row-span-3 phone-land:row-start-1 phone-land:self-start">
+    <div className="space-y-3 lg:sticky lg:top-6 lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:self-start phone-land:col-start-1 phone-land:row-span-3 phone-land:row-start-1 phone-land:self-start">
       {usesCamera && (
         <>
           <CameraView

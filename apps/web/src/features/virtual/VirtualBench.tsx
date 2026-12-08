@@ -706,7 +706,7 @@ export function VirtualBench({
     <div className="space-y-2">
       <div
         ref={boxRef}
-        className={`relative overflow-hidden rounded-2xl bench-backdrop ${cameraOverlay ? 'h-[min(55vh,420px)]' : 'h-64'}`}
+        className={`relative overflow-hidden rounded-2xl bench-backdrop ${cameraOverlay ? 'h-[min(55vh,420px)]' : 'h-64 phone-land:h-48'}`}
         style={overlayGestures || sharedLab ? { touchAction: 'none' } : undefined}
         data-testid="bench-3d"
         {...gestureProps}

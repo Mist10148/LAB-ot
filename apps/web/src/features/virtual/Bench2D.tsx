@@ -334,7 +334,7 @@ export function Bench2D({
           viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
           role="img"
           aria-label={t('player.bench2dLabel')}
-          className="block h-64 w-full select-none"
+          className="block h-64 w-full select-none phone-land:h-48"
           data-testid="bench-2d"
         >
           <defs>
