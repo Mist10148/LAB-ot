@@ -70,6 +70,7 @@ The bench's look has its own checks ([BENCH-ART §12](BENCH-ART.md#12-checks-and
 | Teacher page states A and B (P8-227): phone and desktop, light and dark (8 per platform; `-win32` only so far) | `npm run test:visual -- teacher` (`e2e-visual/teacher.visual.ts`; A on a dev server with no backend at :5183, B on a fake project at :5184 that the test answers) | The sign-in card leads, "On this phone" sits below it, nothing names the server |
 | Two-minute demo paths (P8-215) | `e2e/demo.e2e.ts`, every lesson and mode, phone, tablet, desktop | Each path reaches "Demo done" with no score |
 | Teacher page state B (P8-227) | `e2e/teacher.e2e.ts` on the fake-Supabase build (:4174) | Sign-in above "On this phone"; demo data loads under it |
+| Paper Mode in a Virtual lesson (P7-26): a correct hand-entered setup passes the setup check and "Check my step"; a wrong one keeps the step shut with no replay; the bench and paper paths keep the step both ways | `e2e/paper.e2e.ts` on the Paper Mode build (:4175, `VITE_FEATURE_PAPER_MODE=true`) | Next stays shut until the step's own check passes; no camera, key or live model is used |
 
 The visual suite runs against the dev server (the gallery is development-only) with pinned software WebGL (SwiftShader through ANGLE, device scale 1, sRGB). WebGL pixels differ between machines, so **snapshots are kept per platform**: `gallery-…-win32.png` for local Windows runs and `gallery-…-linux.png` for CI.
 
@@ -80,6 +81,23 @@ The visual suite runs against the dev server (the gallery is development-only) w
 **Refreshing the snapshots.** After an intended visual change: for Linux, run **Actions → Update visual snapshots** (`visual-update.yml`, manual). It renders in the same pinned image with `--update-snapshots`, pushes the new `-linux.png` files to a `visual-snapshots/<run>` branch and opens a pull request; check the images there before merging. If the repository does not allow GitHub Actions to create pull requests (Settings → Actions → General), the run still succeeds and its summary links to the branch so a person can open the pull request. To refresh snapshots for a change that is still on a branch, start the workflow on that branch (`gh workflow run visual-update.yml --ref <branch>`). For Windows, run `npm run test:visual -- --update-snapshots` locally. When `@playwright/test` is upgraded, change the image tag in both workflows to the same version and refresh the Linux set.
 
 Measured on 5 December 2026 (Windows, SwiftShader, CPU slowed 4× with `Emulation.setCPUThrottlingRate`, the balloon reaction animating): **Low 47 fps**, **High 19 fps**. High targets 60 fps on a phone GPU; software rendering of real glass is much slower than a GPU, so High is reported, not asserted.
+
+### 1.4.0 Paper Mode: what is automated and what is not (P7-26)
+
+**Automated (no camera, API key or live model).** `e2e/paper.e2e.ts` drives the real player in the Paper Mode build with the setup entered by hand. Unit and component tests cover the rest with synthetic pages: page straightening and marker finding (`scan.test.ts`, `PaperScan.test.tsx`), the live sheet pose and tracking states (`sheetTrack.test.ts`, `usePaperTracking.test.tsx`, `PaperLive.test.tsx`), the photo overlay alignment (`PaperOverlay.test.tsx`), the bench replay plan (`benchReplay.test.ts`), the rule checks and their en/fil messages (`setupCheck.test.ts`, `setupMessages.test.ts`), and Next staying shut (`PlayerPage.paper.test.tsx`).
+
+**Not measured.** Nothing here records how often a real phone finds the corners of a printed sheet or a notebook page, how well hand drawings are recognised, or how steady the live overlay is. Those need P7-27 and are not claimed anywhere.
+
+**Real-phone checklist for P7-27** (run once on a low-end Android phone and one other phone, with a printed sheet and a plain notebook page; record each result and file each failure in BUGFIX-LOG):
+
+- Camera permission denied: the panel says so and offers the by-hand entry and the bench.
+- Poor light and a skewed page: the corners are found, or the "tap the corners" path works; time to straighten the page.
+- Live view on the printed sheet: the overlay appears after the step passes, hides when a corner mark is covered, returns when it is found again; the "Stop the live view" button releases the camera.
+- A plain page is never followed live: only the one photo is shown, with the "photo of the page" note.
+- Retry after a failed scan; leaving the step and coming back keeps the saved setup.
+- Offline (aeroplane mode): by-hand entry, the setup check and the bench replay still work; only Send to AI Lab Guide needs a connection.
+- Low memory or a slow device: the page opens, the live view says "not available" or falls back, and nothing freezes.
+- Simple-circuits lessons show no paper panel and behave as before.
 
 ### 1.4.1 The mock-provider build for solo mode
 

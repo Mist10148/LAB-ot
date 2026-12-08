@@ -125,7 +125,7 @@ To develop a mobile AI lab assistant that enables students in resource-limited P
 ### 4.4 Non-goals (for this release)
 
 - A full curriculum. Seven lessons are built; others are on the roadmap.
-- Paper Mode as a finished feature. It is a preview inside Virtual mode behind a flag (off by default), and its AR overlay is planned (§8.3, §9.7).
+- Paper Mode as a finished feature. It is a preview inside Virtual mode behind a flag (off by default). Its overlays (a photo overlay on a scan and a live overlay on the printed sheet, P7-31 and P7-07) are built and tested on synthetic pages only; field testing on real phones is open (P7-27) (§8.3, §9.7).
 - Native iOS AR. iOS falls back to marker-based or plain 3D views.
 - Replacing the teacher. The AI Lab Guide supports the teacher; it does not grade high-stakes exams or make final decisions about students.
 - Face recognition, student identification by camera, or any biometric feature.
@@ -593,7 +593,7 @@ All earlier stretch items except a finished Paper Mode are built: Challenge Mode
 
 ### 11.2.1 Future enhancements
 
-1. **Paper Mode** (FR-60–62): draw a lab setup on paper and see it labelled and checked in AR. Sheet, scan, recognition, correction and setup check are built behind a flag as a Virtual pathway for supported lessons (P5-14); the AR overlay (P7-07) and field testing remain.
+1. **Paper Mode** (FR-60–62): draw a lab setup on paper and see it labelled and checked in AR. Sheet, scan, recognition, correction and setup check are built behind a flag as a Virtual pathway for supported lessons (P5-14); the overlays (P7-31, P7-07) are built and tested on synthetic pages only, and field testing on real phones remains (P7-27).
 2. A detector trained on our own photos of local household items (P2-02), and INT8 static quantization once that calibration set exists.
 3. Real-phone validation of marker-anchored AR on the printed mat (built in P5-04).
 
