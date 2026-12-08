@@ -7,7 +7,8 @@ import { Card } from '@/components/ui/card'
 import { PageHeader } from '@/components/ui/page'
 import { lessons, tr } from '@/content'
 import { sizeCardSvg } from '@/features/print/cardLayout'
-import { referenceMatSvg } from '@/features/print/referenceMat'
+import { arMatSvg, referenceMatSvg } from '@/features/print/referenceMat'
+import { supportsArMat } from '@/features/print/matSupport'
 import { PAPER_SHEET_PARAM } from '@/features/paper/lessons'
 import { flags } from '@/lib/flags'
 import { useSettings } from '@/lib/settings'
@@ -26,15 +27,22 @@ export function PrintPage() {
   const locale = useSettings((s) => s.locale)
   const [params, setParams] = useSearchParams()
   // Read the registry on render: custom lessons load after this module is imported.
-  const withGuide = lessons.filter((l) => l.colorGuide)
+  const printable = lessons.filter((l) => l.colorGuide || supportsArMat(l))
   // The URL is the source of truth, so back/forward and kit-guide links work.
   const isSheet = flags.paperMode && params.get('sheet') === PAPER_SHEET_PARAM
   const isCard = !isSheet && params.get('card') === '1'
-  const id = params.get('lesson') ?? withGuide[0]?.id ?? ''
-  const lesson = isSheet || isCard ? undefined : withGuide.find((l) => l.id === id)
+  const id =
+    params.get('lesson') ?? printable.find((l) => l.colorGuide)?.id ?? printable[0]?.id ?? ''
+  const lesson = isSheet || isCard ? undefined : printable.find((l) => l.id === id)
 
   const matSvg = useMemo(() => {
-    if (!lesson?.colorGuide) return ''
+    if (!lesson) return ''
+    if (!lesson.colorGuide)
+      return arMatSvg({
+        title: tr(lesson.title, locale),
+        cornerHint: t('print.cornerHint'),
+        footer: t('print.arFooter'),
+      })
     return referenceMatSvg(lesson.colorGuide, {
       title: tr(lesson.title, locale),
       lessonId: lesson.id,
@@ -100,9 +108,23 @@ export function PrintPage() {
     <div className="space-y-6">
       <div className="no-print space-y-4">
         <PageHeader
-          title={t(isSheet ? 'paper.printTitle' : isCard ? 'print.cardTitle' : 'print.title')}
+          title={t(
+            isSheet
+              ? 'paper.printTitle'
+              : isCard
+                ? 'print.cardTitle'
+                : lesson && !lesson.colorGuide
+                  ? 'print.arTitle'
+                  : 'print.title',
+          )}
           subtitle={t(
-            isSheet ? 'paper.printSubtitle' : isCard ? 'print.cardSubtitle' : 'print.subtitle',
+            isSheet
+              ? 'paper.printSubtitle'
+              : isCard
+                ? 'print.cardSubtitle'
+                : lesson && !lesson.colorGuide
+                  ? 'print.arSubtitle'
+                  : 'print.subtitle',
           )}
           actions={
             <>
@@ -131,7 +153,7 @@ export function PrintPage() {
           }}
           aria-label={t('teacherx.lesson')}
         >
-          {withGuide.map((l) => (
+          {printable.map((l) => (
             <option key={l.id} value={l.id}>
               {tr(l.title, locale)}
             </option>
@@ -151,7 +173,13 @@ export function PrintPage() {
           {[1, 2, 3].map((n) => (
             <li key={n}>
               {t(
-                isSheet ? `paper.printStep${n}` : isCard ? `print.cardStep${n}` : `print.step${n}`,
+                isSheet
+                  ? `paper.printStep${n}`
+                  : isCard
+                    ? `print.cardStep${n}`
+                    : lesson && !lesson.colorGuide && n === 2
+                      ? 'print.arStep2'
+                      : `print.step${n}`,
               )}
             </li>
           ))}

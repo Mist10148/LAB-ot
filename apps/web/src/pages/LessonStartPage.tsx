@@ -1,7 +1,16 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Boxes, ClipboardList, Clock, FlaskConical, Glasses, ListChecks, Play } from 'lucide-react'
+import {
+  Boxes,
+  ClipboardList,
+  Clock,
+  FlaskConical,
+  Glasses,
+  ListChecks,
+  Play,
+  Printer,
+} from 'lucide-react'
 import { NotFoundCard } from '@/components/NotFoundCard'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -25,6 +34,7 @@ import { useCapabilities } from '@/lib/capabilities'
 import { paperEligible } from '@/features/paper/lessons'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
+import { supportsArMat } from '@/features/print/matSupport'
 import { onRadioKey } from '@/lib/radioKeys'
 import { useShallow } from 'zustand/react/shallow'
 
@@ -205,6 +215,19 @@ export function LessonStartPage() {
             )
           })}
         </div>
+        {mode === 'virtual' && supportsArMat(lesson) && (
+          <div className="space-y-2 rounded-2xl border border-line bg-surface-2 p-4">
+            <p className="text-sm text-ink-muted">{t('print.arLessonHint')}</p>
+            <Link
+              to={`/print?lesson=${encodeURIComponent(lesson.id)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-12 items-center gap-2 font-semibold text-accent-ink underline"
+            >
+              <Printer className="size-5" aria-hidden /> {t('print.arOpen')}
+            </Link>
+          </div>
+        )}
         {mode === 'virtual' && paperOk && (
           <p className="rounded-2xl border border-line bg-surface-2 p-3 text-sm" data-paper-note>
             {t('paper.startNote')}

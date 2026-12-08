@@ -516,6 +516,7 @@ Put stretch features behind feature flags (`VITE_FEATURE_PAPER_MODE`, `VITE_FEAT
 - [x] **P8-150** Verify helper protocol, two-context opposite-side synthetic mat, assessment isolation and the applicable repository checks. *Owner:* FE · *Effort:* M · *Helper tests, Vitest, production-preview Playwright and visual checks pass; see [setup](SHARED-AR.md) for the device limits.*
 - [ ] **P8-151** Verify a fresh offline lobby with internet unavailable before creation on classroom Wi-Fi and a phone hotspot with mobile data off; two physical phones on opposite sides of the mat, turn handoff, tracking recovery and offline solo continuation. *Owner:* FE · *Effort:* M · *Open: laptop/TECNO KJ8 actual-app room creation and guest approval passed with internet available and USB used to load the app; see [setup](SHARED-AR.md).*
 - [x] **P8-152** Make Shared AR available when a Virtual lesson starts, keep the host room through lesson steps, and simplify joining with a copyable invitation and a remembered helper address. *Owner:* FE · *Effort:* M · *Covered by the two-context invitation and lesson-progress test; real offline and device checks remain in P8-151.*
+- [x] **P8-194** Offer a lesson-specific printable AR mat when Virtual is selected for a compatible bench, keeping the red-cabbage colour mat and using the same markers on plain mats for other bench lessons. *Owner:* FE · *Effort:* S · *Physical marker-tracking checks remain in P8-151.*
 
 #### Ninth audit (8 December 2026)
 

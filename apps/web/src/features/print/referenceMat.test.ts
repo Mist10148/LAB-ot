@@ -1,11 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import { getLesson } from '@/content'
-import { cupCentres, referenceMatSvg } from './referenceMat'
+import { arMatSvg, cupCentres, referenceMatSvg } from './referenceMat'
 
 const lesson = getLesson('red-cabbage-ph')!
 const guide = lesson.colorGuide!
 
 describe('reference mat', () => {
+  it('prints the same four tracking markers on a plain lesson-specific AR mat', () => {
+    const svg = arMatSvg({
+      title: 'Balloon <test>',
+      cornerHint: 'Keep corners visible',
+      footer: 'A4',
+    })
+    expect(svg).toContain('width="297mm" height="210mm"')
+    expect(svg).toContain('Balloon &lt;test&gt;')
+    for (const id of [4, 5, 6, 7]) expect(svg).toContain(`data-id="${id}"`)
+    expect(svg).not.toContain('<circle ')
+  })
   it('places one cup circle per colour-guide region, left to right and inside the page', () => {
     const cs = cupCentres(guide)
     expect(cs.map((c) => c.label)).toEqual(['A', 'B', 'C', 'D', 'E'])
