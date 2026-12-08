@@ -161,6 +161,7 @@
     "version": { "type": "integer", "minimum": 1 },
     "title": { "$ref": "#/definitions/lstr" },
     "summary": { "$ref": "#/definitions/lstr" },
+    "learned": { "$ref": "#/definitions/lstr", "description": "What the lesson teaches, one or two sentences, shown in the Lab Book once the lesson is done (P8-187)." },
     "subject": { "enum": ["chemistry", "physics", "biology"] },
     "gradeLevels": { "type": "array", "items": { "type": "integer", "minimum": 1, "maximum": 12 }, "minItems": 1 },
     "durationMinutes": { "type": "integer", "minimum": 5 },

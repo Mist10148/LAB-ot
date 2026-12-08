@@ -10,6 +10,10 @@
     "en": "Build a closed circuit with a cell, wires and a bulb, use a switch, test which materials conduct, and compare two bulbs in series.",
     "fil": "Bumuo ng saradong sirkito gamit ang baterya, kawad at bombilya, gumamit ng switch, subukan kung aling materyal ang dinadaanan ng kuryente, at paghambingin ang dalawang bombilyang naka-serye."
   },
+  "learned": {
+    "en": "A bulb lights only in a closed circuit; a switch opens and closes it, metals conduct, and two bulbs in series share the cell and glow dimmer.",
+    "fil": "Umiilaw lang ang bombilya sa saradong circuit; binubuksan at isinasara ito ng switch, dumadaloy ang kuryente sa metal, at mas malamlam ang dalawang bombilyang magkasunod."
+  },
   "subject": "physics",
   "gradeLevels": [
     5

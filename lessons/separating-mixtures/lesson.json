@@ -7,6 +7,10 @@
     "en": "Mix sand and salt in water, then get them back using decanting, filtering through cloth, and evaporating in the sun.",
     "fil": "Paghaluin ang buhangin at asin sa tubig, saka ibalik ang mga ito gamit ang pagsasalin, pagsasala sa tela, at pagpapasingaw sa araw."
   },
+  "learned": {
+    "en": "A mixture can be separated by what each part does: sand settles and stays in the cloth, and salt is left behind when the water evaporates.",
+    "fil": "Napaghihiwalay ang halo ayon sa ginagawa ng bawat bahagi: lumulubog at naiiwan sa tela ang buhangin, at naiiwan ang asin kapag sumingaw ang tubig."
+  },
   "subject": "chemistry",
   "gradeLevels": [6],
   "durationMinutes": 40,

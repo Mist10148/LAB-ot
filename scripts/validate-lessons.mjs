@@ -124,6 +124,8 @@ for (const d of lessonDirs) {
   }
   if (lesson.id !== d) err(where, 'id must match folder name')
   if (!catalogIds.has(lesson.id)) err(where, 'lesson is not listed in catalog.json')
+  // The Lab Book shows what each lesson teaches (P8-187), in both languages.
+  if (!lesson.learned?.en || !lesson.learned?.fil) err(where, 'learned needs en and fil')
 
   const lessonMaterials = new Set(lesson.materials.map((m) => m.id))
   for (const m of lesson.materials)
@@ -401,6 +403,23 @@ if (existsSync(almanacPath)) {
   for (const [id, fact] of Object.entries(read(almanacPath).facts ?? {})) {
     if (!materialIds.has(id)) err('almanac.json#' + id, 'not a material')
     if (!bilingual(fact)) err('almanac.json#' + id, 'fact needs en and fil')
+  }
+}
+
+// ---- labbook.json (Lab Book tools, P8-187). That every bench item has an entry is checked
+// against the catalog in apps/web/src/content/labbook.test.ts.
+const labBookPath = join(dir, 'labbook.json')
+if (existsSync(labBookPath)) {
+  const seen = new Set()
+  for (const tool of read(labBookPath).tools ?? []) {
+    const w = 'labbook.json#' + tool.id
+    if (seen.has(tool.id)) err(w, 'duplicate tool')
+    seen.add(tool.id)
+    for (const id of tool.materials ?? []) if (!materialIds.has(id)) err(w, 'unknown material ' + id)
+    if (!bilingual(tool.about) || !bilingual(tool.safety)) err(w, 'about and safety need en and fil')
+    const steps = tool.howTo ?? []
+    if (steps.length < 2 || steps.length > 4) err(w, 'howTo needs 2 to 4 steps')
+    if (!steps.every(bilingual)) err(w, 'every howTo step needs en and fil')
   }
 }
 

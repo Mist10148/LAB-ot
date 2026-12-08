@@ -16,9 +16,11 @@ import starchIodine from '@content/starch-iodine-test/lesson.json'
 import missionsJson from '@content/missions.json'
 import miniGamesJson from '@content/minigames.json'
 import almanacJson from '@content/almanac.json'
+import labBookJson from '@content/labbook.json'
 import hazardsJson from '@content/hazards.json'
 import type {
   AlmanacFile,
+  LabBookFile,
   MiniGamesFile,
   CatalogEntry,
   Challenge,
@@ -97,6 +99,8 @@ export const missions = missionsJson as unknown as MissionsFile
 /** Challenge Mode mini-games and Lab Almanac facts. */
 export const miniGames = miniGamesJson as unknown as MiniGamesFile
 export const almanac = almanacJson as unknown as AlmanacFile
+/** Lab Book tools (P8-187). */
+export const labBook = labBookJson as unknown as LabBookFile
 export const hazardsFile = hazardsJson as unknown as HazardsFile
 
 export function getChallenge(lessonId: string, challengeId: string): Challenge | undefined {

@@ -7,6 +7,10 @@
     "en": "Test which objects a magnet attracts, check if it works through paper or cloth, and find the strongest parts of the magnet.",
     "fil": "Subukan kung aling bagay ang hinihila ng magnet, alamin kung gumagana ito kahit may papel o tela, at hanapin ang pinakamalakas na bahagi ng magnet."
   },
+  "learned": {
+    "en": "Magnets attract some metals, like iron, but not every object; their pull works through paper and cloth and is strongest at the poles.",
+    "fil": "Hinihila ng magnet ang ilang metal, gaya ng bakal, pero hindi lahat ng bagay; tumatagos ang hila nito sa papel at tela at pinakamalakas sa mga dulo."
+  },
   "subject": "physics",
   "gradeLevels": [4, 5, 6],
   "durationMinutes": 30,
