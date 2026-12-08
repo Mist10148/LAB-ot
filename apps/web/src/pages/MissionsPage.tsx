@@ -28,11 +28,9 @@ function NodeDot({ node, state }: { node: MissionNode; state: NodeState }) {
   return (
     <span
       className={cn(
-        'relative z-10 grid size-16 shrink-0 place-items-center rounded-full border-4 transition',
-        state === 'done' &&
-          'border-sun-300 bg-gradient-to-br from-sun-300 to-sun-500 text-sun-950 shadow-soft',
-        state === 'open' &&
-          'animate-glow border-brand-200 bg-brand-600 text-white shadow-lift dark:border-brand-800 dark:bg-brand-400 dark:text-brand-950',
+        'relative z-10 grid size-16 shrink-0 place-items-center rounded-full border-[3px] transition',
+        state === 'done' && 'border-edge bg-sun-300 text-[#1b1b2f] shadow-drop-sm',
+        state === 'open' && 'animate-glow border-edge bg-brand-600 text-white shadow-drop-sm',
         state === 'locked' && 'border-line bg-surface-2 text-ink-soft',
         state === 'soon' && 'border-dashed border-line bg-surface text-ink-soft',
       )}
