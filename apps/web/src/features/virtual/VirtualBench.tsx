@@ -795,11 +795,14 @@ export function VirtualBench({
           className="min-h-11"
           onClick={() => {
             setArError(false)
+            // AR failed to start: go back to what was on before, not always the camera
+            // overlay (P8-156).
+            const overlayWas = cameraOverlay
             stopCamera()
             onCameraOverlayChange(false)
             void withLightEstimation(() => xrStore.enterAR()).catch(() => {
               setArError(true)
-              if (cameraAvailable) onCameraOverlayChange(true)
+              if (cameraAvailable && overlayWas) onCameraOverlayChange(true)
             })
           }}
         >
