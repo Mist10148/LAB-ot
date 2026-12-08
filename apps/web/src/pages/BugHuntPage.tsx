@@ -96,14 +96,16 @@ function BugHunt({ lessonId, challengeId }: { lessonId: string; challengeId: str
   if (solved)
     return (
       <div className="mx-auto max-w-xl space-y-6">
-        <section className="bg-sinag relative overflow-hidden rounded-3xl px-6 py-12 text-center text-white shadow-lift">
+        <section className="relative overflow-hidden rounded-[22px] border-[2.5px] border-edge bg-tint-mint text-center text-ink shadow-drop px-6 py-12">
           <SunBurst />
           <div className="relative space-y-3">
-            <span className="mx-auto grid size-20 animate-pop place-items-center rounded-full bg-gradient-to-br from-sun-200 to-sun-500 text-sun-950 shadow-lift">
+            <span className="mx-auto grid size-20 animate-pop place-items-center rounded-[22px] border-[3px] border-edge bg-sun-300 text-[#1b1b2f] shadow-drop">
               <Sparkles className="size-10" aria-hidden />
             </span>
-            <h1 className="text-3xl font-extrabold">{t('challenge.solvedTitle')}</h1>
-            <p className="text-white/85">{t('challenge.solvedBody')}</p>
+            <h1 className="font-display text-3xl font-extrabold tracking-tight">
+              {t('challenge.solvedTitle')}
+            </h1>
+            <p className="text-ink-muted">{t('challenge.solvedBody')}</p>
             <Badge tone="sun" className="text-sm">
               {solvedBefore
                 ? t('challenge.practiceAgain')

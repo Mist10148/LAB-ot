@@ -68,17 +68,17 @@ export function SummaryPage() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="mx-auto max-w-4xl space-y-6">
-        <section className="bg-sinag relative overflow-hidden rounded-3xl px-6 py-10 text-center text-white shadow-lift">
+        <section className="relative overflow-hidden rounded-[22px] border-[2.5px] border-edge bg-tint-mint text-center text-ink shadow-drop px-6 py-10">
           <SunBurst />
           <div className="relative space-y-2">
             <motion.h1
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              className="text-3xl font-extrabold sm:text-4xl"
+              className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl"
             >
               {t('summary.title')}
             </motion.h1>
-            <p className="text-white/85">{tr(lesson.title, locale)}</p>
+            <p className="font-semibold text-ink-muted">{tr(lesson.title, locale)}</p>
             <ul
               className="flex flex-wrap justify-center gap-2 pt-3"
               aria-label={t('summary.stars')}
@@ -89,9 +89,9 @@ export function SummaryPage() {
                   initial={{ y: 12, opacity: 0, scale: 0.8 }}
                   animate={{ y: 0, opacity: 1, scale: 1 }}
                   transition={{ delay: 0.3 + 0.15 * i }}
-                  className="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-sm font-semibold"
+                  className="flex items-center gap-1.5 rounded-full border-2 border-edge bg-surface px-3 py-1.5 text-sm font-semibold text-ink"
                 >
-                  <Star className="size-5 fill-sun-300 text-sun-300" aria-hidden />{' '}
+                  <Star className="size-5 fill-sun-300 text-[#1b1b2f]" aria-hidden />{' '}
                   {t(`summary.star_${s}`)}
                 </motion.li>
               ))}
