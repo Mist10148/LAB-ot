@@ -59,7 +59,7 @@ test('the Bench tools sheet holds the interaction modes', async ({ page }) => {
   await startOn2D(page)
   await page.getByRole('button', { name: 'Bench tools' }).click()
   const sheet = page.getByRole('dialog', { name: 'Bench tools' })
-  await expect(sheet.getByRole('group', { name: 'Touch controls' })).toBeVisible()
+  await expect(sheet.getByRole('group', { name: 'How you work the bench' })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(sheet).toHaveCount(0)
 })
