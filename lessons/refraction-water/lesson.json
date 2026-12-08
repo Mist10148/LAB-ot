@@ -37,7 +37,7 @@
         { "id": "vanish", "label": { "en": "The part under water disappears", "fil": "Mawawala ang bahaging nasa ilalim ng tubig" } }
       ],
       "answer": "broken",
-      "explain": { "en": "Light from the part under water changes direction when it leaves the water and enters the air. Your eyes see that part in a different place, so the pencil looks broken at the surface. The pencil itself stays straight.", "fil": "Nagbabago ng direksiyon ang liwanag mula sa bahaging nasa tubig paglabas nito sa tubig papunta sa hangin. Nakikita ng mata ang bahaging iyon sa ibang lugar, kaya mukhang putol ang lapis sa ibabaw ng tubig. Tuwid pa rin talaga ang lapis." }
+      "explain": { "en": "Light from the part under water changes direction as it passes out of the water (and through the cup wall) into the air. Your eyes see that part in a different place, so the pencil looks broken at the surface. The pencil itself stays straight.", "fil": "Nagbabago ng direksiyon ang liwanag mula sa bahaging nasa tubig habang lumalabas ito sa tubig (at dumaraan sa gilid ng baso) papunta sa hangin. Nakikita ng mata ang bahaging iyon sa ibang lugar, kaya mukhang putol ang lapis sa ibabaw ng tubig. Tuwid pa rin talaga ang lapis.", "_review": true }
     },
     {
       "id": "pred-coin",
@@ -56,7 +56,7 @@
     {
       "id": "refl-refraction",
       "type": "multi",
-      "prompt": { "en": "Which statements about what you saw are true? Choose all that apply.", "fil": "Alin sa mga pahayag tungkol sa nakita mo ang tama? Piliin ang lahat ng angkop." },
+      "prompt": { "en": "Which statements are true? Choose all that apply.", "fil": "Alin sa mga pahayag ang tama? Piliin ang lahat ng angkop.", "_review": true },
       "options": [
         { "id": "changes-direction", "label": { "en": "Light changes direction when it passes between water and air", "fil": "Nagbabago ng direksiyon ang liwanag kapag dumaan ito sa pagitan ng tubig at hangin" } },
         { "id": "changes-speed", "label": { "en": "Light travels slower in water than in air", "fil": "Mas mabagal ang liwanag sa tubig kaysa sa hangin" } },
@@ -152,7 +152,7 @@
         {
           "id": "do-coin",
           "title": { "en": "Make the coin appear", "fil": "Palitawin ang barya" },
-          "instruction": { "en": "Put a coin at the bottom of an empty mug or bowl you can't see through. Move your head back until the rim just hides the coin, and keep still. A partner slowly pours water down the side so the coin does not move.", "fil": "Maglagay ng barya sa ilalim ng walang lamang tasa o mangkok na hindi malinaw. Umatras hanggang matakpan lang ng gilid ang barya, at huwag gumalaw. Dahan-dahang magbuhos ng tubig ang kapareha sa gilid para hindi gumalaw ang barya." },
+          "instruction": { "en": "Put a coin at the bottom of an empty mug or bowl you can't see through. Move your head back until the rim just hides the coin, and keep still. A partner slowly pours water down the side so the coin does not move. No coin or mug? Skip to the next step.", "fil": "Maglagay ng barya sa ilalim ng walang lamang tasa o mangkok na hindi malinaw. Umatras hanggang matakpan lang ng gilid ang barya, at huwag gumalaw. Dahan-dahang magbuhos ng tubig ang kapareha sa gilid para hindi gumalaw ang barya. Walang barya o tasa? Lumaktaw sa susunod na hakbang.", "_review": true },
           "materials": ["coin", "bowl", "water"],
           "safetyNotes": ["wipe-spills"],
           "compareWith": "pred-coin",
@@ -214,9 +214,9 @@
     "misconceptions": ["The pencil really bends in water", "Light always travels in a straight line through everything, even across a boundary", "The coin floats up or moves when water is added", "Light bends because water is 'thick' and pushes it, not because its speed changes", "We see objects because light comes out of our eyes"]
   },
   "kitGuide": [
-    { "item": { "en": "Clear plastic cups (pack of 10)" }, "estimatedCostPHP": 25 },
-    { "item": { "en": "Pencil" }, "estimatedCostPHP": 10 },
-    { "item": { "en": "Small LED flashlight" }, "estimatedCostPHP": 80 }
+    { "item": { "en": "Clear plastic cups (pack of 10)", "fil": "Malinaw na plastik na baso (10 piraso)", "_review": true }, "estimatedCostPHP": 25 },
+    { "item": { "en": "Pencil", "fil": "Lapis", "_review": true }, "estimatedCostPHP": 10 },
+    { "item": { "en": "Small LED flashlight", "fil": "Maliit na LED flashlight", "_review": true }, "estimatedCostPHP": 80 }
   ],
   "challenges": [
     {
