@@ -25,6 +25,7 @@ import {
   useXRInputSourceEvent,
 } from '@react-three/xr'
 import {
+  MOUSE,
   Matrix4,
   Plane,
   Raycaster,
@@ -803,9 +804,12 @@ export function VirtualBench({
             )}
           {probe && onProbe && <FpsProbe key={probe} detail={probe} onDone={onProbe} />}
           {/* Orbiting pauses while a bottle is held, and over the camera feed touches move
-              the setup instead. */}
+              the setup instead. Every mode may look around (P8-176): one finger or the left
+              or right mouse button turns the view, a pinch or the wheel zooms. Right-drag
+              turns too, so a mouse can turn the view from on top of a bottle. */}
           <OrbitControls
             makeDefault
+            mouseButtons={{ LEFT: MOUSE.ROTATE, MIDDLE: MOUSE.DOLLY, RIGHT: MOUSE.ROTATE }}
             enabled={!dragging && !overlayGestures && !anchored}
             target={view.target}
             enablePan={false}

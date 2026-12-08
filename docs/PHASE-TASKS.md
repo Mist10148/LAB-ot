@@ -552,6 +552,7 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 
 - [x] **P8-174** Settings v6: `arInteraction` is `hand` / `touch` / `buttons` / `view`; Direct becomes Touch & mouse with the same behaviour. `VITE_FEATURE_HAND_TRACKING` (off by default) hides Hand, and a saved Hand works as Touch & mouse without it. *Owner:* FE · *Effort:* S
 - [x] **P8-175** `features/bench/input/intents.ts`: one set of bench intents (select, carry, move, tilt, release, cancel, pour, knock, stand up, zoom, orbit), one table of what each mode may do, and `dispatchIntent`, which calls only `useBenchPour` and `PourDrag`. Both benches ask the table instead of comparing mode names. *Owner:* FE · *Effort:* S
+- [x] **P8-176** Touch & mouse on the 3D bench: one finger or left-drag turns the view, pinch or the wheel zooms, and right-drag now turns it too (the browser menu stays shut), in every mode, View only included. The 2D bench always fits its box, so it has nothing to zoom. *Owner:* FE · *Effort:* S
 
 **Exit criteria**
 
