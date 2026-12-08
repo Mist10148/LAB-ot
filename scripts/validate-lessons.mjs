@@ -415,8 +415,10 @@ if (existsSync(labBookPath)) {
     const w = 'labbook.json#' + tool.id
     if (seen.has(tool.id)) err(w, 'duplicate tool')
     seen.add(tool.id)
-    for (const id of tool.materials ?? []) if (!materialIds.has(id)) err(w, 'unknown material ' + id)
-    if (!bilingual(tool.about) || !bilingual(tool.safety)) err(w, 'about and safety need en and fil')
+    for (const id of tool.materials ?? [])
+      if (!materialIds.has(id)) err(w, 'unknown material ' + id)
+    if (!bilingual(tool.about) || !bilingual(tool.safety))
+      err(w, 'about and safety need en and fil')
     const steps = tool.howTo ?? []
     if (steps.length < 2 || steps.length > 4) err(w, 'howTo needs 2 to 4 steps')
     if (!steps.every(bilingual)) err(w, 'every howTo step needs en and fil')
