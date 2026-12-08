@@ -34,7 +34,7 @@ export function SandboxGuide({
   return (
     <aside
       aria-labelledby="sandbox-guide-h"
-      className="space-y-3 rounded-2xl border-2 border-brand-300 bg-brand-50 p-4 dark:border-brand-700 dark:bg-brand-950/40"
+      className="space-y-3 rounded-2xl border-[2.5px] border-edge bg-tint-lilac p-4 text-ink"
     >
       <div className="flex items-start justify-between gap-2">
         <p id="sandbox-guide-h" className="flex items-center gap-2 font-bold">

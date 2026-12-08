@@ -92,7 +92,7 @@ function Section({
   return (
     <Card className="space-y-4" id={id}>
       <h2 className="flex items-center gap-2 font-bold">
-        <span className="grid size-8 place-items-center rounded-xl bg-brand-50 text-accent-ink dark:bg-brand-950/60">
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-edge bg-tint-sky text-ink">
           <Icon className="size-4" aria-hidden />
         </span>
         {title}

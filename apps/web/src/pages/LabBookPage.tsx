@@ -16,6 +16,7 @@ import type { LessonEntry, ToolEntry } from '@/features/labbook/unlock'
 import { radioKeyTarget } from '@/lib/radioKeys'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
+import { MaterialIcon } from '@/components/MaterialIcon'
 
 type Filter = 'all' | 'found' | 'missing'
 const TABS = ['materials', 'lessons', 'tools'] as const
@@ -217,7 +218,7 @@ function MaterialCard({ m, found, locale }: { m: Material; found: boolean; local
           aria-hidden
           className="grid size-12 shrink-0 place-items-center rounded-2xl bg-sun-50 text-3xl dark:bg-sun-950/40"
         >
-          {m.icon}
+          <MaterialIcon id={m.id} fallback={m.icon} className="size-9" />
         </span>
         <div className="min-w-0">
           <p className="font-bold leading-tight">{tr(m.name, locale)}</p>

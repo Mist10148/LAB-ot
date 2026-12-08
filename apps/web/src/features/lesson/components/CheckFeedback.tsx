@@ -11,27 +11,27 @@ import { cn } from '@/lib/utils'
 
 const STYLE = {
   correct: {
-    cls: 'bg-green-50 dark:bg-green-950/40 border-green-300',
+    cls: 'bg-tint-mint text-ink',
     Icon: CheckCircle2,
     color: 'text-ok',
     key: 'player.correct',
   },
   not_yet: {
-    cls: 'bg-amber-50 dark:bg-amber-950/40 border-amber-300',
+    cls: 'bg-sun-100 text-ink dark:bg-sun-950/50',
     Icon: XCircle,
     color: 'text-warn',
     key: 'player.notYet',
   },
   unsafe: {
-    cls: 'bg-red-50 dark:bg-red-950/40 border-red-400',
+    cls: 'border-[#1b1b2f] bg-[#1b1b2f] text-white dark:border-sun-300',
     Icon: AlertOctagon,
-    color: 'text-danger',
+    color: 'text-sun-300',
     key: 'player.unsafe',
   },
   uncertain: {
-    cls: 'bg-sky-50 dark:bg-sky-950/40 border-sky-300',
+    cls: 'bg-tint-sky text-ink',
     Icon: CircleHelp,
-    color: 'text-sky-700',
+    color: 'text-accent-ink',
     key: 'player.uncertain',
   },
 } as const
@@ -69,9 +69,15 @@ export function CheckFeedback({
     <div
       role="status"
       aria-live="assertive"
-      className={cn('animate-rise space-y-2 rounded-2xl border-2 p-4', s.cls)}
+      className={cn(
+        'animate-rise space-y-2 overflow-hidden rounded-2xl border-[2.5px] border-edge p-4',
+        s.cls,
+      )}
     >
-      <p className={cn('flex items-center gap-2 text-lg font-extrabold', s.color)}>
+      {result.status === 'unsafe' && (
+        <div aria-hidden className="hazard-stripes -mx-4 -mt-4 mb-3 h-3" />
+      )}
+      <p className={cn('flex items-center gap-2 font-display text-lg font-extrabold', s.color)}>
         <s.Icon className="size-7" aria-hidden /> {t(s.key)}
       </p>
       {result.status === 'uncertain' && (
@@ -83,7 +89,7 @@ export function CheckFeedback({
         <p className="text-base font-semibold">{tr(issue.fail, locale)}</p>
       )}
       {shown.map((h, i) => (
-        <p key={i} className="flex gap-2 rounded-xl bg-surface/70 p-2 text-sm">
+        <p key={i} className="flex gap-2 rounded-xl bg-surface p-2 text-sm text-ink">
           <Lightbulb className="size-4 shrink-0 text-sun-400" aria-hidden /> {h}
         </p>
       ))}

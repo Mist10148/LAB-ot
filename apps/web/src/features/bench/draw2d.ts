@@ -412,7 +412,7 @@ export function drawItem(spec: ItemSpec, o: DrawOptions): Drawing {
       : o.highlight === 'target'
         ? 'var(--color-sun-500, #f99107)'
         : o.highlight === 'chosen'
-          ? 'var(--color-brand-700, #b53418)'
+          ? 'var(--color-brand-700, #2e51b5)'
           : 'currentColor'
   const outlineWidth =
     o.highlight === 'target' ? stroke * 1.8 : o.highlight === 'chosen' ? stroke * 1.4 : stroke

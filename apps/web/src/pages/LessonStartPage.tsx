@@ -37,6 +37,7 @@ import { cn } from '@/lib/utils'
 import { supportsArMat } from '@/features/print/matSupport'
 import { onRadioKey } from '@/lib/radioKeys'
 import { useShallow } from 'zustand/react/shallow'
+import { MaterialIcon } from '@/components/MaterialIcon'
 
 const ICONS: Record<Mode, typeof FlaskConical> = {
   full_kit: FlaskConical,
@@ -161,9 +162,11 @@ export function LessonStartPage() {
                   !m.required && 'text-ink-soft',
                 )}
               >
-                <span aria-hidden className="text-lg">
-                  {materialById.get(m.materialIds[0])?.icon}
-                </span>
+                <MaterialIcon
+                  id={m.materialIds[0]}
+                  fallback={materialById.get(m.materialIds[0])?.icon}
+                  className="size-7 text-lg"
+                />
                 <span className="flex-1">{tr(m.name, locale)}</span>
                 {m.quantity > 1 && <span className="font-semibold">×{m.quantity}</span>}
               </li>

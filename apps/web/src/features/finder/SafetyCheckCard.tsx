@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { ShieldAlert, ShieldCheck } from 'lucide-react'
+import { OctagonAlert, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { hazardsFile, tr } from '@/content'
 import { checkCombos, comboItemName } from '@/features/rules/hazards'
@@ -51,33 +51,39 @@ export function SafetyCheckCard({ inventoryIds }: { inventoryIds: readonly strin
       {result.hazards.length > 0 ? (
         <div
           role="alert"
-          className="space-y-2 rounded-2xl border-2 border-red-600 bg-red-50 p-3 text-sm text-red-950 dark:bg-red-950/40 dark:text-red-50"
+          className="overflow-hidden rounded-2xl border-[2.5px] border-[#1b1b2f] bg-[#1b1b2f] text-sm text-white dark:border-sun-300"
         >
-          <p className="font-extrabold">{t('finder.safetyAlertTitle')}</p>
-          <ul className="list-disc space-y-1 pl-5">
-            {result.hazards.map((h) => (
-              <li key={h.id}>
-                <strong>{tr(h.name, locale)}</strong>: {tr(h.why, locale)}{' '}
-                {t('finder.safetyMoveAway')}
-              </li>
-            ))}
-          </ul>
-          {result.pairs.length > 0 && (
-            <ul className="space-y-1 border-t border-red-300 pt-2 dark:border-red-800">
-              {result.pairs.map(({ pair, a, b }) => (
-                <li key={pair.id}>
-                  <strong>
-                    {t('finder.safetyNeverMix', {
-                      a: name(a),
-                      b: name(b),
-                      gas: tr(pair.produces, locale),
-                    })}
-                  </strong>{' '}
-                  {tr(pair.why, locale)}
+          <div aria-hidden className="hazard-stripes h-3" />
+          <div className="space-y-2 p-3">
+            <p className="flex items-center gap-2 font-display text-base font-extrabold text-sun-300">
+              <OctagonAlert className="size-5 shrink-0" aria-hidden />
+              {t('finder.safetyAlertTitle')}
+            </p>
+            <ul className="list-disc space-y-1 pl-5">
+              {result.hazards.map((h) => (
+                <li key={h.id}>
+                  <strong>{tr(h.name, locale)}</strong>: {tr(h.why, locale)}{' '}
+                  {t('finder.safetyMoveAway')}
                 </li>
               ))}
             </ul>
-          )}
+            {result.pairs.length > 0 && (
+              <ul className="space-y-1 border-t border-white/25 pt-2">
+                {result.pairs.map(({ pair, a, b }) => (
+                  <li key={pair.id}>
+                    <strong>
+                      {t('finder.safetyNeverMix', {
+                        a: name(a),
+                        b: name(b),
+                        gas: tr(pair.produces, locale),
+                      })}
+                    </strong>{' '}
+                    {tr(pair.why, locale)}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
       ) : (
         <p className="flex items-center gap-2 text-sm font-semibold text-green-800 dark:text-green-300">

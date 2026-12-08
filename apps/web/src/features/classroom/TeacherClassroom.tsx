@@ -438,17 +438,17 @@ export function TeacherClassroom({
           </select>
         )}
         {current && (
-          <div className="rounded-2xl bg-sinag p-4 text-center text-white">
-            <p className="text-xs font-bold uppercase tracking-wider text-sun-200">
+          <div className="rounded-[18px] border-[2.5px] border-edge bg-sun-300 p-4 text-center text-[#1b1b2f] shadow-drop">
+            <p className="font-mono text-xs font-semibold tracking-[0.08em] uppercase">
               {t('teacherx.joinCode')}
             </p>
             <p className="font-mono text-4xl font-extrabold tracking-[0.3em] sm:text-5xl">
               {current.joinCode}
             </p>
-            <p className="mt-1 text-xs text-white/80">{t('teacherx.joinHint')}</p>
+            <p className="mt-1 text-xs">{t('teacherx.joinHint')}</p>
             <button
               onClick={() => void toggleJoin()}
-              className="mt-2 text-xs font-semibold underline"
+              className="mt-1 min-h-11 px-2 text-sm font-semibold underline"
             >
               {current.joinOpen ? t('teacherx.closeJoin') : t('teacherx.openJoin')}
             </button>

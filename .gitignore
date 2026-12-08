@@ -200,3 +200,9 @@ apps/web/playwright-report/
 
 # Packaged submission builds (npm run package)
 release/
+
+# graphify code map (local only)
+graphify-out/
+
+# redesign working files (local only)
+.redesign-work/

@@ -29,33 +29,36 @@ export function StopCard({
   return (
     <div
       role="alert"
-      className="space-y-2 rounded-2xl border-2 border-danger bg-red-50 p-4 text-sm text-ink dark:bg-red-950/40"
+      className="overflow-hidden rounded-2xl border-[2.5px] border-[#1b1b2f] bg-[#1b1b2f] text-sm text-white dark:border-sun-300"
     >
-      <p className="flex items-center gap-2 text-base font-bold text-danger">
-        <OctagonX className="size-5" aria-hidden />
-        {t('sandbox.stopTitle')}
-      </p>
-      {warning ? (
-        <>
-          <p className="font-semibold">
-            {t('sandbox.stopBody', {
-              a: tr(comboItemName(warning.a), locale),
-              b: tr(comboItemName(warning.b), locale),
-              produces: tr(warning.pair.produces, locale),
-            })}
-          </p>
-          <p>{tr(warning.pair.why, locale)}</p>
-          <p className="text-xs text-ink-muted">
-            {t('sandbox.stopSource', { source: warning.pair.source })}
-          </p>
-        </>
-      ) : (
-        <p>{t('sandbox.keepAlone')}</p>
-      )}
-      {blocked && <p className="font-semibold">{t('sandbox.stopBlocked')}</p>}
-      <Button size="sm" variant="outline" onClick={onDismiss}>
-        {t('sandbox.dismiss')}
-      </Button>
+      <div aria-hidden className="hazard-stripes h-3" />
+      <div className="space-y-2 p-4">
+        <p className="flex items-center gap-2 font-display text-base font-extrabold text-sun-300">
+          <OctagonX className="size-5" aria-hidden />
+          {t('sandbox.stopTitle')}
+        </p>
+        {warning ? (
+          <>
+            <p className="font-semibold">
+              {t('sandbox.stopBody', {
+                a: tr(comboItemName(warning.a), locale),
+                b: tr(comboItemName(warning.b), locale),
+                produces: tr(warning.pair.produces, locale),
+              })}
+            </p>
+            <p>{tr(warning.pair.why, locale)}</p>
+            <p className="text-xs text-white/75">
+              {t('sandbox.stopSource', { source: warning.pair.source })}
+            </p>
+          </>
+        ) : (
+          <p>{t('sandbox.keepAlone')}</p>
+        )}
+        {blocked && <p className="font-semibold">{t('sandbox.stopBlocked')}</p>}
+        <Button size="sm" variant="outline" onClick={onDismiss}>
+          {t('sandbox.dismiss')}
+        </Button>
+      </div>
     </div>
   )
 }

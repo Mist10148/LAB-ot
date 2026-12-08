@@ -180,14 +180,14 @@ function ringTexture() {
 }
 
 /**
- * A gentle glow for the chosen item (coral) or the drop target (sun yellow): a soft ring
+ * A gentle glow for the chosen item (Direction E blue) or the drop target (sun yellow): a soft ring
  * on the tray around the base, plus a bright ring on a target's rim (BENCH-ART §9).
  * Flat rings, so they never show through glass the way a silhouette outline would.
  */
 export function SelectionGlow({ item, kind }: { item: ItemId; kind: 'target' | 'chosen' }) {
   const spec = CATALOG[item]
   const r = Math.max(spec.footprint, 14)
-  const color = kind === 'target' ? '#ffb420' : '#f2592a'
+  const color = kind === 'target' ? '#ffc83d' : '#2f5bea'
   const rimR = outerRadiusAt(spec, rimY(spec))
   return (
     <>

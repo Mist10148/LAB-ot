@@ -37,21 +37,23 @@ export function StepCard({
   return (
     <div className="space-y-2">
       <div className="flex items-end justify-between gap-3">
-        <Badge tone="brand" className="uppercase">
+        <span className="rounded-full border-2 border-edge bg-tint-sky px-3 py-1 font-mono text-xs font-semibold tracking-[0.08em] text-ink uppercase">
           {t(`stage.${stage}`)}
-        </Badge>
+        </span>
         <StepIllustration
           stage={stage}
           className="h-14 w-20 shrink-0 text-brand-700 dark:text-sun-300 sm:h-16 sm:w-24"
         />
       </div>
       <div className="flex items-start justify-between gap-3">
-        <h1 className="text-2xl font-extrabold leading-tight">{title}</h1>
+        <h1 className="min-w-0 font-display text-2xl leading-tight font-extrabold tracking-tight text-balance">
+          {title}
+        </h1>
         {readAloud && (
           <button
             onClick={() => reader.read(`${title}. ${text}`)}
             aria-label={t('ai.speak')}
-            className="rounded-full bg-brand-50 p-3 text-accent-ink hover:bg-brand-100 dark:bg-surface-2 dark:hover:bg-surface"
+            className="grid size-12 shrink-0 place-items-center rounded-2xl border-[2.5px] border-edge bg-surface text-ink shadow-drop-sm hover:bg-surface-2 enabled:active:translate-x-[2px] enabled:active:translate-y-[2px] enabled:active:shadow-drop-press"
           >
             <Volume2 className="size-5" />
           </button>

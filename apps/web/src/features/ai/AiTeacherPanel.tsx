@@ -302,7 +302,7 @@ export function AiTeacherPanel({
                 <button
                   key={s.key}
                   onClick={() => void ask(t(s.key), { safety: s.safety })}
-                  className="rounded-full border border-line bg-surface-2 px-3 py-1.5 text-sm font-semibold text-accent-ink transition hover:border-sun-400 hover:bg-sun-50 dark:hover:bg-sun-950/30"
+                  className="min-h-11 rounded-full border-2 border-edge bg-tint-sky px-3 py-1.5 text-start text-sm font-semibold text-ink transition-colors hover:bg-surface-2"
                 >
                   {t(s.key)}
                 </button>
@@ -315,7 +315,7 @@ export function AiTeacherPanel({
           if (m.role === 'user')
             return (
               <div key={i} className="flex justify-end">
-                <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-sinag px-3.5 py-2 text-base text-white shadow-soft">
+                <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-brand-600 px-3.5 py-2 text-base text-white">
                   {m.text}
                 </p>
               </div>

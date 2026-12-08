@@ -1,7 +1,10 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
-/** A row of toggle buttons where exactly one is pressed (language, theme, hint level…). */
+/**
+ * A row of toggle buttons where exactly one is pressed (language, theme, hint level…).
+ * Field Kit: one outlined strip, the pressed segment filled with ink.
+ */
 export function Segmented<T extends string | number>({
   options,
   value,
@@ -22,10 +25,13 @@ export function Segmented<T extends string | number>({
       role={labelledBy || label ? 'group' : undefined}
       aria-labelledby={labelledBy}
       aria-label={label}
-      className={cn('grid gap-1 rounded-2xl bg-surface-2 p-1', className)}
+      className={cn(
+        'grid overflow-hidden rounded-[14px] border-[2.5px] border-edge bg-surface',
+        className,
+      )}
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
     >
-      {options.map((o) => {
+      {options.map((o, i) => {
         const on = o.value === value
         return (
           <button
@@ -34,8 +40,9 @@ export function Segmented<T extends string | number>({
             aria-pressed={on}
             onClick={() => onChange(o.value)}
             className={cn(
-              'flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2 text-sm font-semibold transition-colors',
-              on ? 'bg-surface text-accent-ink shadow-soft' : 'text-ink-muted hover:text-ink',
+              'flex min-h-11 items-center justify-center gap-1.5 px-2 text-center text-sm font-bold leading-tight transition-colors',
+              i > 0 && 'border-l-2 border-edge',
+              on ? 'bg-ink text-surface' : 'text-ink-muted hover:bg-surface-2 hover:text-ink',
             )}
           >
             {o.label}

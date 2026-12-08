@@ -2,11 +2,15 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router/dom'
 import '@fontsource-variable/inter'
+import '@fontsource-variable/atkinson-hyperlegible-next'
+import '@fontsource-variable/bricolage-grotesque'
+import '@fontsource-variable/jetbrains-mono'
 import './index.css'
 import { ensureLocale } from './i18n'
 import { useSettings } from './lib/settings'
 import { router } from './app/router'
 import { flags } from './lib/flags'
+import { applyUiTier } from './lib/ui-tier'
 
 // Custom lessons (P7-16) are registered before the first render so links to them resolve.
 // A slow or failing IndexedDB never blocks the app for more than a moment.
@@ -23,6 +27,8 @@ const firstLanguage = ensureLocale(useSettings.getState().locale).catch(() => un
 void Promise.all([loadCustom().catch(() => undefined), firstLanguage]).finally(render)
 
 function render() {
+  // Set the UI tier before the first paint, so a Lite phone never draws the paper grid.
+  applyUiTier(useSettings.getState().graphics.preset)
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       {/* Animations respect "reduce motion": framer-motion views set MotionConfig

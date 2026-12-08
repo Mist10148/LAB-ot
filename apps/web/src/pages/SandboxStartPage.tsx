@@ -50,21 +50,19 @@ export function SandboxStartPage() {
                 className={cn(
                   'flex w-full items-center gap-3 rounded-2xl border-2 p-4 text-left transition-colors',
                   on
-                    ? 'border-brand-600 bg-brand-50 dark:border-brand-400 dark:bg-brand-950/50'
-                    : 'border-line bg-surface hover:bg-surface-2',
+                    ? 'border-[2.5px] border-edge bg-tint-sky text-ink'
+                    : 'border-line bg-surface hover:border-edge',
                 )}
               >
                 <span
                   className={cn(
                     'grid size-11 shrink-0 place-items-center rounded-xl',
-                    on
-                      ? 'bg-brand-600 text-white dark:bg-brand-400 dark:text-brand-950'
-                      : 'bg-surface-2 text-accent-ink',
+                    on ? 'bg-brand-600 text-white' : 'bg-surface-2 text-accent-ink',
                   )}
                 >
                   <Icon className="size-6" aria-hidden />
                 </span>
-                <span>
+                <span className="min-w-0">
                   <span className="block font-bold">{t(`sandbox.kind_${k}`)}</span>
                   <span className="block text-sm text-ink-muted">
                     {t(`sandbox.kind_${k}_desc`)}

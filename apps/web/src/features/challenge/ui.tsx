@@ -30,9 +30,9 @@ export const SKILL_ICON: Record<SkillId, LucideIcon> = {
 }
 
 const TIER_RING: Record<Tier, string> = {
-  bronze: 'from-orange-300 to-orange-600 text-white',
-  silver: 'from-slate-200 to-slate-400 text-slate-800',
-  gold: 'from-sun-200 to-sun-500 text-sun-950',
+  bronze: 'bg-[#e8a06b] text-[#1b1b2f]',
+  silver: 'bg-[#d5dbe5] text-[#1b1b2f]',
+  gold: 'bg-sun-300 text-[#1b1b2f]',
 }
 
 /** A round skill medal. Unearned medals are outlined, never hidden. */
@@ -54,7 +54,7 @@ export function Medal({
         'grid shrink-0 place-items-center rounded-full',
         dim,
         tier
-          ? cn('bg-gradient-to-br shadow-soft ring-4 ring-surface', TIER_RING[tier])
+          ? cn('border-2 border-edge', TIER_RING[tier])
           : 'border-2 border-dashed border-line text-ink-soft',
       )}
     >

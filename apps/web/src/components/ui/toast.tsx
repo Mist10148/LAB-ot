@@ -1,8 +1,9 @@
 /**
  * Short notes that come and go (P8-179, P8-190): "Hand mode is too slow on this phone…",
  * "New in your Lab Book: Beaker". One polite live region, so screen readers read each
- * note once; each stays 6 seconds (or until closed) and can carry one link. No movement:
- * the note just appears, so reduced motion needs nothing extra.
+ * note once; each stays 6 seconds (or until closed) and can carry one link. It rises
+ * 12 px as it appears (F2DS Motion); reduced motion turns that into a fade. Only its link
+ * and close button catch taps: the rest lets them through, so a note never blocks the bench.
  */
 import { X } from 'lucide-react'
 import { useEffect } from 'react'
@@ -48,13 +49,13 @@ function ToastItem({ item }: { item: Toast }) {
     return () => clearTimeout(timer)
   }, [item.id, dismiss])
   return (
-    <li className="pointer-events-auto flex items-center gap-2 rounded-2xl bg-ink px-4 py-2 text-sm text-surface shadow-lg">
+    <li className="animate-rise pointer-events-none flex items-center gap-2 rounded-[14px] border-2 border-[#1b1b2f] bg-[#1b1b2f] px-4 py-2 text-sm font-semibold text-white shadow-sun dark:border-[#8d97cf]">
       <span className="flex-1">{item.text}</span>
       {item.link && (
         <Link
           to={item.link.to}
           onClick={() => dismiss(item.id)}
-          className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2"
+          className="pointer-events-auto inline-flex min-h-11 items-center font-bold text-sun-300 underline underline-offset-2"
         >
           {item.link.label}
         </Link>
@@ -63,7 +64,7 @@ function ToastItem({ item }: { item: Toast }) {
         type="button"
         onClick={() => dismiss(item.id)}
         aria-label={t('common.close')}
-        className="grid min-h-11 min-w-11 place-items-center rounded-xl"
+        className="pointer-events-auto grid min-h-11 min-w-11 place-items-center rounded-[10px] hover:bg-white/10"
       >
         <X className="size-4" aria-hidden />
       </button>
@@ -71,7 +72,7 @@ function ToastItem({ item }: { item: Toast }) {
   )
 }
 
-/** Mounted once, in the app layout, above the phone tab bar. */
+/** Mounted once, in the app layout, above the phone and tablet nav (the laptop nav is at the top). */
 export function Toaster() {
   const toasts = useToasts((s) => s.toasts)
   return (
@@ -79,7 +80,7 @@ export function Toaster() {
       role="status"
       aria-live="polite"
       data-testid="toaster"
-      className="no-print pointer-events-none fixed inset-x-3 bottom-24 z-40 mx-auto max-w-md md:bottom-6"
+      className="no-print pointer-events-none fixed inset-x-3 bottom-28 z-40 mx-auto max-w-md md:bottom-32 desk:bottom-6"
     >
       {toasts.length > 0 && (
         <ul className="flex flex-col gap-2">

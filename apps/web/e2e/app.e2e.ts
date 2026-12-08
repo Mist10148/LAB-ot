@@ -13,6 +13,13 @@ test('first launch shows the privacy notice once', async ({ page }) => {
   await expect(page.getByRole('dialog')).toBeHidden()
 })
 
+test('first launch: a class with a code goes straight to Join', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'We have a class code' }).click()
+  await expect(page).toHaveURL(/\/join$/)
+  await expect(page.getByRole('dialog')).toBeHidden()
+})
+
 test('home, missions and badges', async ({ page }, info) => {
   await open(page, '/')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

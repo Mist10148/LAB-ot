@@ -26,7 +26,7 @@ flowchart LR
 Clean, friendly, slightly stylised realism. Real proportions and real materials (clear PET, glass, latex), but tidy: no scratches, labels or brand marks, no grime, no clutter. Bright and warm like the rest of LAB-ot ("sinag" is a ray of light), suitable for children.
 
 - The bench is a **light lab tray** on a soft, warm backdrop, so coloured liquids read clearly. Liquids on a dark background are hard to read, so even the dark theme keeps a light tray.
-- **Brand colours are for states, not objects.** Coral (`--color-brand-*`) marks the chosen source; sun (`--color-sun-*`) marks a drop target and the last cup poured into. Apparatus itself is neutral (clear plastic, glass, steel, white latex-free plastic).
+- **Brand colours are for states, not objects.** Blue (`--color-brand-*`, Direction E) marks the chosen source; sun (`--color-sun-*`) marks a drop target and the last cup poured into. Apparatus itself is neutral (clear plastic, glass, steel, white latex-free plastic).
 - **Motion is gentle and physical:** eased moves (no jumps), liquids that settle, bubbles that rise. Nothing bounces for show.
 
 ## 3. Colours

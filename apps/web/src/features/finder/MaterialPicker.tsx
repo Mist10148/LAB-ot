@@ -5,6 +5,7 @@ import { materialsFile, tr } from '@/content'
 import type { Material } from '@/content/types'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
+import { MaterialIcon } from '@/components/MaterialIcon'
 
 /** Illustrated checklist for materials the camera can't recognize (FR-131). */
 export function MaterialPicker({
@@ -57,7 +58,7 @@ export function MaterialPicker({
                       : 'border-line bg-surface',
                   )}
                 >
-                  <span aria-hidden>{m.icon}</span>
+                  <MaterialIcon id={m.id} fallback={m.icon} className="size-6" />
                   {tr(m.name, locale)}
                   {on && <Check className="size-4" aria-hidden />}
                 </button>

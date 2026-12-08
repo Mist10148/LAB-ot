@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/card'
 import { catalogById, materialById, tr } from '@/content'
 import { useSettings } from '@/lib/settings'
 import type { Unlock } from './score'
+import { MaterialIcon } from '@/components/MaterialIcon'
 
 /**
  * "Get one more thing": the single items that would unlock the most experiments, with
@@ -30,9 +31,11 @@ export function UnlockCard({
           const titles = u.ready.map((id) => tr(catalogById.get(id)?.title, locale))
           return (
             <li key={u.materialId} className="flex items-start gap-3 rounded-2xl bg-surface-2 p-3">
-              <span aria-hidden className="text-2xl leading-none">
-                {m?.icon}
-              </span>
+              <MaterialIcon
+                id={m?.id}
+                fallback={m?.icon}
+                className="size-9 text-2xl leading-none"
+              />
               <div className="min-w-0 flex-1 text-sm">
                 <p className="font-bold">
                   {tr(m?.name, locale)}
