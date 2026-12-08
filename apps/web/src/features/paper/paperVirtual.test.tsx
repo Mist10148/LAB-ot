@@ -3,14 +3,12 @@
 // assignment allows Virtual. It is offered at the lesson steps whose setup can be drawn,
 // inside the same session, and each setup check counts only for its own step.
 import 'fake-indexeddb/auto'
-import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { flattenSteps, getLesson, lessons } from '@/content'
 import type { Mode } from '@/content/types'
-import { createSession, emptyProgress, loadSession } from '@/features/lesson/session'
+import { emptyProgress } from '@/features/lesson/session'
 import { lessonHasBench, showsBench } from '@/features/lesson/modes'
-import { usePlayer } from '@/features/lesson/usePlayer'
-import { db, saveSession } from '@/lib/db'
+import { db } from '@/lib/db'
 import { flags } from '@/lib/flags'
 import { PAPER_SETUPS } from '../../../../../supabase/functions/_shared/paper-setups.ts'
 import {
@@ -20,12 +18,18 @@ import {
   paperStageAt,
   paperStageForStep,
 } from './lessons'
-import { paperPassed, paperUse, withPaperCheck, withPaperUse } from './stepResult'
+import {
+  paperPassed,
+  paperUse,
+  withoutPaperCheck,
+  withPaperCheck,
+  withPaperUse,
+} from './stepResult'
+import { filterClothOnly, filterWithFunnel } from './setupFixtures'
 
 const mixtures = getLesson('separating-mixtures')!
 const circuits = getLesson('simple-circuits')!
 const cabbage = getLesson('red-cabbage-ph')!
-const owner = { groupName: 'G', classCode: '' }
 
 beforeEach(async () => {
   await db.sessions.clear()
@@ -135,112 +139,91 @@ describe('supported setup steps (P7-21)', () => {
   })
 })
 
-describe('setup results belong to their step (P7-21)', () => {
+describe('setup results belong to their step (P7-21, P7-25)', () => {
   const filter = at('do-filter')
   const evaporate = at('do-evaporate')
 
   it('drawing on paper is the guided way until the bench is picked; a result survives the switch', () => {
     const p = emptyProgress()
     expect(paperUse(p, 'do-filter')).toBe('paper')
-    const checked = withPaperCheck(p, mixtures, filter, 'filter', true)!
+    const checked = withPaperCheck(p, mixtures, filter, filterWithFunnel())!
     const onBench = withPaperUse(checked, 'do-filter', 'bench')
     expect(paperUse(onBench, 'do-filter')).toBe('bench')
     expect(paperPassed(onBench, mixtures.id, 'do-filter')).toBe(true)
     expect(paperUse(withPaperUse(onBench, 'do-filter', 'paper'), 'do-filter')).toBe('paper')
   })
 
+  it('works the result out from the setup and saves it without typed labels', () => {
+    const passed = withPaperCheck(emptyProgress(), mixtures, filter, filterWithFunnel())!
+    const st = passed.paper!['do-filter']
+    expect(st).toMatchObject({ use: 'paper', stage: 'filter', passed: true })
+    expect(st.setup!.apparatus.map((a) => a.label)).toEqual(['cup', 'funnel', 'cloth', 'cup'])
+    // The self-reports are not ticked: the player reads the setup check instead.
+    expect(passed.selfReports).toEqual([])
+    const broken = filterClothOnly()
+    broken.relations = broken.relations.filter((r) => r.type !== 'flow')
+    const failed = withPaperCheck(emptyProgress(), mixtures, filter, broken)!
+    expect(failed.paper!['do-filter'].passed).toBe(false)
+    expect(paperPassed(failed, mixtures.id, 'do-filter')).toBe(false)
+  })
+
   it('a filtering result can never satisfy evaporation', () => {
-    const p = emptyProgress()
-    // A filter check is refused at the evaporating step, and the other way round.
-    expect(withPaperCheck(p, mixtures, evaporate, 'filter', true)).toBeNull()
-    expect(withPaperCheck(p, mixtures, filter, 'evaporate', true)).toBeNull()
-    const passed = withPaperCheck(p, mixtures, filter, 'filter', true)!
+    const passed = withPaperCheck(emptyProgress(), mixtures, filter, filterWithFunnel())!
     expect(paperPassed(passed, mixtures.id, 'do-filter')).toBe(true)
     expect(paperPassed(passed, mixtures.id, 'do-evaporate')).toBe(false)
-    // Only the filter step's self-report is ticked.
-    expect(passed.selfReports).toEqual(['filtered'])
-    // A result saved under the wrong step (an edited save) does not count either.
-    const moved = {
-      ...p,
-      paper: { 'do-evaporate': { use: 'paper' as const, stage: 'filter', passed: true } },
-    }
+    // A filtering drawing checked at the evaporating step fails there.
+    const atEvap = withPaperCheck(emptyProgress(), mixtures, evaporate, filterWithFunnel())!
+    expect(paperPassed(atEvap, mixtures.id, 'do-evaporate')).toBe(false)
+    // A result moved under another step does not count.
+    const moved = { ...emptyProgress(), paper: { 'do-evaporate': passed.paper!['do-filter'] } }
     expect(paperPassed(moved, mixtures.id, 'do-evaporate')).toBe(false)
   })
 
-  it('a failed check never leaves a paper pass behind (P7-24); bench ticks stay', () => {
-    // Ticked by the on-screen bench, then a failed drawing: the bench's tick stays.
-    const bench = { ...emptyProgress(), selfReports: ['filtered'] }
-    const failed = withPaperCheck(bench, mixtures, filter, 'filter', false)!
-    expect(failed.selfReports).toEqual(['filtered'])
-    expect(paperPassed(failed, mixtures.id, 'do-filter')).toBe(false)
-    // Passed on paper, then edited and failed: the step is no longer ticked.
-    const passed = withPaperCheck(emptyProgress(), mixtures, filter, 'filter', true)!
-    const redone = withPaperCheck(passed, mixtures, filter, 'filter', false)!
-    expect(redone.selfReports).toEqual([])
-    expect(paperPassed(redone, mixtures.id, 'do-filter')).toBe(false)
+  it('never trusts a saved pass on its own (stale or older saves)', () => {
+    // Saved before P7-25: a pass with no setup.
+    const old = {
+      ...emptyProgress(),
+      paper: { 'do-filter': { use: 'paper' as const, stage: 'filter', passed: true } },
+    }
+    expect(paperPassed(old, mixtures.id, 'do-filter')).toBe(false)
+    // A saved "pass" whose setup fails the current rules.
+    const broken = filterClothOnly()
+    broken.relations = []
+    const forged = {
+      ...emptyProgress(),
+      paper: {
+        'do-filter': { use: 'paper' as const, stage: 'filter', passed: true, setup: broken },
+      },
+    }
+    expect(paperPassed(forged, mixtures.id, 'do-filter')).toBe(false)
+    // A saved setup with an unreviewed item.
+    const unsure = filterWithFunnel()
+    unsure.apparatus[1] = { ...unsure.apparatus[1], unsure: true }
+    expect(
+      paperPassed(
+        withPaperCheck(emptyProgress(), mixtures, filter, unsure)!,
+        mixtures.id,
+        'do-filter',
+      ),
+    ).toBe(false)
+  })
+
+  it('forgets the result when the drawing changes, and keeps the chosen path', () => {
+    const passed = withPaperUse(
+      withPaperCheck(emptyProgress(), mixtures, filter, filterWithFunnel())!,
+      'do-filter',
+      'paper',
+    )
+    const changed = withoutPaperCheck(passed, 'do-filter')
+    expect(changed.paper!['do-filter']).toEqual({ use: 'paper' })
+    expect(paperPassed(changed, mixtures.id, 'do-filter')).toBe(false)
+    // Nothing to forget: the progress is returned unchanged.
+    expect(withoutPaperCheck(changed, 'do-filter')).toBe(changed)
   })
 
   it('steps without a paper setup take no result', () => {
-    expect(withPaperCheck(emptyProgress(), mixtures, at('do-settle'), 'filter', true)).toBeNull()
-  })
-})
-
-describe('session continuity (P7-21)', () => {
-  async function virtualAt(stepId: string, mode: Mode = 'virtual') {
-    const s = await createSession(mixtures, mode, owner)
-    const index = mixSteps.findIndex((x) => x.id === stepId)
-    const state = { ...emptyProgress(), ...(s.state as object), stepIndex: index, kitReady: true }
-    await saveSession({ ...s, state })
-    return s.id
-  }
-
-  it('switching to the bench and back, and retrying, keep the same session and step', async () => {
-    const id = await virtualAt('do-filter')
-    const { result } = renderHook(() => usePlayer(id))
-    await waitFor(() => expect(result.current.step?.id).toBe('do-filter'))
-    act(() => result.current.actions.setPaperUse('bench'))
-    act(() => result.current.actions.setPaperUse('paper'))
-    let ok = false
-    act(() => {
-      ok = result.current.actions.recordPaperCheck('filter', false)
-    })
-    expect(ok).toBe(true)
-    act(() => {
-      ok = result.current.actions.recordPaperCheck('filter', true)
-    })
-    expect(ok).toBe(true)
-    await waitFor(async () => {
-      const saved = await loadSession(id)
-      const p = saved!.state as ReturnType<typeof emptyProgress>
-      expect(p.paper?.['do-filter']).toEqual({ use: 'paper', stage: 'filter', passed: true })
-    })
-    const saved = await loadSession(id)
-    const p = saved!.state as ReturnType<typeof emptyProgress>
-    expect(p.stepIndex).toBe(mixSteps.findIndex((x) => x.id === 'do-filter'))
-    expect(p.selfReports).toContain('filtered')
-    expect(saved!.currentStepId).toBe('do-filter')
-    expect(await db.sessions.count()).toBe(1)
-  })
-
-  it('refuses another step’s setup and any physical-mode session', async () => {
-    const id = await virtualAt('do-filter')
-    const { result } = renderHook(() => usePlayer(id))
-    await waitFor(() => expect(result.current.step?.id).toBe('do-filter'))
-    let ok = true
-    act(() => {
-      ok = result.current.actions.recordPaperCheck('evaporate', true)
-    })
-    expect(ok).toBe(false)
-    expect(result.current.progress.paper).toBeUndefined()
-
-    const imp = await virtualAt('do-filter', 'improvised')
-    const other = renderHook(() => usePlayer(imp))
-    await waitFor(() => expect(other.result.current.step?.id).toBe('do-filter'))
-    act(() => {
-      ok = other.result.current.actions.recordPaperCheck('filter', true)
-      other.result.current.actions.setPaperUse('bench')
-    })
-    expect(ok).toBe(false)
-    expect(other.result.current.progress.paper).toBeUndefined()
+    expect(
+      withPaperCheck(emptyProgress(), mixtures, at('do-settle'), filterWithFunnel()),
+    ).toBeNull()
   })
 })

@@ -40,9 +40,8 @@ import {
   withAcceptedSubstitutes,
 } from '@/features/lesson/substitutes'
 import { availableModes, lessonHasBench, showsBench, switchTargets } from '@/features/lesson/modes'
-import { paperStageAt } from '@/features/paper/lessons'
 import { PaperPathChoice } from '@/features/paper/PaperPathChoice'
-import { paperPassed, paperUse } from '@/features/paper/stepResult'
+import { paperUse } from '@/features/paper/stepResult'
 import { virtualForMode } from '@/features/lesson/session'
 import { useCapabilities } from '@/lib/capabilities'
 import { cameraCanRuleOut, resolveMaterials } from '@/features/rules/engine'
@@ -436,13 +435,10 @@ export function PlayerPage() {
   // steps; both are Virtual mode only (P5-13).
   const circuitGoal = step.bench?.circuit
   const hasBench = lessonHasBench(lesson)
-  // Paper Mode (P7-21): at a supported setup step of a Virtual session the group draws the
-  // step's setup, or picks the on-screen bench instead. Every other step runs as before.
-  const paperStage = paperStageAt(lesson, step, {
-    mode,
-    allowed: assignment?.allowedModes,
-  })
-  const onPaper = !!paperStage && paperUse(progress, step.id) === 'paper'
+  // Paper Mode (P7-21, P7-25): at a supported setup step of a Virtual session the group
+  // draws the step's setup, or picks the on-screen bench instead. On paper, the saved setup
+  // check answers the step's self-reports and gates Next; every other step runs as before.
+  const { stage: paperStage, onPaper, passed: paperPassed } = P.paper
   const showBench = !onPaper && showsBench(mode, step, P.steps, hasBench)
   const needsCheck = step.checks.length > 0
 
@@ -669,8 +665,9 @@ export function PlayerPage() {
             key={step.id}
             lesson={lesson}
             stepId={step.id}
-            passed={paperPassed(progress, lesson.id, step.id)}
-            onChecked={(passed) => actions.recordPaperCheck(paperStage, passed)}
+            passed={paperPassed}
+            onChecked={actions.recordPaperCheck}
+            onChanged={actions.invalidatePaperCheck}
             onUseBench={() => actions.setPaperUse('bench')}
           />
         </Suspense>
@@ -780,6 +777,11 @@ export function PlayerPage() {
           {paperStage && (
             <PaperPathChoice use={paperUse(progress, step.id)} onChange={actions.setPaperUse} />
           )}
+          {onPaper && !paperPassed && !progress.completedSteps.includes(step.id) && (
+            <p id="paper-check-first" role="status" className="text-sm font-semibold">
+              {t('paper.checkFirst')}
+            </p>
+          )}
           {/* Virtual without a bench: the step's result stands in for the observation. */}
           {isVirtual && !hasBench && step.result?.text && (
             <Card className="space-y-1" data-virtual-result>
@@ -833,7 +835,8 @@ export function PlayerPage() {
           })}
 
           <SelfReport
-            checks={step.checks}
+            // On paper, the setup check answers the step's self-reports (P7-25).
+            checks={onPaper ? step.checks.filter((c) => c.type !== 'self_report') : step.checks}
             confirmed={progress.selfReports}
             onToggle={actions.setSelfReport}
             canRuleOut={canRuleOut}
@@ -944,7 +947,9 @@ export function PlayerPage() {
               className="flex-1"
               size="lg"
               onClick={() => void onCheck()}
-              disabled={busy || !P.supervised}
+              // On paper, the drawing's setup check comes first (P7-25).
+              disabled={busy || !P.supervised || (onPaper && !paperPassed)}
+              aria-describedby={onPaper && !paperPassed ? 'paper-check-first' : undefined}
             >
               {busy ? t('player.checking') : t('player.check')}
             </Button>

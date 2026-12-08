@@ -983,6 +983,7 @@
     "pathBenchDesc": "Do this step on the simulated bench instead. You stay on this step and keep your progress.",
     "stepTitle": "Draw this step's setup",
     "stepPassed": "Your drawing of this step passed the setup check. Now tap Check my step.",
+    "checkFirst": "Check your drawn setup first. “Check my step” opens once the setup check passes, or use the on-screen bench instead.",
     "startNote": "In Virtual mode, this lesson also lets you draw some setups on paper (preview). You will be asked at those steps, and you can always use the on-screen bench instead.",
     "loading": "Loading Paper Mode…",
     "overlayPlanned": "Showing labels and arrows over the printed sheet in AR is planned and not available yet. A plain page is straightened from the one photo you take and is not followed after that.",

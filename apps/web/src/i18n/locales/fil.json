@@ -983,6 +983,7 @@
     "pathBenchDesc": "Gawin ang hakbang na ito sa simulated bench. Mananatili kayo sa hakbang na ito at hindi mawawala ang progreso.",
     "stepTitle": "Iguhit ang setup ng hakbang na ito",
     "stepPassed": "Pumasa sa setup check ang guhit ninyo ng hakbang na ito. Pindutin na ang Suriin ang hakbang.",
+    "checkFirst": "Suriin muna ang iginuhit ninyong setup. Mabubuksan ang “Suriin ang hakbang” kapag pumasa ang setup check, o gamitin ang bench sa screen.",
     "startNote": "Sa Virtual mode, puwede ring iguhit sa papel ang ilang setup ng araling ito (preview). Itatanong ito sa mga hakbang na iyon, at puwede pa ring gamitin ang bench sa screen.",
     "loading": "Nilo-load ang Paper Mode…",
     "overlayPlanned": "Nakaplano pa lang at hindi pa magagamit ang pagpapakita ng mga label at arrow sa naka-print na sheet gamit ang AR. Ang plain na papel ay itinutuwid mula sa iisang litratong kinuha ninyo at hindi na sinusundan pagkatapos.",

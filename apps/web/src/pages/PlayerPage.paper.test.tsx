@@ -12,6 +12,7 @@ import type { Mode } from '@/content/types'
 import type { Assignment } from '@/features/classroom/api'
 import { useClassroom } from '@/features/classroom/store'
 import { createSession, emptyProgress, type PlayerProgress } from '@/features/lesson/session'
+import { filterWithFunnel } from '@/features/paper/setupFixtures'
 import { db, saveSession } from '@/lib/db'
 import { flags } from '@/lib/flags'
 
@@ -139,7 +140,12 @@ describe('Paper Mode in the lesson player', () => {
 
   it('a reopened session keeps the bench choice and the passed check for that step only', async () => {
     const paper = {
-      'do-filter': { use: 'bench' as const, stage: 'filter', passed: true },
+      'do-filter': {
+        use: 'bench' as const,
+        stage: 'filter',
+        passed: true,
+        setup: filterWithFunnel(),
+      },
     }
     const id = await sessionAt('do-filter', { progress: { paper } })
     open(id)
@@ -154,6 +160,36 @@ describe('Paper Mode in the lesson player', () => {
       await screen.findAllByRole('heading', { name: "Draw this step's setup" }),
     ).not.toHaveLength(0)
     expect(screen.getAllByText(/passed the setup check/)).toHaveLength(1)
+  })
+
+  it('on paper, Check my step waits for a passing setup and the self-report is not offered (P7-25)', async () => {
+    open(await sessionAt('do-filter'))
+    expect(await screen.findByText(/Check your drawn setup first/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Check my step' })).toBeDisabled()
+    // The step's self-report is answered by the setup check, not ticked by hand.
+    expect(screen.queryByText(/Cup B has clear water/)).toBeNull()
+  })
+
+  it('a saved passing setup opens Check my step again after a reload (P7-25)', async () => {
+    const paper = {
+      'do-filter': {
+        use: 'paper' as const,
+        stage: 'filter',
+        passed: true,
+        setup: filterWithFunnel(),
+      },
+    }
+    open(await sessionAt('do-filter', { progress: { paper, acknowledged: ['eyes'] } }))
+    expect(await screen.findByText(/passed the setup check/)).toBeInTheDocument()
+    expect(screen.queryByText(/Check your drawn setup first/)).toBeNull()
+    expect(screen.getByRole('button', { name: 'Check my step' })).toBeEnabled()
+  })
+
+  it('on the bench, the step keeps its normal self-report (P7-25)', async () => {
+    const paper = { 'do-filter': { use: 'bench' as const } }
+    open(await sessionAt('do-filter', { progress: { paper } }))
+    expect(await screen.findByText(/Cup B has clear water/)).toBeInTheDocument()
+    expect(screen.queryByText(/Check your drawn setup first/)).toBeNull()
   })
 
   it('every other step keeps the regular Virtual bench', async () => {

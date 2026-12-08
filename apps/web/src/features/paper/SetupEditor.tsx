@@ -55,6 +55,7 @@ export function SetupEditor({
   initial,
   fromAi,
   onChecked,
+  onChanged,
 }: {
   lesson: Lesson
   spec: PaperSetupSpec
@@ -63,8 +64,10 @@ export function SetupEditor({
   initial: PaperSetup
   /** Filled in by AI (shows the "can make mistakes" note) or entered by hand. */
   fromAi: boolean
-  /** Called with each setup check of this drawing. */
-  onChecked?: (result: SetupResult) => void
+  /** Called with each setup check of this drawing and the setup it checked. */
+  onChecked?: (result: SetupResult, setup: PaperSetup) => void
+  /** The setup is being changed: any earlier check of it no longer counts (P7-25). */
+  onChanged?: () => void
 }) {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
@@ -83,6 +86,7 @@ export function SetupEditor({
   const edit = (next: PaperSetup) => {
     setSetup(next)
     setResult(null)
+    onChanged?.()
   }
 
   const review = needsReview(setup)
@@ -96,7 +100,10 @@ export function SetupEditor({
         result={result}
         stepTitle={stepTitle(stepId)}
         noFlame={tr(lesson.safety.notes['no-flame']?.text, locale as Locale)}
-        onEdit={() => setResult(null)}
+        onEdit={() => {
+          setResult(null)
+          onChanged?.()
+        }}
       />
     )
   }
@@ -346,7 +353,7 @@ export function SetupEditor({
         onClick={() => {
           const out = checkSetup(lesson.id, stepId, setup)
           setResult(out)
-          onChecked?.(out)
+          onChecked?.(out, setup)
         }}
       >
         {t('paper.confirm')}

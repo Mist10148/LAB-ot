@@ -216,6 +216,7 @@ sequenceDiagram
 ```
 
 - **Decision priority:** safety rules → deterministic rule checks → AI second opinion (advisory only, off by default). The AI never overrides a failed safety rule.
+- **Paper Mode gate (P7-25):** on the paper path of a drawable Virtual step, the step's self-reports are answered only by its saved setup, re-checked with the current rules (`paperPassed`), not by hand ticks. "Check my step" stays disabled and Next stays shut until it passes; the safety acknowledgements and other step rules still apply. The on-screen bench fallback stays on the same session and step and uses the normal self-reports and checks, and choosing it clears the last check result. `next()` refuses whatever the Next button would refuse.
 - **Freshness gate:** an "absent" rule (for example "no bleach on the table") passes only if the detector has produced a result in the last 3 s. Lab-equipment labels count only after a recent lab-model inference, so a skipped frame is never read as "not there".
 
 ---

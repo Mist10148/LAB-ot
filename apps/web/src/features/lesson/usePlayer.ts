@@ -39,7 +39,18 @@ import {
   type PlayerProgress,
 } from './session'
 import type { BenchContents } from '@/features/rules/reactions'
-import { withPaperCheck, withPaperUse, type PaperUse } from '@/features/paper/stepResult'
+import {
+  paperPassed,
+  paperUse,
+  selfReportIds,
+  withoutPaperCheck,
+  withPaperCheck,
+  withPaperUse,
+  type PaperUse,
+} from '@/features/paper/stepResult'
+import { paperStageAt } from '@/features/paper/lessons'
+import { useClassroom } from '@/features/classroom/store'
+import type { PaperSetup } from '../../../../../supabase/functions/_shared/paper-setups.ts'
 
 export interface CheckInputs {
   inventory: Inventory
@@ -138,6 +149,30 @@ export function usePlayer(sessionId: string) {
   )
   const steps = useMemo(() => (lesson ? flattenSteps(lesson) : []), [lesson])
   const step = steps[progress.stepIndex] as (Step & { stage: string }) | undefined
+
+  /**
+   * Paper Mode at this step (P7-21, P7-25): offered only at a drawable setup step of a
+   * Virtual session, with the flag on and Virtual allowed by the session's assignment. On
+   * the paper path the step's self-reports are answered by the saved setup check alone.
+   */
+  const allowedModes = useClassroom((c) =>
+    session?.assignmentId
+      ? c.assignments.find((x) => x.id === session.assignmentId)?.allowedModes
+      : undefined,
+  )
+  const paperStage = paperStageAt(lesson, step, { mode: session?.mode, allowed: allowedModes })
+  const onPaper = !!paperStage && !!step && paperUse(progress, step.id) === 'paper'
+  const paperOk = onPaper && !!lesson && !!step && paperPassed(progress, lesson.id, step.id)
+  /** Self-reports as the step's checks see them: on paper, only a passing setup counts. */
+  const reportsFor = useCallback(
+    (p: PlayerProgress): Set<string> => {
+      if (!onPaper || !lesson || !step) return new Set(p.selfReports)
+      const own = selfReportIds(step)
+      const rest = p.selfReports.filter((id) => !own.includes(id))
+      return new Set(paperPassed(p, lesson.id, step.id) ? [...rest, ...own] : rest)
+    },
+    [onPaper, lesson, step],
+  )
 
   /** Adult supervision this step needs for what the group is using (sharp, chemical, hot). */
   const sessionMode = session?.mode
@@ -373,28 +408,42 @@ export function usePlayer(sessionId: string) {
   /** Save what the virtual bench holds after a pour (P8-30). */
   const setBench = useCallback((bench: BenchContents) => update((p) => ({ ...p, bench })), [update])
 
-  /** Paper Mode (P7-21): draw this step's setup on paper, or use the on-screen bench. */
+  /**
+   * Paper Mode (P7-21): draw this step's setup on paper, or use the on-screen bench. Either
+   * way the step's own checks must be passed again (P7-25): the bench is not a pass.
+   */
   const setPaperUse = useCallback(
     (use: PaperUse) => {
-      if (!step || sessionRef.current?.mode !== 'virtual') return
+      if (!step || !paperStage) return
+      setLastResult(null)
       update((p) => withPaperUse(p, step.id, use))
     },
-    [step, update],
+    [step, paperStage, update],
   )
 
   /**
-   * Save the setup check of this step's drawing (P7-21). Only the step's own setup is
-   * accepted, and only in Virtual mode; a passed check ticks the step's self-reports.
+   * Save the setup the students checked for this step's drawing (P7-21, P7-25). Only on
+   * the paper path of a drawable step; the result is worked out from the setup itself.
    */
   const recordPaperCheck = useCallback(
-    (stage: string, passed: boolean): boolean => {
-      if (!lesson || !step || sessionRef.current?.mode !== 'virtual') return false
-      if (!withPaperCheck(progressRef.current, lesson, step, stage, passed)) return false
-      update((p) => withPaperCheck(p, lesson, step, stage, passed) ?? p)
+    (setup: PaperSetup): boolean => {
+      if (!lesson || !step || !onPaper) return false
+      if (!withPaperCheck(progressRef.current, lesson, step, setup)) return false
+      setLastResult(null)
+      update((p) => withPaperCheck(p, lesson, step, setup) ?? p)
       return true
     },
-    [lesson, step, update],
+    [lesson, step, onPaper, update],
   )
+
+  /** The drawing changed (edited, new draft, new page): its old result no longer counts. */
+  const invalidatePaperCheck = useCallback(() => {
+    if (!step || !paperStage) return
+    const p = progressRef.current
+    if (withoutPaperCheck(p, step.id) === p) return
+    setLastResult(null)
+    update((q) => withoutPaperCheck(q, step.id))
+  }, [step, paperStage, update])
 
   const setColors = useCallback(
     (
@@ -483,7 +532,7 @@ export function usePlayer(sessionId: string) {
         previousColors,
         completedSteps: new Set(p.completedSteps),
         acknowledged: new Set(p.acknowledged),
-        selfReports: new Set(p.selfReports),
+        selfReports: reportsFor(p),
         detector: inputs.detector,
       })
       setLastResult(result)
@@ -541,7 +590,7 @@ export function usePlayer(sessionId: string) {
       )
       return result
     },
-    [lesson, step, session, log, update, supervisionFor],
+    [lesson, step, session, log, update, supervisionFor, reportsFor],
   )
 
   /** Show the next offline hint for the current issue (hint ladder). Returns the hint text index. */
@@ -600,6 +649,8 @@ export function usePlayer(sessionId: string) {
     if (!step) return false
     if (progress.completedSteps.includes(step.id)) return true
     if (!supervised) return false
+    // On the paper path the step opens only while its saved setup passes (P7-25).
+    if (onPaper && !paperOk) return false
     if (step.checks.length) return lastResult?.status === 'correct'
     if (step.predictions?.length) return step.predictions.every((id) => progress.predictions[id])
     if (step.reflections?.length)
@@ -607,10 +658,14 @@ export function usePlayer(sessionId: string) {
     if (step.observe?.length)
       return step.observe.every((r) => progress.colors[r]?.label && !progress.colors[r]?.uncertain)
     return true
-  }, [step, progress, lastResult, supervised])
+  }, [step, progress, lastResult, supervised, onPaper, paperOk])
+  const canAdvanceRef = useRef(false)
+  canAdvanceRef.current = canAdvance
 
   const next = useCallback(async () => {
     if (!step || !lesson || !session || advancing.current) return
+    // Only what the Next button allows: never a step whose checks (or setup) are not done.
+    if (!canAdvanceRef.current) return
     // A double tap on Finish must not log session_completed (and score) twice.
     advancing.current = true
     try {
@@ -655,6 +710,8 @@ export function usePlayer(sessionId: string) {
     progress,
     lastResult,
     canAdvance,
+    /** Paper Mode at this step: its stage (null when not offered), the path and the result. */
+    paper: { stage: paperStage, onPaper, passed: paperOk },
     /** Why this step needs an adult watching (sharp, chemical, hot); empty when it doesn't. */
     supervision,
     supervised,
@@ -675,6 +732,7 @@ export function usePlayer(sessionId: string) {
       setBench,
       setPaperUse,
       recordPaperCheck,
+      invalidatePaperCheck,
       setColors,
       recordObservations,
       answerReflection,
