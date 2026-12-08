@@ -190,8 +190,22 @@ Refraction, starch-iodine, baking soda, magnets: steps match what a student does
 - **P8-216** done at the rules level: `e2e/demo.e2e.ts` runs each Virtual demo path in Quirky (the same `simple` backend physics-off uses), Realistic and Buttons, and the vessel states after every step must match. The mat under stage light and the camera-blocked recovery still need a real phone.
 - **P8-217** done: `features/rules/handOnly.test.ts` walks every Improvised lesson with hand ticks and no camera, and every step passes; no Improvised check reads a colour. Iodine's stain note now says to use a tray.
 - Red cabbage in Virtual: extract is still offered only on prep-extract, on purpose. Offering it on every colour step would make it the first (default) source there, so a stage demo would pour extract unless someone re-picks the bottle, and reordering the sources would move the bench layout. The demo starts with every cup filled. Separating mixtures now has a dish (saucer or small plate, ticked by hand, bowl as its substitute).
-- **P8-219** data: coin and flashlight from Open Images (report above). Pencil, paper clip and magnet have no data yet: LVIS needs a machine with more memory, or classroom photos. **P8-220**: a 15-epoch CPU run (`ml/runs/v2`) on the merged set; result and decision below once it finishes. **P8-221** coin circle check: cut. A coin class in the detector covers the same need, and the spike was never run, so there is no false-positive rate to report.
+- **P8-219** data: coin and flashlight from Open Images (report above). Pencil, paper clip and magnet have no data yet: LVIS needs a machine with more memory, or classroom photos. **P8-220** done, not shipped: a 15-epoch CPU run (`ml/runs/v2`, 2 h 40 min) on the merged set; results below. **P8-221** coin circle check: cut. A coin class in the detector covers the same need, and the spike was never run, so there is no false-positive rate to report.
 - **P8-228** done: supabase-js now loads on first use (`loadSupabase()` in `lib/backend.ts`). Start-up JS went from 350.3 to 295.4 KB gzipped (−54.9 KB), with or without a project configured. Auth, sync and class logic are unchanged, and the learner-account, solo-AI and Teacher e2e pass on the fake-Supabase build.
+
+- **P8-220 result** (`ml/compare.py --name v2 --holdout`, report in `ml/datasets/scan-eval/results/compare-v2.md`, not committed):
+
+  | | Today's pair | v2 |
+  |---|---|---|
+  | Full Kit stills, count exactly right | 96.7% | 77.3% |
+  | Full Kit stills, recall / precision | 97.9% / 97.6% | 71.9% / 93.9% |
+  | Improvised stills, recall / precision | 13.5% / 82.7% | 13.2% / 68.3% |
+  | Full Kit pans, count exactly right | 66.7% | 16.7% |
+  | Download / CPU per frame | 21.2 MB / 35 ms | 10.6 MB / 27 ms |
+  | Tier-c hold-out, coin (19 boxes) | 0% | 89% found, 53% right |
+  | Tier-c hold-out, flashlight (17 boxes) | 0% | 71% found, 86% right |
+
+  v2 learns the new items but loses a quarter of the Full Kit recall, like v1 before it. It is **not shipped**, not even behind a setting: an experimental switch would add a model file to `public/models` and a loader path in the lab detector (both Francis's), the day before the cut-off, for a model whose coin calls are wrong half the time. Coin and flashlight stay hand ticks. Next: a GPU run from the v1 weights with more epochs, and classroom photos for pencil, paper clip and magnet.
 
 - Real-phone checks of every demo path, the printed mat at 100% A4 under stage lighting, and offline after one preparation.
 - Classroom photos and a GPU run for the new classes.
