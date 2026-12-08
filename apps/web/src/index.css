@@ -64,9 +64,9 @@
   --radius-2xl: 1.25rem;
   --radius-3xl: 1.75rem;
 
-  /* Warm-tinted, layered shadows (they read as light, not grey smudges). */
-  --shadow-soft: 0 1px 2px rgb(66 32 12 / 0.05), 0 6px 20px -6px rgb(66 32 12 / 0.1);
-  --shadow-lift: 0 2px 6px rgb(66 32 12 / 0.06), 0 18px 40px -12px rgb(66 32 12 / 0.22);
+  /* Flat depth: a hairline under, or a solid offset (no blurred shadows). */
+  --shadow-soft: 0 2px 0 rgb(27 27 47 / 0.1);
+  --shadow-lift: 4px 4px 0 var(--drop);
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-spring: cubic-bezier(0.2, 0, 0, 1);
@@ -118,6 +118,16 @@
   --color-ink-soft: var(--ink-soft);
   --color-accent-ink: var(--accent-ink);
   --color-focus: var(--focus);
+  --color-edge: var(--edge);
+  --color-drop: var(--drop);
+  --color-disabled: var(--disabled-bg);
+  --color-disabled-ink: var(--disabled-ink);
+  --color-disabled-edge: var(--disabled-edge);
+  /* Solid offset shadows (Field Kit depth): no blur anywhere. */
+  --shadow-drop: 4px 4px 0 var(--drop);
+  --shadow-drop-sm: 3px 3px 0 var(--drop);
+  --shadow-drop-press: 1px 1px 0 var(--drop);
+  --shadow-sun: 4px 4px 0 var(--color-sun-300);
 }
 
 :root {
@@ -133,6 +143,11 @@
   --ink-soft: #5f6074; /* 5.3:1 on surface-2 */
   --accent-ink: #2e51b5; /* link blue, 6.6:1 on paper */
   --focus: #2f5bea; /* 5.1:1 on paper (1.4.11) */
+  --edge: #1b1b2f; /* 2.5 px outlines */
+  --drop: #1b1b2f; /* offset shadows */
+  --disabled-bg: #ececf2;
+  --disabled-ink: #5f6074; /* 5.2:1: still readable, and says why nearby */
+  --disabled-edge: #a9aab5;
 }
 
 .dark {
@@ -147,6 +162,11 @@
   --ink-soft: #a3abd3; /* 6.1:1 on dark surface-2 */
   --accent-ink: #aec3ff;
   --focus: #aec3ff;
+  --edge: #8d97cf; /* 6.3:1 on night */
+  --drop: #050914;
+  --disabled-bg: #2a3360;
+  --disabled-ink: #a3abd3;
+  --disabled-edge: #3d4880;
 }
 
 html,
@@ -204,7 +224,38 @@ h3 {
   background-color: color-mix(in srgb, var(--surface) 96%, transparent);
 }
 
+/* Sheet enter (F2DS Motion): slides up on the spring curve; Lite and reduced motion fade. */
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.sheet-panel {
+  animation: sheet-up 400ms var(--ease-spring) both;
+}
+.sheet-scrim {
+  animation: fade-in 200ms var(--ease-out) both;
+}
+@media (min-width: 48rem) {
+  .sheet-panel {
+    animation: fade-in 200ms var(--ease-out) both;
+  }
+}
+:root[data-tier='lite'] .sheet-panel {
+  animation: fade-in 200ms var(--ease-out) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .sheet-panel,
+  .animate-rise,
+  .animate-pop {
+    animation: fade-in 150ms ease-out both !important;
+  }
   *,
   *::before,
   *::after {

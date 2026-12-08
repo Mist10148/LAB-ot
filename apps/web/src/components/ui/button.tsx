@@ -5,16 +5,18 @@ import { cn } from '@/lib/utils'
 type Variant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'success'
 type Size = 'sm' | 'md' | 'lg'
 
+/* Field Kit (F2DS, Components): a 2.5 px outline and a solid offset shadow. Filled buttons
+   sink 3 px into their shadow when pressed; one filled button per screen. */
+const PRESS =
+  'shadow-drop enabled:active:translate-x-[3px] enabled:active:translate-y-[3px] enabled:active:shadow-drop-press [&:is(a):active]:translate-x-[3px] [&:is(a):active]:translate-y-[3px] [&:is(a):active]:shadow-drop-press'
+
 const variants: Record<Variant, string> = {
-  primary:
-    'bg-gradient-to-b from-brand-600 to-brand-700 text-white shadow-soft hover:from-brand-500 hover:to-brand-700 active:to-brand-800 dark:from-sun-300 dark:to-sun-400 dark:text-brand-950 dark:hover:from-sun-200',
-  secondary:
-    'bg-sun-300 text-brand-950 shadow-soft hover:bg-sun-400 active:bg-sun-500 dark:bg-sun-300',
-  outline:
-    'border-2 border-line bg-surface text-ink hover:border-brand-400 hover:bg-brand-50 dark:hover:border-sun-400 dark:hover:bg-surface-2',
-  ghost: 'text-ink-muted hover:bg-surface-2 hover:text-ink',
-  danger: 'bg-danger text-white shadow-soft hover:opacity-90',
-  success: 'bg-ok text-white shadow-soft hover:opacity-90',
+  primary: cn('border-edge bg-brand-600 text-white hover:bg-brand-700', PRESS),
+  secondary: cn('border-edge bg-sun-300 text-brand-950 hover:bg-sun-200', PRESS),
+  outline: 'border-edge bg-surface text-ink hover:bg-surface-2',
+  ghost: 'border-transparent text-ink-muted hover:bg-surface-2 hover:text-ink',
+  danger: cn('border-edge bg-danger text-white hover:brightness-95', PRESS),
+  success: cn('border-edge bg-ok text-white hover:brightness-95', PRESS),
 }
 
 const sizes: Record<Size, string> = {
@@ -35,9 +37,8 @@ export function buttonClasses(
   className?: string,
 ) {
   return cn(
-    'inline-flex select-none items-center justify-center gap-2 rounded-2xl font-semibold transition-[background-color,transform,box-shadow] duration-150 active:scale-[0.98]',
-    'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sun-400/60',
-    'disabled:cursor-not-allowed disabled:opacity-50',
+    'inline-flex select-none items-center justify-center gap-2 rounded-[14px] border-[2.5px] font-bold transition-[background-color,translate,box-shadow] duration-[120ms] ease-out',
+    'disabled:cursor-not-allowed disabled:border-disabled-edge disabled:bg-disabled disabled:text-disabled-ink disabled:shadow-none',
     variants[variant],
     sizes[size],
     block && 'w-full',
