@@ -4,11 +4,11 @@ import {
   Award,
   Gamepad2,
   BookOpen,
+  Flag,
   Home,
-  Map,
-  MoreHorizontal,
+  LayoutGrid,
   Presentation,
-  ScanSearch,
+  ScanLine,
   Settings,
   type LucideIcon,
 } from 'lucide-react'
@@ -34,35 +34,73 @@ interface NavItem {
   icon: LucideIcon
 }
 
-/** Every destination, in order. Challenge Mode pages disappear when the flag is off. */
-const NAV: NavItem[] = [
-  { to: '/', key: 'home', icon: Home },
-  ...(flags.challenge ? [{ to: '/missions', key: 'missions', icon: Map }] : []),
-  { to: '/finder', key: 'finder', icon: ScanSearch },
-  { to: '/lessons', key: 'lessons', icon: BookOpen },
-  ...(flags.challenge ? [{ to: '/badges', key: 'badges', icon: Award }] : []),
-  ...(flags.challenge ? [{ to: '/games', key: 'games', icon: Gamepad2 }] : []),
-  { to: '/teacher', key: 'teacher', icon: Presentation },
-  { to: '/settings', key: 'settings', icon: Settings },
-]
+const HOME: NavItem = { to: '/', key: 'home', icon: Home }
+const MISSIONS: NavItem = { to: '/missions', key: 'missions', icon: Flag }
+const LESSONS: NavItem = { to: '/lessons', key: 'lessons', icon: BookOpen }
+const FINDER: NavItem = { to: '/finder', key: 'finder', icon: ScanLine }
+const BADGES: NavItem = { to: '/badges', key: 'badges', icon: Award }
+const GAMES: NavItem = { to: '/games', key: 'games', icon: Gamepad2 }
+const TEACHER: NavItem = { to: '/teacher', key: 'teacher', icon: Presentation }
+const SETTINGS: NavItem = { to: '/settings', key: 'settings', icon: Settings }
 
-/** Phones show four tabs plus "More"; the rest live in a sheet. */
-const PRIMARY = NAV.slice(0, 4)
-const OVERFLOW = NAV.slice(4)
+/**
+ * Every destination stays (none is removed, every route is unchanged); Challenge Mode pages
+ * disappear when the flag is off, as before. The laptop top bar shows all of them around the
+ * raised Scan button (the Finder): these sit to its left, the rest to its right.
+ */
+const DESK_LEFT: NavItem[] = [HOME, ...(flags.challenge ? [MISSIONS] : []), LESSONS]
+const DESK_RIGHT: NavItem[] = [...(flags.challenge ? [BADGES, GAMES] : []), TEACHER, SETTINGS]
 
-function Logo({ withName = true }: { withName?: boolean }) {
+/** Phones and tablets: Home, Lessons, Scan, one more tab, then More with everything else. */
+const BAR: NavItem[] = [HOME, LESSONS, FINDER, flags.challenge ? MISSIONS : TEACHER]
+const OVERFLOW: NavItem[] = [...DESK_LEFT, ...DESK_RIGHT].filter((i) => !BAR.includes(i))
+
+/** The team's hand-drawn wordmark on a white tag, shown as drawn. */
+function Logo({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation()
   return (
-    <NavLink to="/" className="flex items-center gap-2.5 rounded-xl" aria-label={t('app.name')}>
-      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-sun-300 to-sun-500 shadow-soft">
-        <img src="/favicon.svg" alt="" className="size-6" />
-      </span>
-      {withName && <span className="text-lg font-extrabold tracking-tight">{t('app.name')}</span>}
+    <NavLink
+      to="/"
+      aria-label={t('app.name')}
+      className={cn(
+        'grid shrink-0 place-items-center overflow-hidden rounded-[12px] border-[2.5px] border-edge bg-white',
+        compact ? 'h-11 w-[104px]' : 'h-11 w-[118px]',
+      )}
+    >
+      <img
+        src="/brand/lab-ot-wordmark.png"
+        alt=""
+        width={compact ? 92 : 104}
+        height={compact ? 34 : 38}
+        className="object-contain"
+      />
     </NavLink>
   )
 }
 
-function RailLink({ item, expanded }: { item: NavItem; expanded: boolean }) {
+/** The raised yellow rounded-square Scan button: the Finder, on every size. */
+function ScanButton({ className }: { className?: string }) {
+  const { t } = useTranslation()
+  return (
+    <NavLink
+      to={FINDER.to}
+      aria-label={t(`nav.${FINDER.key}`)}
+      className={({ isActive }) =>
+        cn(
+          'grid size-[76px] shrink-0 place-items-center rounded-[22px] border-[3px] border-edge bg-sun-300 text-[#1b1b2f] shadow-drop',
+          'transition-[translate,box-shadow] duration-[120ms] active:translate-x-[3px] active:translate-y-[3px] active:shadow-drop-press',
+          isActive && 'outline-[3px] outline-offset-[3px] outline-accent-ink',
+          className,
+        )
+      }
+    >
+      <ScanLine className="size-8" strokeWidth={2.4} aria-hidden />
+    </NavLink>
+  )
+}
+
+/** A labelled tab (tablet bottom bar, laptop top bar): the current icon fills sky, its name turns blue. */
+function LabelledTab({ item, row = false }: { item: NavItem; row?: boolean }) {
   const { t } = useTranslation()
   const Icon = item.icon
   return (
@@ -71,38 +109,53 @@ function RailLink({ item, expanded }: { item: NavItem; expanded: boolean }) {
       end={item.to === '/'}
       className={({ isActive }) =>
         cn(
-          'group flex items-center rounded-2xl font-semibold transition-colors',
-          expanded
-            ? 'gap-3 px-3 py-2 text-sm'
-            : 'flex-col justify-center gap-1 px-1 py-2 text-[11px]',
-          isActive ? 'text-accent-ink' : 'text-ink-muted hover:bg-surface-2 hover:text-ink',
-          isActive && expanded && 'bg-brand-50 dark:bg-surface-2',
+          'flex min-h-12 min-w-12 items-center justify-center rounded-[12px] font-extrabold transition-colors',
+          row ? 'gap-2 px-2.5 text-base whitespace-nowrap' : 'w-full flex-col gap-1 text-[15px]',
+          isActive ? 'text-accent-ink' : 'text-ink hover:bg-surface-2',
+          isActive && row && 'shadow-[inset_0_-4px_0_var(--accent-ink)]',
         )
       }
     >
       {({ isActive }) => (
         <>
-          <span
-            className={cn(
-              'grid size-9 place-items-center rounded-xl transition-colors',
-              isActive &&
-                'bg-brand-600 text-white shadow-soft dark:bg-brand-400 dark:text-brand-950',
-            )}
-          >
-            <Icon className="size-5" aria-hidden />
-          </span>
-          <span className="text-center leading-tight">{t(`nav.${item.key}`)}</span>
+          <Icon
+            className={cn('size-6 shrink-0 text-ink', isActive && 'fill-tint-sky')}
+            strokeWidth={2.4}
+            aria-hidden
+          />
+          <span className="leading-tight">{t(`nav.${item.key}`)}</span>
         </>
       )}
     </NavLink>
   )
 }
 
+/** A phone tab: icon only, with its name for screen readers; the current one sits on a blue tile. */
+function IconTab({ item }: { item: NavItem }) {
+  const { t } = useTranslation()
+  const Icon = item.icon
+  return (
+    <NavLink
+      to={item.to}
+      end={item.to === '/'}
+      aria-label={t(`nav.${item.key}`)}
+      className={({ isActive }) =>
+        cn(
+          'grid size-12 place-items-center rounded-[14px] border-[2.5px] transition-colors',
+          isActive ? 'border-edge bg-brand-600 text-white' : 'border-transparent text-ink',
+        )
+      }
+    >
+      <Icon className="size-6" strokeWidth={2.4} aria-hidden />
+    </NavLink>
+  )
+}
+
 /**
- * Responsive shell:
- *  - phone (< 768 px): top bar + bottom tab bar (4 tabs + More)
- *  - tablet (768–1279 px): compact icon rail
- *  - desktop (≥ 1280 px): expanded rail with labels, wider content
+ * Responsive shell (Direction E):
+ *  - phone (< 768 px): wordmark header + F2's floating card, icon-only, the raised Scan in the middle
+ *  - tablet and iPad (768 px and up, touch): the same card along the bottom with names under the icons
+ *  - laptop / PC (1280 px and a mouse): one top bar with every destination around Scan
  * The lesson player is immersive (no navigation) so the camera gets the room.
  */
 export function AppLayout() {
@@ -146,69 +199,78 @@ export function AppLayout() {
   }, [pathname])
 
   const overflowActive = OVERFLOW.some((i) => pathname.startsWith(i.to))
+  const moreLabel = t('nav.more')
 
   return (
-    <div className="min-h-dvh md:flex">
+    <div className="flex min-h-dvh flex-col">
       <a
         href="#main"
-        className="sr-only z-50 rounded-xl bg-brand-700 px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+        className="sr-only z-50 rounded-[12px] border-[2.5px] border-edge bg-brand-600 px-4 py-2 font-bold text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
       >
         {t('nav.skip')}
       </a>
 
-      {/* Tablet / desktop rail */}
+      {/* Laptop / PC: one floating top bar with every destination around the raised Scan */}
       {!immersive && (
-        <aside
-          className="no-print sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-surface/80 backdrop-blur md:flex md:w-24 xl:w-64"
-          aria-label={t('nav.main')}
-        >
-          <div className="flex h-16 items-center justify-center px-3 xl:justify-start xl:px-5">
-            <span className="xl:hidden">
-              <Logo withName={false} />
-            </span>
-            <span className="hidden xl:block">
-              <Logo />
-            </span>
-          </div>
-          <nav className="flex-1 overflow-y-auto px-2 py-2 xl:px-3">
-            <ul className="space-y-1">
-              {NAV.map((item) => (
+        <div className="no-print sticky top-0 z-30 hidden px-8 pt-5 desk:block">
+          <nav
+            aria-label={t('nav.main')}
+            className="mx-auto grid h-[76px] max-w-[1376px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center rounded-[24px] border-[3px] border-edge bg-surface pl-5 pr-3.5 shadow-[5px_5px_0_var(--drop)]"
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              <Logo compact />
+              <ul className="flex min-w-0 flex-1 justify-end gap-0.5">
+                {DESK_LEFT.map((item) => (
+                  <li key={item.to}>
+                    <LabelledTab item={item} row />
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="flex w-[112px] justify-center">
+              <ScanButton className="-mb-9" />
+            </div>
+            <ul className="flex min-w-0 gap-0.5">
+              {DESK_RIGHT.map((item) => (
                 <li key={item.to}>
-                  <span className="block xl:hidden">
-                    <RailLink item={item} expanded={false} />
-                  </span>
-                  <span className="hidden xl:block">
-                    <RailLink item={item} expanded />
-                  </span>
+                  <LabelledTab item={item} row />
                 </li>
               ))}
             </ul>
           </nav>
-          <div className="hidden border-t border-line p-4 xl:block">
-            <OnlineBadge />
-          </div>
-        </aside>
+        </div>
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="no-print pt-safe sticky top-0 z-30 border-b border-line bg-canvas/85 backdrop-blur-md phone-land:static">
-          <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 md:h-16 md:px-6">
-            <span className={cn(!immersive && 'md:invisible')}>
-              <Logo />
-            </span>
+        <header
+          className={cn(
+            'no-print pt-safe sticky top-0 z-30 bg-canvas/95 phone-land:static',
+            !immersive && 'desk:hidden',
+          )}
+        >
+          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 md:h-20 md:px-6">
+            <Logo />
             <div className="flex items-center gap-2">
-              <OnlineBadge className={cn(!immersive && 'xl:hidden')} />
+              <OnlineBadge />
               <LanguageSwitcher />
             </div>
           </div>
         </header>
+
+        {/* Laptop: the online badge and EN/FIL sit under the top bar, outside the page itself */}
+        {!immersive && (
+          <div className="no-print mx-auto hidden w-full max-w-[1376px] items-center justify-end gap-2 px-8 pt-12 desk:flex">
+            <OnlineBadge />
+            <LanguageSwitcher />
+          </div>
+        )}
 
         <main
           id="main"
           className={cn(
             // A phone on its side has little height: the header scrolls away (P8-164).
             'mx-auto w-full max-w-6xl flex-1 px-4 py-5 md:px-6 md:py-8 phone-land:py-3',
-            !immersive && 'pb-28 md:pb-10',
+            !immersive && 'pb-36 md:pb-40 desk:max-w-[1376px] desk:px-8 desk:pb-10 desk:pt-4',
           )}
         >
           <Outlet />
@@ -218,79 +280,71 @@ export function AppLayout() {
       <Toaster />
       {flags.challenge && <LabBookUnlocks />}
 
-      {/* Phone bottom tab bar */}
+      {/* Phones and tablets: the floating card with the raised Scan in the middle */}
       {!immersive && (
         <nav
-          className="no-print pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/90 backdrop-blur-md md:hidden"
+          className="no-print pb-safe fixed inset-x-0 bottom-0 z-30 px-4 pb-3 md:px-6 md:pb-5 desk:hidden"
           aria-label={t('nav.main')}
         >
-          <ul className="grid grid-cols-5 px-1">
-            {PRIMARY.map(({ to, key, icon: Icon }) => (
-              <li key={to}>
-                <NavLink
-                  to={to}
-                  end={to === '/'}
-                  className={({ isActive }) =>
-                    cn(
-                      'flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold',
-                      isActive ? 'text-accent-ink' : 'text-ink-soft',
-                    )
-                  }
-                >
-                  {({ isActive }) => (
-                    <>
-                      <span
-                        className={cn(
-                          'grid h-8 w-14 place-items-center rounded-full transition-colors',
-                          isActive && 'bg-brand-100 dark:bg-brand-900/60',
-                        )}
-                      >
-                        <Icon className="size-5" aria-hidden />
-                      </span>
-                      {t(`nav.${key}`)}
-                    </>
-                  )}
-                </NavLink>
-              </li>
-            ))}
-            <li>
+          <ul className="mx-auto flex h-[70px] max-w-[1376px] items-center justify-around rounded-[26px] border-[2.5px] border-edge bg-surface px-1.5 shadow-drop md:h-20 md:rounded-[24px] md:border-[3px] md:px-4 md:shadow-[5px_5px_0_var(--drop)]">
+            {BAR.map((item) =>
+              item === FINDER ? (
+                <li key={item.to} className="flex flex-1 justify-center">
+                  <ScanButton className="-mt-9 md:-mt-10" />
+                </li>
+              ) : (
+                <li key={item.to} className="flex flex-1 justify-center">
+                  <span className="md:hidden">
+                    <IconTab item={item} />
+                  </span>
+                  <span className="hidden w-full md:flex">
+                    <LabelledTab item={item} />
+                  </span>
+                </li>
+              ),
+            )}
+            <li className="flex flex-1 justify-center">
               <button
                 onClick={() => setMoreOpen(true)}
                 aria-haspopup="dialog"
+                aria-label={moreLabel}
                 className={cn(
-                  'flex min-h-16 w-full flex-col items-center justify-center gap-1 text-[11px] font-semibold',
-                  overflowActive ? 'text-accent-ink' : 'text-ink-soft',
+                  'grid size-12 place-items-center rounded-[14px] border-[2.5px] md:flex md:h-auto md:min-h-12 md:w-full md:flex-col md:items-center md:gap-1 md:rounded-[12px] md:border-0 md:text-[15px] md:font-extrabold',
+                  overflowActive
+                    ? 'border-edge bg-brand-600 text-white md:bg-transparent md:text-accent-ink'
+                    : 'border-transparent text-ink',
                 )}
               >
-                <span
-                  className={cn(
-                    'grid h-8 w-14 place-items-center rounded-full',
-                    overflowActive && 'bg-brand-100 dark:bg-brand-900/60',
-                  )}
-                >
-                  <MoreHorizontal className="size-5" aria-hidden />
+                <LayoutGrid
+                  className={cn('size-6', overflowActive && 'md:fill-tint-sky md:text-ink')}
+                  strokeWidth={2.4}
+                  aria-hidden
+                />
+                <span className="hidden md:inline" aria-hidden>
+                  {moreLabel}
                 </span>
-                {t('nav.more')}
               </button>
             </li>
           </ul>
         </nav>
       )}
 
-      <Sheet open={moreOpen} onClose={() => setMoreOpen(false)} title={t('nav.more')}>
-        <ul className="grid grid-cols-2 gap-2">
+      <Sheet open={moreOpen} onClose={() => setMoreOpen(false)} title={moreLabel}>
+        <ul className="grid gap-2.5 md:grid-cols-2">
           {OVERFLOW.map(({ to, key, icon: Icon }) => (
             <li key={to}>
               <NavLink
                 to={to}
                 className={({ isActive }) =>
                   cn(
-                    'flex min-h-20 flex-col items-center justify-center gap-2 rounded-2xl border border-line p-3 font-semibold',
-                    isActive ? 'bg-brand-50 text-accent-ink dark:bg-brand-950/60' : 'bg-surface-2',
+                    'flex min-h-16 items-center gap-3.5 rounded-[18px] border-[2.5px] border-edge px-3 py-2 text-lg font-extrabold',
+                    isActive ? 'bg-tint-sky text-accent-ink' : 'bg-surface text-ink',
                   )
                 }
               >
-                <Icon className="size-6" aria-hidden />
+                <span className="grid size-11 shrink-0 place-items-center rounded-[12px] border-[2.5px] border-edge bg-surface text-ink">
+                  <Icon className="size-6" strokeWidth={2.4} aria-hidden />
+                </span>
                 {t(`nav.${key}`)}
               </NavLink>
             </li>
