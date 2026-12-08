@@ -206,3 +206,41 @@ export class HandMachine {
     this.wasPinched = false
   }
 }
+
+// ---------------------------------------------------------------- runtime helpers
+
+/**
+ * Where a hand point lands on the stage, 0–1 each way. The front camera's picture is
+ * mirrored (a hand moving to its owner's right moves left in the picture), and the middle
+ * 70% of the picture covers the whole stage, so no one has to reach the camera's edge.
+ */
+export function imageToStage(p: Pt, mirror = true, margin = 0.15): Pt {
+  const span = 1 - 2 * margin
+  const clamp = (v: number) => Math.min(1, Math.max(0, v))
+  const x = (p.x - margin) / span
+  return { x: clamp(mirror ? 1 - x : x), y: clamp((p.y - margin) / span) }
+}
+
+/** One processed camera frame: when it started (ms) and how long the model took (ms). */
+export interface FrameSample {
+  t: number
+  ms: number
+}
+
+export const WATCH_WINDOW_MS = 3000
+export const MIN_FPS = 12
+export const MAX_FRAME_MS = 80
+
+/**
+ * The fps watchdog: after a full `WATCH_WINDOW_MS` of frames, too slow is under
+ * `MIN_FPS` or an average model time over `MAX_FRAME_MS`. Then the GPU model is swapped
+ * for the CPU one, and if that is slow too Hand mode hands over to Touch & mouse.
+ */
+export function judgeSpeed(samples: readonly FrameSample[], now: number): 'wait' | 'ok' | 'slow' {
+  const first = samples[0]
+  if (!first || now - first.t < WATCH_WINDOW_MS) return 'wait'
+  const recent = samples.filter((s) => now - s.t <= WATCH_WINDOW_MS)
+  const fps = (recent.length * 1000) / WATCH_WINDOW_MS
+  const avg = recent.reduce((a, s) => a + s.ms, 0) / Math.max(1, recent.length)
+  return fps < MIN_FPS || avg > MAX_FRAME_MS ? 'slow' : 'ok'
+}

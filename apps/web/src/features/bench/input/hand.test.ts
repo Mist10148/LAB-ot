@@ -2,6 +2,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   angleDiff,
+  imageToStage,
+  judgeSpeed,
   HandMachine,
   isFist,
   LOST_FRAMES,
@@ -186,5 +188,31 @@ describe('HandMachine (P8-178)', () => {
     ])
     expect(m.reset()).toEqual([{ type: 'cancel' }])
     expect(m.reset()).toEqual([])
+  })
+})
+
+describe('imageToStage', () => {
+  it('mirrors the front camera and stretches the middle of the picture', () => {
+    expect(imageToStage({ x: 0.5, y: 0.5 })).toEqual({ x: 0.5, y: 0.5 })
+    expect(imageToStage({ x: 0.15, y: 0.15 })).toEqual({ x: 1, y: 0 })
+    expect(imageToStage({ x: 0.85, y: 0.85 })).toEqual({ x: 0, y: 1 })
+    expect(imageToStage({ x: 0, y: 1 })).toEqual({ x: 1, y: 1 })
+    expect(imageToStage({ x: 0.15, y: 0.5 }, false).x).toBe(0)
+  })
+})
+
+describe('judgeSpeed (fps watchdog)', () => {
+  const frames = (fps: number, ms: number, seconds = 4) =>
+    Array.from({ length: fps * seconds }, (_, i) => ({ t: (i * 1000) / fps, ms }))
+  it('waits for three seconds of frames', () => {
+    expect(judgeSpeed([], 0)).toBe('wait')
+    expect(judgeSpeed(frames(30, 20, 2), 2000)).toBe('wait')
+  })
+  it('30 fps with quick frames is fine', () => {
+    expect(judgeSpeed(frames(30, 20), 4000)).toBe('ok')
+  })
+  it('under 12 fps, or frames over 80 ms, is too slow', () => {
+    expect(judgeSpeed(frames(8, 20), 4000)).toBe('slow')
+    expect(judgeSpeed(frames(20, 95), 4000)).toBe('slow')
   })
 })

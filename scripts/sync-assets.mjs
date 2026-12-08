@@ -6,6 +6,11 @@
 //    (plain, jsep, jspi) are ~62 MB the app never loads, so they are not deployed.
 //    They go under public/ort/<version>/ so an upgrade changes the URL: the service worker
 //    caches runtime files "cache first", and a new worker must never load an old binary.
+//  - @mediapipe/tasks-vision wasm -> public/mediapipe/<version>/ (Hand mode, P8-179). Only
+//    the SIMD build: every browser that runs the rest of LAB-ot has WebAssembly SIMD, and
+//    without it Hand mode says so and the bench stays on Touch & mouse. Never precached;
+//    downloaded the first time Hand mode is turned on. The hand model itself is committed
+//    in public/models/.
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -37,3 +42,19 @@ for (const f of readdirSync(ortDist)) {
 if (n < 2) throw new Error(`sync-assets: expected 2 onnxruntime-web files, copied ${n}`)
 
 console.log(`sync-assets: copied ${n} onnxruntime-web ${version} files to public/ort/${version}/`)
+
+// MediaPipe tasks-vision for Hand mode (P8-179).
+const mpEntry = require.resolve('@mediapipe/tasks-vision')
+const mpRoot = mpEntry.slice(0, mpEntry.lastIndexOf('tasks-vision') + 'tasks-vision'.length)
+const mpVersion = JSON.parse(readFileSync(join(mpRoot, 'package.json'), 'utf8')).version
+const mpDir = join(pub, 'mediapipe')
+mkdirSync(join(mpDir, mpVersion), { recursive: true })
+for (const f of readdirSync(mpDir)) if (f !== mpVersion) rmSync(join(mpDir, f), { recursive: true })
+let m = 0
+for (const f of ['vision_wasm_internal.js', 'vision_wasm_internal.wasm']) {
+  cpSync(join(mpRoot, 'wasm', f), join(mpDir, mpVersion, f))
+  m++
+}
+console.log(
+  `sync-assets: copied ${m} @mediapipe/tasks-vision ${mpVersion} files to public/mediapipe/${mpVersion}/`,
+)
