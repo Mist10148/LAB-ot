@@ -52,6 +52,7 @@ import { useCamera } from '@/features/camera/useCamera'
 import { useMatTracking, type MatTrack } from './useMatTracking'
 import { layoutBench, type BenchLayout } from '@/features/bench/layout'
 import { fitBenchToMat } from '@/features/bench/matFit'
+import { realSize, resolveSurface } from '@/features/bench/surface'
 import { useIsDark } from '@/features/bench/palette'
 import { MM } from './three/geometry'
 import {
@@ -495,6 +496,16 @@ export function VirtualBench({
     tracking &&
     mat.matrix !== null &&
     (sharedLab ? mat.status === 'tracking' : mat.status !== 'searching')
+  // What the bench stands on (P8-170). The Shared AR room keeps today's mat rules.
+  const benchTray = useSettings((s) => s.benchTray)
+  const surface = resolveSurface({
+    tray: sharedLab ? 'auto' : benchTray,
+    anchored: !!anchored,
+    inXR,
+    cameraOverlay,
+  })
+  // No tray on the real table: real size, not fitted to the mat (Task 2).
+  const realSizeOn = !sharedLab && realSize(benchTray, surface)
   const reportTracking = sharedLab?.onTracking
   useEffect(() => {
     reportTracking?.(!!anchored)
@@ -623,7 +634,7 @@ export function VirtualBench({
               ? matScale * sharedLab.placement.scale
               : cameraOverlay && !anchored
                 ? overlay.scale
-                : anchored
+                : anchored && !realSizeOn
                   ? matScale
                   : 1
           }
@@ -633,9 +644,9 @@ export function VirtualBench({
             stepId={stepId}
             vessels={vessels}
             sources={sources}
-            layout={anchored ? matLayout : layout}
-            // On the mat the paper is the tray.
-            hideTray={anchored}
+            layout={anchored && !realSizeOn ? matLayout : layout}
+            // On the mat the paper is the tray; No tray stands on the real table (P8-171).
+            surface={surface}
             // Real glass needs the in-scene backdrop behind it (not the camera feed).
             seeThrough={!cameraOverlay && !inXR}
             // Labels keep about 11 px text: larger in metres when the bench is narrow.

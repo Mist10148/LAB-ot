@@ -49,7 +49,8 @@ import {
 } from './three/effects3d'
 import { MM } from './three/geometry'
 import { ItemShell, Liquid3D, liquidRadiusAt, SourceLiquid, type ItemLook } from './three/items3d'
-import { BakedShadow, Tray, TrayShadows } from './three/stage3d'
+import { BakedShadow, TableTop, Tray, TrayShadows, WorkArea } from './three/stage3d'
+import type { BenchSurface } from '@/features/bench/surface'
 
 /** Quality for the scene's meshes (segments, glass, labels, animations). */
 export const QualityContext = createContext<Quality | null>(null)
@@ -523,7 +524,7 @@ export function BenchScene({
   dark,
   seeThrough = true,
   labelHeight = 0.03,
-  hideTray = false,
+  surface = 'tray',
   canChoose = interactive,
   stepId,
   physics = 'simple',
@@ -535,8 +536,9 @@ export function BenchScene({
   /** Taps choose a source and stand a tipped vessel up (Direct and Buttons only, not View
    *  only): the same as on the 2D bench. */
   canChoose?: boolean
-  /** No tray (on the printed mat the paper is the tray). */
-  hideTray?: boolean
+  /** What the items stand on (P8-170): the tray, the real surface (no tray drawn: the
+   *  mat, the AR plane or the camera picture) or a plain table top. */
+  surface?: BenchSurface
   /** One label line's height, metres: the bench makes labels larger on small screens. */
   labelHeight?: number
   vessels: BenchVessel[]
@@ -836,7 +838,15 @@ export function BenchScene({
   return (
     <>
       <group ref={trayScaleRef}>
-        {!hideTray && <Tray width={layout.tray.width} depth={layout.tray.depth} dark={dark} />}
+        {surface === 'tray' && (
+          <Tray width={layout.tray.width} depth={layout.tray.depth} dark={dark} />
+        )}
+        {surface === 'table' && (
+          <TableTop width={layout.tray.width} depth={layout.tray.depth} dark={dark} />
+        )}
+        {surface === 'surface' && (
+          <WorkArea width={layout.tray.width} depth={layout.tray.depth} visible={held !== null} />
+        )}
       </group>
       {q.tier === 'low' ? (
         layout.items
