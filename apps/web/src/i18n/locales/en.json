@@ -330,6 +330,8 @@
     "matOff": "Placed by hand: drag, pinch and twist to move the setup.",
     "matPlaceByHand": "Place by hand",
     "matUse": "Use the printed mat",
+    "matCoach": "Can't see the printed mat. Move the phone slowly until all four black corner squares are in view, and add light if the room is dim.",
+    "matCoachByHand": "Place it by hand instead",
     "substituteTag": "Substitute: {{name}}",
     "whatHappens": "What happens",
     "supervisionTitle": "An adult watches this step",

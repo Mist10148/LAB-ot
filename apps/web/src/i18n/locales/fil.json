@@ -330,6 +330,8 @@
     "matOff": "Inilagay nang manu-mano: i-drag, i-pinch at i-twist para ilipat ang setup.",
     "matPlaceByHand": "Ilagay nang manu-mano",
     "matUse": "Gamitin ang naka-print na mat",
+    "matCoach": "Hindi makita ang naka-print na mat. Igalaw nang dahan-dahan ang phone hanggang makita ang apat na itim na parisukat sa sulok, at dagdagan ang ilaw kung madilim.",
+    "matCoachByHand": "Ilagay na lang nang manu-mano",
     "substituteTag": "Pamalit: {{name}}",
     "whatHappens": "Ang nangyayari",
     "supervisionTitle": "May nakatatandang nagbabantay sa hakbang na ito",

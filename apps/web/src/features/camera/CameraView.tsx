@@ -96,7 +96,8 @@ export function CameraView({
                 className={cn(
                   'absolute rounded-lg border-2',
                   forbidden ? 'border-danger' : 'border-sun-300',
-                  guess && 'border-dashed opacity-70',
+                  // Only the border fades: the label of a guess stays readable (D9).
+                  guess && 'border-dashed border-sun-300/60',
                 )}
                 style={{
                   left: `${(d.x1 / fw) * 100}%`,

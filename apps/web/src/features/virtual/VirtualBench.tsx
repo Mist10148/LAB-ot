@@ -479,6 +479,16 @@ export function VirtualBench({
     tracking && cameraStatus === 'on' ? cameraVideoRef.current : null,
     tracking && cameraStatus === 'on',
   )
+  const [searchedLong, setSearchedLong] = useState(false)
+  const searching = cameraOverlay && useMat && mat.status === 'searching'
+  useEffect(() => {
+    if (!searching) return
+    const id = window.setTimeout(() => setSearchedLong(true), 10_000)
+    return () => {
+      window.clearTimeout(id)
+      setSearchedLong(false)
+    }
+  }, [searching])
   // The last pose is kept while the mat is briefly out of view ("lost"), never from an
   // earlier tracking run (B-124).
   const anchored =
@@ -664,6 +674,34 @@ export function VirtualBench({
     </>
   )
 
+  // What the camera overlay is doing, said in the picture on a dark scrim so it reads over
+  // any camera image (bench-ux-research D6, WCAG 1.4.3).
+  const matMessage =
+    t(
+      sharedLab && !anchored
+        ? 'sharedAr.align'
+        : !useMat
+          ? 'player.matOff'
+          : mat.status === 'tracking'
+            ? matScale < 1
+              ? 'player.matAnchored'
+              : 'player.matAnchoredReal'
+            : mat.status === 'lost'
+              ? 'player.matLost'
+              : mat.status === 'unavailable'
+                ? 'player.matUnavailable'
+                : 'player.matSearching',
+    ) +
+    (useMat && mat.status === 'tracking' && matScale < 1
+      ? ` ${t('player.matScaled', { pct: Math.round(matScale * 100) })}`
+      : '')
+  // Lost, or not found for 10 s: coach the group and offer the way out (D7).
+  const coach =
+    cameraOverlay &&
+    useMat &&
+    !sharedLab &&
+    (mat.status === 'lost' || (mat.status === 'searching' && searchedLong))
+
   return (
     <div className="space-y-2">
       <div
@@ -763,6 +801,28 @@ export function VirtualBench({
             maxPolarAngle={Math.PI * 0.47}
           />
         </Canvas>
+        {cameraOverlay && (
+          <p
+            role="status"
+            data-testid="mat-status"
+            className="pointer-events-none absolute inset-x-2 top-2 z-10 mx-auto w-fit rounded-xl bg-black/70 px-3 py-1.5 text-center text-sm font-semibold text-white"
+          >
+            {matMessage}
+          </p>
+        )}
+        {coach && (
+          <div
+            data-testid="mat-coach"
+            // Its button must not also start a drag on the overlay underneath.
+            onPointerDown={(e) => e.stopPropagation()}
+            className="absolute inset-x-3 bottom-3 z-10 space-y-2 rounded-2xl bg-black/80 p-3 text-sm text-white"
+          >
+            <p className="font-semibold">{t('player.matCoach')}</p>
+            <Button variant="secondary" size="sm" onClick={() => setUseMat(false)}>
+              {t('player.matCoachByHand')}
+            </Button>
+          </div>
+        )}
       </div>
       {quality.suggest2d && (
         <p className="flex flex-wrap items-center gap-2 text-sm text-ink-soft">
@@ -812,28 +872,8 @@ export function VirtualBench({
           {t('player.arError')}
         </p>
       )}
-      {cameraOverlay && (
+      {cameraOverlay && !sharedLab && (
         <div className="flex flex-wrap items-center gap-2">
-          <p role="status" className="min-w-0 flex-1 text-sm font-semibold text-ink">
-            {t(
-              sharedLab && !anchored
-                ? 'sharedAr.align'
-                : !useMat
-                  ? 'player.matOff'
-                  : mat.status === 'tracking'
-                    ? matScale < 1
-                      ? 'player.matAnchored'
-                      : 'player.matAnchoredReal'
-                    : mat.status === 'lost'
-                      ? 'player.matLost'
-                      : mat.status === 'unavailable'
-                        ? 'player.matUnavailable'
-                        : 'player.matSearching',
-            )}
-            {useMat && mat.status === 'tracking' && matScale < 1 && (
-              <> {t('player.matScaled', { pct: Math.round(matScale * 100) })}</>
-            )}
-          </p>
           {!sharedLab && (
             <Button
               variant="outline"
