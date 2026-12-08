@@ -88,6 +88,40 @@ Gradient and filter ids are scoped per item (`useId`), so several items never sh
 
 ## 7. Real objects
 
+**Cup and bottle GLBs (8 December 2026).** Original Blender sources are
+in `assets/blender/`, with the reproducible authoring/export script at
+`scripts/build-bench-assets.py`. Run `blender -b --factory-startup --python-exit-code 1
+--python scripts/build-bench-assets.py` with Blender 5.2. The script exports selected
+meshes as self-contained Y-up GLBs to `apps/web/public/bench/`. The origin is at the
+centre of the base; the catalog continues to define liquid profiles and colliders.
+Medium and High load these local meshes with the existing glass materials; Low retains
+the procedural shell. The procedural shell also remains while loading or after failure.
+The production service worker precaches the GLBs. The re-imported cup is 96.2 × 96.2 ×
+73 mm, 956 triangles, one material, 35,804 bytes; the bottle is 65 × 65 × 204.3 mm,
+4,220 triangles, one material, 126,480 bytes. Blender's game QA passed with warnings
+for two flat cap n-gons per mesh and close opposing faces in the thin-walled shells.
+An accepted source pour animates the bottle from its rest position to the target and back,
+with a tapered stream and a short surface ripple. The target level and the source's
+illustrative level use the same transfer timing. Source bottles start at 55% capacity:
+the engine does not maintain an inventory for these sources, so this visual level is
+session-local and is not used to determine whether a pour is allowed. Receiver slosh is
+bounded and damped; reduced motion skips the animation.
+
+Verification: Blender 5.2 re-import and game QA passed with the warnings above; neutral
+multi-angle geometry sheets were inspected. Typecheck, lint, 1,384 unit tests, production
+build and shared-AR helper passed. A matching-view desktop comparison of the original
+revision and this version is in `runs/cup-a-comparison/cup-a-before-after.webm` (original
+left, current right). With the production service worker controlling the page, both GLBs
+were fetched successfully after the browser was set offline. The local Low performance
+check measured 46.3 fps with CPU throttled 4× (30 fps gate); Auto measured 35.3 fps,
+and High measured 17.0 fps against its reported 60 fps target in the same throttled
+software-rendered environment. The visual suite had 20 passes and one no-tray 2D view
+selection failure; that case passed alone. The bench/mat/AR run had 42 passes, two
+intentional shared-AR profile skips and one desktop AR teardown failure caused by a
+missing trace file while another Playwright run cleared the results directory; that AR
+case passed alone. The desktop two-context shared-AR journey passed. Physical-phone AR
+and performance remain open.
+
 All sizes are real, in millimetres, in **one catalog** (`features/bench/catalog.ts`) that both benches read. 3D is in metres (1 unit = 1 m); 2D draws the same profile at a fixed px-per-mm scale. Round items are built from their outline profile (`LatheGeometry` in 3D, the same outline in 2D): rim lip, base thickness, taper, shoulder and neck, with edges bevelled slightly so they catch light.
 
 | Item | Real reference | Size (mm) | Capacity |
@@ -127,7 +161,7 @@ The one table of segments is `DETAIL_SEGMENTS` in `lib/graphics.ts` (B-135). The
 
 ## 9. Interaction feel
 
-- **Pour zones:** a pour counts only when the spout is inside a cylinder above the target's rim (radius = rim + 8 mm snap) and the item is tilted past 70°, and the spout has stayed there for 250 ms (so a bottle carried past cup A to cup B does not pour into A on the way). Letting go just short of a mouth still pours: a slight snap pulls a near miss onto the rim. The user steers the spout; the item tips about its middle so the spout stays under the finger.
+- **Pour zones:** a spout inside a cylinder above the target's rim (radius = rim + 8 mm snap), tilted past 70° for 250 ms, stages that target. Targets are submitted to the engine only on release; cancelling the gesture discards them. Letting go just short of a mouth still pours: a slight snap pulls a near miss onto the rim. The user steers the spout; the item tips about its middle so the spout stays under the finger.
 - **Actions match the lesson** (`action` in the lesson's `virtual` block, LESSON-SPEC §16): a bottle or cup pours a stream; a spoon drops grains of powder; a dropper falls in drops; one vessel pours into another from where it stands (Cup A through the cloth into Cup B), with the cloth drawn over the filter cup; a balloon is put on the bottle (nothing falls; the balloon then sits on the mouth and fills with the fizz); a dish left in the sun dries to salt crystals as its level falls. Sand stays as a layer at the bottom under the water. The buttons say the same ("Spoon into Cup A", "Add drops to A rice", "Put the balloon on Bottle", "Leave Dish in the sun") and offer only the vessels the source goes into.
 - **Levels:** pours raise the level. A container never overflows: a pour that would is refused and the summary says "Cup A is full".
 - **Collisions, wobbles and tipping (Job D, `features/bench/motion.ts`):** items are simple circles on the tray (the catalog's footprint). A dragged item that passes over a standing vessel **fast enough** knocks it: from **500 mm/s** it **wobbles** (a damped sway of up to 9° for 0.9 s); from **1500 mm/s** it **tips over** in the direction the dragged item was moving, with an eased 450 ms fall and a small bounce. Speed comes from the last 90 ms of drag samples, so a slow drag to pour never knocks anything, and a knocked item ignores further hits for 0.7 s. A tipped vessel **spills**: what it keeps on its side follows from its shape (it comes to rest on the edge of its outline under its centre of mass and keeps the liquid below its rim's lowest point there: a cup or beaker keeps nothing, a narrow-necked bottle about a quarter, a conical flask, which lies with its neck low, nothing; [physics plan §11](plans/bench-physics.md#11-level-liquid-surface-and-spill-from-real-geometry-p8-81-to-p8-86)), and the **rules engine** (`tip` in `reactions.ts`) alone changes the volume and refuses pours into it ("Cup A tipped over. Stand it up first."). A knocked vessel turns about its base edge to the angle it really lies at (a flared cup with its mouth raised, a flask with its neck low) and rests **on** the tray: its lowest drawn point never goes under it, and the liquid it keeps has a level surface ([physics plan §12](plans/bench-physics.md#12-nothing-passes-through-the-tray-p8-116-to-p8-124)). A pool of the spilled liquid starts at the mouth, runs on along the vessel and stays on the tray, a hair above it. **Stand it back up** with a tap or click on the vessel, or the keyboard-reachable "Stand Cup A up" button in the bench controls; the engine sets it back as it was before the knock, so a knock can never block a lesson. A source let go past the tray's edge drops back onto the tray. Both benches feed the same `PourDrag` and draw the same pose (`poseAt`), and a parity test checks that a fast and a slow drag knock the same items in 2D and 3D.

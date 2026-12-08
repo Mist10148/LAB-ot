@@ -147,6 +147,7 @@ describe('PourDrag (P8-29)', () => {
   it('cancel drops the drag with no pour, even over a cup (B-142)', () => {
     const { calls, drag } = setup()
     drag.begin('vinegar', { x: -250, z: 100 })
+    drag.move({ x: 0, z: 0 })
     drag.cancel()
     expect(drag.active).toBe(false)
     drag.end()
@@ -157,9 +158,9 @@ describe('PourDrag (P8-29)', () => {
     const { calls, drag } = setup()
     drag.begin('vinegar', { x: -250, z: 100 })
     for (const x of [-200, -150, -100, -60, -30, 0, 10, 0]) drag.move({ x, z: 0 })
-    expect(calls).toEqual([['vinegar', 'A', 'tilt']])
+    expect(calls).toEqual([])
     drag.end()
-    expect(calls).toHaveLength(1)
+    expect(calls).toEqual([['vinegar', 'A', 'tilt']])
   })
 
   it('pours into each cup it tips over in one drag', () => {
@@ -208,8 +209,25 @@ describe('PourDrag (P8-29)', () => {
     for (const x of [-100, 0, 55, 110]) drag.move({ x, z: 0 }) // passes A on the way to B
     expect(calls).toEqual([])
     vi.advanceTimersByTime(300)
-    expect(calls).toEqual(['B'])
+    expect(calls).toEqual([])
     drag.end()
+    expect(calls).toEqual(['B'])
+    vi.useRealTimers()
+  })
+
+  it('cancels a completed dwell without committing a pour', () => {
+    vi.useFakeTimers()
+    const calls: string[] = []
+    const drag = new PourDrag(
+      () => [A],
+      (_s, v) => calls.push(v),
+      () => 205,
+    )
+    drag.begin('vinegar', { x: -200, z: 0 })
+    drag.move({ x: 0, z: 0 })
+    vi.advanceTimersByTime(300)
+    drag.cancel()
+    expect(calls).toEqual([])
     vi.useRealTimers()
   })
 })

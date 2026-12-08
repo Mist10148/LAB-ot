@@ -60,9 +60,9 @@ test('drags the calamansi bottle over cup A and tilts it to pour', async ({ page
   // move steps still queued behind it starved and `mouse.move` timed out (the pour had
   // happened). Slow drags are tested in 2D and in the parity test.
   await page.mouse.move(overA.x, overA.y, { steps: 3 })
-  // The pour happens once the tipped spout rests over the mouth (250 ms dwell).
-  await expect(page.getByText(/Cup A: pink-red/)).toBeVisible({ timeout: 30_000 })
   await page.mouse.up()
+  // The reaction is committed on release, so a cancelled gesture cannot pour.
+  await expect(page.getByText(/Cup A: pink-red/)).toBeVisible({ timeout: 30_000 })
   // The other cups were not touched by the drag.
   await expect(page.getByText(/Cup B: purple/)).toBeVisible()
 })
@@ -129,4 +129,56 @@ test('camera overlay: pinch and drag move the setup, arrows still work', async (
   await page.mouse.up()
   await page.getByRole('button', { name: 'Make setup larger' }).click()
   await page.getByRole('button', { name: 'Turn off camera overlay' }).click()
+})
+
+test('cancel after aiming leaves Cup A unchanged', async ({ page }) => {
+  test.setTimeout(240_000)
+  await startVirtual(page)
+  await goToStep(page, 5)
+  await use3D(page)
+  await page.getByTestId('bench-3d').scrollIntoViewIfNeeded()
+  const bottle = await toScreen(page, 'acid1')
+  const overA = await toScreen(page, 'cupA', 30)
+  await page.mouse.move(bottle.x, bottle.y)
+  await page.mouse.down()
+  await page.mouse.move(overA.x, overA.y, { steps: 3 })
+  await page.waitForTimeout(500)
+  await page
+    .locator('[data-testid="bench-3d"] canvas')
+    .dispatchEvent('pointercancel', { pointerId: 1, pointerType: 'mouse', bubbles: true })
+  await page.mouse.up()
+  await expect(page.getByText(/Cup A: purple/)).toBeVisible()
+  await expect(page.getByText(/Cup A: pink-red/)).toHaveCount(0)
+})
+
+test('reduced motion and missing GLBs keep the button pour usable', async ({ page }) => {
+  test.setTimeout(240_000)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.route('**/bench/*.glb', (route) => route.abort())
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'sinag-settings',
+      JSON.stringify({
+        state: {
+          privacyAccepted: true,
+          benchView: '3d',
+          graphics: {
+            preset: 'medium',
+            sharpness: 1.5,
+            antialias: true,
+            realisticGlass: false,
+            labels3d: true,
+            animations: true,
+          },
+        },
+        version: 2,
+      }),
+    )
+  })
+  await startVirtual(page)
+  await goToStep(page, 5)
+  await use3D(page)
+  await page.getByRole('button', { name: 'Pour into Cup A' }).click()
+  await expect(page.getByText(/Cup A: pink-red/)).toBeVisible()
+  await expect(page.locator('[data-testid="bench-3d"] canvas')).toBeVisible()
 })

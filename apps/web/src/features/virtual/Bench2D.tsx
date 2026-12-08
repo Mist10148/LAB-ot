@@ -332,7 +332,6 @@ export function Bench2D({
   }
 
   const pose = drag.pose()
-  const heldSource = drag.source ? sources.find((s) => s.id === drag.source) : undefined
   const trayL = toView2D(f, -layout.tray.width / 2, 0, -layout.tray.depth / 2)
   const trayR = toView2D(f, layout.tray.width / 2, 0, layout.tray.depth / 2)
 
@@ -514,33 +513,6 @@ export function Bench2D({
             )
           })}
 
-          {/* The stream while a held source pours. */}
-          {pose &&
-            drag.target &&
-            heldSource &&
-            (() => {
-              const tg = targets.find((x) => x.id === drag.target)!
-              const spec = CATALOG[heldSource.item ?? 'bottle']
-              const pivot = itemHeight(spec) / 2
-              const a = (pose.tilt * Math.PI) / 180
-              const sign = Math.sign(pose.dir.x || 1)
-              const spout = toView2D(
-                f,
-                pose.x + sign * Math.sin(a) * pivot,
-                pose.y + pivot + Math.cos(a) * pivot,
-                row,
-              )
-              const mouth = toView2D(f, tg.x, rimY(tg.spec) - 6, row)
-              return (
-                <Stream2D
-                  from={spout}
-                  to={mouth}
-                  liquid={heldSource.liquid ?? null}
-                  width={Math.max(2, 4 * f.s)}
-                  look={streamLook(heldSource.action)}
-                />
-              )
-            })()}
         </svg>
       </div>
       {showControls && (

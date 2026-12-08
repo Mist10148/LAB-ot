@@ -4,7 +4,7 @@
  * colour on the reaction's timing, and the liquid in a tipped bottle kept level by a
  * world-space clipping plane. Spec: docs/BENCH-ART.md §7, §8
  */
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import {
   CanvasTexture,
@@ -16,6 +16,7 @@ import {
   type Mesh,
   type MeshStandardMaterial,
 } from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { CATALOG, type ItemId } from '@/features/bench/catalog'
 import type { LiquidState } from '@/features/bench/liquids'
 import { innerRadiusAt, levelForVolume, outerRadiusAt, rimY } from '@/features/bench/profile'
@@ -24,6 +25,7 @@ import { eventPhase, useEventClock } from './effects3d'
 import { capGeometry, liquidGeometry, MM, skinGeometry, wallGeometry } from './geometry'
 import { surfaceHeight, surfaceRing } from '@/features/bench/restPose'
 import { makeLiquidMaterial, ORDER, useGlassMaterials } from './materials3d'
+import { transferProgress } from './pourTiming'
 
 export interface ItemLook {
   segments: number
@@ -35,6 +37,54 @@ export interface ItemLook {
    */
   clear?: boolean
   still: boolean
+}
+
+// Keep the catalog shell on screen while loading and on any fetch or parse failure.
+// Cache the immutable geometry; each instance continues to use the bench glass materials.
+const propLoads = new Map<ItemId, Promise<BufferGeometry>>()
+function loadProp(item: ItemId): Promise<BufferGeometry> {
+  let load = propLoads.get(item)
+  if (!load) {
+    load = new GLTFLoader()
+      .loadAsync(`${import.meta.env.BASE_URL}bench/${item}.glb`)
+      .then((gltf) => {
+        gltf.scene.updateMatrixWorld(true)
+        let geometry: BufferGeometry | undefined
+        gltf.scene.traverse((object) => {
+          const mesh = object as Mesh
+          if (!geometry && mesh.isMesh)
+            geometry = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld)
+        })
+        if (!geometry) throw new Error(`Empty bench asset: ${item}`)
+        return geometry
+      })
+    propLoads.set(item, load)
+  }
+  return load
+}
+
+function useProp(item: ItemId, enabled: boolean) {
+  const [asset, setAsset] = useState<{ item: ItemId; geometry: BufferGeometry } | null>(null)
+  const invalidate = useThree((s) => s.invalidate)
+  useEffect(() => {
+    if (!enabled || (item !== 'cup' && item !== 'bottle')) return
+    let active = true
+    loadProp(item).then(
+      (geometry) => {
+        if (active) {
+          setAsset({ item, geometry })
+          invalidate()
+        }
+      },
+      () => {
+        /* The procedural shell remains available offline and on errors. */
+      },
+    )
+    return () => {
+      active = false
+    }
+  }, [item, enabled, invalidate])
+  return enabled && asset?.item === item ? asset.geometry : null
 }
 
 /** An item's wall in the fixed draw order (BENCH-ART §8), with an optional glow. */
@@ -49,8 +99,9 @@ export function ItemShell({
   outline?: 'target' | 'chosen' | null
 }) {
   const spec = CATALOG[item]
-  const wall = wallGeometry(item, look.segments)
-  const skin = skinGeometry(item, look.segments)
+  const asset = useProp(item, look.segments > 16)
+  const wall = asset ?? wallGeometry(item, look.segments)
+  const skin = asset ?? skinGeometry(item, look.segments)
   const mats = useGlassMaterials(spec.surface, look.realistic, !!look.clear)
   const opaque = spec.surface === 'steel' || spec.surface === 'latex'
   return (
@@ -196,6 +247,9 @@ export function Liquid3D({
     tilted: false,
     capUp: new Vector3(0, 1, 0),
     capMl: -1,
+    previous: new Vector3(),
+    slosh: new Vector3(),
+    sampled: false,
   })
   const gl = useThree((s) => s.gl)
   const capRef = useRef<Mesh>(null)
@@ -211,14 +265,38 @@ export function Liquid3D({
       new Color()
     invalidate()
   }, [target, color, invalidate])
-  useFrame((st) => {
+  useFrame((st, delta) => {
     const mesh = ref.current
     if (!mesh) return
     const s = state.current
     // Which way is up in the item's own frame: leaning, the surface stays level (B-173).
     mesh.updateWorldMatrix(true, false)
+    mesh.getWorldPosition(positionTmp)
+    const dt = Math.max(1 / 120, Math.min(delta, 0.05))
+    if (!s.sampled) {
+      s.previous.copy(positionTmp)
+      s.sampled = true
+    }
+    // A small lag in the surface follows lateral movement, then damps to level.
+    // Clamp both speed and slope so a missed frame cannot throw liquid out of the vessel.
+    const sx = look.still
+      ? 0
+      : Math.max(-0.08, Math.min(0.08, (-(positionTmp.x - s.previous.x) / dt) * 0.2))
+    const sz = look.still
+      ? 0
+      : Math.max(-0.08, Math.min(0.08, (-(positionTmp.z - s.previous.z) / dt) * 0.2))
+    s.previous.copy(positionTmp)
+    const blend = look.still ? 1 : 1 - Math.exp(-8 * dt)
+    s.slosh.x += (sx - s.slosh.x) * blend
+    s.slosh.z += (sz - s.slosh.z) * blend
+    if (
+      !look.still &&
+      (Math.abs(s.slosh.x) + Math.abs(s.slosh.z) > 0.001 || Math.abs(sx) + Math.abs(sz) > 0.001)
+    )
+      st.invalidate()
+    normalTmp.set(s.slosh.x, 1, s.slosh.z).normalize()
     mesh.getWorldQuaternion(qTmp)
-    const up = upTmp.set(0, 1, 0).applyQuaternion(qTmp.invert())
+    const up = upTmp.copy(normalTmp).applyQuaternion(qTmp.invert())
     const lean = up.y < LEVEL_COS && volumeMl > 0 && !!brim
     if (lean) {
       gl.localClippingEnabled = true
@@ -236,7 +314,7 @@ export function Liquid3D({
         .copy(up)
         .multiplyScalar((lvl + 0.15) * MM)
         .applyMatrix4(mesh.matrixWorld)
-      plane.setFromNormalAndCoplanarPoint(DOWN, pTmp)
+      plane.setFromNormalAndCoplanarPoint(normalTmp.negate(), pTmp)
       const cap = capRef.current
       if (cap && (s.capMl !== volumeMl || s.capUp.distanceToSquared(up) > 1e-5)) {
         s.capMl = volumeMl
@@ -263,9 +341,7 @@ export function Liquid3D({
     const p = eventPhase(timing, clock())
     const k = look.still ? 1 : p.main * p.main * (3 - 2 * p.main)
     // The level rises with the pour (it starts at once); the colour waits for the delay.
-    const pourK = look.still
-      ? 1
-      : Math.min(1, clock() / Math.max(300, timing.timing.durationMs * 0.6))
+    const pourK = look.still ? 1 : event ? transferProgress(clock()) : Math.min(1, clock() / 500)
     s.level = s.from + (target - s.from) * pourK
     if (!s.tilted && Math.abs(s.level - s.shownLevel) > 0.15) {
       s.shownLevel = s.level
@@ -307,12 +383,12 @@ export function Liquid3D({
   )
 }
 
-const worldUp = new Vector3(0, 1, 0)
 const tmp = new Vector3()
 const qTmp = new Quaternion()
 const upTmp = new Vector3()
 const pTmp = new Vector3()
-const DOWN = new Vector3(0, -1, 0)
+const positionTmp = new Vector3()
+const normalTmp = new Vector3()
 /** Leaning more than 1.5° from upright: the liquid is drawn with a level surface. */
 const LEVEL_COS = Math.cos((1.5 * Math.PI) / 180)
 
@@ -326,17 +402,30 @@ export function SourceLiquid({
   liquid,
   fill,
   segments,
+  event,
+  still,
 }: {
   item: ItemId
   liquid: LiquidState
   fill: number
   segments: number
+  event?: (ReactionEvent & { seq: number }) | null
+  still: boolean
 }) {
   const spec = CATALOG[item]
   const ref = useRef<Mesh>(null)
   const gl = useThree((s) => s.gl)
   const plane = useMemo(() => new Plane(new Vector3(0, -1, 0), 0), [])
-  const level = useMemo(() => levelForVolume(spec, spec.capacityMl * fill), [spec, fill])
+  const clock = useEventClock(event?.seq, still)
+  const transferred = useRef({ total: 0, from: 0, seq: -1 })
+  const motion = useRef({ previous: new Vector3(), slope: new Vector3(), sampled: false })
+  useEffect(() => {
+    if (event && transferred.current.seq !== event.seq) {
+      transferred.current.seq = event.seq
+      transferred.current.from = transferred.current.total
+      transferred.current.total += Math.max(0, event.addedMl)
+    }
+  }, [event])
   const geometry = useMemo(() => liquidGeometry(spec, rimY(spec) - 1, segments), [spec, segments])
   const material = useMemo(() => {
     const m = makeLiquidMaterial(liquid.rgb, liquid.opacity, liquid.turbidity)
@@ -353,13 +442,36 @@ export function SourceLiquid({
     },
     [material, geometry],
   )
-  useFrame(() => {
+  useFrame((state, delta) => {
     const mesh = ref.current
     if (!mesh) return
     // The surface: the item's axis at the fill height, in world space; keep below it.
     mesh.updateWorldMatrix(true, false)
+    const progress = still ? 1 : event ? transferProgress(clock()) : 1
+    const removed =
+      transferred.current.from + (transferred.current.total - transferred.current.from) * progress
+    const level = levelForVolume(spec, Math.max(0, spec.capacityMl * fill - removed))
+    mesh.getWorldPosition(positionTmp)
+    const s = motion.current
+    if (!s.sampled) {
+      s.previous.copy(positionTmp)
+      s.sampled = true
+    }
+    const dt = Math.max(1 / 120, Math.min(delta, 0.05))
+    const sx = still
+      ? 0
+      : Math.max(-0.08, Math.min(0.08, (-(positionTmp.x - s.previous.x) / dt) * 0.2))
+    const sz = still
+      ? 0
+      : Math.max(-0.08, Math.min(0.08, (-(positionTmp.z - s.previous.z) / dt) * 0.2))
+    s.previous.copy(positionTmp)
+    const blend = still ? 1 : 1 - Math.exp(-8 * dt)
+    s.slope.x += (sx - s.slope.x) * blend
+    s.slope.z += (sz - s.slope.z) * blend
     tmp.set(0, level * MM, 0).applyMatrix4(mesh.matrixWorld)
-    plane.setFromNormalAndCoplanarPoint(worldUp.clone().negate(), tmp)
+    plane.setFromNormalAndCoplanarPoint(normalTmp.set(-s.slope.x, -1, -s.slope.z).normalize(), tmp)
+    if (!still && ((event && progress < 1) || Math.abs(s.slope.x) + Math.abs(s.slope.z) > 0.001))
+      state.invalidate()
   })
   if (!geometry || spec.capacityMl <= 0) return null
   return <mesh ref={ref} geometry={geometry} material={material} renderOrder={ORDER.liquid} />

@@ -152,9 +152,10 @@ export interface HeldPose {
  * the pour happens:
  * - the item leans towards the nearest target as its spout comes near, and reaches the
  *   pour angle just as the spout enters that target's pour zone; once the spout has
- *   stayed there for `DWELL_MS`, it pours (once per target);
+ *   stayed there for `DWELL_MS`, it stages that target once;
  * - on release, a spout still leaning towards a target that has not poured yet pours if
- *   it is within the snap distance of the zone (a near miss still counts).
+ *   it is within the snap distance of the zone (a near miss still counts). Staged
+ *   targets are submitted only on release, so a cancelled gesture has no pour.
  */
 export class PourDrag {
   source: string | null = null
@@ -164,6 +165,7 @@ export class PourDrag {
   dir = { x: 1, z: 0 }
   target: string | null = null
   private poured = new Set<string>()
+  private pending: string[] = []
 
   private dwell: { target: string; timer: ReturnType<typeof setTimeout> | null } | null = null
   private speed = new SpeedTracker()
@@ -201,6 +203,7 @@ export class PourDrag {
     this.tilt = 0
     this.target = null
     this.poured = new Set()
+    this.pending = []
     this.pendingKnock = null
     this.speed.reset()
   }
@@ -225,7 +228,11 @@ export class PourDrag {
       if (this.dwell && this.dwell.target !== hit?.id) this.clearDwell()
       return
     }
-    if (this.dwellMs <= 0) return this.pourNow(hit.id, 'tilt')
+    if (this.dwellMs <= 0) {
+      this.poured.add(hit.id)
+      this.pending.push(hit.id)
+      return
+    }
     if (this.dwell?.target === hit.id) return
     this.clearDwell()
     const id = hit.id
@@ -233,7 +240,10 @@ export class PourDrag {
       target: id,
       timer: setTimeout(() => {
         // Still tipped over the same mouth: pour.
-        if (this.target === id) this.pourNow(id, 'tilt')
+        if (this.target === id && !this.poured.has(id)) {
+          this.poured.add(id)
+          this.pending.push(id)
+        }
         this.dwell = null
         this.onChange?.()
       }, this.dwellMs),
@@ -266,7 +276,7 @@ export class PourDrag {
   /** A hit on the aimed cup, held back until the drag shows it was not a pour (B-172). */
   private pendingKnock: { id: string; kind: Exclude<Knock, 'none'>; dir: Dir } | null = null
 
-  /** Called after a dwell pour, so a bench can redraw. */
+  /** Called after a dwell, so a bench can redraw. */
   onChange?: () => void
 
   end() {
@@ -274,12 +284,14 @@ export class PourDrag {
     this.pendingKnock = null
     const src = this.source
     if (src) {
+      for (const id of this.pending) this.request(src, id, 'tilt')
       const lean = leanTowards(this.at, this.targets())
       const t = lean.target
       if (t && !this.poured.has(t.id) && lean.distance <= pourZone(t).radius + SNAP_MM)
         this.pourNow(t.id, 'drag')
     }
     this.source = null
+    this.pending = []
     this.tilt = 0
     this.target = null
   }
@@ -292,6 +304,7 @@ export class PourDrag {
     this.clearDwell()
     this.pendingKnock = null
     this.source = null
+    this.pending = []
     this.tilt = 0
     this.target = null
   }

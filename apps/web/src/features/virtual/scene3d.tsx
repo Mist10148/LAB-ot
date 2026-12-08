@@ -16,7 +16,18 @@ import {
 } from 'react'
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { easing } from 'maath'
-import { Color, DoubleSide, Matrix4, Plane, Quaternion, Ray, Vector3, type Group } from 'three'
+import {
+  Color,
+  DoubleSide,
+  Matrix4,
+  Plane,
+  Quaternion,
+  Ray,
+  Vector3,
+  type Group,
+  type Mesh,
+  type MeshBasicMaterial,
+} from 'three'
 import type { BenchBackend, Quality } from '@/lib/graphics'
 import { isTap as isTapPx, TAP_SLOP_PX } from '@/lib/gestures'
 import { CATALOG, itemHeight, type ItemId } from '@/features/bench/catalog'
@@ -50,6 +61,13 @@ import {
 import { MM } from './three/geometry'
 import { ItemShell, Liquid3D, liquidRadiusAt, SourceLiquid, type ItemLook } from './three/items3d'
 import { BakedShadow, TableTop, Tray, TrayShadows, WorkArea } from './three/stage3d'
+import {
+  POUR_FLOW_MS,
+  POUR_LIFT_MS,
+  POUR_RETURN_MS,
+  pourPoseWeight,
+  transferProgress,
+} from './three/pourTiming'
 import type { BenchSurface } from '@/features/bench/surface'
 
 /** Quality for the scene's meshes (segments, glass, labels, animations). */
@@ -359,6 +377,9 @@ function Vessel({
               look={look}
             />
           )}
+          {mine && vessel.liquid && !look.still && fallsIn(mine.action) && (
+            <PourRipple key={mine.seq} event={mine} vessel={vessel} />
+          )}
           {vessel.sediment &&
             (() => {
               // Sand lying at the bottom, under the liquid.
@@ -440,6 +461,30 @@ function Vessel({
         />
       )}
     </group>
+  )
+}
+
+/** A brief ring at the surface after the accepted stream first makes contact. */
+function PourRipple({ event, vessel }: { event: BenchEvent; vessel: BenchVessel }) {
+  const ref = useRef<Mesh>(null)
+  const clock = useEventClock(event.seq, false)
+  useFrame((state) => {
+    const mesh = ref.current
+    if (!mesh) return
+    const elapsed = clock() - POUR_LIFT_MS
+    const t = Math.max(0, Math.min(1, elapsed / 500))
+    mesh.visible = elapsed >= 0 && elapsed < 500
+    mesh.scale.setScalar(0.3 + 0.7 * t)
+    ;(mesh.material as MeshBasicMaterial).opacity = 0.45 * (1 - t)
+    const ml = Math.max(0, vessel.volumeMl - event.addedMl * (1 - transferProgress(clock())))
+    mesh.position.y = (levelForVolume(CATALOG[vessel.item], ml) + 0.4) * MM
+    if (elapsed < 500) state.invalidate()
+  })
+  return (
+    <mesh ref={ref} rotation={[-Math.PI / 2, 0, 0]} visible={false} renderOrder={ORDER.front}>
+      <ringGeometry args={[0.008, 0.009, 32]} />
+      <meshBasicMaterial color="#ffffff" transparent opacity={0.4} depthWrite={false} />
+    </mesh>
   )
 }
 
@@ -764,6 +809,22 @@ export function BenchScene({
     if (controls) controls.enabled = controlsWere.current
   }
 
+  // A system cancellation can arrive after the pointer has left every mesh. Listen on
+  // the canvas as well as the picked object so it always clears a captured gesture.
+  const canvas = useThree((s) => s.gl.domElement)
+  useEffect(() => {
+    const cancel = (e: PointerEvent) => {
+      const p = press.current
+      if (!p || p.pointerId !== e.pointerId) return
+      getApi()?.cancel()
+      press.current = null
+      grabbedPointer.current = null
+      if (controls) controls.enabled = controlsWere.current
+    }
+    canvas.addEventListener('pointercancel', cancel)
+    return () => canvas.removeEventListener('pointercancel', cancel)
+  })
+
   // The physics loop: steps the world each frame while anything moves; render on demand
   // goes idle once every body sleeps.
   useFrame((st, dt) => {
@@ -829,11 +890,7 @@ export function BenchScene({
 
   useKick(vessels)
   const moving = held !== null || bodiesMoving
-  const heldSource = held ? sources.find((s) => s.id === held.id) : undefined
-  const heldSpec = heldSource ? CATALOG[heldSource.item ?? 'bottle'] : null
-  const heldPivot = heldSpec ? itemHeight(heldSpec) / 2 : 0
   const pouringInto = held?.target ? targets.find((t) => t.id === held.target) : undefined
-  const a = held ? (held.tilt * Math.PI) / 180 : 0
 
   return (
     <>
@@ -907,6 +964,7 @@ export function BenchScene({
       })}
       {event &&
         !held &&
+        !sources.some((s) => s.id === event.source && !s.from) &&
         (() => {
           const v = vessels.find((x) => x.id === event.vessel)
           const p = v && place.get(v.id)
@@ -936,6 +994,16 @@ export function BenchScene({
             pose={held?.id === s.id ? held : null}
             body={host.realistic ? host.pose : undefined}
             chosen={bench.source === s.id}
+            event={event?.source === s.id ? event : null}
+            destination={
+              event?.source === s.id
+                ? (() => {
+                    const v = vessels.find((v) => v.id === event.vessel)
+                    const p = v && place.get(v.id)
+                    return v && p ? { x: p.x, z: p.z, vessel: v } : null
+                  })()
+                : null
+            }
             look={look}
             onPointerDown={onDown(s.id)}
             onPointerMove={onMove}
@@ -944,23 +1012,6 @@ export function BenchScene({
           />
         )
       })}
-      {held && pouringInto && heldSource?.liquid && (
-        <PourStream
-          from={
-            new Vector3(
-              (held.x + held.dir.x * Math.sin(a) * heldPivot) * MM,
-              (held.y + heldPivot + Math.cos(a) * heldPivot) * MM,
-              (held.z + held.dir.z * Math.sin(a) * heldPivot) * MM,
-            )
-          }
-          to={
-            new Vector3(pouringInto.x * MM, (rimY(pouringInto.spec) - 8) * MM, pouringInto.z * MM)
-          }
-          color={rgbColor(heldSource.liquid.rgb)}
-          opacity={heldSource.liquid.opacity}
-          look={streamLook(heldSource.action)}
-        />
-      )}
       {held && pouringInto && (
         <mesh
           position={[pouringInto.x * MM, (rimY(pouringInto.spec) + 1.5) * MM, pouringInto.z * MM]}
@@ -991,6 +1042,8 @@ function SourceItem({
   home,
   pose,
   chosen,
+  event,
+  destination,
   look,
   onPointerDown,
   onPointerMove,
@@ -1004,6 +1057,8 @@ function SourceItem({
   home: [number, number]
   pose: HeldPose | null
   chosen: boolean
+  event: BenchEvent | null
+  destination: { x: number; z: number; vessel: BenchVessel } | null
   look: ItemLook
   onPointerDown: (e: ThreeEvent<PointerEvent>) => void
   onPointerMove: (e: ThreeEvent<PointerEvent>) => void
@@ -1016,6 +1071,10 @@ function SourceItem({
   const outer = useRef<Group>(null)
   const tip = useRef<Group>(null)
   const goalQ = useMemo(() => new Quaternion(), [])
+  const clock = useEventClock(event?.seq, look.still)
+  const from = useMemo(() => new Vector3(), [])
+  const to = useMemo(() => new Vector3(), [])
+  const [flowing, setFlowing] = useState(false)
   useFrame((st, dt) => {
     if (!outer.current || !tip.current) return
     const bp = pose ? body?.(source.id) : null
@@ -1032,18 +1091,62 @@ function SourceItem({
       tip.current.quaternion.copy(HELD_Q)
       return
     }
+    const elapsed = clock()
+    const active =
+      !!event &&
+      !!destination &&
+      fallsIn(event.action) &&
+      !look.still &&
+      elapsed < POUR_LIFT_MS + POUR_FLOW_MS + POUR_RETURN_MS
+    const weight = active ? pourPoseWeight(elapsed) : 0
+    const dx = (destination?.x ?? home[0]) - home[0]
+    const dz = (destination?.z ?? home[1]) - home[1]
+    const length = Math.hypot(dx, dz) || 1
+    const dir = { x: dx / length, z: dz / length }
+    const angle = (105 * Math.PI) / 180
     const target: [number, number, number] = pose
       ? [pose.x * MM, (pose.y + pivot) * MM, pose.z * MM]
-      : [home[0] * MM, pivot * MM, home[1] * MM]
-    tiltQuaternion(pose?.dir.x ?? 1, pose?.dir.z ?? 0, pose?.tilt ?? 0, goalQ)
+      : destination && active
+        ? [
+            (home[0] + (destination.x - dir.x * Math.sin(angle) * pivot - home[0]) * weight) * MM,
+            (pivot +
+              (rimY(CATALOG[destination.vessel.item]) + 25 - Math.cos(angle) * pivot - pivot) *
+                weight) *
+              MM,
+            (home[1] + (destination.z - dir.z * Math.sin(angle) * pivot - home[1]) * weight) * MM,
+          ]
+        : [home[0] * MM, pivot * MM, home[1] * MM]
+    tiltQuaternion(pose?.dir.x ?? dir.x, pose?.dir.z ?? dir.z, pose?.tilt ?? 105 * weight, goalQ)
+    const show = active && elapsed >= POUR_LIFT_MS && elapsed < POUR_LIFT_MS + POUR_FLOW_MS
+    if (show !== flowing) setFlowing(show)
     if (look.still) {
       outer.current.position.set(...target)
       tip.current.quaternion.copy(goalQ)
       return
     }
-    const moved = easing.damp3(outer.current.position, target, pose ? 0.05 : 0.16, dt)
-    const turned = easing.dampQ(tip.current.quaternion, goalQ, pose ? 0.06 : 0.14, dt)
-    if (moved || turned) st.invalidate()
+    // The scripted pose is already eased by its timeline. Do not filter it again:
+    // under slow rendering that lag can leave the mouth behind the stream.
+    const moved =
+      active && !pose
+        ? false
+        : easing.damp3(outer.current.position, target, pose ? 0.035 : 0.16, dt)
+    const turned =
+      active && !pose ? false : easing.dampQ(tip.current.quaternion, goalQ, pose ? 0.04 : 0.14, dt)
+    if (active && !pose) {
+      outer.current.position.set(...target)
+      tip.current.quaternion.copy(goalQ)
+    }
+    from.set(0, pivot * MM, 0).applyQuaternion(tip.current.quaternion)
+    if (destination && event) {
+      const v = destination.vessel
+      const amount = Math.max(0, v.volumeMl - event.addedMl * (1 - transferProgress(elapsed)))
+      to.set(
+        destination.x * MM - outer.current.position.x,
+        (levelForVolume(CATALOG[v.item], amount) + 1) * MM - outer.current.position.y,
+        destination.z * MM - outer.current.position.z,
+      )
+    }
+    if (moved || turned || active) st.invalidate()
   })
   return (
     <group
@@ -1060,10 +1163,33 @@ function SourceItem({
         <group position={[0, -pivot * MM, 0]}>
           <ItemShell item={item} look={look} outline={chosen && !pose ? 'chosen' : null} />
           {source.liquid && spec.capacityMl > 0 && spec.receives && (
-            <SourceLiquid item={item} liquid={source.liquid} fill={0.55} segments={look.segments} />
+            <SourceLiquid
+              item={item}
+              liquid={source.liquid}
+              fill={0.55}
+              segments={look.segments}
+              event={event}
+              still={look.still}
+            />
           )}
         </group>
       </group>
+      {flowing && source.liquid && (
+        <PourStream
+          from={from}
+          to={to}
+          color={rgbColor(source.liquid.rgb)}
+          opacity={source.liquid.opacity}
+          look={streamLook(source.action)}
+          strength={() =>
+            Math.min(
+              1,
+              Math.max(0, (clock() - POUR_LIFT_MS) / 100),
+              Math.max(0, (POUR_LIFT_MS + POUR_FLOW_MS - clock()) / 140),
+            )
+          }
+        />
+      )}
     </group>
   )
 }
