@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import type { Locale, SafetyLevel } from '@/content/types'
 import { switchLanguage } from '@/i18n'
+import type { BenchTray } from '@/features/bench/surface'
 
 export type HintLevel = 'strict' | 'balanced' | 'supportive'
 export type ThemePref = 'system' | 'light' | 'dark'
@@ -12,6 +13,8 @@ export type GraphicsPreset = 'auto' | 'low' | 'medium' | 'high' | 'custom'
 export type BenchView = 'auto' | '3d' | '2d'
 /** How the bench responds to touch: drag and gestures, the pour buttons only, or nothing. */
 export type ArInteraction = 'direct' | 'buttons' | 'view'
+/** What the bench stands on (P8-169): see features/bench/surface.ts. */
+export type { BenchTray } from '@/features/bench/surface'
 /** How detailed the bench items are drawn (P8-56). Auto follows the device check. */
 export type ModelDetail = 'auto' | 'low' | 'mid' | 'high'
 /** How items move when knocked (P8-49): Realistic runs a physics engine, Quirky is the
@@ -54,7 +57,7 @@ export interface DeviceCheck {
 }
 
 /** Persisted settings version; see `migrateSettings`. */
-export const SETTINGS_VERSION = 4
+export const SETTINGS_VERSION = 5
 
 export const DEFAULT_GRAPHICS: GraphicsSettings = {
   preset: 'auto',
@@ -84,6 +87,8 @@ interface SettingsState {
   graphics: GraphicsSettings
   benchView: BenchView
   arInteraction: ArInteraction
+  /** Virtual tray, no tray (the real table) or Auto, the behaviour before P8-169. */
+  benchTray: BenchTray
   /** Last device check (P8-58), or null before the first bench opens. */
   deviceCheck: DeviceCheck | null
   /** "Save your progress?" was put off until then (ms), or null (P8-109). */
@@ -108,6 +113,7 @@ export const useSettings = create<SettingsState>()(
       graphics: DEFAULT_GRAPHICS,
       benchView: 'auto',
       arInteraction: 'direct',
+      benchTray: 'auto',
       deviceCheck: null,
       accountPromptSnoozedUntil: null,
       setLocale: (locale) => {
@@ -146,6 +152,7 @@ type Persisted = Partial<Omit<SettingsState, 'setLocale' | 'update'>> & { locale
  * - v3 added model detail and physics style (P8-49): model detail follows the saved preset
  *   (Custom keeps High-poly when realistic glass was on, else Mid-poly); physics is Auto.
  * - v4 added the account prompt's "Not now" time (P8-109): none yet.
+ * - v5 added the bench tray choice (P8-169): Auto, which is what everyone had before.
  */
 export function migrateSettings(persisted: unknown, version: number): Persisted {
   const s = { ...((persisted ?? {}) as Persisted) }
@@ -168,6 +175,7 @@ export function migrateSettings(persisted: unknown, version: number): Persisted 
     }
   }
   if (version < 4) s.accountPromptSnoozedUntil ??= null
+  if (version < 5) s.benchTray ??= 'auto'
   return s
 }
 

@@ -9,8 +9,17 @@ import {
 } from './settings'
 
 describe('settings migration (P8-17)', () => {
-  it('is at version 4', () => {
-    expect(SETTINGS_VERSION).toBe(4)
+  it('is at version 5', () => {
+    expect(SETTINGS_VERSION).toBe(5)
+  })
+  it('v5 adds the tray choice as Auto, so everyone keeps the old bench (P8-169)', () => {
+    expect(migrateSettings({ locale: 'en' }, 4).benchTray).toBe('auto')
+    expect(migrateSettings({ locale: 'en', arInteraction: 'buttons' }, 2)).toMatchObject({
+      benchTray: 'auto',
+      arInteraction: 'buttons',
+    })
+    expect(migrateSettings({ benchTray: 'none' }, 4).benchTray).toBe('none')
+    expect(useSettings.getState().benchTray).toBe('auto')
   })
   it('v4 adds no account prompt snooze yet (P8-109)', () => {
     expect(migrateSettings({ locale: 'en' }, 3).accountPromptSnoozedUntil).toBeNull()
