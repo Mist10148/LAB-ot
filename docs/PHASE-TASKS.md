@@ -600,20 +600,20 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 
 *Numbering note: two older commits carry P8-153 for different work (the AR mat entry, since renumbered P8-194, and "A cancelled pointer never pours"); the list above is the source of truth.* ✂ marks work that can be cut before the demo.
 
-- [ ] **P8-205** Audit the eight demo lessons in every supported mode on a phone and a tablet; findings table (lesson, mode, problem, severity, fix) and screenshots. *Owner:* QA · *Effort:* M
-- [ ] **P8-206** Fix the S1/S2 audit findings in refraction-water and red-cabbage-ph (content only; outcomes and grading unchanged). *Owner:* FE · *Effort:* M
-- [ ] **P8-207** Fix the S1/S2 audit findings in the other six lessons. *Owner:* FE · *Effort:* M
-- [ ] **P8-208** Scanning tier a: honest mappings to existing classes (`phone_light` → cell phone; bottles as containers), and "scannable" decided from the running model's labels. *Owner:* ML/FE · *Effort:* S
-- [ ] **P8-209** Scanning tier b: "What's in it?" picker for confirmed cups, bowls and bottles; logged as group-confirmed; a named hazard keeps its safety card. *Owner:* FE · *Effort:* M
-- [ ] **P8-210** "Tick it by hand" rows for items no model can see; kit checks, scan-to-bench and the Lab Book treat picked and ticked items as manual. *Owner:* FE · *Effort:* S
+- [x] **P8-205** Audit the eight demo lessons in every supported mode on a phone and a tablet; findings table (lesson, mode, problem, severity, fix) and screenshots. *Owner:* QA · *Effort:* M
+- [x] **P8-206** Fix the S1/S2 audit findings in refraction-water and red-cabbage-ph (content only; outcomes and grading unchanged). *Owner:* FE · *Effort:* M
+- [x] **P8-207** Fix the S1/S2 audit findings in the other six lessons. *Owner:* FE · *Effort:* M
+- [x] **P8-208** Scanning tier a: honest mappings to existing classes (`phone_light` → cell phone; bottles as containers), and "scannable" decided from the running model's labels. *Owner:* ML/FE · *Effort:* S
+- [x] **P8-209** Scanning tier b: "What's in it?" picker for confirmed cups, bowls and bottles; logged as group-confirmed; a named hazard keeps its safety card. *Owner:* FE · *Effort:* M
+- [x] **P8-210** "Tick it by hand" rows for items no model can see; kit checks, scan-to-bench and the Lab Book treat picked and ticked items as manual. *Owner:* FE · *Effort:* S
 - [ ] **P8-211** Recorded detection fixtures and an e2e test per lesson table. *Owner:* QA · *Effort:* M
-- [ ] **P8-212** Optional `demo` block in `lesson.json` (schema, types, validator, server lessons) and the player's `?demo=1`. *Owner:* FE · *Effort:* M
-- [ ] **P8-213** Two-minute demo paths for the eight lessons; separating mixtures starts pre-mixed in Virtual. *Owner:* Content · *Effort:* M
-- [ ] **P8-214** Hidden Demo list (`/demo`) behind a Settings switch, off by default. *Owner:* FE · *Effort:* S
-- [ ] **P8-215** e2e for every demo path in every supported mode. *Owner:* QA · *Effort:* M
+- [x] **P8-212** Optional `demo` block in `lesson.json` (schema, types, validator, server lessons) and the player's `?demo=1`. *Owner:* FE · *Effort:* M
+- [x] **P8-213** Two-minute demo paths for the eight lessons; separating mixtures starts pre-mixed in Virtual. *Owner:* Content · *Effort:* M
+- [x] **P8-214** Hidden Demo list (`/demo`) behind a Settings switch, off by default. *Owner:* FE · *Effort:* S
+- [x] **P8-215** e2e for every demo path in every supported mode. *Owner:* QA · *Effort:* M
 - [ ] **P8-216** Virtual polish: visible results on a phone, Touch and Buttons pours, mat AR, camera-blocked and tracking-lost recovery, the same result with any physics setting. *Owner:* FE · *Effort:* M
 - [ ] **P8-217** Improvised polish: real household steps, no blocking camera checks, safety wording, every lesson finishes without a scan. *Owner:* Content · *Effort:* M
-- [ ] **P8-218** `docs/DEMO.md`: a card per lesson and mode and the best pairs for 5 minutes (covers P9-12). *Owner:* PM · *Effort:* S
+- [x] **P8-218** `docs/DEMO.md`: a card per lesson and mode and the best pairs for 5 minutes (covers P9-12). *Owner:* PM · *Effort:* S
 - [ ] **P8-219** ✂ Tier c data for coin, pencil, paper clip, magnet and flashlight: sources, licences, counts, CREDITS. *Owner:* ML · *Effort:* M
 - [ ] **P8-220** ✂ Tier c fine-tune, compare against today's pair, and ship behind a setting unless it beats them on every class. *Owner:* ML · *Effort:* L
 - [ ] **P8-221** ✂ Coin circle check on a confirmed table region (spike; ships only with few false positives). *Owner:* ML · *Effort:* S

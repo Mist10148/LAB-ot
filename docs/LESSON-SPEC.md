@@ -118,6 +118,8 @@ Each material describes **what role it plays** and how each mode provides it.
 | `virtualFallback` | 3D model used for this material in **Virtual mode**. Physical modes never show it in place of a missing item |
 | `estimatedCostPHP` | For the printable kit guide |
 
+**What the scan can see.** A material counts as scannable only when one of its `detectClasses` (in `lessons/materials.json`) is a class of a model the app ships (`features/detection/shippedLabels.ts`). Liquids and powders carry `containedIn` instead (for example `["cup", "bowl", "bottle"]`): when the group confirms one of those containers, the kit check asks "What's in it?" and logs the answer as a group confirmation, never as a detection. Anything else gets a "Tick it by hand" row. The validator checks that every `containedIn` class is some material's detect class.
+
 ## 6. Stages and steps
 
 ```json
@@ -407,3 +409,28 @@ Liquid states are the lesson's `colorTable` labels plus the base liquids in `fea
 > **Before release, a teacher checks the science and the safety text of every new lesson** (amounts, colours, adult steps, disposal). A lesson whose Filipino fields still hold English placeholders is listed in [FIL-REVIEW](FIL-REVIEW.md).
 
 **Without a `virtual` block**, the engine derives one: colour-guide regions become cups, materials that are liquids become sources, and for an indicator lesson each step's `result.regions` becomes a reaction with the indicator (the indicator alone shows the `neutral` band). Colour always needs the indicator in the cup.
+
+## 17. Demo path (`demo`)
+
+An optional two-minute slice of the lesson for stage demos, opened from the hidden Demo list (Settings → Teaching → Show demo list). The full lesson stays the default and its grading is unchanged. See the [demo runbook](DEMO.md).
+
+```json
+"demo": {
+  "modes": ["virtual"],
+  "steps": ["predict-all", "do-b", "do-d", "explain-all"],
+  "predictions": ["pred-B"],
+  "reflections": ["refl-acids"],
+  "benchStart": { "cupA": { "contents": { "cabbage_extract": 45 }, "state": "purple", "reaction": "extract" } },
+  "say": { "en": "…", "fil": "…", "_review": true }
+}
+```
+
+| Field | Meaning |
+|-------|---------|
+| `modes` | Modes the demo supports; a subset of the lesson's modes |
+| `steps` | Existing step ids, in order. Order checks that point at skipped steps are dropped |
+| `predictions`, `reflections` | At most two predictions; each must be asked on a demo step. Other prompts on those steps are hidden |
+| `benchStart` | Virtual only: vessels that start filled (contents, state, optional reaction and pours) |
+| `say` | The line to say at the result, shown on the Demo list and the demo summary |
+
+A demo run skips the kit check, counts every material as present in physical modes, is never synced (its session id starts with `demo-`), stays out of the dashboard and Challenge, and ends without a score.

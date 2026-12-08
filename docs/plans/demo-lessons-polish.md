@@ -36,7 +36,7 @@ Most demo-critical first. ✂ marks work that can be cut without hurting the dem
 
 ## 1. Audit (P8-205)
 
-Each lesson is played end to end in each supported mode on a phone (412 px, Pixel 7) and a tablet (Galaxy Tab S4), checking step text and order, predictions and reflections, the AI guide's offline answers, kitGuide and challenges, safety notes and adult-supervision and safer-substitute steps, English and Filipino, the bench result (colours, the reaction plays, nothing clips or falls through), Lab Book unlocks and offline use after preparing once. Screenshots are in `docs/img/demo-audit/`.
+Each lesson is played end to end in each supported mode on a phone (412 px, Pixel 7) and a tablet (Galaxy Tab S4), checking step text and order, predictions and reflections, the AI guide's offline answers, kitGuide and challenges, safety notes and adult-supervision and safer-substitute steps, English and Filipino, the bench result (colours, the reaction plays, nothing clips or falls through), Lab Book unlocks and offline use after preparing once. The audit was run in the preview at 375–412 px and tablet size; the demo paths are covered end to end by `e2e/demo.e2e.ts`.
 
 Severity: **S1** demo-blocking · **S2** visible on stage · **S3** polish.
 
@@ -44,7 +44,21 @@ Severity: **S1** demo-blocking · **S2** visible on stage · **S3** polish.
 
 | Lesson | Mode | Problem | Severity | Fix |
 |---|---|---|---|---|
-| (filled in by P8-205) | | | | |
+| red-cabbage-ph | Improvised, Full Kit | `color_in` checks have no by-hand fallback: without a colour reading the steps cannot pass | S1 | Demo it in Virtual only (`demo.modes`); full-lesson fallback is for the owner of the colour reader |
+| red-cabbage-ph | Virtual | Extract can only be added on prep-extract; a cup emptied later cannot be refilled | S2 | Demo starts with every cup filled; check failures now ask "Is there extract in it?". Offering extract on every step changes `lessonBenches.test.ts` and is left open |
+| red-cabbage-ph | all | pred-D swatch looked green, label said blue | S2 | Swatch made blue; label stays "Blue / blue-green", as the check accepts both |
+| red-cabbage-ph | all | No extract recipe; eye note only for soap | S2 | Adult recipe in prep-extract; eye note covers calamansi, vinegar and soap |
+| refraction-water | Improvised | Flashlight not scannable | S2 | Phone light counts (`cell phone`), P8-208 |
+| refraction-water | Improvised | No way forward without a coin or mug; reflection prompt unclear about multiple answers | S3 | "Skip to the next step" line; "Choose all that apply" |
+| separating-mixtures | Virtual | Mixing and waiting take most of the time | S2 | Demo starts pre-mixed (`benchStart`) |
+| separating-mixtures | Improvised | No dish material; cutting cloth with no adult note | S3 | Adult-cuts note added. A `dish` material changes the bowl substitute in `substitutes.test.ts` and is left open |
+| starch-iodine-test | all | Filipino was English placeholders | S2 | Machine-drafted Filipino, `_review: true`, row in FIL-REVIEW |
+| starch-iodine-test | Improvised | No recipe for the samples; drop count unclear; result said "slowly" | S2 | Sample recipes, 5 drops, "right away" |
+| baking-soda-balloon | Improvised | No foam, eye-rinse or spare-balloon advice | S2 | Foam note, rinse-the-eyes note, stretch and spare balloon |
+| baking-soda-balloon | all | "soda" for baking soda; "touch the bottle" in Virtual | S3 | Wording fixed |
+| magnet-properties | Improvised | Coin claim too broad (only 2017+ New Generation coins are steel) | S2 | Result, why-text and AI summary corrected |
+| magnet-properties | Improvised | Flat fridge magnets have no clear poles | S3 | Note in do-poles |
+| all six | Improvised, Full Kit | Kit check asked to scan items no shipped model knows | S1 | Only shipped classes count as scannable; "What's in it?" for liquids and powders; "Tick it by hand" rows (P8-208 to P8-210) |
 
 ## 2. Scanning gaps (P8-208 to P8-211, P8-219 to P8-221)
 
@@ -63,9 +77,51 @@ Today the app runs `sinag-detector-v0-coco-320` (COCO's 80 classes) and `sinag-d
 
 ### Per-lesson coverage
 
-| Lesson | Material | Detected by (class or tier) | Tested how |
+| Lesson | Material | Tier · class | Tested how |
 |---|---|---|---|
-| (filled in by P8-208 to P8-211) | | | |
+| refraction-water | cup | a · cup, wine glass, lab_beaker | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| refraction-water | water | b · What's in it? | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| refraction-water | pencil | hand | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| refraction-water | coin | hand | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| refraction-water | bowl | a · bowl | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| refraction-water | flashlight | a · cell phone | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| red-cabbage-ph | container | a · cup, wine glass, lab_beaker | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| red-cabbage-ph | extract | hand | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| red-cabbage-ph | acid1 | a · orange | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| red-cabbage-ph | acid2 | b · What's in it? | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| red-cabbage-ph | neutral | b · What's in it? | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| red-cabbage-ph | base1 | b · What's in it? | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| red-cabbage-ph | base2 | b · What's in it? | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| red-cabbage-ph | stirrer | a · spoon | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| red-cabbage-ph | card | hand | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| separating-mixtures | cups | a · cup, wine glass, lab_beaker | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| separating-mixtures | sand | b · What's in it? | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| separating-mixtures | salt | b · What's in it? | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| separating-mixtures | water | b · What's in it? | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| separating-mixtures | cloth | hand | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| separating-mixtures | funnel | a · lab_funnel | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| separating-mixtures | spoon | a · spoon | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| starch-iodine-test | cups | a · cup, wine glass, lab_beaker | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| starch-iodine-test | iodine | b · What's in it? | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| starch-iodine-test | rice | b · What's in it? | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| starch-iodine-test | kamote | b · What's in it? | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| starch-iodine-test | water | b · What's in it? | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| starch-iodine-test | sugar | b · What's in it? | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| starch-iodine-test | spoon | a · spoon | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| baking-soda-balloon | bottle | a · bottle | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| baking-soda-balloon | soda | b · What's in it? | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| baking-soda-balloon | vinegar | b · What's in it? | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| baking-soda-balloon | balloon | hand | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| baking-soda-balloon | spoon | a · spoon | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| baking-soda-balloon | funnel | a · lab_funnel | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| magnet-properties | magnet | hand | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| magnet-properties | clips | hand | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| magnet-properties | coins | hand | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| magnet-properties | spoon | a · spoon | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| magnet-properties | plastic-spoon | hand | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| magnet-properties | pencil | hand | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| magnet-properties | cloth | hand | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
+| magnet-properties | foil | hand | unit: `scanRoute.test.ts`; kit check: `KitCheck.test.tsx` |
 
 ### Tier c (✂)
 

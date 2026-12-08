@@ -6,6 +6,8 @@ The pitch and live demo flow for Code 99 Demo Day: **10–15 minutes**, followed
 
 ---
 
+For the two-minute lesson demos (demo list, cards per lesson and mode, recommended pairs) see the [demo runbook](DEMO.md).
+
 ## 1. Roles on stage
 
 | Role | Does |
