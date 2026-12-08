@@ -41,8 +41,8 @@ const KitChallengePage = lazy(
     import('@/pages/KitChallengePage').then((m) => ({ default: m.KitChallengePage })),
   ),
 )
-const AlmanacPage = lazy(
-  lazyRetry(() => import('@/pages/AlmanacPage').then((m) => ({ default: m.AlmanacPage }))),
+const LabBookPage = lazy(
+  lazyRetry(() => import('@/pages/LabBookPage').then((m) => ({ default: m.LabBookPage }))),
 )
 const DetectionCorrectionsPage = lazy(
   lazyRetry(() =>
@@ -138,7 +138,9 @@ export const router = createBrowserRouter([
             { path: 'games', element: page(<GamesPage />) },
             { path: 'games/:gameId', element: page(<GamesPage />) },
             { path: 'kit', element: page(<KitChallengePage />) },
-            { path: 'almanac', element: page(<AlmanacPage />) },
+            { path: 'labbook', element: page(<LabBookPage />) },
+            // The Lab Almanac became the Lab Book (P8-189): old links and bookmarks still work.
+            { path: 'almanac', element: <Navigate to="/labbook" replace /> },
           ]
         : []),
       ...(SANDBOX_ON

@@ -44,10 +44,15 @@ test('Safe or Not? explains every answer and finishes a round', async ({ page })
   await contrast(page)
 })
 
-test('Lab Almanac and Colour Detective fit the screen', async ({ page }) => {
+test('Lab Book and Colour Detective fit the screen', async ({ page }) => {
+  // The old Almanac link still opens the Lab Book (P8-189).
   await open(page, '/almanac')
-  await expect(page.getByRole('heading', { name: /Lab Almanac/ })).toBeVisible()
+  await expect(page).toHaveURL(/\/labbook$/)
+  await expect(page.getByRole('heading', { name: /Lab Book/ })).toBeVisible()
   await expect(page.getByText(/of \d+ materials found/)).toBeVisible()
+  await noHorizontalScroll(page)
+  await page.getByRole('tab', { name: /Tools/ }).click()
+  await expect(page.getByText(/of \d+ tools found/)).toBeVisible()
   await noHorizontalScroll(page)
   await open(page, '/games/colour-detective')
   await expect(page.getByText('Which colour will red cabbage indicator turn?')).toBeVisible()
