@@ -48,7 +48,7 @@
       "type": "choice",
       "prompt": { "en": "What will happen to the balloon when the baking soda falls into the vinegar?", "fil": "Ano ang mangyayari sa lobo kapag nahulog ang baking soda sa suka?" },
       "options": [
-        { "id": "inflate", "label": { "en": "It will blow up", "fil": "Lalaki ito" } },
+        { "id": "inflate", "label": { "en": "It will blow up", "fil": "Lolobo ito", "_review": true } },
         { "id": "nothing", "label": { "en": "Nothing will happen", "fil": "Walang mangyayari" } },
         { "id": "shrink", "label": { "en": "It will shrink", "fil": "Liliit ito" } }
       ],
@@ -89,8 +89,9 @@
   "safety": {
     "notes": {
       "no-taste": { "text": { "en": "Never taste the mixture.", "fil": "Huwag tikman ang halo." }, "icon": "🚫👅" },
-      "eyes": { "text": { "en": "Keep the bottle away from faces. Do not squeeze the balloon.", "fil": "Ilayo ang bote sa mukha. Huwag pisilin ang lobo." }, "icon": "👀" },
-      "wipe-spills": { "text": { "en": "Wipe spills right away.", "fil": "Punasan agad ang natapon." }, "icon": "🧻" }
+      "eyes": { "text": { "en": "Point the bottle away from faces and do not squeeze the balloon. If vinegar gets in your eyes, rinse with clean water for several minutes and tell an adult.", "fil": "Itutok ang bote palayo sa mukha at huwag pisilin ang lobo. Kapag napunta ang suka sa mata, banlawan ng malinis na tubig nang ilang minuto at sabihan ang nakatatanda.", "_review": true }, "icon": "👀" },
+      "wipe-spills": { "text": { "en": "Wipe spills right away.", "fil": "Punasan agad ang natapon." }, "icon": "🧻" },
+      "foam": { "text": { "en": "The fizz can foam up and spill. Stand the bottle on a tray or newspaper.", "fil": "Puwedeng umapaw ang bula. Ilagay ang bote sa tray o diyaryo.", "_review": true }, "icon": "🫧" }
     },
     "forbidden": ["bleach_bottle"]
   },
@@ -101,8 +102,9 @@
         {
           "id": "prep-bottle",
           "title": { "en": "Get the bottle ready", "fil": "Ihanda ang bote" },
-          "instruction": { "en": "Place an empty, clean plastic bottle on the table where the camera can see it.", "fil": "Ilagay ang malinis at walang lamang bote sa mesa kung saan ito makikita ng camera." },
+          "instruction": { "en": "Place an empty, clean plastic bottle on a tray or newspaper.", "fil": "Ilagay ang malinis at walang lamang bote sa tray o diyaryo.", "_review": true },
           "materials": ["bottle"],
+          "safetyNotes": ["foam"],
           "checks": [
             { "id": "bottle-present", "type": "present", "material": "bottle", "fail": { "en": "I can't see the bottle. Put it in the middle of the camera view.", "fil": "Hindi ko makita ang bote. Ilagay ito sa gitna." } },
             { "id": "no-bleach", "type": "absent", "detectClass": "bleach_bottle", "confirm": { "en": "We checked: no bleach or strong cleaners are on our table.", "fil": "Sinuri namin: walang bleach o matapang na panlinis sa mesa." }, "severity": "unsafe", "fail": { "en": "Stop! Bleach is not allowed. Call your teacher.", "fil": "Tigil! Bawal ang bleach. Tawagin ang guro." } }
@@ -117,7 +119,7 @@
         {
           "id": "prep-balloon",
           "title": { "en": "Fill the balloon with baking soda", "fil": "Lagyan ng baking soda ang lobo" },
-          "instruction": { "en": "Use a spoon (and a funnel or rolled paper) to put 2 teaspoons of baking soda inside the balloon.", "fil": "Gamit ang kutsara (at embudo), maglagay ng 2 kutsaritang baking soda sa loob ng lobo." },
+          "instruction": { "en": "Stretch the balloon a few times so it fills easily (keep a spare). Then use a spoon (and a funnel or rolled paper) to put 2 teaspoons of baking soda inside it.", "fil": "Iunat muna ang lobo nang ilang beses para madali itong lumaki (maghanda ng ekstra). Saka gamit ang kutsara (at embudo o inirolyong papel), maglagay ng 2 kutsaritang baking soda sa loob nito.", "_review": true },
           "materials": ["soda", "balloon", "spoon", "funnel"],
           "safetyNotes": ["wipe-spills"],
           "checks": [
@@ -156,9 +158,9 @@
         {
           "id": "do-attach",
           "title": { "en": "Attach the balloon and lift it", "fil": "Ikabit ang lobo at itaas" },
-          "instruction": { "en": "Stretch the balloon over the bottle mouth without spilling the soda. Then lift the balloon so the soda falls in.", "fil": "Iunat ang lobo sa bibig ng bote nang hindi natatapon ang soda. Saka itaas ang lobo para mahulog ang soda." },
+          "instruction": { "en": "Stretch the balloon over the bottle mouth without spilling the baking soda. Then lift the balloon so the baking soda falls in.", "fil": "Iunat ang lobo sa bibig ng bote nang hindi natatapon ang baking soda. Saka itaas ang lobo para mahulog ang baking soda.", "_review": true },
           "materials": ["bottle", "balloon"],
-          "safetyNotes": ["eyes"],
+          "safetyNotes": ["eyes", "foam"],
           "compareWith": "pred-balloon",
           "bench": { "inflates": true },
           "checks": [
@@ -182,7 +184,7 @@
         {
           "id": "observe-balloon",
           "title": { "en": "Observe", "fil": "Obserbahan" },
-          "instruction": { "en": "Describe what you see and hear: bubbles, fizzing, the balloon's size. Touch the bottle: is it warm or cold?", "fil": "Ilarawan ang nakikita at naririnig mo. Hawakan ang bote: mainit ba o malamig?" },
+          "instruction": { "en": "Describe what you see and hear: bubbles, fizzing, the balloon's size. With a real bottle, touch it: is it warm or cool?", "fil": "Ilarawan ang nakikita at naririnig mo: bula, pagsirit, laki ng lobo. Kung totoong bote, hawakan ito: mainit ba o malamig?", "_review": true },
           "checks": [
             { "id": "observed", "type": "self_report", "question": { "en": "We saw bubbles and the balloon grew.", "fil": "Nakakita kami ng bula at lumaki ang lobo." }, "fail": { "en": "Record what you observed.", "fil": "Itala ang obserbasyon." } }
           ]
