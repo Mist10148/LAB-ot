@@ -37,6 +37,8 @@ export interface SandboxAction {
   balloon?: boolean
   /** A real-lab report: what the group says it saw. */
   saw?: 'same' | 'different' | 'nothing'
+  /** A container put on the bench from a table scan (P8-185). */
+  scan?: boolean
 }
 
 export interface SandboxState {
@@ -51,6 +53,8 @@ export interface SandboxState {
   /** Experiment ids the guide recognised. */
   found: string[]
   nextVessel: number
+  /** Containers put on the bench from table scans, one entry per kind per add (P8-186). */
+  scanAdds?: { item: ItemId; count: number }[]
 }
 
 export const MAX_VESSELS = 6
@@ -114,6 +118,7 @@ export function addVessel(
   item: ItemId,
   balloon: boolean,
   now = Date.now(),
+  scan = false,
 ): SandboxState | null {
   if (Object.keys(s.vessels).length >= MAX_VESSELS) return null
   const letter = LETTERS[s.nextVessel % LETTERS.length]
@@ -125,9 +130,57 @@ export function addVessel(
     ...s,
     vessels: { ...s.vessels, [id]: { item, label, ...(balloon ? { balloon: true } : {}) } },
     contents: { ...s.contents, [id]: { contents: {}, state: null, pours: 0 } },
-    log: logged(s, { kind: 'add', id: item, ...(balloon ? { balloon: true } : {}) }, now),
+    log: logged(
+      s,
+      { kind: 'add', id: item, ...(balloon ? { balloon: true } : {}), ...(scan ? { scan } : {}) },
+      now,
+    ),
     nextVessel: s.nextVessel + 1,
   }
+}
+
+/** Empty vessels nothing was ever poured into (the Real lab's starter cups, P8-184). */
+export function unusedVessels(s: SandboxState): string[] {
+  return Object.keys(s.vessels).filter((id) => {
+    const c = s.contents[id]
+    return !c || (c.pours === 0 && Object.keys(c.contents).length === 0)
+  })
+}
+
+/** How many scanned containers can go on the bench: free spots plus unused empty vessels. */
+export const roomForScan = (s: SandboxState) =>
+  MAX_VESSELS - Object.keys(s.vessels).length + unusedVessels(s).length
+
+/**
+ * Puts the scanned containers on the bench, empty (P8-185). Unused empty vessels make
+ * way first, so the bench shows the group's own table rather than four starter cups;
+ * nothing that holds anything is ever taken off. Returns how many went on.
+ */
+export function addFromScan(
+  s: SandboxState,
+  items: readonly { item: ItemId; count: number }[],
+  now = Date.now(),
+): { state: SandboxState; added: number } {
+  const want = items.reduce((n, i) => n + i.count, 0)
+  const free = MAX_VESSELS - Object.keys(s.vessels).length
+  let next = s
+  for (const id of unusedVessels(s).slice(0, Math.max(0, want - free)))
+    next = removeItem(next, id, now)
+  let added = 0
+  const record: { item: ItemId; count: number }[] = []
+  for (const { item, count } of items) {
+    let n = 0
+    for (let k = 0; k < count; k++) {
+      const after = addVessel(next, item, false, now, true)
+      if (!after) break
+      next = after
+      n++
+    }
+    if (n) record.push({ item, count: n })
+    added += n
+  }
+  if (record.length) next = { ...next, scanAdds: [...(next.scanAdds ?? []), ...record] }
+  return { state: next, added }
 }
 
 /** Puts a liquid on the bench to pour from; null when full or already there. */

@@ -1,5 +1,6 @@
 import { hazardsFile, lessons } from '@/content'
 import {
+  addFromScan,
   addSource,
   addVessel,
   clearBench,
@@ -9,7 +10,9 @@ import {
   MAX_VESSELS,
   pourSandbox,
   removeItem,
+  roomForScan,
   standUpSandbox,
+  startSandbox,
   type SandboxState,
 } from './bench'
 import { buildSandboxTable, hazardLiquid } from './table'
@@ -113,5 +116,42 @@ describe('real-lab start and the table', () => {
     expect(seen.explored).toEqual(['vinegar', 'red_cabbage'])
     expect(seen.log.map((a) => a.kind)).toEqual(['scan', 'scan'])
     expect(sawOnTable(seen, ['vinegar'])).toBe(seen)
+  })
+})
+
+describe('scanned containers on the bench (P8-184, P8-185)', () => {
+  it('the Real lab’s empty starter cups make way for the group’s own table', () => {
+    const s = startSandbox('real', 1)
+    expect(Object.keys(s.vessels)).toHaveLength(4)
+    expect(roomForScan(s)).toBe(MAX_VESSELS)
+    const { state, added } = addFromScan(s, [{ item: 'beaker', count: 3 }], 2)
+    expect(added).toBe(3)
+    const items = Object.values(state.vessels).map((v) => v.item)
+    expect(items.filter((i) => i === 'beaker')).toHaveLength(3)
+    // Only as many starter cups as needed make way: one, so three stay.
+    expect(items.filter((i) => i === 'cup')).toHaveLength(3)
+    expect(items).toHaveLength(MAX_VESSELS)
+    expect(state.scanAdds).toEqual([{ item: 'beaker', count: 3 }])
+    expect(state.log.filter((a) => a.kind === 'add' && a.scan)).toHaveLength(3)
+  })
+  it('never takes off a vessel that holds something, and stops when full', () => {
+    let s = startSandbox('real', 1)
+    s = addSource(s, 'vinegar', 2)!
+    const first = Object.keys(s.vessels)[0]
+    s = {
+      ...s,
+      contents: { ...s.contents, [first]: { contents: { vinegar: 50 }, state: null, pours: 1 } },
+    }
+    expect(roomForScan(s)).toBe(MAX_VESSELS - 1)
+    const { state, added } = addFromScan(s, [{ item: 'bottle', count: 9 }], 3)
+    expect(added).toBe(MAX_VESSELS - 1)
+    expect(state.vessels[first]).toBeDefined()
+    expect(Object.keys(state.vessels)).toHaveLength(MAX_VESSELS)
+    expect(state.scanAdds).toEqual([{ item: 'bottle', count: MAX_VESSELS - 1 }])
+  })
+  it('scanned containers start empty', () => {
+    const { state } = addFromScan(emptySandbox('mixed'), [{ item: 'jar', count: 1 }], 1)
+    const id = Object.keys(state.vessels)[0]
+    expect(state.contents[id]).toEqual({ contents: {}, state: null, pours: 0 })
   })
 })

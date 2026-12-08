@@ -44,4 +44,17 @@ describe('sandbox sessions (P8-74)', () => {
       sandboxEvents('s1', { explored: ['a'], found: ['b'] }, { explored: ['a'], found: ['b'] }),
     ).toEqual([])
   })
+
+  it('records containers put on the bench from a scan as material_detected (P8-186)', () => {
+    const before = { explored: [], found: [], scanAdds: [{ item: 'cup' as const, count: 1 }] }
+    const after = {
+      ...before,
+      scanAdds: [...before.scanAdds, { item: 'beaker' as const, count: 3 }],
+    }
+    const events = sandboxEvents('s1', before, after)
+    expect(events.map((e) => [e.type, e.payload])).toEqual([
+      ['material_detected', { source: 'scan', bench: true, itemId: 'beaker', count: 3 }],
+    ])
+    expect(sandboxEvents('s1', after, after)).toEqual([])
+  })
 })

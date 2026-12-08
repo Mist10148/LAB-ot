@@ -18,7 +18,7 @@ export function useSandboxSession(state: SandboxState) {
   const classId = useAuth((s) => s.classId)
   const id = useRef<string | null>(null)
   const startedAt = useRef(0)
-  const saved = useRef<Pick<SandboxState, 'explored' | 'found'> | null>(null)
+  const saved = useRef<Pick<SandboxState, 'explored' | 'found' | 'scanAdds'> | null>(null)
   const queue = useRef(Promise.resolve())
 
   useEffect(() => {
@@ -29,7 +29,7 @@ export function useSandboxSession(state: SandboxState) {
     }
     const sessionId = id.current
     const events = sandboxEvents(sessionId, saved.current, state)
-    saved.current = { explored: state.explored, found: state.found }
+    saved.current = { explored: state.explored, found: state.found, scanAdds: state.scanAdds }
     const record = sandboxRecord(
       sessionId,
       state,
