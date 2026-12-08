@@ -230,6 +230,26 @@ Paper Mode, the Shared AR room (its own controls, no Bench tools), Settings and 
 
 No existing snapshot changed: the gallery snapshots show the bench alone, not the player around it.
 
+### Task 2: optional tray
+
+The tray helps on a plain screen (it shows where the bench is), but over a real table it hides the table and shrinks the items to fit. Settings and the Bench tools sheet now offer three choices:
+
+| Choice | No camera | Camera overlay or AR | Size over a camera |
+|---|---|---|---|
+| Auto (default, keeps today's behaviour) | tray | real surface when the mat or AR anchors it, otherwise tray | fitted to the mat |
+| Virtual tray | tray | tray | fitted to the mat |
+| No tray | a plain table top | the real surface, with a faint work-area outline only while dragging | real size |
+
+`resolveSurface()` (`features/bench/surface.ts`) makes the choice; the 3D and 2D benches only draw it. The floor collider and the drag bounds are the same in every case, so pouring, tipping and "nothing falls through" behave the same. The Shared AR room always uses Auto, so every phone in a room sees the same bench.
+
+| ID | Task | Files | Tests |
+|---|---|---|---|
+| P8-169 | Settings v5 `benchTray` and migration | `lib/settings.ts` | `settings.test.ts` |
+| P8-170 | `resolveSurface()` and `realSize()` | `features/bench/surface.ts` | `surface.test.ts` |
+| P8-171 | 3D: table top, work area, real size | `three/stage3d.tsx`, `scene3d.tsx`, `VirtualBench.tsx` | `bench3d.e2e.ts` |
+| P8-172 | 2D: plain table top | `Bench2D.tsx` | `Bench2D.test.tsx` |
+| P8-173 | Tray picker; six snapshots `tray-{auto,virtual,none}-{2d,3d}` (win32; Linux waits for the workflow) | `components/TrayPicker.tsx`, `GraphicsSettings.tsx`, `BenchTools.tsx`, `e2e-visual/tray.visual.ts` | `BenchTools.test.tsx` |
+
 ## 4. Rules
 
 - New strings in `en.json` and `fil.json`; the Filipino is machine-drafted ([FIL-REVIEW](../FIL-REVIEW.md)).
@@ -242,4 +262,5 @@ No existing snapshot changed: the gallery snapshots show the bench alone, not th
 - [ ] Portrait on a low-end Android (360 px wide): step card and the top of the bench on one screen; pour by thumb while holding the phone in one hand.
 - [ ] Landscape on the same phone: nothing cut off; the bottom bar does not hide the pour buttons.
 - [ ] Classroom light: the mat status and scan hints readable over a bright window and a dark desk.
+- [ ] No tray over the camera: the cups look real size on the table, and the outline shows only while dragging.
 - [ ] Mat lost on purpose (cover a corner): the coaching card shows, "Place by hand" works, the bench comes back when the mat is seen again.

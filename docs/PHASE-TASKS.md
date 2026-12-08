@@ -540,6 +540,14 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 - [x] **P8-167** The sandbox gets the toolbar through the shared `Bench` host; every control stays reachable (table in the plan). *Owner:* FE · *Effort:* S
 - [x] **P8-168** Layout e2e (44 px targets, no sideways scroll, contrast, phone order, landscape columns, Bench tools sheet, scrim colour) and three layout snapshots. *Owner:* FE · *Effort:* S · *Linux snapshots wait for the "Update visual snapshots" workflow (Actions blocked since 7 December). Real-phone checks in the plan are for people.*
 
+**Task 2 — optional tray** (plan: `docs/plans/bench-ux-research.md` §Task 2)
+
+- [x] **P8-169** Settings v5: `benchTray` (`auto` / `virtual` / `none`, default `auto`); the migration keeps Auto for every saved setting. *Owner:* FE · *Effort:* S
+- [x] **P8-170** `resolveSurface()` in `features/bench/surface.ts`: what the bench stands on (tray, the real surface, or a plain table), with tests. *Owner:* FE · *Effort:* S
+- [x] **P8-171** 3D with no tray: items stand on the real surface at real size, a faint work area shows only while dragging, and with no camera a plain table top is drawn. The floor collider is unchanged, so physics and tipping work the same. *Owner:* FE · *Effort:* M
+- [x] **P8-172** 2D with no tray: a plain table top instead of the tray drawing; cups still tip and stand up. *Owner:* FE · *Effort:* S
+- [x] **P8-173** Tray picker in Settings and the Bench tools sheet, plus six snapshots (`tray-{auto,virtual,none}-{2d,3d}`). *Owner:* FE · *Effort:* S · *Linux snapshots wait for the "Update visual snapshots" workflow.*
+
 **Exit criteria**
 
 - Every quality-gate item in [TESTING §7](TESTING-AND-EVALUATION.md#7-release-checklist-quality-gate) is checked, or a gap is documented with a reason.
