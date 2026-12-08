@@ -394,5 +394,58 @@
         }
       ]
     }
-  ]
+  ],
+  "demo": {
+    "$comment": "Two-minute demo (P8-213): the four samples are ready (in Virtual they start in the cups); drop iodine in each and see which turn blue-black. Improvised: prepare the cups and the diluted iodine before going on stage, on a tray.",
+    "modes": [
+      "virtual",
+      "improvised"
+    ],
+    "steps": [
+      "predict-all",
+      "do-drop",
+      "explain-all"
+    ],
+    "predictions": [
+      "pred-rice"
+    ],
+    "reflections": [
+      "refl-which"
+    ],
+    "benchStart": {
+      "cupA": {
+        "contents": {
+          "chalk": 40
+        },
+        "state": "chalk",
+        "pours": 1
+      },
+      "cupB": {
+        "contents": {
+          "chalk": 40
+        },
+        "state": "chalk",
+        "pours": 1
+      },
+      "cupC": {
+        "contents": {
+          "water": 40
+        },
+        "state": "water",
+        "pours": 1
+      },
+      "cupD": {
+        "contents": {
+          "sugar_water": 40
+        },
+        "state": "sugar_water",
+        "pours": 1
+      }
+    },
+    "say": {
+      "en": "Iodine turns blue-black only where there is starch. Rice water has it; plain and sugar water don't.",
+      "fil": "Nagiging asul-itim ang iodine kung saan lang may starch. Mayroon nito ang hugas-bigas; wala ang tubig at tubig na may asukal.",
+      "_review": true
+    }
+  }
 }

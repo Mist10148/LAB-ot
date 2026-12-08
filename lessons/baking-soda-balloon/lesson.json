@@ -294,5 +294,39 @@
         }
       ]
     }
-  ]
+  ],
+  "demo": {
+    "$comment": "Two-minute demo (P8-213): the baking soda is already in the balloon; pour the vinegar, fit the balloon and watch it fill. On a real table, use a tray and bring a spare balloon.",
+    "modes": [
+      "virtual",
+      "improvised",
+      "full_kit"
+    ],
+    "steps": [
+      "predict-all",
+      "do-vinegar",
+      "do-attach",
+      "explain-all"
+    ],
+    "predictions": [
+      "pred-balloon"
+    ],
+    "reflections": [
+      "refl-evidence"
+    ],
+    "benchStart": {
+      "soda_balloon": {
+        "contents": {
+          "baking_soda_powder": 5
+        },
+        "state": "baking_soda_powder",
+        "pours": 1
+      }
+    },
+    "say": {
+      "en": "Nobody blew into it. Vinegar and baking soda make a new substance, carbon dioxide gas, and the gas fills the balloon.",
+      "fil": "Walang umihip dito. Gumagawa ang suka at baking soda ng bagong sangkap, ang carbon dioxide na gas, at ito ang nagpapalobo.",
+      "_review": true
+    }
+  }
 }

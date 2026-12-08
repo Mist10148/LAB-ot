@@ -304,5 +304,28 @@
         }
       ]
     }
-  ]
+  ],
+  "demo": {
+    "$comment": "Two-minute demo (P8-213): predict, then sort a paper clip, foil, a tested coin and a plastic spoon with the magnet. Test the coin before going on stage.",
+    "modes": [
+      "improvised",
+      "full_kit"
+    ],
+    "steps": [
+      "predict-all",
+      "do-sort",
+      "explain-all"
+    ],
+    "predictions": [
+      "pred-metals"
+    ],
+    "reflections": [
+      "refl-properties"
+    ],
+    "say": {
+      "en": "Not every metal is magnetic. The magnet pulls iron and steel, like the clip, but not aluminium foil.",
+      "fil": "Hindi lahat ng metal ay magnetic. Hinihila ng magnet ang bakal at asero, gaya ng clip, pero hindi ang aluminum foil.",
+      "_review": true
+    }
+  }
 }

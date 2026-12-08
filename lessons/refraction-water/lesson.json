@@ -292,5 +292,29 @@
         }
       ]
     }
-  ]
+  ],
+  "demo": {
+    "$comment": "Two-minute demo (P8-213): predict the coin, make it appear, see the pencil break, then one reflection. Set the coin in the mug and fill a pitcher of water before going on stage.",
+    "modes": [
+      "improvised",
+      "full_kit"
+    ],
+    "steps": [
+      "predict-all",
+      "do-pencil",
+      "do-coin",
+      "explain-all"
+    ],
+    "predictions": [
+      "pred-coin"
+    ],
+    "reflections": [
+      "refl-refraction"
+    ],
+    "say": {
+      "en": "The coin never moved. The light coming from it bends at the water's surface, so now it reaches our eyes.",
+      "fil": "Hindi gumalaw ang barya. Bumabaluktot ang liwanag mula rito sa ibabaw ng tubig, kaya umaabot na ito sa ating mga mata.",
+      "_review": true
+    }
+  }
 }

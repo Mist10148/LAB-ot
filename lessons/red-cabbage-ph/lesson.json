@@ -487,5 +487,70 @@
         }
       ]
     }
-  ]
+  ],
+  "demo": {
+    "$comment": "Two-minute demo (P8-213): the five cups start with purple cabbage extract; vinegar turns one pink and baking-soda water turns another blue.",
+    "modes": [
+      "virtual"
+    ],
+    "steps": [
+      "predict-all",
+      "do-b",
+      "do-d",
+      "explain-all"
+    ],
+    "predictions": [
+      "pred-B"
+    ],
+    "reflections": [
+      "refl-acids"
+    ],
+    "benchStart": {
+      "cupA": {
+        "contents": {
+          "cabbage_extract": 45
+        },
+        "state": "purple",
+        "reaction": "extract",
+        "pours": 1
+      },
+      "cupB": {
+        "contents": {
+          "cabbage_extract": 45
+        },
+        "state": "purple",
+        "reaction": "extract",
+        "pours": 1
+      },
+      "cupC": {
+        "contents": {
+          "cabbage_extract": 45
+        },
+        "state": "purple",
+        "reaction": "extract",
+        "pours": 1
+      },
+      "cupD": {
+        "contents": {
+          "cabbage_extract": 45
+        },
+        "state": "purple",
+        "reaction": "extract",
+        "pours": 1
+      },
+      "cupE": {
+        "contents": {
+          "cabbage_extract": 45
+        },
+        "state": "purple",
+        "reaction": "extract",
+        "pours": 1
+      }
+    },
+    "say": {
+      "en": "One purple extract, and it tells acids from bases: pink means acid, blue or green means base.",
+      "fil": "Iisang kulay-ubeng katas, at nasasabi nito kung asido o base: rosas ang asido, asul o berde ang base.",
+      "_review": true
+    }
+  }
 }

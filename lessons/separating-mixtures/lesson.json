@@ -358,5 +358,40 @@
         }
       ]
     }
-  ]
+  ],
+  "demo": {
+    "$comment": "Two-minute demo (P8-213): Cup A starts already mixed (water, sand and salt; the salt dissolved, the sand sank), so the demo shows only the filtering and the drying.",
+    "modes": [
+      "virtual"
+    ],
+    "steps": [
+      "predict-all",
+      "do-filter",
+      "do-evaporate",
+      "explain-all"
+    ],
+    "predictions": [
+      "pred-salt"
+    ],
+    "reflections": [
+      "refl-methods"
+    ],
+    "benchStart": {
+      "cupA": {
+        "contents": {
+          "water": 120,
+          "sand": 5,
+          "salt": 5
+        },
+        "state": "salt_water",
+        "reaction": "salt-dissolves-sand-sinks",
+        "pours": 3
+      }
+    },
+    "say": {
+      "en": "The cloth catches the sand, but the salt goes straight through: it is dissolved. Only drying the water gets it back.",
+      "fil": "Nasasala ng tela ang buhangin, pero lumulusot ang asin dahil natunaw ito. Sa pagpapatuyo lang ng tubig ito bumabalik.",
+      "_review": true
+    }
+  }
 }
