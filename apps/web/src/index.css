@@ -8,6 +8,15 @@
    iPad in landscape (also wide) keeps the touch bottom bar. */
 @custom-variant desk (@media (min-width: 1280px) and (pointer: fine));
 
+/* The Stop card's yellow-and-ink hazard band (F2 Stop card, kept in Direction E). */
+@utility hazard-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--color-sun-300) 0 10px,
+    #1b1b2f 10px 20px
+  );
+}
+
 /*
  * LAB-ot design tokens: "Field Kit" (F2).
  * Brand: action blue (white text 5.5:1 on 600). Sun: Scan, rewards and talk (ink text).
@@ -61,7 +70,8 @@
   --font-sans:
     'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui,
     -apple-system, Roboto, sans-serif;
-  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+  --font-display:
+    'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, Consolas, monospace;
   --radius-xl: 1rem;
   --radius-2xl: 1.25rem;
