@@ -25,6 +25,7 @@ import type { BenchBackend, Detail } from '@/lib/graphics'
 import { isTap } from '@/lib/gestures'
 import { usePrefersReducedMotion } from '@/lib/motion'
 import { useSettings } from '@/lib/settings'
+import { resolveSurface } from '@/features/bench/surface'
 import { cn } from '@/lib/utils'
 import { BenchControls } from './BenchControls'
 import { benchBodies, useBenchPhysics } from './bench-physics'
@@ -113,6 +114,13 @@ export function Bench2D({
   const bench = shared ?? own
   const reduced = usePrefersReducedMotion()
   const animations = useSettings((s) => s.graphics.animations)
+  // The 2D bench never has a camera: No tray is a plain table top (P8-172).
+  const surface = resolveSurface({
+    tray: useSettings((s) => s.benchTray),
+    anchored: false,
+    inXR: false,
+    cameraOverlay: false,
+  })
   const still = reduced || !animations
   const svgRef = useRef<SVGSVGElement>(null)
   const direct = interaction === 'direct' && bench.canPour
@@ -346,34 +354,55 @@ export function Bench2D({
               <feGaussianBlur stdDeviation="3" />
             </filter>
           </defs>
-          {/* The tray: a soft shadow, the top face and its rounded front edge. */}
-          <rect
-            x={trayL.x + 4}
-            y={trayL.y + 4}
-            width={trayR.x - trayL.x}
-            height={trayR.y - trayL.y + 6}
-            rx="10"
-            fill="#3b2a1f"
-            opacity="0.16"
-            filter="url(#bench-tray-soft)"
-          />
-          <rect
-            x={trayL.x}
-            y={trayL.y}
-            width={trayR.x - trayL.x}
-            height={trayR.y - trayL.y}
-            rx="10"
-            fill="url(#bench-tray)"
-            stroke="currentColor"
-            strokeOpacity="0.25"
-            strokeWidth="1.2"
-          />
-          <path
-            d={`M ${trayL.x + 10} ${trayR.y + 0.5} L ${trayR.x - 10} ${trayR.y + 0.5}`}
-            stroke="#d9cbbb"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
+          {surface === 'table' ? (
+            // No tray (P8-172): a plain table top from edge to edge.
+            <g data-testid="bench-table-2d">
+              <rect
+                x={0}
+                y={trayL.y}
+                width={VIEW_W}
+                height={VIEW_H - trayL.y}
+                className="fill-[#e8d9c6] dark:fill-[#6b5a4c]"
+              />
+              <path
+                d={`M 0 ${trayL.y} L ${VIEW_W} ${trayL.y}`}
+                stroke="currentColor"
+                strokeOpacity="0.25"
+                strokeWidth="1.2"
+              />
+            </g>
+          ) : (
+            // The tray: a soft shadow, the top face and its rounded front edge.
+            <g data-testid="bench-tray-2d">
+              <rect
+                x={trayL.x + 4}
+                y={trayL.y + 4}
+                width={trayR.x - trayL.x}
+                height={trayR.y - trayL.y + 6}
+                rx="10"
+                fill="#3b2a1f"
+                opacity="0.16"
+                filter="url(#bench-tray-soft)"
+              />
+              <rect
+                x={trayL.x}
+                y={trayL.y}
+                width={trayR.x - trayL.x}
+                height={trayR.y - trayL.y}
+                rx="10"
+                fill="url(#bench-tray)"
+                stroke="currentColor"
+                strokeOpacity="0.25"
+                strokeWidth="1.2"
+              />
+              <path
+                d={`M ${trayL.x + 10} ${trayR.y + 0.5} L ${trayR.x - 10} ${trayR.y + 0.5}`}
+                stroke="#d9cbbb"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
+            </g>
+          )}
 
           {/* Back row: vessels (pour targets). */}
           {vessels.map((v) => {

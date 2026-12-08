@@ -6,6 +6,7 @@ import { pourZone } from '@/features/bench/interaction'
 import { CATALOG } from '@/features/bench/catalog'
 import { Bench2D, frame2D, toView2D } from './Bench2D'
 import { sources, vessel } from './fixtures.test-utils'
+import { useSettings } from '@/lib/settings'
 
 const vessels = [vessel('A', 'A', 'pink_red'), vessel('B', 'B')]
 
@@ -89,6 +90,44 @@ describe('Bench2D (P8-14, P8-37)', () => {
     expect(onPour).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: 'Stand Cup A up' }))
     expect(onStandUp).toHaveBeenCalledTimes(2)
+  })
+
+  describe('tray choice (P8-172)', () => {
+    afterEach(() => useSettings.getState().update({ benchTray: 'auto' }))
+
+    it('Auto and Virtual tray draw the tray', () => {
+      for (const benchTray of ['auto', 'virtual'] as const) {
+        useSettings.getState().update({ benchTray })
+        const { unmount } = render(
+          <Bench2D vessels={vessels} sources={sources} onPour={vi.fn()} stepId="s1" />,
+        )
+        expect(screen.getByTestId('bench-tray-2d')).toBeInTheDocument()
+        expect(screen.queryByTestId('bench-table-2d')).toBeNull()
+        unmount()
+      }
+    })
+
+    it('No tray draws a plain table top, and a cup still tips, spills and stands up', () => {
+      useSettings.getState().update({ benchTray: 'none' })
+      const onStandUp = vi.fn()
+      const tipped = vessel('A', 'A', null, {
+        tipped: { dir: { x: 1, z: 0 }, spilledMl: 50, spill: null },
+      })
+      render(
+        <Bench2D
+          vessels={[tipped, vessel('B')]}
+          sources={sources}
+          onPour={vi.fn()}
+          onStandUp={onStandUp}
+          stepId="s1"
+        />,
+      )
+      expect(screen.getByTestId('bench-table-2d')).toBeInTheDocument()
+      expect(screen.queryByTestId('bench-tray-2d')).toBeNull()
+      expect(screen.getByTestId('cup-A')).toHaveAttribute('data-tipped', 'true')
+      fireEvent.click(screen.getByRole('button', { name: 'Stand Cup A up' }))
+      expect(onStandUp).toHaveBeenCalledWith('A')
+    })
   })
 
   it('starts the colour fade after the reaction delay, as the 3D bench does (B-125)', () => {
