@@ -84,11 +84,15 @@ Also built: **simple electric circuits** with real cells and foil (Improvised) o
 | **Limited Kit Challenge** | **Mission path** | **Teacher dashboard** |
 | <img src="docs/img/kit-challenge.png" width="220" alt="Weekly Limited Kit Challenge with its household kit"> | <img src="docs/img/missions.png" width="220" alt="Branching mission path of lessons"> | <img src="docs/img/teacher.png" width="220" alt="Teacher dashboard with demo group scores"> |
 
+| iPad (landscape) | Laptop |
+|:---:|:---:|
+| <img src="docs/img/home-tablet.png" width="360" alt="Home on an iPad in landscape: the question card, quests and the bottom bar with the yellow Scan button in the middle"> | <img src="docs/img/home-laptop.png" width="400" alt="Home on a laptop: the top bar with every page and the yellow Scan button in the middle"> |
+
 <img src="docs/images/demo-virtual-bench.gif" width="560" alt="Demo: on the 3D virtual bench, red cabbage extract is poured into five cups, then calamansi, baking soda and soap turn them pink-red, blue and blue-green">
 
 <img src="docs/images/bench/lesson-3d-desktop.png" width="540" alt="The 3D virtual bench: five clear cups of red cabbage indicator turned pink-red, purple, blue and blue-green, each labelled with its colour's name">
 
-Captured from the production build at phone size with `node apps/web/scripts/screenshots.mjs`.
+Captured from the production build (phone, iPad in landscape and a 1440 px laptop) with `node apps/web/scripts/screenshots.mjs`.
 
 ## How it works
 
