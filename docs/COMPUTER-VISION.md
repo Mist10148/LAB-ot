@@ -181,6 +181,19 @@ An answer pins the item's label; in a lesson it is logged like a manual confirma
 
 **Corrections are counted on the phone (P8-136).** Every "that's not right", − / +, remove and answered question adds a row to a local table: the label, the kind and when, never an image. Settings → Scan corrections shows what the camera got wrong most, with a CSV, so the team knows what to photograph first.
 
+### 4.4a What the scan can and cannot see (P8-208 to P8-210)
+
+A lesson material counts as scannable only when one of its classes is a label of a shipped model (`features/detection/shippedLabels.ts`, read from the two `public/models/*.labels.json` files). Classes named in `materials.json` for future models do not count.
+
+| Tier | Materials | How the kit check handles them |
+|---|---|---|
+| a | cups, glasses, bowls, bottles, spoons, funnels, an orange for calamansi, a phone used as the light | Detected by an existing COCO or lab class |
+| b | liquids and powders (water, vinegar, rice water, iodine, salt, sand, baking soda…) | "What's in it?" after a container (`containedIn`) is confirmed; logged as a group answer (`source: manual`, `confirmedBy: group`), never as a detection. Naming a supervised material shows its adult note |
+| c | coin, pencil, paper clip, magnet, flashlight | Not in any shipped model. Training data and a candidate are a follow-up; until then they are hand ticks |
+| hand | cloth, cabbage, balloon, reference card, and every tier-c item | A "Tick it by hand" row, never shown as missing |
+
+The per-lesson table is in [the demo-lessons plan](plans/demo-lessons-polish.md#per-lesson-coverage).
+
 ### 4.5 Size from the mat or the size card
 
 With the printed A4 mat (IDs 4–7) or the new size card (one 40 mm marker, ID 8, from /print) in view:

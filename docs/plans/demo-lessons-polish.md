@@ -178,5 +178,11 @@ Refraction, starch-iodine, baking soda, magnets: steps match what a student does
 
 ## Still open
 
+- **P8-211** recorded detection fixtures: not built. The kit-check routes are covered by unit tests (`scanRoute.test.ts`, `KitCheck.test.tsx`, `ContentsChips.test.tsx`) and the demo paths skip the kit check.
+- **P8-216 / P8-217** polish: the content fixes above are in; a lesson-level physics parity test (Quirky, Realistic, physics off) is not written.
+- **P8-219 to P8-221** (✂): cut for Dec 10. Coin, pencil, paper clip, magnet and flashlight stay hand ticks.
+- Red cabbage in Virtual: extract can still only be poured on prep-extract (changing it means updating `lessonBenches.test.ts`). Separating mixtures has no dish material (adding one changes the bowl substitute in `substitutes.test.ts`).
+- **P8-228** measured on the Dec 9 build: start-up JS about 360 KB gzipped (React 98, lesson content 64, auth with supabase-js 58, app shell 52, Dexie 31). Every 3D, physics and Teacher chunk is already lazy. Loading supabase-js only when needed is the next win; it touches auth and sync, so it waits until after the demo.
+
 - Real-phone checks of every demo path, the printed mat at 100% A4 under stage lighting, and offline after one preparation.
 - Classroom photos and a GPU run for the new classes.
