@@ -33,10 +33,8 @@ export function SafetyNotes({
           <div
             key={id}
             className={cn(
-              'flex items-center gap-3 rounded-2xl border-2 p-3',
-              done
-                ? 'border-green-200 bg-green-50 dark:bg-green-950/40'
-                : 'border-amber-300 bg-amber-50 dark:bg-amber-950/40',
+              'flex flex-wrap items-center gap-3 rounded-2xl border-[2.5px] border-edge p-3 text-ink',
+              done ? 'bg-tint-mint' : 'bg-sun-100 dark:bg-sun-950/50',
             )}
           >
             {done ? (
@@ -44,7 +42,7 @@ export function SafetyNotes({
             ) : (
               <ShieldAlert className="size-7 shrink-0 text-warn" aria-hidden />
             )}
-            <p className="flex-1 font-semibold">
+            <p className="min-w-0 flex-1 basis-48 font-semibold">
               <span aria-hidden>{note.icon} </span>
               {tr(note.text, locale)}
             </p>
