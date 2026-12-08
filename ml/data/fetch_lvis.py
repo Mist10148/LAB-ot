@@ -11,11 +11,13 @@ rules as fetch_coco.py apply:
 - only train2017 images (val2017 is the scan evaluation's Improvised set).
 Each image is saved at most 640 px on its longer side.
 
-  python ml/data/fetch_lvis.py [--per-class 500] [--holdout 8] [--workers 16]
+  python ml/data/fetch_lvis.py [--per-class 500] [--holdout 8] [--skip coin] [--workers 16]
 Downloads lvis_v1_train.json.zip (350 MB) once into ml/datasets/downloads/lvis/ and reads
 COCO's instances_train2017.json from the annotations zip fetch_coco.py already keeps.
 Writes ml/datasets/parts/lvis/{train,val}/{images,labels}/ and source.csv (one in ten to val);
---holdout N images per class go to ml/datasets/scan-eval/tierc-holdout/ instead.
+--holdout N images per class (at most a quarter of the class) go to ml/datasets/scan-eval/tierc-holdout/ instead.
+--skip drops every image holding one of those classes (another source already fills its
+cap; dropping only the boxes would leave unboxed coins that teach "not a coin").
 LVIS is federated: an image may hold a coin no one boxed. Such misses teach the model a
 little "not a coin"; the per-class counts in the report are what was boxed.
 """
@@ -71,6 +73,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--per-class", type=int, default=500, help="images per class, hold-out included")
     ap.add_argument("--holdout", type=int, default=0)
+    ap.add_argument("--skip", default="", help="comma list of our classes whose images are left out whole")
     ap.add_argument("--workers", type=int, default=16)
     args = ap.parse_args()
     ours = classes()
@@ -91,7 +94,8 @@ def main() -> None:
     taken: dict[int, int] = defaultdict(int)
     held_n: dict[int, int] = defaultdict(int)
     chosen, hold = {}, set()
-    dropped = {"licence": 0, "people": 0, "not train2017": 0}
+    dropped = {"licence": 0, "people": 0, "not train2017": 0, "a skipped class": 0}
+    skip = {ours.index(c) for c in args.skip.split(",") if c}
     for image_id, bs in sorted(boxes.items()):
         info = images[image_id]
         if "train2017" not in info["coco_url"]:
@@ -104,12 +108,20 @@ def main() -> None:
             dropped["licence"] += 1
             continue
         cs = {c for c, _ in bs}
+        if cs & skip:
+            dropped["a skipped class"] += 1
+            continue
         if not any(taken[c] < args.per_class for c in cs):
             continue
         for c in cs:
             taken[c] += 1
         chosen[image_id] = bs
-        if args.holdout and any(held_n[c] < args.holdout for c in cs):
+    # Hold-out: up to --holdout images per class, never more than a quarter of that class's
+    # images, so a thin class keeps most of its pictures for training.
+    room = {c: min(args.holdout, n // 4) for c, n in taken.items()}
+    for image_id, bs in sorted(chosen.items()):
+        cs = {c for c, _ in bs}
+        if all(held_n[c] < room[c] for c in cs):
             hold.add(image_id)
             for c in cs:
                 held_n[c] += 1
