@@ -85,14 +85,13 @@ function ScanButton({ className }: { className?: string }) {
     <NavLink
       to={FINDER.to}
       aria-label={t(`nav.${FINDER.key}`)}
-      className={({ isActive }) =>
-        cn(
-          'grid size-[76px] shrink-0 place-items-center rounded-[22px] border-[3px] border-edge bg-sun-300 text-[#1b1b2f] shadow-drop',
-          'transition-[translate,box-shadow] duration-[120ms] active:translate-x-[3px] active:translate-y-[3px] active:shadow-drop-press',
-          isActive && 'outline-[3px] outline-offset-[3px] outline-accent-ink',
-          className,
-        )
-      }
+      // No "current page" ring: the raised yellow square already stands out, and NavLink's
+      // aria-current still tells screen readers it is the page they are on.
+      className={cn(
+        'grid size-[76px] shrink-0 place-items-center rounded-[22px] border-[3px] border-edge bg-sun-300 text-[#1b1b2f] shadow-drop',
+        'transition-[translate,box-shadow] duration-[120ms] active:translate-x-[3px] active:translate-y-[3px] active:shadow-drop-press',
+        className,
+      )}
     >
       <ScanLine className="size-8" strokeWidth={2.4} aria-hidden />
     </NavLink>
