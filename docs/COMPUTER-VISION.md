@@ -189,7 +189,7 @@ A lesson material counts as scannable only when one of its classes is a label of
 |---|---|---|
 | a | cups, glasses, bowls, bottles, spoons, funnels, an orange for calamansi, a phone used as the light | Detected by an existing COCO or lab class |
 | b | liquids and powders (water, vinegar, rice water, iodine, salt, sand, baking soda…) | "What's in it?" after a container (`containedIn`) is confirmed; logged as a group answer (`source: manual`, `confirmedBy: group`), never as a detection. Naming a supervised material shows its adult note |
-| c | coin, pencil, paper clip, magnet, flashlight | Not in any shipped model. Training data and a candidate are a follow-up; until then they are hand ticks |
+| c | coin, pencil, paper clip, magnet, flashlight | Not in any shipped model. A Dec 9 CPU candidate (v2, coin and flashlight from Open Images) found most held-out coins and flashlights but lost Full Kit recall, so it was not shipped ([results](plans/demo-lessons-polish.md#still-open)); they stay hand ticks |
 | hand | cloth, cabbage, balloon, reference card, and every tier-c item | A "Tick it by hand" row, never shown as missing |
 
 The per-lesson table is in [the demo-lessons plan](plans/demo-lessons-polish.md#per-lesson-coverage).
