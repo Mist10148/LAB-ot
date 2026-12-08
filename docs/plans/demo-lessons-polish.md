@@ -135,7 +135,15 @@ Today the app runs `sinag-detector-v0-coco-320` (COCO's 80 classes) and `sinag-d
 
 | Class | Source | Licence | Images | Boxes |
 |---|---|---|---|---|
-| (filled in by P8-219) | | | | |
+| coin | Open Images V7 train (`fetch_openimages.py --only coin,flashlight --train`) | Annotations CC BY 4.0; images CC BY 2.0, credited per image in `source.csv` | 492 (+8 held out) | 1,010 |
+| flashlight | Open Images V7 train (same run) | Same | 65 (+8 held out) | 96 |
+| pencil | None used: Open Images has only "Pencil case"; LVIS v1 (`fetch_lvis.py`) found 16 images | | 0 | 0 |
+| paper clip | None used: no Open Images class; LVIS "clip" (which also covers binder and bag clips) found 5 | | 0 | 0 |
+| magnet | None used: no Open Images class; LVIS found 27 | | 0 | 0 |
+
+LVIS also found 2 flashlight images. Its counts are too thin to train on, and reading its 1.2 GB annotation file needs more memory than this machine has, so the LVIS part was not merged.
+
+191 candidate images were dropped for showing people. The merged set (`ml/datasets/sinag-v2`, never committed) has coin in 510 training and 88 validation images and flashlight in 80 and 3 (phone-like copies included), next to every v1 class.
 
 ## 3. Demo path (P8-212 to P8-215)
 
@@ -178,11 +186,12 @@ Refraction, starch-iodine, baking soda, magnets: steps match what a student does
 
 ## Still open
 
-- **P8-211** recorded detection fixtures: not built. The kit-check routes are covered by unit tests (`scanRoute.test.ts`, `KitCheck.test.tsx`, `ContentsChips.test.tsx`) and the demo paths skip the kit check.
-- **P8-216 / P8-217** polish: the content fixes above are in; a lesson-level physics parity test (Quirky, Realistic, physics off) is not written.
-- **P8-219 to P8-221** (✂): cut for Dec 10. Coin, pencil, paper clip, magnet and flashlight stay hand ticks.
-- Red cabbage in Virtual: extract can still only be poured on prep-extract (changing it means updating `lessonBenches.test.ts`). Separating mixtures has no dish material (adding one changes the bowl substitute in `substitutes.test.ts`).
-- **P8-228** measured on the Dec 9 build: start-up JS about 360 KB gzipped (React 98, lesson content 64, auth with supabase-js 58, app shell 52, Dexie 31). Every 3D, physics and Teacher chunk is already lazy. Loading supabase-js only when needed is the next win; it touches auth and sync, so it waits until after the demo.
+- **P8-211** done: `e2e/scan-fixtures.e2e.ts` runs the kit check for refraction, starch, balloon and magnet in Improvised with recorded boxes (`e2e/fixtures/detections/`) through a test-only stand-in for the detector worker (`fixtureWorker.ts`, only in builds with `VITE_E2E_DETECTIONS=true`; `check:flags` fails if the default build carries it).
+- **P8-216** done at the rules level: `e2e/demo.e2e.ts` runs each Virtual demo path in Quirky (the same `simple` backend physics-off uses), Realistic and Buttons, and the vessel states after every step must match. The mat under stage light and the camera-blocked recovery still need a real phone.
+- **P8-217** done: `features/rules/handOnly.test.ts` walks every Improvised lesson with hand ticks and no camera, and every step passes; no Improvised check reads a colour. Iodine's stain note now says to use a tray.
+- Red cabbage in Virtual: extract is still offered only on prep-extract, on purpose. Offering it on every colour step would make it the first (default) source there, so a stage demo would pour extract unless someone re-picks the bottle, and reordering the sources would move the bench layout. The demo starts with every cup filled. Separating mixtures now has a dish (saucer or small plate, ticked by hand, bowl as its substitute).
+- **P8-219** data: coin and flashlight from Open Images (report above). Pencil, paper clip and magnet have no data yet: LVIS needs a machine with more memory, or classroom photos. **P8-220**: a 15-epoch CPU run (`ml/runs/v2`) on the merged set; result and decision below once it finishes. **P8-221** coin circle check: cut. A coin class in the detector covers the same need, and the spike was never run, so there is no false-positive rate to report.
+- **P8-228** done: supabase-js now loads on first use (`loadSupabase()` in `lib/backend.ts`). Start-up JS went from 350.3 to 295.4 KB gzipped (−54.9 KB), with or without a project configured. Auth, sync and class logic are unchanged, and the learner-account, solo-AI and Teacher e2e pass on the fake-Supabase build.
 
 - Real-phone checks of every demo path, the printed mat at 100% A4 under stage lighting, and offline after one preparation.
 - Classroom photos and a GPU run for the new classes.
