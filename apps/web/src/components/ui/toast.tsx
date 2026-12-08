@@ -78,6 +78,7 @@ export function Toaster() {
     <div
       role="status"
       aria-live="polite"
+      data-testid="toaster"
       className="no-print pointer-events-none fixed inset-x-3 bottom-24 z-40 mx-auto max-w-md md:bottom-6"
     >
       {toasts.length > 0 && (

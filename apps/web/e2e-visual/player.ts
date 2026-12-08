@@ -12,6 +12,8 @@ export async function toBenchStep(page: Page, settings: Record<string, unknown> 
     localStorage.setItem('sinag-adult-check', JSON.stringify({ 'red-cabbage-ph': 'yes' }))
   }, settings)
   await page.goto('/lessons/red-cabbage-ph')
+  // The "New in your Lab Book" note comes and goes on a timer, so keep it out of the pixels.
+  await page.addStyleTag({ content: '[data-testid="toaster"] { visibility: hidden }' })
   await page.getByRole('radio', { name: /Virtual/ }).click()
   await page.getByRole('button', { name: 'Start' }).click()
   await expect(page).toHaveURL(/\/play\//)
