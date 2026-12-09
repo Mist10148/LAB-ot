@@ -66,3 +66,64 @@ test('lifting Cup A, putting it down, then tipping it over Cup B decants it', as
       .first(),
   ).toBeVisible()
 })
+
+test('3D: tipping Cup A over Cup B decants it, Escape puts it down (P8-261)', async ({ page }) => {
+  test.setTimeout(240_000)
+  await page.addInitScript(() => {
+    const raw = localStorage.getItem('sinag-settings')
+    const saved = raw ? JSON.parse(raw) : { state: {}, version: 2 }
+    saved.state = { ...saved.state, demoList: true, benchView: '3d' }
+    localStorage.setItem('sinag-settings', JSON.stringify(saved))
+  })
+  await open(page, '/demo')
+  await page
+    .locator('[data-demo-lesson="separating-mixtures"]')
+    .getByRole('button', { name: 'Start in Virtual' })
+    .click()
+  await expect(page.getByText('Step 1 of 4')).toBeVisible({ timeout: 60000 })
+  for (const t of await page
+    .locator('main')
+    .locator('button[aria-pressed="false"]:not([data-bench-view] *)')
+    .elementHandles())
+    if (await t.isVisible()) await t.click()
+  await ack(page)
+  await page.getByRole('button', { name: /^Next/ }).click()
+  await ack(page)
+  await page.getByRole('radio', { name: /Use the on-screen bench/ }).click()
+  await expect(page.locator('[data-testid="bench-3d"] canvas')).toBeVisible({ timeout: 30_000 })
+  await page.getByTestId('bench-3d').scrollIntoViewIfNeeded()
+  await page.waitForFunction(() => !!(window as unknown as { __bench3d?: unknown }).__bench3d)
+  const at = (id: string) =>
+    page.evaluate(
+      (i) =>
+        (
+          window as unknown as {
+            __bench3d: { screen: (id: string, l: number) => { x: number; y: number } | null }
+          }
+        ).__bench3d.screen(i, 0),
+      id,
+    )
+  const a = (await at('cupA'))!
+  const b = (await at('cupB'))!
+  // Lift, then Escape: nothing pours.
+  await page.mouse.move(a.x, a.y)
+  await page.mouse.down()
+  await page.mouse.move(a.x + 30, a.y - 30, { steps: 4 })
+  await page.keyboard.press('Escape')
+  await page.mouse.up()
+  await expect(page.locator('main').getByText(/Cup B: .*\d+ mL/)).toHaveCount(0)
+  // Carry over Cup B, hold, pull down to tip, and it pours.
+  await page.mouse.move(a.x, a.y)
+  await page.mouse.down()
+  await page.mouse.move(b.x, b.y - 30, { steps: 4 })
+  await page.waitForTimeout(450)
+  await page.mouse.move(b.x, b.y + 70, { steps: 4 })
+  await page.waitForTimeout(1500)
+  await page.mouse.up()
+  await expect(
+    page
+      .locator('main')
+      .getByText(/Cup B: .*\d+ mL/)
+      .first(),
+  ).toBeVisible()
+})
