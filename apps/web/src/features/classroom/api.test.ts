@@ -10,6 +10,20 @@ import {
 } from './api'
 
 describe('row mappers', () => {
+  it('maps a class row with its settings (P8-323)', () => {
+    expect(
+      classFromRow({
+        id: 'c',
+        name: 'x',
+        join_code: 'A',
+        ai_enabled: false,
+        default_hint_level: 'strict',
+      }),
+    ).toMatchObject({ aiEnabled: false, defaultHintLevel: 'strict' })
+    expect(
+      classFromRow({ id: 'c', name: 'x', join_code: 'A', default_hint_level: 'odd' }),
+    ).toMatchObject({ defaultHintLevel: 'balanced' })
+  })
   it('maps a class row', () => {
     expect(
       classFromRow({
@@ -25,6 +39,9 @@ describe('row mappers', () => {
       gradeLevel: 7,
       joinCode: 'K7P2QX',
       joinOpen: true,
+      // A server without the class_settings migration (P8-323) reads as on and balanced.
+      aiEnabled: true,
+      defaultHintLevel: 'balanced',
     })
   })
 

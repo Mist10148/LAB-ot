@@ -90,11 +90,21 @@ Deno.serve(async (req) => {
     const user = userData.user
     if (!user) return json(401, { error: 'unauthorized' })
     const [{ data: group }, { data: teacher }] = await Promise.all([
-      admin.from('groups').select('id').eq('id', user.id).maybeSingle(),
+      admin.from('groups').select('id, class_id').eq('id', user.id).maybeSingle(),
       admin.from('teachers').select('id').eq('id', user.id).maybeSingle(),
     ])
     const caller = classifyCaller({ isGroup: !!group, isTeacher: !!teacher }, SOLO)
     if (!caller) return json(403, { error: 'join a class first' })
+    // The teacher turned the AI off for this class (P8-323): the app says so, with no Retry.
+    // Before the class_settings migration the column is missing: the AI stays on.
+    if (group?.class_id) {
+      const { data: cls, error: clsErr } = await admin
+        .from('classes')
+        .select('ai_enabled')
+        .eq('id', group.class_id)
+        .maybeSingle()
+      if (!clsErr && cls?.ai_enabled === false) return json(403, { error: 'ai_off' })
+    }
     // Solo calls are counted per network too; without a salt the hash can't be made
     // safely, so solo mode fails closed rather than storing addresses or skipping the cap.
     let ipHash: string | null = null

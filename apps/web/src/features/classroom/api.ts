@@ -15,6 +15,9 @@ export interface ClassRow {
   gradeLevel: number | null
   joinCode: string
   joinOpen: boolean
+  /** Class settings (P8-323); a server without the migration reads as on and balanced. */
+  aiEnabled: boolean
+  defaultHintLevel: HintLevel
 }
 
 export type AiLanguage = 'en' | 'fil' | 'auto'
@@ -55,6 +58,11 @@ export function classFromRow(r: Row): ClassRow {
     gradeLevel: typeof r.grade_level === 'number' ? r.grade_level : null,
     joinCode: str(r.join_code),
     joinOpen: r.join_open !== false,
+    aiEnabled: r.ai_enabled !== false,
+    defaultHintLevel:
+      r.default_hint_level === 'strict' || r.default_hint_level === 'supportive'
+        ? r.default_hint_level
+        : 'balanced',
   }
 }
 
@@ -152,6 +160,20 @@ export async function setJoinOpen(classId: string, open: boolean): Promise<void>
   const supabase = await loadSupabase()
   if (!supabase) return
   const { error } = await supabase.from('classes').update({ join_open: open }).eq('id', classId)
+  if (error) throw error
+}
+
+/** The class's AI switch and default hint level (P8-323; the teacher-owns-class policy). */
+export async function setClassSettings(
+  classId: string,
+  patch: Partial<Pick<ClassRow, 'aiEnabled' | 'defaultHintLevel'>>,
+): Promise<void> {
+  const supabase = await loadSupabase()
+  if (!supabase) return
+  const row: Record<string, unknown> = {}
+  if (patch.aiEnabled !== undefined) row.ai_enabled = patch.aiEnabled
+  if (patch.defaultHintLevel !== undefined) row.default_hint_level = patch.defaultHintLevel
+  const { error } = await supabase.from('classes').update(row).eq('id', classId)
   if (error) throw error
 }
 
