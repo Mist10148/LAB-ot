@@ -1,0 +1,48 @@
+// Mistakes on the Virtual bench are named, can be fixed on the bench, and cannot be ticked
+// past (P8-245 to P8-247). Separate Sand, Salt, and Water, 2D bench so it runs anywhere.
+import { expect, test, type Page } from '@playwright/test'
+import { open } from './helpers'
+
+async function toMixStep(page: Page) {
+  await open(page, '/lessons/separating-mixtures')
+  await page.getByRole('radio', { name: /Virtual/ }).click()
+  await page.getByRole('button', { name: 'Start' }).click()
+  await expect(page.getByText('Step 1 of 8')).toBeVisible({ timeout: 30_000 })
+  const main = page.locator('main')
+  for (const t of await main
+    .locator('button[aria-pressed="false"]:not([data-bench-view] *)')
+    .elementHandles())
+    if (await t.isVisible()) await t.click()
+  await page.getByRole('button', { name: 'Check my step' }).click()
+  await page.getByRole('button', { name: /^Next/ }).click()
+  await expect(page.getByText('Step 2 of 8')).toBeVisible()
+}
+
+test('too much water is named, blocks the step, and starting again fixes it', async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.addInitScript(() => {
+    const raw = localStorage.getItem('sinag-settings')
+    const saved = raw ? JSON.parse(raw) : { state: {}, version: 2 }
+    saved.state = { ...saved.state, benchView: '2d' }
+    localStorage.setItem('sinag-settings', JSON.stringify(saved))
+  })
+  await toMixStep(page)
+  const main = page.locator('main')
+  const pourWater = main.getByRole('button', { name: /^Pour into Cup A/ })
+  await pourWater.click()
+  await expect(page.getByTestId('bench-coach')).toBeEmpty()
+  await pourWater.click()
+  await expect(page.getByText(/Cup A has too much water/)).toBeVisible()
+  // A ticked box cannot carry the step over the mistake.
+  for (const t of await main
+    .locator('button[aria-pressed="false"]:not([data-bench-view] *)')
+    .elementHandles())
+    if (await t.isVisible()) await t.click()
+  await page.getByRole('button', { name: 'Check my step' }).click()
+  await expect(page.getByRole('button', { name: /^Next/ })).toHaveCount(0)
+  // Starting the step again puts the bench back.
+  await page.getByTestId('coach-restart').click()
+  await expect(page.getByText(/too much water/)).toHaveCount(0)
+  await pourWater.click()
+  await expect(page.getByTestId('bench-coach')).toBeEmpty()
+})

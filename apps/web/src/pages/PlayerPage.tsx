@@ -21,6 +21,8 @@ import { useDetector } from '@/features/detection/useDetector'
 import { buildInventory } from '@/features/finder/inventory'
 import { CheckFeedback } from '@/features/lesson/components/CheckFeedback'
 import { ColorGuideOverlay } from '@/features/lesson/components/ColorGuide'
+import { BenchCoach } from '@/features/lesson/components/BenchCoach'
+import { benchProblems } from '@/features/lesson/benchCoach'
 import { ContentsChips } from '@/features/lesson/components/ContentsChips'
 import { KitCheck } from '@/features/lesson/components/KitCheck'
 import { MaterialsPanel } from '@/features/lesson/components/MaterialsPanel'
@@ -52,6 +54,7 @@ import { Bench } from '@/features/virtual/Bench'
 import { SharedLab } from '@/features/shared-ar/SharedLab'
 import { useSharedRoom } from '@/features/shared-ar/useSharedRoom'
 import { benchVessels, capacityOf, knockOver } from '@/features/virtual/benchModel'
+import { useSpills } from '@/features/virtual/bench-shared'
 import type {
   BenchEvent,
   BenchSource,
@@ -165,6 +168,9 @@ export function PlayerPage() {
     hits: new Map(),
   })
   const benchRef = useRef<{ session: string; contents: BenchContents } | null>(null)
+  /** The bench as this step began, for "start this step again" (not saved). */
+  const stepStart = useRef<{ step: string; contents: BenchContents } | null>(null)
+  const spilled = useSpills((s) => s.spills > 0)
 
   // A teacher assignment overrides the device's AI hint level, voice and language (P6-05).
   const assignment = useClassroom((c) =>
@@ -468,6 +474,10 @@ export function PlayerPage() {
   const showBench = (!onPaper || paperPassed) && showsBench(mode, step, P.steps, hasBench)
   const replay = onPaper && paperPassed ? benchPlan(lesson, step.id, progress) : null
   const needsCheck = step.checks.length > 0
+  // The bench as this step began (or as it was when the page loaded on it): what "start this
+  // step again" goes back to. Set the first time the step renders; nothing is saved.
+  if (stepStart.current?.step !== step.id)
+    stepStart.current = { step: step.id, contents: benchNow() }
 
   async function onCheck() {
     if (busy) return
@@ -551,6 +561,21 @@ export function PlayerPage() {
     benchRef.current = { session: sessionId, contents: out.contents }
     actions.setBench(out.contents)
     reportColor(vesselId, out.contents[vesselId].state)
+  }
+
+  /**
+   * Start this step again (P8-247): the bench goes back to how the step began, the spills
+   * are wiped and the step's ticked boxes are cleared. Earlier steps keep their progress.
+   */
+  function onRestartStep() {
+    if (!step || stepStart.current?.step !== step.id) return
+    const contents = stepStart.current.contents
+    benchRef.current = { session: sessionId, contents }
+    actions.setBench(contents)
+    stepPours.current = { step: step.id, hits: new Map() }
+    useSpills.getState().wipe()
+    for (const c of step.checks) if (c.type === 'self_report') actions.setSelfReport(c.id, false)
+    setBenchEvent(null)
   }
 
   function onStandUp(vesselId: string) {
@@ -741,6 +766,20 @@ export function PlayerPage() {
             />
           )}
         </Suspense>
+      )}
+
+      {showBench && isVirtual && benchSetup && !circuitGoal && (
+        <BenchCoach
+          problems={benchProblems(step.checks, progress.bench ?? benchNow())}
+          spilled={spilled}
+          cupName={(id) => vessels.find((v) => v.id === id)?.label ?? id}
+          liquidName={(id) =>
+            (liquids.get(id) ? tr(liquids.get(id)!.name, locale) : id).toLocaleLowerCase(locale)
+          }
+          onStandUp={onStandUp}
+          onWipe={() => useSpills.getState().wipe()}
+          onRestart={onRestartStep}
+        />
       )}
     </div>
   )

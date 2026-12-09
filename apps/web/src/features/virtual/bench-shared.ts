@@ -6,6 +6,7 @@
  */
 import type { ColorGuide, SourceAction } from '@/content/types'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { create } from 'zustand'
 import type { TFunction } from 'i18next'
 import type { ItemId } from '@/features/bench/catalog'
 import type { PourVia } from '@/features/bench/interaction'
@@ -94,6 +95,25 @@ export interface TrayPuddle {
 export const MAX_PUDDLES = 6
 
 /**
+ * How many spills lie on the tray this step, so the lesson can say so and offer to wipe
+ * them (P8-245). The benches write it; nothing is saved. `wipe` bumps `wipeSeq`, which
+ * both benches watch to dry their tray.
+ */
+export const useSpills = create<{
+  spills: number
+  wipeSeq: number
+  add: () => void
+  wipe: () => void
+  reset: () => void
+}>((set) => ({
+  spills: 0,
+  wipeSeq: 0,
+  add: () => set((s) => ({ spills: s.spills + 1 })),
+  wipe: () => set((s) => ({ spills: 0, wipeSeq: s.wipeSeq + 1 })),
+  reset: () => set({ spills: 0 }),
+}))
+
+/**
  * The puddles on the tray for this step: `add` is the PourDrag's `onMiss`. The engine
  * says how much (`trayPuddle`); nothing is recorded. A new step starts with a dry tray.
  */
@@ -102,12 +122,19 @@ export function usePuddles(stepId: string | undefined, sources: readonly BenchSo
   const seq = useRef(0)
   const latest = useRef(sources)
   latest.current = sources
-  useEffect(() => setPuddles([]), [stepId])
+  const wipeSeq = useSpills((s) => s.wipeSeq)
+  useEffect(() => {
+    setPuddles([])
+    useSpills.getState().reset()
+  }, [stepId])
+  // "Wipe it up" (the coach's button) dries the tray.
+  useEffect(() => setPuddles([]), [wipeSeq])
   const add = useCallback((sourceId: string, ms: number, at: { x: number; z: number }) => {
     const src = latest.current.find((s) => s.id === sourceId)
     const p = src && trayPuddle(src, ms)
     if (!src || !p) return
     playSfx('splash')
+    useSpills.getState().add()
     const rgb = src.liquid?.rgb ?? [207, 232, 255]
     setPuddles((l) =>
       [...l, { key: ++seq.current, x: at.x, z: at.z, ml: p.ml, rgb }].slice(-MAX_PUDDLES),

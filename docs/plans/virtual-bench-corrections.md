@@ -55,9 +55,9 @@ Interaction logic is tested without rendering (`features/bench/interaction.ts`).
 | P8-242 | Drag a cup to pour | open |
 | P8-243 | Decant through the cloth, drawn | open |
 | P8-244 | Missing-animation audit | open |
-| P8-245 | Real-time messages | open |
-| P8-246 | Amount bands | open |
-| P8-247 | Mistakes block the step; wipe, stand up, restart | open |
+| P8-245 | Real-time messages (spill, tipped cup, too much) | done |
+| P8-246 | Amount bands (the bench check's min and max; the message reads them) | done |
+| P8-247 | Mistakes block the step; wipe, stand up, restart | done |
 | P8-248 | Shake and error sound | open |
 | P8-249 | Finish the audit (P8-237) | open |
 | P8-250 | Docs | open |
