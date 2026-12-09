@@ -91,5 +91,19 @@ export default defineConfig({
       reuseExistingServer: true,
       timeout: 120_000,
     },
+    {
+      // The Teacher area and welcome page (P8-325), flags on, against a fake project the test
+      // answers itself (e2e/fakeAccounts.ts), so nothing leaves the machine.
+      command: 'npx vite --port 5186 --strictPort --bypass-lock',
+      env: {
+        VITE_SUPABASE_URL: 'https://e2e-mock.supabase.co',
+        VITE_SUPABASE_ANON_KEY: 'e2e-mock-public-key',
+        VITE_FEATURE_WELCOME: 'true',
+        VITE_FEATURE_TEACHER_AREA: 'true',
+      },
+      url: 'http://localhost:5186',
+      reuseExistingServer: true,
+      timeout: 120_000,
+    },
   ],
 })
