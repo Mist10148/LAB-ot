@@ -61,6 +61,21 @@ The AI Lab Guide is a voice and chat tutor that **sees the student's actual setu
 - **Gemini Flash** is the default (fast, vision-capable, free tier for development).
 - **Claude Haiku** is the fast alternative, and **Claude Sonnet** is the escalation model for complex "why" questions.
 
+### 3.1a Setup checklist and what a student sees when a step is missing (B-222)
+
+A numeric secret that is blank falls back to its default (it used to become 0). Each setup gap has its own error code and its own message in the panel, and none of them offers Retry:
+
+| Missing | Server answer | Student sees |
+|---|---|---|
+| The function is not deployed (`supabase functions deploy ai-teacher`) | Gateway 404 "Requested function was not found"; the browser reports the preflight as a CORS error | "LAB-ot's AI can't be reached right now…" (`unreachable`, Retry when tapped, because a dropped network looks the same) |
+| `AI_IP_SALT` (solo mode) | 503 `setup_salt` | "LAB-ot's AI isn't set up yet." (`setup`) |
+| Migrations `20261211000000_ai_solo.sql`, `20261212000000_ai_usage_kind.sql` (`supabase db push`) | 503 `setup_db` | the same |
+| The provider key (`GEMINI_API_KEY` / `ANTHROPIC_API_KEY`) | 500 `setup_key` | the same |
+| `LLM_MODEL` | 500 `setup_model` | the same |
+| Anonymous sign-ins (Authentication → Sign In / Providers) | no token, 401 | "Join your teacher's class…" |
+
+Passing failures (`timeout`, `provider`, `empty`, `unreachable`, `offline`, `rate_limited`) show a saved hint and a Retry button that only runs when tapped; nothing retries by itself. The first text may take up to 45 s (`TUTOR_FIRST_BYTE_MS`: sign-in, cold start and the model's first token); after that a 20 s silence ends the reply (`TUTOR_IDLE_MS`). The console keeps the status and code (`AI Lab Guide: setup: 503 setup_salt`) for whoever is debugging.
+
 ### 3.2 Adapter interface (TypeScript, in the Edge Function)
 
 ```ts
