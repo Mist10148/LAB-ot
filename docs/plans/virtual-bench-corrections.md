@@ -1,6 +1,6 @@
 # Plan: the Virtual bench pours, corrects and checks like a guide
 
-**Status:** in progress (9 December 2026). Tasks P8-238 to P8-250.
+**Status:** in progress (9 December 2026). Tasks P8-238 to P8-250. Done: P8-238, 239, 240, 241, 245 to 248. Partly done: P8-243. Open: P8-242, 244, 249, 250.
 
 > Related: [separating-mixtures-polish](separating-mixtures-polish.md) · [bench-hands-on-pour](bench-hands-on-pour.md) · [BENCH-ART](../BENCH-ART.md) · [BUGFIX-LOG](../BUGFIX-LOG.md) · [FIL-REVIEW](../FIL-REVIEW.md)
 
@@ -52,7 +52,7 @@ Interaction logic is tested without rendering (`features/bench/interaction.ts`).
 | P8-239 | Mouth-over-cup aim | done |
 | P8-240 | Put it down, Escape (switch = put down, then pick another) | done |
 | P8-241 | Irregular spill blotch (seeded; static, so reduced motion shows the same) | done |
-| P8-242 | Drag a cup to pour | open |
+| P8-242 | Drag a cup to pour | open (cut: the decant buttons still work; needs a vessel to be picked up as a held item in both benches, and the 3D drag cannot be checked headless) |
 | P8-243 | Decant through the cloth, drawn | partly done: one funnel and a sand patch; the stream through the cloth is still the normal stream |
 | P8-244 | Missing-animation audit | open |
 | P8-245 | Real-time messages (spill, tipped cup, too much) | done |
