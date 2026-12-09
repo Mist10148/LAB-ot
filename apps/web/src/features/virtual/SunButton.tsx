@@ -1,6 +1,7 @@
 import { Sun } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
+import { carryJustEnded, useCarry } from './carry'
 import { cupName, type BenchPour, type BenchSource, type BenchVessel } from './bench-shared'
 
 /**
@@ -27,7 +28,10 @@ export function SunButton({
       type="button"
       data-testid="bench-sun"
       disabled={!pour.canPour}
-      onClick={() => pour.pour(dish.id, sun.id, 'tap')}
+      onClick={() => !carryJustEnded() && pour.pour(dish.id, sun.id, 'tap')}
+      // Drag the sun over the dish (P8-257); a plain tap still runs the click above.
+      onPointerDown={(e) => useCarry.getState().begin?.(sun.id, e)}
+      style={{ touchAction: 'none' }}
       aria-label={t('player.sunTap', { target: cupName(t, dish.label) })}
       title={sun.label}
       className={cn(
