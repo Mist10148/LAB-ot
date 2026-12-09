@@ -643,6 +643,9 @@ export function PlayerPage() {
   )
 
   const hasMedia = usesCamera || showBench || onPaper
+  // A spill on the tray must be wiped before the step can go on, even when every amount is
+  // right (P8-260).
+  const wipeFirst = spilled && showBench && isVirtual && !circuitGoal
 
   // What is wrong on the bench right now, in plain sentences (P8-245, P8-252).
   const problems =
@@ -888,6 +891,11 @@ export function PlayerPage() {
           {paperStage && (
             <PaperPathChoice use={paperUse(progress, step.id)} onChange={actions.setPaperUse} />
           )}
+          {wipeFirst && (
+            <p id="wipe-first" role="status" className="text-sm font-semibold text-warn">
+              {t('player.wipeFirst')}
+            </p>
+          )}
           {onPaper && !paperPassed && !progress.completedSteps.includes(step.id) && (
             <p id="paper-check-first" role="status" className="text-sm font-semibold">
               {t('paper.checkFirst')}
@@ -1059,8 +1067,10 @@ export function PlayerPage() {
               size="lg"
               onClick={() => void onCheck()}
               // On paper, the drawing's setup check comes first (P7-25).
-              disabled={busy || !P.supervised || (onPaper && !paperPassed)}
-              aria-describedby={onPaper && !paperPassed ? 'paper-check-first' : undefined}
+              disabled={busy || !P.supervised || (onPaper && !paperPassed) || wipeFirst}
+              aria-describedby={
+                wipeFirst ? 'wipe-first' : onPaper && !paperPassed ? 'paper-check-first' : undefined
+              }
             >
               {busy ? t('player.checking') : t('player.check')}
             </Button>
@@ -1070,7 +1080,8 @@ export function PlayerPage() {
               size="lg"
               variant="success"
               onClick={() => void onNext()}
-              disabled={!P.canAdvance}
+              disabled={!P.canAdvance || wipeFirst}
+              aria-describedby={wipeFirst ? 'wipe-first' : undefined}
             >
               {progress.stepIndex + 1 >= total ? t('player.finish') : t('player.next')}{' '}
               <ArrowRight className="size-5" />

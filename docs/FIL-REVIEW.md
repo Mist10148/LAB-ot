@@ -46,6 +46,7 @@ When you translate a line, replace the placeholder and remove its row here.
 | `player.putDown` | The "Put it down" button shown while a bottle is held (P8-240), machine-drafted Filipino |
 | `player.restartStep`, `player.clickToWipe` | The restart-step icon name and the "Click to wipe" tip on a spill (P8-252, P8-253), machine-drafted Filipino |
 | `player.stirNotYet`, and the `stir` source label in separating-mixtures | The grey stir button's reason and its name (P8-256), machine-drafted Filipino |
+| `player.wipeFirst` | The reminder to wipe a spill before the step goes on (P8-260), machine-drafted Filipino |
 | `starch-iodine-test` | The `fail` hints of the new bench checks `sample-cupA` to `sample-cupD` and `iodine-cupA` to `iodine-cupD` (P8-258), machine-drafted Filipino |
 | `baking-soda-balloon` | The `fail` hints of the new bench checks `soda-amount` and `vinegar-amount` (P8-258), machine-drafted Filipino |
 | `red-cabbage-ph` | The `fail` hints of the new bench checks `extract-cupA` to `extract-cupE` and `liquid-cupA` to `liquid-cupE` (P8-258), machine-drafted Filipino |
