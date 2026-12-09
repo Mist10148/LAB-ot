@@ -1,0 +1,78 @@
+import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
+import type { BenchProblem } from '../benchCoach'
+import { needsRestart } from '../benchCoach'
+
+/**
+ * Says, in one plain sentence each, what went wrong on the bench and gives the way to fix
+ * it (P8-245, P8-247): stand a tipped cup up, wipe a spill, or start the step again when
+ * something cannot be undone. A polite live region, present even when empty so a screen
+ * reader announces what appears. It never gives away an answer.
+ */
+export function BenchCoach({
+  problems,
+  spilled,
+  cupName,
+  liquidName,
+  onStandUp,
+  onWipe,
+  onRestart,
+}: {
+  problems: readonly BenchProblem[]
+  spilled: boolean
+  cupName: (vesselId: string) => string
+  liquidName: (liquidId: string) => string
+  onStandUp: (vesselId: string) => void
+  onWipe: () => void
+  onRestart: () => void
+}) {
+  const { t } = useTranslation()
+  const restart = needsRestart(problems)
+  return (
+    <div role="status" aria-live="polite" data-testid="bench-coach" className="space-y-2">
+      {spilled && (
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border-2 border-amber-600 bg-amber-50 p-2 text-sm text-ink">
+          <p className="flex-1">{t('player.coachSpilled')}</p>
+          <Button size="sm" variant="secondary" onClick={onWipe} data-testid="coach-wipe">
+            {t('player.coachWipe')}
+          </Button>
+        </div>
+      )}
+      {problems.map((p) =>
+        p.kind === 'tipped' ? (
+          <div
+            key={`tip-${p.vessel}`}
+            className="flex flex-wrap items-center gap-2 rounded-xl border-2 border-amber-600 bg-amber-50 p-2 text-sm text-ink"
+          >
+            <p className="flex-1">{t('player.coachTipped', { cup: cupName(p.vessel) })}</p>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => onStandUp(p.vessel)}
+              data-testid={`coach-standup-${p.vessel}`}
+            >
+              {t('player.coachStandUp')}
+            </Button>
+          </div>
+        ) : (
+          <p
+            key={`much-${p.vessel}-${p.liquid}`}
+            className="rounded-xl border-2 border-amber-600 bg-amber-50 p-2 text-sm text-ink"
+          >
+            {t('player.coachTooMuch', {
+              cup: cupName(p.vessel),
+              liquid: liquidName(p.liquid),
+              ml: Math.round(p.ml),
+              max: Math.round(p.max),
+            })}
+          </p>
+        ),
+      )}
+      {restart && (
+        <Button size="sm" variant="secondary" onClick={onRestart} data-testid="coach-restart">
+          {t('player.coachRestart')}
+        </Button>
+      )}
+    </div>
+  )
+}
