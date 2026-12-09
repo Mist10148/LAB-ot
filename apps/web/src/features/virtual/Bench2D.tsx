@@ -36,6 +36,7 @@ import { Item2D, Stream2D, useEased } from './items2d'
 import {
   fallsIn,
   labelText,
+  sedimentDrawMl,
   withAmount,
   sourceVolume,
   streamLook,
@@ -802,7 +803,7 @@ function Vessel2D({
             data-testid={`sediment-${vessel.id}`}
             d={(() => {
               const b = spec.base
-              const t = levelForVolume(spec, vessel.sediment.ml)
+              const t = levelForVolume(spec, sedimentDrawMl(vessel.sediment.ml))
               const r0 = (outerRadiusAt(spec, b) - spec.wall - 0.6) * scale
               const r1 = (outerRadiusAt(spec, t) - spec.wall - 0.6) * scale
               return `M ${-r0} ${-b * scale} L ${r0} ${-b * scale} L ${r1} ${-t * scale} L ${-r1} ${-t * scale} Z`

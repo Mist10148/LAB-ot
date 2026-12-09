@@ -64,6 +64,7 @@ import {
   type BenchVessel,
   type TrayPuddle,
   usePourSound,
+  sedimentDrawMl,
   withAmount,
 } from './bench-shared'
 import { playSfx } from '@/lib/sfx'
@@ -436,7 +437,7 @@ function Vessel({
           {vessel.sediment &&
             (() => {
               // Sand lying at the bottom, under the liquid.
-              const top = levelForVolume(spec, vessel.sediment.ml)
+              const top = levelForVolume(spec, sedimentDrawMl(vessel.sediment.ml))
               const h = Math.max(0.6, top - spec.base)
               return (
                 <mesh position={[0, (spec.base + h / 2) * MM, 0]}>

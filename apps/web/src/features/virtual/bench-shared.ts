@@ -333,6 +333,12 @@ export function colorSummary(t: TFunction, vessels: readonly BenchVessel[]): str
 export const labelText = (label: string, state?: string | null) =>
   state ? `${label} · ${state.toLowerCase()}` : label
 
+/**
+ * The volume a sand layer is drawn with: at least this much, so a teaspoon of sand (5 mL)
+ * still reads as a layer on the cup floor and not a thin line (P8-232).
+ */
+export const sedimentDrawMl = (ml: number) => Math.max(ml, 14)
+
 /** A liquid's name with how much is in the vessel: "Salt water, 120 mL" (P8-233). */
 export const withAmount = (state: string | null | undefined, ml: number) =>
   state && ml >= 1 ? `${state}, ${Math.round(ml)} mL` : (state ?? null)
