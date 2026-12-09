@@ -1,6 +1,6 @@
 # Plan: Hand mode, try-out, tuning, hands in the camera view, and the decision
 
-**Status:** in progress (9 December 2026) · **Branch:** `main` · **Tasks:** P8-276 to P8-282, P8-295 to P8-300
+**Status:** built behind the flag, off (10 December 2026); real phones and hands not checked · **Branch:** `main` · **Tasks:** P8-276 to P8-282, P8-295 to P8-300
 > Related: [bench-ux-research](bench-ux-research.md) (P8-174 to P8-181, where Hand mode was built) · [bench-hands-on-pour](bench-hands-on-pour.md) · [camera-ar-layout](camera-ar-layout.md) · [PRIVACY-AND-SAFETY](../PRIVACY-AND-SAFETY.md) · [ARCHITECTURE](../ARCHITECTURE.md)
 
 `VITE_FEATURE_HAND_TRACKING` **stays off by default** in every task here. The default build has no Hand code (`npm run check:flags`), and [DEMO.md](../DEMO.md) keeps "Hand mode stays off".
@@ -10,7 +10,7 @@
 - `features/bench/input/hand.ts`: the pure logic. Pinch ratio (thumb tip to index tip, over wrist to middle knuckle) with hysteresis (on < 0.25, off > 0.35, held 2 frames), a fist test, the wrist roll counted from the grab, One-Euro smoothing (1.0 / 0.02 / 1), and the idle → hover → grabbed → tilting machine (`HandMachine`), which drops what it carries after `LOST_FRAMES = 6` frames with no hand.
 - `useHandTracker.ts`: the front camera at 640×480 and MediaPipe's hand landmarker (GPU, then CPU) on the main thread, with an fps watchdog (under 12 fps or over 80 ms for 3 s: CPU, then back to Touch & mouse with a note).
 - `HandLayer.tsx`: the mirrored preview, the coaching line and the cursor. Intents become pointer events (`pointerBridge.ts`), so a hand pour scores and logs like a touch pour.
-- Blocked with the camera overlay on (`'camera'`) and in a Shared AR room (`'room'`), in `Bench.tsx`.
+- `HandLayer` (front camera) is blocked with the camera overlay on (`'camera'`) and in a Shared AR room (`'room'`), in `Bench.tsx`. Over the camera overlay, `HandCamera` takes over on the mat (Task 6).
 - **Tuned only on synthetic poses** (`hand.fixture.ts`). No real camera has ever been through it.
 
 ## Task 2: try it now (P8-276, P8-277)
@@ -137,3 +137,37 @@ What changed (`HAND_TUNING` in `hand.ts`; the old values stay as `LEGACY_TUNING`
 - On the 2D bench the item under the cursor glows (`data-hand-hover`). The 3D bench has no DOM per bottle, so its hover label comes with Task 5 (labels) and Task 6.
 - When a carried bottle is put down, the coaching line says why: "Hand left the camera…", "Hand opened…", "Fist: the bottle went back without pouring."
 - The readout under the coaching line shows GPU or CPU and the fps.
+
+## Task 6: reach into the camera view (P8-295 to P8-299), behind the Hand flag
+
+Built on 9 Dec; **checked on synthetic data and unit tests only**. No real hand has been in front of the back camera, and the laptop has no back camera.
+
+| ID | What | Where |
+|---|---|---|
+| P8-295 | One camera: `useHandTracker` takes the overlay's back-camera `<video>` (`external`), opens no stream, does not mirror, and never stops the overlay's stream. The mat's marker worker marks each frame it captures (every 120 ms) and the hand model skips that frame (`frameShare.ts`). The readout shows the hand fps; the dev build adds the palm depth | `useHandTracker.ts`, `frameShare.ts`, `useMatTracking.ts` |
+| P8-296 | Pinch to scene: a landmark goes to the screen through the overlay's cover crop (`frameToClient`), and the 3D scene's own raycaster, already posed on the mat by `AnchorToMat`, picks what is under it, as it does for a finger. `rayToTray`, `pickItem`, `palmDepthMm` (palm 5 to 17 ≈ 80 mm, 63° field of view) and `depthOrder` (front, behind, level within 60 mm) are pure and tested. **Depth is shown, not used to block a grab**: the 80 mm palm and the 63° lens are typical values, not measured, so blocking on them could refuse good grabs until real traces calibrate them | `handScene.ts` |
+| P8-297 | Grab, carry and tip go through `PointerBridge`, the touch path, so scoring, logging and Shared AR rules are unchanged. A hover moves the pointer over the scene, which shows the item's label where labels are on (Task 5) | `HandCamera.tsx` |
+| P8-298 | The cursor and ring are drawn over everything. The occlusion mask: a 2D canvas over the WebGL picture copies the video's pixels inside the hull of the 21 points, 12% wider, so a real finger covers a bottle. Only at 20 fps or more; canvas only, nothing kept | `HandCamera.tsx`, `handScene.ts` (`hull`, `widen`) |
+| P8-299 | The hand works over the camera only when the overlay, the mat and Hand are all on; before the mat is found it says "Hand mode works over the camera once the mat is found". A slow or failed model, or no hand for 5 s after one was seen, goes back to Touch & mouse with a note. Not in WebXR (an immersive session gives the page no camera frames; Chrome's raw camera access is Android-only and behind a feature, so it is noted, not built) and not in a Shared AR room | `VirtualBench.tsx`, `Bench.tsx` |
+
+What only a phone can tell: the fps of the marker and the hand together on a mid-range phone, whether the cover mapping puts the cursor on the fingertip, whether the mask lines up, and whether a pinch over a real mat picks the right bottle.
+
+## Task 7: the case for turning it on (P8-300)
+
+Hand mode is never the only way to do anything: Touch & mouse, Buttons and the keyboard do every step, and Hand falls back to Touch & mouse on any failure.
+
+### Checklist before the flag goes on
+
+| Check | How | State |
+|---|---|---|
+| Low, mid and high-end phones: fps of the model (and with the mat, of both) | The readout under the coaching line, 2 minutes each | **not done** (needs phones) |
+| Pours that work on the first try | Record traces with `?handrec=1` (P8-278), replay them (`hand.replay.test.ts`) | **synthetic only** (7 of 7 pass after tuning) |
+| Battery and heat over 10 minutes | Settings → Battery before and after; touch the back | **not done** |
+| The first download (about 17 to 22 MB) on mobile data | DevTools network on a phone, cold cache | **not done**; the size is from the asset list |
+| The cursor on the fingertip and the mask on the hand over the camera | Look, on a phone, on the printed mat | **not done** |
+| Hand is never the only way | The bench's buttons and keys 1–9/U pour into every cup and stand cups up (`BenchControls.tsx`); `modes.e2e.ts` switches modes mid-step and `bench3d.e2e.ts` "Buttons and View only" checks them | **verified in e2e** (9 Dec) |
+
+### Recommendation
+
+**Keep `VITE_FEATURE_HAND_TRACKING` off for the demo.** What is verified is the logic (unit tests, synthetic traces, the one-camera scheduler, the screen and depth sums). Nothing has met a real hand. After the demo, the next step is an opt-in under Settings → Interaction, in a build with the flag on, once the phone rows above are filled in.
+

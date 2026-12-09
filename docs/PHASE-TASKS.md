@@ -698,12 +698,12 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 - [x] **P8-292** Ring, arrow, Done! Next, Parts buttons. *Owner:* FE · *Effort:* S
 - [x] **P8-293** Read-aloud, muted by default. *Owner:* FE · *Effort:* S
 - [ ] **P8-294** Labels in every view, 2D text line, tests and snapshots. *Owner:* FE · *Effort:* S · *Not yet in WebXR; snapshots open.*
-- [ ] **P8-295** Hand mode in the camera overlay: one camera shared with the marker. *Owner:* FE · *Effort:* M · *Behind the Hand flag.*
-- [ ] **P8-296** Pinch to scene: ray to the tray, depth from palm width, picking. *Owner:* FE · *Effort:* M
-- [ ] **P8-297** Grab, carry and tip through the touch path. *Owner:* FE · *Effort:* S
-- [ ] **P8-298** Hand cursor and occlusion mask. *Owner:* FE · *Effort:* S
-- [ ] **P8-299** Rules and fallbacks for Hand in the camera. *Owner:* FE · *Effort:* S
-- [ ] **P8-300** The case for turning Hand mode on: checklist and recommendation. *Owner:* PM · *Effort:* S
+- [x] **P8-295** Hand mode in the camera overlay: one camera shared with the marker. *Owner:* FE · *Effort:* M · *Behind the Hand flag.* *Done:* `frameShare.ts` marks the frames `useMatTracking` reads, and `useHandTracker` takes the overlay's video (`external`), so one camera feeds both and a frame is not read twice.
+- [x] **P8-296** Pinch to scene: ray to the tray, depth from palm width, picking. *Owner:* FE · *Effort:* M *Done:* `handScene.ts` (frame to screen through `coverTransform`, palm width to depth, ray to the tray, nearest-cup pick), with unit tests.
+- [x] **P8-297** Grab, carry and tip through the touch path. *Owner:* FE · *Effort:* S *Done:* `HandCamera.tsx` drives the same PointerBridge as Hand mode on the device, so grab, carry and tip go through the touch path.
+- [x] **P8-298** Hand cursor and occlusion mask. *Owner:* FE · *Effort:* S *Done:* the cursor and dwell ring, and a `hand-mask` canvas that redraws the hand over the bench at 20 fps or more.
+- [x] **P8-299** Rules and fallbacks for Hand in the camera. *Owner:* FE · *Effort:* S *Done:* Hand in the camera needs the overlay, the mat and Hand all on; off the mat it says so (`hand-needs-mat`); 5 s without a hand or a failure goes back to touch. The panel sits under the mat status line, clear of the stage sheet. `hand-camera.e2e.ts`.
+- [x] **P8-300** The case for turning Hand mode on: checklist and recommendation. *Owner:* PM · *Effort:* S *Done:* checklist and recommendation in `docs/plans/hand-mode.md`: keep the flag off until real phones and hands pass. Privacy row added.
 - [x] **P8-301** Lab Book journal shell. *Owner:* FE · *Effort:* M · *Plan: [lab-book-journal](plans/lab-book-journal.md). Kalam font file waits for the owner's OK.*
 - [x] **P8-302** `journalEntry` and entry pages. *Owner:* FE · *Effort:* M
 - [x] **P8-303** Locked pencilled pages. *Owner:* FE · *Effort:* S
