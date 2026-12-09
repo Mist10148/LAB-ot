@@ -78,5 +78,18 @@ export default defineConfig({
       reuseExistingServer: true,
       timeout: 120_000,
     },
+    {
+      // The redesigns that wait for after the demo, flags on (P8-306 onward), with no class
+      // server: the pictures of what each flag would show.
+      command: 'npx vite --port 5185 --strictPort --bypass-lock',
+      env: {
+        VITE_SUPABASE_URL: '',
+        VITE_SUPABASE_ANON_KEY: '',
+        VITE_FEATURE_LAB_JOURNAL: 'true',
+      },
+      url: 'http://localhost:5185',
+      reuseExistingServer: true,
+      timeout: 120_000,
+    },
   ],
 })
