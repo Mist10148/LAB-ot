@@ -20,6 +20,7 @@ import {
 } from '@/features/markers/pose'
 import { MAT, MAT_OUTLINE, matMarkerCorners } from '@/features/print/matLayout'
 import type { MarkerFrame, MarkerResult } from '@/features/markers/marker.worker'
+import { markCapture } from '@/features/bench/input/frameShare'
 
 /** `unavailable`: the marker worker failed (e.g. its chunk is not cached offline), B-156. */
 export type MatStatus = 'off' | 'searching' | 'tracking' | 'lost' | 'unavailable'
@@ -107,6 +108,8 @@ export function useMatTracking(video: HTMLVideoElement | null, enabled: boolean)
       canvas.width = Math.round(vw * k)
       canvas.height = Math.round(vh * k)
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
+      // Hand mode in the overlay reads the same video: it leaves this frame alone (P8-295).
+      markCapture(video, performance.now())
       const img = ctx.getImageData(0, 0, canvas.width, canvas.height)
       const msg: MarkerFrame = {
         id: ++frameId,

@@ -8,10 +8,15 @@
  * when the CPU one is slow too. Any failure (no camera, no SIMD, model would not load,
  * offline before the first use, too slow) ends with `status: 'failed'` and a reason; the
  * caller hands over to Touch & mouse. Frames and points stay in this tab, in memory only.
+ *
+ * With `external` (Hand mode in the camera overlay, P8-295) it opens no camera of its own:
+ * it reads the overlay's back-camera video, never stops that stream, and skips the frames
+ * the mat's marker worker has just taken (`frameShare.ts`).
  */
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { judgeSpeed, type FrameSample, type Landmarks } from './hand'
 import { hasWasmSimd } from './handAssets'
+import { markerHas } from './frameShare'
 import type { Delegate } from './handRuntime'
 
 export type HandStatus = 'starting' | 'downloading' | 'running' | 'failed'
@@ -36,8 +41,11 @@ type VideoWithFrames = HTMLVideoElement & {
 export function useHandTracker({
   videoRef,
   onFrame,
+  external = null,
 }: {
   videoRef: RefObject<HTMLVideoElement | null>
+  /** A video that is already playing (the overlay's back camera); no stream is opened. */
+  external?: HTMLVideoElement | null
   onFrame: (lm: Landmarks | null, tMs: number, hand: Handedness) => void
 }): {
   status: HandStatus
@@ -68,7 +76,7 @@ export function useHandTracker({
     }
     const stop = () => {
       stopped = true
-      const v = videoRef.current as VideoWithFrames | null
+      const v = (external ?? videoRef.current) as VideoWithFrames | null
       if (v?.cancelVideoFrameCallback) v.cancelVideoFrameCallback(handle)
       cancelAnimationFrame(handle)
       stream?.getTracks().forEach((t) => t.stop())
@@ -83,20 +91,23 @@ export function useHandTracker({
 
     async function start() {
       if (!hasWasmSimd()) return fail('nosimd')
-      const video = videoRef.current as VideoWithFrames | null
-      if (!video || !navigator.mediaDevices?.getUserMedia) return fail('camera')
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          audio: false,
-          video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
-        })
-      } catch {
-        return fail('camera')
+      const video = (external ?? videoRef.current) as VideoWithFrames | null
+      if (!video) return fail('camera')
+      if (!external) {
+        if (!navigator.mediaDevices?.getUserMedia) return fail('camera')
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+          })
+        } catch {
+          return fail('camera')
+        }
+        if (stopped) return stop()
+        video.srcObject = stream
+        video.muted = true
+        await video.play().catch(() => undefined)
       }
-      if (stopped) return stop()
-      video.srcObject = stream
-      video.muted = true
-      await video.play().catch(() => undefined)
       setStatus('downloading')
       let using: Delegate = 'GPU'
       try {
@@ -126,6 +137,8 @@ export function useHandTracker({
         if (stopped || !model) return
         if (video.readyState < 2 || swapping) return next()
         const t = performance.now()
+        // One camera, two models: a frame the marker just took is left to it (P8-295).
+        if (external && markerHas(video, t)) return next()
         let lm: Landmarks | null
         let hand: Handedness = 'Unknown'
         try {
@@ -170,7 +183,7 @@ export function useHandTracker({
 
     void start()
     return stop
-  }, [videoRef])
+  }, [videoRef, external])
 
   return { status, failure, delegate, fps }
 }
