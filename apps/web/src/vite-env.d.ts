@@ -14,6 +14,10 @@ interface ImportMetaEnv {
   readonly VITE_FEATURE_PHYSICS?: string
   readonly VITE_FEATURE_HAND_TRACKING?: string
   readonly VITE_FEATURE_SANDBOX?: string
+  readonly VITE_FEATURE_FULLSCREEN_CAMERA?: string
+  readonly VITE_FEATURE_LAB_JOURNAL?: string
+  readonly VITE_FEATURE_WELCOME?: string
+  readonly VITE_FEATURE_TEACHER_AREA?: string
 }
 
 interface ImportMeta {
