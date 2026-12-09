@@ -330,6 +330,21 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
                 "safetyNote": "no-taste"
               },
               {
+                "type": "bench"
+              },
+              {
+                "type": "bench"
+              },
+              {
+                "type": "bench"
+              },
+              {
+                "type": "bench"
+              },
+              {
+                "type": "bench"
+              },
+              {
                 "type": "color_in"
               }
             ],
@@ -374,6 +389,9 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
             "id": "do-a",
             "checks": [
               {
+                "type": "bench"
+              },
+              {
                 "type": "color_in"
               }
             ],
@@ -391,6 +409,9 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
           {
             "id": "do-b",
             "checks": [
+              {
+                "type": "bench"
+              },
               {
                 "type": "color_in"
               }
@@ -410,6 +431,9 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
             "id": "do-c",
             "checks": [
               {
+                "type": "bench"
+              },
+              {
                 "type": "color_in"
               }
             ],
@@ -423,6 +447,9 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
           {
             "id": "do-d",
             "checks": [
+              {
+                "type": "bench"
+              },
               {
                 "type": "color_in"
               }
@@ -443,6 +470,9 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
               {
                 "type": "ack",
                 "safetyNote": "eyes"
+              },
+              {
+                "type": "bench"
               },
               {
                 "type": "color_in"

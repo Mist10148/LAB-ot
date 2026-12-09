@@ -48,6 +48,7 @@ When you translate a line, replace the placeholder and remove its row here.
 | `player.stirNotYet`, and the `stir` source label in separating-mixtures | The grey stir button's reason and its name (P8-256), machine-drafted Filipino |
 | `starch-iodine-test` | The `fail` hints of the new bench checks `sample-cupA` to `sample-cupD` and `iodine-cupA` to `iodine-cupD` (P8-258), machine-drafted Filipino |
 | `baking-soda-balloon` | The `fail` hints of the new bench checks `soda-amount` and `vinegar-amount` (P8-258), machine-drafted Filipino |
+| `red-cabbage-ph` | The `fail` hints of the new bench checks `extract-cupA` to `extract-cupE` and `liquid-cupA` to `liquid-cupE` (P8-258), machine-drafted Filipino |
 | `player.tiltCoach` | The coaching line shown while a bottle is held: the mouth over a cup, then pull down (P8-239), machine-drafted Filipino |
 | `common.back` | The Back button on the Lab Book (P8-236), machine-drafted Filipino |
 | `settings.demoList`, `settings.demoListHint`, `demo.*` | The hidden Demo list (P8-214), machine-drafted Filipino |

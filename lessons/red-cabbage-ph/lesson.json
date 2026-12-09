@@ -221,6 +221,11 @@
           "safetyNotes": ["no-taste", "hot-water"],
           "checks": [
             { "id": "ack-no-taste", "type": "ack", "safetyNote": "no-taste", "fail": { "en": "Please read and accept the safety reminder first.", "fil": "Basahin at tanggapin muna ang paalala." } },
+            {"id": "extract-cupA", "type": "bench", "vessel": "cupA", "liquid": "cabbage_extract", "min": 1, "max": 45, "fail": {"en": "Cup A should hold one pour of cabbage extract. Pour it if the cup is empty; if it holds more, start this step again.", "fil": "Ang Baso A ay dapat may isang buhos ng katas ng repolyo. Ibuhos kung walang laman; kung sobra na, ulitin ang hakbang.", "_review": true}},
+            {"id": "extract-cupB", "type": "bench", "vessel": "cupB", "liquid": "cabbage_extract", "min": 1, "max": 45, "fail": {"en": "Cup B should hold one pour of cabbage extract. Pour it if the cup is empty; if it holds more, start this step again.", "fil": "Ang Baso B ay dapat may isang buhos ng katas ng repolyo. Ibuhos kung walang laman; kung sobra na, ulitin ang hakbang.", "_review": true}},
+            {"id": "extract-cupC", "type": "bench", "vessel": "cupC", "liquid": "cabbage_extract", "min": 1, "max": 45, "fail": {"en": "Cup C should hold one pour of cabbage extract. Pour it if the cup is empty; if it holds more, start this step again.", "fil": "Ang Baso C ay dapat may isang buhos ng katas ng repolyo. Ibuhos kung walang laman; kung sobra na, ulitin ang hakbang.", "_review": true}},
+            {"id": "extract-cupD", "type": "bench", "vessel": "cupD", "liquid": "cabbage_extract", "min": 1, "max": 45, "fail": {"en": "Cup D should hold one pour of cabbage extract. Pour it if the cup is empty; if it holds more, start this step again.", "fil": "Ang Baso D ay dapat may isang buhos ng katas ng repolyo. Ibuhos kung walang laman; kung sobra na, ulitin ang hakbang.", "_review": true}},
+            {"id": "extract-cupE", "type": "bench", "vessel": "cupE", "liquid": "cabbage_extract", "min": 1, "max": 45, "fail": {"en": "Cup E should hold one pour of cabbage extract. Pour it if the cup is empty; if it holds more, start this step again.", "fil": "Ang Baso E ay dapat may isang buhos ng katas ng repolyo. Ibuhos kung walang laman; kung sobra na, ulitin ang hakbang.", "_review": true}},
             { "id": "extract-purple", "type": "color_in", "region": "cupC", "labels": ["purple", "violet", "blue"], "fail": { "en": "Cup C does not look purple yet. Add more extract.", "fil": "Hindi pa ube ang Cup C. Magdagdag ng katas." } }
           ],
           "offlineHints": {
@@ -273,6 +278,7 @@
           "safetyNotes": ["no-taste", "eyes"],
           "compareWith": "pred-A",
           "checks": [
+            {"id": "liquid-cupA", "type": "bench", "vessel": "cupA", "liquid": "calamansi", "min": 1, "max": 5, "fail": {"en": "Cup A should get one pour of calamansi. Add it if there is none; if there is more, start this step again.", "fil": "Ang Baso A ay dapat lagyan ng isang buhos ng calamansi. Magdagdag kung wala pa; kung sobra na, ulitin ang hakbang.", "_review": true}},
             { "id": "cupA-acidic", "type": "color_in", "region": "cupA", "labels": ["red", "red_pink"], "fail": { "en": "Cup A is not pink yet. Is there extract in it, and did you add enough juice?", "fil": "Hindi pa rosas ang Cup A. May katas ba ng repolyo, at sapat ba ang kalamansi?", "_review": true } }
           ],
           "result": { "regions": { "cupA": "red_pink" } },
@@ -291,6 +297,7 @@
           "safetyNotes": ["no-taste", "eyes"],
           "compareWith": "pred-B",
           "checks": [
+            {"id": "liquid-cupB", "type": "bench", "vessel": "cupB", "liquid": "vinegar", "min": 1, "max": 5, "fail": {"en": "Cup B should get one pour of vinegar. Add it if there is none; if there is more, start this step again.", "fil": "Ang Baso B ay dapat lagyan ng isang buhos ng vinegar. Magdagdag kung wala pa; kung sobra na, ulitin ang hakbang.", "_review": true}},
             { "id": "cupB-acidic", "type": "color_in", "region": "cupB", "labels": ["red", "red_pink"], "fail": { "en": "Cup B is not pink yet. Is there extract in it? Then add a little more vinegar.", "fil": "Hindi pa rosas ang Cup B. May katas ba ng repolyo? Kung mayroon, dagdagan ng suka.", "_review": true } }
           ],
           "result": { "regions": { "cupB": "red_pink" } },
@@ -308,6 +315,7 @@
           "materials": ["container", "neutral"],
           "compareWith": "pred-C",
           "checks": [
+            {"id": "liquid-cupC", "type": "bench", "vessel": "cupC", "liquid": "water", "min": 1, "max": 5, "fail": {"en": "Cup C should get one pour of water. Add it if there is none; if there is more, start this step again.", "fil": "Ang Baso C ay dapat lagyan ng isang buhos ng water. Magdagdag kung wala pa; kung sobra na, ulitin ang hakbang.", "_review": true}},
             { "id": "cupC-neutral", "type": "color_in", "region": "cupC", "labels": ["purple", "violet", "blue"], "fail": { "en": "Cup C changed color. Was the water clean? Was the cup clean?", "fil": "Nagbago ang kulay ng Cup C. Malinis ba ang tubig at baso?" } }
           ],
           "result": { "regions": { "cupC": "purple" } },
@@ -326,6 +334,7 @@
           "safetyNotes": ["wipe-spills"],
           "compareWith": "pred-D",
           "checks": [
+            {"id": "liquid-cupD", "type": "bench", "vessel": "cupD", "liquid": "baking_soda_solution", "min": 1, "max": 5, "fail": {"en": "Cup D should get one pour of baking soda solution. Add it if there is none; if there is more, start this step again.", "fil": "Ang Baso D ay dapat lagyan ng isang buhos ng baking soda solution. Magdagdag kung wala pa; kung sobra na, ulitin ang hakbang.", "_review": true}},
             { "id": "cupD-basic", "type": "color_in", "region": "cupD", "labels": ["blue", "blue_green", "green"], "fail": { "en": "Cup D is not blue yet. Is there extract in it? Stir so the baking soda dissolves.", "fil": "Hindi pa asul ang Cup D. May katas ba ng repolyo? Haluin para matunaw ang baking soda.", "_review": true } }
           ],
           "result": { "regions": { "cupD": "blue" } },
@@ -345,6 +354,7 @@
           "compareWith": "pred-E",
           "checks": [
             { "id": "ack-eyes", "type": "ack", "safetyNote": "eyes", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala." } },
+            {"id": "liquid-cupE", "type": "bench", "vessel": "cupE", "liquid": "soapy_water", "min": 1, "max": 5, "fail": {"en": "Cup E should get one pour of soapy water. Add it if there is none; if there is more, start this step again.", "fil": "Ang Baso E ay dapat lagyan ng isang buhos ng soapy water. Magdagdag kung wala pa; kung sobra na, ulitin ang hakbang.", "_review": true}},
             { "id": "cupE-basic", "type": "color_in", "region": "cupE", "labels": ["blue", "blue_green", "green"], "fail": { "en": "Cup E is not green or blue yet. Is there extract in it? Then add a bit more soap solution.", "fil": "Hindi pa berde o asul ang Cup E. May katas ba ng repolyo? Kung mayroon, dagdagan ng sabon.", "_review": true } }
           ],
           "result": { "regions": { "cupE": "blue_green" } },
