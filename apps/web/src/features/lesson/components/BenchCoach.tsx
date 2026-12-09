@@ -42,7 +42,7 @@ export function BenchCoach({
   return (
     <div role="status" aria-live="polite" data-testid="bench-coach" className="space-y-2">
       {spilled && (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border-2 border-amber-600 bg-amber-50 p-2 text-sm text-ink">
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border-2 border-amber-600 bg-amber-50 p-2 text-sm text-slate-900">
           <p className="flex-1">{t('player.coachSpilled')}</p>
           <Button size="sm" variant="secondary" onClick={onWipe} data-testid="coach-wipe">
             {t('player.coachWipe')}
@@ -53,7 +53,7 @@ export function BenchCoach({
         p.kind === 'tipped' ? (
           <div
             key={`tip-${p.vessel}`}
-            className="flex flex-wrap items-center gap-2 rounded-xl border-2 border-amber-600 bg-amber-50 p-2 text-sm text-ink"
+            className="flex flex-wrap items-center gap-2 rounded-xl border-2 border-amber-600 bg-amber-50 p-2 text-sm text-slate-900"
           >
             <p className="flex-1">{t('player.coachTipped', { cup: cupName(p.vessel) })}</p>
             <Button
@@ -68,7 +68,7 @@ export function BenchCoach({
         ) : (
           <p
             key={`much-${p.vessel}-${p.liquid}`}
-            className="rounded-xl border-2 border-amber-600 bg-amber-50 p-2 text-sm text-ink"
+            className="rounded-xl border-2 border-amber-600 bg-amber-50 p-2 text-sm text-slate-900"
           >
             {t('player.coachTooMuch', {
               cup: cupName(p.vessel),

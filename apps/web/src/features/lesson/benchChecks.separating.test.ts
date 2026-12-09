@@ -52,6 +52,13 @@ describe('separating-mixtures bench checks (P8-231)', () => {
     expect(evaluateStep(step('prep-mix'), ctx(bench(...mixed))).status).toBe('correct')
   })
 
+  it('make the mixture: a second spoonful of sand or salt is caught too (P8-254)', () => {
+    const twoSand = bench(['water', 'cupA'], ['sand', 'cupA'], ['sand', 'cupA'], ['salt', 'cupA'])
+    expect(issue('prep-mix', twoSand)).toBe('mix-sand')
+    const twoSalt = bench(['water', 'cupA'], ['sand', 'cupA'], ['salt', 'cupA'], ['salt', 'cupA'])
+    expect(issue('prep-mix', twoSalt)).toBe('mix-salt')
+  })
+
   it('make the mixture: too much water is caught', () => {
     const tooMuch = bench(['water', 'cupA'], ['water', 'cupA'], ['sand', 'cupA'], ['salt', 'cupA'])
     expect(issue('prep-mix', tooMuch)).toBe('mix-water')
