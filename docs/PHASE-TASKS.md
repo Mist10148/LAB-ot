@@ -651,7 +651,7 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 - [x] **P8-245** Real-time bench messages in English and Filipino. *Owner:* FE · *Effort:* M · *Acceptance:* one sentence after each action; clears when fixed; polite live region.
 - [x] **P8-246** Amount bands for "half a cup" in the lesson content. *Owner:* FE · *Effort:* S · *Acceptance:* below, inside and above the band tested; message and check agree.
 - [x] **P8-247** Mistakes block the step; wipe, stand up, start this step again. *Owner:* FE · *Effort:* M · *Acceptance:* Next stays shut until the bench is right; no continue-with-warning path.
-- [ ] **P8-248** Screen shake and error sound on a wrong action. *Owner:* FE · *Effort:* S · *Acceptance:* off with reduced motion and sounds off; never the only signal.
+- [x] **P8-248** Screen shake and error sound on a wrong action. *Owner:* FE · *Effort:* S · *Acceptance:* off with reduced motion and sounds off; never the only signal.
 - [ ] **P8-249** Finish P8-237 and the audit table. *Owner:* FE · *Effort:* M · *Acceptance:* table filled; safe fixes shipped.
 - [ ] **P8-250** Docs: BENCH-ART, ARCHITECTURE, plans marked complete. *Owner:* FE · *Effort:* S · *Acceptance:* no doc line contradicts the new behaviour.
 

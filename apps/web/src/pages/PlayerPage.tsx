@@ -22,6 +22,7 @@ import { buildInventory } from '@/features/finder/inventory'
 import { CheckFeedback } from '@/features/lesson/components/CheckFeedback'
 import { ColorGuideOverlay } from '@/features/lesson/components/ColorGuide'
 import { BenchCoach } from '@/features/lesson/components/BenchCoach'
+import { playSfx } from '@/lib/sfx'
 import { benchProblems } from '@/features/lesson/benchCoach'
 import { ContentsChips } from '@/features/lesson/components/ContentsChips'
 import { KitCheck } from '@/features/lesson/components/KitCheck'
@@ -171,6 +172,7 @@ export function PlayerPage() {
   /** The bench as this step began, for "start this step again" (not saved). */
   const stepStart = useRef<{ step: string; contents: BenchContents } | null>(null)
   const spilled = useSpills((s) => s.spills > 0)
+  const shakeRef = useRef<HTMLDivElement>(null)
 
   // A teacher assignment overrides the device's AI hint level, voice and language (P6-05).
   const assignment = useClassroom((c) =>
@@ -578,6 +580,16 @@ export function PlayerPage() {
     setBenchEvent(null)
   }
 
+  /** A new mistake on the bench: one short shake (off with reduced motion) and the error sound. */
+  function onWrong() {
+    playSfx('error')
+    const el = shakeRef.current
+    if (!el) return
+    el.classList.remove('bench-shake')
+    void el.offsetWidth // restart the animation if it was still running
+    el.classList.add('bench-shake')
+  }
+
   function onStandUp(vesselId: string) {
     const contents = standUpVessel(benchNow(), vesselId)
     benchRef.current = { session: sessionId, contents }
@@ -737,35 +749,37 @@ export function PlayerPage() {
       )}
 
       {showBench && (
-        <Suspense
-          fallback={
-            <div className="grid aspect-[4/3] place-items-center rounded-3xl bg-surface-2 text-ink-soft">
-              {t('player.benchLoading')}
-            </div>
-          }
-        >
-          {circuitGoal ? (
-            <CircuitBuilder
-              key={step.id}
-              storeKey={session.id}
-              goal={circuitGoal}
-              onGoal={() => {
-                // The solver confirms the goal: tick this step's self-reports.
-                for (const c of step.checks)
-                  if (c.type === 'self_report') actions.setSelfReport(c.id, true)
-              }}
-            />
-          ) : (
-            <BenchForStep
-              sharedEligible={
-                mode === 'virtual' && lesson.id === 'red-cabbage-ph' && step.id === 'do-a'
-              }
-              room={sharedRoom}
-              {...sharedOptions}
-              {...benchProps}
-            />
-          )}
-        </Suspense>
+        <div ref={shakeRef}>
+          <Suspense
+            fallback={
+              <div className="grid aspect-[4/3] place-items-center rounded-3xl bg-surface-2 text-ink-soft">
+                {t('player.benchLoading')}
+              </div>
+            }
+          >
+            {circuitGoal ? (
+              <CircuitBuilder
+                key={step.id}
+                storeKey={session.id}
+                goal={circuitGoal}
+                onGoal={() => {
+                  // The solver confirms the goal: tick this step's self-reports.
+                  for (const c of step.checks)
+                    if (c.type === 'self_report') actions.setSelfReport(c.id, true)
+                }}
+              />
+            ) : (
+              <BenchForStep
+                sharedEligible={
+                  mode === 'virtual' && lesson.id === 'red-cabbage-ph' && step.id === 'do-a'
+                }
+                room={sharedRoom}
+                {...sharedOptions}
+                {...benchProps}
+              />
+            )}
+          </Suspense>
+        </div>
       )}
 
       {showBench && isVirtual && benchSetup && !circuitGoal && (
@@ -779,6 +793,7 @@ export function PlayerPage() {
           onStandUp={onStandUp}
           onWipe={() => useSpills.getState().wipe()}
           onRestart={onRestartStep}
+          onWrong={onWrong}
         />
       )}
     </div>

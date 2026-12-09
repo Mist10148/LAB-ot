@@ -54,4 +54,20 @@ describe('BenchCoach (P8-245, P8-247)', () => {
     fireEvent.click(screen.getByTestId('coach-restart'))
     expect(h.onRestart).toHaveBeenCalled()
   })
+
+  it('calls onWrong when a new problem appears, not on first show or when one clears', () => {
+    const onWrong = vi.fn()
+    const tipped = { kind: 'tipped', vessel: 'cupA' } as const
+    const h = handlers()
+    const { rerender } = render(
+      <BenchCoach problems={[tipped]} spilled={false} onWrong={onWrong} {...names} {...h} />,
+    )
+    expect(onWrong).not.toHaveBeenCalled() // already wrong when it first showed
+    rerender(<BenchCoach problems={[]} spilled={false} onWrong={onWrong} {...names} {...h} />)
+    expect(onWrong).not.toHaveBeenCalled() // fixed
+    rerender(<BenchCoach problems={[]} spilled onWrong={onWrong} {...names} {...h} />)
+    expect(onWrong).toHaveBeenCalledTimes(1) // a spill
+    rerender(<BenchCoach problems={[tipped]} spilled onWrong={onWrong} {...names} {...h} />)
+    expect(onWrong).toHaveBeenCalledTimes(2) // and a tipped cup
+  })
 })

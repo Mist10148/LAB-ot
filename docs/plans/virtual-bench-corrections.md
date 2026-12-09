@@ -58,6 +58,6 @@ Interaction logic is tested without rendering (`features/bench/interaction.ts`).
 | P8-245 | Real-time messages (spill, tipped cup, too much) | done |
 | P8-246 | Amount bands (the bench check's min and max; the message reads them) | done |
 | P8-247 | Mistakes block the step; wipe, stand up, restart | done |
-| P8-248 | Shake and error sound | open |
+| P8-248 | Shake and error sound | done |
 | P8-249 | Finish the audit (P8-237) | open |
 | P8-250 | Docs | open |

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import type { BenchProblem } from '../benchCoach'
@@ -17,6 +18,7 @@ export function BenchCoach({
   onStandUp,
   onWipe,
   onRestart,
+  onWrong,
 }: {
   problems: readonly BenchProblem[]
   spilled: boolean
@@ -25,9 +27,18 @@ export function BenchCoach({
   onStandUp: (vesselId: string) => void
   onWipe: () => void
   onRestart: () => void
+  /** A new problem just appeared (for the shake and the error sound). */
+  onWrong?: () => void
 }) {
   const { t } = useTranslation()
   const restart = needsRestart(problems)
+  // Something new went wrong (never on first show, never when a problem clears).
+  const count = problems.length + (spilled ? 1 : 0)
+  const seen = useRef(count)
+  useEffect(() => {
+    if (count > seen.current) onWrong?.()
+    seen.current = count
+  }, [count, onWrong])
   return (
     <div role="status" aria-live="polite" data-testid="bench-coach" className="space-y-2">
       {spilled && (
