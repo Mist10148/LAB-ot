@@ -9,8 +9,16 @@ import {
 } from './settings'
 
 describe('settings migration (P8-17)', () => {
-  it('is at version 7', () => {
-    expect(SETTINGS_VERSION).toBe(7)
+  it('is at version 8', () => {
+    expect(SETTINGS_VERSION).toBe(8)
+  })
+  it('v8 marks the welcome page done for anyone past the first-run card (P8-312)', () => {
+    expect(migrateSettings({ privacyAccepted: true }, 7).welcome).toBe('done')
+    expect(migrateSettings({ privacyAccepted: false }, 7).welcome).toBeUndefined()
+    expect(migrateSettings({ privacyAccepted: true, welcome: 'skipped' }, 7).welcome).toBe(
+      'skipped',
+    )
+    expect(useSettings.getState().welcome).toBeUndefined()
   })
   it('v7 adds Show labels from the 3D labels toggle, so the bench looks the same (P8-291)', () => {
     expect(migrateSettings({ locale: 'en' }, 6).showLabels).toBe('on')

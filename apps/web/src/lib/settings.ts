@@ -62,7 +62,7 @@ export interface DeviceCheck {
 }
 
 /** Persisted settings version; see `migrateSettings`. */
-export const SETTINGS_VERSION = 7
+export const SETTINGS_VERSION = 8
 
 export const DEFAULT_GRAPHICS: GraphicsSettings = {
   preset: 'auto',
@@ -104,6 +104,11 @@ interface SettingsState {
   demoList: boolean
   /** Label cards on the bench (P8-291): always for this step's parts, only on tap, or off. */
   showLabels: ShowLabels
+  /**
+   * The welcome page (P8-312, VITE_FEATURE_WELCOME): someone chose a way in ('done') or
+   * went on without an account ('skipped'); undefined shows it on the next start.
+   */
+  welcome: 'done' | 'skipped' | undefined
   setLocale: (l: Locale) => void
   update: (patch: Partial<Omit<SettingsState, 'setLocale' | 'update'>>) => void
 }
@@ -130,6 +135,7 @@ export const useSettings = create<SettingsState>()(
       accountPromptSnoozedUntil: null,
       demoList: false,
       showLabels: 'on',
+      welcome: undefined,
       setLocale: (locale) => {
         void switchLanguage(locale)
         document.documentElement.lang = locale
@@ -194,6 +200,8 @@ export function migrateSettings(persisted: unknown, version: number): Persisted 
   if (version < 5) s.benchTray ??= 'auto'
   if (version < 6 && (s.arInteraction as string | undefined) === 'direct') s.arInteraction = 'touch'
   if (version < 7) s.showLabels ??= s.graphics?.labels3d === false ? 'off' : 'on'
+  // Anyone past the first-run card already chose: the welcome page never shows to them.
+  if (version < 8 && s.privacyAccepted) s.welcome ??= 'done'
   return s
 }
 
