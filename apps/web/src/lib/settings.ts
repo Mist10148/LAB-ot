@@ -23,6 +23,9 @@ export type ModelDetail = 'auto' | 'low' | 'mid' | 'high'
  *  light hand-made motion. Auto: Realistic with Mid-poly and High-poly, Quirky with Low-poly. */
 export type PhysicsStyle = 'auto' | 'realistic' | 'quirky'
 
+/** Show labels (P8-291): On, Only on tap, or Off. */
+export type ShowLabels = 'on' | 'tap' | 'off'
+
 export interface GraphicsSettings {
   preset: GraphicsPreset
   /** Device pixel ratio cap for the 3D canvas (1 = fastest, 2 = sharpest). Used by Custom. */
@@ -59,7 +62,7 @@ export interface DeviceCheck {
 }
 
 /** Persisted settings version; see `migrateSettings`. */
-export const SETTINGS_VERSION = 6
+export const SETTINGS_VERSION = 7
 
 export const DEFAULT_GRAPHICS: GraphicsSettings = {
   preset: 'auto',
@@ -99,6 +102,8 @@ interface SettingsState {
   accountPromptSnoozedUntil: number | null
   /** Show the hidden Demo list link in Settings (P8-214). Off by default. */
   demoList: boolean
+  /** Label cards on the bench (P8-291): always for this step's parts, only on tap, or off. */
+  showLabels: ShowLabels
   setLocale: (l: Locale) => void
   update: (patch: Partial<Omit<SettingsState, 'setLocale' | 'update'>>) => void
 }
@@ -124,6 +129,7 @@ export const useSettings = create<SettingsState>()(
       deviceCheck: null,
       accountPromptSnoozedUntil: null,
       demoList: false,
+      showLabels: 'on',
       setLocale: (locale) => {
         void switchLanguage(locale)
         document.documentElement.lang = locale
@@ -162,6 +168,7 @@ type Persisted = Partial<Omit<SettingsState, 'setLocale' | 'update'>> & { locale
  * - v4 added the account prompt's "Not now" time (P8-109): none yet.
  * - v5 added the bench tray choice (P8-169): Auto, which is what everyone had before.
  * - v6 renamed the Direct interaction to Touch & mouse (P8-174): same behaviour.
+ * - v7 added Show labels (P8-291): On when the 3D labels were on, Off when they were off.
  */
 export function migrateSettings(persisted: unknown, version: number): Persisted {
   const s = { ...((persisted ?? {}) as Persisted) }
@@ -186,6 +193,7 @@ export function migrateSettings(persisted: unknown, version: number): Persisted 
   if (version < 4) s.accountPromptSnoozedUntil ??= null
   if (version < 5) s.benchTray ??= 'auto'
   if (version < 6 && (s.arInteraction as string | undefined) === 'direct') s.arInteraction = 'touch'
+  if (version < 7) s.showLabels ??= s.graphics?.labels3d === false ? 'off' : 'on'
   return s
 }
 

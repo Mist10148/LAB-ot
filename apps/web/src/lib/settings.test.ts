@@ -9,8 +9,16 @@ import {
 } from './settings'
 
 describe('settings migration (P8-17)', () => {
-  it('is at version 6', () => {
-    expect(SETTINGS_VERSION).toBe(6)
+  it('is at version 7', () => {
+    expect(SETTINGS_VERSION).toBe(7)
+  })
+  it('v7 adds Show labels from the 3D labels toggle, so the bench looks the same (P8-291)', () => {
+    expect(migrateSettings({ locale: 'en' }, 6).showLabels).toBe('on')
+    expect(
+      migrateSettings({ graphics: { ...DEFAULT_GRAPHICS, labels3d: false } }, 6).showLabels,
+    ).toBe('off')
+    expect(migrateSettings({ showLabels: 'tap' }, 6).showLabels).toBe('tap')
+    expect(useSettings.getState().showLabels).toBe('on')
   })
   it('v6 renames Direct to Touch & mouse and keeps the other modes (P8-174)', () => {
     expect(migrateSettings({ arInteraction: 'direct' }, 5).arInteraction).toBe('touch')
