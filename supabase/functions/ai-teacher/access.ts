@@ -118,3 +118,14 @@ export function checkSoloQuota(c: Partial<SoloCounts>, cfg: SoloConfig): SoloVer
 
 /** Solo callers never get the stronger (dearer) model. */
 export const mayEscalate = (caller: Caller) => caller !== 'solo'
+
+/**
+ * A numeric secret, or its default when it is unset, blank or not a number. A secret
+ * set to an empty string used to become 0 (`Number('')`), which made a rate limit of 0
+ * or a 0-token reply (B-222).
+ */
+export function envNumber(raw: string | undefined, fallback: number): number {
+  if (raw === undefined || raw.trim() === '') return fallback
+  const n = Number(raw)
+  return Number.isFinite(n) ? n : fallback
+}

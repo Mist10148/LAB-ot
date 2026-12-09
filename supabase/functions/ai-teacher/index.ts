@@ -38,6 +38,7 @@ import {
   checkSoloQuota,
   classifyCaller,
   clientIp,
+  envNumber,
   hashIp,
   mayEscalate,
   soloConfig,
@@ -45,19 +46,19 @@ import {
 import { imageTooLarge } from './image.ts'
 
 const env = (k: string) => Deno.env.get(k) ?? undefined
-const MAX_TOKENS = Number(env('LLM_MAX_OUTPUT_TOKENS') ?? 400)
+const MAX_TOKENS = envNumber(env('LLM_MAX_OUTPUT_TOKENS'), 400)
 // Gemini thinking budget (tokens). Default 0: short tutoring replies don't need it and
 // thinking tokens would otherwise eat the output budget. Unset with LLM_THINKING_BUDGET=.
 const THINKING_BUDGET =
-  env('LLM_THINKING_BUDGET') === '' ? undefined : Number(env('LLM_THINKING_BUDGET') ?? 0)
-const RATE_PER_MIN = Number(env('LLM_RATE_LIMIT_PER_GROUP_PER_MIN') ?? 6)
+  env('LLM_THINKING_BUDGET') === '' ? undefined : envNumber(env('LLM_THINKING_BUDGET'), 0)
+const RATE_PER_MIN = envNumber(env('LLM_RATE_LIMIT_PER_GROUP_PER_MIN'), 6)
 /** Explanations on the stronger model, per group per hour (cost guard). */
-const ESCALATIONS_PER_HOUR = Number(env('LLM_ESCALATIONS_PER_GROUP_PER_HOUR') ?? 10)
+const ESCALATIONS_PER_HOUR = envNumber(env('LLM_ESCALATIONS_PER_GROUP_PER_HOUR'), 10)
 // Solo mode: devices with no class (AI_SOLO_MODE=on|off, default on; the older
 // AI_ALLOW_UNJOINED=true also turns it on). Stricter limits, see access.ts.
 const SOLO = soloConfig(env)
 /** Longest image side the server accepts, px (the client sends 768). */
-const MAX_IMAGE_PX = Number(env('LLM_MAX_IMAGE_PX') ?? 1024)
+const MAX_IMAGE_PX = envNumber(env('LLM_MAX_IMAGE_PX'), 1024)
 // Second opinion on low-confidence colour checks (P4-12): off unless enabled server-side too.
 const SECOND_OPINION = env('AI_SECOND_OPINION') === 'true'
 // Paper Mode setup recognition (P7-04): off unless enabled server-side too.
@@ -93,7 +94,7 @@ Deno.serve(async (req) => {
     if (caller === 'solo') {
       if (!SOLO.salt) {
         console.error('ai-teacher: AI_IP_SALT is not set (solo mode needs it)')
-        return json(503, { error: 'solo mode not configured' })
+        return json(503, { error: 'setup_salt' })
       }
       ipHash = await hashIp(clientIp(req.headers), SOLO.salt)
     }
@@ -110,8 +111,8 @@ Deno.serve(async (req) => {
     try {
       adapter = getAdapter(env)
     } catch (e) {
-      console.error('ai-teacher:', (e as Error).message)
-      return json(500, { error: 'server not configured' })
+      console.error('ai-teacher: setup_key', (e as Error).message)
+      return json(500, { error: 'setup_key' })
     }
 
     // ---- rate limit: reserve the slot first, then count (no race, fails closed)
@@ -131,7 +132,11 @@ Deno.serve(async (req) => {
         })
         .select('id')
         .single()
-      if (slotErr || !slot) return json(503, { error: 'try again' })
+      if (slotErr || !slot) {
+        // A missing ai_usage column (migrations not applied) fails every call the same way.
+        console.error('ai-teacher: setup_db', slotErr?.code, slotErr?.message)
+        return json(503, { error: 'setup_db' })
+      }
       const minute = new Date(Date.now() - 60_000).toISOString()
       const release = async (body: Record<string, string>) => {
         await admin.from('ai_usage').delete().eq('id', slot.id)
@@ -177,7 +182,7 @@ Deno.serve(async (req) => {
       const bad = validatePick(pp)
       if (bad) return json(400, { error: bad })
       const model = env('LLM_MODEL')
-      if (!model) return json(500, { error: 'server not configured' })
+      if (!model) return json(500, { error: 'setup_model' })
       const slotId = await reserve(model, 'pick')
       if (slotId instanceof Response) return slotId
       let text = ''
@@ -218,7 +223,7 @@ Deno.serve(async (req) => {
       if (imageTooLarge(ps.image.base64, MAX_IMAGE_PX))
         return json(400, { error: 'image too large' })
       const model = env('LLM_MODEL')
-      if (!model) return json(500, { error: 'server not configured' })
+      if (!model) return json(500, { error: 'setup_model' })
       const slotId = await reserve(model, 'paper_setup')
       if (slotId instanceof Response) return slotId
       let text = ''
@@ -273,7 +278,7 @@ Deno.serve(async (req) => {
       if (imageTooLarge(so.image.base64, MAX_IMAGE_PX))
         return json(400, { error: 'image too large' })
       const model = env('LLM_MODEL')
-      if (!model) return json(500, { error: 'server not configured' })
+      if (!model) return json(500, { error: 'setup_model' })
       const slotId = await reserve(model, 'second_opinion')
       if (slotId instanceof Response) return slotId
       let text = ''
@@ -340,7 +345,7 @@ Deno.serve(async (req) => {
     let model = (escalate && escalationModel) || env('LLM_MODEL')
     if (!model) {
       console.error('ai-teacher: LLM_MODEL is not set')
-      return json(500, { error: 'server not configured' })
+      return json(500, { error: 'setup_model' })
     }
     const slotId = await reserve(model, 'tutor')
     if (slotId instanceof Response) return slotId

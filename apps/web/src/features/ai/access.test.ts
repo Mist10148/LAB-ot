@@ -216,3 +216,15 @@ describe('image size from the JPEG header (LLM_MAX_IMAGE_PX)', () => {
     expect(imageTooLarge(btoa('not a jpeg at all'), 1024)).toBe(true)
   })
 })
+
+describe('envNumber (B-222)', () => {
+  it('uses the default for unset, blank or bad values, never 0 from an empty secret', async () => {
+    const { envNumber } = await import('../../../../../supabase/functions/ai-teacher/access.ts')
+    expect(envNumber(undefined, 6)).toBe(6)
+    expect(envNumber('', 6)).toBe(6)
+    expect(envNumber('  ', 400)).toBe(400)
+    expect(envNumber('abc', 10)).toBe(10)
+    expect(envNumber('0', 6)).toBe(0)
+    expect(envNumber('12', 6)).toBe(12)
+  })
+})
