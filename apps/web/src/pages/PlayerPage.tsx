@@ -719,9 +719,11 @@ export function PlayerPage() {
     )
   }
 
-  // The play area: the camera, the paper step or the bench (bench-ux-research D1).
+  // The play area: the camera, the paper step or the bench (bench-ux-research D1). A sticky
+  // box is its own stacking context, so while it holds the full-screen camera stage it goes
+  // static: the stage (z-40) then covers the app header (z-30) on a laptop too (B-229).
   const stage = (
-    <div className="space-y-3 lg:sticky lg:top-6 lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:self-start phone-land:col-start-1 phone-land:row-span-3 phone-land:row-start-1 phone-land:self-start">
+    <div className="space-y-3 lg:sticky lg:top-6 lg:has-[.camera-stage]:static lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:self-start phone-land:col-start-1 phone-land:row-span-3 phone-land:row-start-1 phone-land:self-start">
       {usesCamera && (
         <CameraStage active={cameraFull} onExit={() => setCameraStaged(false)}>
           <StageBox active={cameraFull}>
