@@ -83,6 +83,7 @@ Every path in every mode is covered by `apps/web/e2e/demo.e2e.ts` (phone, tablet
 - [ ] Settings → Show demo list on, on both phones.
 - [ ] Materials packed with spares; tray and paper towels.
 - [ ] Hand mode stays off.
+- [ ] The demo build sets none of the after-the-demo flags: `VITE_FEATURE_HAND_TRACKING`, `VITE_FEATURE_FULLSCREEN_CAMERA`, `VITE_FEATURE_LAB_JOURNAL`, `VITE_FEATURE_WELCOME` and `VITE_FEATURE_TEACHER_AREA` are all off by default (`lib/flagDefaults.ts`), so first run shows the usual card and **Teacher** is today's page. `npm run check:flags` confirms their code is not in the first load.
 
 ## Not yet checked
 
