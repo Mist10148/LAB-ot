@@ -31,6 +31,7 @@ import { resolveSurface } from '@/features/bench/surface'
 import { cn } from '@/lib/utils'
 import { BenchControls } from './BenchControls'
 import { TiltGauge } from './TiltGauge'
+import { blotchShape } from './puddleShape'
 import { benchBodies, useBenchPhysics } from './bench-physics'
 import { Item2D, Stream2D, useEased } from './items2d'
 import {
@@ -243,6 +244,7 @@ export function Bench2D({
       window.removeEventListener('keydown', key)
       window.removeEventListener(BENCH_TILT_EVENT, wrist)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- putDown reads the live drag and refs
   }, [drag])
   useEffect(() => {
     drag.cancel()
@@ -465,18 +467,20 @@ export function Bench2D({
           {/* Puddles a missed stream left on the tray (P8-199). */}
           {puddles.map((p) => {
             const c = toView2D(f, p.x, 0, row)
-            const rx = spillRadius(p.ml) * f.s
+            const r = spillRadius(p.ml) * f.s
             return (
-              <ellipse
-                key={p.key}
-                data-testid="puddle"
-                cx={c.x}
-                cy={c.y}
-                rx={rx}
-                ry={Math.max(1.5, rx * 0.22)}
-                fill={`rgb(${p.rgb.join(' ')})`}
-                opacity={0.55}
-              />
+              <g key={p.key} data-testid="puddle" opacity={0.55}>
+                {blotchShape(p.key, r).map((b, i) => (
+                  <ellipse
+                    key={i}
+                    cx={c.x + b.dx}
+                    cy={c.y + b.dz * 0.22}
+                    rx={b.r}
+                    ry={Math.max(1.5, b.r * 0.22)}
+                    fill={`rgb(${p.rgb.join(' ')})`}
+                  />
+                ))}
+              </g>
             )
           })}
 

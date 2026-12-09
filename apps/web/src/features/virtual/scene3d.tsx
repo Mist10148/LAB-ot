@@ -33,6 +33,7 @@ import { isTap as isTapPx, TAP_SLOP_PX } from '@/lib/gestures'
 import { CATALOG, itemHeight, type ItemId } from '@/features/bench/catalog'
 import { ORDER } from './three/materials3d'
 import { pivotOf, spillRadius } from '@/features/bench/restPose'
+import { blotchShape } from './puddleShape'
 import {
   DEG_PER_PX,
   heldMiddleY,
@@ -303,27 +304,33 @@ export function Spill3D({
 /** How high the pool lies above the tray, m (the polygon offset does the rest). */
 const SPILL_Y = 0.0005
 
-/** A puddle a missed stream left on the tray (P8-199): round, as poured from above. */
+/**
+ * A puddle a missed stream left on the tray (P8-199): an uneven blotch, one pool and a few
+ * lobes (P8-241), the same every time for the same spill.
+ */
 function Puddle3D({ puddle }: { puddle: TrayPuddle }) {
-  const r = spillRadius(puddle.ml)
+  const blobs = useMemo(
+    () => blotchShape(puddle.key, spillRadius(puddle.ml)),
+    [puddle.key, puddle.ml],
+  )
   return (
-    <mesh
-      position={[puddle.x * MM, SPILL_Y, puddle.z * MM]}
-      rotation={[-Math.PI / 2, 0, 0]}
-      renderOrder={ORDER.liquid}
-    >
-      <circleGeometry args={[r * MM, 24]} />
-      <meshStandardMaterial
-        color={rgbColor(puddle.rgb)}
-        transparent
-        opacity={0.55}
-        roughness={0.15}
-        depthWrite={false}
-        polygonOffset
-        polygonOffsetFactor={-1}
-        polygonOffsetUnits={-4}
-      />
-    </mesh>
+    <group position={[puddle.x * MM, SPILL_Y, puddle.z * MM]} rotation={[-Math.PI / 2, 0, 0]}>
+      {blobs.map((b, i) => (
+        <mesh key={i} position={[b.dx * MM, -b.dz * MM, 0]} renderOrder={ORDER.liquid}>
+          <circleGeometry args={[b.r * MM, 20]} />
+          <meshStandardMaterial
+            color={rgbColor(puddle.rgb)}
+            transparent
+            opacity={0.55}
+            roughness={0.15}
+            depthWrite={false}
+            polygonOffset
+            polygonOffsetFactor={-1}
+            polygonOffsetUnits={-4}
+          />
+        </mesh>
+      ))}
+    </group>
   )
 }
 
