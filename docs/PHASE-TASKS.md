@@ -655,8 +655,8 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 - [ ] **P8-249** Finish P8-237 and the audit table. *Owner:* FE · *Effort:* M · *Acceptance:* table filled; safe fixes shipped.
 - [ ] **P8-250** Docs: BENCH-ART, ARCHITECTURE, plans marked complete. *Owner:* FE · *Effort:* S · *Acceptance:* no doc line contradicts the new behaviour.
 - [x] **P8-251** Wider pour reach: the mouth only has to be near the cup (28 mm beyond the rim). *Owner:* FE · *Effort:* S · *Acceptance:* interaction tests; hint text says only the mouth needs to be there.
-- [ ] **P8-252** Bench messages in the bench area: a floating phrase that fades, and an accurate status line. *Owner:* FE · *Effort:* M · *Acceptance:* a wrong action shows a phrase over the bench that goes after a few seconds; the status line shows amounts and never a stale refusal.
-- [ ] **P8-253** Restart-step icon on the bench (upper left, tooltip) and click-to-wipe on the spills. *Owner:* FE · *Effort:* S · *Acceptance:* reachable without scrolling; keyboard and touch.
+- [x] **P8-252** Bench messages in the bench area: a floating phrase that fades, and an accurate status line. *Owner:* FE · *Effort:* M · *Acceptance:* a wrong action shows a phrase over the bench that goes after a few seconds; the status line shows amounts and never a stale refusal.
+- [x] **P8-253** Restart-step icon on the bench (upper left, tooltip) and click-to-wipe on the spills. *Owner:* FE · *Effort:* S · *Acceptance:* reachable without scrolling; keyboard and touch.
 - [x] **P8-254** Amount bands for sand and salt, and readable coach text in dark mode. *Owner:* FE · *Effort:* S · *Acceptance:* a second spoonful is named; the message has contrast in both themes.
 - [x] **P8-255** Scripted (tap/button) pours use the same sound as dragging. *Owner:* FE · *Effort:* S · *Acceptance:* a spoon from a tap plays the grain sound.
 - [ ] **P8-256** Stir the mixture: a button, an animation, and a check that needs it. *Owner:* FE · *Effort:* L · *Acceptance:* grey until the mixture is right; Check my step needs it; works in 2D and 3D; reduced motion shows a still.

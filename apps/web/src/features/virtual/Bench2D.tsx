@@ -42,7 +42,9 @@ import {
   sourceVolume,
   streamLook,
   usePoured,
+  useBenchNote,
   usePuddles,
+  useSpills,
   useBenchPour,
   vesselSpot,
   type BenchPour,
@@ -175,6 +177,7 @@ export function Bench2D({
   // The engine was asked mid-gesture (the stream rested in a mouth): redraw.
   drag.onChange = () => setTick((n) => n + 1)
   const [puddles, addPuddle] = usePuddles(stepId, sources)
+  const note = useBenchNote((s) => s.note)
   drag.onMiss = addPuddle
   const poured = usePoured(event)
   const press = useRef<Press | null>(null)
@@ -469,7 +472,24 @@ export function Bench2D({
             const c = toView2D(f, p.x, 0, row)
             const r = spillRadius(p.ml) * f.s
             return (
-              <g key={p.key} data-testid="puddle" opacity={0.55}>
+              <g
+                key={p.key}
+                data-testid="puddle"
+                opacity={0.55}
+                className="cursor-pointer"
+                role="button"
+                tabIndex={0}
+                aria-label={t('player.clickToWipe')}
+                onClick={() => useSpills.getState().wipe()}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    useSpills.getState().wipe()
+                  }
+                }}
+                onPointerMove={(e) => useSpills.getState().setHover({ x: e.clientX, y: e.clientY })}
+                onPointerLeave={() => useSpills.getState().setHover(null)}
+              >
                 {blotchShape(p.key, r).map((b, i) => (
                   <ellipse
                     key={i}
@@ -603,6 +623,11 @@ export function Bench2D({
         </svg>
         {drag.active && <TiltGauge tilt={Math.round(drag.tilt)} onPutDown={putDown} />}
       </div>
+      {note && (
+        <p data-testid="bench-hint" className="text-sm font-semibold text-warn">
+          {note}
+        </p>
+      )}
       {showControls && (
         <BenchControls
           vessels={vessels}

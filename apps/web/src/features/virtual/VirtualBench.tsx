@@ -69,7 +69,7 @@ import { TiltGauge } from './TiltGauge'
 import { watchContextLoss } from './contextLoss'
 import { BenchControls } from './BenchControls'
 import type { SharedBench } from '@/features/shared-ar/types'
-import { useBenchPour, type BenchPour, type BenchProps } from './bench-shared'
+import { useBenchNote, useBenchPour, type BenchPour, type BenchProps } from './bench-shared'
 import {
   BenchScene,
   QualityContext,
@@ -437,6 +437,7 @@ export function VirtualBench({
   // An immersive session draws every frame of the camera feed itself.
   const inXR = useSyncExternalStore(subscribeXR, xrActive, () => false)
   const own = useBenchPour({ vessels, sources, onPour, onKnock, onStandUp, stepId, t })
+  const note = useBenchNote((s) => s.note)
 
   const bench = shared ?? own
   // What each mode may do comes from one table (P8-175); Hand keeps touch working.
@@ -861,8 +862,13 @@ export function VirtualBench({
           </Button>
         </p>
       )}
-      {!sharedLab && direct && bench.canPour && (
-        <p className="text-sm text-ink-soft">{t('player.benchDragHint')}</p>
+      {!sharedLab && (note || (direct && bench.canPour)) && (
+        <p
+          data-testid="bench-hint"
+          className={note ? 'text-sm font-semibold text-warn' : 'text-sm text-ink-soft'}
+        >
+          {note ?? t('player.benchDragHint')}
+        </p>
       )}
       {!sharedLab && (
         <BenchControls

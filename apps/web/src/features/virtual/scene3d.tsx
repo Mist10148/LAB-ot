@@ -58,6 +58,7 @@ import {
   streamLook,
   usePoured,
   usePuddles,
+  useSpills,
   vesselSpot,
   type BenchEvent,
   type BenchPour,
@@ -313,10 +314,36 @@ function Puddle3D({ puddle }: { puddle: TrayPuddle }) {
     () => blotchShape(puddle.key, spillRadius(puddle.ml)),
     [puddle.key, puddle.ml],
   )
+  // A wiped blotch leaves no pointer-out behind: put the cursor and the tip back.
+  useEffect(
+    () => () => {
+      document.body.style.cursor = ''
+      useSpills.getState().setHover(null)
+    },
+    [],
+  )
   return (
     <group position={[puddle.x * MM, SPILL_Y, puddle.z * MM]} rotation={[-Math.PI / 2, 0, 0]}>
       {blobs.map((b, i) => (
-        <mesh key={i} position={[b.dx * MM, -b.dz * MM, 0]} renderOrder={ORDER.liquid}>
+        <mesh
+          key={i}
+          position={[b.dx * MM, -b.dz * MM, 0]}
+          renderOrder={ORDER.liquid}
+          // Click a blotch to wipe the tray; a tip follows the pointer (P8-253).
+          onClick={(e) => {
+            e.stopPropagation()
+            useSpills.getState().wipe()
+          }}
+          onPointerMove={(e) => {
+            e.stopPropagation()
+            document.body.style.cursor = 'pointer'
+            useSpills.getState().setHover({ x: e.nativeEvent.clientX, y: e.nativeEvent.clientY })
+          }}
+          onPointerOut={() => {
+            document.body.style.cursor = ''
+            useSpills.getState().setHover(null)
+          }}
+        >
           <circleGeometry args={[b.r * MM, 20]} />
           <meshStandardMaterial
             color={rgbColor(puddle.rgb)}

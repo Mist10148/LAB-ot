@@ -316,6 +316,8 @@
     "tiltGauge": "Kiling",
     "tiltCoach": "Itapat ang bunganga sa baso, saka hilahin pababa para magbuhos.",
     "putDown": "Ibaba ito",
+    "restartStep": "I-restart ang hakbang",
+    "clickToWipe": "I-click para punasan",
     "coachSpilled": "Natapon ang likido sa mesa. Punasan ito, saka itapat ang bunganga sa baso.",
     "coachWipe": "Punasan",
     "coachTipped": "Natumba ang {{cup}}. Itayo ito para makapagpatuloy.",

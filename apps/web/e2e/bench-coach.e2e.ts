@@ -32,7 +32,10 @@ test('too much water is named, blocks the step, and starting again fixes it', as
   await pourWater.click()
   await expect(page.getByTestId('bench-coach')).toBeEmpty()
   await pourWater.click()
-  await expect(page.getByText(/Cup A has too much water/)).toBeVisible()
+  await expect(page.getByTestId('bench-coach')).toContainText('Cup A has too much water')
+  // The same sentence is on the bench itself: a floating phrase, and the hint line.
+  await expect(page.getByTestId('bench-toast')).toContainText('too much water')
+  await expect(page.getByTestId('bench-hint')).toContainText('too much water')
   // A ticked box cannot carry the step over the mistake.
   for (const t of await main
     .locator('button[aria-pressed="false"]:not([data-bench-view] *)')
@@ -41,7 +44,8 @@ test('too much water is named, blocks the step, and starting again fixes it', as
   await page.getByRole('button', { name: 'Check my step' }).click()
   await expect(page.getByRole('button', { name: /^Next/ })).toHaveCount(0)
   // Starting the step again puts the bench back.
-  await page.getByTestId('coach-restart').click()
+  await page.getByRole('button', { name: 'Restart step' }).click()
+  await expect(page.getByTestId('bench-coach')).toBeEmpty()
   await expect(page.getByText(/too much water/)).toHaveCount(0)
   await pourWater.click()
   await expect(page.getByTestId('bench-coach')).toBeEmpty()

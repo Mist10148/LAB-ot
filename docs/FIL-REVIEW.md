@@ -44,6 +44,7 @@ When you translate a line, replace the placeholder and remove its row here.
 | `player.sunTap` | The accessible name of the sun on the bench (P8-234), machine-drafted Filipino |
 | `player.coachSpilled`, `player.coachWipe`, `player.coachTipped`, `player.coachStandUp`, `player.coachTooMuch`, `player.coachRestart` | The bench coach: what went wrong on the bench and how to fix it (P8-245, P8-247), machine-drafted Filipino |
 | `player.putDown` | The "Put it down" button shown while a bottle is held (P8-240), machine-drafted Filipino |
+| `player.restartStep`, `player.clickToWipe` | The restart-step icon name and the "Click to wipe" tip on a spill (P8-252, P8-253), machine-drafted Filipino |
 | `player.tiltCoach` | The coaching line shown while a bottle is held: the mouth over a cup, then pull down (P8-239), machine-drafted Filipino |
 | `common.back` | The Back button on the Lab Book (P8-236), machine-drafted Filipino |
 | `settings.demoList`, `settings.demoListHint`, `demo.*` | The hidden Demo list (P8-214), machine-drafted Filipino |

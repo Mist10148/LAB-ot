@@ -1,8 +1,34 @@
 import { useEffect, useRef } from 'react'
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import type { BenchProblem } from '../benchCoach'
 import { needsRestart } from '../benchCoach'
+
+/** One plain sentence per thing that is wrong, keyed so a new one can be told from a kept one. */
+export function coachMessages(
+  t: TFunction,
+  problems: readonly BenchProblem[],
+  spilled: boolean,
+  cupName: (vesselId: string) => string,
+  liquidName: (liquidId: string) => string,
+): { key: string; text: string }[] {
+  const list = problems.map((p) =>
+    p.kind === 'tipped'
+      ? { key: `tip-${p.vessel}`, text: t('player.coachTipped', { cup: cupName(p.vessel) }) }
+      : {
+          key: `much-${p.vessel}-${p.liquid}`,
+          text: t('player.coachTooMuch', {
+            cup: cupName(p.vessel),
+            liquid: liquidName(p.liquid),
+            ml: Math.round(p.ml),
+            max: Math.round(p.max),
+          }),
+        },
+  )
+  if (spilled) list.unshift({ key: 'spill', text: t('player.coachSpilled') })
+  return list
+}
 
 /**
  * Says, in one plain sentence each, what went wrong on the bench and gives the way to fix

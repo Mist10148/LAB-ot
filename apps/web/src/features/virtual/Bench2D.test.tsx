@@ -1,5 +1,6 @@
 import '@/i18n'
 import { act, fireEvent, render, screen } from '@testing-library/react'
+import { useSpills } from './bench-shared'
 import axe from 'axe-core'
 import { layoutBench } from '@/features/bench/layout'
 import { COMMIT_MS, HOLD_STILL_MS, pourZone } from '@/features/bench/interaction'
@@ -223,6 +224,21 @@ describe('Bench2D (P8-14, P8-37)', () => {
     tipOver('vinegar', [g.over('A', -260)], 1000)()
     expect(onPour).not.toHaveBeenCalled()
     expect(screen.getAllByTestId('puddle')).toHaveLength(1)
+    vi.useRealTimers()
+  })
+
+  it('clicking a blotch wipes the tray, with a tip on hover (P8-253)', () => {
+    vi.useFakeTimers()
+    setup()
+    const g = geometry()
+    tipOver('vinegar', [g.over('A', -260)], 1000)()
+    const blotch = screen.getByTestId('puddle')
+    expect(blotch).toHaveAttribute('aria-label', 'Click to wipe')
+    fireEvent.pointerMove(blotch, { clientX: 5, clientY: 6 })
+    expect(useSpills.getState().hover).toEqual({ x: 5, y: 6 })
+    fireEvent.click(blotch)
+    expect(screen.queryAllByTestId('puddle')).toHaveLength(0)
+    expect(useSpills.getState().spills).toBe(0)
     vi.useRealTimers()
   })
 

@@ -102,16 +102,29 @@ export const MAX_PUDDLES = 6
 export const useSpills = create<{
   spills: number
   wipeSeq: number
+  /** Where the pointer is over a blotch (for the "Click to wipe" tip), or null. */
+  hover: { x: number; y: number } | null
+  setHover: (at: { x: number; y: number } | null) => void
   add: () => void
   wipe: () => void
   reset: () => void
 }>((set) => ({
   spills: 0,
   wipeSeq: 0,
+  hover: null,
+  setHover: (hover) => set({ hover }),
   add: () => set((s) => ({ spills: s.spills + 1 })),
-  wipe: () => set((s) => ({ spills: 0, wipeSeq: s.wipeSeq + 1 })),
-  reset: () => set({ spills: 0 }),
+  wipe: () => set((s) => ({ spills: 0, hover: null, wipeSeq: s.wipeSeq + 1 })),
+  reset: () => set({ spills: 0, hover: null }),
 }))
+
+/**
+ * What the bench's own hint line says right now: the sentence for the newest mistake, or
+ * null for the usual how-to-pour hint (P8-252). The player sets it; the bench shows it.
+ */
+export const useBenchNote = create<{ note: string | null; set: (n: string | null) => void }>(
+  (set) => ({ note: null, set: (note) => set({ note }) }),
+)
 
 /**
  * The puddles on the tray for this step: `add` is the PourDrag's `onMiss`. The engine

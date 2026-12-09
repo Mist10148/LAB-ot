@@ -316,6 +316,8 @@
     "tiltGauge": "Tilt",
     "tiltCoach": "Hold the mouth over a cup, then pull down to pour.",
     "putDown": "Put it down",
+    "restartStep": "Restart step",
+    "clickToWipe": "Click to wipe",
     "coachSpilled": "Liquid spilled on the table. Wipe it up, then aim the mouth at a cup.",
     "coachWipe": "Wipe it up",
     "coachTipped": "{{cup}} is tipped over. Stand it up to keep going.",

@@ -21,7 +21,8 @@ import { useDetector } from '@/features/detection/useDetector'
 import { buildInventory } from '@/features/finder/inventory'
 import { CheckFeedback } from '@/features/lesson/components/CheckFeedback'
 import { ColorGuideOverlay } from '@/features/lesson/components/ColorGuide'
-import { BenchCoach } from '@/features/lesson/components/BenchCoach'
+import { BenchCoach, coachMessages } from '@/features/lesson/components/BenchCoach'
+import { BenchOverlay } from '@/features/lesson/components/BenchOverlay'
 import { playSfx } from '@/lib/sfx'
 import { benchProblems } from '@/features/lesson/benchCoach'
 import { ContentsChips } from '@/features/lesson/components/ContentsChips'
@@ -643,6 +644,19 @@ export function PlayerPage() {
 
   const hasMedia = usesCamera || showBench || onPaper
 
+  // What is wrong on the bench right now, in plain sentences (P8-245, P8-252).
+  const problems =
+    showBench && isVirtual && benchSetup && !circuitGoal
+      ? benchProblems(step.checks, progress.bench ?? benchNow())
+      : []
+  const coach = coachMessages(
+    t,
+    problems,
+    spilled,
+    (id) => vessels.find((v) => v.id === id)?.label ?? id,
+    (id) => (liquids.get(id) ? tr(liquids.get(id)!.name, locale) : id).toLocaleLowerCase(locale),
+  )
+
   const benchProps = {
     stepId: step.id,
     vessels,
@@ -749,7 +763,7 @@ export function PlayerPage() {
       )}
 
       {showBench && (
-        <div ref={shakeRef}>
+        <div ref={shakeRef} className="relative">
           <Suspense
             fallback={
               <div className="grid aspect-[4/3] place-items-center rounded-3xl bg-surface-2 text-ink-soft">
@@ -779,12 +793,15 @@ export function PlayerPage() {
               />
             )}
           </Suspense>
+          {isVirtual && benchSetup && !circuitGoal && (
+            <BenchOverlay messages={coach} onRestart={onRestartStep} />
+          )}
         </div>
       )}
 
       {showBench && isVirtual && benchSetup && !circuitGoal && (
         <BenchCoach
-          problems={benchProblems(step.checks, progress.bench ?? benchNow())}
+          problems={problems}
           spilled={spilled}
           cupName={(id) => vessels.find((v) => v.id === id)?.label ?? id}
           liquidName={(id) =>
