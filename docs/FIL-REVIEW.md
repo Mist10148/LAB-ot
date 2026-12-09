@@ -42,6 +42,7 @@ When you translate a line, replace the placeholder and remove its row here.
 | `scan.contentsAsk`, `scan.contentsNote`, `kitCheck.tickByHand`, `kitCheck.scanContents` | "What's in it?" for a confirmed container and the tick-by-hand rows (P8-209, P8-210), machine-drafted Filipino |
 | `player.reflectionTooShort`, `player.reflectionKeyword` | The nudges for a too-short or key-word-less written answer (P8-235), machine-drafted Filipino |
 | `player.sunTap` | The accessible name of the sun on the bench (P8-234), machine-drafted Filipino |
+| `player.tiltCoach` | The coaching line shown while a bottle is held: the mouth over a cup, then pull down (P8-239), machine-drafted Filipino |
 | `common.back` | The Back button on the Lab Book (P8-236), machine-drafted Filipino |
 | `settings.demoList`, `settings.demoListHint`, `demo.*` | The hidden Demo list (P8-214), machine-drafted Filipino |
 | `teacher.phoneNote`, `teacher.onThisPhone`, `teacher.onThisPhoneHint`, `teacher.clearDemo`, `teacher.clearConfirm`, `teacher.exportPhone`, `teacher.exportClass`, `teacher.loadingClass`, `teacherx.firstClass`, `teacherx.loadError` | Teacher page cleanup (P8-226), machine-drafted Filipino |

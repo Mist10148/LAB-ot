@@ -839,7 +839,7 @@ export function BenchScene({
       tiltGesture.start(clientX, clientY, Date.now())
     }
     // Carry; or, after holding still, pull down to tip it (P8-198).
-    const tilt = tiltGesture.point(clientX, clientY, Date.now(), api.tiltNow())
+    const tilt = tiltGesture.point(clientX, clientY, Date.now(), api.tiltNow(), drag.mouthOver)
     if (tilt === null) api.move(e.ray)
     else api.tilt(tilt)
   }

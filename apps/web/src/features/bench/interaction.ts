@@ -280,6 +280,17 @@ export class PourDrag {
     this.missMs = 0
   }
 
+  /**
+   * Is the held mouth over some cup's pour zone (sideways)? Then a pull down tips it at
+   * once: the body of the bottle may stand well off to one side (P8-238).
+   */
+  get mouthOver() {
+    return (
+      this.source !== null &&
+      this.targets().some((t) => Math.hypot(this.at.x - t.x, this.at.z - t.z) <= pourZone(t).radius)
+    )
+  }
+
   /** Which mouth the stream falls into now. */
   private aim() {
     const hit =
@@ -373,7 +384,8 @@ export const TILT_STEP_DEG = 10
 
 /**
  * Turns one pointer's screen motion into carry or tilt (P8-198), the same in 2D and 3D:
- * the pointer carries the source until it has rested for `HOLD_STILL_MS`; a downward
+ * the pointer carries the source until its mouth is over a cup (or it has rested for
+ * `HOLD_STILL_MS` elsewhere); a downward
  * pull after that tips it (`DEG_PER_PX`), an upward one tips it back. Back at upright, a
  * further move carries again. A sideways move after the rest carries; it never tips.
  */
@@ -390,18 +402,22 @@ export class TiltGesture {
     this.since = now
   }
 
-  /** Has the pointer rested long enough that a pull would tip (for the coaching cue)? */
-  ready(now: number) {
-    return this.tilting || now - this.since >= HOLD_STILL_MS
+  /**
+   * Would a pull tip it now (for the coaching cue)? Over a cup's mouth it always would
+   * (`armed`); elsewhere only after the rest.
+   */
+  ready(now: number, armed = false) {
+    return this.tilting || armed || now - this.since >= HOLD_STILL_MS
   }
 
   /** A pointer move: the new tilt while tipping, or null to carry to this point. */
-  point(x: number, y: number, now: number, tilt: number): number | null {
+  point(x: number, y: number, now: number, tilt: number, armed = false): number | null {
     const dx = x - this.x
     const dy = y - this.y
     if (!this.tilting) {
       if (Math.hypot(dx, dy) < STILL_PX) return null
-      const rested = now - this.since >= HOLD_STILL_MS
+      // Only the mouth needs to be over a cup (`armed`); no rest is asked for there.
+      const rested = armed || now - this.since >= HOLD_STILL_MS
       if (!rested || dy <= 0 || Math.abs(dx) > dy) {
         this.start(x, y, now)
         return null

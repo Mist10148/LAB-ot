@@ -294,3 +294,57 @@ describe('a tap pour hangs the source clear of the cup (B-194)', () => {
     }
   })
 })
+
+describe('TiltGesture: the mouth over a cup needs no rest (P8-238)', () => {
+  it('tips at once on a downward pull when armed', () => {
+    const g = new TiltGesture()
+    g.start(100, 100, 0)
+    // No rest at all: the first pull already tips.
+    expect(g.point(100, 140, 20, 0, true)).toBeCloseTo(40 * DEG_PER_PX)
+    expect(g.tilting).toBe(true)
+  })
+
+  it('still carries when not armed and not rested', () => {
+    const g = new TiltGesture()
+    g.start(100, 100, 0)
+    expect(g.point(100, 140, 20, 0, false)).toBeNull()
+    expect(g.tilting).toBe(false)
+  })
+
+  it('armed, a sideways move still carries and never tips', () => {
+    const g = new TiltGesture()
+    g.start(0, 0, 0)
+    expect(g.point(60, 10, 20, 0, true)).toBeNull()
+    expect(g.tilting).toBe(false)
+  })
+
+  it('is ready to tip over a cup without waiting', () => {
+    const g = new TiltGesture()
+    g.start(0, 0, 0)
+    expect(g.ready(10)).toBe(false)
+    expect(g.ready(10, true)).toBe(true)
+  })
+})
+
+describe('PourDrag.mouthOver: only the mouth must be over a cup (P8-238)', () => {
+  const make = () =>
+    new PourDrag(
+      () => [A, B],
+      () => true,
+      () => CATALOG.bottle,
+    )
+
+  it('is true with the mouth over a cup and false beside it', () => {
+    const d = make()
+    d.begin('bottle', { x: 300, z: 0 })
+    expect(d.mouthOver).toBe(false)
+    d.move({ x: 5, z: 0 })
+    expect(d.mouthOver).toBe(true)
+    d.move({ x: pourZone(A).radius + 3, z: 40 })
+    expect(d.mouthOver).toBe(false)
+  })
+
+  it('is false when nothing is held', () => {
+    expect(make().mouthOver).toBe(false)
+  })
+})

@@ -332,7 +332,7 @@ export function Bench2D({
       tiltGesture.start(e.clientX, e.clientY, Date.now())
     }
     // After holding still, a pull down tips it instead of carrying it (P8-198).
-    const tilt = tiltGesture.point(e.clientX, e.clientY, Date.now(), drag.tilt)
+    const tilt = tiltGesture.point(e.clientX, e.clientY, Date.now(), drag.tilt, drag.mouthOver)
     if (tilt !== null) {
       drag.setTilt(tilt)
       redraw()
