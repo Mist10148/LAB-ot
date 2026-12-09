@@ -71,7 +71,7 @@ export function PaperStep({
 
       <section className="space-y-2">
         <h3 className="font-bold">{t('paper.step1')}</h3>
-        <p>{t('paper.paperChoice')}</p>
+        <p>{t('print.paperChoice')}</p>
         {/* A new tab, so the lesson stays open on this step. */}
         <Link
           to={`/print?sheet=${PAPER_SHEET_PARAM}`}
