@@ -262,6 +262,8 @@
     "confirmAbsent": "We checked: no bleach or strong cleaners are on our table.",
     "confirmAbsentBody": "The camera can't rule this out by itself. Look at your table and tap the safety confirmation below.",
     "reflectionAll": "Answer every question to submit.",
+    "reflectionTooShort": "Write a sentence or two about what you saw and why, at least a few words.",
+    "reflectionKeyword": "Good start. Try to use the words from the question. You can send it again as it is.",
     "cup": "Cup",
     "whiteBox": "WHITE",
     "found": "Found",

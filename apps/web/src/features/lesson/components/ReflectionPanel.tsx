@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { tr } from '@/content'
 import type { Reflection } from '@/content/types'
+import { shortAnswerIssue, type ShortIssue } from '@/features/lesson/shortAnswer'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 
@@ -20,6 +21,8 @@ export function ReflectionPanel({
   const locale = useSettings((s) => s.locale)
   const [draft, setDraft] = useState<Record<string, string[] | string>>(answers)
   const [prevAnswers, setPrevAnswers] = useState(answers)
+  /** Short answers nudged for missing words once: the next press sends them as written. */
+  const [nudged, setNudged] = useState<Record<string, ShortIssue>>({})
   if (prevAnswers !== answers) {
     // Answers restored or submitted elsewhere: keep the draft in step.
     setPrevAnswers(answers)
@@ -54,7 +57,10 @@ export function ReflectionPanel({
                 className="min-h-20 w-full rounded-xl border border-line p-2"
                 placeholder={t('player.yourAnswer')}
                 value={(draft[r.id] as string) ?? ''}
-                onChange={(e) => setDraft({ ...draft, [r.id]: e.target.value })}
+                onChange={(e) => {
+                  setDraft({ ...draft, [r.id]: e.target.value })
+                  if (nudged[r.id]) setNudged({ ...nudged, [r.id]: null })
+                }}
               />
             ) : (
               <div className="flex flex-wrap gap-2">
@@ -79,6 +85,15 @@ export function ReflectionPanel({
                 })}
               </div>
             )}
+            {nudged[r.id] && (
+              <p role="alert" className="text-sm font-semibold text-warn">
+                {t(
+                  nudged[r.id] === 'short'
+                    ? 'player.reflectionTooShort'
+                    : 'player.reflectionKeyword',
+                )}
+              </p>
+            )}
           </fieldset>
         )
       })}
@@ -87,6 +102,19 @@ export function ReflectionPanel({
           block
           disabled={!ready}
           onClick={() => {
+            // A short answer must be a real attempt (P8-235); missing key words nudge once.
+            const issues: Record<string, ShortIssue> = {}
+            for (const r of pending) {
+              const v = draft[r.id]
+              if (r.type !== 'short' || typeof v !== 'string') continue
+              const issue = shortAnswerIssue(v, r.keywords)
+              if (issue === 'short' || (issue === 'keyword' && nudged[r.id] !== 'keyword'))
+                issues[r.id] = issue
+            }
+            if (Object.keys(issues).length) {
+              setNudged({ ...nudged, ...issues })
+              return
+            }
             for (const r of pending) {
               const v = draft[r.id]
               onSubmit(r.id, typeof v === 'string' ? v.trim() : (v ?? []))

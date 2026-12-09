@@ -256,7 +256,8 @@
           "type": { "enum": ["order", "multi", "short"] },
           "prompt": { "$ref": "#/definitions/lstr" },
           "options": { "type": "array", "items": { "$ref": "#/definitions/option" } },
-          "answer": { "type": "array", "items": { "type": "string" } }
+          "answer": { "type": "array", "items": { "type": "string" } },
+          "keywords": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "short answers: words (either language) a good answer is expected to use; a missing one earns a nudge, never a block" }
         },
         "additionalProperties": false
       }

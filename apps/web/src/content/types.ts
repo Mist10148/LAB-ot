@@ -270,6 +270,8 @@ export interface Reflection {
   options?: ChoiceOption[]
   /** For order: option ids in correct order. For multi: correct option ids. */
   answer?: string[]
+  /** Short answers: words a good answer uses (either language); a missing one only nudges. */
+  keywords?: string[]
 }
 
 export interface Competency {

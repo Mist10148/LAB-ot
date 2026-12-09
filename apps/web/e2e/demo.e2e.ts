@@ -72,7 +72,7 @@ async function doStep(page: Page, pours: [RegExp | null, RegExp][] = []) {
     .elementHandles())
     if (await toggle.isVisible()) await toggle.click()
   for (const box of await main.locator('textarea').all())
-    await box.fill('Because of what we saw on the bench.')
+    await box.fill('Because the salt can dissolve in water and the sand cannot, as we saw.')
   const submit = main.getByRole('button', { name: 'Submit answers' })
   if (await submit.isVisible()) await submit.click()
   for (const [source, target] of pours) {

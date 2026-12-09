@@ -104,6 +104,7 @@
     {
       "id": "refl-why-not-filter",
       "type": "short",
+      "keywords": ["soluble", "dissolve", "tunaw"],
       "prompt": { "en": "Why could the cloth catch the sand but not the salt? Use the words soluble and insoluble.", "fil": "Bakit nahuli ng tela ang buhangin pero hindi ang asin? Gamitin ang mga salitang soluble at insoluble." }
     }
   ],

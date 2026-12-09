@@ -262,6 +262,8 @@
     "confirmAbsent": "Sinuri namin: walang bleach o matapang na panlinis sa mesa.",
     "confirmAbsentBody": "Hindi ito matiyak ng camera nang mag-isa. Tingnan ang mesa at pindutin ang kumpirmasyon sa ibaba.",
     "reflectionAll": "Sagutin ang lahat ng tanong para maipasa.",
+    "reflectionTooShort": "Magsulat ng isa o dalawang pangungusap tungkol sa nakita mo at kung bakit, hindi bababa sa ilang salita.",
+    "reflectionKeyword": "Magandang simula. Subukang gamitin ang mga salita sa tanong. Maaari mo itong ipasa ulit nang ganito.",
     "cup": "Baso",
     "whiteBox": "PUTI",
     "found": "Nakita",
