@@ -18,9 +18,15 @@ export type HandStatus = 'starting' | 'downloading' | 'running' | 'failed'
 export type HandFailure = 'camera' | 'nosimd' | 'load' | 'slow'
 
 interface Landmarker {
-  detectForVideo: (v: HTMLVideoElement, t: number) => { landmarks: Landmarks[] }
+  detectForVideo: (
+    v: HTMLVideoElement,
+    t: number,
+  ) => { landmarks: Landmarks[]; handedness?: { categoryName: string }[][] }
   close: () => void
 }
+
+/** Which hand MediaPipe thinks it is ("Left" / "Right"), as the camera saw it. */
+export type Handedness = 'Left' | 'Right' | 'Unknown'
 
 type VideoWithFrames = HTMLVideoElement & {
   requestVideoFrameCallback?: (cb: () => void) => number
@@ -32,11 +38,18 @@ export function useHandTracker({
   onFrame,
 }: {
   videoRef: RefObject<HTMLVideoElement | null>
-  onFrame: (lm: Landmarks | null, tMs: number) => void
-}): { status: HandStatus; failure: HandFailure | null; delegate: Delegate | null } {
+  onFrame: (lm: Landmarks | null, tMs: number, hand: Handedness) => void
+}): {
+  status: HandStatus
+  failure: HandFailure | null
+  delegate: Delegate | null
+  /** Model runs per second over the last second, for the try-out log (P8-276). */
+  fps: number
+} {
   const [status, setStatus] = useState<HandStatus>('starting')
   const [failure, setFailure] = useState<HandFailure | null>(null)
   const [delegate, setDelegate] = useState<Delegate | null>(null)
+  const [fps, setFps] = useState(0)
   const frame = useRef(onFrame)
   useEffect(() => {
     frame.current = onFrame
@@ -102,6 +115,7 @@ export function useHandTracker({
 
       let samples: FrameSample[] = []
       let swapping = false
+      let lastFps = 0
       const next = () => {
         if (stopped) return
         handle = video.requestVideoFrameCallback
@@ -113,15 +127,23 @@ export function useHandTracker({
         if (video.readyState < 2 || swapping) return next()
         const t = performance.now()
         let lm: Landmarks | null
+        let hand: Handedness = 'Unknown'
         try {
-          lm = model.detectForVideo(video, t).landmarks[0] ?? null
+          const r = model.detectForVideo(video, t)
+          lm = r.landmarks[0] ?? null
+          const name = r.handedness?.[0]?.[0]?.categoryName
+          if (name === 'Left' || name === 'Right') hand = name
         } catch {
           return fail('load')
         }
         const ms = performance.now() - t
         samples.push({ t, ms })
         if (samples.length > 200) samples = samples.slice(-120)
-        frame.current(lm, t)
+        if (t - lastFps > 1000) {
+          setFps(samples.filter((s) => s.t > t - 1000).length)
+          lastFps = t
+        }
+        frame.current(lm, t, hand)
         if (judgeSpeed(samples, t) === 'slow') {
           if (using === 'CPU') return fail('slow')
           // The GPU model is slow on this phone: try the CPU one before giving up.
@@ -150,5 +172,5 @@ export function useHandTracker({
     return stop
   }, [videoRef])
 
-  return { status, failure, delegate }
+  return { status, failure, delegate, fps }
 }

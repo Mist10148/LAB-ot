@@ -30,6 +30,15 @@
         "--strictPort"
       ],
       "port": 4173
+    },
+    {
+      "name": "web-hand",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set VITE_FEATURE_HAND_TRACKING=true&& npm run build -w apps/web -- --outDir dist-hand && npm run preview -w apps/web -- --outDir dist-hand --port 4176 --strictPort"
+      ],
+      "port": 4176
     }
   ]
 }
