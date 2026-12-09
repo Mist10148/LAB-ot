@@ -660,13 +660,80 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 - [x] **P8-254** Amount bands for sand and salt, and readable coach text in dark mode. *Owner:* FE · *Effort:* S · *Acceptance:* a second spoonful is named; the message has contrast in both themes.
 - [x] **P8-255** Scripted (tap/button) pours use the same sound as dragging. *Owner:* FE · *Effort:* S · *Acceptance:* a spoon from a tap plays the grain sound.
 - [x] **P8-256** Stir the mixture: a button, an animation, and a check that needs it. *Owner:* FE · *Effort:* L · *Acceptance:* grey until the mixture is right; Check my step needs it; works in 2D and 3D; reduced motion shows a still.
-- [x] **P8-257** Decant and evaporate by dragging the cup, and the sun inside the bench. (The sun is now an icon in the bench's upper right with its name on hover; the drag is still open.) *Owner:* FE · *Effort:* L · *Acceptance:* the usual drag works for these steps; the sun sits in the bench's upper right with a name on hover.
+- [x] **P8-257** Decant and evaporate by dragging the cup, and the sun inside the bench. (The sun is now an icon in the bench's upper right with its name on hover. Dragging the cup shipped in P8-261, and P8-262 made the sun a click only.) *Owner:* FE · *Effort:* L · *Acceptance:* the usual drag works for these steps; the sun sits in the bench's upper right with a name on hover.
 - [x] **P8-258** Sweep the other lessons for the same problems. *Owner:* FE · *Effort:* M · *Acceptance:* same-equipment fixes applied across lessons; findings in the audit table.
 - [x] **P8-259** Much longer pour reach. *Owner:* FE · *Effort:* S · *Acceptance:* a mouth within 100 mm of a cup's edge pours into it (B-217).
 - [x] **P8-260** Wipe before moving on. *Owner:* FE · *Effort:* S · *Acceptance:* while a spill is on the tray, Check my step and Next stay shut with "Wipe up the spill first"; wiping clears it (B-218).
 - [x] **P8-261** Cup A really pours into Cup B. *Owner:* FE · *Effort:* L · *Acceptance:* dragging the cup lifts it, tips with the gauge, Put it down and Escape, and pours through the engine in 2D and 3D; the tag is gone. The 3D look was not seen by eye.
 - [x] **P8-262** The sun is a click only. *Owner:* FE · *Effort:* S · *Acceptance:* no sun dragging; the icon, hover name and click remain.
 - [x] **P8-263** Say where each new animation shows. *Owner:* FE · *Effort:* S · *Acceptance:* the report lists the stir spoon (full lesson, "make the mixture" step, after Stir the mixture), the vapour (evaporate step, after the sun is clicked) and the cup pour.
+- [x] **P8-264** Baseline gate on `main` before the eleven-task brief. *Owner:* QA · *Effort:* S · *Dec 9: typecheck and build failed (B-221, fixed); full e2e 227 passed, 35 failed, 14 skipped. A one-worker phone re-run sorts load failures from real ones.*
+- [ ] **P8-265** Fix the bugs the baseline finds, one commit and one BUGFIX-LOG row each. *Owner:* FE · *Effort:* M · *B-221, B-222, B-223 so far.*
+- [ ] **P8-266** Root causes for the three P8-204 bench failures; fix them or write them up for their owner. *Owner:* FE · *Effort:* S
+- [ ] **P8-267** Finish P8-237 and P8-249: audit every lesson in Virtual and Improvised. *Owner:* FE · *Effort:* M
+- [ ] **P8-268** P8-243: decanting through the cloth drawn properly in 2D and 3D. *Owner:* FE · *Effort:* M
+- [ ] **P8-269** Doc cleanup: stale P8-257 text, plans' open rows. *Owner:* PM · *Effort:* S · *P8-257 text fixed.*
+- [x] **P8-270** Reproduce the AI Lab Guide failure and find the cause. *Owner:* FE · *Effort:* S · *The `ai-teacher` function is not deployed (B-222).*
+- [x] **P8-271** AI client: a reason and a message for each failure. *Owner:* FE · *Effort:* S
+- [x] **P8-272** AI panel: first text gets 45 s, Retry only for passing failures and only when tapped. *Owner:* FE · *Effort:* S
+- [x] **P8-273** `ai-teacher`: a code per setup gap, blank numeric secrets keep their defaults. *Owner:* BE · *Effort:* S · *Needs the owner's deploy.*
+- [x] **P8-274** Tests that would have caught the AI failure. *Owner:* QA · *Effort:* S
+- [x] **P8-275** AI-LAB-GUIDE setup checklist and the BUGFIX-LOG row. *Owner:* PM · *Effort:* S
+- [x] **P8-276** Hand mode flag build and launch entry. *Owner:* FE · *Effort:* S · *Plan: [hand-mode](plans/hand-mode.md).*
+- [x] **P8-277** Hand mode try-out steps and log. *Owner:* PM · *Effort:* S · *Phone rows are for the owner.*
+- [x] **P8-278** Opt-in hand trace recorder (landmarks only, never pictures). *Owner:* FE · *Effort:* S
+- [x] **P8-279** Replay of hand traces through `HandMachine`. *Owner:* FE · *Effort:* S · *Synthetic traces only.*
+- [x] **P8-280** Measures for each trace. *Owner:* FE · *Effort:* S
+- [x] **P8-281** Hand tuning: grace frames, fist check, handedness. *Owner:* FE · *Effort:* M · *After-numbers are synthetic until real recordings arrive.*
+- [x] **P8-282** Pinch ring, the item under the cursor, why a carry dropped. *Owner:* FE · *Effort:* S
+- [x] **P8-283** Four redesign flags (off) and the `CameraStage` shell. *Owner:* FE · *Effort:* M · *Plan: [camera-ar-layout](plans/camera-ar-layout.md).*
+- [x] **P8-284** Bench camera overlay and mat AR inside the stage. *Owner:* FE · *Effort:* M · *Behind `VITE_FEATURE_FULLSCREEN_CAMERA`.*
+- [x] **P8-285** WebXR panel in the same regions. *Owner:* FE · *Effort:* S
+- [x] **P8-286** `coverBox` and a cropping `CameraView`. *Owner:* FE · *Effort:* S
+- [x] **P8-287** The step sheet reuses the existing controls. *Owner:* FE · *Effort:* S
+- [ ] **P8-288** Camera stage e2e and snapshots. *Owner:* QA · *Effort:* S
+- [x] **P8-289** `labelContent` and its strings. *Owner:* FE · *Effort:* S
+- [x] **P8-290** `placeLabels`. *Owner:* FE · *Effort:* S
+- [x] **P8-291** Label cards and the Show labels setting (settings v7). *Owner:* FE · *Effort:* M
+- [x] **P8-292** Ring, arrow, Done! Next, Parts buttons. *Owner:* FE · *Effort:* S
+- [x] **P8-293** Read-aloud, muted by default. *Owner:* FE · *Effort:* S
+- [ ] **P8-294** Labels in every view, 2D text line, tests and snapshots. *Owner:* FE · *Effort:* S · *Not yet in WebXR; snapshots open.*
+- [ ] **P8-295** Hand mode in the camera overlay: one camera shared with the marker. *Owner:* FE · *Effort:* M · *Behind the Hand flag.*
+- [ ] **P8-296** Pinch to scene: ray to the tray, depth from palm width, picking. *Owner:* FE · *Effort:* M
+- [ ] **P8-297** Grab, carry and tip through the touch path. *Owner:* FE · *Effort:* S
+- [ ] **P8-298** Hand cursor and occlusion mask. *Owner:* FE · *Effort:* S
+- [ ] **P8-299** Rules and fallbacks for Hand in the camera. *Owner:* FE · *Effort:* S
+- [ ] **P8-300** The case for turning Hand mode on: checklist and recommendation. *Owner:* PM · *Effort:* S
+- [x] **P8-301** Lab Book journal shell. *Owner:* FE · *Effort:* M · *Plan: [lab-book-journal](plans/lab-book-journal.md). Kalam font file waits for the owner's OK.*
+- [x] **P8-302** `journalEntry` and entry pages. *Owner:* FE · *Effort:* M
+- [x] **P8-303** Locked pencilled pages. *Owner:* FE · *Effort:* S
+- [x] **P8-304** Search, filter, progress and Play again in the journal. *Owner:* FE · *Effort:* S
+- [x] **P8-305** Lab Book in the nav and "Added to your Lab Book" on the summary. *Owner:* FE · *Effort:* S
+- [ ] **P8-306** Journal e2e and snapshots. *Owner:* QA · *Effort:* S · *Unit tests done.*
+- [ ] **P8-307** `buildLabBookContext` (nothing private gets in). *Owner:* FE · *Effort:* S
+- [ ] **P8-308** `kind: "labbook"` in `ai-teacher`, with eval cases. *Owner:* BE · *Effort:* M · *Needs the owner's deploy.*
+- [ ] **P8-309** The Lab assistant page and Note to self. *Owner:* FE · *Effort:* M
+- [ ] **P8-310** Lab assistant failure notes. *Owner:* FE · *Effort:* S
+- [ ] **P8-311** Lab assistant docs and tests. *Owner:* PM · *Effort:* S
+- [ ] **P8-312** Welcome page routes and settings memory. *Owner:* FE · *Effort:* M · *Plan: [sign-in-and-teacher-area](plans/sign-in-and-teacher-area.md). Behind `VITE_FEATURE_WELCOME`.*
+- [ ] **P8-313** Reuse the account, teacher and join forms. *Owner:* FE · *Effort:* S
+- [ ] **P8-314** Onboarding folded into the welcome page. *Owner:* FE · *Effort:* S
+- [ ] **P8-315** Sign-in errors and password reset. *Owner:* FE · *Effort:* S · *The reset URL needs the owner's Supabase setting.*
+- [ ] **P8-316** Settings Account links to the welcome page. *Owner:* FE · *Effort:* S
+- [ ] **P8-317** Welcome page tests and docs. *Owner:* QA · *Effort:* S
+- [ ] **P8-318** Teacher area shell. *Owner:* FE · *Effort:* M · *Behind `VITE_FEATURE_TEACHER_AREA`.*
+- [ ] **P8-319** Teacher landing (signed out). *Owner:* FE · *Effort:* S
+- [ ] **P8-320** Teacher overview. *Owner:* FE · *Effort:* S
+- [ ] **P8-321** Classes and Assignments pages. *Owner:* FE · *Effort:* S
+- [ ] **P8-322** Results page. *Owner:* FE · *Effort:* S
+- [ ] **P8-323** Class settings (AI, hints): migration and `ai_off`. *Owner:* BE · *Effort:* M · *Needs the owner's `db push` and deploy.*
+- [ ] **P8-324** This phone's sessions page. *Owner:* FE · *Effort:* S
+- [ ] **P8-325** Teacher area tests and docs. *Owner:* QA · *Effort:* S
+- [ ] **P8-326** Full gate with every flag off, then on. *Owner:* QA · *Effort:* M
+- [ ] **P8-327** `check:flags` covers the four new flags. *Owner:* QA · *Effort:* S
+- [ ] **P8-328** DEMO.md: demo path unchanged, Hand mode stays off. *Owner:* PM · *Effort:* S
+- [ ] **P8-329** PHASE-TASKS, README and final report. *Owner:* PM · *Effort:* S
+- [ ] **P8-330** Optimisation: bundle sizes, lazy screens, fonts, Lighthouse. *Owner:* FE · *Effort:* M
 
 **Exit criteria**
 
