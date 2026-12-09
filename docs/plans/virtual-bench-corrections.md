@@ -59,7 +59,7 @@ Interaction logic is tested without rendering (`features/bench/interaction.ts`).
 | P8-246 | Amount bands (the bench check's min and max; the message reads them) | done |
 | P8-247 | Mistakes block the step; wipe, stand up, restart | done |
 | P8-248 | Shake and error sound | done |
-| P8-249 | Finish the audit (P8-237) | partly done: see the audit below; the device and visual checks are not done |
+| P8-249 | Finish the audit (P8-237) | done at the rules level and in e2e on 9 Dec (P8-267, see the audit table in [separating-mixtures-polish](separating-mixtures-polish.md#4-audit-p8-237)); a by-eye walk on a real phone is still open |
 | P8-250 | Docs | done for what was built (BENCH-ART, LESSON-SPEC, BUGFIX-LOG B-199 to B-216, FIL-REVIEW, this plan) |
 | P8-251 to P8-258 | The second list from the user's phone and laptop test (reach, messages on the bench, restart icon, click to wipe, amount bands, tap sound, stir, drag and sun, other lessons) | all built except where marked in PHASE-TASKS |
 

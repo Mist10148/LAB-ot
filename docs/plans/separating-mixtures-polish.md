@@ -41,8 +41,8 @@ Findings from walking the lesson (phone and desktop widths, English and Filipino
 | Reflection | All | "yes" lets the lesson finish | High | Local answer check (P8-235; B-197) | fixed |
 | Lab Book | All | No way back | Medium | `BackButton` (P8-236; B-198) | fixed |
 | Checkbox | Virtual | A pour still ticks the step's box for the group (by design); it no longer passes the step by itself | Low | Left as is | open |
-| Other lessons | All | Not audited | n/a | n/a | open |
-| Improvised mode | Improvised | Not audited here: no phone camera was available | n/a | n/a | open |
+| Other lessons | Virtual | Audited at the rules level on 9 Dec (P8-267): `benchChecks.all.test.ts` walks every step of red cabbage, starch–iodine, baking-soda balloon and this lesson through the engine with only the pours each step offers; every bench check passes and no pour overshoots a band. The e2e audit found three tests that no longer matched the lessons (B-225 to B-228) and two camera-flag bugs (B-229, B-230); no lesson content was wrong | n/a | Test added | done (rules level); a by-eye walk on a phone is open |
+| Improvised mode | Improvised | The four demo paths with Improvised (starch–iodine, baking-soda balloon, refraction, magnets) pass in `demo.e2e.ts` at three sizes, and a lesson starts in Improvised (`journeys.e2e.ts`). Not walked with a real camera and kit | n/a | n/a | open (real phone) |
 | Filipino | All | New hints and nudges are machine-drafted | Low | Row in FIL-REVIEW | open (review) |
 
 The audit was done on a desktop-size screen in English in Virtual mode only. Phone widths, Filipino, dark mode, reduced motion and Improvised were not walked through.
