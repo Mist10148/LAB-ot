@@ -59,6 +59,7 @@ When you translate a line, replace the placeholder and remove its row here.
 | `labels.*` | AR labels, what to do, and the Show labels setting (P8-289 to P8-294), machine-drafted Filipino |
 | `journal.*` | The Lab Book as a journal (P8-301 to P8-306), machine-drafted Filipino |
 | `hand.startingCamera`, `hand.coachCameraShow`, `hand.lostTooLong`, `hand.needsMat` | Hand mode in the camera overlay (P8-295 to P8-299); machine-drafted |
+| `labAssistant.*` (38 strings: `fail.*` says why it could not answer, and the `ctx*` lines the student sees as "The assistant will see") | The Lab Book assistant (P8-307 to P8-311); machine-drafted |
 
 ## Lessons
 
