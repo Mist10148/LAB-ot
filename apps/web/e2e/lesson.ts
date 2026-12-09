@@ -28,8 +28,9 @@ export async function stepNumber(page: Page) {
   return Number(/Step (\d+)/.exec(text ?? '')?.[1])
 }
 
-/** Do what one step asks, the way a group would with the keyboard-friendly controls. */
-export async function completeStep(page: Page, n: number) {
+/** Do what one step asks, the way a group would with the keyboard-friendly controls.
+ *  `cups` overrides the cups to pour into (for a step that already has some pours). */
+export async function completeStep(page: Page, n: number, cups = POURS[n] ?? []) {
   const main = page.locator('main')
   for (const name of [/I understand/, /confirm done/]) {
     const buttons = main.getByRole('button', { name })
@@ -47,8 +48,7 @@ export async function completeStep(page: Page, n: number) {
     await box.fill('The colour shows if a liquid is an acid or a base.')
   const submit = main.getByRole('button', { name: 'Submit answers' })
   if (await submit.isVisible()) await submit.click()
-  for (const cup of POURS[n] ?? [])
-    await main.getByRole('button', { name: `Pour into Cup ${cup}` }).click()
+  for (const cup of cups) await main.getByRole('button', { name: `Pour into Cup ${cup}` }).click()
   const read = main.getByRole('button', { name: /Read colours/ })
   if (await read.isVisible()) await read.click()
 }

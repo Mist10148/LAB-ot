@@ -2,7 +2,7 @@
 // only → Touch & mouse on step 2 keeps the step, the pours already made and the colours.
 import { expect, test, type Page } from '@playwright/test'
 import { trackErrors } from './helpers'
-import { goToStep, startVirtual, stepNumber } from './lesson'
+import { completeStep, goToStep, startVirtual, stepNumber } from './lesson'
 
 trackErrors()
 
@@ -18,6 +18,8 @@ async function chooseMode(page: Page, name: string) {
 }
 
 test('switching modes mid-step keeps the step and the pours', async ({ page }) => {
+  // Software WebGL on a loaded machine: the 3D bench and a full step take a while.
+  test.setTimeout(120_000)
   await startVirtual(page)
   await goToStep(page, 2)
   const main = page.locator('main')
@@ -40,7 +42,12 @@ test('switching modes mid-step keeps the step and the pours', async ({ page }) =
   await chooseMode(page, 'Touch & mouse')
   await main.getByRole('button', { name: 'Pour into Cup B' }).click()
   await expect(page.getByText(/Cup B: purple/)).toBeVisible()
-  // The step still passes and the lesson moves on.
-  await goToStep(page, 3)
-  expect(await stepNumber(page)).toBe(3)
+  // The step still passes and the lesson moves on. Only the empty cups get a pour: a
+  // second pour overfills a cup and the step asks to start again (B-204).
+  await completeStep(page, 2, ['D', 'E'])
+  await page.getByRole('button', { name: 'Check my step' }).click()
+  const next = page.getByRole('button', { name: /^Next/ })
+  await expect(next).toBeEnabled({ timeout: 20_000 })
+  await next.click()
+  await expect.poll(() => stepNumber(page)).toBe(3)
 })
