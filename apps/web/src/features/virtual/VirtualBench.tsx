@@ -6,6 +6,8 @@
  * bottle, move/resize/turn the tray) follows the interaction setting (P8-22, P8-23).
  */
 import {
+  lazy,
+  Suspense,
   useEffect,
   useMemo,
   useRef,
@@ -40,6 +42,7 @@ import { InteractionPicker } from '@/components/InteractionPicker'
 import { Button } from '@/components/ui/button'
 import { useCapabilities } from '@/lib/capabilities'
 import { flags } from '@/lib/flags'
+import { lazyRetry } from '@/app/lazyRetry'
 import { applyPinch, clamp, GestureTracker, isTap } from '@/lib/gestures'
 import {
   DETAIL_SEGMENTS,
@@ -56,6 +59,13 @@ import { LabelLayer } from '@/features/ar-labels/LabelLayer'
 import { PartsBar } from '@/features/ar-labels/PartsBar'
 import { cn } from '@/lib/utils'
 import { useMatTracking, type MatTrack } from './useMatTracking'
+
+// Hand mode in the camera overlay (P8-295): a raw compare, so a build without the Hand
+// flag drops the chunk and the hand model code, as Bench.tsx does for HandLayer.
+const HandCamera =
+  import.meta.env.VITE_FEATURE_HAND_TRACKING === 'true'
+    ? lazy(lazyRetry(() => import('./HandCamera'), { reload: false }))
+    : null
 import { layoutBench, type BenchLayout } from '@/features/bench/layout'
 import { fitBenchToMat } from '@/features/bench/matFit'
 import { realSize, resolveSurface } from '@/features/bench/surface'
@@ -523,6 +533,15 @@ export function VirtualBench({
     tracking &&
     mat.matrix !== null &&
     (sharedLab ? mat.status === 'tracking' : mat.status !== 'searching')
+  // Hand mode over the camera (P8-295 to P8-299): only with the Hand flag, in the overlay,
+  // never in WebXR (an immersive session gives the page no camera frames) or a shared room.
+  const handInCamera =
+    !!HandCamera &&
+    interaction === 'hand' &&
+    cameraOverlay &&
+    cameraStatus === 'on' &&
+    !inXR &&
+    !sharedLab
   // What the bench stands on (P8-170). The Shared AR room keeps today's mat rules.
   const benchTray = useSettings((s) => s.benchTray)
   const surface = resolveSurface({
@@ -851,7 +870,30 @@ export function VirtualBench({
         <LabelLayer cards={labels!.cards} selected={pickedId ?? bench.lastCup} guide={guide} />
       )}
       {tilt !== null && !inXR && (
-        <TiltGauge tilt={tilt} below={cameraOverlay} onPutDown={() => apiRef.current?.cancel()} />
+        <TiltGauge
+          tilt={tilt}
+          below={handInCamera ? 'hand' : cameraOverlay}
+          onPutDown={() => apiRef.current?.cancel()}
+        />
+      )}
+      {/* Hand mode reaches into the picture only on the mat: overlay, mat and Hand all on (P8-299).
+          It sits under the mat status line, not at the bottom, where the camera stage's sheet is. */}
+      {handInCamera && (
+        <div className="absolute inset-x-2 top-12 z-20">
+          {anchored && cameraVideoRef.current && HandCamera ? (
+            <Suspense fallback={null}>
+              <HandCamera video={cameraVideoRef.current} stage={() => boxRef.current} />
+            </Suspense>
+          ) : (
+            <p
+              role="status"
+              data-testid="hand-needs-mat"
+              className="rounded-xl bg-black/70 px-3 py-1.5 text-center text-sm font-semibold text-white"
+            >
+              {t('hand.needsMat')}
+            </p>
+          )}
+        </div>
       )}
       {cameraOverlay && (
         <p

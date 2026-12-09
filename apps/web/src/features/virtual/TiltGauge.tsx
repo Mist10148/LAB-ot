@@ -18,7 +18,8 @@ const arc = (deg: number) => {
 /**
  * While a source is held (P8-198): how far it is tipped, with the pour angle marked, and
  * the one line of coaching on how to tip it. Both benches show the same; `below` moves it
- * under the camera overlay's status line.
+ * under the camera overlay's status line, and `'hand'` further down, under the Hand mode
+ * panel too (P8-299).
  */
 export function TiltGauge({
   tilt,
@@ -26,7 +27,7 @@ export function TiltGauge({
   onPutDown,
 }: {
   tilt: number
-  below?: boolean
+  below?: boolean | 'hand'
   /** Drop the held source without pouring (the button; Escape does the same). */
   onPutDown?: () => void
 }) {
@@ -36,7 +37,7 @@ export function TiltGauge({
   return (
     <div
       data-testid="tilt-gauge"
-      className={`pointer-events-none absolute right-2 ${below ? 'top-12' : 'top-2'} z-10 flex max-w-[20rem] items-center gap-2 rounded-xl bg-black/70 py-1 pl-1 pr-3 text-sm font-semibold text-white`}
+      className={`pointer-events-none absolute right-2 ${below === 'hand' ? 'top-28' : below ? 'top-12' : 'top-2'} z-10 flex max-w-[20rem] items-center gap-2 rounded-xl bg-black/70 py-1 pl-1 pr-3 text-sm font-semibold text-white`}
     >
       <svg
         width={SIZE}

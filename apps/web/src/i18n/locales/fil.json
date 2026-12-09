@@ -1352,7 +1352,6 @@
     "fail_nosimd": "Hindi kaya ng browser na ito ang Hand mode. Inilipat sa Pindot at mouse.",
     "fail_load": "Hindi ma-load ang Hand mode (kailangan ng internet sa unang beses). Inilipat sa Pindot at mouse.",
     "fail_slow": "Masyadong mabagal ang Hand mode sa teleponong ito. Inilipat sa Pindot at mouse.",
-    "notWithCamera": "Nakahinto ang Hand mode habang bukas ang camera overlay; gumagana pa rin ang pindot.",
     "notInRoom": "Hindi ginagamit ang Hand mode sa shared room; gumagana pa rin ang pindot.",
     "speed": "{{delegate}} · {{fps}} fps",
     "dropped_lost": "Lumabas ang kamay sa camera kaya ibinalik ang bote. Ipakita ulit ang kamay.",
@@ -1364,7 +1363,11 @@
     "recDevicePlaceholder": "hal. mid-range na Android, ilaw sa silid-aralan",
     "recStart": "I-record",
     "recStop": "Itigil ({{n}} frame)",
-    "recDownload": "I-download ang trace"
+    "recDownload": "I-download ang trace",
+    "startingCamera": "Inihahanda ang Hand mode sa camera…",
+    "coachCameraShow": "Iabot ang isang kamay sa larawan, sa ibabaw ng mat.",
+    "lostTooLong": "Walang kamay nang 5 segundo, kaya bumalik ang Touch & mouse. Piliin muli ang Hand para subukan ulit.",
+    "needsMat": "Gumagana ang Hand mode sa camera kapag nakita na ang mat. Gumagana muna ang touch."
   },
   "scanBench": {
     "title": "Ilagay ang mga ito sa bench?",

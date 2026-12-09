@@ -1352,7 +1352,6 @@
     "fail_nosimd": "This browser cannot run Hand mode. Switched to Touch & mouse.",
     "fail_load": "Hand mode could not load (it needs the internet the first time). Switched to Touch & mouse.",
     "fail_slow": "Hand mode is too slow on this phone. Switched to Touch & mouse.",
-    "notWithCamera": "Hand mode pauses while the camera overlay is on; touch works as usual.",
     "notInRoom": "Hand mode is not used in a shared room; touch works as usual.",
     "speed": "{{delegate}} · {{fps}} fps",
     "dropped_lost": "Hand left the camera, so the bottle went back. Show your hand again.",
@@ -1364,7 +1363,11 @@
     "recDevicePlaceholder": "e.g. mid-range Android, classroom light",
     "recStart": "Record",
     "recStop": "Stop ({{n}} frames)",
-    "recDownload": "Download trace"
+    "recDownload": "Download trace",
+    "startingCamera": "Getting Hand mode ready on the camera…",
+    "coachCameraShow": "Reach into the picture with one hand, over the mat.",
+    "lostTooLong": "No hand for 5 seconds, so Touch & mouse is back on. Choose Hand again to retry.",
+    "needsMat": "Hand mode works over the camera once the mat is found. Touch works meanwhile."
   },
   "scanBench": {
     "title": "Put these on the bench?",

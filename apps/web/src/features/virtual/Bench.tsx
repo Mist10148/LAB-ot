@@ -102,8 +102,9 @@ export function Bench(props: BenchHostProps) {
     if (view === '2d' && cameraOverlay) onCameraOverlayChange(false)
   }, [view, cameraOverlay, onCameraOverlayChange])
 
-  // Hand mode runs on the plain bench only: the camera overlay and AR need the back
-  // camera, and the Shared AR room has its own controls (P8-180).
+  // This layer (front camera) runs on the plain bench only. Over the camera overlay the
+  // hand is read from the back camera instead, on the mat (HandCamera, P8-295), and the
+  // Shared AR room has its own controls (P8-180).
   const handBlocked =
     interaction !== 'hand' ? null : props.shared ? 'room' : cameraOverlay ? 'camera' : null
   const handOn = interaction === 'hand' && !handBlocked && HandLayer
@@ -144,9 +145,10 @@ export function Bench(props: BenchHostProps) {
           }
         />
       )}
-      {handBlocked && (
+      {/* Over the camera, the bench itself says whether the hand works there (P8-299). */}
+      {handBlocked === 'room' && (
         <p role="status" className="text-sm text-ink-soft">
-          {t(handBlocked === 'room' ? 'hand.notInRoom' : 'hand.notWithCamera')}
+          {t('hand.notInRoom')}
         </p>
       )}
       {handOn && HandLayer && (
