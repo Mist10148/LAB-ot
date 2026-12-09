@@ -84,7 +84,8 @@ describe('readyToStir (P8-256)', () => {
   it('is not ready with too much, or with a tipped cup', () => {
     expect(readyToStir(checks, bench({ water: 240 }))).toBe(false)
     const tipped = bench({ water: 120 })
-    tipped.cupA.tipped = true
+    const { tipped: _was, ...before } = tipped.cupA
+    tipped.cupA.tipped = { dir: { x: 1, z: 0 }, spilledMl: 0, before }
     expect(readyToStir(checks, tipped)).toBe(false)
   })
 })

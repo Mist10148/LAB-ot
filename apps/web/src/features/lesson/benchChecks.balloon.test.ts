@@ -31,7 +31,6 @@ function ctx(b: BenchContents): CheckContext {
     bench: b,
   }
 }
-const status = (id: string, b: BenchContents) => evaluateStep(step(id), ctx(b)).status
 const issue = (id: string, b: BenchContents) => evaluateStep(step(id), ctx(b)).firstIssue?.id
 
 describe('baking-soda-balloon bench checks (P8-258)', () => {

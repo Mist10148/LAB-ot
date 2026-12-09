@@ -166,7 +166,7 @@ export function Bench2D({
   }))
   const latest = useRef({ targets, bench, sources, vessels })
   latest.current = { targets, bench, sources, vessels }
-  const drag = useMemo(
+  const drag: PourDrag = useMemo(
     () =>
       new PourDrag(
         // A held cup never pours into itself (P8-261).

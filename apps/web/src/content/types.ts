@@ -322,7 +322,8 @@ export interface Lesson {
 // ---- Virtual bench (P8-28)
 
 /** What a reaction shows while it runs. */
-export type ReactionEffect = 'fizz' | 'bubbles' | 'precipitate' | 'inflate' | 'evaporate'
+/** `stir` is made by the engine for a stir action (P8-256); lesson files never list it. */
+export type ReactionEffect = 'fizz' | 'bubbles' | 'precipitate' | 'inflate' | 'evaporate' | 'stir'
 
 /** How long a reaction takes, so the benches never hard-code it (BENCH-ART §9). */
 export interface ReactionTiming {

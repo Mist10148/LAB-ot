@@ -25,7 +25,7 @@ export function BenchOverlay({
   const hover = useSpills((s) => s.hover)
   const [toast, setToast] = useState<string | null>(null)
   const seen = useRef(new Set(messages.map((m) => m.key)))
-  const timer = useRef<ReturnType<typeof setTimeout>>()
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => {
     const now = new Set(messages.map((m) => m.key))
     const fresh = messages.filter((m) => !seen.current.has(m.key))
