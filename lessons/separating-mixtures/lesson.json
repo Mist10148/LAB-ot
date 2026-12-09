@@ -152,6 +152,9 @@
           "checks": [
             { "id": "ack-no-taste", "type": "ack", "safetyNote": "no-taste", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala." } },
             { "id": "ack-spills", "type": "ack", "safetyNote": "wipe-spills", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala." } },
+            { "id": "mix-water", "type": "bench", "vessel": "cupA", "liquid": "water", "min": 60, "max": 200, "fail": { "en": "Cup A needs about half a cup of water. Pour the water into Cup A.", "fil": "Kailangan ng Baso A ng halos kalahating baso ng tubig. Ibuhos ang tubig sa Baso A.", "_review": true } },
+            { "id": "mix-sand", "type": "bench", "vessel": "cupA", "liquid": "sand", "min": 1, "fail": { "en": "Add a spoonful of sand to Cup A.", "fil": "Magdagdag ng isang kutsarang buhangin sa Baso A.", "_review": true } },
+            { "id": "mix-salt", "type": "bench", "vessel": "cupA", "liquid": "salt", "min": 1, "fail": { "en": "Add a spoonful of salt to Cup A.", "fil": "Magdagdag ng isang kutsarang asin sa Baso A.", "_review": true } },
             { "id": "mixed", "type": "self_report", "question": { "en": "We stirred until we could no longer see salt grains. The sand is still visible.", "fil": "Hinalo namin hanggang hindi na makita ang butil ng asin. Kita pa rin ang buhangin." }, "fail": { "en": "Keep stirring until the salt dissolves.", "fil": "Ituloy ang paghalo hanggang matunaw ang asin." } }
           ],
           "offlineHints": {
@@ -185,6 +188,7 @@
           "materials": ["cups"],
           "checks": [
             { "id": "after-mix", "type": "order", "after": "prep-mix", "fail": { "en": "Make the mixture first.", "fil": "Gawin muna ang halo." } },
+            { "id": "settle-sand", "type": "bench", "vessel": "cupA", "liquid": "sand", "min": 1, "fail": { "en": "Cup A has no sand and water to settle yet. Make the mixture first.", "fil": "Wala pang buhangin at tubig sa Baso A na lulubog. Gawin muna ang halo.", "_review": true } },
             { "id": "sand-settled", "type": "self_report", "question": { "en": "The sand is at the bottom and the water above it is almost clear.", "fil": "Nasa ilalim na ang buhangin at halos malinaw na ang tubig sa ibabaw." }, "fail": { "en": "Wait a little longer without touching the cup.", "fil": "Maghintay pa nang kaunti nang hindi ginagalaw ang baso." } }
           ],
           "result": { "text": { "en": "The heavy sand sinks to the bottom within a minute or two. The water above looks clear, but it is not plain water: the salt is dissolved in it.", "fil": "Lumulubog sa ilalim ang mabigat na buhangin sa loob ng isa o dalawang minuto. Mukhang malinaw ang tubig sa ibabaw, pero hindi ito purong tubig: nakatunaw rito ang asin." } },
@@ -206,6 +210,10 @@
             { "id": "ack-eyes", "type": "ack", "safetyNote": "eyes", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala." } },
             { "id": "after-settle", "type": "order", "after": "do-settle", "fail": { "en": "Let the sand settle first.", "fil": "Hayaan munang lumubog ang buhangin." } },
             { "id": "cups-filter", "type": "count", "material": "cups", "min": 2, "fail": { "en": "Keep both cups where the camera can see them.", "fil": "Panatilihing kita ng camera ang dalawang baso." } },
+            { "id": "filter-water", "type": "bench", "vessel": "cupB", "liquid": "water", "min": 60, "fail": { "en": "Cup B has no water yet. Pour Cup A through the cloth into Cup B.", "fil": "Wala pang tubig sa Baso B. Ibuhos ang Baso A sa tela papunta sa Baso B.", "_review": true } },
+            { "id": "filter-salt", "type": "bench", "vessel": "cupB", "liquid": "salt", "min": 1, "fail": { "en": "The salt should go through the cloth with the water into Cup B.", "fil": "Dapat dumaan ang asin sa tela kasama ng tubig papunta sa Baso B.", "_review": true } },
+            { "id": "filter-no-sand", "type": "bench", "vessel": "cupB", "liquid": "sand", "max": 0, "fail": { "en": "There is sand in Cup B. The sand should stay behind in Cup A.", "fil": "May buhangin sa Baso B. Dapat manatili ang buhangin sa Baso A.", "_review": true } },
+            { "id": "filter-sand-left", "type": "bench", "vessel": "cupA", "liquid": "sand", "min": 1, "fail": { "en": "The sand should stay behind in Cup A. Pour through the cloth.", "fil": "Dapat manatili ang buhangin sa Baso A. Ibuhos sa tela.", "_review": true } },
             { "id": "filtered", "type": "self_report", "question": { "en": "Cup B has clear water, and the bits of sand are on the cloth or still in Cup A.", "fil": "May malinaw na tubig sa Baso B, at ang buhangin ay nasa tela o nasa Baso A pa." }, "fail": { "en": "Pour slowly through the cloth until most of the water is in Cup B.", "fil": "Dahan-dahang ibuhos sa tela hanggang nasa Baso B na ang karamihan ng tubig." } }
           ],
           "result": { "text": { "en": "The sand stays behind in Cup A and on the cloth (the residue). Clear water drips into Cup B (the filtrate). The filtrate still has all the dissolved salt in it.", "fil": "Naiiwan ang buhangin sa Baso A at sa tela (residue). Malinaw na tubig ang tumutulo sa Baso B (filtrate). Nasa filtrate pa rin ang lahat ng natunaw na asin." } },
@@ -227,6 +235,7 @@
             { "id": "ack-no-flame", "type": "ack", "safetyNote": "no-flame", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala." } },
             { "id": "ack-wash-hands", "type": "ack", "safetyNote": "wash-hands", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala." } },
             { "id": "after-filter", "type": "order", "after": "do-filter", "fail": { "en": "Filter the mixture first.", "fil": "Salain muna ang halo." } },
+            { "id": "evap-crystals", "type": "bench", "vessel": "dish", "liquid": "salt_crystals", "min": 1, "fail": { "en": "The dish has no salt crystals yet. Pour a little filtrate into the dish and put it in the sun.", "fil": "Wala pang kristal ng asin sa pinggan. Magbuhos ng kaunting filtrate sa pinggan at ilagay sa araw.", "_review": true } },
             { "id": "dish-in-sun", "type": "self_report", "question": { "en": "A thin layer of filtrate is in a shallow dish in a sunny, safe spot.", "fil": "May manipis na patong ng filtrate sa mababaw na pinggan sa maaraw at ligtas na lugar." }, "fail": { "en": "Put a thin layer of the filtrate in a shallow dish in the sun.", "fil": "Maglagay ng manipis na patong ng filtrate sa mababaw na pinggan sa araw." } }
           ],
           "result": { "text": { "en": "After one or two sunny days the water is gone and a thin white crust of small salt crystals is left on the dish. On a cloudy day it can take longer.", "fil": "Pagkalipas ng isa o dalawang maaraw na araw, wala na ang tubig at may naiwang manipis na puting patong ng maliliit na kristal ng asin sa pinggan. Kapag maulap, puwedeng mas matagal." } },

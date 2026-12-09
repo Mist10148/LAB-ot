@@ -10,6 +10,8 @@ import type { Mode } from '@/content/types'
 import type { Assignment } from '@/features/classroom/api'
 import { useClassroom } from '@/features/classroom/store'
 import { filterClothOnly, filterWithFunnel } from '@/features/paper/setupFixtures'
+import { CATALOG, type ItemId } from '@/features/bench/catalog'
+import { initialContents, pour, virtualSetup, type BenchContents } from '@/features/rules/reactions'
 import { db, saveSession } from '@/lib/db'
 import { createSession, loadSession, type PlayerProgress } from './session'
 import { usePlayer } from './usePlayer'
@@ -23,6 +25,22 @@ const mixtures = getLesson('separating-mixtures')!
 const steps = flattenSteps(mixtures)
 const indexOf = (id: string) => steps.findIndex((s) => s.id === id)
 const before = (id: string) => steps.slice(0, indexOf(id)).map((s) => s.id)
+
+/** What the Virtual bench holds after these pours (the step's bench checks read it). */
+function benchAfter(...pours: [string, string][]): BenchContents {
+  const setup = virtualSetup(mixtures)
+  let c = initialContents(setup)
+  for (const [source, vessel] of pours) {
+    const out = pour(setup, c, { source, vessel }, (i) => CATALOG[i as ItemId].capacityMl)
+    if (out.ok) c = out.contents
+  }
+  return c
+}
+const mixed: [string, string][] = [
+  ['water', 'cupA'],
+  ['sand', 'cupA'],
+  ['salt', 'cupA'],
+]
 
 /** A Virtual session at a step, with the earlier steps done and the step's safety notes read. */
 async function sessionAt(
@@ -178,8 +196,11 @@ describe('the on-screen bench fallback (P7-25)', () => {
     expect(result.current.canAdvance).toBe(false)
     act(() => void result.current.actions.check())
     expect(result.current.lastResult?.status).not.toBe('correct')
-    // The bench's own action (the pours tick the step's self-report) then passes it.
+    // Ticking the box is not enough: the bench has to show the filtering (P8-231).
     act(() => result.current.actions.setSelfReport('filtered', true))
+    act(() => void result.current.actions.check())
+    expect(result.current.lastResult?.status).toBe('not_yet')
+    act(() => result.current.actions.setBench(benchAfter(...mixed, ['decant', 'cupB'])))
     act(() => void result.current.actions.check())
     expect(result.current.lastResult?.status).toBe('correct')
     expect(result.current.step?.id).toBe('do-filter')
@@ -234,7 +255,9 @@ describe('compatibility and restrictions (P7-25)', () => {
 
   it('every other step keeps its normal checks', async () => {
     const { result } = await open(
-      await sessionAt('do-settle', { progress: { selfReports: ['sand-settled'] } }),
+      await sessionAt('do-settle', {
+        progress: { selfReports: ['sand-settled'], bench: benchAfter(...mixed) },
+      }),
     )
     expect(result.current.paper.stage).toBeNull()
     act(() => void result.current.actions.check())

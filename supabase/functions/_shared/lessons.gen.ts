@@ -733,6 +733,15 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
                 "safetyNote": "wipe-spills"
               },
               {
+                "type": "bench"
+              },
+              {
+                "type": "bench"
+              },
+              {
+                "type": "bench"
+              },
+              {
                 "type": "self_report"
               }
             ],
@@ -762,6 +771,9 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
                 "type": "order"
               },
               {
+                "type": "bench"
+              },
+              {
                 "type": "self_report"
               }
             ]
@@ -778,6 +790,18 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
               },
               {
                 "type": "count"
+              },
+              {
+                "type": "bench"
+              },
+              {
+                "type": "bench"
+              },
+              {
+                "type": "bench"
+              },
+              {
+                "type": "bench"
               },
               {
                 "type": "self_report"
@@ -802,6 +826,9 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
               },
               {
                 "type": "order"
+              },
+              {
+                "type": "bench"
               },
               {
                 "type": "self_report"

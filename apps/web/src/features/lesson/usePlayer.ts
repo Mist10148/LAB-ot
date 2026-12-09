@@ -39,7 +39,7 @@ import {
   virtualForMode,
   type PlayerProgress,
 } from './session'
-import type { BenchContents } from '@/features/rules/reactions'
+import { initialContents, virtualSetup, type BenchContents } from '@/features/rules/reactions'
 import {
   paperPassed,
   paperUse,
@@ -533,6 +533,7 @@ export function usePlayer(sessionId: string) {
     ): StepResult | null => {
       if (!lesson || !step || !session) return null
       const p = progressRef.current
+      const benchSetup = virtualSetup(lesson)
       // A step with sharp items, chemicals or hot water waits for the adult's confirmation:
       // nothing is checked or logged before it.
       if (supervisionFor(p).length && !p.acknowledged.includes(supervisionNoteId(step.id)))
@@ -569,6 +570,12 @@ export function usePlayer(sessionId: string) {
         acknowledged: new Set(p.acknowledged),
         selfReports: reportsFor(p),
         detector: inputs.detector,
+        // A `bench` check reads what was really poured: Virtual only, and not on the paper
+        // path, where the saved setup check stands in for the bench.
+        bench:
+          benchSetup && session.mode === 'virtual' && !onPaper
+            ? (p.bench ?? initialContents(benchSetup))
+            : undefined,
       })
       setLastResult(result)
 
@@ -625,7 +632,7 @@ export function usePlayer(sessionId: string) {
       )
       return result
     },
-    [lesson, step, session, log, update, supervisionFor, reportsFor],
+    [lesson, step, session, log, update, supervisionFor, reportsFor, onPaper],
   )
 
   /** Show the next offline hint for the current issue (hint ladder). Returns the hint text index. */
