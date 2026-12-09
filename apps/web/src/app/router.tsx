@@ -113,6 +113,16 @@ function AuthRedirect({ mode }: { mode: 'in' | 'up' }) {
 const TeacherPage = lazy(
   lazyRetry(() => import('@/pages/TeacherPage').then((m) => ({ default: m.TeacherPage }))),
 )
+// The Teacher area (P8-318): its own pages under /teacher/*, compared with the raw env value
+// so a build with VITE_FEATURE_TEACHER_AREA off keeps today's Teacher page and no area chunk.
+const TEACHER_AREA_ON = import.meta.env.VITE_FEATURE_TEACHER_AREA === 'true'
+const TeacherArea = TEACHER_AREA_ON
+  ? lazy(
+      lazyRetry(() =>
+        import('@/pages/teacher/TeacherArea').then((m) => ({ default: m.TeacherArea })),
+      ),
+    )
+  : () => null
 
 /** A new lesson gets a fresh start page: its mode and adult answer never carry over (P8-161). */
 function LessonStartRoute() {
@@ -175,7 +185,9 @@ export const router = createBrowserRouter([
             { path: 'sandbox/:kind', element: page(<SandboxPage />) },
           ]
         : []),
-      { path: 'teacher', element: page(<TeacherPage />) },
+      TEACHER_AREA_ON
+        ? { path: 'teacher/*', element: page(<TeacherArea />) }
+        : { path: 'teacher', element: page(<TeacherPage />) },
       ...(flags.lessonBuilder ? [{ path: 'builder', element: page(<BuilderPage />) }] : []),
       { path: 'settings', element: <SettingsPage /> },
       { path: 'settings/detection', element: page(<DetectionCorrectionsPage />) },
