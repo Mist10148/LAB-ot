@@ -360,4 +360,24 @@ describe('putting a held bottle down (P8-240)', () => {
     drag('soap', [g.over('B')])
     expect(screen.getByTestId('tilt-gauge')).toBeInTheDocument()
   })
+
+  describe('the cloth (P8-243)', () => {
+    const cloth = (ml: number) => ({
+      ...vessel('B', 'B', 'water'),
+      cover: 'cloth' as const,
+      volumeMl: ml,
+    })
+
+    it('shows the grains it caught once liquid has passed through', () => {
+      setup({ vessels: [vessel('A', 'A'), cloth(120)] })
+      expect(screen.getByTestId('cloth-B')).toBeInTheDocument()
+      expect(screen.getByTestId('cloth-sand-B')).toBeInTheDocument()
+    })
+
+    it('has no sand patch while nothing has passed through', () => {
+      setup({ vessels: [vessel('A', 'A'), cloth(0)] })
+      expect(screen.getByTestId('cloth-B')).toBeInTheDocument()
+      expect(screen.queryByTestId('cloth-sand-B')).toBeNull()
+    })
+  })
 })

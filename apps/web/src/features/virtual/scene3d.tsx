@@ -334,6 +334,34 @@ function Puddle3D({ puddle }: { puddle: TrayPuddle }) {
   )
 }
 
+/** A cloth over a cup's mouth: a funnel with its rim at `y`, and the sand it caught once wet. */
+function ClothFunnel({ mouth, wet, y }: { mouth: number; wet: boolean; y: number }) {
+  const sag = Math.max(4, mouth * 0.45)
+  const base = mouth * 0.32
+  return (
+    <group position={[0, y, 0]}>
+      <mesh position={[0, (-sag / 2) * MM, 0]}>
+        <cylinderGeometry args={[(mouth + 4) * MM, base * MM, sag * MM, 32, 1, true]} />
+        <meshStandardMaterial color="#f3ead8" roughness={0.95} side={DoubleSide} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -sag * MM, 0]}>
+        <circleGeometry args={[base * MM, 24]} />
+        <meshStandardMaterial color="#efe4cf" roughness={0.95} side={DoubleSide} />
+      </mesh>
+      {wet && (
+        <mesh
+          data-testid="cloth-sand"
+          rotation={[-Math.PI / 2, 0, 0]}
+          position={[0, (-sag + 0.4) * MM, 0]}
+        >
+          <circleGeometry args={[base * 0.8 * MM, 20]} />
+          <meshStandardMaterial color="#c8a265" roughness={1} side={DoubleSide} />
+        </mesh>
+      )}
+    </group>
+  )
+}
+
 /** A vessel: its wall, liquid, effects, balloon and label. */
 function Vessel({
   vessel,
@@ -485,22 +513,10 @@ function Vessel({
             />
           )}
           {vessel.cover === 'cloth' && (
-            // A thin cloth over the mouth, sagging a little in the middle (a filter).
-            <group position={[0, rim * MM, 0]}>
-              <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.0005, 0]}>
-                <ringGeometry
-                  args={[mouthRadius(spec) * MM * 0.55, (mouthRadius(spec) + 4) * MM, 32]}
-                />
-                <meshStandardMaterial color="#f3ead8" roughness={0.95} side={DoubleSide} />
-              </mesh>
-              <mesh
-                rotation={[-Math.PI / 2, 0, 0]}
-                position={[0, -Math.max(4, mouthRadius(spec) * 0.45) * MM, 0]}
-              >
-                <circleGeometry args={[mouthRadius(spec) * MM * 0.6, 32]} />
-                <meshStandardMaterial color="#efe4cf" roughness={0.95} side={DoubleSide} />
-              </mesh>
-            </group>
+            // The cloth: one funnel from the rim down to a small base, sagging in the middle,
+            // with no gap between the rim and the sag (a filter). Once liquid has passed
+            // through, the grains it caught lie in the base (P8-243).
+            <ClothFunnel mouth={mouthRadius(spec)} wet={vessel.volumeMl > 0} y={rim * MM} />
           )}
           {vessel.balloon && (
             <Balloon3D

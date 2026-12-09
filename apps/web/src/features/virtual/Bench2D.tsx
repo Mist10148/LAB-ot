@@ -845,6 +845,17 @@ function Vessel2D({
             strokeWidth={0.8}
           />
         )}
+        {vessel.cover === 'cloth' && vessel.volumeMl > 0 && (
+          // The grains the cloth caught lie in its sag once liquid has passed through (P8-243).
+          <ellipse
+            data-testid={`cloth-sand-${vessel.id}`}
+            cx={0}
+            cy={-rimY(spec) * scale + Math.max(4, mouthRadius(spec) * 0.45) * scale - 1.5}
+            rx={mouthRadius(spec) * scale * 0.3}
+            ry={2}
+            fill="#c8a265"
+          />
+        )}
         {vessel.balloon && (
           <g transform={`translate(0 ${-(rimY(spec) - 2) * scale})`}>
             <g data-testid="balloon" data-inflated={vessel.balloon.inflated ? 'true' : 'false'}>
