@@ -93,7 +93,7 @@ export function KitCheck({
       onClearSubstitute={onClearSubstitute}
     />
   )
-  const grid = 'grid grid-cols-2 gap-3 @xl:grid-cols-3 @4xl:grid-cols-4'
+  const grid = 'grid grid-cols-2 items-start gap-3 @xl:grid-cols-3 @4xl:grid-cols-4'
 
   return (
     <div className="@container space-y-6">
