@@ -1271,6 +1271,18 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
             "id": "prep-samples",
             "checks": [
               {
+                "type": "bench"
+              },
+              {
+                "type": "bench"
+              },
+              {
+                "type": "bench"
+              },
+              {
+                "type": "bench"
+              },
+              {
                 "type": "self_report"
               }
             ]
@@ -1299,6 +1311,18 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
               {
                 "type": "ack",
                 "safetyNote": "eyes"
+              },
+              {
+                "type": "bench"
+              },
+              {
+                "type": "bench"
+              },
+              {
+                "type": "bench"
+              },
+              {
+                "type": "bench"
               },
               {
                 "type": "self_report"
