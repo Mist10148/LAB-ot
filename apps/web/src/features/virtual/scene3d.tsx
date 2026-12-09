@@ -33,6 +33,7 @@ import { isTap as isTapPx, TAP_SLOP_PX } from '@/lib/gestures'
 import { CATALOG, itemHeight, type ItemId } from '@/features/bench/catalog'
 import { ORDER } from './three/materials3d'
 import { pivotOf, spillRadius } from '@/features/bench/restPose'
+import { carrySourceOf, useCarry, type CarryTarget } from './carry'
 import { blotchShape } from './puddleShape'
 import {
   DEG_PER_PX,
@@ -401,6 +402,7 @@ function Vessel({
   showLabel,
   labelHeight,
   onTap,
+  onCarryDown,
   motion,
   body,
   tray,
@@ -421,6 +423,8 @@ function Vessel({
   event: BenchEvent | null
   showLabel: boolean
   onTap?: () => void
+  /** Press on a cup that can be carried to pour (P8-242). */
+  onCarryDown?: (e: ThreeEvent<PointerEvent>) => void
 }) {
   const spec = CATALOG[vessel.item]
   const mine = event && event.vessel === vessel.id ? event : null
@@ -471,6 +475,7 @@ function Vessel({
       position={[x * MM, 0, z * MM]}
       userData={{ bench: { kind: vessel.balloon ? 'balloon' : 'cup', id: vessel.id } }}
       onClick={onTap && ((e) => isTap(e) && onTap())}
+      onPointerDown={onCarryDown}
     >
       {vessel.tipped && vessel.tipped.spilledMl > 0 && vessel.tipped.spill && (
         <Spill3D
@@ -1023,6 +1028,30 @@ export function BenchScene({
   // Tests drive the 3D bench by item position (navigator.webdriver is set by Playwright).
   const camera = useThree((s) => s.camera)
   const gl = useThree((s) => s.gl)
+  // Where each cup is on screen, for carrying a cup or the sun over to one (P8-242, P8-257).
+  const carryGeom = useRef<() => CarryTarget[]>(() => [])
+  carryGeom.current = () => {
+    const tray = trayRef.current
+    if (!tray) return []
+    const r = gl.domElement.getBoundingClientRect()
+    const toScreen = (x: number, y: number, z: number) => {
+      const v = new Vector3(x * MM, y * MM, z * MM).applyMatrix4(tray.matrixWorld).project(camera)
+      return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height }
+    }
+    return vessels.flatMap((v) => {
+      const p = place.get(v.id)
+      if (!p) return []
+      const mid = toScreen(p.x, rimY(CATALOG[p.item]) / 2, p.z)
+      const edge = toScreen(p.x + p.r, rimY(CATALOG[p.item]) / 2, p.z)
+      return [
+        { id: v.id, x: mid.x, y: mid.y, r: Math.hypot(edge.x - mid.x, edge.y - mid.y) * 1.5 + 24 },
+      ]
+    })
+  }
+  useEffect(() => {
+    useCarry.getState().setTargets(() => carryGeom.current())
+    return () => useCarry.getState().setTargets(null)
+  }, [])
   const frames = useRef(0)
   useFrame(() => {
     frames.current++
@@ -1137,6 +1166,22 @@ export function BenchScene({
             motion={bench.motion(v.id)}
             body={host.realistic ? host.pose : undefined}
             tray={layout.tray}
+            onCarryDown={
+              interactive && !v.tipped && carrySourceOf(v.id, sources)
+                ? (e) => {
+                    // The camera stays still while a cup is carried.
+                    if (controls && controls.enabled) {
+                      controls.enabled = false
+                      useCarry
+                        .getState()
+                        .begin?.(carrySourceOf(v.id, sources)!.id, e.nativeEvent, () => {
+                          controls.enabled = true
+                        })
+                    } else
+                      useCarry.getState().begin?.(carrySourceOf(v.id, sources)!.id, e.nativeEvent)
+                  }
+                : undefined
+            }
             onTap={
               v.tipped
                 ? canChoose
