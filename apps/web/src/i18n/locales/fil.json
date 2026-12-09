@@ -1415,5 +1415,30 @@
     "doneTitle": "Tapos ang demo",
     "doneBody": "Maikling daan ng demo ito kaya walang iskor. Gawin ang buong aralin para sa mga bituin at puntos.",
     "back": "Bumalik sa listahan ng demo"
+  },
+  "labels": {
+    "todoPour": "Ibuhos ang {{ml}} mL sa {{into}}",
+    "todoSpoon": "Magdagdag ng isang kutsara sa {{into}}",
+    "todoDrop": "Patakan ang {{into}}",
+    "todoAttach": "Ilagay ito sa {{into}}",
+    "todoSun": "Iwan ang {{into}} sa araw",
+    "todoStir": "Haluin ang {{into}}",
+    "todoInto": "Susunod dito: {{names}}",
+    "aCup": "isang tasa",
+    "holds": "May lamang {{what}}",
+    "empty": "Walang laman",
+    "show": "Ipakita ang mga label",
+    "show_on": "Bukas",
+    "show_tap": "Kapag pinindot lang",
+    "show_off": "Sarado",
+    "showHint": "Pinapangalanan ng mga label ang bawat bote at tasa, sinasabi kung ano ito, at kung ano ang gagawin dito sa hakbang na ito.",
+    "close": "Isara ang label",
+    "done": "Tapos na! Susunod: {{next}}",
+    "doneLast": "Tapos na! Iyon na ang huling hakbang.",
+    "jump": "Ipakita ang {{name}}",
+    "parts": "Mga bahagi sa bench",
+    "narrate": "Basahin nang malakas ang mga label",
+    "narrateOff": "Hindi binabasa nang malakas ang mga label",
+    "textFallback": "Sa bench"
   }
 }

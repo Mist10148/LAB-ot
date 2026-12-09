@@ -4,6 +4,7 @@
  * chunk. The benches only show what the reaction engine returned (BENCH-ART §1).
  * Spec: docs/plans/bench-art-step1.md
  */
+import type { LabelCard } from '@/features/ar-labels/labelContent'
 import type { ColorGuide, SourceAction } from '@/content/types'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { create } from 'zustand'
@@ -208,6 +209,8 @@ export interface BenchProps {
   overlay?: ReactNode
   /** The step has a stir button and its amounts are right, so it can be used (P8-256). */
   stirReady?: boolean
+  /** Label cards for this step's parts (P8-291), in builds with the full-screen camera flag. */
+  labels?: { cards: LabelCard[]; readAloud: boolean }
 }
 
 /** The pour state a bench needs: chosen source, last target, and `pour()`. */

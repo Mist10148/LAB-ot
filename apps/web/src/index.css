@@ -433,3 +433,26 @@ h3 {
 [data-hand-hover] {
   filter: drop-shadow(0 0 3px var(--color-brand-500, #2563eb)) drop-shadow(0 0 1px #fff);
 }
+
+/* The ring on this step's source (P8-292): a slow pulse, still when motion is reduced. */
+.label-ring-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: label-ring 1.6s ease-out infinite;
+}
+@keyframes label-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .label-ring-pulse {
+    animation: none;
+    opacity: 0;
+  }
+}

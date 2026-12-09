@@ -28,6 +28,8 @@ import {
   type Mesh,
   type MeshBasicMaterial,
 } from 'three'
+import { flags } from '@/lib/flags'
+import { useLabelAnchors, type Point } from '@/features/ar-labels/anchors'
 import type { BenchBackend, Quality } from '@/lib/graphics'
 import { isTap as isTapPx, TAP_SLOP_PX } from '@/lib/gestures'
 import { CATALOG, itemHeight, type ItemId } from '@/features/bench/catalog'
@@ -1104,6 +1106,32 @@ export function BenchScene({
       delete w.__bench3d
     }
   }, [place, camera, gl, trayRef])
+
+  // Where each item is on the canvas, for the label cards over it (P8-291). Builds with the
+  // full-screen camera flag only; on-demand rendering means this runs only when it draws.
+  const publishAnchors = useLabelAnchors((s) => s.publish)
+  const anchorTmp = useMemo(() => new Vector3(), [])
+  useFrame(() => {
+    if (!flags.fullscreenCamera) return
+    const tray = trayRef.current
+    if (!tray) return
+    const el = gl.domElement
+    const points: Record<string, Point> = {}
+    for (const p of place.values()) {
+      const top = p.kind === 'vessel' ? rimY(CATALOG[p.item]) : itemHeight(CATALOG[p.item])
+      const v = anchorTmp
+        .set(p.x * MM, top * MM, p.z * MM)
+        .applyMatrix4(tray.matrixWorld)
+        .project(camera)
+      if (v.z > 1) continue
+      points[p.id] = {
+        x: ((v.x + 1) / 2) * el.clientWidth,
+        y: ((1 - v.y) / 2) * el.clientHeight,
+      }
+    }
+    publishAnchors(points, { width: el.clientWidth, height: el.clientHeight })
+  })
+  useEffect(() => () => useLabelAnchors.getState().clear(), [])
 
   useKick(vessels)
   const moving = held !== null || bodiesMoving

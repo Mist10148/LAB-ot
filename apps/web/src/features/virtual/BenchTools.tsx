@@ -12,7 +12,8 @@ import { TrayPicker } from '@/components/TrayPicker'
 import { Button } from '@/components/ui/button'
 import { Segmented } from '@/components/ui/segmented'
 import { Sheet } from '@/components/ui/sheet'
-import type { BenchView } from '@/lib/settings'
+import { useSettings, type BenchView, type ShowLabels } from '@/lib/settings'
+import { flags } from '@/lib/flags'
 
 export function BenchToolbar({
   view,
@@ -84,9 +85,35 @@ export function BenchToolbar({
             <TrayPicker />
             <p className="text-sm text-ink-muted">{t('settings.trayHint')}</p>
           </section>
+          {flags.fullscreenCamera && <ShowLabelsPicker />}
           {extraTools}
         </div>
       </Sheet>
     </div>
+  )
+}
+
+/** Show labels: On, Only on tap, or Off (P8-291). */
+function ShowLabelsPicker() {
+  const { t } = useTranslation()
+  const value = useSettings((s) => s.showLabels)
+  const update = useSettings((s) => s.update)
+  return (
+    <section className="space-y-2">
+      <h3 id="show-labels" className="text-sm font-bold text-ink-soft">
+        {t('labels.show')}
+      </h3>
+      <Segmented<ShowLabels>
+        aria-labelledby="show-labels"
+        options={[
+          { value: 'on', label: t('labels.show_on') },
+          { value: 'tap', label: t('labels.show_tap') },
+          { value: 'off', label: t('labels.show_off') },
+        ]}
+        value={value}
+        onChange={(v) => update({ showLabels: v })}
+      />
+      <p className="text-sm text-ink-muted">{t('labels.showHint')}</p>
+    </section>
   )
 }

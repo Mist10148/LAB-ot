@@ -1415,5 +1415,30 @@
     "doneTitle": "Demo done",
     "doneBody": "This was the short demo path, so there is no score. Run the full lesson for stars and points.",
     "back": "Back to the demo list"
+  },
+  "labels": {
+    "todoPour": "Pour {{ml}} mL into {{into}}",
+    "todoSpoon": "Add a spoonful to {{into}}",
+    "todoDrop": "Add drops to {{into}}",
+    "todoAttach": "Put it on {{into}}",
+    "todoSun": "Leave {{into}} in the sun",
+    "todoStir": "Stir {{into}}",
+    "todoInto": "Next in here: {{names}}",
+    "aCup": "a cup",
+    "holds": "Holds {{what}}",
+    "empty": "Empty",
+    "show": "Show labels",
+    "show_on": "On",
+    "show_tap": "Only on tap",
+    "show_off": "Off",
+    "showHint": "Labels name each bottle and cup, say what it is, and what to do with it on this step.",
+    "close": "Close label",
+    "done": "Done! Next: {{next}}",
+    "doneLast": "Done! That was the last step.",
+    "jump": "Show {{name}}",
+    "parts": "Parts on the bench",
+    "narrate": "Read labels aloud",
+    "narrateOff": "Labels are not read aloud",
+    "textFallback": "On the bench"
   }
 }
