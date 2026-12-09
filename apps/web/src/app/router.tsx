@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ReactNode } from 'react'
-import { createBrowserRouter, Navigate, useParams } from 'react-router'
+import { createBrowserRouter, Navigate, useParams, useSearchParams } from 'react-router'
 import { AppLayout } from './AppLayout'
 import { lazyRetry } from './lazyRetry'
 import { RouteError } from './RouteError'
@@ -94,6 +94,22 @@ const SynthPage = import.meta.env.DEV
 const PrintPage = lazy(
   lazyRetry(() => import('@/pages/PrintPage').then((m) => ({ default: m.PrintPage }))),
 )
+// The welcome and sign-in page (P8-312): compared with the raw env value, so a build with
+// VITE_FEATURE_WELCOME off has neither its routes nor its chunk.
+const WELCOME_ON = import.meta.env.VITE_FEATURE_WELCOME === 'true'
+const WelcomePage = WELCOME_ON
+  ? lazy(lazyRetry(() => import('@/pages/WelcomePage').then((m) => ({ default: m.WelcomePage }))))
+  : () => null
+
+/** /signin and /signup: the welcome page's student form, keeping where to go next. */
+function AuthRedirect({ mode }: { mode: 'in' | 'up' }) {
+  const [params] = useSearchParams()
+  const p = new URLSearchParams(params)
+  if (!p.get('role')) p.set('role', 'student')
+  p.set('mode', mode)
+  return <Navigate to={`/welcome?${p}`} replace />
+}
+
 const TeacherPage = lazy(
   lazyRetry(() => import('@/pages/TeacherPage').then((m) => ({ default: m.TeacherPage }))),
 )
@@ -165,6 +181,13 @@ export const router = createBrowserRouter([
       { path: 'settings/detection', element: page(<DetectionCorrectionsPage />) },
       { path: 'demo', element: page(<DemoPage />) },
       { path: 'join', element: <JoinPage /> },
+      ...(WELCOME_ON
+        ? [
+            { path: 'welcome', element: page(<WelcomePage />) },
+            { path: 'signin', element: <AuthRedirect mode="in" /> },
+            { path: 'signup', element: <AuthRedirect mode="up" /> },
+          ]
+        : []),
       { path: 'print', element: page(<PrintPage />) },
       ...(import.meta.env.DEV
         ? [

@@ -623,7 +623,16 @@
     "err_teacher-account": "This is a teacher account. Sign in on the Teacher page.",
     "err_confirm-email": "Open the link in your email first, then set your password.",
     "err_unsynced-class": "This phone still has class work waiting to upload. Go online so it can upload, then sign in.",
-    "err_delete-403": "Only a learner account can be deleted here."
+    "err_delete-403": "Only a learner account can be deleted here.",
+    "err_wrong-password": "That email and password don't match. Check them, or tap Forgot password.",
+    "err_rate": "Too many tries. Wait a few minutes and try again.",
+    "forgot": "Forgot password?",
+    "resetBody": "Type your account's email. We'll send a link to set a new password.",
+    "resetSend": "Send the link",
+    "resetBack": "Back to sign in",
+    "resetSent": "If {{email}} has an account, a link is on its way. Open it on this phone.",
+    "welcomeBody": "Sign in or create an account on the welcome page.",
+    "welcomeLink": "Sign in or create an account"
   },
   "privacy": {
     "title": "Before we start",
@@ -1527,5 +1536,22 @@
       "timeout": "The lab assistant took too long. You can ask again.",
       "other": "The lab assistant couldn't answer this time. You can ask again."
     }
+  },
+  "welcome": {
+    "title": "Welcome to LAB-ot",
+    "who": "Who are you?",
+    "student": "Student (on my own)",
+    "studentBody": "Your own account keeps your progress on any phone.",
+    "group": "Class group",
+    "groupBody": "Join with the code your teacher shows. No names needed.",
+    "teacher": "Teacher",
+    "teacherBody": "Make classes, give lessons and see how groups are doing.",
+    "teacherNote": "This is for teachers. Students: go back and choose Student or Class group.",
+    "continue": "Continue without an account",
+    "continueBody": "Everything works on this phone. You can sign in later in Settings.",
+    "noBackend": "This copy of LAB-ot has no accounts: everything stays on this phone.",
+    "back": "Back",
+    "resetTitle": "Set a new password",
+    "resetSave": "Save the new password"
   }
 }

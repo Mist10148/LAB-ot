@@ -14,6 +14,11 @@ import { db } from '@/lib/db'
 import { ACCOUNT_SNOOZE_MS, shouldOfferAccount, useSettings } from '@/lib/settings'
 import { isSupabaseConfigured } from '@/lib/backend'
 import { AccountNotice } from './AccountNotice'
+import { flags } from '@/lib/flags'
+
+// With the welcome page on, its one sign-in form, coming back to the lessons (P8-314).
+const WELCOME_SIGNUP = '/welcome?role=student&mode=up&next=/lessons'
+const WELCOME_SIGNIN = '/welcome?role=student&mode=in&next=/lessons'
 
 export function SaveProgressCard() {
   const { t } = useTranslation()
@@ -42,10 +47,17 @@ export function SaveProgressCard() {
       </h2>
       <AccountNotice />
       <div className="flex flex-wrap gap-2">
-        <ButtonLink to="/settings?account=signup#account" size="sm">
+        <ButtonLink
+          to={flags.welcome ? WELCOME_SIGNUP : '/settings?account=signup#account'}
+          size="sm"
+        >
           {t('account.create')}
         </ButtonLink>
-        <ButtonLink to="/settings?account=signin#account" size="sm" variant="outline">
+        <ButtonLink
+          to={flags.welcome ? WELCOME_SIGNIN : '/settings?account=signin#account'}
+          size="sm"
+          variant="outline"
+        >
           {t('account.signIn')}
         </ButtonLink>
         <Button

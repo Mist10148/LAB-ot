@@ -623,7 +623,16 @@
     "err_teacher-account": "Account ito ng guro. Mag-sign in sa Teacher page.",
     "err_confirm-email": "Buksan muna ang link sa iyong email, saka i-set ang iyong password.",
     "err_unsynced-class": "May gawain pa sa klase sa phone na ito na hindi pa na-upload. Mag-online muna para ma-upload ito, saka mag-sign in.",
-    "err_delete-403": "Learner account lang ang mabubura dito."
+    "err_delete-403": "Learner account lang ang mabubura dito.",
+    "err_wrong-password": "Hindi magkatugma ang email at password. Suriin ang mga ito, o pindutin ang Nakalimutan ang password.",
+    "err_rate": "Masyadong maraming subok. Maghintay ng ilang minuto at subukan ulit.",
+    "forgot": "Nakalimutan ang password?",
+    "resetBody": "I-type ang email ng iyong account. Magpapadala kami ng link para gumawa ng bagong password.",
+    "resetSend": "Ipadala ang link",
+    "resetBack": "Bumalik sa pag-sign in",
+    "resetSent": "Kung may account ang {{email}}, papunta na ang link. Buksan ito sa phone na ito.",
+    "welcomeBody": "Mag-sign in o gumawa ng account sa welcome page.",
+    "welcomeLink": "Mag-sign in o gumawa ng account"
   },
   "privacy": {
     "title": "Bago tayo magsimula",
@@ -1527,5 +1536,22 @@
       "timeout": "Natagalan ang katulong sa lab. Maaari kang magtanong ulit.",
       "other": "Hindi nakasagot ang katulong sa lab ngayon. Maaari kang magtanong ulit."
     }
+  },
+  "welcome": {
+    "title": "Maligayang pagdating sa LAB-ot",
+    "who": "Sino ka?",
+    "student": "Estudyante (mag-isa)",
+    "studentBody": "Sariling account na nagtatago ng iyong progreso sa kahit anong phone.",
+    "group": "Grupo sa klase",
+    "groupBody": "Sumali gamit ang code na ipinapakita ng iyong guro. Hindi kailangan ng pangalan.",
+    "teacher": "Guro",
+    "teacherBody": "Gumawa ng klase, magbigay ng aralin at tingnan kung kumusta ang mga grupo.",
+    "teacherNote": "Para sa mga guro ito. Mga estudyante: bumalik at piliin ang Estudyante o Grupo sa klase.",
+    "continue": "Magpatuloy nang walang account",
+    "continueBody": "Gumagana ang lahat sa phone na ito. Maaari kang mag-sign in mamaya sa Settings.",
+    "noBackend": "Walang account ang kopyang ito ng LAB-ot: nananatili ang lahat sa phone na ito.",
+    "back": "Bumalik",
+    "resetTitle": "Gumawa ng bagong password",
+    "resetSave": "I-save ang bagong password"
   }
 }

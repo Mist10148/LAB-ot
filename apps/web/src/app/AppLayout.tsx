@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { OnlineBadge } from '@/components/OnlineBadge'
 import { PrivacyNotice } from '@/components/PrivacyNotice'
+import { WelcomeGate } from '@/features/welcome/WelcomeGate'
 import { Sheet } from '@/components/ui/sheet'
 import { Toaster } from '@/components/ui/toast'
 import { LabBookUnlocks } from '@/features/labbook/LabBookUnlocks'
@@ -358,7 +359,8 @@ export function AppLayout() {
           ))}
         </ul>
       </Sheet>
-      <PrivacyNotice />
+      {/* The welcome page replaces the first-run card where it is on (P8-312). */}
+      {import.meta.env.VITE_FEATURE_WELCOME === 'true' ? <WelcomeGate /> : <PrivacyNotice />}
     </div>
   )
 }
