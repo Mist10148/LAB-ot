@@ -31,6 +31,7 @@ import { resolveSurface } from '@/features/bench/surface'
 import { cn } from '@/lib/utils'
 import { BenchControls } from './BenchControls'
 import { TiltGauge } from './TiltGauge'
+import { carryJustEnded, carrySourceOf, useCarry, type CarryTarget } from './carry'
 import { blotchShape } from './puddleShape'
 import { benchBodies, useBenchPhysics } from './bench-physics'
 import { Item2D, Stream2D, useEased } from './items2d'
@@ -143,6 +144,28 @@ export function Bench2D({
   const layout = useMemo(() => layoutBench(vessels, sources), [vessels, sources])
   const f = useMemo(() => frame2D(layout), [layout])
   const place = useMemo(() => new Map(layout.items.map((i) => [i.id, i])), [layout])
+  // Where each cup is on screen, for carrying a cup or the sun over to one (P8-242, P8-257).
+  const carryGeom = useRef<() => CarryTarget[]>(() => [])
+  carryGeom.current = () => {
+    const svg = svgRef.current
+    const m = svg?.getScreenCTM?.()
+    if (!svg || !m || !svg.createSVGPoint) return []
+    return vessels.flatMap((v) => {
+      const it = place.get(v.id)
+      if (!it) return []
+      const spot = vesselSpot(v, place, vessels, layout.tray)
+      const c = toView2D(f, spot.x, 0, spot.z)
+      const pt = svg.createSVGPoint()
+      pt.x = c.x
+      pt.y = c.y - itemHeight(CATALOG[v.item]) * f.s * 0.4
+      const q = pt.matrixTransform(m)
+      return [{ id: v.id, x: q.x, y: q.y, r: it.r * f.s * m.a * 1.5 + 24 }]
+    })
+  }
+  useEffect(() => {
+    useCarry.getState().setTargets(() => carryGeom.current())
+    return () => useCarry.getState().setTargets(null)
+  }, [])
   const row = layout.items.find((i) => i.kind === 'vessel')?.z ?? 0
   // Real physics (P8-53): the world runs in tray millimetres; the drawing scale is separate.
   const bodies = useMemo(() => benchBodies(vessels, sources, place), [vessels, sources, place])
@@ -525,7 +548,12 @@ export function Bench2D({
                 event={event && event.vessel === v.id ? event : null}
                 still={still}
                 tappable={pointerOn && (bench.canPour || !!v.tipped)}
-                onTap={() => onVesselTap(v.id)}
+                onTap={() => !carryJustEnded() && onVesselTap(v.id)}
+                onCarryDown={
+                  pointerOn && bench.canPour && !v.tipped && carrySourceOf(v.id, sources)
+                    ? (e) => useCarry.getState().begin?.(carrySourceOf(v.id, sources)!.id, e)
+                    : undefined
+                }
                 pose={poseAt(bench.motion(v.id), now, still)}
                 detail={detail}
               />
@@ -709,6 +737,7 @@ function Vessel2D({
   still,
   tappable,
   onTap,
+  onCarryDown,
   pose,
   turn,
   detail,
@@ -733,6 +762,8 @@ function Vessel2D({
   still: boolean
   tappable: boolean
   onTap: () => void
+  /** Press on a cup that can be carried to pour (P8-242). */
+  onCarryDown?: (e: React.PointerEvent) => void
 }) {
   const spec = CATALOG[vessel.item]
   // The level rises with the pour; the balloon fills on the reaction's timing.
@@ -774,6 +805,8 @@ function Vessel2D({
       data-target={target ? 'true' : undefined}
       data-level={Math.round(levelForVolume(spec, vessel.volumeMl))}
       onClick={onTap}
+      onPointerDown={onCarryDown}
+      style={onCarryDown ? { touchAction: 'none' } : undefined}
       className={cn(tappable && 'cursor-pointer')}
       transform={`translate(${at.x} ${at.y})`}
       data-tipped={vessel.tipped ? 'true' : undefined}
