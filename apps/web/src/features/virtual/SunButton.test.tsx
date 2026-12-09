@@ -1,4 +1,5 @@
 // P8-234: the sun on the bench runs the same action as the "in the sun" button.
+import '@/i18n'
 import { fireEvent, render, screen } from '@testing-library/react'
 import type { BenchPour, BenchSource, BenchVessel } from './bench-shared'
 import { SunButton } from './SunButton'

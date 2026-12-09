@@ -1,4 +1,5 @@
 // P8-235: a short written answer has to be a real attempt; missing key words only nudge.
+import '@/i18n'
 import { fireEvent, render, screen } from '@testing-library/react'
 import type { Reflection } from '@/content/types'
 import { ReflectionPanel } from './ReflectionPanel'

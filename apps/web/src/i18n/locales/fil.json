@@ -631,7 +631,8 @@
   },
   "common": {
     "close": "Isara",
-    "cancel": "Kanselahin"
+    "cancel": "Kanselahin",
+    "back": "Bumalik"
   },
   "challenge": {
     "points": "LAB-ot points",

@@ -17,6 +17,7 @@ import { radioKeyTarget } from '@/lib/radioKeys'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 import { MaterialIcon } from '@/components/MaterialIcon'
+import { BackButton } from '@/components/BackButton'
 
 type Filter = 'all' | 'found' | 'missing'
 const TABS = ['materials', 'lessons', 'tools'] as const
@@ -90,6 +91,7 @@ export function LabBookPage() {
 
   return (
     <div className="space-y-6">
+      <BackButton />
       <PageHeader
         title={
           <span className="flex items-center gap-2">

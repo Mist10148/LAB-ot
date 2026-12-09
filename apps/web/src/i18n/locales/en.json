@@ -631,7 +631,8 @@
   },
   "common": {
     "close": "Close",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "back": "Back"
   },
   "challenge": {
     "points": "LAB-ot points",
