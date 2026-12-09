@@ -15,7 +15,6 @@ When you translate a line, replace the placeholder and remove its row here.
 | `settings.fitToMat` | Job A |
 | `settings.fitToMatHint` | Job A |
 | `player.vesselTipped`, `player.standUp`, `player.tippedOver`, `player.tippedState` | Job D: wobble and tip |
-| `ai.soloLimit` | Solo mode: AI limit reached |
 | `settings.voice`, `settings.voiceHint`, `voice.noVoice_en`, `voice.noVoice_fil` | Solo mode: voice |
 | `challenge.soloGoal*`, `challenge.lanternSolo_*` | Solo mode: personal lantern |
 | `player.adultOnly`, `player.adultConfirm`, `adult.*` | Solo mode: adult check |
@@ -54,6 +53,7 @@ When you translate a line, replace the placeholder and remove its row here.
 | `common.back` | The Back button on the Lab Book (P8-236), machine-drafted Filipino |
 | `settings.demoList`, `settings.demoListHint`, `demo.*` | The hidden Demo list (P8-214), machine-drafted Filipino |
 | `teacher.phoneNote`, `teacher.onThisPhone`, `teacher.onThisPhoneHint`, `teacher.clearDemo`, `teacher.clearConfirm`, `teacher.exportPhone`, `teacher.exportClass`, `teacher.loadingClass`, `teacherx.firstClass`, `teacherx.loadError` | Teacher page cleanup (P8-226), machine-drafted Filipino |
+| `ai.notSetUp`, `ai.unreachable`, `ai.aiOff`, `ai.timeout`, `ai.error`, `ai.rateLimited`, `ai.offlineBadge`, `ai.soloLimit` | Each AI failure says why (B-222, P8-271), machine-drafted Filipino |
 
 ## Lessons
 

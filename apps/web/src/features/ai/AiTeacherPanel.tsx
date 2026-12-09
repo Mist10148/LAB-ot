@@ -41,6 +41,11 @@ interface Message extends TutorTurn {
 
 /** No new text for this long ends the request (a slow but steady reply is never cut). */
 export const TUTOR_IDLE_MS = 20_000
+/**
+ * The first text may take longer: it covers an anonymous sign-in, a cold start and the
+ * model's first token, and starts only once the payload is built (B-222).
+ */
+export const TUTOR_FIRST_BYTE_MS = 45_000
 /** @deprecated kept for older imports; the timeout is now per silence, see TUTOR_IDLE_MS. */
 export const TUTOR_TIMEOUT_MS = TUTOR_IDLE_MS
 
@@ -61,11 +66,14 @@ export function nextOfflineHint(
   return list[Math.min(used, list.length - 1)] ?? null
 }
 
-/** The note shown above the chat when the AI could not answer. */
-/** Retrying helps a passing failure, never a limit or a missing class or setup. */
+/**
+ * Retrying helps a passing failure, never a limit, a missing class, the AI turned off or a
+ * server that is not set up. Retry only ever runs when the student taps it (B-222).
+ */
 export const canRetry = (reason: TutorFailure) =>
-  !['not_configured', 'solo_limit', 'unauthorized'].includes(reason)
+  !['not_configured', 'solo_limit', 'unauthorized', 'setup', 'ai_off'].includes(reason)
 
+/** The note shown above the chat when the AI could not answer: each reason says why. */
 export function failureNoteKey(reason: TutorFailure): string {
   switch (reason) {
     case 'not_configured':
@@ -78,6 +86,14 @@ export function failureNoteKey(reason: TutorFailure): string {
       return 'ai.soloLimit'
     case 'unauthorized':
       return 'ai.joinClass'
+    case 'setup':
+      return 'ai.notSetUp'
+    case 'unreachable':
+      return 'ai.unreachable'
+    case 'ai_off':
+      return 'ai.aiOff'
+    case 'timeout':
+      return 'ai.timeout'
     default:
       return 'ai.error'
   }
@@ -140,6 +156,7 @@ export function AiTeacherPanel({
   /** True while the mic is held down with a pointer (release stops it). */
   const holdRef = useRef(false)
   const abortRef = useRef<AbortController | null>(null)
+  const inFlight = useRef(false)
   const listRef = useRef<HTMLDivElement>(null)
 
   // Closing the panel, changing step or leaving the page cancels the request.
@@ -172,7 +189,9 @@ export function AiTeacherPanel({
 
   async function ask(question: string, { safety = false } = {}) {
     const q = question.trim()
-    if (!q || busy) return
+    // `busy` is state and lags a frame; the ref stops a double tap from sending twice.
+    if (!q || busy || inFlight.current) return
+    inFlight.current = true
     setInput('')
     setBusy(true)
     const countsAsHint = checkFailing && !safety
@@ -186,20 +205,22 @@ export function AiTeacherPanel({
     abortRef.current = ctrl
     let timedOut = false
     let timer = 0
-    // An idle timer: every chunk resets it, so only a stalled reply is stopped.
-    const arm = () => {
+    // The first text gets TUTOR_FIRST_BYTE_MS; then every chunk resets an idle timer, so
+    // only a stalled reply is stopped.
+    const arm = (ms = TUTOR_IDLE_MS) => {
       window.clearTimeout(timer)
       timer = window.setTimeout(() => {
         timedOut = true
         ctrl.abort()
-      }, TUTOR_IDLE_MS)
+      }, ms)
     }
     let shown = ''
     const show = (text: string, extra: Partial<Message> = {}) =>
       setMessages((m) => [...m.slice(0, -1), { role: 'assistant', text, rung, ...extra }])
     try {
-      arm()
       const payload = await buildPayload(q, history, countsAsHint)
+      if (ctrl.signal.aborted) throw new DOMException('closed', 'AbortError')
+      arm(TUTOR_FIRST_BYTE_MS)
       let raw = ''
       // The safety filter runs on everything received so far, so unsafe text never shows.
       const full = await askTutor(
@@ -229,12 +250,14 @@ export function AiTeacherPanel({
         : e instanceof TutorUnavailableError
           ? e.reason
           : 'http'
+      if (e instanceof TutorUnavailableError) console.warn('AI Lab Guide:', e.message)
       setNote(t(failureNoteKey(reason)))
       const hint = nextOfflineHint(step, replyLocale, issueId, hintsUsed) ?? t('ai.error')
       show(hint, { offline: true, retry: canRetry(reason) ? q : undefined })
     } finally {
       window.clearTimeout(timer)
       if (abortRef.current === ctrl) abortRef.current = null
+      inFlight.current = false
       setBusy(false)
     }
   }
