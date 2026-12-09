@@ -30,6 +30,9 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
                 "safetyNote": "wipe-spills"
               },
               {
+                "type": "bench"
+              },
+              {
                 "type": "self_report"
               }
             ],
@@ -54,6 +57,9 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
           {
             "id": "do-vinegar",
             "checks": [
+              {
+                "type": "bench"
+              },
               {
                 "type": "ack",
                 "safetyNote": "no-taste"

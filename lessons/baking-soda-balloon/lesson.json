@@ -124,6 +124,7 @@
           "safetyNotes": ["wipe-spills"],
           "checks": [
             { "id": "ack-spills", "type": "ack", "safetyNote": "wipe-spills", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala." } },
+            {"id": "soda-amount", "type": "bench", "vessel": "soda_balloon", "liquid": "baking_soda_powder", "min": 1, "max": 6, "fail": {"en": "The balloon needs one spoonful of baking soda. Add one if there is none; if there is more, start this step again.", "fil": "Kailangan ng lobo ng isang kutsarang baking soda. Magdagdag ng isa kung wala pa; kung sobra na, ulitin ang hakbang.", "_review": true}},
             { "id": "soda-in-balloon", "type": "self_report", "question": { "en": "The baking soda is inside the balloon.", "fil": "Nasa loob na ng lobo ang baking soda." }, "fail": { "en": "Put the baking soda into the balloon first.", "fil": "Ilagay muna ang baking soda sa lobo." } }
           ]
         }
@@ -151,6 +152,7 @@
           "materials": ["bottle", "vinegar"],
           "safetyNotes": ["no-taste"],
           "checks": [
+            {"id": "vinegar-amount", "type": "bench", "vessel": "bottle", "liquid": "vinegar", "min": 1, "max": 80, "fail": {"en": "The bottle needs one pour of vinegar. Pour it if the bottle is empty; if it holds more, start this step again.", "fil": "Kailangan ng bote ng isang buhos ng suka. Ibuhos kung walang laman; kung sobra na, ulitin ang hakbang.", "_review": true}},
             { "id": "ack-no-taste", "type": "ack", "safetyNote": "no-taste", "fail": { "en": "Please accept the safety reminder first.", "fil": "Tanggapin muna ang paalala." } },
             { "id": "bottle-still-present", "type": "present", "material": "bottle", "fail": { "en": "Keep the bottle in view of the camera.", "fil": "Panatilihing kita ng camera ang bote." } }
           ]
