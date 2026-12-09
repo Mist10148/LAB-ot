@@ -212,6 +212,16 @@ export type Check =
   | (CheckBase & { type: 'order'; after: string })
   | (CheckBase & { type: 'ack'; safetyNote: string })
   | (CheckBase & { type: 'self_report'; question: LStr })
+  | (CheckBase & {
+      type: 'bench'
+      /** Virtual bench vessel id. */
+      vessel: string
+      /** Liquid (a key of the vessel's contents) that must be in it. */
+      liquid: string
+      /** Least and most mL of `liquid` the vessel may hold; with neither, any amount above zero. */
+      min?: number
+      max?: number
+    })
 
 export type CheckType = Check['type']
 

@@ -87,7 +87,7 @@
       "required": ["id", "type", "fail"],
       "properties": {
         "id": { "type": "string" },
-        "type": { "enum": ["present", "count", "absent", "color_in", "color_changed", "order", "ack", "self_report"] },
+        "type": { "enum": ["present", "count", "absent", "color_in", "color_changed", "order", "ack", "self_report", "bench"] },
         "fail": { "$ref": "#/definitions/lstr" },
         "severity": { "enum": ["unsafe"] },
         "material": { "type": "string" },
@@ -99,7 +99,9 @@
         "labels": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
         "after": { "type": "string" },
         "safetyNote": { "type": "string" },
-        "question": { "$ref": "#/definitions/lstr" }
+        "question": { "$ref": "#/definitions/lstr" },
+        "vessel": { "type": "string", "description": "bench check: the Virtual bench vessel id" },
+        "liquid": { "type": "string", "description": "bench check: the liquid (contents key) that must be in the vessel; min and max are mL" }
       },
       "allOf": [
         { "if": { "properties": { "type": { "const": "present" } } }, "then": { "required": ["material"] } },
@@ -109,7 +111,8 @@
         { "if": { "properties": { "type": { "const": "color_changed" } } }, "then": { "required": ["region"] } },
         { "if": { "properties": { "type": { "const": "order" } } }, "then": { "required": ["after"] } },
         { "if": { "properties": { "type": { "const": "ack" } } }, "then": { "required": ["safetyNote"] } },
-        { "if": { "properties": { "type": { "const": "self_report" } } }, "then": { "required": ["question"] } }
+        { "if": { "properties": { "type": { "const": "self_report" } } }, "then": { "required": ["question"] } },
+        { "if": { "properties": { "type": { "const": "bench" } } }, "then": { "required": ["vessel", "liquid"] } }
       ],
       "additionalProperties": false
     },

@@ -117,6 +117,38 @@ describe('evaluateCheck', () => {
       ),
     ).toBe('pass')
   })
+
+  it('bench: judged from what the bench holds, never from a ticked box', () => {
+    const vessel = (contents: Record<string, number>) => ({ contents, state: null })
+    const need: Check = {
+      id: 'b',
+      type: 'bench',
+      vessel: 'cupB',
+      liquid: 'water',
+      min: 80,
+      max: 200,
+      fail,
+    }
+    const run = (c: Check, bench?: Record<string, ReturnType<typeof vessel>>) =>
+      evaluateCheck(c, ctx({ bench, selfReports: new Set(['b']) }))
+    expect(run(need, { cupB: vessel({ water: 120 }) })).toBe('pass')
+    expect(run(need, { cupB: vessel({ water: 30 }) })).toBe('fail') // too little
+    expect(run(need, { cupB: vessel({ water: 500 }) })).toBe('fail') // too much
+    expect(run(need, { cupA: vessel({ water: 120 }) })).toBe('fail') // wrong vessel
+    expect(run(need, {})).toBe('fail') // nothing poured, box ticked
+    // With no liquid range at all, anything above zero counts; `max: 0` means none.
+    const any: Check = { id: 'b', type: 'bench', vessel: 'cupA', liquid: 'sand', fail }
+    expect(run(any, { cupA: vessel({ sand: 5 }) })).toBe('pass')
+    expect(run(any, { cupA: vessel({}) })).toBe('fail')
+    const none: Check = { id: 'b', type: 'bench', vessel: 'cupB', liquid: 'sand', max: 0, fail }
+    expect(run(none, { cupB: vessel({ water: 100 }) })).toBe('pass')
+    expect(run(none, { cupB: vessel({ sand: 2 }) })).toBe('fail')
+  })
+
+  it('bench: does not apply when there is no Virtual bench', () => {
+    const c: Check = { id: 'b', type: 'bench', vessel: 'cupB', liquid: 'water', fail }
+    expect(evaluateCheck(c, ctx())).toBe('pass')
+  })
 })
 
 describe('evaluateStep', () => {

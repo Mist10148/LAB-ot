@@ -5,6 +5,7 @@
  */
 import type { Check, Lesson, Material, Step } from '@/content/types'
 import type { Inventory } from '@/features/finder/inventory'
+import type { BenchContents } from '@/features/rules/reactions'
 
 /** Detector trust snapshot (see useDetector.health). */
 export interface DetectorTrust {
@@ -38,6 +39,11 @@ export interface CheckContext {
   selfReports: ReadonlySet<string>
   /** Absent when there is no camera (Virtual Mode) or the detector never started. */
   detector?: DetectorTrust
+  /**
+   * What the Virtual bench holds, for `bench` checks. Absent outside Virtual (and on the
+   * paper path), where a `bench` check does not apply and the step's other checks decide.
+   */
+  bench?: BenchContents
 }
 
 /**
@@ -117,6 +123,13 @@ export function evaluateCheck(check: Check, ctx: CheckContext): CheckOutcome {
       return ctx.acknowledged.has(check.safetyNote) ? 'pass' : 'fail'
     case 'self_report':
       return ctx.selfReports.has(check.id) ? 'pass' : 'fail'
+    case 'bench': {
+      // Judged from what was really poured, so ticking a box can never stand in for it.
+      if (!ctx.bench) return 'pass'
+      const ml = ctx.bench[check.vessel]?.contents[check.liquid] ?? 0
+      const least = check.min ?? (check.max === undefined ? 1e-6 : 0)
+      return ml >= least && (check.max === undefined || ml <= check.max) ? 'pass' : 'fail'
+    }
   }
 }
 
