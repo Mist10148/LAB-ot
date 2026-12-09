@@ -8,7 +8,7 @@ import { almanac, labBook, tr } from '@/content'
 import type { Lesson, Locale } from '@/content/types'
 import type { TFunction } from 'i18next'
 import { CATALOG, type ItemId } from '@/features/bench/catalog'
-import type { BenchSource, BenchVessel } from '@/features/virtual/bench-shared'
+import { cupName, type BenchSource, type BenchVessel } from '@/features/virtual/bench-shared'
 
 export interface LabelCard {
   /** The object's id on the bench (a source or a vessel id). */
@@ -68,7 +68,10 @@ export function sourceCard(
   ctx: { lesson: Lesson; vessels: readonly BenchVessel[]; locale: Locale; t: T },
 ): LabelCard {
   const { lesson, vessels, locale, t } = ctx
-  const targets = (src.into ?? []).map((id) => vessels.find((v) => v.id === id)?.label ?? id)
+  // "Cup A" for a bare letter, as on the pour buttons.
+  const targets = (src.into ?? []).map((id) =>
+    cupName(t, vessels.find((v) => v.id === id)?.label ?? id),
+  )
   const verb = VERB[src.action ?? 'pour'] ?? VERB.pour
   const todo = t(verb, {
     ml: src.pourMl ?? '',
@@ -97,7 +100,7 @@ export function vesselCard(
     : t('labels.empty')
   return {
     id: v.id,
-    name: v.label,
+    name: cupName(t, v.label),
     kind: kindOf(v.item, locale),
     about: holds,
     todo: incoming.length

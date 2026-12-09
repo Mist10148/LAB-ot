@@ -76,6 +76,15 @@ describe('labelContent (P8-289)', () => {
     expect(full.active).toBe(false)
   })
 
+  it('a cup labelled with a bare letter is named "Cup A", as on the pour buttons', () => {
+    const cupA = { ...cupB, id: 'A', label: 'A' }
+    expect(vesselCard(cupA, { sources: [], locale: 'en', t }).name).toBe('player.cup() A')
+    const lesson = { materials: [] } as unknown as Lesson
+    expect(
+      sourceCard({ ...vinegar, into: ['A'] }, { lesson, vessels: [cupA], locale: 'en', t }).todo,
+    ).toContain('into=player.cup() A')
+  })
+
   it('sources that move a cup are not cards of their own', () => {
     const lesson = { materials: [] } as unknown as Lesson
     const decant: BenchSource = { id: 'decant', label: 'Cup A', from: 'A', into: ['B'] }
