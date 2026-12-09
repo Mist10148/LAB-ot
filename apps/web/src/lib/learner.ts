@@ -231,3 +231,25 @@ export async function deleteMyAccount(clearPhone: boolean): Promise<AuthResult> 
   await learnerSignOut()
   return { ok: true }
 }
+
+/**
+ * Forgot password (P8-315): Supabase emails a link back to `/welcome?reset=1`, where the
+ * new password is set with `setNewPassword`. That URL must be in Supabase Auth → URL
+ * Configuration (the owner's step).
+ */
+export async function requestPasswordReset(email: string): Promise<AuthResult> {
+  if (!supabase) return err(LEARNER_ERRORS.offline)
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+    redirectTo: `${location.origin}/welcome?reset=1`,
+  })
+  return error ? fail(error) : { ok: true }
+}
+
+/** The new password after a reset link (the link signed this browser in). */
+export async function setNewPassword(password: string): Promise<AuthResult> {
+  if (!supabase) return err(LEARNER_ERRORS.offline)
+  const { error } = await supabase.auth.updateUser({ password })
+  if (error) return fail(error)
+  await refresh()
+  return { ok: true }
+}
