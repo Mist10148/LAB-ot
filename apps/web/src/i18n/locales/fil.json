@@ -228,6 +228,14 @@
     "observe": "Obserbahan",
     "explain": "Ipaliwanag"
   },
+  "camStage": {
+    "label": "Camera, buong screen",
+    "title": "Tanaw ng camera",
+    "exit": "Lumabas sa camera",
+    "hideControls": "Itago ang mga kontrol",
+    "showControls": "Ipakita ang mga kontrol",
+    "enter": "Buong screen"
+  },
   "player": {
     "step": "Hakbang {{n}} sa {{total}}",
     "materials": "Kailangan ninyo",

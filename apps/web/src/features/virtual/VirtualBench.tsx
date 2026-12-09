@@ -51,6 +51,10 @@ import {
 import { useSettings, type ArInteraction } from '@/lib/settings'
 import { intentAllowed } from '@/features/bench/input/intents'
 import { useCamera } from '@/features/camera/useCamera'
+import { StageSheet } from '@/components/camera/CameraStage'
+import { LabelLayer } from '@/features/ar-labels/LabelLayer'
+import { PartsBar } from '@/features/ar-labels/PartsBar'
+import { cn } from '@/lib/utils'
 import { useMatTracking, type MatTrack } from './useMatTracking'
 import { layoutBench, type BenchLayout } from '@/features/bench/layout'
 import { fitBenchToMat } from '@/features/bench/matFit'
@@ -384,8 +388,12 @@ export function VirtualBench({
   probe = null,
   onProbe,
   shared: sharedLab,
+  staged = false,
+  labels,
 }: BenchProps & {
   shared?: SharedBench
+  /** In the full-screen camera stage (P8-284): the picture fills it, controls sit in a sheet. */
+  staged?: boolean
   /** Physics engine (P8-55): 'rapier3d' for Realistic, else Quirky. */
   physics?: BenchBackend
   /** Model detail from the device check (P8-56); the graphics settings' own otherwise. */
@@ -443,6 +451,18 @@ export function VirtualBench({
   // What each mode may do comes from one table (P8-175); Hand keeps touch working.
   const direct = intentAllowed(interaction, 'carry')
   const [arError, setArError] = useState(false)
+  // The part picked from the Parts buttons (P8-292); a new step starts with none.
+  const [picked, setPicked] = useState<{ step: string; id: string | null }>({
+    step: stepId,
+    id: null,
+  })
+  const pickedId = picked.step === stepId ? picked.id : null
+  const showLabels = flags.fullscreenCamera && !!labels && !sharedLab
+  const chosen = bench.source ? sources.find((s) => s.id === bench.source) : undefined
+  const guide =
+    showLabels && chosen && !chosen.from && bench.canPour
+      ? { from: chosen.id, to: chosen.into?.length === 1 ? chosen.into[0] : null }
+      : null
   const [overlay, setOverlay] = useState<OverlayTransform>(OVERLAY_HOME)
   const overlayNow = useRef(overlay)
   useEffect(() => {
@@ -721,134 +741,152 @@ export function VirtualBench({
     !sharedLab &&
     (mat.status === 'lost' || (mat.status === 'searching' && searchedLong))
 
-  return (
-    <div className="space-y-2">
-      <div
-        ref={boxRef}
-        className={`relative overflow-hidden rounded-2xl bench-backdrop ${cameraOverlay ? 'h-[min(55vh,420px)]' : 'h-64 phone-land:h-48'}`}
-        style={overlayGestures || sharedLab ? { touchAction: 'none' } : undefined}
-        data-testid="bench-3d"
-        {...gestureProps}
+  const picture = (
+    <div
+      ref={boxRef}
+      className={cn(
+        'relative overflow-hidden bench-backdrop',
+        staged
+          ? 'h-full rounded-xl'
+          : cn('rounded-2xl', cameraOverlay ? 'h-[min(55vh,420px)]' : 'h-64 phone-land:h-48'),
+      )}
+      style={overlayGestures || sharedLab ? { touchAction: 'none' } : undefined}
+      data-testid="bench-3d"
+      {...gestureProps}
+    >
+      {cameraOverlay && (
+        <video
+          ref={cameraVideoRef}
+          className="absolute inset-0 h-full w-full object-cover"
+          playsInline
+          muted
+          aria-label={t('player.camera')}
+        />
+      )}
+      <Canvas
+        // gl options apply when the renderer is created: a new key re-creates it.
+        key={quality.antialias ? 'aa' : 'no-aa'}
+        style={{
+          position: 'relative',
+          opacity: sharedLab && !anchored ? 0 : 1,
+          transition: 'opacity 200ms',
+        }}
+        camera={{ position: view.position, fov: FOV, near: 0.01, far: 20 }}
+        dpr={quality.dpr}
+        gl={{ antialias: quality.antialias, powerPreference: 'default' }}
+        frameloop={inXR ? 'always' : quality.frameloop}
+        fallback={<span className="sr-only">{t('player.bench3dFailed')}</span>}
+        onCreated={({ gl }) => {
+          // A GPU reset or memory pressure can drop the context at any time (P8-16);
+          // the loss R3F forces on unmount is not a failure (B-105).
+          watchContextLoss(
+            gl.domElement,
+            () => live.current,
+            () => onFailureRef.current?.(),
+          )
+        }}
       >
-        {cameraOverlay && (
-          <video
-            ref={cameraVideoRef}
-            className="absolute inset-0 h-full w-full object-cover"
-            playsInline
-            muted
-            aria-label={t('player.camera')}
-          />
-        )}
-        <Canvas
-          // gl options apply when the renderer is created: a new key re-creates it.
-          key={quality.antialias ? 'aa' : 'no-aa'}
-          style={{
-            position: 'relative',
-            opacity: sharedLab && !anchored ? 0 : 1,
-            transition: 'opacity 200ms',
-          }}
-          camera={{ position: view.position, fov: FOV, near: 0.01, far: 20 }}
-          dpr={quality.dpr}
-          gl={{ antialias: quality.antialias, powerPreference: 'default' }}
-          frameloop={inXR ? 'always' : quality.frameloop}
-          fallback={<span className="sr-only">{t('player.bench3dFailed')}</span>}
-          onCreated={({ gl }) => {
-            // A GPU reset or memory pressure can drop the context at any time (P8-16);
-            // the loss R3F forces on unmount is not a failure (B-105).
-            watchContextLoss(
-              gl.domElement,
-              () => live.current,
-              () => onFailureRef.current?.(),
-            )
-          }}
-        >
-          <RedrawOnResize />
-          <ResetViewOn
-            when={`${cameraOverlay}-${anchored}-${view.key}`}
-            position={view.position}
-            target={view.target}
-          />
-          <ToneMapping />
-          <QualityContext.Provider value={quality}>
-            <XR store={xrStore}>
-              {webxrAR && !sharedLab ? (
-                <Placement
-                  controls={arControls}
-                  direct={direct}
-                  bench={bench}
-                  apiRef={apiRef}
-                  trayRef={trayRef}
-                  trayScaleRef={trayScaleRef}
-                >
-                  {scene}
-                </Placement>
-              ) : (
-                scene(true)
-              )}
-            </XR>
-          </QualityContext.Provider>
-          {/* Auto steps down a tier while the frame rate stays under ~30 (never up). It
+        <RedrawOnResize />
+        <ResetViewOn
+          when={`${cameraOverlay}-${anchored}-${view.key}`}
+          position={view.position}
+          target={view.target}
+        />
+        <ToneMapping />
+        <QualityContext.Provider value={quality}>
+          <XR store={xrStore}>
+            {webxrAR && !sharedLab ? (
+              <Placement
+                controls={arControls}
+                direct={direct}
+                bench={bench}
+                apiRef={apiRef}
+                trayRef={trayRef}
+                trayScaleRef={trayScaleRef}
+              >
+                {scene}
+              </Placement>
+            ) : (
+              scene(true)
+            )}
+          </XR>
+        </QualityContext.Provider>
+        {/* Auto steps down a tier while the frame rate stays under ~30 (never up). It
               only measures while frames are continuous (AR, a held bottle): with
               on-demand rendering an idle gap reads as a near-zero frame rate (B-106). */}
-          {((graphicsPreset === 'auto' && quality.tier !== 'low') ||
-            (physicsStyle === 'auto' && physics !== 'simple')) &&
-            measuring && (
-              <PerformanceMonitor
-                bounds={() => [30, 60]}
-                flipflops={2}
-                // One step at a time: High-poly → Mid-poly → Low-poly, then Realistic →
-                // Quirky (P8-58). Never up mid-lesson.
-                onDecline={() =>
-                  declineBench({
-                    tier: quality.tier,
-                    autoPreset: graphicsPreset === 'auto',
-                    autoPhysics: physicsStyle === 'auto',
-                  })
-                }
-              />
-            )}
-          {probe && onProbe && <FpsProbe key={probe} detail={probe} onDone={onProbe} />}
-          {/* Orbiting pauses while a bottle is held, and over the camera feed touches move
+        {((graphicsPreset === 'auto' && quality.tier !== 'low') ||
+          (physicsStyle === 'auto' && physics !== 'simple')) &&
+          measuring && (
+            <PerformanceMonitor
+              bounds={() => [30, 60]}
+              flipflops={2}
+              // One step at a time: High-poly → Mid-poly → Low-poly, then Realistic →
+              // Quirky (P8-58). Never up mid-lesson.
+              onDecline={() =>
+                declineBench({
+                  tier: quality.tier,
+                  autoPreset: graphicsPreset === 'auto',
+                  autoPhysics: physicsStyle === 'auto',
+                })
+              }
+            />
+          )}
+        {probe && onProbe && <FpsProbe key={probe} detail={probe} onDone={onProbe} />}
+        {/* Orbiting pauses while a bottle is held, and over the camera feed touches move
               the setup instead. Every mode may look around (P8-176): one finger or the left
               or right mouse button turns the view, a pinch or the wheel zooms. Right-drag
               turns too, so a mouse can turn the view from on top of a bottle. */}
-          <OrbitControls
-            makeDefault
-            mouseButtons={{ LEFT: MOUSE.ROTATE, MIDDLE: MOUSE.DOLLY, RIGHT: MOUSE.ROTATE }}
-            enabled={!dragging && !overlayGestures && !anchored}
-            target={view.target}
-            enablePan={false}
-            minDistance={view.distance * 0.45}
-            maxDistance={view.distance * 1.6}
-            maxPolarAngle={Math.PI * 0.47}
-          />
-        </Canvas>
-        {tilt !== null && !inXR && (
-          <TiltGauge tilt={tilt} below={cameraOverlay} onPutDown={() => apiRef.current?.cancel()} />
-        )}
-        {cameraOverlay && (
-          <p
-            role="status"
-            data-testid="mat-status"
-            className="pointer-events-none absolute inset-x-2 top-2 z-10 mx-auto w-fit rounded-xl bg-black/70 px-3 py-1.5 text-center text-sm font-semibold text-white"
-          >
-            {matMessage}
-          </p>
-        )}
-        {coach && (
-          <div
-            data-testid="mat-coach"
-            // Its button must not also start a drag on the overlay underneath.
-            onPointerDown={(e) => e.stopPropagation()}
-            className="absolute inset-x-3 bottom-3 z-10 space-y-2 rounded-2xl bg-black/80 p-3 text-sm text-white"
-          >
-            <p className="font-semibold">{t('player.matCoach')}</p>
-            <Button variant="secondary" size="sm" onClick={() => setUseMat(false)}>
-              {t('player.matCoachByHand')}
-            </Button>
-          </div>
-        )}
-      </div>
+        <OrbitControls
+          makeDefault
+          mouseButtons={{ LEFT: MOUSE.ROTATE, MIDDLE: MOUSE.DOLLY, RIGHT: MOUSE.ROTATE }}
+          enabled={!dragging && !overlayGestures && !anchored}
+          target={view.target}
+          enablePan={false}
+          minDistance={view.distance * 0.45}
+          maxDistance={view.distance * 1.6}
+          maxPolarAngle={Math.PI * 0.47}
+        />
+      </Canvas>
+      {showLabels && !inXR && (
+        <LabelLayer cards={labels!.cards} selected={pickedId ?? bench.lastCup} guide={guide} />
+      )}
+      {tilt !== null && !inXR && (
+        <TiltGauge tilt={tilt} below={cameraOverlay} onPutDown={() => apiRef.current?.cancel()} />
+      )}
+      {cameraOverlay && (
+        <p
+          role="status"
+          data-testid="mat-status"
+          className="pointer-events-none absolute inset-x-2 top-2 z-10 mx-auto w-fit rounded-xl bg-black/70 px-3 py-1.5 text-center text-sm font-semibold text-white"
+        >
+          {matMessage}
+        </p>
+      )}
+      {coach && (
+        <div
+          data-testid="mat-coach"
+          // Its button must not also start a drag on the overlay underneath.
+          onPointerDown={(e) => e.stopPropagation()}
+          className="absolute inset-x-3 bottom-3 z-10 space-y-2 rounded-2xl bg-black/80 p-3 text-sm text-white"
+        >
+          <p className="font-semibold">{t('player.matCoach')}</p>
+          <Button variant="secondary" size="sm" onClick={() => setUseMat(false)}>
+            {t('player.matCoachByHand')}
+          </Button>
+        </div>
+      )}
+    </div>
+  )
+  const controls = (
+    <>
+      {showLabels && (
+        <PartsBar
+          cards={labels!.cards}
+          picked={pickedId}
+          onPick={(id) => setPicked({ step: stepId, id })}
+          readAloud={labels!.readAloud}
+        />
+      )}
       {quality.suggest2d && (
         <p className="flex flex-wrap items-center gap-2 text-sm text-ink-soft">
           {t('player.lowGraphicsHint')}
@@ -981,6 +1019,20 @@ export function VirtualBench({
           {t('player.cameraOverlayError')}
         </p>
       )}
+    </>
+  )
+
+  // With the full-screen camera flag (P8-284) the controls sit in a sheet over the picture
+  // while staged; the wrapper is always there in that build so nothing re-mounts.
+  return flags.fullscreenCamera ? (
+    <div className={staged ? 'relative h-full' : 'space-y-2'}>
+      {picture}
+      <StageSheet active={staged}>{controls}</StageSheet>
+    </div>
+  ) : (
+    <div className="space-y-2">
+      {picture}
+      {controls}
     </div>
   )
 }

@@ -228,6 +228,14 @@
     "observe": "Observe",
     "explain": "Explain"
   },
+  "camStage": {
+    "label": "Camera, full screen",
+    "title": "Camera view",
+    "exit": "Exit camera",
+    "hideControls": "Hide controls",
+    "showControls": "Show controls",
+    "enter": "Full screen"
+  },
   "player": {
     "step": "Step {{n}} of {{total}}",
     "materials": "You need",

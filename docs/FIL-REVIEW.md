@@ -55,6 +55,7 @@ When you translate a line, replace the placeholder and remove its row here.
 | `teacher.phoneNote`, `teacher.onThisPhone`, `teacher.onThisPhoneHint`, `teacher.clearDemo`, `teacher.clearConfirm`, `teacher.exportPhone`, `teacher.exportClass`, `teacher.loadingClass`, `teacherx.firstClass`, `teacherx.loadError` | Teacher page cleanup (P8-226), machine-drafted Filipino |
 | `ai.notSetUp`, `ai.unreachable`, `ai.aiOff`, `ai.timeout`, `ai.error`, `ai.rateLimited`, `ai.offlineBadge`, `ai.soloLimit` | Each AI failure says why (B-222, P8-271), machine-drafted Filipino |
 | `hand.speed`, `hand.dropped_*`, `hand.rec*` | Hand mode try-out readout, drop reasons and the trace recorder (P8-276 to P8-282), machine-drafted Filipino |
+| `camStage.*` | Full-screen camera stage (P8-283 to P8-286), machine-drafted Filipino |
 | `labels.*` | AR labels, what to do, and the Show labels setting (P8-289 to P8-294), machine-drafted Filipino |
 
 ## Lessons

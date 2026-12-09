@@ -3,7 +3,9 @@ import type { ComponentType } from 'react'
 import { lazyRetry } from '@/app/lazyRetry'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, ArrowRight, Bot, ChevronLeft, ScanEye } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Bot, ChevronLeft, Maximize, ScanEye } from 'lucide-react'
+import { CameraStage, StageBox, StageSheet } from '@/components/camera/CameraStage'
+import { benchCards } from '@/features/ar-labels/labelContent'
 import { NotFoundCard } from '@/components/NotFoundCard'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -145,6 +147,9 @@ export function PlayerPage() {
   const [aiOpen, setAiOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [benchCameraOverlay, setBenchCameraOverlay] = useState(false)
+  // The lesson camera in the full-screen stage (P8-286), in builds with the flag on.
+  const [cameraStaged, setCameraStaged] = useState(false)
+  const cameraFull = flags.fullscreenCamera && cameraStaged && camera.status === 'on'
   const [benchEvent, setBenchEvent] = useState<BenchEvent | null>(null)
   const [sharedEntry] = useState<{ intent: 'host' | 'join'; helper: string; code: string } | null>(
     () => {
@@ -350,6 +355,20 @@ export function PlayerPage() {
       ]),
     )
   }, [lesson, camera.videoRef, colorRegions, progress.colors])
+
+  // "Done! Next: …" for 3 s when a check passes (P8-292), with the full-screen camera flag.
+  const [doneNote, setDoneNote] = useState<string | null>(null)
+  const passed = P.lastResult?.status === 'correct' ? P.lastResult : null
+  const nextTitle = P.steps?.[progress.stepIndex + 1]?.title
+  useEffect(() => {
+    if (!flags.fullscreenCamera || !passed) return
+    setDoneNote(
+      nextTitle ? t('labels.done', { next: tr(nextTitle, locale) }) : t('labels.doneLast'),
+    )
+    const id = setTimeout(() => setDoneNote(null), 3000)
+    return () => clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per passing result
+  }, [passed])
 
   if (!P.loaded) return <p className="p-4">…</p>
   if (!lesson || !step || !session) return <NotFoundCard message={t('errors.sessionNotFound')} />
@@ -673,6 +692,10 @@ export function PlayerPage() {
     cameraAvailable: !usesCamera,
     mat: benchMat,
     stirReady: readyToStir(step.checks, progress.bench ?? benchNow()),
+    // Label cards for this step's parts (P8-291), with the full-screen camera flag on.
+    labels: flags.fullscreenCamera
+      ? { cards: benchCards({ lesson, sources, vessels, locale, t }), readAloud: voice.readAloud }
+      : undefined,
     overlay:
       isVirtual && benchSetup && !circuitGoal ? (
         <BenchOverlay messages={coach} onRestart={onRestartStep} />
@@ -700,44 +723,64 @@ export function PlayerPage() {
   const stage = (
     <div className="space-y-3 lg:sticky lg:top-6 lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:self-start phone-land:col-start-1 phone-land:row-span-3 phone-land:row-start-1 phone-land:self-start">
       {usesCamera && (
-        <>
-          <CameraView
-            videoRef={camera.videoRef}
-            status={camera.status}
-            onStart={() => void startCameraAndDetector()}
-            otherModesHref={`/lessons/${lesson.id}`}
-            detections={detector.detections}
-            confirmedLabels={confirmedLabels}
-            frameSize={detector.frameSize}
-            hint={detector.hint}
-            overlay={
-              lesson.colorGuide && colorRegions.length > 0 ? (
-                <ColorGuideOverlay
-                  guide={lesson.colorGuide}
-                  table={lesson.colorTable ?? []}
-                  readings={progress.colors}
-                  highlight={colorRegions}
-                />
-              ) : undefined
-            }
-          />
-          {scanAsk}
-          {lesson.colorGuide && colorRegions.length > 0 && (
-            <p className="text-sm text-ink-muted">{t('player.alignCups')}</p>
-          )}
-          {(() => {
-            // Say exactly what is wrong (the white card, or a cup out of view), so the
-            // group can fix it.
-            const reason = colorRegions
-              .map((r) => progress.colors[r]?.reason)
-              .find((x) => x?.startsWith('white_') || x === 'out_of_view')
-            return reason ? (
-              <p className="text-sm font-semibold text-amber-800 dark:text-amber-200" role="status">
-                {t(`player.${reason}`)}
-              </p>
-            ) : null
-          })()}
-        </>
+        <CameraStage active={cameraFull} onExit={() => setCameraStaged(false)}>
+          <StageBox active={cameraFull}>
+            <CameraView
+              cover={cameraFull}
+              className={cameraFull ? 'h-full rounded-xl' : undefined}
+              videoRef={camera.videoRef}
+              status={camera.status}
+              onStart={() => void startCameraAndDetector()}
+              otherModesHref={`/lessons/${lesson.id}`}
+              detections={detector.detections}
+              confirmedLabels={confirmedLabels}
+              frameSize={detector.frameSize}
+              hint={detector.hint}
+              overlay={
+                lesson.colorGuide && colorRegions.length > 0 ? (
+                  <ColorGuideOverlay
+                    guide={lesson.colorGuide}
+                    table={lesson.colorTable ?? []}
+                    readings={progress.colors}
+                    highlight={colorRegions}
+                  />
+                ) : undefined
+              }
+            />
+            <StageSheet active={cameraFull} spacing="space-y-3">
+              {flags.fullscreenCamera && camera.status === 'on' && !cameraFull && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="min-h-11"
+                  onClick={() => setCameraStaged(true)}
+                >
+                  <Maximize className="size-5" aria-hidden />
+                  {t('camStage.enter')}
+                </Button>
+              )}
+              {scanAsk}
+              {lesson.colorGuide && colorRegions.length > 0 && (
+                <p className="text-sm text-ink-muted">{t('player.alignCups')}</p>
+              )}
+              {(() => {
+                // Say exactly what is wrong (the white card, or a cup out of view), so the
+                // group can fix it.
+                const reason = colorRegions
+                  .map((r) => progress.colors[r]?.reason)
+                  .find((x) => x?.startsWith('white_') || x === 'out_of_view')
+                return reason ? (
+                  <p
+                    className="text-sm font-semibold text-amber-800 dark:text-amber-200"
+                    role="status"
+                  >
+                    {t(`player.${reason}`)}
+                  </p>
+                ) : null
+              })()}
+            </StageSheet>
+          </StageBox>
+        </CameraStage>
       )}
 
       {onPaper && paperStage && (
@@ -1040,7 +1083,23 @@ export function PlayerPage() {
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 p-3 backdrop-blur phone-land:py-1.5">
+      {flags.fullscreenCamera && (
+        <p
+          role="status"
+          aria-live="polite"
+          data-testid="done-note"
+          className={cn(
+            'pointer-events-none fixed inset-x-0 top-3 z-50 mx-auto w-fit max-w-[90vw] rounded-full bg-ok px-4 py-2 text-center text-sm font-bold text-white shadow-lg',
+            !doneNote && 'sr-only',
+          )}
+        >
+          {doneNote ? `✓ ${doneNote}` : ''}
+        </p>
+      )}
+      <div
+        data-player-bar
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 p-3 backdrop-blur phone-land:py-1.5"
+      >
         <div
           className={cn('mx-auto flex items-center gap-2', hasMedia ? 'max-w-6xl' : 'max-w-3xl')}
         >

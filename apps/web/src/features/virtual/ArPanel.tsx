@@ -6,6 +6,8 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { flags } from '@/lib/flags'
+import { cn } from '@/lib/utils'
 
 export function ArPanel({
   placing,
@@ -32,13 +34,22 @@ export function ArPanel({
     <>
       <div
         role="status"
-        className="absolute inset-x-3 top-4 rounded-xl bg-slate-950/85 p-3 text-center text-sm font-semibold text-white"
+        className={cn(
+          'absolute inset-x-3 top-4 rounded-xl bg-slate-950/85 p-3 text-center text-sm font-semibold text-white',
+          // The full-screen camera look (P8-285): inside the notch, never wider than 560 px.
+          flags.fullscreenCamera && 'mx-auto mt-[env(safe-area-inset-top)] max-w-[560px]',
+        )}
       >
         {placing
           ? t(surface ? 'player.arTapToPlace' : 'player.arFindSurface')
           : t(direct ? 'player.arPlacedDirect' : 'player.arPlaced')}
       </div>
-      <div className="pointer-events-auto absolute inset-x-3 bottom-4 max-h-[55vh] space-y-2 overflow-y-auto rounded-xl bg-surface/95 p-3 text-ink shadow-lg">
+      <div
+        className={cn(
+          'pointer-events-auto absolute inset-x-3 bottom-4 max-h-[55vh] space-y-2 overflow-y-auto rounded-xl bg-surface/95 p-3 text-ink shadow-lg',
+          flags.fullscreenCamera && 'mx-auto mb-[env(safe-area-inset-bottom)] max-w-[560px]',
+        )}
+      >
         {placing ? (
           <Button block disabled={!surface} onClick={onPlace}>
             {t('player.arPlace')}

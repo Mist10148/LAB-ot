@@ -21,6 +21,8 @@ import { useBenchPour, type BenchProps } from './bench-shared'
 import { useBenchQuality } from './useBenchQuality'
 import type { SharedBench } from '@/features/shared-ar/types'
 import { flags } from '@/lib/flags'
+import { CameraStage } from '@/components/camera/CameraStage'
+import { cardLine, type LabelCard } from '@/features/ar-labels/labelContent'
 
 // three.js + WebXR (~1 MB) load only when the 3D bench is shown (P8-07).
 // A chunk that will not load falls back to 2D instead of reloading mid-lesson (B-111).
@@ -65,6 +67,7 @@ export function Bench(props: BenchHostProps) {
   const interaction = saved === 'hand' && !flags.handTracking ? 'touch' : saved
   const root = useRef<HTMLDivElement>(null)
   const update = useSettings((s) => s.update)
+  const showLabels = useSettings((s) => s.showLabels)
   const webgl = useWebgl()
   const device = useMemo(() => readDevice(webgl), [webgl])
   const [failed, setFailed] = useState(failedThisSession)
@@ -104,11 +107,14 @@ export function Bench(props: BenchHostProps) {
   const handBlocked =
     interaction !== 'hand' ? null : props.shared ? 'room' : cameraOverlay ? 'camera' : null
   const handOn = interaction === 'hand' && !handBlocked && HandLayer
+  // The camera overlay fills the screen (P8-284) in builds with the flag on. The stage is
+  // always in the tree there, so turning it on or off never re-mounts the 3D bench.
+  const staged = flags.fullscreenCamera && view === '3d' && cameraOverlay && !props.shared
 
-  return (
+  const body = (
     <div
       ref={root}
-      className="space-y-2"
+      className={staged ? 'flex min-h-0 flex-1 flex-col gap-2' : 'space-y-2'}
       data-bench-view={view}
       data-bench-detail={quality.choice.detail}
       data-bench-physics={quality.choice.backend}
@@ -156,12 +162,18 @@ export function Bench(props: BenchHostProps) {
           </Suspense>
         </ErrorBoundary>
       )}
-      <div className="relative">
+      <div className={staged ? 'relative min-h-0 flex-1' : 'relative'}>
         {view === '2d' ? (
           props.shared ? (
             <p role="status">{t('sharedAr.no3d')}</p>
           ) : (
-            <Bench2D {...props} {...tuned} event={event} pour={pour} interaction={interaction} />
+            <>
+              <Bench2D {...props} {...tuned} event={event} pour={pour} interaction={interaction} />
+              {/* The 3D bench's label cards, as text under the 2D bench (P8-294). */}
+              {flags.fullscreenCamera && props.labels && showLabels !== 'off' && (
+                <BenchLabelText cards={props.labels.cards} />
+              )}
+            </>
           )
         ) : (
           <ErrorBoundary fallback={null} onError={fail}>
@@ -179,6 +191,7 @@ export function Bench(props: BenchHostProps) {
                 pour={pour}
                 onFailure={fail}
                 interaction={interaction}
+                staged={staged}
               />
             </Suspense>
           </ErrorBoundary>
@@ -200,5 +213,28 @@ export function Bench(props: BenchHostProps) {
         />
       )}
     </div>
+  )
+  return flags.fullscreenCamera ? (
+    <CameraStage active={staged} onExit={() => onCameraOverlayChange(false)}>
+      {body}
+    </CameraStage>
+  ) : (
+    body
+  )
+}
+
+/** The label cards as a list of lines, for the 2D bench (P8-294). */
+function BenchLabelText({ cards }: { cards: readonly LabelCard[] }) {
+  const { t } = useTranslation()
+  const active = cards.filter((c) => c.active)
+  if (!active.length) return null
+  return (
+    <section aria-label={t('labels.textFallback')} className="mt-2 text-sm text-ink-soft">
+      <ul className="space-y-1">
+        {active.map((c) => (
+          <li key={c.id}>{cardLine(c)}</li>
+        ))}
+      </ul>
+    </section>
   )
 }
