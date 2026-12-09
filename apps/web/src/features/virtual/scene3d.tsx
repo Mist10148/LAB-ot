@@ -895,6 +895,15 @@ export function BenchScene({
       nudge(Math.sign(e.deltaY) * TILT_STEP_DEG)
     }
     const key = (e: KeyboardEvent) => {
+      // Escape puts the held source down without pouring (P8-240).
+      if (drag.active && e.key === 'Escape') {
+        e.preventDefault()
+        getApi()?.cancel()
+        press.current = null
+        grabbedPointer.current = null
+        if (controls) controls.enabled = controlsWere.current
+        return
+      }
       if (!drag.active || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return
       e.preventDefault()
       nudge(e.key === 'ArrowDown' ? TILT_STEP_DEG : -TILT_STEP_DEG)

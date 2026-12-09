@@ -643,7 +643,7 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 - [ ] **P8-237** Audit of the lesson and the other lessons, and the fixes it finds. *Owner:* FE · *Effort:* M · *Acceptance:* findings table in the plan; safe fixes shipped and logged in BUGFIX-LOG.
 - [ ] **P8-238** Own sound for solids (sand, salt) apart from liquids. *Owner:* FE · *Effort:* S · *Acceptance:* a solid source picks a different sound; respects the sound setting.
 - [x] **P8-239** Mouth-over-cup aim: tilt pours at once, no hold-still. *Owner:* FE · *Effort:* S · *Acceptance:* interaction tests; coaching line updated; other tilt paths unchanged.
-- [ ] **P8-240** Put the bottle down: Escape, a button, a tap on empty bench; tap another bottle to switch. *Owner:* FE · *Effort:* S · *Acceptance:* each exit pours nothing; keyboard and touch.
+- [x] **P8-240** Put the bottle down: Escape, a button, a tap on empty bench; tap another bottle to switch. *Owner:* FE · *Effort:* S · *Acceptance:* each exit pours nothing; keyboard and touch.
 - [ ] **P8-241** Spills leave an irregular blotch sized by the amount. *Owner:* FE · *Effort:* M · *Acceptance:* seeded shape; reduced motion shows the final blotch.
 - [ ] **P8-242** Drag a cup to pour it. *Owner:* FE · *Effort:* M · *Acceptance:* same mouth rule and engine action as the buttons.
 - [ ] **P8-243** Decant through the cloth, drawn properly. *Owner:* FE · *Effort:* M · *Acceptance:* sand stays on the cloth and in Cup A, none in Cup B; drawn amounts match the engine.

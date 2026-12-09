@@ -315,6 +315,7 @@
     "benchDragHint": "Drag a bottle over a cup, hold still, then pull down to tilt it and pour. Or tap a bottle and then a cup.",
     "tiltGauge": "Tilt",
     "tiltCoach": "Hold the mouth over a cup, then pull down to pour.",
+    "putDown": "Put it down",
     "tiltPouring": "Pouring. Tip it back to stop.",
     "cameraOverlayHintDirect": "The 3D setup stays on your screen; it does not track the desk. Drag to move it, pinch to resize, twist to turn.",
     "arMoveTray": "Move tray",

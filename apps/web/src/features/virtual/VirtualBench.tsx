@@ -822,7 +822,9 @@ export function VirtualBench({
             maxPolarAngle={Math.PI * 0.47}
           />
         </Canvas>
-        {tilt !== null && !inXR && <TiltGauge tilt={tilt} below={cameraOverlay} />}
+        {tilt !== null && !inXR && (
+          <TiltGauge tilt={tilt} below={cameraOverlay} onPutDown={() => apiRef.current?.cancel()} />
+        )}
         {cameraOverlay && (
           <p
             role="status"

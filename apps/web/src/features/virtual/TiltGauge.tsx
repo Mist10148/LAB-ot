@@ -20,14 +20,23 @@ const arc = (deg: number) => {
  * the one line of coaching on how to tip it. Both benches show the same; `below` moves it
  * under the camera overlay's status line.
  */
-export function TiltGauge({ tilt, below = false }: { tilt: number; below?: boolean }) {
+export function TiltGauge({
+  tilt,
+  below = false,
+  onPutDown,
+}: {
+  tilt: number
+  below?: boolean
+  /** Drop the held source without pouring (the button; Escape does the same). */
+  onPutDown?: () => void
+}) {
   const { t } = useTranslation()
   const [mx, my] = at(POUR_TILT_DEG)
   const pouring = tilt >= POUR_TILT_DEG
   return (
     <div
       data-testid="tilt-gauge"
-      className={`pointer-events-none absolute right-2 ${below ? 'top-12' : 'top-2'} z-10 flex max-w-[16rem] items-center gap-2 rounded-xl bg-black/70 py-1 pl-1 pr-3 text-sm font-semibold text-white`}
+      className={`pointer-events-none absolute right-2 ${below ? 'top-12' : 'top-2'} z-10 flex max-w-[20rem] items-center gap-2 rounded-xl bg-black/70 py-1 pl-1 pr-3 text-sm font-semibold text-white`}
     >
       <svg
         width={SIZE}
@@ -56,6 +65,16 @@ export function TiltGauge({ tilt, below = false }: { tilt: number; below?: boole
         </text>
       </svg>
       <span>{pouring ? t('player.tiltPouring') : t('player.tiltCoach')}</span>
+      {onPutDown && (
+        <button
+          type="button"
+          data-testid="put-down"
+          onClick={onPutDown}
+          className="pointer-events-auto ml-1 shrink-0 rounded-lg border-2 border-white/80 px-2 py-1 text-xs font-bold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          {t('player.putDown')}
+        </button>
+      )}
     </div>
   )
 }

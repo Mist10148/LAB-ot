@@ -319,3 +319,45 @@ describe('Bench2D (P8-14, P8-37)', () => {
     expect(r.violations).toEqual([])
   })
 })
+
+describe('putting a held bottle down (P8-240)', () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
+
+  const hold = () => {
+    const onPour = setup()
+    const g = geometry()
+    // Carry a bottle over Cup A and keep holding it.
+    drag('vinegar', [g.over('A')])
+    expect(screen.getByTestId('tilt-gauge')).toBeInTheDocument()
+    return onPour
+  }
+
+  it('the button drops it and pours nothing', () => {
+    const onPour = hold()
+    fireEvent.click(screen.getByTestId('put-down'))
+    expect(screen.queryByTestId('tilt-gauge')).toBeNull()
+    expect(onPour).not.toHaveBeenCalled()
+  })
+
+  it('Escape drops it and pours nothing', () => {
+    const onPour = hold()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByTestId('tilt-gauge')).toBeNull()
+    expect(onPour).not.toHaveBeenCalled()
+  })
+
+  it('Escape with nothing held does nothing', () => {
+    setup()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByTestId('tilt-gauge')).toBeNull()
+  })
+
+  it('after putting one down, another bottle can be picked up', () => {
+    hold()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    const g = geometry()
+    drag('soap', [g.over('B')])
+    expect(screen.getByTestId('tilt-gauge')).toBeInTheDocument()
+  })
+})

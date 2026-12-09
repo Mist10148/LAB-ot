@@ -197,6 +197,15 @@ export function Bench2D({
     })
     return () => cancelAnimationFrame(id)
   })
+  /** Let go of the held source: nothing pours, nothing is chosen (P8-240). */
+  const putDown = () => {
+    if (!drag.active) return
+    drag.cancel()
+    host.hold(null)
+    kick.current()
+    press.current = null
+    redraw()
+  }
   // The wheel, the ↑/↓ keys and the wrist (Hand mode) tip a held source too.
   useEffect(() => {
     const svg = svgRef.current
@@ -210,6 +219,12 @@ export function Bench2D({
       nudge(Math.sign(e.deltaY) * TILT_STEP_DEG)
     }
     const key = (e: KeyboardEvent) => {
+      // Escape puts the held source down without pouring (P8-240).
+      if (drag.active && e.key === 'Escape') {
+        e.preventDefault()
+        putDown()
+        return
+      }
       if (!drag.active || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return
       e.preventDefault()
       nudge(e.key === 'ArrowDown' ? TILT_STEP_DEG : -TILT_STEP_DEG)
@@ -582,7 +597,7 @@ export function Bench2D({
             />
           )}
         </svg>
-        {drag.active && <TiltGauge tilt={Math.round(drag.tilt)} />}
+        {drag.active && <TiltGauge tilt={Math.round(drag.tilt)} onPutDown={putDown} />}
       </div>
       {showControls && (
         <BenchControls

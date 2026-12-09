@@ -50,7 +50,7 @@ Interaction logic is tested without rendering (`features/bench/interaction.ts`).
 |---|---|---|
 | P8-238 | Sound for solids | open |
 | P8-239 | Mouth-over-cup aim | done |
-| P8-240 | Put it down, Escape, switch bottle | open |
+| P8-240 | Put it down, Escape (switch = put down, then pick another) | done |
 | P8-241 | Irregular spill blotch | open |
 | P8-242 | Drag a cup to pour | open |
 | P8-243 | Decant through the cloth, drawn | open |
