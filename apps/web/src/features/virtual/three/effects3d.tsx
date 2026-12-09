@@ -235,6 +235,67 @@ export function Bubbles({
   )
 }
 
+// ---------------------------------------------------------------- evaporating
+
+/**
+ * Faint wisps that rise from the dish while the sun dries it (P8-244), as the 2D bench
+ * draws. Reduced motion keeps still wisps for the length of the event.
+ */
+export function Vapor3D({
+  event,
+  radius,
+  level,
+  still,
+  at,
+}: {
+  event: ReactionEvent & { seq: number }
+  at?: number
+  /** Dish radius, mm. */
+  radius: number
+  level: number
+  still: boolean
+}) {
+  const group = useRef<Group>(null)
+  const clock = useEventClock(event.seq, still, at)
+  const wisps = useMemo(
+    () => [0, 1, 2, 3].map((i) => ({ a: i * 1.9, d: 0.25 + (i % 2) * 0.25 })),
+    [],
+  )
+  useFrame((state) => {
+    const g = group.current
+    if (!g) return
+    const ms = clock()
+    const p = eventPhase(event, ms)
+    const frozen = still && at === undefined
+    const live = frozen || (p.started && !p.done)
+    g.visible = live
+    if (!live) return
+    g.children.forEach((child, i) => {
+      const w = wisps[i]
+      const t = frozen ? 0.4 + i * 0.15 : ((ms / 1000) * 0.45 + i * 0.25) % 1
+      child.position.set(
+        Math.cos(w.a) * radius * w.d * MM,
+        (level + 4 + t * 34) * MM,
+        Math.sin(w.a) * radius * w.d * MM,
+      )
+      child.scale.setScalar((2.5 + t * 3) * MM)
+      const m = (child as Mesh).material as MeshStandardMaterial
+      m.opacity = frozen ? 0.25 : 0.32 * Math.sin(Math.PI * t)
+    })
+    if (!frozen) state.invalidate()
+  })
+  return (
+    <group ref={group} visible={false}>
+      {wisps.map((_, i) => (
+        <mesh key={i}>
+          <sphereGeometry args={[1, 10, 8]} />
+          <meshStandardMaterial color="#dbe7ee" transparent opacity={0.3} depthWrite={false} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
 // ---------------------------------------------------------------- stirring
 
 /**

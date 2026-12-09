@@ -79,6 +79,7 @@ import {
   Precipitate,
   Stir3D,
   useEventClock,
+  Vapor3D,
 } from './three/effects3d'
 import { MM } from './three/geometry'
 import { ItemShell, Liquid3D, liquidRadiusAt, type ItemLook } from './three/items3d'
@@ -532,6 +533,14 @@ function Vessel({
               level={level}
               fizz={mine.effects.includes('fizz')}
               bubbles={mine.effects.includes('bubbles')}
+              still={look.still}
+            />
+          )}
+          {mine?.effects.includes('evaporate') && (
+            <Vapor3D
+              event={mine}
+              radius={radius || CATALOG[vessel.item].footprint * 0.8}
+              level={level}
               still={look.still}
             />
           )}
