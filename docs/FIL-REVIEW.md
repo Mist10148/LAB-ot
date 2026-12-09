@@ -48,4 +48,5 @@ When you translate a line, replace the placeholder and remove its row here.
 | Lesson | Fields | Added for |
 |--------|--------|-----------|
 | `starch-iodine-test` | Every `fil` field, machine-drafted in P8-207 and marked `_review`; (title, summary, materials, steps, checks, predictions, reflections, safety notes, vessel labels) and the catalog entry's title and summary | Job B: starch test with iodine |
+| `separating-mixtures` | The `fail` hints of the bench checks (`mix-water`, `mix-sand`, `mix-salt`, `settle-sand`, `filter-water`, `filter-salt`, `filter-no-sand`, `filter-sand-left`, `evap-crystals`), machine-drafted and marked `_review` | Bench-read checks (P8-231) |
 | `missions.json` | `m-starch` and `m-starch-bug` stories (Kitchen Chemistry) | Starch test on the mission path |
