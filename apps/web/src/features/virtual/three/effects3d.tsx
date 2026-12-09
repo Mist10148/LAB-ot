@@ -10,6 +10,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import {
   Color,
   CylinderGeometry,
+  type Group,
   InstancedMesh,
   Matrix4,
   MeshStandardMaterial,
@@ -231,6 +232,58 @@ export function Bubbles({
       renderOrder={2}
       frustumCulled={false}
     />
+  )
+}
+
+// ---------------------------------------------------------------- stirring
+
+/**
+ * A spoon that circles in the cup while a stir event runs (P8-256). Reduced motion keeps
+ * it standing still in the liquid for the length of the event.
+ */
+export function Stir3D({
+  event,
+  radius,
+  floor,
+  level,
+  still,
+  at,
+}: {
+  event: ReactionEvent & { seq: number }
+  at?: number
+  /** Liquid radius, mm. */
+  radius: number
+  floor: number
+  level: number
+  still: boolean
+}) {
+  const group = useRef<Group>(null)
+  const clock = useEventClock(event.seq, still, at)
+  const height = level + 38 - floor
+  useFrame((state) => {
+    const g = group.current
+    if (!g) return
+    const ms = clock()
+    const p = eventPhase(event, ms)
+    const frozen = still && at === undefined
+    const live = frozen || (p.started && !p.done)
+    g.visible = live
+    if (!live) return
+    const a = frozen ? 0 : (ms / 1000) * Math.PI * 2 * 1.4
+    g.position.set(Math.cos(a) * radius * 0.45 * MM, 0, Math.sin(a) * radius * 0.45 * MM)
+    if (!frozen) state.invalidate()
+  })
+  return (
+    <group ref={group} visible={false}>
+      <mesh position={[0, (floor + 2 + height / 2) * MM, 0]} rotation={[0, 0, -0.12]}>
+        <cylinderGeometry args={[1.3 * MM, 1.3 * MM, height * MM, 8]} />
+        <meshStandardMaterial color="#c4c9d0" metalness={0.5} roughness={0.35} />
+      </mesh>
+      <mesh position={[0, (floor + 3) * MM, 0]} scale={[1, 0.35, 0.8]}>
+        <sphereGeometry args={[5 * MM, 12, 8]} />
+        <meshStandardMaterial color="#c4c9d0" metalness={0.5} roughness={0.35} />
+      </mesh>
+    </group>
   )
 }
 

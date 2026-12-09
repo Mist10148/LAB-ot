@@ -742,6 +742,9 @@ export const LESSONS: Record<string, ScoringLesson & { version: number }> = {
                 "type": "bench"
               },
               {
+                "type": "bench"
+              },
+              {
                 "type": "self_report"
               }
             ],

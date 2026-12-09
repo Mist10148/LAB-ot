@@ -13,6 +13,7 @@ import { chooseBenchView, readDevice } from '@/lib/graphics'
 import { useSettings } from '@/lib/settings'
 import { useDeviceCheckStatus } from '@/lib/device-check'
 import { Bench2D } from './Bench2D'
+import { StirButton } from './StirButton'
 import { SunButton } from './SunButton'
 import { BenchToolbar } from './BenchTools'
 import { useBenchPour, type BenchProps } from './bench-shared'
@@ -136,7 +137,6 @@ export function Bench(props: BenchHostProps) {
           }
         />
       )}
-      {!props.shared && <SunButton sources={props.sources} vessels={props.vessels} pour={pour} />}
       {handBlocked && (
         <p role="status" className="text-sm text-ink-soft">
           {t(handBlocked === 'room' ? 'hand.notInRoom' : 'hand.notWithCamera')}
@@ -155,31 +155,47 @@ export function Bench(props: BenchHostProps) {
           </Suspense>
         </ErrorBoundary>
       )}
-      {view === '2d' ? (
-        props.shared ? (
-          <p role="status">{t('sharedAr.no3d')}</p>
+      <div className="relative">
+        {view === '2d' ? (
+          props.shared ? (
+            <p role="status">{t('sharedAr.no3d')}</p>
+          ) : (
+            <Bench2D {...props} {...tuned} event={event} pour={pour} interaction={interaction} />
+          )
         ) : (
-          <Bench2D {...props} {...tuned} event={event} pour={pour} interaction={interaction} />
-        )
-      ) : (
-        <ErrorBoundary fallback={null} onError={fail}>
-          <Suspense
-            fallback={
-              <div className="grid h-64 place-items-center rounded-2xl bg-surface-2 text-ink-soft phone-land:h-48">
-                {t('player.benchLoading')}
-              </div>
-            }
-          >
-            <VirtualBench
-              {...props}
-              {...tuned}
-              event={event}
-              pour={pour}
-              onFailure={fail}
-              interaction={interaction}
-            />
-          </Suspense>
-        </ErrorBoundary>
+          <ErrorBoundary fallback={null} onError={fail}>
+            <Suspense
+              fallback={
+                <div className="grid h-64 place-items-center rounded-2xl bg-surface-2 text-ink-soft phone-land:h-48">
+                  {t('player.benchLoading')}
+                </div>
+              }
+            >
+              <VirtualBench
+                {...props}
+                {...tuned}
+                event={event}
+                pour={pour}
+                onFailure={fail}
+                interaction={interaction}
+              />
+            </Suspense>
+          </ErrorBoundary>
+        )}
+        {!props.shared && (
+          <>
+            {props.overlay}
+            <SunButton sources={props.sources} vessels={props.vessels} pour={pour} />
+          </>
+        )}
+      </div>
+      {!props.shared && (
+        <StirButton
+          sources={props.sources}
+          vessels={props.vessels}
+          pour={pour}
+          ready={!!props.stirReady}
+        />
       )}
     </div>
   )

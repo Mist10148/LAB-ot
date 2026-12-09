@@ -169,3 +169,36 @@ describe('pour state fixes', () => {
     expect(result.current.motion('B').kind).toBe('still')
   })
 })
+
+describe('the sun and the stir button are not bottles to pick (P8-256, P8-257)', () => {
+  const widgets = [
+    ...sources,
+    { id: 'stir', label: 'Stir the mixture', action: 'stir' as const },
+    { id: 'sun', label: 'Sun', action: 'sun' as const },
+  ]
+  it('are left out of the source list on the page, kept in the compact overlay', () => {
+    const pour = { source: 'vinegar', canPour: true, pour: vi.fn(), setSource: vi.fn() }
+    const { unmount } = render(
+      <BenchControls vessels={vessels} sources={widgets} pour={pour as never} />,
+    )
+    expect(screen.queryByRole('radio', { name: /Sun/ })).toBeNull()
+    expect(screen.queryByRole('radio', { name: /Stir/ })).toBeNull()
+    expect(screen.getByRole('radio', { name: /Vinegar/ })).toBeInTheDocument()
+    unmount()
+    render(
+      <BenchControls vessels={vessels} sources={widgets} pour={pour as never} variant="overlay" />,
+    )
+    expect(screen.getByRole('radio', { name: /Sun/ })).toBeInTheDocument()
+  })
+
+  it('using one never changes which bottle is picked', () => {
+    const onPour = vi.fn().mockReturnValue({ ok: true })
+    const { result } = renderHook(() =>
+      useBenchPour({ vessels, sources: widgets, onPour, stepId: 's1', t }),
+    )
+    act(() => result.current.setSource('vinegar'))
+    act(() => void result.current.pour('A', 'stir', 'button'))
+    expect(onPour).toHaveBeenCalledWith('stir', 'A', 'button')
+    expect(result.current.source).toBe('vinegar')
+  })
+})

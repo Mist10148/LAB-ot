@@ -223,6 +223,11 @@ export function Item2D({
   const evaporating = !!effects?.includes('evaporate')
   const showVapor = evaporating && (running || (still && seq !== undefined))
   const vaporStill = showVapor && (still || !!frozen)
+  // Stirring (a `stir` source): a spoon sweeps across the cup while the event lasts;
+  // reduced motion keeps it as a still spoon, standing in the liquid (P8-256).
+  const stirring = !!effects?.includes('stir')
+  const showStir = stirring && (running || (still && seq !== undefined))
+  const stirStill = showStir && (still || !!frozen)
   return (
     <g
       data-item={item}
@@ -233,6 +238,39 @@ export function Item2D({
       }}
     >
       <DrawingLayers d={d} />
+      {showStir && (
+        <g
+          aria-hidden
+          data-testid={stirStill ? 'stir-still' : 'stir'}
+          style={
+            stirStill
+              ? undefined
+              : {
+                  animation: 'bench-stir 0.6s ease-in-out 4',
+                  ['--sweep' as string]: `${r * 0.45}px`,
+                }
+          }
+        >
+          <line
+            x1={r * 0.1}
+            y1={-(spec.base + 3) * scale}
+            x2={r * 0.55}
+            y2={-rimY(spec) * scale - scale * 10}
+            stroke="#9aa0a8"
+            strokeWidth={Math.max(1.5, scale * 1.2)}
+            strokeLinecap="round"
+          />
+          <ellipse
+            cx={r * 0.08}
+            cy={-(spec.base + 3) * scale}
+            rx={Math.max(2, scale * 2.2)}
+            ry={Math.max(1.2, scale * 1.2)}
+            fill="#c4c9d0"
+            stroke="#8a8f98"
+            strokeWidth={0.6}
+          />
+        </g>
+      )}
       {showVapor && (
         <g
           aria-hidden

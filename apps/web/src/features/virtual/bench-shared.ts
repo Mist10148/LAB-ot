@@ -5,7 +5,7 @@
  * Spec: docs/plans/bench-art-step1.md
  */
 import type { ColorGuide, SourceAction } from '@/content/types'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { create } from 'zustand'
 import type { TFunction } from 'i18next'
 import type { ItemId } from '@/features/bench/catalog'
@@ -163,11 +163,12 @@ export const streamLook = (action?: SourceAction): StreamLook =>
   action === 'spoon' ? 'powder' : action === 'drop' ? 'drops' : 'stream'
 
 /** Does anything fall into the vessel? Not for a balloon put on, or a dish in the sun. */
-export const fallsIn = (action?: SourceAction) => action !== 'attach' && action !== 'sun'
+export const fallsIn = (action?: SourceAction) =>
+  action !== 'attach' && action !== 'sun' && action !== 'stir'
 
 /** A source drawn as an item the group can pick up (not a vessel's contents or the sun). */
 export const isHeldSource = (s: Pick<BenchSource, 'from' | 'action'>) =>
-  !s.from && s.action !== 'sun'
+  !s.from && s.action !== 'sun' && s.action !== 'stir'
 
 /** Why a pour did not happen (BENCH-ART §9). */
 /** `blocked`: the sandbox's hazard gate stopped it and shows its own stop card. */
@@ -203,6 +204,10 @@ export interface BenchProps {
    * scale stays the same from step to step.
    */
   mat?: { guide?: ColorGuide; sources: readonly { id: string; item?: ItemId }[] }
+  /** Drawn over the bench's upper corners (the player's restart icon and mistake phrase). */
+  overlay?: ReactNode
+  /** The step has a stir button and its amounts are right, so it can be used (P8-256). */
+  stirReady?: boolean
 }
 
 /** The pour state a bench needs: chosen source, last target, and `pour()`. */
@@ -280,15 +285,20 @@ export function useBenchPour({
       if (!target) return false
       const src = from && sources.some((s) => s.id === from) ? from : source
       if (!src) return false
-      if (from && src !== source) setPicked(src)
+      // The sun and the stir button have their own widgets: using one never changes which
+      // bottle is picked.
+      const used = sources.find((s) => s.id === src)
+      const widget = used?.action === 'sun' || used?.action === 'stir'
+      if (from && src !== source && !widget) setPicked(src)
       const result = onPour(src, target, via)
       // A tap or button pour is scripted (lift, then flow): its sound follows the stream.
       if (result && !result.ok) playSfx('error')
       else if (via === 'tap' || via === 'button') {
         // The sound follows what is poured: grains from a spoon, running liquid otherwise,
         // none for the sun (P8-255).
-        const action = sources.find((s) => s.id === src)?.action
-        if (action !== 'sun')
+        const action = used?.action
+        if (action === 'stir') playSfx('bubble')
+        else if (action !== 'sun')
           playSfx(pourSfx(action), { delay: POUR_LIFT_MS / 1000, seconds: POUR_FLOW_MS / 1000 })
       } else playSfx('bubble')
       // A refused pour (full or tipped) is not "the cup poured into last" (B-144).

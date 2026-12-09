@@ -45,6 +45,7 @@ When you translate a line, replace the placeholder and remove its row here.
 | `player.coachSpilled`, `player.coachWipe`, `player.coachTipped`, `player.coachStandUp`, `player.coachTooMuch`, `player.coachRestart` | The bench coach: what went wrong on the bench and how to fix it (P8-245, P8-247), machine-drafted Filipino |
 | `player.putDown` | The "Put it down" button shown while a bottle is held (P8-240), machine-drafted Filipino |
 | `player.restartStep`, `player.clickToWipe` | The restart-step icon name and the "Click to wipe" tip on a spill (P8-252, P8-253), machine-drafted Filipino |
+| `player.stirNotYet`, and the `stir` source label in separating-mixtures | The grey stir button's reason and its name (P8-256), machine-drafted Filipino |
 | `player.tiltCoach` | The coaching line shown while a bottle is held: the mouth over a cup, then pull down (P8-239), machine-drafted Filipino |
 | `common.back` | The Back button on the Lab Book (P8-236), machine-drafted Filipino |
 | `settings.demoList`, `settings.demoListHint`, `demo.*` | The hidden Demo list (P8-214), machine-drafted Filipino |
@@ -55,5 +56,5 @@ When you translate a line, replace the placeholder and remove its row here.
 | Lesson | Fields | Added for |
 |--------|--------|-----------|
 | `starch-iodine-test` | Every `fil` field, machine-drafted in P8-207 and marked `_review`; (title, summary, materials, steps, checks, predictions, reflections, safety notes, vessel labels) and the catalog entry's title and summary | Job B: starch test with iodine |
-| `separating-mixtures` | The `fail` hints of the bench checks (`mix-water`, `mix-sand`, `mix-salt`, `settle-sand`, `filter-water`, `filter-salt`, `filter-no-sand`, `filter-sand-left`, `evap-crystals`), machine-drafted and marked `_review` | Bench-read checks (P8-231) |
+| `separating-mixtures` | The `fail` hints of the bench checks (`mix-water`, `mix-sand`, `mix-salt`, `mix-stir`, `settle-sand`, `filter-water`, `filter-salt`, `filter-no-sand`, `filter-sand-left`, `evap-crystals`), machine-drafted and marked `_review` | Bench-read checks (P8-231) |
 | `missions.json` | `m-starch` and `m-starch-bug` stories (Kitchen Chemistry) | Starch test on the mission path |

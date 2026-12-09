@@ -76,6 +76,7 @@ import {
   eventPhase,
   PourStream,
   Precipitate,
+  Stir3D,
   useEventClock,
 } from './three/effects3d'
 import { MM } from './three/geometry'
@@ -526,6 +527,15 @@ function Vessel({
               level={level}
               fizz={mine.effects.includes('fizz')}
               bubbles={mine.effects.includes('bubbles')}
+              still={look.still}
+            />
+          )}
+          {mine?.effects.includes('stir') && (
+            <Stir3D
+              event={mine}
+              radius={radius}
+              floor={spec.base + 1}
+              level={level}
               still={look.still}
             />
           )}

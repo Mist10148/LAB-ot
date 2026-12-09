@@ -399,6 +399,16 @@ h3 {
     opacity: 0;
   }
 }
+/* Stirring (P8-256): the spoon sweeps across the cup and back, a few times. */
+@keyframes bench-stir {
+  0%,
+  100% {
+    transform: translateX(calc(var(--sweep, 6px) * -1));
+  }
+  50% {
+    transform: translateX(var(--sweep, 6px));
+  }
+}
 @keyframes paper-flow {
   to {
     stroke-dashoffset: -14;

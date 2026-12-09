@@ -221,6 +221,8 @@ export type Check =
       /** Least and most mL of `liquid` the vessel may hold; with neither, any amount above zero. */
       min?: number
       max?: number
+      /** The vessel must also have been stirred since the last thing went into it (P8-256). */
+      stirred?: boolean
     })
 
 export type CheckType = Check['type']
@@ -352,9 +354,10 @@ export interface VirtualVessel {
  * How a source goes into a vessel, so the bench shows the right action: `pour` (tip a
  * cup or bottle), `spoon` (a spoonful of powder), `drop` (drops from a dropper),
  * `attach` (stretch a balloon over the mouth; what it holds falls in), `sun` (leave the
- * vessel in the sun so the water evaporates).
+ * vessel in the sun so the water evaporates), `stir` (stir what is in the vessel; it
+ * changes no amount, it marks the vessel stirred until something more goes in, P8-256).
  */
-export type SourceAction = 'pour' | 'spoon' | 'drop' | 'attach' | 'sun'
+export type SourceAction = 'pour' | 'spoon' | 'drop' | 'attach' | 'sun' | 'stir'
 
 export interface VirtualSource {
   /** Liquid (or powder) state in the bench's colour table. */

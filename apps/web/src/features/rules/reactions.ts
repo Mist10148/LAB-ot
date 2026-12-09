@@ -37,6 +37,8 @@ export interface VesselState {
   balloonOn?: boolean
   /** Used up: its contents went elsewhere and it left the table (the filled balloon). */
   gone?: boolean
+  /** Stirred since the last thing went in (a `stir` source, P8-256). */
+  stirred?: boolean
   /** Pours so far (recency for ties). */
   pours?: number
   /** Last pour number for each liquid. */
@@ -85,6 +87,8 @@ export type PourOutcome =
 
 /** A plain pour with no reaction: the liquid's colour settles into the vessel. */
 export const POUR_TIMING: ReactionTiming = { delayMs: 0, durationMs: 700, settleMs: 0 }
+/** Stirring turns for this long (P8-256). */
+export const STIR_TIMING: ReactionTiming = { delayMs: 0, durationMs: 2500, settleMs: 0 }
 
 /** Capacity (mL) of each vessel item, from the catalog's fill lines (BENCH-ART §7). */
 export type CapacityOf = (item: string) => number
@@ -221,6 +225,29 @@ export function pour(
     }
   }
 
+  if (action === 'stir') {
+    // Stirring changes no amount: it only marks a vessel that holds something as stirred,
+    // until more goes in (a new pour starts a fresh state without the mark).
+    if (totalMl(before) <= 1e-6) return refuse('nothing')
+    const after: VesselState = { ...before, stirred: true, pours: n }
+    return {
+      ok: true,
+      contents: { ...contents, [req.vessel]: after },
+      event: {
+        vessel: req.vessel,
+        source: req.source,
+        addedMl: 0,
+        action,
+        liquid: null,
+        state: after.state,
+        volumeMl: totalMl(after),
+        reaction: before.reaction,
+        effects: ['stir'],
+        timing: STIR_TIMING,
+      },
+    }
+  }
+
   // What goes in: the source's own liquid, or part of another vessel's contents.
   let added: Record<string, number>
   let fromAfter: VesselState | undefined
@@ -312,7 +339,7 @@ export function trayPuddle(
   src: { pourMl?: number; action?: SourceAction },
   offTargetMs: number,
 ): { ml: number } | null {
-  if (src.action === 'attach' || src.action === 'sun') return null
+  if (src.action === 'attach' || src.action === 'sun' || src.action === 'stir') return null
   const pour = src.pourMl ?? DEFAULT_POUR_ML
   const ml = Math.min(pour, (pour * Math.max(0, offTargetMs)) / PUDDLE_FILL_MS)
   return ml >= 0.05 ? { ml } : null

@@ -25,6 +25,15 @@ describe('SunButton (P8-234)', () => {
     expect(b).toHaveAttribute('type', 'button')
   })
 
+  it('is just a sun in the bench corner: no words on it, its name on hover (P8-257)', () => {
+    render(<SunButton sources={[sun]} vessels={[dish]} pour={pourOf()} />)
+    const b = screen.getByTestId('bench-sun')
+    expect(b).toHaveAttribute('title', 'Sun')
+    expect(b).toHaveTextContent('')
+    expect(b.className).toMatch(/absolute/)
+    expect(b.className).toMatch(/right-3/)
+  })
+
   it('is disabled while nothing can be poured', () => {
     render(<SunButton sources={[sun]} vessels={[dish]} pour={pourOf({ canPour: false })} />)
     expect(screen.getByTestId('bench-sun')).toBeDisabled()

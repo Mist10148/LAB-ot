@@ -41,6 +41,7 @@
       "salt": { "liquid": "salt", "pourMl": 5, "item": "spoon", "action": "spoon", "into": ["cupA"], "steps": ["prep-mix"] },
       "decant": { "label": { "en": "Cup A, through the cloth", "fil": "Baso A, sa tela" }, "liquid": "salt_water", "pourMl": 500, "item": "cup", "from": "cupA", "keep": ["sand"], "into": ["cupB"], "steps": ["do-filter"] },
       "filtrate": { "label": { "en": "Cup B, a little filtrate", "fil": "Baso B, kaunting filtrate" }, "liquid": "salt_water", "pourMl": 15, "item": "cup", "from": "cupB", "into": ["dish"], "steps": ["do-evaporate"] },
+      "stir": { "label": { "en": "Stir the mixture", "fil": "Haluin ang halo" }, "liquid": "water", "pourMl": 1, "item": "spoon", "action": "stir", "into": ["cupA"], "steps": ["prep-mix"] },
       "sun": { "label": { "en": "Sun", "fil": "Araw" }, "liquid": "sunlight", "pourMl": 1, "item": "dish", "action": "sun", "into": ["dish"], "steps": ["do-evaporate"] }
     },
     "reactions": [
@@ -156,6 +157,7 @@
             { "id": "mix-water", "type": "bench", "vessel": "cupA", "liquid": "water", "min": 60, "max": 200, "fail": { "en": "Cup A needs about half a cup of water. Pour the water into Cup A.", "fil": "Kailangan ng Baso A ng halos kalahating baso ng tubig. Ibuhos ang tubig sa Baso A.", "_review": true } },
             { "id": "mix-sand", "type": "bench", "vessel": "cupA", "liquid": "sand", "min": 1, "max": 6, "fail": { "en": "Cup A needs one spoonful of sand. Add one if there is none; if there is more, start this step again.", "fil": "Kailangan ng Baso A ng isang kutsarang buhangin. Magdagdag ng isa kung wala pa; kung sobra na, ulitin ang hakbang.", "_review": true } },
             { "id": "mix-salt", "type": "bench", "vessel": "cupA", "liquid": "salt", "min": 1, "max": 6, "fail": { "en": "Cup A needs one spoonful of salt. Add one if there is none; if there is more, start this step again.", "fil": "Kailangan ng Baso A ng isang kutsarang asin. Magdagdag ng isa kung wala pa; kung sobra na, ulitin ang hakbang.", "_review": true } },
+            { "id": "mix-stir", "type": "bench", "vessel": "cupA", "liquid": "water", "min": 60, "stirred": true, "fail": { "en": "Stir the mixture in Cup A so the salt dissolves.", "fil": "Haluin ang halo sa Baso A para matunaw ang asin." } },
             { "id": "mixed", "type": "self_report", "question": { "en": "We stirred until we could no longer see salt grains. The sand is still visible.", "fil": "Hinalo namin hanggang hindi na makita ang butil ng asin. Kita pa rin ang buhangin." }, "fail": { "en": "Keep stirring until the salt dissolves.", "fil": "Ituloy ang paghalo hanggang matunaw ang asin." } }
           ],
           "offlineHints": {

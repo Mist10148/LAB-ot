@@ -38,6 +38,7 @@ const mixed: [string, string][] = [
   ['water', 'cupA'],
   ['sand', 'cupA'],
   ['salt', 'cupA'],
+  ['stir', 'cupA'],
 ]
 const filtered: [string, string][] = [...mixed, ['decant', 'cupB']]
 const evaporated: [string, string][] = [...filtered, ['filtrate', 'dish'], ['sun', 'dish']]
@@ -49,6 +50,10 @@ describe('separating-mixtures bench checks (P8-231)', () => {
     expect(issue('prep-mix', bench())).toBe('mix-water')
     expect(issue('prep-mix', bench(['water', 'cupA']))).toBe('mix-sand')
     expect(issue('prep-mix', bench(['water', 'cupA'], ['sand', 'cupA']))).toBe('mix-salt')
+    // All three in but not stirred: the step still waits for the stir (P8-256).
+    const unstirred = bench(['water', 'cupA'], ['sand', 'cupA'], ['salt', 'cupA'])
+    expect(issue('prep-mix', unstirred)).toBe('mix-stir')
+    expect(evaluateStep(step('prep-mix'), ctx(unstirred)).status).toBe('not_yet')
     expect(evaluateStep(step('prep-mix'), ctx(bench(...mixed))).status).toBe('correct')
   })
 
@@ -57,6 +62,21 @@ describe('separating-mixtures bench checks (P8-231)', () => {
     expect(issue('prep-mix', twoSand)).toBe('mix-sand')
     const twoSalt = bench(['water', 'cupA'], ['sand', 'cupA'], ['salt', 'cupA'], ['salt', 'cupA'])
     expect(issue('prep-mix', twoSalt)).toBe('mix-salt')
+  })
+
+  it('stirring needs something in the cup, and more going in undoes it (P8-256)', () => {
+    // Nothing in the cup: the stir is refused and nothing is marked.
+    const empty = bench(['stir', 'cupA'])
+    expect(empty.cupA?.stirred).toBeUndefined()
+    // Stirred, then a second spoonful of salt goes in: it must be stirred again.
+    const again = bench(...mixed, ['salt', 'cupA'])
+    expect(again.cupA?.stirred).toBeUndefined()
+    expect(issue('prep-mix', again)).toBe('mix-salt')
+    // Stirring changes no amount.
+    const before = bench(['water', 'cupA'])
+    const after = bench(['water', 'cupA'], ['stir', 'cupA'])
+    expect(after.cupA?.contents).toEqual(before.cupA?.contents)
+    expect(after.cupA?.stirred).toBe(true)
   })
 
   it('make the mixture: too much water is caught', () => {

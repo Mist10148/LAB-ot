@@ -1,6 +1,6 @@
 import type { Check } from '@/content/types'
 import type { BenchContents } from '@/features/rules/reactions'
-import { benchProblems, needsRestart } from './benchCoach'
+import { benchProblems, needsRestart, readyToStir } from './benchCoach'
 
 const water = (): Check => ({
   id: 'mix-water',
@@ -60,5 +60,31 @@ describe('benchProblems (P8-245 to P8-247)', () => {
       needsRestart([{ kind: 'too_much', vessel: 'cupA', liquid: 'water', ml: 240, max: 200 }]),
     ).toBe(true)
     expect(needsRestart([])).toBe(false)
+  })
+})
+
+describe('readyToStir (P8-256)', () => {
+  const stirCheck: Check = {
+    id: 'mix-stir',
+    type: 'bench',
+    vessel: 'cupA',
+    liquid: 'water',
+    min: 60,
+    stirred: true,
+    fail: { en: 'x' },
+  }
+  const checks = [water(), stirCheck]
+  it('is not ready until the amounts are right', () => {
+    expect(readyToStir(checks, bench({}))).toBe(false)
+    expect(readyToStir(checks, bench({ water: 30 }))).toBe(false)
+  })
+  it('is ready once every amount is right, whether or not it was stirred yet', () => {
+    expect(readyToStir(checks, bench({ water: 120 }))).toBe(true)
+  })
+  it('is not ready with too much, or with a tipped cup', () => {
+    expect(readyToStir(checks, bench({ water: 240 }))).toBe(false)
+    const tipped = bench({ water: 120 })
+    tipped.cupA.tipped = true
+    expect(readyToStir(checks, tipped)).toBe(false)
   })
 })

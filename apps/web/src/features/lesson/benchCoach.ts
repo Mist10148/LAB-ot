@@ -35,3 +35,18 @@ export function benchProblems(
 /** A mistake that cannot be undone on the bench: only starting the step again fixes it. */
 export const needsRestart = (problems: readonly BenchProblem[]) =>
   problems.some((p) => p.kind === 'too_much')
+
+/**
+ * Can the mixture be stirred yet? Only once every amount the step asks for is right
+ * (P8-256): each bench check that does not itself ask for stirring passes, and nothing is
+ * tipped or over its limit. Until then the stir button stays grey.
+ */
+export function readyToStir(checks: readonly Check[], bench: BenchContents): boolean {
+  if (benchProblems(checks, bench).length > 0) return false
+  return checks.every((c) => {
+    if (c.type !== 'bench' || c.stirred) return true
+    const ml = bench[c.vessel]?.contents[c.liquid] ?? 0
+    const least = c.min ?? (c.max === undefined ? 1e-6 : 0)
+    return ml >= least && (c.max === undefined || ml <= c.max + 1e-6)
+  })
+}

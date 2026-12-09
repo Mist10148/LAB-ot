@@ -126,6 +126,7 @@ export function evaluateCheck(check: Check, ctx: CheckContext): CheckOutcome {
     case 'bench': {
       // Judged from what was really poured, so ticking a box can never stand in for it.
       if (!ctx.bench) return 'pass'
+      if (check.stirred && !ctx.bench[check.vessel]?.stirred) return 'fail'
       const ml = ctx.bench[check.vessel]?.contents[check.liquid] ?? 0
       const least = check.min ?? (check.max === undefined ? 1e-6 : 0)
       return ml >= least && (check.max === undefined || ml <= check.max) ? 'pass' : 'fail'

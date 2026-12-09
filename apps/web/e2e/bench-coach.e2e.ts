@@ -50,3 +50,40 @@ test('too much water is named, blocks the step, and starting again fixes it', as
   await pourWater.click()
   await expect(page.getByTestId('bench-coach')).toBeEmpty()
 })
+
+test('the stir button stays grey until the amounts are right, and the step needs it', async ({
+  page,
+}) => {
+  test.setTimeout(120_000)
+  await page.addInitScript(() => {
+    const raw = localStorage.getItem('sinag-settings')
+    const saved = raw ? JSON.parse(raw) : { state: {}, version: 2 }
+    saved.state = { ...saved.state, benchView: '2d' }
+    localStorage.setItem('sinag-settings', JSON.stringify(saved))
+  })
+  await toMixStep(page)
+  const main = page.locator('main')
+  const stir = page.getByTestId('bench-stir')
+  await expect(stir).toBeDisabled()
+  await main.getByRole('button', { name: /^Pour into Cup A/ }).click()
+  await expect(stir).toBeDisabled()
+  await main.getByRole('radio', { name: /sand/i }).click()
+  await main.getByRole('button', { name: /^Spoon into Cup A/ }).click()
+  await main.getByRole('radio', { name: /salt/i }).click()
+  await main.getByRole('button', { name: /^Spoon into Cup A/ }).click()
+  await expect(stir).toBeEnabled()
+  // Everything is in but not stirred: ticking the box and checking still does not pass.
+  for (const t of await main
+    .locator('button[aria-pressed="false"]:not([data-bench-view] *)')
+    .elementHandles())
+    if (await t.isVisible()) await t.click()
+  const ok = main.getByRole('button', { name: /I understand/ })
+  for (let i = await ok.count(); i > 0; i--) await ok.first().click()
+  await page.getByRole('button', { name: 'Check my step' }).click()
+  await expect(page.getByRole('button', { name: /^Next/ })).toHaveCount(0)
+  // Stirring shows the spoon, and then the step can be checked.
+  await stir.click()
+  await expect(page.getByTestId('stir')).toBeVisible()
+  await page.getByRole('button', { name: 'Check my step' }).click()
+  await expect(page.getByRole('button', { name: /^Next/ })).toBeVisible()
+})

@@ -32,6 +32,11 @@ export function BenchControls({
   const summary = [pour.notice, colorSummary(t, vessels)].filter(Boolean).join(' · ')
   const overlay = variant === 'overlay'
   // The chosen source's action names the buttons, and only its own vessels are offered.
+  // The sun and the stir button are widgets on the bench, not bottles to pick (P8-256/257);
+  // the compact AR overlay has no widgets, so it keeps them in the list.
+  const listed = overlay
+    ? sources
+    : sources.filter((s) => s.action !== 'sun' && s.action !== 'stir')
   const chosen = sources.find((s) => s.id === pour.source)
   const targets = chosen?.into ? vessels.filter((v) => chosen.into!.includes(v.id)) : vessels
   const actionKey = `player.action_${chosen?.action ?? 'pour'}`
@@ -50,9 +55,9 @@ export function BenchControls({
   return (
     // `contents`: the wrapper only listens for keys; the parent still lays the parts out.
     <div className="contents" onKeyDown={onKey}>
-      {showPour && sources.length > 0 && (
+      {showPour && listed.length > 0 && (
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('player.source')}>
-          {sources.map((s, i) => (
+          {listed.map((s, i) => (
             <button
               key={s.id}
               type="button"
@@ -61,7 +66,7 @@ export function BenchControls({
               // One tab stop for the group; arrow keys move and choose (WAI-ARIA radio
               // group pattern, B-118).
               tabIndex={pour.source === s.id || (!pour.source && i === 0) ? 0 : -1}
-              onKeyDown={(e) => onRadioKey(e, i, sources, (next) => pour.setSource(next.id))}
+              onKeyDown={(e) => onRadioKey(e, i, listed, (next) => pour.setSource(next.id))}
               onClick={() => pour.setSource(s.id)}
               className={cn(
                 'min-h-11 px-3 text-sm font-semibold',

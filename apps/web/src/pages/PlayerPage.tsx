@@ -24,7 +24,7 @@ import { ColorGuideOverlay } from '@/features/lesson/components/ColorGuide'
 import { BenchCoach, coachMessages } from '@/features/lesson/components/BenchCoach'
 import { BenchOverlay } from '@/features/lesson/components/BenchOverlay'
 import { playSfx } from '@/lib/sfx'
-import { benchProblems } from '@/features/lesson/benchCoach'
+import { benchProblems, readyToStir } from '@/features/lesson/benchCoach'
 import { ContentsChips } from '@/features/lesson/components/ContentsChips'
 import { KitCheck } from '@/features/lesson/components/KitCheck'
 import { MaterialsPanel } from '@/features/lesson/components/MaterialsPanel'
@@ -669,6 +669,11 @@ export function PlayerPage() {
     onCameraOverlayChange: setBenchCameraOverlay,
     cameraAvailable: !usesCamera,
     mat: benchMat,
+    stirReady: readyToStir(step.checks, progress.bench ?? benchNow()),
+    overlay:
+      isVirtual && benchSetup && !circuitGoal ? (
+        <BenchOverlay messages={coach} onRestart={onRestartStep} />
+      ) : undefined,
   }
   const sharedBenchProps = {
     ...benchProps,
@@ -793,9 +798,6 @@ export function PlayerPage() {
               />
             )}
           </Suspense>
-          {isVirtual && benchSetup && !circuitGoal && (
-            <BenchOverlay messages={coach} onRestart={onRestartStep} />
-          )}
         </div>
       )}
 

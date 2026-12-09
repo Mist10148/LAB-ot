@@ -40,7 +40,7 @@ export function layoutBench(
   // Only items the group picks up stand on the tray: a vessel's own contents (Cup A
   // poured into Cup B) and the sun are actions, not items (bench-shared `isHeldSource`).
   const srcItems = sources
-    .filter((s) => !s.from && s.action !== 'sun')
+    .filter((s) => !s.from && s.action !== 'sun' && s.action !== 'stir')
     .map((s) => ({ id: s.id, item: s.item ?? ('bottle' as ItemId) }))
   const srcWidth =
     srcItems.reduce((w, s) => w + footprint(s.item) * 2, 0) + GAP * Math.max(0, srcItems.length - 1)

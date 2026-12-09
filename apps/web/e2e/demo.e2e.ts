@@ -30,7 +30,7 @@ const PATHS: { lesson: string; modes: Mode[]; pours?: Pours; steps: number }[] =
       2: [[null, /^Pour into Cup B/]],
       3: [
         [/filtrate/i, /^Pour into Dish/],
-        [/^.*Sun$/, /in the sun/],
+        [null, /under the sun/],
       ],
     },
   },
