@@ -31,7 +31,10 @@ export function benchVessels(
   return Object.entries(setup.vessels).flatMap(([id, v]) => {
     if (contents[id]?.gone) return []
     const st = contents[id]
-    const liquid = st?.state ? (liquids.get(st.state) ?? null) : null
+    const state = st?.state ? (liquids.get(st.state) ?? null) : null
+    const sediment = sedimentOf(st?.contents, liquids)
+    // Only sand left, as after a decant: it lies as a layer, it is not a liquid to fill the cup.
+    const liquid = sediment && state?.id === sediment.liquid.id ? null : state
     const item = v.item as ItemId
     return [
       {
@@ -42,11 +45,11 @@ export function benchVessels(
         capacityMl: CATALOG[item].capacityMl,
         state: st?.state ?? null,
         liquid,
-        stateName: liquid ? tr(liquid.name, locale) : null,
+        stateName: state ? tr(state.name, locale) : null,
         // The balloon shows once it is on the mouth (older saves: once it has filled).
         balloon: v.balloon && balloonOn(setup, st) ? { inflated: !!st?.inflated } : undefined,
         cover: v.cover && reached(v.cover.fromStep) ? v.cover.kind : undefined,
-        sediment: sedimentOf(st?.contents, liquids),
+        sediment,
         tipped: st?.tipped
           ? {
               dir: st.tipped.dir,
@@ -72,9 +75,9 @@ function sedimentOf(
       ml += v
       solid ??= l
     }
-  const rest = Object.entries(contents).reduce((a, [l, v]) => a + (SETTLES.has(l) ? 0 : v), 0)
   const liquid = solid ? liquids.get(solid) : undefined
-  return liquid && rest > 1e-6 ? { liquid, ml } : null
+  // Sand under water, or sand left alone in the cup after the water was poured off (a decant).
+  return liquid ? { liquid, ml } : null
 }
 
 /**

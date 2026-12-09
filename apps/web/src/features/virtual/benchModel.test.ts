@@ -52,3 +52,39 @@ describe('benchModel (P8-67)', () => {
     expect(capacityOf('nothing')).toBe(0)
   })
 })
+
+describe('a decant leaves the sand showing (P8-232)', () => {
+  const mixtures = getLesson('separating-mixtures')!
+  const sSetup = virtualSetup(mixtures)
+  const sLiquids = liquidTable(mixtures)
+  const run = (...pours: [string, string][]) => {
+    let c = initialContents(sSetup)
+    for (const [source, vessel] of pours) {
+      const out = pour(sSetup, c, { source, vessel }, capacityOf)
+      if (out.ok) c = out.contents
+    }
+    return benchVessels(sSetup, c, sLiquids, 'en')
+  }
+  const mixed: [string, string][] = [
+    ['water', 'cupA'],
+    ['sand', 'cupA'],
+    ['salt', 'cupA'],
+  ]
+
+  it('shows the sand as a layer under the water before the pour', () => {
+    const a = run(...mixed).find((v) => v.id === 'cupA')!
+    expect(a.sediment).toMatchObject({ ml: 5 })
+    expect(a.liquid?.id).toBe('salt_water')
+  })
+
+  it('keeps the sand as a layer in Cup A after the water went through the cloth', () => {
+    const v = run(...mixed, ['decant', 'cupB'])
+    const a = v.find((x) => x.id === 'cupA')!
+    const b = v.find((x) => x.id === 'cupB')!
+    expect(a.sediment).toMatchObject({ ml: 5 })
+    expect(a.liquid).toBeNull() // no water left to fill the cup with a colour
+    expect(a.stateName).toBe('Sand')
+    expect(b.sediment).toBeNull()
+    expect(b.liquid?.id).toBe('salt_water')
+  })
+})
