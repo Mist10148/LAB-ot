@@ -324,6 +324,7 @@
     "vesselWrong": "That does not go into {{target}}.",
     "vesselEmpty": "Nothing is in it yet. Do the step before this one first.",
     "sunNothing": "Leaving {{target}} in the sun changes nothing now.",
+    "sunTap": "Put {{target}} under the sun",
     "standUp": "Stand {{target}} up",
     "tippedOver": "Knocked over",
     "tippedState": "tipped over",

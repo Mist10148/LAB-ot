@@ -13,6 +13,7 @@ import { chooseBenchView, readDevice } from '@/lib/graphics'
 import { useSettings } from '@/lib/settings'
 import { useDeviceCheckStatus } from '@/lib/device-check'
 import { Bench2D } from './Bench2D'
+import { SunButton } from './SunButton'
 import { BenchToolbar } from './BenchTools'
 import { useBenchPour, type BenchProps } from './bench-shared'
 import { useBenchQuality } from './useBenchQuality'
@@ -135,6 +136,7 @@ export function Bench(props: BenchHostProps) {
           }
         />
       )}
+      {!props.shared && <SunButton sources={props.sources} vessels={props.vessels} pour={pour} />}
       {handBlocked && (
         <p role="status" className="text-sm text-ink-soft">
           {t(handBlocked === 'room' ? 'hand.notInRoom' : 'hand.notWithCamera')}

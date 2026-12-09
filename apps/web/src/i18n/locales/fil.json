@@ -324,6 +324,7 @@
     "vesselWrong": "Hindi iyan inilalagay sa {{target}}.",
     "vesselEmpty": "Wala pang laman. Gawin muna ang naunang hakbang.",
     "sunNothing": "Walang mababago ngayon kung iiwan ang {{target}} sa araw.",
+    "sunTap": "Ilagay ang {{target}} sa ilalim ng araw",
     "standUp": "Stand {{target}} up",
     "tippedOver": "Knocked over",
     "tippedState": "tipped over",
