@@ -658,7 +658,7 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 - [ ] **P8-252** Bench messages in the bench area: a floating phrase that fades, and an accurate status line. *Owner:* FE · *Effort:* M · *Acceptance:* a wrong action shows a phrase over the bench that goes after a few seconds; the status line shows amounts and never a stale refusal.
 - [ ] **P8-253** Restart-step icon on the bench (upper left, tooltip) and click-to-wipe on the spills. *Owner:* FE · *Effort:* S · *Acceptance:* reachable without scrolling; keyboard and touch.
 - [x] **P8-254** Amount bands for sand and salt, and readable coach text in dark mode. *Owner:* FE · *Effort:* S · *Acceptance:* a second spoonful is named; the message has contrast in both themes.
-- [ ] **P8-255** Scripted (tap/button) pours use the same sound as dragging. *Owner:* FE · *Effort:* S · *Acceptance:* a spoon from a tap plays the grain sound.
+- [x] **P8-255** Scripted (tap/button) pours use the same sound as dragging. *Owner:* FE · *Effort:* S · *Acceptance:* a spoon from a tap plays the grain sound.
 - [ ] **P8-256** Stir the mixture: a button, an animation, and a check that needs it. *Owner:* FE · *Effort:* L · *Acceptance:* grey until the mixture is right; Check my step needs it; works in 2D and 3D; reduced motion shows a still.
 - [ ] **P8-257** Decant and evaporate by dragging the cup, and the sun inside the bench. *Owner:* FE · *Effort:* L · *Acceptance:* the usual drag works for these steps; the sun sits in the bench's upper right with a name on hover.
 - [ ] **P8-258** Sweep the other lessons for the same problems. *Owner:* FE · *Effort:* M · *Acceptance:* same-equipment fixes applied across lessons; findings in the audit table.

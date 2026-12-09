@@ -237,6 +237,10 @@ export function useBenchPour({
   const [picked, setPicked] = useState<string | null>(sources[0]?.id ?? null)
   const [lastCup, setLastCup] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  // A refusal ("Cup A is full") describes the bench as it was: once the amounts change by
+  // other means (start again, stand up, wipe) it is stale and goes (P8-252).
+  const volumeSig = vessels.map((v) => `${Math.round(v.volumeMl)}${v.tipped ? 't' : ''}`).join()
+  useEffect(() => setNotice(null), [volumeSig, stepId])
   const latest = useRef({ vessels, t })
   latest.current = { vessels, t }
   // When each vessel last wobbled or tipped: the benches draw the motion from these.
@@ -267,9 +271,13 @@ export function useBenchPour({
       const result = onPour(src, target, via)
       // A tap or button pour is scripted (lift, then flow): its sound follows the stream.
       if (result && !result.ok) playSfx('error')
-      else if (via === 'tap' || via === 'button')
-        playSfx('pour', { delay: POUR_LIFT_MS / 1000, seconds: POUR_FLOW_MS / 1000 })
-      else playSfx('bubble')
+      else if (via === 'tap' || via === 'button') {
+        // The sound follows what is poured: grains from a spoon, running liquid otherwise,
+        // none for the sun (P8-255).
+        const action = sources.find((s) => s.id === src)?.action
+        if (action !== 'sun')
+          playSfx(pourSfx(action), { delay: POUR_LIFT_MS / 1000, seconds: POUR_FLOW_MS / 1000 })
+      } else playSfx('bubble')
       // A refused pour (full or tipped) is not "the cup poured into last" (B-144).
       if (!result || result.ok) setLastCup(target)
       const tr = latest.current.t
@@ -344,14 +352,14 @@ export function cupName(t: TFunction, label: string): string {
   return label.length <= 2 ? `${t('player.cup')} ${label}` : label
 }
 
-/** "Cup A: pink-red · Cup B: purple", for the aria-live summary. Empty when nothing is in. */
+/** "Cup A: pink-red, 45 mL · Cup B: purple, 45 mL", for the aria-live summary. Empty when nothing is in. */
 export function colorSummary(t: TFunction, vessels: readonly BenchVessel[]): string {
   return vessels
     .filter((v) => v.stateName || v.tipped)
     .map((v) =>
       v.tipped
         ? `${cupName(t, v.label)}: ${t('player.tippedState')}`
-        : `${cupName(t, v.label)}: ${v.stateName!.toLowerCase()}${v.balloon?.inflated ? ` (${t('player.balloonFull')})` : ''}`,
+        : `${cupName(t, v.label)}: ${withAmount(v.stateName!.toLowerCase(), v.volumeMl)}${v.balloon?.inflated ? ` (${t('player.balloonFull')})` : ''}`,
     )
     .join(' · ')
 }

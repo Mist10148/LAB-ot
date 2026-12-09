@@ -12,6 +12,23 @@ const sources = [
 ]
 const vessels = [vessel('A', 'A', 'pink_red'), vessel('B', 'B')]
 
+describe('a refusal notice does not outlive the bench it described (P8-252)', () => {
+  it('goes when the amounts change by other means, and stays while they do not', () => {
+    const onPour = vi.fn().mockReturnValue({ ok: false, reason: 'full' })
+    let list = [vessel('A', 'A', 'pink_red'), vessel('B', 'B')]
+    const { result, rerender } = renderHook(() =>
+      useBenchPour({ vessels: list, sources, onPour, stepId: 's1', t }),
+    )
+    act(() => void result.current.pour('A', 'soap', 'button'))
+    expect(result.current.notice).toMatch(/Cup A is full/)
+    rerender() // nothing changed: the refusal still describes the bench
+    expect(result.current.notice).toMatch(/Cup A is full/)
+    list = [{ ...list[0], volumeMl: 0 }, list[1]] // e.g. "start this step again"
+    rerender()
+    expect(result.current.notice).toBeNull()
+  })
+})
+
 describe('useBenchPour (P8-13)', () => {
   it('pours from the chosen source and remembers the cup', () => {
     const onPour = vi.fn()
@@ -54,7 +71,7 @@ describe('labels', () => {
     expect(cupName(t, 'Water')).toBe('Water')
   })
   it('summarises only filled vessels, by name', () => {
-    expect(colorSummary(t, vessels)).toBe('Cup A: pink-red')
+    expect(colorSummary(t, vessels)).toBe('Cup A: pink-red, 50 mL')
   })
 })
 
@@ -98,7 +115,7 @@ describe('BenchControls', () => {
     expect(onPour).toHaveBeenCalledWith('soap', 'B', 'button')
     rerender(<Harness showPour={false} />)
     expect(screen.queryByRole('button', { name: /Pour into/ })).toBeNull()
-    expect(screen.getByText('Cup A: pink-red')).toBeInTheDocument()
+    expect(screen.getByText('Cup A: pink-red, 50 mL')).toBeInTheDocument()
   })
   it('number keys pour into that cup and U stands a cup up (P8-177)', () => {
     const onPour = vi.fn()

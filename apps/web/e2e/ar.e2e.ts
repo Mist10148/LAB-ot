@@ -98,10 +98,10 @@ test('camera overlay stays active across steps and pours into one cup at a time'
     })
     .toBe(true)
   await page.getByRole('button', { name: 'Pour into Cup A' }).click()
-  await expect(page.getByText('Cup A: purple', { exact: true })).toBeVisible()
+  await expect(page.getByText(/^Cup A: purple, \d+ mL$/)).toBeVisible()
   await expect(page.getByText(/Cup B: purple/)).toHaveCount(0)
   await page.getByRole('button', { name: 'Pour into Cup B' }).click()
-  await expect(page.getByText(/Cup A: purple · Cup B: purple/)).toBeVisible()
+  await expect(page.getByText(/Cup A: purple, \d+ mL · Cup B: purple/)).toBeVisible()
   // Tap cup C in the scene (the bench reports where its items are on screen).
   await page.getByTestId('bench-3d').scrollIntoViewIfNeeded()
   await page.waitForTimeout(300)
