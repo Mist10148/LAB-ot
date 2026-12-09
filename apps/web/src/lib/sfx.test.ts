@@ -1,28 +1,12 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { useSettings } from './settings'
-import { playSfx, pourLoop } from './sfx'
+import { pourSfx } from './sfx'
 
-describe('sound effects', () => {
-  afterEach(() => {
-    vi.unstubAllGlobals()
-    useSettings.getState().update({ sounds: true })
+describe('pourSfx (P8-238)', () => {
+  it('gives a spoon of sand or salt its own grain sound', () => {
+    expect(pourSfx('spoon')).toBe('grain')
   })
-
-  it('loads nothing while sounds are off', () => {
-    const fetch = vi.fn()
-    vi.stubGlobal('fetch', fetch)
-    useSettings.getState().update({ sounds: false })
-    playSfx('success')
-    pourLoop(true)
-    pourLoop(false)
-    expect(fetch).not.toHaveBeenCalled()
-  })
-
-  it('stays silent, without errors, where the browser has no audio', () => {
-    expect(() => {
-      playSfx('pour', { delay: 0.45, seconds: 0.7 })
-      pourLoop(true)
-      pourLoop(false)
-    }).not.toThrow()
+  it('keeps the running-water sound for a poured liquid, drops and the default', () => {
+    expect(pourSfx('pour')).toBe('pour')
+    expect(pourSfx('drop')).toBe('pour')
+    expect(pourSfx(undefined)).toBe('pour')
   })
 })

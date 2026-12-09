@@ -5,11 +5,19 @@ import { useSettings } from './settings'
  * on first use. Silent when sounds are off, the page is hidden, or the browser has no audio.
  */
 export type Sfx =
-  'pour' | 'splash' | 'pickup' | 'putdown' | 'bubble' | 'success' | 'complete' | 'error'
+  'pour' | 'grain' | 'splash' | 'pickup' | 'putdown' | 'bubble' | 'success' | 'complete' | 'error'
+
+/**
+ * The sound a stream makes: running liquid, or grains (sand, salt) from a spoon. Decided
+ * from how the source goes in, so a solid never sounds like water (P8-238).
+ */
+export const pourSfx = (action?: string): Extract<Sfx, 'pour' | 'grain'> =>
+  action === 'spoon' ? 'grain' : 'pour'
 
 /** Each file is peak-normalised; these set how loud each sits under the voice. */
 const GAIN: Record<Sfx, number> = {
   pour: 0.35,
+  grain: 0.3,
   splash: 0.35,
   pickup: 0.3,
   putdown: 0.3,
@@ -33,8 +41,35 @@ function context(): AudioContext | null {
   return ctx
 }
 
+/**
+ * Grains falling: a second of noise, high-passed and pulsed unevenly so it patters instead
+ * of hissing. Made here so it needs no file (and works offline).
+ */
+function grainBuffer(c: AudioContext): AudioBuffer {
+  const seconds = 1
+  const buf = c.createBuffer(1, Math.floor(c.sampleRate * seconds), c.sampleRate)
+  const d = buf.getChannelData(0)
+  let seed = 12345
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296
+  let last = 0
+  for (let i = 0; i < d.length; i++) {
+    const white = rnd() * 2 - 1
+    let hp = white - last * 0.92 // a rough high-pass
+    last = white
+    // Short random bursts (grains landing) over a quiet floor.
+    const burst = rnd() < 0.012 ? 1 : 0
+    hp *= 0.15 + burst * 0.85
+    d[i] = hp * 0.8
+  }
+  return buf
+}
+
 function load(c: AudioContext, name: Sfx) {
   let p = buffers.get(name)
+  if (!p && name === 'grain') {
+    p = Promise.resolve(grainBuffer(c))
+    buffers.set(name, p)
+  }
   if (!p) {
     p = fetch(`${import.meta.env.BASE_URL}sfx/${name}.mp3`)
       .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.statusText))))
@@ -87,8 +122,8 @@ export function playSfx(name: Sfx, opts?: { seconds?: number; delay?: number }) 
 let loop: ReturnType<typeof start> | null = null
 
 /** The hand-poured stream's sound: on while liquid flows, off (with a short fade) after. */
-export function pourLoop(on: boolean) {
-  if (on && !loop && enabled()) loop = start('pour', { loop: true })
+export function pourLoop(on: boolean, name: 'pour' | 'grain' = 'pour') {
+  if (on && !loop && enabled()) loop = start(name, { loop: true })
   else if (!on && loop) {
     const l = loop
     loop = null

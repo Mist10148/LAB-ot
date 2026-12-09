@@ -720,7 +720,7 @@ export function BenchScene({
   const [puddles, addPuddle] = usePuddles(stepId, sources)
   drag.onMiss = addPuddle
   const poured = usePoured(event)
-  usePourSound(!!held?.streaming)
+  usePourSound(!!held?.streaming, sources.find((s) => s.id === held?.id)?.action)
   const puddleCount = useRef(0)
   puddleCount.current = puddles.length
   const tiltChange = useRef(onTiltChange)

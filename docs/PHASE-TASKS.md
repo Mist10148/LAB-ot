@@ -641,7 +641,7 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 - [x] **P8-235** Final reflection is checked locally. *Owner:* FE · *Effort:* S · *Acceptance:* "yes" is nudged, a real answer is never blocked, nothing is sent without Send.
 - [x] **P8-236** Lab Book back control. *Owner:* FE · *Effort:* S · *Acceptance:* returns to the previous screen with progress kept; works on a phone, keyboard and the browser back button.
 - [ ] **P8-237** Audit of the lesson and the other lessons, and the fixes it finds. *Owner:* FE · *Effort:* M · *Acceptance:* findings table in the plan; safe fixes shipped and logged in BUGFIX-LOG.
-- [ ] **P8-238** Own sound for solids (sand, salt) apart from liquids. *Owner:* FE · *Effort:* S · *Acceptance:* a solid source picks a different sound; respects the sound setting.
+- [x] **P8-238** Own sound for solids (sand, salt) apart from liquids. *Owner:* FE · *Effort:* S · *Acceptance:* a solid source picks a different sound; respects the sound setting.
 - [x] **P8-239** Mouth-over-cup aim: tilt pours at once, no hold-still. *Owner:* FE · *Effort:* S · *Acceptance:* interaction tests; coaching line updated; other tilt paths unchanged.
 - [x] **P8-240** Put the bottle down: Escape, a button, a tap on empty bench; tap another bottle to switch. *Owner:* FE · *Effort:* S · *Acceptance:* each exit pours nothing; keyboard and touch.
 - [ ] **P8-241** Spills leave an irregular blotch sized by the amount. *Owner:* FE · *Effort:* M · *Acceptance:* seeded shape; reduced motion shows the final blotch.

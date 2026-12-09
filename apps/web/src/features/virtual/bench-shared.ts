@@ -12,7 +12,7 @@ import type { ItemId } from '@/features/bench/catalog'
 import type { PourVia } from '@/features/bench/interaction'
 import { lyingShift, type Dir, type Knock, type MotionState } from '@/features/bench/motion'
 import { restTilt } from '@/features/bench/restPose'
-import { pourLoop, playSfx } from '@/lib/sfx'
+import { pourLoop, playSfx, pourSfx } from '@/lib/sfx'
 import { POUR_FLOW_MS, POUR_LIFT_MS } from './three/pourTiming'
 import { CATALOG } from '@/features/bench/catalog'
 import { SOURCE_FILL } from '@/features/bench/physics/model'
@@ -371,7 +371,7 @@ export const withAmount = (state: string | null | undefined, ml: number) =>
   state && ml >= 1 ? `${state}, ${Math.round(ml)} mL` : (state ?? null)
 
 /** The hand-poured stream's sound follows the stream; it stops when the bench goes away. */
-export function usePourSound(streaming: boolean) {
-  useEffect(() => pourLoop(streaming), [streaming])
+export function usePourSound(streaming: boolean, action?: SourceAction) {
+  useEffect(() => pourLoop(streaming, pourSfx(action)), [streaming, action])
   useEffect(() => () => pourLoop(false), [])
 }

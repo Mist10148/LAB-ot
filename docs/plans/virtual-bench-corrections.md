@@ -48,7 +48,7 @@ Interaction logic is tested without rendering (`features/bench/interaction.ts`).
 
 | Task | What | Status |
 |---|---|---|
-| P8-238 | Sound for solids | open |
+| P8-238 | Sound for solids (grain noise made in the browser; not judged by ear) | done |
 | P8-239 | Mouth-over-cup aim | done |
 | P8-240 | Put it down, Escape (switch = put down, then pick another) | done |
 | P8-241 | Irregular spill blotch | open |

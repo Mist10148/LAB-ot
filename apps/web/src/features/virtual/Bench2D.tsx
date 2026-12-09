@@ -183,7 +183,7 @@ export function Bench2D({
   // The hand-poured stream: when it last stopped, for its short tail (P8-198).
   const streamStop = useRef(-Infinity)
   const streaming = drag.streaming && !still
-  usePourSound(drag.streaming)
+  usePourSound(drag.streaming, sources.find((s) => s.id === drag.source)?.action)
   const tail = !streaming && performance.now() - streamStop.current < STREAM_TAIL_MS
   const wasStreaming = useRef(false)
   if (wasStreaming.current && !streaming) streamStop.current = performance.now()
