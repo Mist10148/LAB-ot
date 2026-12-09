@@ -9,7 +9,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { ChevronLeft, ChevronRight, Search, ShieldAlert, Sparkles } from 'lucide-react'
+import { Bot, ChevronLeft, ChevronRight, Search, ShieldAlert, Sparkles, X } from 'lucide-react'
 import { BackButton } from '@/components/BackButton'
 import { MaterialIcon } from '@/components/MaterialIcon'
 import { Button } from '@/components/ui/button'
@@ -20,6 +20,7 @@ import {
   groupData,
   useCurrentGroup,
 } from '@/features/challenge/useChallenge'
+import { useAuth } from '@/lib/auth'
 import { radioKeyTarget } from '@/lib/radioKeys'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
@@ -32,6 +33,8 @@ import {
   type JournalPage,
   type Section,
 } from './journal'
+import { LabAssistant } from './LabAssistant'
+import { GENERAL_NOTES, useLabNotes } from './notes'
 
 /** Two pages side by side on a wide screen. */
 function usePerView(): 1 | 2 {
@@ -60,12 +63,29 @@ export function LabJournal() {
   const group = useCurrentGroup()
   const perView = usePerView()
 
+  const mine = useMemo(() => groupData(sessions, events, group), [sessions, events, group])
   const entries = useMemo(() => {
-    const mine = groupData(sessions, events, group)
     const lessonOf = new Map(mine.sessions.map((s) => [s.id, s.lessonId]))
     const observations = lessonObservations(mine.events, (id) => lessonOf.get(id))
     return journalPages({ found, book, observations, locale, t })
-  }, [sessions, events, group, found, book, locale, t])
+  }, [mine, found, book, locale, t])
+  // The lab assistant (P8-309): the group's own written reflections, newest first, and the
+  // words that must never be sent (buildLabBookContext takes them out).
+  const reflections = useMemo(
+    () =>
+      mine.events
+        .filter((e) => e.type === 'reflection_answered' && typeof e.payload.answer === 'string')
+        .map((e) => String(e.payload.answer))
+        .reverse(),
+    [mine],
+  )
+  const classCode = useSettings((s) => s.classCode)
+  const email = useAuth((a) => a.email)
+  const privateWords = useMemo(
+    () => [groupName, classCode, email ?? ''].filter(Boolean),
+    [groupName, classCode, email],
+  )
+  const [assistant, setAssistant] = useState(false)
 
   const leaves: Leaf[] = useMemo(
     () => [
@@ -209,7 +229,50 @@ export function LabJournal() {
         </Button>
       </div>
       <p className="text-center text-xs text-ink-muted">{t('journal.turnHint')}</p>
+      <div className="flex justify-center">
+        <Button variant="outline" onClick={() => setAssistant(true)}>
+          <Bot className="size-5" aria-hidden />
+          {t('labAssistant.open')}
+        </Button>
+      </div>
+      {assistant && (
+        <LabAssistant
+          open
+          onClose={() => setAssistant(false)}
+          pages={entries}
+          reflections={reflections}
+          privateWords={privateWords}
+        />
+      )}
     </div>
+  )
+}
+
+/** Answers the group kept from the lab assistant (P8-309), on this device only. */
+function Notes({ page }: { page: string }) {
+  const { t } = useTranslation()
+  const notes = useLabNotes((s) => s.notes[page])
+  const remove = useLabNotes((s) => s.remove)
+  if (!notes?.length) return null
+  return (
+    <Block title={t('labAssistant.notes')}>
+      <ul className="space-y-2" data-testid="lab-notes">
+        {notes.map((n) => (
+          <li key={n.at} className="relative rounded-md bg-sun-50 p-2 pr-12 font-hand">
+            {n.question && <p className="text-ink-soft">{n.question}</p>}
+            <p>{n.text}</p>
+            <button
+              type="button"
+              className="absolute top-0 right-0 grid size-11 place-items-center text-ink-soft"
+              aria-label={t('labAssistant.removeNote')}
+              onClick={() => remove(page, n.at)}
+            >
+              <X className="size-4" aria-hidden />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Block>
   )
 }
 
@@ -305,6 +368,7 @@ function Contents({
           </ul>
         </div>
       )}
+      <Notes page={GENERAL_NOTES} />
     </div>
   )
 }
@@ -423,6 +487,7 @@ function Entry({ page, locale }: { page: JournalPage; locale: string }) {
           {page.fact}
         </Block>
       )}
+      <Notes page={page.key} />
       {page.section === 'lessons' && (
         <Link
           to={`/lessons/${page.id}`}

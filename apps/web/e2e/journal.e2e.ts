@@ -60,3 +60,53 @@ test('the ribbons are tabs that jump to their section', async ({ page }) => {
   await tabs.getByRole('tab').nth(1).click()
   await expect(tabs.getByRole('tab').nth(1)).toHaveAttribute('aria-selected', 'true')
 })
+
+test('the lab assistant shows what it will send, and nothing leaves before Ask', async ({
+  page,
+}) => {
+  // Whatever backend .env.local names, nothing real is reached: the function and the
+  // anonymous sign-in answer from here.
+  const sent: string[] = []
+  await page.route('**/functions/v1/ai-teacher', async (route) => {
+    sent.push(route.request().postData() ?? '')
+    await route.fulfill({
+      status: 200,
+      headers: { 'Content-Type': 'text/event-stream', 'Access-Control-Allow-Origin': '*' },
+      body: 'data: {"text":"Look at your **Contents** page."}\n\ndata: [DONE]\n\n',
+    })
+  })
+  await page.route('**/auth/v1/**', (route) =>
+    route.fulfill({
+      status: 200,
+      headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+      body: JSON.stringify({
+        access_token: 'e2e',
+        token_type: 'bearer',
+        expires_in: 3600,
+        refresh_token: 'e2e',
+        user: {
+          id: '00000000-0000-0000-0000-000000000000',
+          aud: 'authenticated',
+          role: 'authenticated',
+          is_anonymous: true,
+        },
+      }),
+    }),
+  )
+  await open(page, '/labbook')
+  await page.getByRole('button', { name: 'Lab assistant' }).click()
+  const sheet = page.getByTestId('lab-assistant')
+  await expect(sheet.getByText('The assistant will see:')).toBeVisible()
+  await expect(sheet.getByTestId('lab-assistant-context')).toContainText('My Lab Book')
+  expect(sent).toHaveLength(0)
+  await sheet.getByRole('button', { name: 'What should I try first?' }).click()
+  // With a backend configured the mocked answer shows; without one, the note says so.
+  await expect(
+    sheet.getByText(/Look at your|lab assistant is not connected yet/).first(),
+  ).toBeVisible()
+  if (sent.length) {
+    const body = JSON.parse(sent[0]) as { kind: string; context: string }
+    expect(body.kind).toBe('labbook')
+    expect(body.context).toContain('My Lab Book')
+  }
+})
