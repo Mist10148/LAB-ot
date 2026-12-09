@@ -50,6 +50,22 @@ export default defineConfig({
       timeout: 300_000,
     },
     {
+      // The fake Supabase project again, with the account redesigns that wait for after the
+      // demo turned on (the welcome page P8-312, the Teacher area P8-318). Its own build, so
+      // the 4174 tests keep today's Settings and Teacher pages.
+      command:
+        'npx vite build --mode e2e --outDir dist-accounts --emptyOutDir && npx vite preview --outDir dist-accounts --port 4176 --strictPort --bypass-lock',
+      url: 'http://localhost:4176',
+      env: {
+        VITE_SUPABASE_URL: 'https://e2e-mock.supabase.co',
+        VITE_SUPABASE_ANON_KEY: 'e2e-mock-public-key',
+        VITE_FEATURE_WELCOME: 'true',
+        VITE_FEATURE_TEACHER_AREA: 'true',
+      },
+      reuseExistingServer: !process.env.CI,
+      timeout: 300_000,
+    },
+    {
       // A build with Paper Mode and Hand mode on (and Sandbox mode, on by default since P8-114), for the
       // sandbox's Paper Mode entry. Paper Mode stays off by default in production. `vite build` skips `prebuild`, so
       // copy the detector runtime and lessons first, as `npm run build` does (a fresh CI

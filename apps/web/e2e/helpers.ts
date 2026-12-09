@@ -8,8 +8,11 @@ const AXE = require.resolve('axe-core/axe.min.js')
 
 const errors = new WeakMap<Page, string[]>()
 
-/** Fail the test on page errors and console errors. */
-export function trackErrors() {
+/**
+ * Fail the test on page errors and console errors. `allow` names console errors a spec
+ * expects (the browser's own log of a refused request, say).
+ */
+export function trackErrors(allow?: RegExp) {
   test.beforeEach(async ({ page }) => {
     const list: string[] = []
     errors.set(page, list)
@@ -19,7 +22,8 @@ export function trackErrors() {
       // MediaPipe (Hand mode) prints its own "INFO: …" lines through console.error.
       if (
         m.type() === 'error' &&
-        !/serviceworker|favicon|net::ERR|status of 429|^INFO: /i.test(m.text())
+        !/serviceworker|favicon|net::ERR|status of 429|^INFO: /i.test(m.text()) &&
+        !allow?.test(m.text())
       )
         list.push(m.text())
     })

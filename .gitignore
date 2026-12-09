@@ -83,6 +83,7 @@ out
 dist
 dist-e2e
 dist-sandbox
+dist-accounts
 dist-hand
 .output
 
