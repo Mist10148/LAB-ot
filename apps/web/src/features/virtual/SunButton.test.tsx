@@ -34,6 +34,11 @@ describe('SunButton (P8-234)', () => {
     expect(b.className).toMatch(/right-3/)
   })
 
+  it('is a click, not a drag (P8-262)', () => {
+    render(<SunButton sources={[sun]} vessels={[dish]} pour={pourOf()} />)
+    expect(screen.getByTestId('bench-sun').style.touchAction).toBe('')
+  })
+
   it('is disabled while nothing can be poured', () => {
     render(<SunButton sources={[sun]} vessels={[dish]} pour={pourOf({ canPour: false })} />)
     expect(screen.getByTestId('bench-sun')).toBeDisabled()

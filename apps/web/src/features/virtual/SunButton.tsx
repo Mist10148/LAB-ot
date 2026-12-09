@@ -1,11 +1,10 @@
 import { Sun } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
-import { carryJustEnded, useCarry } from './carry'
 import { cupName, type BenchPour, type BenchSource, type BenchVessel } from './bench-shared'
 
 /**
- * A sun in the bench's upper right (P8-234, P8-257): just a sun, named on hover; tap it to leave the dish in the sun. It runs the same
+ * A sun in the bench's upper right (P8-234, P8-257): just a sun, named on hover; a click is all it needs (P8-262) to leave the dish in the sun. It runs the same
  * engine action as the "Leave the dish in the sun" button (the source with the `sun`
  * action), so keyboard, screen reader and the engine all see one thing. The turning is
  * for people who allow motion only.
@@ -28,10 +27,7 @@ export function SunButton({
       type="button"
       data-testid="bench-sun"
       disabled={!pour.canPour}
-      onClick={() => !carryJustEnded() && pour.pour(dish.id, sun.id, 'tap')}
-      // Drag the sun over the dish (P8-257); a plain tap still runs the click above.
-      onPointerDown={(e) => useCarry.getState().begin?.(sun.id, e)}
-      style={{ touchAction: 'none' }}
+      onClick={() => pour.pour(dish.id, sun.id, 'tap')}
       aria-label={t('player.sunTap', { target: cupName(t, dish.label) })}
       title={sun.label}
       className={cn(
