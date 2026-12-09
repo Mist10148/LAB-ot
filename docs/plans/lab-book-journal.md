@@ -73,7 +73,7 @@ Needs the AI Lab Guide working ([B-222](../BUGFIX-LOG.md)).
 |---|---|
 | P8-301 | Done in `features/labbook/journal/`, except the Kalam font file: it needs a download, which waits for the owner's OK. Until then, headings use a handwriting font the device already has (`--font-hand` in `index.css`: Segoe Print, Bradley Hand, Chalkboard SE, then any cursive) |
 | P8-302 to P8-305 | Done; the old `LabBookPage` renders when the flag is off |
-| P8-306 | Unit tests done; the flag-build e2e and the `labbook-*` snapshots are open |
+| P8-306 | Done: unit tests, `journal.e2e.ts` (flag build, 4175; it found B-231), `labbook.visual.ts` on the flag dev server (:5185) with the 8 Windows snapshots. Linux snapshots wait on Actions billing. |
 | P8-307 to P8-311 | Not started |
 
 ## Still open

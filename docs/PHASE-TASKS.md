@@ -709,7 +709,7 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 - [x] **P8-303** Locked pencilled pages. *Owner:* FE · *Effort:* S
 - [x] **P8-304** Search, filter, progress and Play again in the journal. *Owner:* FE · *Effort:* S
 - [x] **P8-305** Lab Book in the nav and "Added to your Lab Book" on the summary. *Owner:* FE · *Effort:* S
-- [ ] **P8-306** Journal e2e and snapshots. *Owner:* QA · *Effort:* S · *Unit tests done.*
+- [x] **P8-306** Journal e2e and snapshots. *Owner:* QA · *Effort:* S · *Unit tests done.* *Done:* `journal.e2e.ts` on the flag build (4175); `labbook.visual.ts` on the flag dev server (:5185), `labbook-{cover,spread,locked,search}-{phone,desktop}` for Windows. The Linux set waits on GitHub Actions billing.
 - [ ] **P8-307** `buildLabBookContext` (nothing private gets in). *Owner:* FE · *Effort:* S
 - [ ] **P8-308** `kind: "labbook"` in `ai-teacher`, with eval cases. *Owner:* BE · *Effort:* M · *Needs the owner's deploy.*
 - [ ] **P8-309** The Lab assistant page and Note to self. *Owner:* FE · *Effort:* M
