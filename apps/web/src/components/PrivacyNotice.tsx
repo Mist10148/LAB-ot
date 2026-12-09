@@ -16,29 +16,15 @@ const POINTS: { key: 'body1' | 'body2' | 'body3'; icon: LucideIcon; tint: string
 ]
 
 /**
- * First launch (P1-12, NPC child transparency; S1 first run): Baso says hello, the group picks
- * a language, reads the required privacy notice (same words as before) and starts. Two side
- * doors take a class with a code to Join and a teacher to the Teacher page, after the same
- * acceptance.
+ * Baso's hello, the language choice and the three privacy points: the first-run card's
+ * opening, and the welcome page's first block (P8-314) in builds with VITE_FEATURE_WELCOME.
  */
-export function PrivacyNotice() {
+export function WelcomeIntro() {
   const { t } = useTranslation()
-  const navigate = useNavigate()
-  const accepted = useSettings((s) => s.privacyAccepted)
-  const update = useSettings((s) => s.update)
   const locale = useSettings((s) => s.locale)
   const setLocale = useSettings((s) => s.setLocale)
-  const start = (to?: string) => {
-    update({ privacyAccepted: true })
-    if (to) navigate(to)
-  }
   return (
-    <Sheet
-      open={!accepted}
-      onClose={() => undefined}
-      title={t('privacy.title')}
-      dismissable={false}
-    >
+    <>
       <div className="flex items-center gap-3">
         <Baso pose="hello" className="w-16" />
         <p className="min-w-0 text-base leading-snug font-semibold text-pretty">
@@ -78,6 +64,33 @@ export function PrivacyNotice() {
           </li>
         ))}
       </ul>
+    </>
+  )
+}
+
+/**
+ * First launch (P1-12, NPC child transparency; S1 first run): Baso says hello, the group picks
+ * a language, reads the required privacy notice (same words as before) and starts. Two side
+ * doors take a class with a code to Join and a teacher to the Teacher page, after the same
+ * acceptance.
+ */
+export function PrivacyNotice() {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const accepted = useSettings((s) => s.privacyAccepted)
+  const update = useSettings((s) => s.update)
+  const start = (to?: string) => {
+    update({ privacyAccepted: true })
+    if (to) navigate(to)
+  }
+  return (
+    <Sheet
+      open={!accepted}
+      onClose={() => undefined}
+      title={t('privacy.title')}
+      dismissable={false}
+    >
+      <WelcomeIntro />
 
       <Button className="mt-6" block size="lg" onClick={() => start()}>
         {t('privacy.accept')}

@@ -3,12 +3,13 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { LogOut, Plus, Target, Trash2 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Button, ButtonLink } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Segmented } from '@/components/ui/segmented'
 import { isBundledLesson, lessons, tr } from '@/content'
 import type { Mode } from '@/content/types'
 import { LEARNER_ACCOUNT, signOut, teacherSignIn, teacherSignUp, useAuth } from '@/lib/auth'
+import { flags } from '@/lib/flags'
 import { useSettings, type HintLevel } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 import { LANGUAGE_NAMES } from '@/i18n'
@@ -34,7 +35,8 @@ const input =
   'min-h-12 w-full rounded-xl border border-line bg-surface px-3 text-base focus:border-brand-600 focus:outline-none'
 const MODES: Mode[] = ['full_kit', 'improvised', 'virtual']
 
-function AuthCard() {
+/** A teacher's sign-in and sign-up card; the welcome page reuses it (P8-313). */
+export function AuthCard() {
   const { t } = useTranslation()
   const [mode, setMode] = useState<'in' | 'up'>('in')
   const [email, setEmail] = useState('')
@@ -386,6 +388,14 @@ export function TeacherClassroom({
         <Link to="/settings#account" className="text-sm font-semibold text-accent-ink underline">
           {t('account.title')}
         </Link>
+      </Card>
+    )
+  // With the welcome page on, one sign-in page for everyone, which comes back here (P8-314).
+  if (role !== 'teacher' && flags.welcome)
+    return (
+      <Card className="mx-auto max-w-md space-y-3">
+        <p className="text-sm">{t('teacherx.signInBody')}</p>
+        <ButtonLink to="/welcome?role=teacher&next=/teacher">{t('teacherx.signIn')}</ButtonLink>
       </Card>
     )
   if (role !== 'teacher') return <AuthCard />
