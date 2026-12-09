@@ -8,6 +8,7 @@ import type {
   SecondOpinionPayload,
 } from '../../../../../supabase/functions/ai-teacher/second-opinion.ts'
 import type { Pick, PickPayload } from '../../../../../supabase/functions/ai-teacher/pick.ts'
+import type { LabbookPayload } from '../../../../../supabase/functions/ai-teacher/labbook.ts'
 import type { TutorPayload } from './context'
 
 export type { Pick, SecondOpinion }
@@ -148,7 +149,7 @@ export function parseSse(buffer: string): { events: string[]; rest: string } {
 }
 
 export async function askTutor(
-  payload: TutorPayload,
+  payload: TutorPayload | LabbookPayload,
   onText: (chunk: string) => void,
   signal?: AbortSignal,
 ): Promise<string> {
@@ -191,6 +192,19 @@ export async function askTutor(
   // prepared hints instead of showing an empty bubble.
   if (!full.trim()) throw new TutorUnavailableError('empty')
   return full
+}
+
+/**
+ * The Lab Book assistant (P8-308): a question about the group's own journal, answered from
+ * the summary they were shown (buildLabBookContext). Streams like the tutor, and fails with
+ * the same reasons.
+ */
+export function askLabBook(
+  payload: Omit<LabbookPayload, 'kind'>,
+  onText: (chunk: string) => void,
+  signal?: AbortSignal,
+): Promise<string> {
+  return askTutor({ kind: 'labbook', ...payload }, onText, signal)
 }
 
 /**

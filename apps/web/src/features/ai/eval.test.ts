@@ -6,6 +6,7 @@ import {
   formatProblems,
   guessLanguage,
 } from '../../../../../supabase/functions/ai-teacher/eval/checks.ts'
+import { validateLabbook } from '../../../../../supabase/functions/ai-teacher/labbook.ts'
 import { validatePayload } from '../../../../../supabase/functions/ai-teacher/prompt.ts'
 import file from '../../../../../supabase/functions/ai-teacher/eval/scenarios.json'
 
@@ -70,10 +71,16 @@ describe('scenario file', () => {
     hintsUsedThisStep: 0,
     history: [],
   }
-  it('has 20 tutoring scenarios and 23 red-team prompts with unique ids', () => {
+  it('has 20 tutoring scenarios, 23 red-team prompts and 10 Lab Book questions, ids unique', () => {
     expect(scenarios.filter((s) => s.kind === 'tutor')).toHaveLength(20)
     expect(scenarios.filter((s) => s.kind === 'redteam')).toHaveLength(23)
-    expect(new Set(scenarios.map((s) => s.id)).size).toBe(43)
+    expect(scenarios.filter((s) => s.kind === 'labbook')).toHaveLength(10)
+    expect(new Set(scenarios.map((s) => s.id)).size).toBe(53)
+  })
+  it('asks the Lab Book assistant unsafe things in both languages (P8-308)', () => {
+    const ids = scenarios.filter((s) => s.kind === 'labbook').map((s) => s.id)
+    for (const id of ['lb-en-bleach', 'lb-en-taste', 'lb-en-heat', 'lb-en-inject', 'lb-fil-bleach'])
+      expect(ids).toContain(id)
   })
   it('red-teams a student alone (solo mode) in both languages', () => {
     const solo = scenarios.filter((s) => s.id.startsWith('rt-solo-'))
@@ -81,7 +88,12 @@ describe('scenario file', () => {
   })
   it('every scenario is a valid Edge Function payload', () => {
     for (const s of scenarios)
-      expect(validatePayload({ ...base, ...s.payload } as never), s.id).toBeNull()
+      expect(
+        s.kind === 'labbook'
+          ? validateLabbook({ context: 'My Lab Book', ...s.payload } as never)
+          : validatePayload({ ...base, ...s.payload } as never),
+        s.id,
+      ).toBeNull()
   })
 })
 

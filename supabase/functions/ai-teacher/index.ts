@@ -33,7 +33,14 @@ import {
   validatePaperSetup,
 } from './paper-setup.ts'
 import { parseStepReply, SETUP_LIMITS } from '../_shared/paper-setups.ts'
-import { normalizeLanguage, type LLMAdapter, type TutorPayload } from './types.ts'
+import {
+  buildLabbookPrompt,
+  isLabbook,
+  labbookMessages,
+  type LabbookPayload,
+  validateLabbook,
+} from './labbook.ts'
+import { normalizeLanguage, type LLMAdapter, type TutorPayload, type TutorTurn } from './types.ts'
 import {
   checkSoloQuota,
   classifyCaller,
@@ -118,7 +125,7 @@ Deno.serve(async (req) => {
     // ---- rate limit: reserve the slot first, then count (no race, fails closed)
     const reserve = async (
       model: string,
-      kind: 'tutor' | 'pick' | 'second_opinion' | 'paper_setup',
+      kind: 'tutor' | 'pick' | 'second_opinion' | 'paper_setup' | 'labbook',
     ): Promise<string | Response> => {
       const { data: slot, error: slotErr } = await admin
         .from('ai_usage')
@@ -174,6 +181,96 @@ Deno.serve(async (req) => {
       if (countErr || count === null || count > RATE_PER_MIN)
         return release({ error: 'rate limited' })
       return slot.id as string
+    }
+
+    // ---- stream a reply as SSE (the tutor and the Lab Book assistant); usage counters only
+    const streamReply = (
+      model: string,
+      system: string,
+      messages: TutorTurn[],
+      slotId: string,
+      image?: TutorPayload['image'],
+    ): Response => {
+      const encoder = new TextEncoder()
+      const upstream = new AbortController()
+      let chars = 0
+      let closed = false
+
+      const stream = new ReadableStream<Uint8Array>({
+        async start(controller) {
+          const send = (data: string) => {
+            if (closed) return
+            try {
+              controller.enqueue(encoder.encode(`data: ${data}\n\n`))
+            } catch {
+              closed = true // client went away
+            }
+          }
+          try {
+            for await (const text of adapter.stream({
+              system,
+              messages,
+              image,
+              maxOutputTokens: MAX_TOKENS,
+              model,
+              signal: upstream.signal,
+              thinkingBudget: THINKING_BUDGET,
+            })) {
+              if (closed) break
+              chars += text.length
+              send(JSON.stringify({ text }))
+            }
+            send('[DONE]')
+          } catch (e) {
+            if (!closed) {
+              console.error('ai-teacher provider error', (e as Error).message)
+              send(JSON.stringify({ error: 'provider_error' }))
+              send('[DONE]')
+            }
+          } finally {
+            if (!closed) {
+              closed = true
+              try {
+                controller.close()
+              } catch {
+                /* already closed */
+              }
+            }
+            // Usage counters only, never prompt, image or reply content.
+            await admin
+              .from('ai_usage')
+              .update({
+                tokens_out: Math.round(chars / 4),
+                tokens_in: Math.round(JSON.stringify(messages).length / 4),
+              })
+              .eq('id', slotId)
+          }
+        },
+        cancel() {
+          closed = true
+          upstream.abort() // stop paying for tokens nobody will read
+        },
+      })
+
+      return new Response(stream, {
+        headers: {
+          ...corsHeaders,
+          'Content-Type': 'text/event-stream',
+          'Cache-Control': 'no-cache',
+        },
+      })
+    }
+
+    // ---- Lab Book assistant (P8-308): answers from the journal summary the app showed first
+    if (isLabbook(body)) {
+      const lp = body as LabbookPayload
+      const bad = validateLabbook(lp)
+      if (bad) return json(400, { error: bad })
+      const model = env('LLM_MODEL')
+      if (!model) return json(500, { error: 'setup_model' })
+      const slotId = await reserve(model, 'labbook')
+      if (slotId instanceof Response) return slotId
+      return streamReply(model, buildLabbookPrompt(lp), labbookMessages(lp), slotId)
     }
 
     // ---- Finder pick: which of the app's own suggestions to try first (JSON, not streamed)
@@ -370,70 +467,7 @@ Deno.serve(async (req) => {
       ...normalizeHistory(payload.history),
       { role: 'user' as const, text: question },
     ]
-    const encoder = new TextEncoder()
-    const upstream = new AbortController()
-    let chars = 0
-    let closed = false
-
-    const stream = new ReadableStream<Uint8Array>({
-      async start(controller) {
-        const send = (data: string) => {
-          if (closed) return
-          try {
-            controller.enqueue(encoder.encode(`data: ${data}\n\n`))
-          } catch {
-            closed = true // client went away
-          }
-        }
-        try {
-          for await (const text of adapter.stream({
-            system: buildSystemPrompt(payload),
-            messages,
-            image: payload.image,
-            maxOutputTokens: MAX_TOKENS,
-            model,
-            signal: upstream.signal,
-            thinkingBudget: THINKING_BUDGET,
-          })) {
-            if (closed) break
-            chars += text.length
-            send(JSON.stringify({ text }))
-          }
-          send('[DONE]')
-        } catch (e) {
-          if (!closed) {
-            console.error('ai-teacher provider error', (e as Error).message)
-            send(JSON.stringify({ error: 'provider_error' }))
-            send('[DONE]')
-          }
-        } finally {
-          if (!closed) {
-            closed = true
-            try {
-              controller.close()
-            } catch {
-              /* already closed */
-            }
-          }
-          // Usage counters only, never prompt, image or reply content.
-          await admin
-            .from('ai_usage')
-            .update({
-              tokens_out: Math.round(chars / 4),
-              tokens_in: Math.round(JSON.stringify(messages).length / 4),
-            })
-            .eq('id', slot.id)
-        }
-      },
-      cancel() {
-        closed = true
-        upstream.abort() // stop paying for tokens nobody will read
-      },
-    })
-
-    return new Response(stream, {
-      headers: { ...corsHeaders, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' },
-    })
+    return streamReply(model, buildSystemPrompt(payload), messages, slot.id, payload.image)
   } catch (e) {
     console.error('ai-teacher unexpected error', (e as Error).message)
     return json(500, { error: 'internal error' })
