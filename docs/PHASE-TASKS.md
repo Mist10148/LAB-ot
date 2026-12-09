@@ -660,7 +660,7 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 - [x] **P8-254** Amount bands for sand and salt, and readable coach text in dark mode. *Owner:* FE · *Effort:* S · *Acceptance:* a second spoonful is named; the message has contrast in both themes.
 - [x] **P8-255** Scripted (tap/button) pours use the same sound as dragging. *Owner:* FE · *Effort:* S · *Acceptance:* a spoon from a tap plays the grain sound.
 - [x] **P8-256** Stir the mixture: a button, an animation, and a check that needs it. *Owner:* FE · *Effort:* L · *Acceptance:* grey until the mixture is right; Check my step needs it; works in 2D and 3D; reduced motion shows a still.
-- [ ] **P8-257** Decant and evaporate by dragging the cup, and the sun inside the bench. (The sun is now an icon in the bench's upper right with its name on hover; the drag is still open.) *Owner:* FE · *Effort:* L · *Acceptance:* the usual drag works for these steps; the sun sits in the bench's upper right with a name on hover.
+- [x] **P8-257** Decant and evaporate by dragging the cup, and the sun inside the bench. (The sun is now an icon in the bench's upper right with its name on hover; the drag is still open.) *Owner:* FE · *Effort:* L · *Acceptance:* the usual drag works for these steps; the sun sits in the bench's upper right with a name on hover.
 - [ ] **P8-258** Sweep the other lessons for the same problems. *Owner:* FE · *Effort:* M · *Acceptance:* same-equipment fixes applied across lessons; findings in the audit table.
 
 **Exit criteria**

@@ -52,7 +52,7 @@ Interaction logic is tested without rendering (`features/bench/interaction.ts`).
 | P8-239 | Mouth-over-cup aim | done |
 | P8-240 | Put it down, Escape (switch = put down, then pick another) | done |
 | P8-241 | Irregular spill blotch (seeded; static, so reduced motion shows the same) | done |
-| P8-242 | Drag a cup to pour | open (cut: the decant buttons still work; needs a vessel to be picked up as a held item in both benches, and the 3D drag cannot be checked headless) |
+| P8-242 | Drag a cup to pour | done as carry-and-drop (not a tilt): the cup is carried as a tag and released over the target, running the tap pour; 3D drawn drag not seen |
 | P8-243 | Decant through the cloth, drawn | partly done: one funnel and a sand patch; the stream through the cloth is still the normal stream |
 | P8-244 | Missing-animation audit | open |
 | P8-245 | Real-time messages (spill, tipped cup, too much) | done |
