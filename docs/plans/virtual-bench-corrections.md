@@ -53,7 +53,7 @@ Interaction logic is tested without rendering (`features/bench/interaction.ts`).
 | P8-240 | Put it down, Escape (switch = put down, then pick another) | done |
 | P8-241 | Irregular spill blotch (seeded; static, so reduced motion shows the same) | done |
 | P8-242 | Drag a cup to pour | done as carry-and-drop (not a tilt): the cup is carried as a tag and released over the target, running the tap pour; 3D drawn drag not seen |
-| P8-243 | Decant through the cloth, drawn | partly done: one funnel and a sand patch; the stream through the cloth is still the normal stream |
+| P8-243 | Decant through the cloth, drawn | done in P8-268 (9 Dec): the stream stops on the cloth and drips through onto the liquid, in 2D and 3D, for button, tap and hand pours; the sand stays in Cup A and on the cloth (engine `keep`); reduced motion shows the still. 2D checked in a screenshot and `Bench2D.test.tsx`; the 3D drip is not seen by eye (software WebGL in the test browser renders too few frames to catch the 650 ms pour) |
 | P8-244 | Missing-animation audit | done: see the audit below; 3D vapour added, two gaps left open |
 | P8-245 | Real-time messages (spill, tipped cup, too much) | done |
 | P8-246 | Amount bands (the bench check's min and max; the message reads them) | done |
@@ -76,10 +76,10 @@ Interaction logic is tested without rendering (`features/bench/interaction.ts`).
 | Evaporation under the sun | wisps | wisps (new, P8-244) | still wisps |
 | Stirring | spoon sweeps | spoon circles (new, P8-256) | still spoon |
 | Spill on the tray | blotch | blotch | static |
-| A stream passing through the cloth | **no**: the normal stream, the cloth is drawn but not animated | **no** | n/a |
+| A stream passing through the cloth | yes (P8-268): stops on the cloth, drips through | yes (P8-268), not seen by eye | still: cloth and its sand |
 | Salt crystals appearing as the water goes | **no**: the dish changes state without a drawn change | **no** | n/a |
 
-The other lessons use only the actions above. Not done: the last two rows.
+The other lessons use only the actions above. Not done: the last row.
 
 ## Audit (P8-237, P8-249): what was and was not checked
 

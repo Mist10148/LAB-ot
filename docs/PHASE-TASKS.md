@@ -640,19 +640,19 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 - [x] **P8-234** Clickable sun in the evaporation step. *Owner:* FE · *Effort:* S · *Acceptance:* tap, keyboard and screen reader run the same action as the button.
 - [x] **P8-235** Final reflection is checked locally. *Owner:* FE · *Effort:* S · *Acceptance:* "yes" is nudged, a real answer is never blocked, nothing is sent without Send.
 - [x] **P8-236** Lab Book back control. *Owner:* FE · *Effort:* S · *Acceptance:* returns to the previous screen with progress kept; works on a phone, keyboard and the browser back button.
-- [ ] **P8-237** Audit of the lesson and the other lessons, and the fixes it finds. *Owner:* FE · *Effort:* M · *Acceptance:* findings table in the plan; safe fixes shipped and logged in BUGFIX-LOG.
+- [x] **P8-237** Audit of the lesson and the other lessons, and the fixes it finds. *Owner:* FE · *Effort:* M · *Acceptance:* findings table in the plan; safe fixes shipped and logged in BUGFIX-LOG.
 - [x] **P8-238** Own sound for solids (sand, salt) apart from liquids. *Owner:* FE · *Effort:* S · *Acceptance:* a solid source picks a different sound; respects the sound setting.
 - [x] **P8-239** Mouth-over-cup aim: tilt pours at once, no hold-still. *Owner:* FE · *Effort:* S · *Acceptance:* interaction tests; coaching line updated; other tilt paths unchanged.
 - [x] **P8-240** Put the bottle down: Escape, a button, a tap on empty bench; tap another bottle to switch. *Owner:* FE · *Effort:* S · *Acceptance:* each exit pours nothing; keyboard and touch.
 - [x] **P8-241** Spills leave an irregular blotch sized by the amount. *Owner:* FE · *Effort:* M · *Acceptance:* seeded shape; reduced motion shows the final blotch.
 - [x] **P8-242** Drag a cup to pour it. *Owner:* FE · *Effort:* M · *Acceptance:* same mouth rule and engine action as the buttons.
-- [ ] **P8-243** Decant through the cloth, drawn properly. *Owner:* FE · *Effort:* M · *Acceptance:* sand stays on the cloth and in Cup A, none in Cup B; drawn amounts match the engine.
+- [x] **P8-243** Decant through the cloth, drawn properly. *Owner:* FE · *Effort:* M · *Acceptance:* sand stays on the cloth and in Cup A, none in Cup B; drawn amounts match the engine. *Done in P8-268.*
 - [x] **P8-244** Audit every lesson step for a missing animation. *Owner:* FE · *Effort:* S · *Acceptance:* gaps listed in the plan; cheap ones fixed.
 - [x] **P8-245** Real-time bench messages in English and Filipino. *Owner:* FE · *Effort:* M · *Acceptance:* one sentence after each action; clears when fixed; polite live region.
 - [x] **P8-246** Amount bands for "half a cup" in the lesson content. *Owner:* FE · *Effort:* S · *Acceptance:* below, inside and above the band tested; message and check agree.
 - [x] **P8-247** Mistakes block the step; wipe, stand up, start this step again. *Owner:* FE · *Effort:* M · *Acceptance:* Next stays shut until the bench is right; no continue-with-warning path.
 - [x] **P8-248** Screen shake and error sound on a wrong action. *Owner:* FE · *Effort:* S · *Acceptance:* off with reduced motion and sounds off; never the only signal.
-- [ ] **P8-249** Finish P8-237 and the audit table. *Owner:* FE · *Effort:* M · *Acceptance:* table filled; safe fixes shipped.
+- [x] **P8-249** Finish P8-237 and the audit table. *Owner:* FE · *Effort:* M · *Acceptance:* table filled; safe fixes shipped. *Done in P8-267 (rules level and e2e); a by-eye walk on a real phone is open.*
 - [x] **P8-250** Docs: BENCH-ART, ARCHITECTURE, plans marked complete. *Owner:* FE · *Effort:* S · *Acceptance:* no doc line contradicts the new behaviour.
 - [x] **P8-251** Wider pour reach: the mouth only has to be near the cup (28 mm beyond the rim). *Owner:* FE · *Effort:* S · *Acceptance:* interaction tests; hint text says only the mouth needs to be there.
 - [x] **P8-252** Bench messages in the bench area: a floating phrase that fades, and an accurate status line. *Owner:* FE · *Effort:* M · *Acceptance:* a wrong action shows a phrase over the bench that goes after a few seconds; the status line shows amounts and never a stale refusal.
@@ -670,8 +670,8 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 - [x] **P8-264** Baseline gate on `main` before the eleven-task brief. *Owner:* QA · *Effort:* S · *Dec 9: typecheck and build failed (B-221, fixed); full e2e 227 passed, 35 failed, 14 skipped. A one-worker phone re-run sorts load failures from real ones.*
 - [ ] **P8-265** Fix the bugs the baseline finds, one commit and one BUGFIX-LOG row each. *Owner:* FE · *Effort:* M · *B-221 to B-228 so far. A one-worker phone re-run passed 32 of 37; the camera, scan, safety, Lab Book and journeys failures in the full run were load. The two layout failures were a stale `dist` (B-223 fixes them).*
 - [x] **P8-266** Root causes for the three P8-204 bench failures; fix them or write them up for their owner. *Owner:* FE · *Effort:* S · *All three were out-of-date tests, not the hands-on pour: the mode switch overfilled cups after B-204 (B-225), the B-190 probe counted the new blue chosen-cup ring (B-227), and the flick test predated P8-197's "a carry knocks nothing" (B-228). Francis's code is unchanged.*
-- [ ] **P8-267** Finish P8-237 and P8-249: audit every lesson in Virtual and Improvised. *Owner:* FE · *Effort:* M
-- [ ] **P8-268** P8-243: decanting through the cloth drawn properly in 2D and 3D. *Owner:* FE · *Effort:* M
+- [x] **P8-267** Finish P8-237 and P8-249: audit every lesson in Virtual and Improvised. *Owner:* FE · *Effort:* M · *`benchChecks.all.test.ts` plus the e2e re-runs; no lesson content was wrong. Improvised with a real camera is open.*
+- [x] **P8-268** P8-243: decanting through the cloth drawn properly in 2D and 3D. *Owner:* FE · *Effort:* M · *The stream stops on the cloth and drips through (`cloth.ts`); 2D seen, the 3D drip not seen by eye.*
 - [ ] **P8-269** Doc cleanup: stale P8-257 text, plans' open rows. *Owner:* PM · *Effort:* S · *P8-257 text fixed.*
 - [x] **P8-270** Reproduce the AI Lab Guide failure and find the cause. *Owner:* FE · *Effort:* S · *The `ai-teacher` function is not deployed (B-222).*
 - [x] **P8-271** AI client: a reason and a message for each failure. *Owner:* FE · *Effort:* S

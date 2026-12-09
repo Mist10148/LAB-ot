@@ -33,7 +33,7 @@ Findings from walking the lesson (phone and desktop widths, English and Filipino
 |---|---|---|---|---|---|
 | Step checks | Virtual | Every check is a ticked box and a pour ticked it for the group; the bench was never read | High | `bench` check (P8-230, P8-231; B-196) | fixed |
 | Decant | Virtual | After the pour only sand was left, drawn as a tiny tan liquid or a hairline; sand not visible | High | Sand layer, thicker (P8-232; B-199) | fixed, seen on screen in 2D; 3D not looked at |
-| Decant | Virtual | The stream through the cloth is the normal pour stream; no extra "through the cloth" effect | Medium | Not done | open |
+| Decant | Virtual | The stream through the cloth is the normal pour stream; no extra "through the cloth" effect | Medium | The stream stops on the cloth and drips through (P8-268) | fixed in 2D (seen) and 3D (not seen by eye) |
 | Bench | Virtual | Fill level and liquid colours hard to read | Medium | Colours, amount in the label, cup marks (P8-233) | fixed in 2D (seen); 3D shows the amount only |
 | Bench | Virtual | The 2D scene and its label text are small on a desktop screen | Medium | Needs a design pass on the 2D scale | open |
 | Evaporate | Virtual | No sun to tap | Low | `SunButton` (P8-234) | fixed (seen) |
