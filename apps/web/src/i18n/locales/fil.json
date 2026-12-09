@@ -312,7 +312,7 @@
     "action_attach": "Ilagay ang lobo sa {{target}}",
     "action_sun": "Iwan ang {{target}} sa araw",
     "arPlacedDirect": "Hilahin ang bote sa ibabaw ng baso para ibuhos. Hilahin ang mesa para ilipat ang tray; ipitin o pihitin gamit ang dalawang daliri para palakihin o paikutin ito.",
-    "benchDragHint": "Hilahin ang bote sa ibabaw ng baso, huminto sandali, saka hilahin pababa para ikiling at ibuhos. O pindutin ang bote at saka ang baso.",
+    "benchDragHint": "Hilahin ang bote sa ibabaw ng baso (bunganga lang ang kailangang nasa ibabaw), saka hilahin pababa para ikiling at ibuhos. O pindutin ang bote at saka ang baso.",
     "tiltGauge": "Kiling",
     "tiltCoach": "Itapat ang bunganga sa baso, saka hilahin pababa para magbuhos.",
     "putDown": "Ibaba ito",

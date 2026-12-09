@@ -156,7 +156,8 @@ describe('PourDrag: the student tips the source (P8-197)', () => {
     drag.begin('vinegar', { x: -60, z: 0 }, 0)
     drag.setTilt(100, 0)
     let t = 0
-    for (const x of [-20, 0, 20, 55, 90, 110]) drag.move({ x, z: 0 }, (t += 100))
+    // Swept briskly: under the commit time in A's (wider) zone, then rested in B's.
+    for (const x of [-20, 0, 20, 55, 90, 110]) drag.move({ x, z: 0 }, (t += 50))
     drag.tick(t + COMMIT_MS)
     expect(calls.map((c) => c[1])).toEqual(['B'])
   })
@@ -340,7 +341,7 @@ describe('PourDrag.mouthOver: only the mouth must be over a cup (P8-238)', () =>
     expect(d.mouthOver).toBe(false)
     d.move({ x: 5, z: 0 })
     expect(d.mouthOver).toBe(true)
-    d.move({ x: pourZone(A).radius + 3, z: 40 })
+    d.move({ x: pourZone(A).radius + 3, z: 130 })
     expect(d.mouthOver).toBe(false)
   })
 

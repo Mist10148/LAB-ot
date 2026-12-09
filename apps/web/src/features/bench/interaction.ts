@@ -13,8 +13,12 @@ import type { Dir, Knock } from './motion'
 /** How a pour was made (for the lesson's event log and the parity test). */
 export type PourVia = 'drag' | 'tilt' | 'tap' | 'button'
 
-/** A near miss closer than this (mm) beyond the rim still pours: a gentle snap. */
-export const SNAP_MM = 8
+/**
+ * A mouth this close (mm) beyond the rim still pours: a generous reach, so the bottle
+ * only has to be near the cup, not right over it (P8-251). Cups stand about 110 mm apart;
+ * where two zones overlap the nearest centre wins.
+ */
+export const SNAP_MM = 28
 /** The pour zone reaches this far above the rim, mm. */
 export const ZONE_HEIGHT_MM = 120
 
