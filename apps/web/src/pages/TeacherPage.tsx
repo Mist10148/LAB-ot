@@ -64,7 +64,7 @@ const STATUS_KEY: Record<GroupStatus, string> = {
 }
 
 /** The student-facing failure text for a check id, searched across every lesson. */
-function checkLabel(checkId: string, locale: 'en' | 'fil'): string {
+export function checkLabel(checkId: string, locale: 'en' | 'fil'): string {
   for (const lesson of lessons) {
     for (const step of flattenSteps(lesson)) {
       const c = step.checks.find((x) => x.id === checkId)
@@ -81,7 +81,7 @@ const STAT_TONES = {
   danger: 'bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300',
 }
 
-function Stat({
+export function Stat({
   icon: Icon,
   label,
   value,
@@ -106,7 +106,7 @@ function Stat({
 }
 
 /** Clear the demo sessions, after an inline confirm (the AccountPanel pattern). */
-function ClearDemo({ disabled }: { disabled: boolean }) {
+export function ClearDemo({ disabled }: { disabled: boolean }) {
   const { t } = useTranslation()
   const [asking, setAsking] = useState(false)
   if (asking)
@@ -134,7 +134,7 @@ function ClearDemo({ disabled }: { disabled: boolean }) {
   )
 }
 
-function ExportCsv({ sessions, label }: { sessions: SessionRecord[]; label: string }) {
+export function ExportCsv({ sessions, label }: { sessions: SessionRecord[]; label: string }) {
   return (
     <Button
       size="sm"
@@ -153,7 +153,7 @@ function ExportCsv({ sessions, label }: { sessions: SessionRecord[]; label: stri
 }
 
 /** This phone's own sessions and the demo data tools (states A and B). */
-function PhoneActions({ sessions }: { sessions: SessionRecord[] }) {
+export function PhoneActions({ sessions }: { sessions: SessionRecord[] }) {
   const { t } = useTranslation()
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -268,7 +268,7 @@ export function TeacherPage() {
 }
 
 /** Stats, groups and charts for one set of sessions. */
-function Dashboard({
+export function Dashboard({
   sessions,
   events,
   live,

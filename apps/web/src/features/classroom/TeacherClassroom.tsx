@@ -119,9 +119,12 @@ export function AuthCard() {
 function AssignmentForm({
   classId,
   onCreated,
+  defaultHint = 'balanced',
 }: {
   classId: string
   onCreated: (a: Assignment) => void
+  /** The class's default hint level (P8-323). */
+  defaultHint?: HintLevel
 }) {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
@@ -129,7 +132,7 @@ function AssignmentForm({
   const assignable = lessons.filter((l) => isBundledLesson(l.id))
   const [lessonId, setLessonId] = useState(assignable[0]?.id ?? '')
   const [modes, setModes] = useState<Mode[]>(MODES)
-  const [hint, setHint] = useState<HintLevel>('balanced')
+  const [hint, setHint] = useState<HintLevel>(defaultHint)
   const [lang, setLang] = useState<AiLanguage>('auto')
   const [voice, setVoice] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -340,9 +343,15 @@ function GoalPanel({ classId }: { classId: string }) {
 export function TeacherClassroom({
   classId,
   onClassChange,
+  part = 'all',
 }: {
   classId: string | null
   onClassChange: (id: string | null) => void
+  /**
+   * Today's Teacher page shows both cards. The Teacher area (P8-321) shows the class card on
+   * Classes and the assignments card on Assignments: the same components, moved.
+   */
+  part?: 'all' | 'classes' | 'assignments'
 }) {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
@@ -423,127 +432,141 @@ export function TeacherClassroom({
     }
   }
 
+  const classCard = (
+    <Card className="space-y-4">
+      <div className="flex items-center justify-between gap-2">
+        <p className="truncate text-sm text-ink-muted">{email}</p>
+        <Button size="sm" variant="ghost" onClick={() => void signOut()}>
+          <LogOut className="size-4" aria-hidden /> {t('teacherx.signOut')}
+        </Button>
+      </div>
+      {classes.length === 0 && (
+        <p className="text-sm" data-first-class>
+          {t('teacherx.firstClass')}
+        </p>
+      )}
+      {classes.length > 0 && (
+        <select
+          className={input}
+          value={classId ?? ''}
+          onChange={(e) => onClassChange(e.target.value || null)}
+          aria-label={t('teacherx.class')}
+        >
+          {classes.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+              {c.gradeLevel ? ` · ${t('teacherx.grade', { n: c.gradeLevel })}` : ''}
+            </option>
+          ))}
+        </select>
+      )}
+      {current && (
+        <div className="rounded-[18px] border-[2.5px] border-edge bg-sun-300 p-4 text-center text-[#1b1b2f] shadow-drop">
+          <p className="font-mono text-xs font-semibold tracking-[0.08em] uppercase">
+            {t('teacherx.joinCode')}
+          </p>
+          <p className="font-mono text-4xl font-extrabold tracking-[0.3em] sm:text-5xl">
+            {current.joinCode}
+          </p>
+          <p className="mt-1 text-xs">{t('teacherx.joinHint')}</p>
+          <button
+            onClick={() => void toggleJoin()}
+            className="mt-1 min-h-11 px-2 text-sm font-semibold underline"
+          >
+            {current.joinOpen ? t('teacherx.closeJoin') : t('teacherx.openJoin')}
+          </button>
+        </div>
+      )}
+      <form onSubmit={addClass} className="flex gap-2">
+        <input
+          className={input}
+          value={newName}
+          onChange={(e) => setNewName(e.target.value)}
+          placeholder={t('teacherx.newClass')}
+          aria-label={t('teacherx.newClass')}
+        />
+        <input
+          className={cn(input, 'w-20')}
+          type="number"
+          min={1}
+          max={12}
+          value={newGrade}
+          onChange={(e) => setNewGrade(e.target.value ? Number(e.target.value) : '')}
+          aria-label={t('settings.grade')}
+        />
+        <Button type="submit" variant="outline" aria-label={t('teacherx.newClass')}>
+          <Plus className="size-4" aria-hidden />
+        </Button>
+      </form>
+      {err && <p className="text-sm text-danger">{err}</p>}
+    </Card>
+  )
+  const assignmentsCard = current && (
+    <Card className="space-y-5">
+      <div className="space-y-3">
+        <h3 className="font-bold">{t('teacherx.assignments')}</h3>
+        {assignments.length === 0 ? (
+          <p className="text-sm text-ink-soft">{t('teacherx.noAssignments')}</p>
+        ) : (
+          <ul className="space-y-2">
+            {assignments.map((a) => {
+              const l = lessons.find((x) => x.id === a.lessonId)
+              return (
+                <li
+                  key={a.id}
+                  className="flex items-center gap-2 rounded-2xl border border-line p-3"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold">{l ? tr(l.title, locale) : a.lessonId}</p>
+                    <div className="mt-1 flex flex-wrap gap-1">
+                      {a.allowedModes.map((m) => (
+                        <Badge key={m}>{t(`lessons.mode_${m}`)}</Badge>
+                      ))}
+                      <Badge tone="info">{t(`settings.hint_${a.hintLevel}`)}</Badge>
+                    </div>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    aria-label={t('teacherx.remove')}
+                    onClick={() =>
+                      void deleteAssignment(a.id)
+                        .then(() => setAssignments((as) => as.filter((x) => x.id !== a.id)))
+                        .catch((e2: unknown) => setErr(t(errorKey(e2))))
+                    }
+                  >
+                    <Trash2 className="size-4" aria-hidden />
+                  </Button>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+        <AssignmentForm
+          // In the Teacher area a class change starts from that class's default hint.
+          key={part === 'all' ? undefined : current.id}
+          classId={current.id}
+          defaultHint={current.defaultHintLevel}
+          onCreated={(a) => setAssignments((as) => [...as, a])}
+        />
+      </div>
+      <GoalPanel classId={current.id} />
+    </Card>
+  )
+
+  if (part === 'classes') return classCard
+  if (part === 'assignments')
+    return (
+      assignmentsCard || (
+        <p className="text-sm text-ink-soft" role="status">
+          {classes.length ? t('teacherArea.pickClass') : t('teacherx.firstClass')}
+        </p>
+      )
+    )
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <Card className="space-y-4">
-        <div className="flex items-center justify-between gap-2">
-          <p className="truncate text-sm text-ink-muted">{email}</p>
-          <Button size="sm" variant="ghost" onClick={() => void signOut()}>
-            <LogOut className="size-4" aria-hidden /> {t('teacherx.signOut')}
-          </Button>
-        </div>
-        {classes.length === 0 && (
-          <p className="text-sm" data-first-class>
-            {t('teacherx.firstClass')}
-          </p>
-        )}
-        {classes.length > 0 && (
-          <select
-            className={input}
-            value={classId ?? ''}
-            onChange={(e) => onClassChange(e.target.value || null)}
-            aria-label={t('teacherx.class')}
-          >
-            {classes.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-                {c.gradeLevel ? ` · ${t('teacherx.grade', { n: c.gradeLevel })}` : ''}
-              </option>
-            ))}
-          </select>
-        )}
-        {current && (
-          <div className="rounded-[18px] border-[2.5px] border-edge bg-sun-300 p-4 text-center text-[#1b1b2f] shadow-drop">
-            <p className="font-mono text-xs font-semibold tracking-[0.08em] uppercase">
-              {t('teacherx.joinCode')}
-            </p>
-            <p className="font-mono text-4xl font-extrabold tracking-[0.3em] sm:text-5xl">
-              {current.joinCode}
-            </p>
-            <p className="mt-1 text-xs">{t('teacherx.joinHint')}</p>
-            <button
-              onClick={() => void toggleJoin()}
-              className="mt-1 min-h-11 px-2 text-sm font-semibold underline"
-            >
-              {current.joinOpen ? t('teacherx.closeJoin') : t('teacherx.openJoin')}
-            </button>
-          </div>
-        )}
-        <form onSubmit={addClass} className="flex gap-2">
-          <input
-            className={input}
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            placeholder={t('teacherx.newClass')}
-            aria-label={t('teacherx.newClass')}
-          />
-          <input
-            className={cn(input, 'w-20')}
-            type="number"
-            min={1}
-            max={12}
-            value={newGrade}
-            onChange={(e) => setNewGrade(e.target.value ? Number(e.target.value) : '')}
-            aria-label={t('settings.grade')}
-          />
-          <Button type="submit" variant="outline" aria-label={t('teacherx.newClass')}>
-            <Plus className="size-4" aria-hidden />
-          </Button>
-        </form>
-        {err && <p className="text-sm text-danger">{err}</p>}
-      </Card>
-
-      {current && (
-        <Card className="space-y-5">
-          <div className="space-y-3">
-            <h3 className="font-bold">{t('teacherx.assignments')}</h3>
-            {assignments.length === 0 ? (
-              <p className="text-sm text-ink-soft">{t('teacherx.noAssignments')}</p>
-            ) : (
-              <ul className="space-y-2">
-                {assignments.map((a) => {
-                  const l = lessons.find((x) => x.id === a.lessonId)
-                  return (
-                    <li
-                      key={a.id}
-                      className="flex items-center gap-2 rounded-2xl border border-line p-3"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate font-semibold">
-                          {l ? tr(l.title, locale) : a.lessonId}
-                        </p>
-                        <div className="mt-1 flex flex-wrap gap-1">
-                          {a.allowedModes.map((m) => (
-                            <Badge key={m}>{t(`lessons.mode_${m}`)}</Badge>
-                          ))}
-                          <Badge tone="info">{t(`settings.hint_${a.hintLevel}`)}</Badge>
-                        </div>
-                      </div>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        aria-label={t('teacherx.remove')}
-                        onClick={() =>
-                          void deleteAssignment(a.id)
-                            .then(() => setAssignments((as) => as.filter((x) => x.id !== a.id)))
-                            .catch((e2: unknown) => setErr(t(errorKey(e2))))
-                        }
-                      >
-                        <Trash2 className="size-4" aria-hidden />
-                      </Button>
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-            <AssignmentForm
-              classId={current.id}
-              onCreated={(a) => setAssignments((as) => [...as, a])}
-            />
-          </div>
-          <GoalPanel classId={current.id} />
-        </Card>
-      )}
+      {classCard}
+      {assignmentsCard}
     </div>
   )
 }
