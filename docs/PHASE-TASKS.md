@@ -715,20 +715,20 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 - [x] **P8-309** The Lab assistant page and Note to self. *Owner:* FE · *Effort:* M *Done:* `LabAssistant.tsx` (what is sent, suggestions from found pages, Note to self in `sinag-labbook-notes`, shown on its page).
 - [x] **P8-310** Lab assistant failure notes. *Owner:* FE · *Effort:* S *Done:* one Lab Book note per reason (`labAssistant.fail.*`), no retry loop.
 - [x] **P8-311** Lab assistant docs and tests. *Owner:* PM · *Effort:* S *Done:* AI-LAB-GUIDE §12, privacy row, FIL-REVIEW row, unit tests and the `journal.e2e.ts` case.
-- [ ] **P8-312** Welcome page routes and settings memory. *Owner:* FE · *Effort:* M · *Plan: [sign-in-and-teacher-area](plans/sign-in-and-teacher-area.md). Behind `VITE_FEATURE_WELCOME`.*
-- [ ] **P8-313** Reuse the account, teacher and join forms. *Owner:* FE · *Effort:* S
-- [ ] **P8-314** Onboarding folded into the welcome page. *Owner:* FE · *Effort:* S
-- [ ] **P8-315** Sign-in errors and password reset. *Owner:* FE · *Effort:* S · *The reset URL needs the owner's Supabase setting.*
-- [ ] **P8-316** Settings Account links to the welcome page. *Owner:* FE · *Effort:* S
-- [ ] **P8-317** Welcome page tests and docs. *Owner:* QA · *Effort:* S
-- [ ] **P8-318** Teacher area shell. *Owner:* FE · *Effort:* M · *Behind `VITE_FEATURE_TEACHER_AREA`.*
-- [ ] **P8-319** Teacher landing (signed out). *Owner:* FE · *Effort:* S
-- [ ] **P8-320** Teacher overview. *Owner:* FE · *Effort:* S
-- [ ] **P8-321** Classes and Assignments pages. *Owner:* FE · *Effort:* S
-- [ ] **P8-322** Results page. *Owner:* FE · *Effort:* S
-- [ ] **P8-323** Class settings (AI, hints): migration and `ai_off`. *Owner:* BE · *Effort:* M · *Needs the owner's `db push` and deploy.*
-- [ ] **P8-324** This phone's sessions page. *Owner:* FE · *Effort:* S
-- [ ] **P8-325** Teacher area tests and docs. *Owner:* QA · *Effort:* S
+- [x] **P8-312** Welcome page routes and settings memory. *Owner:* FE · *Effort:* M · *Plan: [sign-in-and-teacher-area](plans/sign-in-and-teacher-area.md). Behind `VITE_FEATURE_WELCOME`.*
+- [x] **P8-313** Reuse the account, teacher and join forms. *Owner:* FE · *Effort:* S
+- [x] **P8-314** Onboarding folded into the welcome page. *Owner:* FE · *Effort:* S
+- [x] **P8-315** Sign-in errors and password reset. *Owner:* FE · *Effort:* S · *The reset URL needs the owner's Supabase setting.*
+- [x] **P8-316** Settings Account links to the welcome page. *Owner:* FE · *Effort:* S
+- [x] **P8-317** Welcome page tests and docs. *Owner:* QA · *Effort:* S
+- [x] **P8-318** Teacher area shell. *Owner:* FE · *Effort:* M · *Behind `VITE_FEATURE_TEACHER_AREA`.*
+- [x] **P8-319** Teacher landing (signed out). *Owner:* FE · *Effort:* S
+- [x] **P8-320** Teacher overview. *Owner:* FE · *Effort:* S
+- [x] **P8-321** Classes and Assignments pages. *Owner:* FE · *Effort:* S
+- [x] **P8-322** Results page. *Owner:* FE · *Effort:* S
+- [x] **P8-323** Class settings (AI, hints): migration and `ai_off`. *Owner:* BE · *Effort:* M · *Needs the owner's `db push` and deploy.*
+- [x] **P8-324** This phone's sessions page. *Owner:* FE · *Effort:* S
+- [x] **P8-325** Teacher area tests and docs. *Owner:* QA · *Effort:* S
 - [ ] **P8-326** Full gate with every flag off, then on. *Owner:* QA · *Effort:* M
 - [ ] **P8-327** `check:flags` covers the four new flags. *Owner:* QA · *Effort:* S
 - [ ] **P8-328** DEMO.md: demo path unchanged, Hand mode stays off. *Owner:* PM · *Effort:* S

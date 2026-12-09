@@ -1,6 +1,6 @@
 # Plan: one sign-in page, and a Teacher area
 
-**Status:** in progress (9 December 2026) · **Branch:** `main` · **Tasks:** P8-312 to P8-325
+**Status:** built behind both flags, off (10 December 2026) · **Branch:** `main` · **Tasks:** P8-312 to P8-325
 > Related: [student-accounts](student-accounts.md) (learner accounts, P8-100 to P8-112) · [teacher-page-cleanup](teacher-page-cleanup.md) (P8-223 to P8-227) · [DATA-MODEL](../DATA-MODEL.md) · [PRIVACY-AND-SAFETY](../PRIVACY-AND-SAFETY.md) · [ARCHITECTURE](../ARCHITECTURE.md)
 
 **Flags:** `VITE_FEATURE_WELCOME` (Task 10) and `VITE_FEATURE_TEACHER_AREA` (Task 11), both **off by default until after the 12 December demo**. With them off, first run shows today's card (`PrivacyNotice`, by Zneb Delariman), and `/teacher` is today's page (P8-223 to P8-227). Nothing is deleted: the new pages reuse those components.
@@ -86,7 +86,18 @@ Signed out: /teacher                         Signed in: /teacher/overview
 | P8-324 | On this phone |
 | P8-325 | Tests, snapshots `teacher-area-*`, TESTING, ARCHITECTURE, DEMO-SCRIPT |
 
+## What shipped (10 December 2026)
+
+**Welcome page (P8-312 to P8-317).** `pages/WelcomePage.tsx` and `features/welcome/WelcomeGate.tsx`. The choice is remembered in **settings v8** (the plan said v7; v7 was already taken): `welcome: 'done' | 'skipped'`, and a phone that had already accepted the first-run card is migrated to `'done'`, so nobody who has used the app sees the page. `safeNext` only ever goes to a path of this app. The gate waits for the auth check before it decides, so a signed-in user never sees the page flash. The forms are shared: `features/account/LearnerAuthForm.tsx` (AccountPanel uses it too), `JoinForm` (out of JoinPage) and `AuthCard` (exported from TeacherClassroom); `WelcomeIntro` comes from Zneb Delariman's `PrivacyNotice`. **Forgot password** and the plainer error lines exist only with the flag on, so with it off Settings → Account is unchanged. `learner.ts` adds `requestPasswordReset` and `setNewPassword`.
+
+**Teacher area (P8-318 to P8-325).** `pages/teacher/TeacherArea.tsx` (shell, `areaView`, nav) and `pages/teacher/teacherPages.tsx` (landing, demo, overview, classes, assignments, results, builder and print link pages, class settings, on this phone). The landing has six use cards. `TeacherClassroom` gained a `part` prop so Classes and Assignments each show their own card; `part="all"` (the default) is today's page. `TeacherPage.tsx` exports its dashboard pieces; it is otherwise unchanged.
+
+**Class settings.** `classes.ai_enabled` and `classes.default_hint_level` (migration `20261216000000_class_settings.sql`, pgTAP `class_settings.test.sql`); `setClassSettings` in `features/classroom/api.ts`; `ai-teacher` answers `403 ai_off` for a group in a class with the AI off. **Supervision stays a setting on each phone**: the class settings page has the AI switch and the default hint level only.
+
+**Tests.** `WelcomePage.test.tsx` (9), `TeacherArea.test.tsx` (9); `e2e/welcome.e2e.ts` and `e2e/teacher-area.e2e.ts` on a new **4176** build (fake Supabase, both flags on, `dist-accounts`), sharing `e2e/fakeAccounts.ts`; visual `teacher-area-{landing,overview,classes,assignments,results,settings}-{phone,desktop}` on a new **5186** dev server (`-win32` only). The 4174 build and the `teacher-A/B-*` snapshots are unchanged.
+
 ## Needs you
 
-- Supabase: `supabase db push` (the class settings migration), `supabase functions deploy ai-teacher`, and the password-reset URL.
+- Supabase: `supabase db push` (the class settings migration, after `20261215000000_ai_usage_labbook.sql`), `supabase functions deploy ai-teacher`, and `https://<your site>/welcome?reset=1` under Authentication → URL Configuration → Redirect URLs.
+- Deploy order: the migration first, then the function (the function reads `ai_enabled`; on an older database its query fails and it carries on as if the AI were on).
 - After the demo: whether to turn the two flags on (then the old `teacher-A/B-*` snapshots are replaced).
