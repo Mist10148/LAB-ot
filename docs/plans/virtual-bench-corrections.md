@@ -54,10 +54,35 @@ Interaction logic is tested without rendering (`features/bench/interaction.ts`).
 | P8-241 | Irregular spill blotch (seeded; static, so reduced motion shows the same) | done |
 | P8-242 | Drag a cup to pour | done as carry-and-drop (not a tilt): the cup is carried as a tag and released over the target, running the tap pour; 3D drawn drag not seen |
 | P8-243 | Decant through the cloth, drawn | partly done: one funnel and a sand patch; the stream through the cloth is still the normal stream |
-| P8-244 | Missing-animation audit | open |
+| P8-244 | Missing-animation audit | done: see the audit below; 3D vapour added, two gaps left open |
 | P8-245 | Real-time messages (spill, tipped cup, too much) | done |
 | P8-246 | Amount bands (the bench check's min and max; the message reads them) | done |
 | P8-247 | Mistakes block the step; wipe, stand up, restart | done |
 | P8-248 | Shake and error sound | done |
-| P8-249 | Finish the audit (P8-237) | open |
-| P8-250 | Docs | open |
+| P8-249 | Finish the audit (P8-237) | partly done: see the audit below; the device and visual checks are not done |
+| P8-250 | Docs | done for what was built (BENCH-ART, LESSON-SPEC, BUGFIX-LOG B-199 to B-216, FIL-REVIEW, this plan) |
+| P8-251 to P8-258 | The second list from the user's phone and laptop test (reach, messages on the bench, restart icon, click to wipe, amount bands, tap sound, stir, drag and sun, other lessons) | all built except where marked in PHASE-TASKS |
+
+## Animation audit (P8-244)
+
+| Action | 2D | 3D | Reduced motion |
+|---|---|---|---|
+| Pour from a bottle (drag, tap, button) | yes | yes | no flow, final state |
+| Spoon of sand or salt | falling grains | falling grains | as above |
+| Drops | yes | yes | as above |
+| Cup to cup (decant, filtrate) | yes (tap or carry) | yes | as above |
+| Balloon on the bottle, then filling | yes | yes | as above |
+| Reaction colour change, bubbles, fizz, settling sand | yes | yes | stills |
+| Evaporation under the sun | wisps | wisps (new, P8-244) | still wisps |
+| Stirring | spoon sweeps | spoon circles (new, P8-256) | still spoon |
+| Spill on the tray | blotch | blotch | static |
+| A stream passing through the cloth | **no**: the normal stream, the cloth is drawn but not animated | **no** | n/a |
+| Salt crystals appearing as the water goes | **no**: the dish changes state without a drawn change | **no** | n/a |
+
+The other lessons use only the actions above. Not done: the last two rows.
+
+## Audit (P8-237, P8-249): what was and was not checked
+
+Checked by tests or in a headless browser: the unit tests for the bench, lessons, paper and pages (one run of each batch, with load-timeout reruns noted in the log); `bench-coach.e2e.ts` (2D) and `bench-carry.e2e.ts` (2D); a headless 3D drop. The coach text was made dark on its pale box after the user's screenshot showed it unreadable in dark mode.
+
+Not checked: a real phone at 360 px and in landscape, Filipino on the bench in a browser, dark mode and Improvised mode visually on every changed screen, reduced motion in a real browser, the 3D drawn drag, the stir spoon and vapour in 3D, the full e2e suite, and the CI visual snapshots (they will need the update workflow). Filipino strings added in this work are machine-drafted (FIL-REVIEW).

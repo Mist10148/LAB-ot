@@ -645,15 +645,15 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 - [x] **P8-239** Mouth-over-cup aim: tilt pours at once, no hold-still. *Owner:* FE · *Effort:* S · *Acceptance:* interaction tests; coaching line updated; other tilt paths unchanged.
 - [x] **P8-240** Put the bottle down: Escape, a button, a tap on empty bench; tap another bottle to switch. *Owner:* FE · *Effort:* S · *Acceptance:* each exit pours nothing; keyboard and touch.
 - [x] **P8-241** Spills leave an irregular blotch sized by the amount. *Owner:* FE · *Effort:* M · *Acceptance:* seeded shape; reduced motion shows the final blotch.
-- [ ] **P8-242** Drag a cup to pour it. *Owner:* FE · *Effort:* M · *Acceptance:* same mouth rule and engine action as the buttons.
+- [x] **P8-242** Drag a cup to pour it. *Owner:* FE · *Effort:* M · *Acceptance:* same mouth rule and engine action as the buttons.
 - [ ] **P8-243** Decant through the cloth, drawn properly. *Owner:* FE · *Effort:* M · *Acceptance:* sand stays on the cloth and in Cup A, none in Cup B; drawn amounts match the engine.
-- [ ] **P8-244** Audit every lesson step for a missing animation. *Owner:* FE · *Effort:* S · *Acceptance:* gaps listed in the plan; cheap ones fixed.
+- [x] **P8-244** Audit every lesson step for a missing animation. *Owner:* FE · *Effort:* S · *Acceptance:* gaps listed in the plan; cheap ones fixed.
 - [x] **P8-245** Real-time bench messages in English and Filipino. *Owner:* FE · *Effort:* M · *Acceptance:* one sentence after each action; clears when fixed; polite live region.
 - [x] **P8-246** Amount bands for "half a cup" in the lesson content. *Owner:* FE · *Effort:* S · *Acceptance:* below, inside and above the band tested; message and check agree.
 - [x] **P8-247** Mistakes block the step; wipe, stand up, start this step again. *Owner:* FE · *Effort:* M · *Acceptance:* Next stays shut until the bench is right; no continue-with-warning path.
 - [x] **P8-248** Screen shake and error sound on a wrong action. *Owner:* FE · *Effort:* S · *Acceptance:* off with reduced motion and sounds off; never the only signal.
 - [ ] **P8-249** Finish P8-237 and the audit table. *Owner:* FE · *Effort:* M · *Acceptance:* table filled; safe fixes shipped.
-- [ ] **P8-250** Docs: BENCH-ART, ARCHITECTURE, plans marked complete. *Owner:* FE · *Effort:* S · *Acceptance:* no doc line contradicts the new behaviour.
+- [x] **P8-250** Docs: BENCH-ART, ARCHITECTURE, plans marked complete. *Owner:* FE · *Effort:* S · *Acceptance:* no doc line contradicts the new behaviour.
 - [x] **P8-251** Wider pour reach: the mouth only has to be near the cup (28 mm beyond the rim). *Owner:* FE · *Effort:* S · *Acceptance:* interaction tests; hint text says only the mouth needs to be there.
 - [x] **P8-252** Bench messages in the bench area: a floating phrase that fades, and an accurate status line. *Owner:* FE · *Effort:* M · *Acceptance:* a wrong action shows a phrase over the bench that goes after a few seconds; the status line shows amounts and never a stale refusal.
 - [x] **P8-253** Restart-step icon on the bench (upper left, tooltip) and click-to-wipe on the spills. *Owner:* FE · *Effort:* S · *Acceptance:* reachable without scrolling; keyboard and touch.
@@ -661,7 +661,7 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 - [x] **P8-255** Scripted (tap/button) pours use the same sound as dragging. *Owner:* FE · *Effort:* S · *Acceptance:* a spoon from a tap plays the grain sound.
 - [x] **P8-256** Stir the mixture: a button, an animation, and a check that needs it. *Owner:* FE · *Effort:* L · *Acceptance:* grey until the mixture is right; Check my step needs it; works in 2D and 3D; reduced motion shows a still.
 - [x] **P8-257** Decant and evaporate by dragging the cup, and the sun inside the bench. (The sun is now an icon in the bench's upper right with its name on hover; the drag is still open.) *Owner:* FE · *Effort:* L · *Acceptance:* the usual drag works for these steps; the sun sits in the bench's upper right with a name on hover.
-- [ ] **P8-258** Sweep the other lessons for the same problems. *Owner:* FE · *Effort:* M · *Acceptance:* same-equipment fixes applied across lessons; findings in the audit table.
+- [x] **P8-258** Sweep the other lessons for the same problems. *Owner:* FE · *Effort:* M · *Acceptance:* same-equipment fixes applied across lessons; findings in the audit table.
 
 **Exit criteria**
 
