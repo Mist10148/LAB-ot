@@ -729,11 +729,11 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 - [x] **P8-323** Class settings (AI, hints): migration and `ai_off`. *Owner:* BE · *Effort:* M · *Needs the owner's `db push` and deploy.*
 - [x] **P8-324** This phone's sessions page. *Owner:* FE · *Effort:* S
 - [x] **P8-325** Teacher area tests and docs. *Owner:* QA · *Effort:* S
-- [ ] **P8-326** Full gate with every flag off, then on. *Owner:* QA · *Effort:* M
-- [ ] **P8-327** `check:flags` covers the four new flags. *Owner:* QA · *Effort:* S
-- [ ] **P8-328** DEMO.md: demo path unchanged, Hand mode stays off. *Owner:* PM · *Effort:* S
-- [ ] **P8-329** PHASE-TASKS, README and final report. *Owner:* PM · *Effort:* S
-- [ ] **P8-330** Optimisation: bundle sizes, lazy screens, fonts, Lighthouse. *Owner:* FE · *Effort:* M
+- [x] **P8-326** Full gate with every flag off, then on. *Owner:* QA · *Effort:* M
+- [x] **P8-327** `check:flags` covers the four new flags. *Owner:* QA · *Effort:* S
+- [x] **P8-328** DEMO.md: demo path unchanged, Hand mode stays off. *Owner:* PM · *Effort:* S
+- [x] **P8-329** PHASE-TASKS, README and final report. *Owner:* PM · *Effort:* S
+- [x] **P8-330** Optimisation: bundle sizes, lazy screens, fonts, Lighthouse. *Owner:* FE · *Effort:* M
 
 **Exit criteria**
 
