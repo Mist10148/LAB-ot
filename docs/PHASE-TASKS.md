@@ -672,7 +672,7 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 - [x] **P8-266** Root causes for the three P8-204 bench failures; fix them or write them up for their owner. *Owner:* FE · *Effort:* S · *All three were out-of-date tests, not the hands-on pour: the mode switch overfilled cups after B-204 (B-225), the B-190 probe counted the new blue chosen-cup ring (B-227), and the flick test predated P8-197's "a carry knocks nothing" (B-228). Francis's code is unchanged.*
 - [x] **P8-267** Finish P8-237 and P8-249: audit every lesson in Virtual and Improvised. *Owner:* FE · *Effort:* M · *`benchChecks.all.test.ts` plus the e2e re-runs; no lesson content was wrong. Improvised with a real camera is open.*
 - [x] **P8-268** P8-243: decanting through the cloth drawn properly in 2D and 3D. *Owner:* FE · *Effort:* M · *The stream stops on the cloth and drips through (`cloth.ts`); 2D seen, the 3D drip not seen by eye.*
-- [ ] **P8-269** Doc cleanup: stale P8-257 text, plans' open rows. *Owner:* PM · *Effort:* S · *P8-257 text fixed.*
+- [x] **P8-269** Doc cleanup: stale P8-257 text, plans' open rows. *Owner:* PM · *Effort:* S · *P8-257 text fixed; the audit, decant and P8-204 rows updated.*
 - [x] **P8-270** Reproduce the AI Lab Guide failure and find the cause. *Owner:* FE · *Effort:* S · *The `ai-teacher` function is not deployed (B-222).*
 - [x] **P8-271** AI client: a reason and a message for each failure. *Owner:* FE · *Effort:* S
 - [x] **P8-272** AI panel: first text gets 45 s, Retry only for passing failures and only when tapped. *Owner:* FE · *Effort:* S
