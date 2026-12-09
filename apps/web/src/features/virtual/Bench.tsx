@@ -185,6 +185,7 @@ export function Bench(props: BenchHostProps) {
         )}
         {!props.shared && (
           <>
+            <CarryLayer sources={props.sources} vessels={props.vessels} pour={pour} />
             {props.overlay}
             <SunButton sources={props.sources} vessels={props.vessels} pour={pour} />
           </>

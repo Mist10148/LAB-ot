@@ -89,7 +89,9 @@ export function CarryLayer({
   latest.current = { sources, vessels, pour, t }
   useEffect(() => {
     let stop: (() => void) | null = null
-    const begin: Begin = (sourceId, start, onEnd) => {
+    const begin: Begin = (sourceId, event, onEnd) => {
+      // Copy the numbers: the caller's event object is not ours to keep.
+      const start = { clientX: event.clientX, clientY: event.clientY, pointerId: event.pointerId }
       const { sources: srcs, pour: p } = latest.current
       const src = srcs.find((s) => s.id === sourceId)
       if (!src || !p.canPour || stop) return
