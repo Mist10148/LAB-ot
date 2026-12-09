@@ -141,6 +141,17 @@ Measured with `npm run build` before and after the performance commits of this r
 
 **Lighthouse 13 (6 December 2026, after the physics work).** Same setup (mobile, simulated slow 4G and 4× CPU, local `vite preview`). Home page: performance **64–70**, accessibility **100**, best practices **100**, SEO **92**, LCP 0.9–1.7 s, CLS 0.02. Total blocking time reads 1.9–5.9 s, almost all of it one "unattributable" task. The commit before today (`14d94ed`), measured the same way, gives the same: performance 67–69, TBT 4.4–4.9 s. So it is how Lighthouse 13 counts this headless setup, not a regression; the physics code adds nothing to the home page (engines are lazy chunks out of the precache). Deferring the start-up capability checks to idle made no difference and was not kept.
 
+**Revision 6 (10 December 2026, P8-330, after the camera, Lab Book journal and assistant, welcome page and Teacher area work).** The default build (every after-the-demo flag off, no class server), measured from `dist/index.html` and gzip level 6:
+
+| What | Size |
+|---|---|
+| First load: 14 scripts and 1 stylesheet | 1,058 kB raw, **317 kB gzip** (react 96, content 64, entry 50, dexie 31, settings with the English strings 26, i18n 18, CSS 19, the rest under 10) |
+| New code in the first load | **≈ 2.6 kB gzip**, all of it English strings (`teacherArea` 0.9, `labAssistant` 0.8, `journal` 0.5, `welcome` 0.4); no new script (`npm run check:flags`, P8-327) |
+| Lab Book journal and assistant (lazy, flag off) | one chunk, 21 kB raw, 7.2 kB gzip, fetched only when the flag is on and `/labbook` opens |
+| Welcome page / Teacher area (flag on only; not built by default) | `WelcomePage` 1.7 kB gzip, `LearnerAuthForm` 3.6 kB, `TeacherArea` 4.1 kB; the area reuses `TeacherPage` (122 kB gzip, mostly charts) |
+
+Left as they are: the English strings stay in the start-up chunk (offline first start needs them; splitting them by page is a larger change than the 2.6 kB is worth before the demo), and the handwriting font (Kalam) waits for the owner's OK to download. Lighthouse was not re-run (not installed on this machine); the 6 December figures above stand.
+
 A Lighthouse run on a real phone over the school network is still left (P8-07).
 
 ## 2. Device test matrix
