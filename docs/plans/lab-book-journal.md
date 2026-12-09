@@ -1,6 +1,6 @@
 # Plan: the Lab Book as a lab journal, with a lab assistant
 
-**Status:** Task 8 built behind `VITE_FEATURE_LAB_JOURNAL` (off) on 9 December 2026; Task 9 not started · **Branch:** `main` · **Tasks:** P8-301 to P8-311
+**Status:** Tasks 8 and 9 built behind `VITE_FEATURE_LAB_JOURNAL` (off), 9 and 10 December 2026; the assistant needs the owner's deploy · **Branch:** `main` · **Tasks:** P8-301 to P8-311
 > Related: [ASSESSMENT §7.9](../ASSESSMENT.md) (the Lab Book, P8-187 to P8-192) · [AI-LAB-GUIDE](../AI-LAB-GUIDE.md) · [PRIVACY-AND-SAFETY](../PRIVACY-AND-SAFETY.md)
 
 **Flag:** `VITE_FEATURE_LAB_JOURNAL`, **off by default until after the 12 December demo** (the demo script shows today's Lab Book page). With it off, `/labbook` is today's `LabBookPage` (P8-189, with CzarinaManingo's Back button and Zneb Delariman's drawings) unchanged. The nav entry and the summary link (P8-305) are not flagged: they open whichever Lab Book is on.
@@ -74,7 +74,7 @@ Needs the AI Lab Guide working ([B-222](../BUGFIX-LOG.md)).
 | P8-301 | Done in `features/labbook/journal/`, except the Kalam font file: it needs a download, which waits for the owner's OK. Until then, headings use a handwriting font the device already has (`--font-hand` in `index.css`: Segoe Print, Bradley Hand, Chalkboard SE, then any cursive) |
 | P8-302 to P8-305 | Done; the old `LabBookPage` renders when the flag is off |
 | P8-306 | Done: unit tests, `journal.e2e.ts` (flag build, 4175; it found B-231), `labbook.visual.ts` on the flag dev server (:5185) with the 8 Windows snapshots. Linux snapshots wait on Actions billing. |
-| P8-307 to P8-311 | Not started |
+| P8-307 to P8-311 | Built: context, `kind: "labbook"` with its migration and 10 eval cases, the assistant sheet, notes, failure notes, docs and tests ([AI-LAB-GUIDE §12](../AI-LAB-GUIDE.md#12-lab-book-assistant)). Not run against a real model: needs `supabase db push` and `functions deploy ai-teacher` |
 
 ## Still open
 

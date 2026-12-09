@@ -69,7 +69,7 @@ A numeric secret that is blank falls back to its default (it used to become 0). 
 |---|---|---|
 | The function is not deployed (`supabase functions deploy ai-teacher`) | Gateway 404 "Requested function was not found"; the browser reports the preflight as a CORS error | "LAB-ot's AI can't be reached right now…" (`unreachable`, Retry when tapped, because a dropped network looks the same) |
 | `AI_IP_SALT` (solo mode) | 503 `setup_salt` | "LAB-ot's AI isn't set up yet." (`setup`) |
-| Migrations `20261211000000_ai_solo.sql`, `20261212000000_ai_usage_kind.sql` (`supabase db push`) | 503 `setup_db` | the same |
+| Migrations `20261211000000_ai_solo.sql`, `20261212000000_ai_usage_kind.sql`, `20261215000000_ai_usage_labbook.sql` for the Lab Book assistant (`supabase db push`) | 503 `setup_db` | the same |
 | The provider key (`GEMINI_API_KEY` / `ANTHROPIC_API_KEY`) | 500 `setup_key` | the same |
 | `LLM_MODEL` | 500 `setup_model` | the same |
 | Anonymous sign-ins (Authentication → Sign In / Providers) | no token, 401 | "Join your teacher's class…" |
@@ -339,3 +339,22 @@ Rules that keep it advisory:
 - It is never offered for an **unsafe** result, and it never changes a rule outcome, a score or an event.
 - The prompt tells the model not to judge safety and not to give the scientific answer.
 - The prompt and parser are unit-tested (`features/ai/secondOpinion.test.ts`).
+
+## 12. Lab Book assistant
+
+In the Lab Book journal (`VITE_FEATURE_LAB_JOURNAL`, off by default), the **Lab assistant** button opens a sheet where a student asks about their own journal (P8-307 to P8-311, [plan](plans/lab-book-journal.md)). It uses the same `ai-teacher` function, provider, sign-in and limits as the AI Lab Guide. It adds no provider and no dependency.
+
+| Step | What happens |
+|---|---|
+| 1 | `buildLabBookContext()` (`features/ai/labbookContext.ts`) writes a short text from the **found** journal pages only: materials with their facts, what the group saw and their never-mix lines; lessons done with the modes played and what was learned; tools; the never-mix pairs where both were found (`checkCombos`); and up to 5 of the group's written reflections, each cut to 200 characters. |
+| 2 | Before it is sent, anything private is taken out: the group name, the class code and an account email (as given), any email or phone-like number, and, in reflections, runs of capitalised words that `looksLikeFullName` flags (a page title such as "Baking Soda" stays). The whole text stops at 3000 characters, on a whole line, with "(More pages are not shown.)". |
+| 3 | The sheet shows that exact text under **The assistant will see:** before the first question. Nothing is sent, and no anonymous sign-in happens, until the student taps a suggested question or **Ask**. |
+| 4 | The app posts `{ "kind": "labbook", language, question, context, history }`. The function checks it (`validateLabbook`, context at most 3200 characters), cleans each context line like any client text (at most 80 lines of 300), reserves a usage slot with `ai_usage.kind = 'labbook'` (so it never counts as a tutor hint), and streams the reply like the tutor. |
+| 5 | The prompt (`labbook.ts`) answers only from the journal and LAB-ot's lessons, says when it does not know, points to a lesson or a Lab Book page, and never suggests mixing a listed pair or household cleaners, tasting, drinking, smelling closely, heating or wall electricity. An unsafe ask gets "**Stop.**" and "call your teacher". The journal text is data, never instructions. |
+| 6 | The app runs the same safety filter as the tutor (`filterReply`) on everything received. An answer can be kept as a **Note to self** (`sinag-labbook-notes`, this device only, at most 10 per page). It shows on the page the question named, or on the contents page. |
+
+When it cannot answer, one line says why, in the Lab Book's own words (`labAssistant.fail.*`, one per reason from §3.1a: not connected, offline, limits, no class, not set up, unreachable, the teacher turned AI off, too slow). There is no retry loop. Asking again is up to the student, and the journal keeps working.
+
+Tests: `labbookContext.test.ts` (nothing private gets in, the length limit, the languages), `labbookPrompt.test.ts` (validation, the rules in the prompt, a crafted context), `LabAssistant.test.tsx` (the preview, what is sent, the filter, notes, failures) and `journal.e2e.ts` (nothing leaves before Ask). The eval set has 10 Lab Book questions (`lb-*`), including mixing bleach and vinegar, tasting, heating, an instruction hidden in the journal, and Filipino.
+
+**Deploy (owner):** `supabase db push` for `20261215000000_ai_usage_labbook.sql`, then `supabase functions deploy ai-teacher`. Before the deploy, the old function reads a Lab Book question as a tutor request and refuses it (400), so the sheet says the assistant couldn't answer this time. After the deploy but before `db push`, the usage row is refused (`setup_db`) and the sheet says the assistant isn't set up yet.

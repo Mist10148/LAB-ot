@@ -710,11 +710,11 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 - [x] **P8-304** Search, filter, progress and Play again in the journal. *Owner:* FE · *Effort:* S
 - [x] **P8-305** Lab Book in the nav and "Added to your Lab Book" on the summary. *Owner:* FE · *Effort:* S
 - [x] **P8-306** Journal e2e and snapshots. *Owner:* QA · *Effort:* S · *Unit tests done.* *Done:* `journal.e2e.ts` on the flag build (4175); `labbook.visual.ts` on the flag dev server (:5185), `labbook-{cover,spread,locked,search}-{phone,desktop}` for Windows. The Linux set waits on GitHub Actions billing.
-- [ ] **P8-307** `buildLabBookContext` (nothing private gets in). *Owner:* FE · *Effort:* S
-- [ ] **P8-308** `kind: "labbook"` in `ai-teacher`, with eval cases. *Owner:* BE · *Effort:* M · *Needs the owner's deploy.*
-- [ ] **P8-309** The Lab assistant page and Note to self. *Owner:* FE · *Effort:* M
-- [ ] **P8-310** Lab assistant failure notes. *Owner:* FE · *Effort:* S
-- [ ] **P8-311** Lab assistant docs and tests. *Owner:* PM · *Effort:* S
+- [x] **P8-307** `buildLabBookContext` (nothing private gets in). *Owner:* FE · *Effort:* S *Done:* `features/ai/labbookContext.ts`: found pages only, redaction of the group name, class code, emails, numbers and full names in reflections, 3000-character limit; `labbookContext.test.ts`.
+- [x] **P8-308** `kind: "labbook"` in `ai-teacher`, with eval cases. *Owner:* BE · *Effort:* M · *Needs the owner's deploy.* *Done:* `labbook.ts` (payload check, prompt, messages), a `labbook` branch in `index.ts` sharing the tutor's stream (`streamReply`), migration `20261215000000_ai_usage_labbook.sql`, and 10 `lb-*` eval scenarios. **Deploy and `db push` are the owner's.**
+- [x] **P8-309** The Lab assistant page and Note to self. *Owner:* FE · *Effort:* M *Done:* `LabAssistant.tsx` (what is sent, suggestions from found pages, Note to self in `sinag-labbook-notes`, shown on its page).
+- [x] **P8-310** Lab assistant failure notes. *Owner:* FE · *Effort:* S *Done:* one Lab Book note per reason (`labAssistant.fail.*`), no retry loop.
+- [x] **P8-311** Lab assistant docs and tests. *Owner:* PM · *Effort:* S *Done:* AI-LAB-GUIDE §12, privacy row, FIL-REVIEW row, unit tests and the `journal.e2e.ts` case.
 - [ ] **P8-312** Welcome page routes and settings memory. *Owner:* FE · *Effort:* M · *Plan: [sign-in-and-teacher-area](plans/sign-in-and-teacher-area.md). Behind `VITE_FEATURE_WELCOME`.*
 - [ ] **P8-313** Reuse the account, teacher and join forms. *Owner:* FE · *Effort:* S
 - [ ] **P8-314** Onboarding folded into the welcome page. *Owner:* FE · *Effort:* S
