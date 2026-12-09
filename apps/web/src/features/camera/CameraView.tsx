@@ -1,4 +1,4 @@
-import type { ReactNode, RefObject } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { materialsFile, tr } from '@/content'
 import { MaterialIcon } from '@/components/MaterialIcon'
@@ -9,6 +9,7 @@ import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 import type { CameraStatus } from './useCamera'
 import { CameraStatusCard } from './CameraStatusCard'
+import { coverBox, coverTransform, type Size } from './cover'
 import type { QualityHint } from '@/features/detection/scanQuality'
 
 const FORBIDDEN = new Set(materialsFile.forbidden.map((f) => f.detectClass))
@@ -29,7 +30,11 @@ export function CameraView({
   confirmedLabels,
   sizes,
   hint,
+  cover = false,
 }: {
+  /** Fill the box and crop the picture (`object-fit: cover`), as in the full-screen stage
+   *  (P8-286). Boxes then go through `coverBox`. */
+  cover?: boolean
   /** A scan quality hint ("Hold still", P8-130), or null. */
   hint?: QualityHint | null
   videoRef: RefObject<HTMLVideoElement | null>
@@ -50,12 +55,27 @@ export function CameraView({
   const locale = useSettings((s) => s.locale)
   const fw = frameSize?.width || 1
   const fh = frameSize?.height || 1
+  const box = useRef<HTMLDivElement>(null)
+  const view = useViewSize(box, cover)
+  // Where a detection box goes: percent of the frame for the uncropped video, pixels
+  // through the cover crop otherwise (null: cropped out of view).
+  const place = (d: { x1: number; y1: number; x2: number; y2: number }) => {
+    if (!cover) {
+      return {
+        left: `${(d.x1 / fw) * 100}%`,
+        top: `${(d.y1 / fh) * 100}%`,
+        width: `${((d.x2 - d.x1) / fw) * 100}%`,
+        height: `${((d.y2 - d.y1) / fh) * 100}%`,
+      }
+    }
+    return view ? coverBox(d, { width: fw, height: fh }, view) : null
+  }
 
   return (
-    <div className={cn('relative overflow-hidden rounded-2xl bg-slate-900', className)}>
+    <div ref={box} className={cn('relative overflow-hidden rounded-2xl bg-slate-900', className)}>
       <video
         ref={videoRef}
-        className="block w-full"
+        className={cover ? 'absolute inset-0 h-full w-full object-cover' : 'block w-full'}
         playsInline
         muted
         aria-label={t('player.camera')}
@@ -88,8 +108,10 @@ export function CameraView({
                 ? !tracked.confirmed || !!tracked.ask
                 : !!confirmedLabels && !confirmedLabels.has(d.label))
             const size = tracked ? sizes?.get(tracked.id) : undefined
+            const at = place(d)
+            if (!at) return null
             // A box at the top edge keeps its label inside it, where it can be read (P8-160).
-            const atTop = d.y1 / fh < 0.1
+            const atTop = typeof at.top === 'number' ? at.top < 28 : d.y1 / fh < 0.1
             return (
               <div
                 key={tracked ? `t${tracked.id}` : i}
@@ -100,12 +122,7 @@ export function CameraView({
                   // Only the border fades: the label of a guess stays readable (D9).
                   guess && 'border-dashed border-sun-300/60',
                 )}
-                style={{
-                  left: `${(d.x1 / fw) * 100}%`,
-                  top: `${(d.y1 / fh) * 100}%`,
-                  width: `${((d.x2 - d.x1) / fw) * 100}%`,
-                  height: `${((d.y2 - d.y1) / fh) * 100}%`,
-                }}
+                style={at}
               >
                 <span
                   className={cn(
@@ -131,7 +148,14 @@ export function CameraView({
               </div>
             )
           })}
-          {overlay}
+          {cover && overlay && view ? (
+            // Overlays are laid out on the whole frame: give them the frame's cropped rect.
+            <div className="absolute" style={frameRect({ width: fw, height: fh }, view)}>
+              {overlay}
+            </div>
+          ) : (
+            overlay
+          )}
           {hint && (
             <p
               role="status"
@@ -150,4 +174,25 @@ export function CameraView({
       )}
     </div>
   )
+}
+
+/** The box's size in pixels while `on`, kept current as it resizes. */
+function useViewSize(ref: RefObject<HTMLElement | null>, on: boolean): Size | null {
+  const [size, setSize] = useState<Size | null>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!on || !el) return
+    const measure = () => setSize({ width: el.clientWidth, height: el.clientHeight })
+    measure()
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
+    ro?.observe(el)
+    return () => ro?.disconnect()
+  }, [ref, on])
+  return on ? size : null
+}
+
+/** The whole frame's rect in view pixels under cover (it spills past the view's edges). */
+function frameRect(frame: Size, view: Size) {
+  const { scale, dx, dy } = coverTransform(frame, view)
+  return { left: dx, top: dy, width: frame.width * scale, height: frame.height * scale }
 }
