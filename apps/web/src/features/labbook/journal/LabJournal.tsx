@@ -86,9 +86,12 @@ export function LabJournal() {
   }
   const turn = (by: 1 | -1) => go(start + by * perView)
   const firstOf = (s: Section) => 2 + entries.findIndex((p) => p.section === s)
-  const current: Section | null = shown.find((l) => l.kind === 'entry')
-    ? (shown.find((l) => l.kind === 'entry') as { page: JournalPage }).page.section
-    : null
+  // The ribbon follows the page jumped to: on a spread, a section's first page can be the
+  // right-hand one, with the section before it still on the left (B-231).
+  const aimed = leaves[Math.min(at, leaves.length - 1)]
+  const firstEntry = shown.find((l) => l.kind === 'entry') as { page: JournalPage } | undefined
+  const current: Section | null =
+    aimed?.kind === 'entry' ? aimed.page.section : (firstEntry?.page.section ?? null)
 
   // Arrow keys and Page Up/Down turn pages, unless typing in the search box.
   const book$ = useRef<HTMLDivElement>(null)
