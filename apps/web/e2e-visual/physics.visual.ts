@@ -1,6 +1,6 @@
-// Realistic physics in the browser (P8-53, P8-55, P8-60): a flick across the cups knocks
-// them over in both benches, every tip reaches the rules engine (the summary and "Stand it
-// up" buttons), and Stand it up sets a cup back. Runs on the visual suite's dev server,
+// Realistic physics in the browser (P8-53, P8-55, P8-60): each bench loads its engine, and
+// a flick across the cups with a carried source knocks none over (P8-197). Runs on the
+// visual suite's dev server,
 // where VITE_FEATURE_PHYSICS is on. The 2D bench never loads Rapier or three.js.
 import { expect, test, type Page } from '@playwright/test'
 
@@ -90,38 +90,29 @@ async function flick(page: Page, view: '2d' | '3d') {
 }
 
 for (const view of ['2d', '3d'] as const)
-  test(`Realistic physics in ${view}: a flick knocks cups over, Stand it up sets one back`, async ({
+  test(`Realistic physics in ${view}: the engine loads, and a flick knocks no cup over`, async ({
     page,
   }) => {
+    // A carried source has no body, so carrying never knocks a cup (P8-197, BENCH-ART §9).
+    // This test used to expect the flick to tip cups; Stand it up is covered by the unit
+    // tests (Bench2D.test.tsx, BenchCoach.test.tsx) (B-228).
     test.setTimeout(120_000)
     await open(page, view, 'realistic')
     await flick(page, view)
-    const stand = page.getByRole('button', { name: /^Stand Cup [A-E] up$/ })
-    await expect(stand.first()).toBeVisible({ timeout: 10_000 })
-    // Cups may still be falling: count once the number of tipped cups stops changing
-    // (B-159), or a late fall looks like "Stand it up" did nothing.
-    let count = -1
-    await expect
-      .poll(
-        async () => {
-          const now = await stand.count()
-          const settled = now === count
-          count = now
-          return settled
-        },
-        { intervals: [750], timeout: 20_000 },
-      )
-      .toBe(true)
-    await expect(page.getByText(/Cup [A-E]: tipped over/)).toBeVisible()
-    await stand.first().click()
-    await expect(stand).toHaveCount(count - 1)
+    await page.waitForTimeout(1500)
+    await expect(page.getByRole('button', { name: /^Stand Cup [A-E] up$/ })).toHaveCount(0)
+    await expect(page.getByText(/Cup [A-E]: tipped over/)).toHaveCount(0)
     const loaded = await page.evaluate(() =>
       performance
         .getEntriesByType('resource')
         .map((r) => r.name)
         .filter((n) => /rapier|planck|three/.test(n)),
     )
-    if (view === '2d') expect(loaded.filter((n) => /rapier|three/.test(n))).toEqual([])
+    // Libraries only: the dev server also serves our own modules one by one, and a plain
+    // one like src/features/virtual/three/pourTiming.ts (timing numbers, no three.js) is
+    // shared with the 2D bench.
+    const libs = loaded.filter((n) => !n.includes('/src/'))
+    if (view === '2d') expect(libs.filter((n) => /rapier|three/.test(n))).toEqual([])
     else expect(loaded.some((n) => /rapier/.test(n))).toBe(true)
   })
 
