@@ -52,8 +52,11 @@ export function LearnerAuthForm({
   onDone,
 }: {
   initialMode?: 'up' | 'in'
-  /** After a sign-in or a finished sign-up (not while waiting for the email). */
-  onDone?: () => void
+  /**
+   * After a sign-in or a finished sign-up (not while waiting for the email). A sign-in
+   * passes its "Welcome back" line, so a parent that swaps this form out can keep showing it.
+   */
+  onDone?: (message?: string) => void
 }) {
   const { t } = useTranslation()
   const role = useAuth((a) => a.role)
@@ -181,8 +184,9 @@ export function LearnerAuthForm({
           void run(async () => {
             const r = await learnerSignIn(form.email, form.password)
             if (r.ok) {
-              setDone(t('account.restored', { count: r.restored ?? 0 }))
-              onDone?.()
+              const message = t('account.restored', { count: r.restored ?? 0 })
+              setDone(message)
+              onDone?.(message)
             }
             return r
           })

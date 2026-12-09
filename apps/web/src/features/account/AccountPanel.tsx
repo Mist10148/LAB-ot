@@ -122,7 +122,13 @@ export function AccountPanel() {
       </div>
     )
 
-  return <LearnerAuthForm initialMode={params.get('account') === 'signin' ? 'in' : 'up'} />
+  // The signed-in view replaces the form, so it keeps the form's "Welcome back" line.
+  return (
+    <LearnerAuthForm
+      initialMode={params.get('account') === 'signin' ? 'in' : 'up'}
+      onDone={(message) => message && setDone(message)}
+    />
+  )
 }
 
 export default AccountPanel
