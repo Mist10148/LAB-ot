@@ -641,6 +641,19 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 - [x] **P8-235** Final reflection is checked locally. *Owner:* FE · *Effort:* S · *Acceptance:* "yes" is nudged, a real answer is never blocked, nothing is sent without Send.
 - [x] **P8-236** Lab Book back control. *Owner:* FE · *Effort:* S · *Acceptance:* returns to the previous screen with progress kept; works on a phone, keyboard and the browser back button.
 - [ ] **P8-237** Audit of the lesson and the other lessons, and the fixes it finds. *Owner:* FE · *Effort:* M · *Acceptance:* findings table in the plan; safe fixes shipped and logged in BUGFIX-LOG.
+- [ ] **P8-238** Own sound for solids (sand, salt) apart from liquids. *Owner:* FE · *Effort:* S · *Acceptance:* a solid source picks a different sound; respects the sound setting.
+- [ ] **P8-239** Mouth-over-cup aim: tilt pours at once, no hold-still. *Owner:* FE · *Effort:* S · *Acceptance:* interaction tests; coaching line updated; other tilt paths unchanged.
+- [ ] **P8-240** Put the bottle down: Escape, a button, a tap on empty bench; tap another bottle to switch. *Owner:* FE · *Effort:* S · *Acceptance:* each exit pours nothing; keyboard and touch.
+- [ ] **P8-241** Spills leave an irregular blotch sized by the amount. *Owner:* FE · *Effort:* M · *Acceptance:* seeded shape; reduced motion shows the final blotch.
+- [ ] **P8-242** Drag a cup to pour it. *Owner:* FE · *Effort:* M · *Acceptance:* same mouth rule and engine action as the buttons.
+- [ ] **P8-243** Decant through the cloth, drawn properly. *Owner:* FE · *Effort:* M · *Acceptance:* sand stays on the cloth and in Cup A, none in Cup B; drawn amounts match the engine.
+- [ ] **P8-244** Audit every lesson step for a missing animation. *Owner:* FE · *Effort:* S · *Acceptance:* gaps listed in the plan; cheap ones fixed.
+- [ ] **P8-245** Real-time bench messages in English and Filipino. *Owner:* FE · *Effort:* M · *Acceptance:* one sentence after each action; clears when fixed; polite live region.
+- [ ] **P8-246** Amount bands for "half a cup" in the lesson content. *Owner:* FE · *Effort:* S · *Acceptance:* below, inside and above the band tested; message and check agree.
+- [ ] **P8-247** Mistakes block the step; wipe, stand up, start this step again. *Owner:* FE · *Effort:* M · *Acceptance:* Next stays shut until the bench is right; no continue-with-warning path.
+- [ ] **P8-248** Screen shake and error sound on a wrong action. *Owner:* FE · *Effort:* S · *Acceptance:* off with reduced motion and sounds off; never the only signal.
+- [ ] **P8-249** Finish P8-237 and the audit table. *Owner:* FE · *Effort:* M · *Acceptance:* table filled; safe fixes shipped.
+- [ ] **P8-250** Docs: BENCH-ART, ARCHITECTURE, plans marked complete. *Owner:* FE · *Effort:* S · *Acceptance:* no doc line contradicts the new behaviour.
 
 **Exit criteria**
 
