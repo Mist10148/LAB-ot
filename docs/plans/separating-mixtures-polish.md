@@ -31,14 +31,21 @@ Findings from walking the lesson (phone and desktop widths, English and Filipino
 
 | Area | Mode | Problem | Severity | Fix | Status |
 |---|---|---|---|---|---|
-| Step checks | Virtual | Every check is a ticked box; the bench is never read | High | `bench` check (P8-230, P8-231) | in progress |
-| Decant | Virtual | No pour-through-cloth look; sand not shown staying | High | P8-232 | open |
-| Bench | Virtual | Fill level and liquid colours hard to read | Medium | P8-233 | open |
-| Evaporate | Virtual | No sun to tap | Low | P8-234 | open |
-| Reflection | All | "yes" lets the lesson finish | High | P8-235 | open |
-| Lab Book | All | No way back | Medium | P8-236 | open |
+| Step checks | Virtual | Every check is a ticked box and a pour ticked it for the group; the bench was never read | High | `bench` check (P8-230, P8-231; B-196) | fixed |
+| Decant | Virtual | After the pour only sand was left, drawn as a tiny tan liquid or a hairline; sand not visible | High | Sand layer, thicker (P8-232; B-199) | fixed, seen on screen in 2D; 3D not looked at |
+| Decant | Virtual | The stream through the cloth is the normal pour stream; no extra "through the cloth" effect | Medium | Not done | open |
+| Bench | Virtual | Fill level and liquid colours hard to read | Medium | Colours, amount in the label, cup marks (P8-233) | fixed in 2D (seen); 3D shows the amount only |
+| Bench | Virtual | The 2D scene and its label text are small on a desktop screen | Medium | Needs a design pass on the 2D scale | open |
+| Evaporate | Virtual | No sun to tap | Low | `SunButton` (P8-234) | fixed (seen) |
+| Evaporate | Virtual | One mL of salt crystals is hard to see on the light dish | Low | Draw crystals larger | open |
+| Reflection | All | "yes" lets the lesson finish | High | Local answer check (P8-235; B-197) | fixed |
+| Lab Book | All | No way back | Medium | `BackButton` (P8-236; B-198) | fixed |
+| Checkbox | Virtual | A pour still ticks the step's box for the group (by design); it no longer passes the step by itself | Low | Left as is | open |
+| Other lessons | All | Not audited | n/a | n/a | open |
+| Improvised mode | Improvised | Not audited here: no phone camera was available | n/a | n/a | open |
+| Filipino | All | New hints and nudges are machine-drafted | Low | Row in FIL-REVIEW | open (review) |
 
-More findings are added here as the audit goes on.
+The audit was done on a desktop-size screen in English in Virtual mode only. Phone widths, Filipino, dark mode, reduced motion and Improvised were not walked through.
 
 ## Tests
 
