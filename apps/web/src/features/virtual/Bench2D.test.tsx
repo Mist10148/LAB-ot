@@ -258,8 +258,10 @@ describe('Bench2D (P8-14, P8-37)', () => {
   it('shows each cup at the level its volume reaches and names its liquid', () => {
     setup()
     expect(Number(screen.getByTestId('cup-A').getAttribute('data-level'))).toBeGreaterThan(15)
-    expect(screen.getByText('pink-red')).toBeInTheDocument()
-    expect(screen.getByLabelText('A · pink-red')).toBeInTheDocument()
+    // The pill names the liquid and says how much is in the cup (P8-233).
+    expect(screen.getByText(/^pink-red, \d+ mL$/)).toBeInTheDocument()
+    expect(screen.getByLabelText(/^A · pink-red, \d+ ml$/)).toBeInTheDocument()
+    expect(screen.getByTestId('marks-A')).toBeInTheDocument()
     expect(screen.getByText('B')).toBeInTheDocument()
   })
 

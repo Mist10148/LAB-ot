@@ -64,6 +64,7 @@ import {
   type BenchVessel,
   type TrayPuddle,
   usePourSound,
+  withAmount,
 } from './bench-shared'
 import { playSfx } from '@/lib/sfx'
 import {
@@ -506,7 +507,7 @@ function Vessel({
       </group>
       {showLabel && (
         <Label3D
-          text={labelText(vessel.label, vessel.stateName)}
+          text={labelText(vessel.label, withAmount(vessel.stateName, vessel.volumeMl))}
           position={[0, labelY * MM, 0]}
           highlight={outline !== null}
           height={labelHeight}

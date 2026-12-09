@@ -78,4 +78,23 @@ describe('colour-blind check (P8-27)', () => {
     for (const p of report.filter((r) => shown.includes(r.a) && shown.includes(r.b)))
       expect(p.distance.normal, `${p.a}/${p.b}`).toBeGreaterThan(10)
   })
+
+  it('P8-233: the lesson liquids can be told apart, and read as what they are', () => {
+    const t = liquidTable()
+    const of = (id: string) => t.get(id)!
+    // Water leans blue and vinegar leans yellow (b* below and above zero).
+    expect(lab(of('water').rgb)[2]).toBeLessThan(-10)
+    expect(lab(of('vinegar').rgb)[2]).toBeGreaterThan(20)
+    // Salt water differs from plain water, and sand from salt, even for red-green deficiencies.
+    const pairs: [string, string][] = [
+      ['water', 'vinegar'],
+      ['water', 'salt_water'],
+      ['water', 'sugar_water'],
+      ['sand', 'salt'],
+    ]
+    for (const [a, b] of pairs) {
+      expect(ciede2000(lab(of(a).rgb), lab(of(b).rgb)), `${a}/${b}`).toBeGreaterThan(8)
+      expect(seenDistance(of(a).rgb, of(b).rgb, 'deuteranopia'), `${a}/${b} cvd`).toBeGreaterThan(5)
+    }
+  })
 })

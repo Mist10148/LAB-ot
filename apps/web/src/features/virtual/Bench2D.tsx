@@ -36,6 +36,7 @@ import { Item2D, Stream2D, useEased } from './items2d'
 import {
   fallsIn,
   labelText,
+  withAmount,
   sourceVolume,
   streamLook,
   usePoured,
@@ -706,7 +707,8 @@ function Vessel2D({
   const top = (vessel.balloon ? rimY(spec) + 30 + BALLOON_HEIGHT * fill : itemHeight(spec)) * scale
   // Two short lines fit above a cup: the name, then the liquid's name (BENCH-ART §6).
   const name = vessel.label
-  const state = vessel.stateName?.toLowerCase() ?? null
+  const state =
+    withAmount(vessel.stateName, vessel.volumeMl)?.replace(/^./, (c) => c.toLowerCase()) ?? null
   const pillW = Math.max(22, Math.max(name.length * 5.4, (state?.length ?? 0) * 4.4) + 12)
   const pillH = state ? 22 : 15
   // The 2D bench is a front view: a lean shows to the left or right, about the base edge
@@ -773,6 +775,27 @@ function Vessel2D({
           precipitate={precipitate}
           still={still}
         />
+        {/* Quarter, half and three-quarter marks on the wall: how full a cup is (P8-233). */}
+        {!vessel.balloon && spec.receives && spec.capacityMl > 0 && vessel.item !== 'dish' && (
+          <g data-testid={`marks-${vessel.id}`} aria-hidden>
+            {[0.25, 0.5, 0.75].map((f) => {
+              const y = levelForVolume(spec, spec.capacityMl * f)
+              const x = (outerRadiusAt(spec, y) - spec.wall) * scale
+              return (
+                <line
+                  key={f}
+                  x1={x}
+                  x2={x - (f === 0.5 ? 7 : 4) * scale}
+                  y1={-y * scale}
+                  y2={-y * scale}
+                  stroke="var(--ink, #1c1b2a)"
+                  strokeOpacity={0.45}
+                  strokeWidth={f === 0.5 ? 1.4 : 1}
+                />
+              )
+            })}
+          </g>
+        )}
         {vessel.sediment && (
           // Sand lying at the bottom, under the liquid.
           <path

@@ -333,6 +333,10 @@ export function colorSummary(t: TFunction, vessels: readonly BenchVessel[]): str
 export const labelText = (label: string, state?: string | null) =>
   state ? `${label} · ${state.toLowerCase()}` : label
 
+/** A liquid's name with how much is in the vessel: "Salt water, 120 mL" (P8-233). */
+export const withAmount = (state: string | null | undefined, ml: number) =>
+  state && ml >= 1 ? `${state}, ${Math.round(ml)} mL` : (state ?? null)
+
 /** The hand-poured stream's sound follows the stream; it stops when the bench goes away. */
 export function usePourSound(streaming: boolean) {
   useEffect(() => pourLoop(streaming), [streaming])
