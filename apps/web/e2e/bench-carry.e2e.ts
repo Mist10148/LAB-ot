@@ -1,4 +1,4 @@
-// P8-242: carry Cup A over Cup B to decant it, the same pour a tap runs (2D bench).
+// P8-261: lift Cup A, hold it over Cup B and tip it to decant, like a bottle (2D bench).
 import { expect, test, type Page } from '@playwright/test'
 import { open } from './helpers'
 
@@ -10,9 +10,7 @@ async function ack(page: Page) {
   }
 }
 
-test('dragging Cup A over Cup B decants it, and letting go elsewhere does nothing', async ({
-  page,
-}) => {
+test('lifting Cup A, putting it down, then tipping it over Cup B decants it', async ({ page }) => {
   test.setTimeout(120_000)
   await page.addInitScript(() => {
     const raw = localStorage.getItem('sinag-settings')
@@ -41,19 +39,25 @@ test('dragging Cup A over Cup B decants it, and letting go elsewhere does nothin
   }
   const a = await centre('cup-cupA')
   const b = await centre('cup-cupB')
-  // Let go on empty tray: nothing is poured.
+  // Lift Cup A: the real cup leaves its place and follows the pointer, with the tilt gauge.
   await page.mouse.move(a.x, a.y)
   await page.mouse.down()
-  await page.mouse.move(a.x, a.y + 160, { steps: 6 })
-  await expect(page.getByTestId('carry-ghost')).toBeVisible()
+  await page.mouse.move(a.x + 40, a.y - 30, { steps: 6 })
+  await expect(page.getByTestId('bottle-decant')).toBeVisible()
+  await expect(page.getByTestId('cup-cupA')).toHaveCSS('opacity', '0')
+  // Put it down: nothing is poured and the cup is back.
+  await page.keyboard.press('Escape')
   await page.mouse.up()
-  await expect(page.getByTestId('carry-ghost')).toHaveCount(0)
+  await expect(page.getByTestId('bottle-decant')).toHaveCount(0)
+  await expect(page.getByTestId('cup-cupA')).toHaveCSS('opacity', '1')
   await expect(page.locator('main').getByText(/Cup B: .*\d+ mL/)).toHaveCount(0)
-  // Over Cup B: the ghost names it, and letting go pours.
+  // Carry it over Cup B, hold still, pull down to tip it, and it pours.
   await page.mouse.move(a.x, a.y)
   await page.mouse.down()
-  await page.mouse.move(b.x, b.y, { steps: 10 })
-  await expect(page.getByTestId('carry-ghost')).toContainText('→')
+  await page.mouse.move(b.x, b.y - 40, { steps: 10 })
+  await page.waitForTimeout(450)
+  await page.mouse.move(b.x, b.y + 60, { steps: 6 })
+  await page.waitForTimeout(1200)
   await page.mouse.up()
   await expect(
     page

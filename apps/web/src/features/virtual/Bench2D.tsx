@@ -31,7 +31,7 @@ import { resolveSurface } from '@/features/bench/surface'
 import { cn } from '@/lib/utils'
 import { BenchControls } from './BenchControls'
 import { TiltGauge } from './TiltGauge'
-import { carryJustEnded, carrySourceOf, useCarry, type CarryTarget } from './carry'
+import { carrySourceOf } from './carry'
 import { blotchShape } from './puddleShape'
 import { benchBodies, useBenchPhysics } from './bench-physics'
 import { Item2D, Stream2D, useEased } from './items2d'
@@ -144,28 +144,6 @@ export function Bench2D({
   const layout = useMemo(() => layoutBench(vessels, sources), [vessels, sources])
   const f = useMemo(() => frame2D(layout), [layout])
   const place = useMemo(() => new Map(layout.items.map((i) => [i.id, i])), [layout])
-  // Where each cup is on screen, for carrying a cup or the sun over to one (P8-242, P8-257).
-  const carryGeom = useRef<() => CarryTarget[]>(() => [])
-  carryGeom.current = () => {
-    const svg = svgRef.current
-    const m = svg?.getScreenCTM?.()
-    if (!svg || !m || !svg.createSVGPoint) return []
-    return vessels.flatMap((v) => {
-      const it = place.get(v.id)
-      if (!it) return []
-      const spot = vesselSpot(v, place, vessels, layout.tray)
-      const c = toView2D(f, spot.x, 0, spot.z)
-      const pt = svg.createSVGPoint()
-      pt.x = c.x
-      pt.y = c.y - itemHeight(CATALOG[v.item]) * f.s * 0.4
-      const q = pt.matrixTransform(m)
-      return [{ id: v.id, x: q.x, y: q.y, r: it.r * f.s * m.a * 1.5 + 24 }]
-    })
-  }
-  useEffect(() => {
-    useCarry.getState().setTargets(() => carryGeom.current())
-    return () => useCarry.getState().setTargets(null)
-  }, [])
   const row = layout.items.find((i) => i.kind === 'vessel')?.z ?? 0
   // Real physics (P8-53): the world runs in tray millimetres; the drawing scale is separate.
   const bodies = useMemo(() => benchBodies(vessels, sources, place), [vessels, sources, place])
@@ -191,9 +169,17 @@ export function Bench2D({
   const drag = useMemo(
     () =>
       new PourDrag(
-        () => latest.current.targets,
+        // A held cup never pours into itself (P8-261).
+        () => {
+          const own = latest.current.sources.find((s) => s.id === drag.source)?.from
+          return own ? latest.current.targets.filter((t) => t.id !== own) : latest.current.targets
+        },
         (s, v, via) => latest.current.bench.pour(v, s, via),
-        (id) => CATALOG[latest.current.sources.find((s) => s.id === id)?.item ?? 'bottle'],
+        (id) => {
+          const src = latest.current.sources.find((x) => x.id === id)
+          const cup = src?.from && latest.current.vessels.find((v) => v.id === src.from)
+          return CATALOG[cup ? cup.item : (src?.item ?? 'bottle')]
+        },
       ),
     [],
   )
@@ -370,7 +356,10 @@ export function Bench2D({
       if (!direct || isTap(e.clientX - p.clientX, e.clientY - p.clientY)) return
       p.dragging = true
       bench.setSource(p.id)
-      drag.begin(p.id, { x: place.get(p.id)?.x ?? 0, z: row })
+      drag.begin(p.id, {
+        x: place.get(sources.find((x) => x.id === p.id)?.from ?? p.id)?.x ?? 0,
+        z: row,
+      })
       playSfx('pickup')
       tiltGesture.start(e.clientX, e.clientY, Date.now())
     }
@@ -385,6 +374,15 @@ export function Bench2D({
     const w = layout.tray.width / 2 + 60
     const at = fromView2D(f, toView(e).x, row)
     drag.move({ x: Math.max(-w, Math.min(w, at.x)), z: row })
+    redraw()
+  }
+
+  /** A cancelled pointer never pours (P8-153). */
+  function onSourceCancel() {
+    drag.cancel()
+    host.hold(null)
+    kick.current()
+    press.current = null
     redraw()
   }
 
@@ -532,6 +530,7 @@ export function Bench2D({
             if (!place.get(v.id)) return null
             const body = host.realistic ? host.pose(v.id) : null
             const spot = vesselSpot(v, place, vessels, layout.tray)
+            const carrySrc = carrySourceOf(v.id, sources)
             const rest = v.tipped ? { dx: 0, dz: 0 } : host.offset(v.id)
             const p = body ?? { x: spot.x + rest.dx, y: 0, z: spot.z + rest.dz }
             return (
@@ -548,12 +547,18 @@ export function Bench2D({
                 event={event && event.vessel === v.id ? event : null}
                 still={still}
                 tappable={pointerOn && (bench.canPour || !!v.tipped)}
-                onTap={() => !carryJustEnded() && onVesselTap(v.id)}
-                onCarryDown={
-                  pointerOn && bench.canPour && !v.tipped && carrySourceOf(v.id, sources)
-                    ? (e) => useCarry.getState().begin?.(carrySourceOf(v.id, sources)!.id, e)
+                onTap={() => (carrySrc ? bench.setSource(carrySrc.id) : onVesselTap(v.id))}
+                hold={
+                  carrySrc && pointerOn && bench.canPour && !v.tipped
+                    ? {
+                        down: (e) => onSourceDown(e, carrySrc.id),
+                        move: onSourceMove,
+                        up: onSourceUp,
+                        cancel: onSourceCancel,
+                      }
                     : undefined
                 }
+                held={!!carrySrc && drag.source === carrySrc.id && drag.active}
                 pose={poseAt(bench.motion(v.id), now, still)}
                 detail={detail}
               />
@@ -575,10 +580,14 @@ export function Bench2D({
 
           {/* Front row: sources. The held one is tipped about its middle. */}
           {sources.map((s) => {
-            const p = place.get(s.id)
+            // A cup that is poured from (Cup A through the cloth) is drawn here only while
+            // it is held: the real cup waits, unseen, in its place (P8-261).
+            const cup = s.from ? vessels.find((v) => v.id === s.from) : undefined
+            const p = place.get(cup ? cup.id : s.id)
             if (!p) return null
             const held = drag.source === s.id ? pose : null
-            const item = s.item ?? 'bottle'
+            if (cup && !held) return null
+            const item = cup ? cup.item : (s.item ?? 'bottle')
             const spec = CATALOG[item]
             // The held item goes where the hand carries it: it never pushes a cup (P8-197).
             const pivot = itemHeight(spec) / 2
@@ -593,14 +602,7 @@ export function Bench2D({
                 onPointerDown={(e) => onSourceDown(e, s.id)}
                 onPointerMove={onSourceMove}
                 onPointerUp={onSourceUp}
-                onPointerCancel={() => {
-                  // A cancelled pointer never pours (P8-153).
-                  drag.cancel()
-                  host.hold(null)
-                  kick.current()
-                  press.current = null
-                  redraw()
-                }}
+                onPointerCancel={onSourceCancel}
                 style={{
                   transform: `translate(${at.x}px, ${at.y - pivot * f.s}px) rotate(${rot}deg) translate(0px, ${pivot * f.s}px)`,
                   transformBox: 'view-box',
@@ -624,8 +626,14 @@ export function Bench2D({
                 <Item2D
                   item={item}
                   scale={f.s}
-                  liquid={s.liquid && spec.receives && spec.capacityMl > 0 ? s.liquid : null}
-                  volumeMl={sourceVolume(item, poured.get(s.id))}
+                  liquid={
+                    cup
+                      ? cup.liquid
+                      : s.liquid && spec.receives && spec.capacityMl > 0
+                        ? s.liquid
+                        : null
+                  }
+                  volumeMl={cup ? cup.volumeMl : sourceVolume(item, poured.get(s.id))}
                   // Tipped by hand, its liquid stays level (P8-198).
                   lean={held ? rot : undefined}
                   detail={detail}
@@ -737,7 +745,8 @@ function Vessel2D({
   still,
   tappable,
   onTap,
-  onCarryDown,
+  hold,
+  held = false,
   pose,
   turn,
   detail,
@@ -762,8 +771,15 @@ function Vessel2D({
   still: boolean
   tappable: boolean
   onTap: () => void
-  /** Press on a cup that can be carried to pour (P8-242). */
-  onCarryDown?: (e: React.PointerEvent) => void
+  /** Pointer handlers of a cup that can be lifted and tipped to pour (P8-261). */
+  hold?: {
+    down: (e: React.PointerEvent<SVGGElement>) => void
+    move: (e: React.PointerEvent<SVGGElement>) => void
+    up: (e: React.PointerEvent<SVGGElement>) => void
+    cancel: () => void
+  }
+  /** The cup is in the hand: it stays here, unseen, so the pointer keeps its grip. */
+  held?: boolean
 }) {
   const spec = CATALOG[vessel.item]
   // The level rises with the pour; the balloon fills on the reaction's timing.
@@ -805,9 +821,12 @@ function Vessel2D({
       data-target={target ? 'true' : undefined}
       data-level={Math.round(levelForVolume(spec, vessel.volumeMl))}
       onClick={onTap}
-      onPointerDown={onCarryDown}
-      style={onCarryDown ? { touchAction: 'none' } : undefined}
-      className={cn(tappable && 'cursor-pointer')}
+      onPointerDown={hold?.down}
+      onPointerMove={hold?.move}
+      onPointerUp={hold?.up}
+      onPointerCancel={hold?.cancel}
+      style={{ ...(hold ? { touchAction: 'none' } : {}), ...(held ? { opacity: 0 } : {}) }}
+      className={cn(tappable && 'cursor-pointer', hold && 'cursor-grab')}
       transform={`translate(${at.x} ${at.y})`}
       data-tipped={vessel.tipped ? 'true' : undefined}
     >
