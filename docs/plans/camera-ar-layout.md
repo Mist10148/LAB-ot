@@ -1,6 +1,6 @@
 # Plan: full-screen camera with controls on top, and labels on the AR objects
 
-**Status:** in progress (9 December 2026) · **Branch:** `main` · **Tasks:** P8-283 to P8-294
+**Status:** built behind `VITE_FEATURE_FULLSCREEN_CAMERA` (off) on 9 December 2026; e2e and snapshots open · **Branch:** `main` · **Tasks:** P8-283 to P8-294
 > Related: [bench-ux-research](bench-ux-research.md) (the current camera and AR layout, P8-163 to P8-168) · [bench-modes-graphics-ar](bench-modes-graphics-ar.md) · [hand-mode](hand-mode.md) (Task 6 builds on this layout) · [SHARED-AR](../SHARED-AR.md) · [BENCH-ART](../BENCH-ART.md)
 
 **Flag:** `VITE_FEATURE_FULLSCREEN_CAMERA`, **off by default until after the 12 December demo**, because the demo's Red Cabbage card uses the camera overlay on the printed mat ([DEMO.md](../DEMO.md)). With the flag off every camera view looks and works as it does today. The label setting (Task 5) is always there, but its default keeps today's look.
@@ -104,6 +104,21 @@ Phone (portrait)                      Laptop / tablet (landscape)
 | P8-292 | Ring, arrow, "Done! Next", jump buttons |
 | P8-293 | Narration with the mute toggle, muted by default |
 | P8-294 | 2D text fallback; tests; snapshots `labels-3d-desktop`, `labels-camera-phone` |
+
+## Where it stands (9 December 2026)
+
+| ID | State |
+|---|---|
+| P8-283 | Done: `components/camera/CameraStage.tsx`, the flag, all four flags off by default. With the flag off the stage adds no element |
+| P8-284 | Done: the bench camera overlay and mat AR render inside the stage |
+| P8-285 | Done: the WebXR `ArPanel` uses the same regions |
+| P8-286 | Done: `features/camera/cover.ts` (`coverBox`), `CameraView` can fill and crop; tested for wide, tall and square frames |
+| P8-287 | Done: the same `BenchControls`, `CheckFeedback` and AI panel sit in the slots |
+| P8-288 | Open: `e2e/camera-stage.e2e.ts` in the 4175 flag build; snapshots `camera-stage-*` |
+| P8-289, P8-290 | Done: `features/ar-labels/` `labelContent` and `placeLabels`, unit tested |
+| P8-291 | Done: label cards on the 3D bench; Show labels (On, Only on tap, Off), settings v7 |
+| P8-292, P8-293 | Done: ring, arrow, "Done! Next", Parts buttons; read-aloud muted by default |
+| P8-294 | Partly: the 2D text line and the plain 3D bench. Not yet in WebXR; snapshots `labels-*` open |
 
 ## Still open
 

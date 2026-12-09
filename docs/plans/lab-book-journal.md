@@ -1,6 +1,6 @@
 # Plan: the Lab Book as a lab journal, with a lab assistant
 
-**Status:** in progress (9 December 2026) · **Branch:** `main` · **Tasks:** P8-301 to P8-311
+**Status:** Task 8 built behind `VITE_FEATURE_LAB_JOURNAL` (off) on 9 December 2026; Task 9 not started · **Branch:** `main` · **Tasks:** P8-301 to P8-311
 > Related: [ASSESSMENT §7.9](../ASSESSMENT.md) (the Lab Book, P8-187 to P8-192) · [AI-LAB-GUIDE](../AI-LAB-GUIDE.md) · [PRIVACY-AND-SAFETY](../PRIVACY-AND-SAFETY.md)
 
 **Flag:** `VITE_FEATURE_LAB_JOURNAL`, **off by default until after the 12 December demo** (the demo script shows today's Lab Book page). With it off, `/labbook` is today's `LabBookPage` (P8-189, with CzarinaManingo's Back button and Zneb Delariman's drawings) unchanged. The nav entry and the summary link (P8-305) are not flagged: they open whichever Lab Book is on.
@@ -66,6 +66,15 @@ Needs the AI Lab Guide working ([B-222](../BUGFIX-LOG.md)).
 | P8-309 | The Lab assistant page: what is sent, suggested questions, Note to self |
 | P8-310 | Failure notes and the class AI setting |
 | P8-311 | AI-LAB-GUIDE section, privacy table, tests |
+
+## Where it stands (9 December 2026)
+
+| ID | State |
+|---|---|
+| P8-301 | Done in `features/labbook/journal/`, except the Kalam font file: it needs a download, which waits for the owner's OK. Until then, headings use a handwriting font the device already has (`--font-hand` in `index.css`: Segoe Print, Bradley Hand, Chalkboard SE, then any cursive) |
+| P8-302 to P8-305 | Done; the old `LabBookPage` renders when the flag is off |
+| P8-306 | Unit tests done; the flag-build e2e and the `labbook-*` snapshots are open |
+| P8-307 to P8-311 | Not started |
 
 ## Still open
 
