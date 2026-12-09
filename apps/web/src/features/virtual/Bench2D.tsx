@@ -20,7 +20,7 @@ import { PourDrag, TILT_STEP_DEG, TiltGesture, type Target } from '@/features/be
 import { intentAllowed } from '@/features/bench/input/intents'
 import { BENCH_TILT_EVENT, type BenchTiltDetail } from '@/features/bench/input/pointerBridge'
 import { BALLOON_HEIGHT, layoutBench, type BenchLayout } from '@/features/bench/layout'
-import { liquidTable } from '@/features/bench/liquids'
+import { liquidTable, type LiquidState } from '@/features/bench/liquids'
 import { isMoving, poseAt, type Pose } from '@/features/bench/motion'
 import { levelForVolume, mouthRadius, outerRadiusAt, rimY } from '@/features/bench/profile'
 import type { BenchBackend, Detail } from '@/lib/graphics'
@@ -33,6 +33,7 @@ import { BenchControls } from './BenchControls'
 import { TiltGauge } from './TiltGauge'
 import { carrySourceOf } from './carry'
 import { blotchShape } from './puddleShape'
+import { clothDrip, clothSag, streamEndY } from './cloth'
 import { benchBodies, useBenchPhysics } from './bench-physics'
 import { Item2D, Stream2D, useEased } from './items2d'
 import {
@@ -713,9 +714,10 @@ function HandStream2D({
   }
   const t = drag.target ? targets.find((x) => x.id === drag.target) : undefined
   const v = t && vessels.find((x) => x.id === t.id)
+  // Onto the cloth when the cup has one (P8-268), else onto its liquid.
   const to =
     t && v
-      ? toView2D(f, t.x, levelForVolume(CATALOG[v.item], v.volumeMl) + 1, row)
+      ? toView2D(f, t.x, streamEndY(CATALOG[v.item], v.volumeMl, v.cover), row)
       : { x: from.x, y: toView2D(f, 0, 0, row).y }
   return (
     <g opacity={Math.max(0, Math.min(1, fade))} data-testid="hand-stream">
@@ -726,6 +728,7 @@ function HandStream2D({
         width={Math.max(2, 4 * f.s)}
         look={streamLook(source.action)}
       />
+      {t && v && <ClothDrip2D vessel={v} x={t.x} z={row} f={f} liquid={source.liquid ?? null} />}
     </g>
   )
 }
@@ -914,7 +917,7 @@ function Vessel2D({
             d={(() => {
               const r = (mouthRadius(spec) + 4) * scale
               const y = -rimY(spec) * scale
-              const sag = Math.max(4, mouthRadius(spec) * 0.45) * scale
+              const sag = clothSag(mouthRadius(spec)) * scale
               return `M ${-r} ${y - 1} Q 0 ${y + sag * 2} ${r} ${y - 1} L ${r} ${y - 3} Q 0 ${y + sag * 2 - 3} ${-r} ${y - 3} Z`
             })()}
             fill="#f3ead8"
@@ -927,7 +930,7 @@ function Vessel2D({
           <ellipse
             data-testid={`cloth-sand-${vessel.id}`}
             cx={0}
-            cy={-rimY(spec) * scale + Math.max(4, mouthRadius(spec) * 0.45) * scale - 1.5}
+            cy={-rimY(spec) * scale + clothSag(mouthRadius(spec)) * scale - 1.5}
             rx={mouthRadius(spec) * scale * 0.3}
             ry={2}
             fill="#c8a265"
@@ -1027,15 +1030,53 @@ function ButtonStream({
   const from = fromP
     ? toView2D(f, fromP.x + Math.sign(p.x - fromP.x) * 20, rimY(CATALOG[fromV.item]) + 30, fromP.z)
     : toView2D(f, p.x, rimY(spec) + 55, p.z)
-  const to = toView2D(f, p.x, levelForVolume(spec, v.volumeMl) + 1, p.z)
+  // Onto the cloth when the cup has one (P8-268), else onto its liquid.
+  const to = toView2D(f, p.x, streamEndY(spec, v.volumeMl, v.cover), p.z)
+  const liquid = (event.from ? moved : src?.liquid) ?? src?.liquid ?? v.liquid
   return (
-    <Stream2D
-      from={from}
-      to={to}
-      liquid={(event.from ? moved : src?.liquid) ?? src?.liquid ?? v.liquid}
-      width={Math.max(2, 4 * f.s)}
-      look={streamLook(event.action)}
-    />
+    <>
+      <Stream2D
+        from={from}
+        to={to}
+        liquid={liquid}
+        width={Math.max(2, 4 * f.s)}
+        look={streamLook(event.action)}
+      />
+      <ClothDrip2D vessel={v} x={p.x} z={p.z} f={f} liquid={liquid} />
+    </>
+  )
+}
+
+/**
+ * What passes a cup's cloth drips from under it onto the liquid below (P8-268): the
+ * stream stops on the cloth, and only what the engine let through falls on. Nothing when
+ * the cup has no cloth.
+ */
+function ClothDrip2D({
+  vessel,
+  x,
+  z,
+  f,
+  liquid,
+}: {
+  vessel: BenchVessel
+  x: number
+  z: number
+  f: Frame
+  liquid: LiquidState | null | undefined
+}) {
+  const drip = clothDrip(CATALOG[vessel.item], vessel.volumeMl, vessel.cover)
+  if (!drip) return null
+  return (
+    <g data-testid={`cloth-drip-${vessel.id}`}>
+      <Stream2D
+        from={toView2D(f, x, drip.from, z)}
+        to={toView2D(f, x, drip.to, z)}
+        liquid={liquid ?? null}
+        width={Math.max(1.5, 2.5 * f.s)}
+        look="drops"
+      />
+    </g>
   )
 }
 

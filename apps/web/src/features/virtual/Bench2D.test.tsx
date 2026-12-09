@@ -395,5 +395,52 @@ describe('putting a held bottle down (P8-240)', () => {
       expect(screen.getByTestId('cloth-B')).toBeInTheDocument()
       expect(screen.queryByTestId('cloth-sand-B')).toBeNull()
     })
+
+    // P8-268: the stream stops on the cloth and what passes drips from under it.
+    const decant = (seq: number, to: string) => ({
+      vessel: to,
+      source: 'vinegar',
+      from: 'A',
+      liquid: 'water',
+      addedMl: 40,
+      state: 'water',
+      volumeMl: 40,
+      effects: [],
+      timing: { delayMs: 0, durationMs: 700, settleMs: 0 },
+      seq,
+    })
+
+    it('a pour into the cloth cup lands on the cloth and drips through onto the liquid', () => {
+      setup({ vessels: [vessel('A', 'A', 'water'), cloth(40)], event: decant(1, 'B') })
+      const drip = screen.getByTestId('cloth-drip-B')
+      expect(drip.querySelector('[data-testid="pour-stream"]')).not.toBeNull()
+      expect(screen.getAllByTestId('pour-stream')).toHaveLength(2)
+    })
+
+    it('a cup without a cloth gets the plain stream and no drip', () => {
+      setup({
+        vessels: [vessel('A', 'A', 'water'), vessel('B', 'B', 'water')],
+        event: decant(2, 'B'),
+      })
+      expect(screen.queryByTestId('cloth-drip-B')).toBeNull()
+      expect(screen.getAllByTestId('pour-stream')).toHaveLength(1)
+    })
+
+    it('with reduced motion nothing falls: the still shows the cloth and its sand', () => {
+      window.matchMedia = vi.fn().mockReturnValue({
+        matches: true,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }) as unknown as typeof window.matchMedia
+      setup({ vessels: [vessel('A', 'A', 'water'), cloth(40)], event: decant(3, 'B') })
+      expect(screen.queryByTestId('cloth-drip-B')).toBeNull()
+      expect(screen.queryByTestId('pour-stream')).toBeNull()
+      expect(screen.getByTestId('cloth-sand-B')).toBeInTheDocument()
+      window.matchMedia = vi.fn().mockReturnValue({
+        matches: false,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }) as unknown as typeof window.matchMedia
+    })
   })
 })

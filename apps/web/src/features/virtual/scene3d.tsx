@@ -37,6 +37,7 @@ import { ORDER } from './three/materials3d'
 import { pivotOf, spillRadius } from '@/features/bench/restPose'
 import { carrySourceOf } from './carry'
 import { blotchShape } from './puddleShape'
+import { clothDrip, clothSag, streamEndY } from './cloth'
 import {
   DEG_PER_PX,
   heldMiddleY,
@@ -49,7 +50,7 @@ import {
 } from '@/features/bench/interaction'
 import { BENCH_TILT_EVENT, type BenchTiltDetail } from '@/features/bench/input/pointerBridge'
 import type { BenchLayout } from '@/features/bench/layout'
-import { liquidTable } from '@/features/bench/liquids'
+import { liquidTable, type LiquidState } from '@/features/bench/liquids'
 import { levelForVolume, mouthRadius, rimY } from '@/features/bench/profile'
 import { isMoving, poseAt, type MotionState } from '@/features/bench/motion'
 import type { BodyPose } from '@/features/bench/physics/types'
@@ -368,7 +369,7 @@ function Puddle3D({ puddle }: { puddle: TrayPuddle }) {
 
 /** A cloth over a cup's mouth: a funnel with its rim at `y`, and the sand it caught once wet. */
 function ClothFunnel({ mouth, wet, y }: { mouth: number; wet: boolean; y: number }) {
-  const sag = Math.max(4, mouth * 0.45)
+  const sag = clothSag(mouth)
   const base = mouth * 0.32
   return (
     <group position={[0, y, 0]}>
@@ -394,6 +395,34 @@ function ClothFunnel({ mouth, wet, y }: { mouth: number; wet: boolean; y: number
   )
 }
 
+/**
+ * What passes a cup's cloth drips from under it onto the liquid below (P8-268), at
+ * (`x`, `z`) mm; nothing when the cup has no cloth or the liquid reaches the cloth.
+ */
+function ClothDrip3D({
+  vessel,
+  liquid,
+  x = 0,
+  z = 0,
+}: {
+  vessel: BenchVessel
+  liquid: LiquidState | null | undefined
+  x?: number
+  z?: number
+}) {
+  const drip = clothDrip(CATALOG[vessel.item], vessel.volumeMl, vessel.cover)
+  const color = useMemo(() => (liquid ? rgbColor(liquid.rgb) : new Color('#cfe8ff')), [liquid])
+  const from = useMemo(
+    () => new Vector3(x * MM, (drip?.from ?? 0) * MM, z * MM),
+    [x, z, drip?.from],
+  )
+  const to = useMemo(() => new Vector3(x * MM, (drip?.to ?? 0) * MM, z * MM), [x, z, drip?.to])
+  if (!drip) return null
+  return (
+    <PourStream from={from} to={to} color={color} opacity={liquid?.opacity ?? 0.6} look="drops" />
+  )
+}
+
 /** A vessel: its wall, liquid, effects, balloon and label. */
 function Vessel({
   vessel,
@@ -410,7 +439,10 @@ function Vessel({
   motion,
   body,
   tray,
+  filling = null,
 }: {
+  /** A held source's stream is entering this cup: what it pours (for the drip under a cloth). */
+  filling?: LiquidState | null
   /** The tray's size, mm: a spill stays on it. */
   tray?: { width: number; depth: number }
   /** Real physics (P8-55): the body's pose, read every frame; null draws as before. */
@@ -583,6 +615,7 @@ function Vessel({
             // through, the grains it caught lie in the base (P8-243).
             <ClothFunnel mouth={mouthRadius(spec)} wet={vessel.volumeMl > 0} y={rim * MM} />
           )}
+          {filling && !look.still && <ClothDrip3D vessel={vessel} liquid={filling} />}
           {vessel.balloon && (
             <Balloon3D
               inflated={vessel.balloon.inflated}
@@ -673,9 +706,10 @@ function ButtonPour({
         : new Vector3(x * MM, (rimY(spec) + 70) * MM, z * MM),
     [x, z, spec, fromAt],
   )
+  // Onto the cloth when the cup has one (P8-268), else onto its liquid.
   const to = useMemo(
-    () => new Vector3(x * MM, (levelForVolume(spec, vessel.volumeMl) + 1) * MM, z * MM),
-    [x, z, spec, vessel.volumeMl],
+    () => new Vector3(x * MM, streamEndY(spec, vessel.volumeMl, vessel.cover) * MM, z * MM),
+    [x, z, spec, vessel.volumeMl, vessel.cover],
   )
   useFrame((st) => {
     if (!on) return
@@ -685,13 +719,16 @@ function ButtonPour({
   })
   if (!on || !fallsIn(event.action)) return null
   return (
-    <PourStream
-      from={from}
-      to={to}
-      color={color}
-      opacity={liquid?.opacity ?? 0.6}
-      look={streamLook(event.action)}
-    />
+    <>
+      <PourStream
+        from={from}
+        to={to}
+        color={color}
+        opacity={liquid?.opacity ?? 0.6}
+        look={streamLook(event.action)}
+      />
+      <ClothDrip3D vessel={vessel} liquid={liquid} x={x} z={z} />
+    </>
   )
 }
 
@@ -769,6 +806,11 @@ export function BenchScene({
   const controlsWere = useRef(true)
   const press = useRef<{ id: string; pointerId: number; x: number; y: number } | null>(null)
   const [held, setHeld] = useState<HeldSource | null>(null)
+  // What the held source pours: a cup poured from carries its own contents (P8-261).
+  const heldSource = held ? sources.find((s) => s.id === held.id) : undefined
+  const heldLiquid = heldSource?.from
+    ? (vessels.find((v) => v.id === heldSource.from)?.liquid ?? heldSource.liquid ?? null)
+    : (heldSource?.liquid ?? null)
   const [shadowVersion, setShadowVersion] = useState(0)
   const physicsMoving = useRef(false)
   const [bodiesMoving, setBodiesMoving] = useState(false)
@@ -1199,6 +1241,7 @@ export function BenchScene({
             motion={bench.motion(v.id)}
             body={host.realistic ? host.pose : undefined}
             tray={layout.tray}
+            filling={held?.streaming && held.target === v.id ? heldLiquid : null}
             hold={
               interactive && !v.tipped && carrySourceOf(v.id, sources)
                 ? {
@@ -1448,7 +1491,7 @@ function SourceItem({
             : 0
         to.set(
           into.x * MM - outer.current.position.x,
-          (levelForVolume(CATALOG[v.item], Math.max(0, v.volumeMl - pending)) + 1) * MM -
+          streamEndY(CATALOG[v.item], v.volumeMl - pending, v.cover) * MM -
             outer.current.position.y,
           into.z * MM - outer.current.position.z,
         )
@@ -1464,7 +1507,7 @@ function SourceItem({
       )
       to.set(
         destination.x * MM - outer.current.position.x,
-        (levelForVolume(CATALOG[v.item], amount) + 1) * MM - outer.current.position.y,
+        streamEndY(CATALOG[v.item], amount, v.cover) * MM - outer.current.position.y,
         destination.z * MM - outer.current.position.z,
       )
     }
