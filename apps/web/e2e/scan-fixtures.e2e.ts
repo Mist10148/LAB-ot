@@ -89,7 +89,7 @@ test.describe('kit check with recorded detections (P8-211)', () => {
       await page.getByRole('radio', { name: /Improvised/ }).click()
       await page.getByRole('button', { name: 'Start' }).click()
       await expect(page).toHaveURL(/\/play\//)
-      await page.getByRole('button', { name: 'Scan with the camera (optional)' }).click()
+      await page.getByRole('button', { name: 'Start the camera scan' }).click()
       const main = page.locator('main')
 
       // Tier a: the camera sees the containers and tools it really can.
@@ -127,7 +127,7 @@ test.describe('kit check with recorded detections (P8-211)', () => {
       for (const box of await main.getByRole('checkbox').all())
         if (!(await box.isChecked())) await box.check()
       await page.getByRole('button', { name: 'Stop the scan' }).click()
-      const start = page.getByRole('button', { name: 'Start the lesson' })
+      const start = page.getByRole('button', { name: 'Begin experiment' })
       await expect(start).toBeEnabled()
       await start.click()
       await expect(page.getByText(/Step 1 of \d+/)).toBeVisible()

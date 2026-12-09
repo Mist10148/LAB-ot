@@ -42,11 +42,11 @@ function renderKit(confirmed: string[], otherModes: Mode[] = ['improvised']) {
 describe('KitCheck', () => {
   it('blocks the start and names each missing item with its quantity', () => {
     renderKit([])
-    expect(screen.getByRole('button', { name: 'Start the lesson' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Begin experiment' })).toBeDisabled()
     const status = screen.getByRole('status')
     expect(status).toHaveTextContent('Still to confirm:')
-    expect(status).toHaveTextContent('Clean sand (1 teaspoon): 1 needed, not confirmed yet.')
-    expect(status).toHaveTextContent(/the camera missed it or counted too few, tick it/)
+    expect(status).toHaveTextContent('Clean sand ×1')
+    expect(screen.getByText(/the camera missed it or counted too few, tick it/)).toBeInTheDocument()
     expect(status).not.toHaveTextContent(/Funnel/) // optional
     expect(status).not.toHaveTextContent(/virtual/i)
   })
@@ -70,7 +70,7 @@ describe('KitCheck', () => {
       </MemoryRouter>,
     )
     expect(screen.getByRole('status')).toHaveTextContent(
-      /Two clear cups.*: 2 needed, but the camera sees only 1\./,
+      /Two clear cups \(camera sees 1 of 2\)/,
     )
   })
 
@@ -95,7 +95,7 @@ describe('KitCheck', () => {
       'href',
       '/lessons/separating-mixtures/kit',
     )
-    expect(screen.getByRole('button', { name: 'Start the lesson' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Begin experiment' })).toBeDisabled()
   })
 
   it('confirms by checklist tick or by accepting the camera suggestion', () => {
@@ -107,11 +107,30 @@ describe('KitCheck', () => {
     expect(h.onAcceptSeen).toHaveBeenCalledWith('cups')
   })
 
+  it('counts a multi-piece item one by one and confirms it only at the full count', () => {
+    const h = renderKit([])
+    const more = screen.getByRole('button', { name: 'One more: Two clear cups' })
+    fireEvent.click(more)
+    expect(screen.getByText('1 of 2 pieces')).toBeInTheDocument()
+    expect(h.onToggle).not.toHaveBeenCalled()
+    fireEvent.click(more)
+    expect(h.onToggle).toHaveBeenCalledWith('cups', true)
+  })
+
+  it('collapses optional equipment and keeps it out of the readiness count', () => {
+    renderKit([])
+    expect(screen.getByText('Optional equipment').closest('details')).not.toHaveAttribute('open')
+    expect(screen.getByRole('progressbar', { name: 'Lab readiness' })).toHaveAttribute(
+      'aria-valuemax',
+      String(required.length),
+    )
+  })
+
   it('lets the group start once every needed item is confirmed', () => {
     const h = renderKit(required)
     expect(screen.getByText(/Every needed item is confirmed/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Switch to/ })).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Start the lesson' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Begin experiment' }))
     expect(h.onStart).toHaveBeenCalledTimes(1)
   })
 })
@@ -168,7 +187,7 @@ describe('KitCheck in Improvised', () => {
 
   it('asks what the group has and offers documented substitutes with their role', () => {
     const h = renderPrep()
-    expect(screen.getByRole('heading', { name: 'What does your group have?' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Prepare your lab.' })).toBeInTheDocument()
     expect(
       screen.getByText(/No Two clear cups.*Substitutes this lesson allows/),
     ).toBeInTheDocument()
@@ -187,7 +206,7 @@ describe('KitCheck in Improvised', () => {
         'Clean sand (1 teaspoon) has no approved substitute for this lesson. Your group needs the item itself to start.',
       ),
     ).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Start the lesson' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Begin experiment' })).toBeDisabled()
   })
 
   it('shows an accepted substitute as a substitute, with undo', () => {

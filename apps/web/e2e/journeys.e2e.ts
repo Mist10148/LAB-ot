@@ -66,7 +66,7 @@ test('a new lesson starts in Improvised mode', async ({ page }) => {
   await page.getByRole('button', { name: 'Start' }).click()
   await expect(page).toHaveURL(/\/play\//)
   // Improvised asks what the group has first (P5-12).
-  await expect(page.getByRole('heading', { name: 'What does your group have?' })).toBeVisible()
+  await expect(page.getByText(/substitutes this lesson allows/).first()).toBeVisible()
   await noHorizontalScroll(page)
   await completePrep(page)
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

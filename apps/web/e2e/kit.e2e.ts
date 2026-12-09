@@ -21,8 +21,8 @@ test('Full Kit: the checklist gates the start, then steps run without virtual fi
   await open(page, '/lessons/separating-mixtures')
   await page.getByRole('radio', { name: /Full Kit/ }).click()
   await page.getByRole('button', { name: 'Start' }).click()
-  await expect(page.getByRole('heading', { name: 'Check your kit first' })).toBeVisible()
-  const start = page.getByRole('button', { name: 'Start the lesson' })
+  await expect(page.getByRole('heading', { name: 'Prepare your lab.' })).toBeVisible()
+  const start = page.getByRole('button', { name: 'Begin experiment' })
   await expect(start).toBeDisabled()
   await expect(page.getByRole('status').filter({ hasText: 'Still to confirm' })).toContainText(
     'Two clear cups',
@@ -57,16 +57,16 @@ test('Full Kit: switching to Improvised keeps the same session and its progress'
   await open(page, '/lessons/separating-mixtures')
   await page.getByRole('radio', { name: /Full Kit/ }).click()
   await page.getByRole('button', { name: 'Start' }).click()
-  await expect(page.getByRole('heading', { name: 'Check your kit first' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Prepare your lab.' })).toBeVisible()
   const url = page.url()
   await page.getByRole('checkbox', { name: /Clean sand/ }).check()
   await expect(page.getByRole('status').filter({ hasText: 'Still to confirm' })).toContainText(
-    'Two clear cups (Cup A for mixing, Cup B for the filtered water): 2 needed, not confirmed yet.',
+    'Two clear cups ×2',
   )
   await page.getByRole('button', { name: 'Switch to Improvised' }).click()
 
   // Same session, no restart: Improvised asks what the group has, with the sand still ticked.
-  await expect(page.getByRole('heading', { name: 'What does your group have?' })).toBeVisible()
+  await expect(page.getByText(/substitutes this lesson allows/).first()).toBeVisible()
   expect(page.url()).toBe(url)
   await expect(page.getByRole('checkbox', { name: /Clean sand/ })).toBeChecked()
   const db = await page.evaluate(
@@ -105,8 +105,8 @@ test('Improvised: substitutes come only from the lesson data and stay labelled',
   await open(page, '/lessons/separating-mixtures')
   await page.getByRole('radio', { name: /Improvised/ }).click()
   await page.getByRole('button', { name: 'Start' }).click()
-  await expect(page.getByRole('heading', { name: 'What does your group have?' })).toBeVisible()
-  const start = page.getByRole('button', { name: 'Start the lesson' })
+  await expect(page.getByText(/substitutes this lesson allows/).first()).toBeVisible()
+  const start = page.getByRole('button', { name: 'Begin experiment' })
 
   // Sand has no documented substitute: the group needs the item itself.
   await expect(
