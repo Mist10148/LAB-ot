@@ -341,7 +341,7 @@ describe('PourDrag.mouthOver: only the mouth must be over a cup (P8-238)', () =>
     expect(d.mouthOver).toBe(false)
     d.move({ x: 5, z: 0 })
     expect(d.mouthOver).toBe(true)
-    d.move({ x: pourZone(A).radius + 3, z: 130 })
+    d.move({ x: -(pourZone(A).radius + 120), z: 0 })
     expect(d.mouthOver).toBe(false)
   })
 
