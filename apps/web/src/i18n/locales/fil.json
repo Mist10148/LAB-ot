@@ -1344,7 +1344,18 @@
     "fail_load": "Hindi ma-load ang Hand mode (kailangan ng internet sa unang beses). Inilipat sa Pindot at mouse.",
     "fail_slow": "Masyadong mabagal ang Hand mode sa teleponong ito. Inilipat sa Pindot at mouse.",
     "notWithCamera": "Nakahinto ang Hand mode habang bukas ang camera overlay; gumagana pa rin ang pindot.",
-    "notInRoom": "Hindi ginagamit ang Hand mode sa shared room; gumagana pa rin ang pindot."
+    "notInRoom": "Hindi ginagamit ang Hand mode sa shared room; gumagana pa rin ang pindot.",
+    "speed": "{{delegate}} · {{fps}} fps",
+    "dropped_lost": "Lumabas ang kamay sa camera kaya ibinalik ang bote. Ipakita ulit ang kamay.",
+    "dropped_opened": "Bumuka ang kamay kaya naibaba ang bote. Kurutin para damputin ulit.",
+    "dropped_fist": "Kamao: ibinalik ang bote nang hindi nagbubuhos.",
+    "recNote": "Recorder (pang-test lang): ang 21 punto lang ng kamay bawat frame ang sine-save bilang file sa device na ito. Walang larawang itinatago o ipinapadala.",
+    "recScenario": "Susubukan mo",
+    "recDevice": "Device at ilaw",
+    "recDevicePlaceholder": "hal. mid-range na Android, ilaw sa silid-aralan",
+    "recStart": "I-record",
+    "recStop": "Itigil ({{n}} frame)",
+    "recDownload": "I-download ang trace"
   },
   "scanBench": {
     "title": "Ilagay ang mga ito sa bench?",

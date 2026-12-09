@@ -1344,7 +1344,18 @@
     "fail_load": "Hand mode could not load (it needs the internet the first time). Switched to Touch & mouse.",
     "fail_slow": "Hand mode is too slow on this phone. Switched to Touch & mouse.",
     "notWithCamera": "Hand mode pauses while the camera overlay is on; touch works as usual.",
-    "notInRoom": "Hand mode is not used in a shared room; touch works as usual."
+    "notInRoom": "Hand mode is not used in a shared room; touch works as usual.",
+    "speed": "{{delegate}} · {{fps}} fps",
+    "dropped_lost": "Hand left the camera, so the bottle went back. Show your hand again.",
+    "dropped_opened": "Hand opened, so the bottle was put down. Pinch to pick it up again.",
+    "dropped_fist": "Fist: the bottle went back without pouring.",
+    "recNote": "Recorder (testing only): saves just the 21 hand points per frame as a file on this device. No picture is kept or sent.",
+    "recScenario": "What you'll try",
+    "recDevice": "Device and light",
+    "recDevicePlaceholder": "e.g. mid-range Android, classroom light",
+    "recStart": "Record",
+    "recStop": "Stop ({{n}} frames)",
+    "recDownload": "Download trace"
   },
   "scanBench": {
     "title": "Put these on the bench?",

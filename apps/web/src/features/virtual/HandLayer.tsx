@@ -22,14 +22,23 @@ import {
 } from '@/features/bench/input/hand'
 import { HAND_DOWNLOAD_MB } from '@/features/bench/input/handAssets'
 import { PointerBridge } from '@/features/bench/input/pointerBridge'
-import { useHandTracker } from '@/features/bench/input/useHandTracker'
+import { useHandTracker, type Handedness } from '@/features/bench/input/useHandTracker'
+import { HandRecorder, useRecorder } from './HandRecorder'
+
+/** The SVG ring on the cursor: its arc shows how closed the pinch is (P8-282). */
+const RING_R = 16
+const RING_C = 2 * Math.PI * RING_R
 
 export default function HandLayer({ stage }: { stage: () => HTMLElement | null }) {
   const { t } = useTranslation()
   const update = useSettings((s) => s.update)
   const videoRef = useRef<HTMLVideoElement>(null)
   const cursorRef = useRef<HTMLDivElement>(null)
+  const ringRef = useRef<SVGCircleElement>(null)
+  const hoverRef = useRef<Element | null>(null)
   const [phase, setPhase] = useState<HandView['phase'] | 'none'>('none')
+  const [dropped, setDropped] = useState<HandView['dropped']>()
+  const recorder = useRecorder()
 
   const stageRef = useRef(stage)
   useEffect(() => {
@@ -65,7 +74,8 @@ export default function HandLayer({ stage }: { stage: () => HTMLElement | null }
   useEffect(() => () => bridge.apply(machine.reset()), [bridge, machine])
 
   const onFrame = useCallback(
-    (lm: Landmarks | null, tMs: number) => {
+    (lm: Landmarks | null, tMs: number, hand: Handedness) => {
+      recorder.add(lm, tMs, hand)
       const { view, intents } = machine.step(lm, tMs)
       bridge.apply(intents)
       const c = view.cursor && toClient(view.cursor)
@@ -74,11 +84,24 @@ export default function HandLayer({ stage }: { stage: () => HTMLElement | null }
         dot.style.display = c ? 'block' : 'none'
         if (c) dot.style.transform = `translate(${c.x}px, ${c.y}px) translate(-50%, -50%)`
       }
+      // The arc fills as the fingers close; a full ring means a pinch (P8-282).
+      ringRef.current?.setAttribute('stroke-dashoffset', String(RING_C * (1 - view.pinch)))
+      // Highlight the 2D bench item under the cursor (the 3D bench labels it instead).
+      const el =
+        c && !bridge.pressed ? document.elementFromPoint(c.x, c.y)?.closest('[data-item]') : null
+      if (hoverRef.current !== el) {
+        hoverRef.current?.removeAttribute('data-hand-hover')
+        el?.setAttribute('data-hand-hover', '')
+        hoverRef.current = el ?? null
+      }
+      if (view.dropped) setDropped(view.dropped)
+      else if (view.phase === 'grabbed') setDropped(undefined)
       setPhase(view.cursor ? view.phase : 'none')
     },
-    [machine, bridge, toClient],
+    [machine, bridge, toClient, recorder],
   )
-  const { status, failure } = useHandTracker({ videoRef, onFrame })
+  useEffect(() => () => hoverRef.current?.removeAttribute('data-hand-hover'), [])
+  const { status, failure, delegate, fps } = useHandTracker({ videoRef, onFrame })
 
   useEffect(() => {
     if (!failure) return
@@ -95,7 +118,9 @@ export default function HandLayer({ stage }: { stage: () => HTMLElement | null }
           ? t('hand.coachShow')
           : phase === 'grabbed' || phase === 'tilting'
             ? t('hand.coachCarry')
-            : t('hand.coachUse')
+            : dropped
+              ? t(`hand.dropped_${dropped}`)
+              : t('hand.coachUse')
 
   return (
     <>
@@ -111,13 +136,21 @@ export default function HandLayer({ stage }: { stage: () => HTMLElement | null }
           aria-hidden
           className="h-18 w-24 shrink-0 -scale-x-100 rounded-xl bg-black object-cover"
         />
-        <p role="status" className="flex-1 font-semibold">
-          {message}
-        </p>
+        <div className="flex-1">
+          <p role="status" className="font-semibold">
+            {message}
+          </p>
+          {status === 'running' && delegate && (
+            <p data-testid="hand-speed" className="text-xs text-ink-muted">
+              {t('hand.speed', { delegate, fps })}
+            </p>
+          )}
+        </div>
         <Button size="sm" variant="outline" onClick={() => update({ arInteraction: 'touch' })}>
           {t('hand.stop')}
         </Button>
       </div>
+      {recorder.enabled && <HandRecorder recorder={recorder} />}
       <div
         ref={cursorRef}
         aria-hidden
@@ -130,7 +163,24 @@ export default function HandLayer({ stage }: { stage: () => HTMLElement | null }
               ? 'border-brand-700 bg-white/60'
               : 'border-white bg-black/30',
         )}
-      />
+      >
+        <svg
+          viewBox="-20 -20 40 40"
+          className="absolute -inset-3 size-[calc(100%+1.5rem)] -rotate-90 overflow-visible"
+        >
+          <circle r={RING_R} fill="none" stroke="rgb(0 0 0 / 0.35)" strokeWidth="4" />
+          <circle
+            ref={ringRef}
+            r={RING_R}
+            fill="none"
+            stroke="white"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeDasharray={RING_C}
+            strokeDashoffset={RING_C}
+          />
+        </svg>
+      </div>
     </>
   )
 }

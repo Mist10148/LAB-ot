@@ -428,3 +428,8 @@ h3 {
     display: none;
   }
 }
+
+/* Hand mode (P8-282): the 2D bench item under the hand cursor. */
+[data-hand-hover] {
+  filter: drop-shadow(0 0 3px var(--color-brand-500, #2563eb)) drop-shadow(0 0 1px #fff);
+}
