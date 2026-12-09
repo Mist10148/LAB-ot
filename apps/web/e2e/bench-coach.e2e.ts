@@ -100,14 +100,16 @@ test('a spill must be wiped before the step can go on, even with every amount ri
   })
   await toMixStep(page)
   const main = page.locator('main')
-  // Tip the water bottle where no cup is within reach: the stream lands on the tray.
+  // Tip the water bottle where no cup is within reach: the stream lands on the tray. The
+  // reach is 100 mm beyond a rim (B-217), so carry the bottle left, away from the cups,
+  // before tipping: tipped where it stands, its mouth is over Cup A's zone (B-226).
   const bottle = (await page.getByTestId('bottle-water').boundingBox())!
   const at = { x: bottle.x + bottle.width / 2, y: bottle.y + bottle.height / 2 }
   await page.mouse.move(at.x, at.y)
   await page.mouse.down()
-  await page.mouse.move(at.x + 30, at.y, { steps: 4 })
+  await page.mouse.move(at.x - 60, at.y, { steps: 8 })
   await page.waitForTimeout(450)
-  await page.mouse.move(at.x + 30, at.y + 95, { steps: 4 })
+  await page.mouse.move(at.x - 60, at.y + 95, { steps: 4 })
   await page.waitForTimeout(1200)
   await page.mouse.up()
   await expect(page.getByTestId('puddle')).toBeVisible()
