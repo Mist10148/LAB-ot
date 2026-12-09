@@ -10,6 +10,15 @@ async function ack(page: Page) {
   }
 }
 
+/** Paper Mode (off by default) asks first at this step; the default build goes straight to
+ *  the bench (B-224). */
+async function onScreenBench(page: Page) {
+  await expect(page.getByText(/Step 2 of/)).toBeVisible()
+  const choice = page.getByRole('radio', { name: /Use the on-screen bench/ })
+  await choice.or(page.locator('[data-bench-view]')).first().waitFor()
+  if (await choice.isVisible()) await choice.click()
+}
+
 test('lifting Cup A, putting it down, then tipping it over Cup B decants it', async ({ page }) => {
   test.setTimeout(120_000)
   await page.addInitScript(() => {
@@ -32,7 +41,7 @@ test('lifting Cup A, putting it down, then tipping it over Cup B decants it', as
   await ack(page)
   await page.getByRole('button', { name: /^Next/ }).click()
   await ack(page)
-  await page.getByRole('radio', { name: /Use the on-screen bench/ }).click()
+  await onScreenBench(page)
   const centre = async (id: string) => {
     const box = (await page.getByTestId(id).boundingBox())!
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
@@ -89,7 +98,7 @@ test('3D: tipping Cup A over Cup B decants it, Escape puts it down (P8-261)', as
   await ack(page)
   await page.getByRole('button', { name: /^Next/ }).click()
   await ack(page)
-  await page.getByRole('radio', { name: /Use the on-screen bench/ }).click()
+  await onScreenBench(page)
   await expect(page.locator('[data-testid="bench-3d"] canvas')).toBeVisible({ timeout: 30_000 })
   await page.getByTestId('bench-3d').scrollIntoViewIfNeeded()
   await page.waitForFunction(() => !!(window as unknown as { __bench3d?: unknown }).__bench3d)
