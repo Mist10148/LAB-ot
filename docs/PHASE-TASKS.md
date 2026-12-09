@@ -662,6 +662,11 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 - [x] **P8-256** Stir the mixture: a button, an animation, and a check that needs it. *Owner:* FE · *Effort:* L · *Acceptance:* grey until the mixture is right; Check my step needs it; works in 2D and 3D; reduced motion shows a still.
 - [x] **P8-257** Decant and evaporate by dragging the cup, and the sun inside the bench. (The sun is now an icon in the bench's upper right with its name on hover; the drag is still open.) *Owner:* FE · *Effort:* L · *Acceptance:* the usual drag works for these steps; the sun sits in the bench's upper right with a name on hover.
 - [x] **P8-258** Sweep the other lessons for the same problems. *Owner:* FE · *Effort:* M · *Acceptance:* same-equipment fixes applied across lessons; findings in the audit table.
+- [x] **P8-259** Much longer pour reach. *Owner:* FE · *Effort:* S · *Acceptance:* a mouth within 100 mm of a cup's edge pours into it (B-217).
+- [x] **P8-260** Wipe before moving on. *Owner:* FE · *Effort:* S · *Acceptance:* while a spill is on the tray, Check my step and Next stay shut with "Wipe up the spill first"; wiping clears it (B-218).
+- [x] **P8-261** Cup A really pours into Cup B. *Owner:* FE · *Effort:* L · *Acceptance:* dragging the cup lifts it, tips with the gauge, Put it down and Escape, and pours through the engine in 2D and 3D; the tag is gone. The 3D look was not seen by eye.
+- [x] **P8-262** The sun is a click only. *Owner:* FE · *Effort:* S · *Acceptance:* no sun dragging; the icon, hover name and click remain.
+- [x] **P8-263** Say where each new animation shows. *Owner:* FE · *Effort:* S · *Acceptance:* the report lists the stir spoon (full lesson, "make the mixture" step, after Stir the mixture), the vapour (evaporate step, after the sun is clicked) and the cup pour.
 
 **Exit criteria**
 
