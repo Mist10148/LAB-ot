@@ -56,3 +56,13 @@ for (const [size, viewport] of SIZES) {
     await shot(page, `labbook-locked-${size}.png`)
   })
 }
+
+for (const [size, viewport] of SIZES)
+  test(`labbook assistant, before the first question: ${size}`, async ({ page }) => {
+    await page.setViewportSize(viewport)
+    await openBook(page)
+    await page.getByRole('button', { name: 'Lab assistant' }).click()
+    await expect(page.getByTestId('lab-assistant-context')).toContainText('Nothing found yet.')
+    await page.waitForTimeout(500)
+    await expect(page).toHaveScreenshot(`labbook-assistant-${size}.png`, { animations: 'disabled' })
+  })
