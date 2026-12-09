@@ -637,7 +637,7 @@ Bugs found before the bench layout work; each is in [BUGFIX-LOG §14](BUGFIX-LOG
 - [x] **P8-231** Separating-mixtures steps use bench checks. *Owner:* FE/CP · *Effort:* S · *Depends:* P8-230 · *Acceptance:* in Virtual, the mix, filter and evaporate steps pass only when the bench shows it, each failure with its own hint, English and Filipino.
 - [x] **P8-232** Decant shows the sand staying behind, 2D and 3D. *Owner:* FE · *Effort:* M · *Acceptance:* liquid passes the cloth, sand stays in Cup A and on the cloth, a still before and after under reduced motion.
 - [x] **P8-233** Fill levels and distinguishable liquid colours. *Owner:* FE · *Effort:* M · *Acceptance:* the level matches the amount with a level line; one colour table for the bench and Lab Book; contrast checked in light and dark; not colour alone.
-- [ ] **P8-234** Clickable sun in the evaporation step. *Owner:* FE · *Effort:* S · *Acceptance:* tap, keyboard and screen reader run the same action as the button.
+- [x] **P8-234** Clickable sun in the evaporation step. *Owner:* FE · *Effort:* S · *Acceptance:* tap, keyboard and screen reader run the same action as the button.
 - [x] **P8-235** Final reflection is checked locally. *Owner:* FE · *Effort:* S · *Acceptance:* "yes" is nudged, a real answer is never blocked, nothing is sent without Send.
 - [ ] **P8-236** Lab Book back control. *Owner:* FE · *Effort:* S · *Acceptance:* returns to the previous screen with progress kept; works on a phone, keyboard and the browser back button.
 - [ ] **P8-237** Audit of the lesson and the other lessons, and the fixes it finds. *Owner:* FE · *Effort:* M · *Acceptance:* findings table in the plan; safe fixes shipped and logged in BUGFIX-LOG.
