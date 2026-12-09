@@ -6,7 +6,7 @@ import {
   judgeSpeed,
   HandMachine,
   isFist,
-  LOST_FRAMES,
+  HAND_TUNING,
   PinchGate,
   pinchRatio,
   PointSmoother,
@@ -126,8 +126,8 @@ describe('HandMachine (P8-178)', () => {
       { at: overCups, pinch: true },
       { at: overCups, pinch: true, roll: POUR_TILT_DEG + 10 },
       { at: overCups, pinch: true, roll: POUR_TILT_DEG + 20 },
-      { at: overCups },
-      { at: overCups },
+      // The pinch must stay open for a few frames, so one flicker does not drop it (P8-281).
+      ...Array<PoseOptions>(HAND_TUNING.releaseFrames).fill({ at: overCups }),
     ])
     const tilts = r.intents.flatMap((i) => (i.type === 'tilt' ? [i.deg] : []))
     expect(tilts.length).toBeGreaterThanOrEqual(2)
@@ -181,11 +181,52 @@ describe('HandMachine (P8-178)', () => {
       { at: overJar, pinch: true },
       { at: overJar, pinch: true },
     ])
-    const short = run(m, Array(LOST_FRAMES - 2).fill(null))
+    const short = run(m, Array(HAND_TUNING.lostFrames - 2).fill(null))
     expect(short.types).toEqual([])
     const long = run(m, [null, null])
     expect(long.types).toEqual(['cancel'])
-    expect(long.view).toMatchObject({ phase: 'idle', cursor: null, coach: 'showHand' })
+    expect(long.view).toMatchObject({
+      phase: 'idle',
+      cursor: null,
+      coach: 'showHand',
+      dropped: 'lost',
+    })
+  })
+  it('one open frame in the middle of a carry does not drop it (P8-281)', () => {
+    const m = machine()
+    run(m, [
+      { at: overJar, pinch: true },
+      { at: overJar, pinch: true },
+    ])
+    const r = run(m, [
+      { at: overCups, pinch: true },
+      { at: overCups },
+      { at: overCups },
+      { at: overCups, pinch: true },
+    ])
+    expect(r.types).not.toContain('release')
+    expect(r.view.phase).toBe('grabbed')
+  })
+  it('says why it was put down: opened, or a fist (P8-282)', () => {
+    const m = machine()
+    run(m, [
+      { at: overJar, pinch: true },
+      { at: overJar, pinch: true },
+    ])
+    const fist = run(m, [{ at: overCups, fist: true }])
+    expect(fist.view.dropped).toBe('fist')
+    run(m, [
+      { at: overJar, pinch: true },
+      { at: overJar, pinch: true },
+    ])
+    const open = run(m, Array<PoseOptions>(HAND_TUNING.releaseFrames).fill({ at: overCups }))
+    expect(open.view.dropped).toBe('opened')
+    expect(run(m, [{ at: overCups }]).view.dropped).toBeUndefined()
+  })
+  it('reports how closed the pinch is, for the ring on the cursor', () => {
+    const m = machine()
+    expect(run(m, [{ at: overCups }]).view.pinch).toBeLessThan(0.2)
+    expect(run(m, [{ at: overCups, pinch: true }]).view.pinch).toBe(1)
   })
   it('reset cancels a carry and forgets the hand', () => {
     const m = machine()

@@ -33,6 +33,51 @@ export const PINCH_OFF = 0.35
 export const PINCH_FRAMES = 2
 /** Frames without a hand before a carried bottle is put back (about 0.2 s at 30 fps). */
 export const LOST_FRAMES = 6
+
+/**
+ * The numbers the hand logic runs on (P8-281). `LEGACY_TUNING` is P8-178's, tuned on
+ * synthetic poses only; `HAND_TUNING` is what the replay traces chose
+ * (docs/plans/hand-mode.md, "Task 3"). The replay test runs both, so the before/after
+ * table can be rebuilt from any trace.
+ */
+export interface HandTuning {
+  pinchOn: number
+  pinchOff: number
+  /** Frames past the edge before a pinch starts. */
+  pinchFrames: number
+  /** Frames the pinch must stay open before a carried bottle is let go. */
+  releaseFrames: number
+  /** Frames without a hand before a carried bottle is put back. */
+  lostFrames: number
+  /** A fist also needs the thumb away from the index tip (a pinch curls fingers too). */
+  fistNeedsOpenThumb: boolean
+  /** One-Euro: minimum cutoff (Hz) and speed coefficient. */
+  minCutoff: number
+  beta: number
+}
+export const LEGACY_TUNING: HandTuning = {
+  pinchOn: PINCH_ON,
+  pinchOff: PINCH_OFF,
+  pinchFrames: PINCH_FRAMES,
+  releaseFrames: PINCH_FRAMES,
+  lostFrames: LOST_FRAMES,
+  fistNeedsOpenThumb: false,
+  minCutoff: 1.0,
+  beta: 0.02,
+}
+export const HAND_TUNING: HandTuning = {
+  pinchOn: 0.28,
+  pinchOff: 0.42,
+  pinchFrames: 2,
+  releaseFrames: 5,
+  lostFrames: 10,
+  fistNeedsOpenThumb: true,
+  // Swept on the synthetic traces: 12% less wobble for 7% more lag than 1.0 / 0.02.
+  minCutoff: 0.8,
+  beta: 0.1,
+}
+/** Why a carried bottle was put down, for the coaching line (P8-282). */
+export type DropReason = 'lost' | 'opened' | 'fist'
 /** Roll back this far under the pour angle before the phase shows "grabbed" again. */
 export const TILT_REARM_DEG = 15
 /** The wrist's tilt is sent again once it has changed this much, degrees (P8-202). */
@@ -46,10 +91,13 @@ export function pinchRatio(lm: Landmarks): number {
 }
 
 const TIPS = [8, 12, 16, 20]
-export function isFist(lm: Landmarks): boolean {
+export function isFist(lm: Landmarks, needsOpenThumb = false): boolean {
   let curled = 0
   for (const tip of TIPS) if (dist(lm[tip], lm[0]) < dist(lm[tip - 2], lm[0])) curled++
-  return curled >= 3
+  if (curled < 3) return false
+  // A tight pinch curls the index and the others too; in a fist the thumb wraps the
+  // fingers instead of touching the index tip.
+  return !needsOpenThumb || pinchRatio(lm) > PINCH_ON
 }
 
 /** The knuckle line's angle in degrees, (-180, 180]. */
@@ -69,10 +117,11 @@ export function angleDiff(a: number, b: number): number {
 export class PinchGate {
   on = false
   private run = 0
+  constructor(private tune: HandTuning = LEGACY_TUNING) {}
   update(ratio: number): boolean {
-    const flip = this.on ? ratio > PINCH_OFF : ratio < PINCH_ON
+    const flip = this.on ? ratio > this.tune.pinchOff : ratio < this.tune.pinchOn
     this.run = flip ? this.run + 1 : 0
-    if (this.run >= PINCH_FRAMES) {
+    if (this.run >= (this.on ? this.tune.releaseFrames : this.tune.pinchFrames)) {
       this.on = !this.on
       this.run = 0
     }
@@ -86,8 +135,12 @@ export class PinchGate {
 
 /** One-Euro smoothing of the pinch point (mincutoff 1.0, beta 0.02, dcutoff 1). */
 export class PointSmoother {
-  private fx = new OneEuro(1.0, 0.02, 1)
-  private fy = new OneEuro(1.0, 0.02, 1)
+  private fx: OneEuro
+  private fy: OneEuro
+  constructor(tune: HandTuning = LEGACY_TUNING) {
+    this.fx = new OneEuro(tune.minCutoff, tune.beta, 1)
+    this.fy = new OneEuro(tune.minCutoff, tune.beta, 1)
+  }
   filter(p: Pt, tMs: number): Pt {
     return { x: this.fx.filter(p.x, tMs), y: this.fy.filter(p.y, tMs) }
   }
@@ -109,6 +162,10 @@ export interface HandView {
   tiltDeg: number
   /** What to tell the person ("Show one hand"…), as an i18n key suffix. */
   coach: 'showHand' | null
+  /** How closed the pinch is, 0 (open) to 1 (closed), for the ring on the cursor. */
+  pinch: number
+  /** Set on the frame a carried bottle was put down, and why. */
+  dropped?: DropReason
 }
 
 export interface HandSetup {
@@ -120,8 +177,8 @@ export interface HandSetup {
 
 export class HandMachine {
   private phase: HandPhase = 'idle'
-  private gate = new PinchGate()
-  private smooth = new PointSmoother()
+  private gate: PinchGate
+  private smooth: PointSmoother
   private lost = 0
   private wasPinched = false
   private neutral = 0
@@ -133,27 +190,52 @@ export class HandMachine {
     over: null,
     tiltDeg: 0,
     coach: 'showHand',
+    pinch: 0,
   }
 
-  constructor(private setup: HandSetup) {}
+  constructor(
+    private setup: HandSetup,
+    private tune: HandTuning = HAND_TUNING,
+  ) {
+    this.gate = new PinchGate(tune)
+    this.smooth = new PointSmoother(tune)
+  }
 
   /** One camera frame: `lm` is null when no hand was found. */
   step(lm: Landmarks | null, tMs: number): { view: HandView; intents: BenchIntent[] } {
     const intents: BenchIntent[] = []
     if (!lm || lm.length < 21) {
       this.lost++
-      if (this.lost >= LOST_FRAMES) {
-        if (this.carried) intents.push({ type: 'cancel' })
+      if (this.lost >= this.tune.lostFrames) {
+        const was = this.carried
+        if (was) intents.push({ type: 'cancel' })
         this.toIdle()
-        this.view = { phase: 'idle', cursor: null, over: null, tiltDeg: 0, coach: 'showHand' }
+        this.view = {
+          phase: 'idle',
+          cursor: null,
+          over: null,
+          tiltDeg: 0,
+          coach: 'showHand',
+          pinch: 0,
+          ...(was ? { dropped: 'lost' as const } : {}),
+        }
+        return { view: this.view, intents }
       }
+      // A drop is reported on its own frame only.
+      const { dropped: _done, ...still } = this.view
+      this.view = still
       return { view: this.view, intents }
     }
     this.lost = 0
     const mid = { x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 }
     const cursor = this.smooth.filter(mid, tMs)
-    const pinched = this.gate.update(pinchRatio(lm))
-    const fist = isFist(lm)
+    const ratio = pinchRatio(lm)
+    const pinched = this.gate.update(ratio)
+    const fist = isFist(lm, this.tune.fistNeedsOpenThumb)
+    // 1 at the pinch-on edge or closer, 0 at twice the release edge.
+    const span = 2 * this.tune.pinchOff - this.tune.pinchOn
+    const strength = Math.min(1, Math.max(0, (2 * this.tune.pinchOff - ratio) / span))
+    let dropped: DropReason | undefined
     const roll = rollDeg(lm)
     const startPinch = pinched && !this.wasPinched
     this.wasPinched = pinched
@@ -163,9 +245,11 @@ export class HandMachine {
       if (fist) {
         intents.push({ type: 'cancel' })
         this.toIdle()
+        dropped = 'fist'
       } else if (!pinched) {
         intents.push({ type: 'release' })
         this.toIdle()
+        dropped = 'opened'
       } else {
         intents.push({ type: 'move', at: this.setup.toBench(cursor), now: tMs })
         tilt = Math.abs(angleDiff(roll, this.neutral))
@@ -191,10 +275,25 @@ export class HandMachine {
       } else {
         this.phase = over ? 'hover' : 'idle'
       }
-      this.view = { phase: this.phase, cursor, over, tiltDeg: 0, coach: null }
+      this.view = {
+        phase: this.phase,
+        cursor,
+        over,
+        tiltDeg: 0,
+        coach: null,
+        pinch: strength,
+        ...(dropped ? { dropped } : {}),
+      }
       return { view: this.view, intents }
     }
-    this.view = { phase: this.phase, cursor, over: this.carried, tiltDeg: tilt, coach: null }
+    this.view = {
+      phase: this.phase,
+      cursor,
+      over: this.carried,
+      tiltDeg: tilt,
+      coach: null,
+      pinch: strength,
+    }
     return { view: this.view, intents }
   }
 
@@ -204,7 +303,7 @@ export class HandMachine {
     this.toIdle()
     this.smooth.reset()
     this.lost = 0
-    this.view = { phase: 'idle', cursor: null, over: null, tiltDeg: 0, coach: 'showHand' }
+    this.view = { phase: 'idle', cursor: null, over: null, tiltDeg: 0, coach: 'showHand', pinch: 0 }
     return out
   }
 
