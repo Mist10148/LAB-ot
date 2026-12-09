@@ -101,8 +101,13 @@ function probeColumn(page: Page, at: { x: number; y: number }, ms: number) {
           ctx.drawImage(gl, (x - 35 - r.left) * k, (y - r.top) * k, w * k, h * k, 0, 0, w, h)
           const d = ctx.getImageData(0, 0, w, h).data
           let n = 0
-          // Purple and pink-red have more blue than green; the coral glow under a cup does not.
-          for (let i = 0; i < w * h; i++) if (d[i * 4 + 2] - d[i * 4 + 1] > 15) n++
+          // Purple and pink-red have more blue and more red than green. The blue ring under
+          // the chosen cup (Direction E, #2f5bea) has less red than green, so it is not
+          // counted: it moves from Cup A to Cup B with the pour (B-227).
+          for (let i = 0; i < w * h; i++) {
+            const [r, g, b] = [d[i * 4], d[i * 4 + 1], d[i * 4 + 2]]
+            if (b - g > 15 && r - g > 15) n++
+          }
           out.push(n)
           if (performance.now() - t0 < ms) requestAnimationFrame(tick)
           else done(out)
