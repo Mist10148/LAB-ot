@@ -51,9 +51,12 @@ export function BenchOverlay({
         title={t('player.restartStep')}
         aria-label={t('player.restartStep')}
         data-testid="restart-step"
-        className="absolute left-3 top-3 z-10 grid size-9 place-items-center rounded-full bg-white/90 text-slate-900 shadow ring-1 ring-slate-300 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+        // A 44 px target around the same 36 px icon (WCAG 2.5.8, layout.e2e.ts; B-223).
+        className="group absolute left-2 top-2 z-10 grid size-11 place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
       >
-        <RotateCcw className="size-4" aria-hidden />
+        <span className="grid size-9 place-items-center rounded-full bg-white/90 text-slate-900 shadow ring-1 ring-slate-300 group-hover:bg-white">
+          <RotateCcw className="size-4" aria-hidden />
+        </span>
       </button>
       {toast && (
         <p
