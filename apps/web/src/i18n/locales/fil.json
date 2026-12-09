@@ -63,7 +63,8 @@
     "skip": "Lumaktaw sa nilalaman",
     "main": "Pangunahin",
     "games": "Laro",
-    "almanac": "Almanac"
+    "almanac": "Almanac",
+    "labbook": "Lab Book"
   },
   "home": {
     "findTitle": "Ano ang magagawa natin sa mayroon tayo?",
@@ -1448,5 +1449,38 @@
     "narrate": "Basahin nang malakas ang mga label",
     "narrateOff": "Hindi binabasa nang malakas ang mga label",
     "textFallback": "Sa bench"
+  },
+  "journal": {
+    "coverTitle": "Lab Book",
+    "coverOf": "Lab Book ni {{name}}",
+    "coverNoName": "Ang aming Lab Book",
+    "coverOpen": "Buksan ang Lab Book",
+    "contents": "Nilalaman",
+    "prev": "Nakaraang pahina",
+    "next": "Susunod na pahina",
+    "pageOf": "Pahina {{n}} ng {{total}}",
+    "pageNo": "p. {{n}}",
+    "firstFound": "Unang nakita noong {{date}}",
+    "firstStarted": "Unang sinimulan noong {{date}}",
+    "how": "Paano: {{how}}",
+    "usedIn": "Ginamit sa",
+    "saw": "Ang aming nakita",
+    "about": "Ano ito",
+    "safety": "Kaligtasan",
+    "fact": "Alam mo ba?",
+    "learned": "Ang aming natutunan",
+    "howTo": "Paano gamitin",
+    "locked": "Hindi pa nakikita",
+    "neverMix": "Huwag kailanman ihalo sa {{what}}",
+    "hintMaterial": "Gamitin ito sa {{lesson}} para madagdag ang pahinang ito.",
+    "hintTool": "Gamitin ito sa bench sa {{lesson}} para madagdag ang pahinang ito.",
+    "hintScan": "I-scan ito sa Finder para madagdag ang pahinang ito.",
+    "hintLesson": "Simulan ang aralin na ito para madagdag ang pahina nito.",
+    "results": "{{n}} pahina ang tugma",
+    "goTo": "Pumunta sa {{title}}",
+    "sections": "Mga bahagi ng Lab Book",
+    "turnHint": "Mag-swipe, o gamitin ang mga arrow key, para ilipat ang pahina.",
+    "added": "Nadagdag sa inyong Lab Book: {{names}}",
+    "openBook": "Buksan ang Lab Book"
   }
 }

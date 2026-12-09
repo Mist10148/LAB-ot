@@ -63,7 +63,8 @@
     "skip": "Skip to content",
     "main": "Main",
     "games": "Games",
-    "almanac": "Almanac"
+    "almanac": "Almanac",
+    "labbook": "Lab Book"
   },
   "home": {
     "findTitle": "What can we do with what we have?",
@@ -1448,5 +1449,38 @@
     "narrate": "Read labels aloud",
     "narrateOff": "Labels are not read aloud",
     "textFallback": "On the bench"
+  },
+  "journal": {
+    "coverTitle": "Lab Book",
+    "coverOf": "Lab Book of {{name}}",
+    "coverNoName": "Our Lab Book",
+    "coverOpen": "Open the Lab Book",
+    "contents": "Contents",
+    "prev": "Previous page",
+    "next": "Next page",
+    "pageOf": "Page {{n}} of {{total}}",
+    "pageNo": "p. {{n}}",
+    "firstFound": "First found {{date}}",
+    "firstStarted": "First started {{date}}",
+    "how": "How: {{how}}",
+    "usedIn": "Used in",
+    "saw": "What we saw",
+    "about": "What it is",
+    "safety": "Safety",
+    "fact": "Did you know?",
+    "learned": "What we learned",
+    "howTo": "How to use it",
+    "locked": "Not found yet",
+    "neverMix": "Never mix with {{what}}",
+    "hintMaterial": "Use it in {{lesson}} to add this page.",
+    "hintTool": "Use it on the bench in {{lesson}} to add this page.",
+    "hintScan": "Scan it in the Finder to add this page.",
+    "hintLesson": "Start this lesson to add its page.",
+    "results": "{{n}} pages match",
+    "goTo": "Go to {{title}}",
+    "sections": "Lab Book sections",
+    "turnHint": "Swipe, or use the arrow keys, to turn the pages.",
+    "added": "Added to your Lab Book: {{names}}",
+    "openBook": "Open the Lab Book"
   }
 }

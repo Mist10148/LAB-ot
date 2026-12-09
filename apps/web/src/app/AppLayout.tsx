@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import {
   Award,
+  BookMarked,
   Gamepad2,
   BookOpen,
   Flag,
@@ -40,6 +41,8 @@ const LESSONS: NavItem = { to: '/lessons', key: 'lessons', icon: BookOpen }
 const FINDER: NavItem = { to: '/finder', key: 'finder', icon: ScanLine }
 const BADGES: NavItem = { to: '/badges', key: 'badges', icon: Award }
 const GAMES: NavItem = { to: '/games', key: 'games', icon: Gamepad2 }
+/** The Lab Book in the nav (P8-305), with the journal flag: the demo build's nav is unchanged. */
+const LABBOOK: NavItem = { to: '/labbook', key: 'labbook', icon: BookMarked }
 const TEACHER: NavItem = { to: '/teacher', key: 'teacher', icon: Presentation }
 const SETTINGS: NavItem = { to: '/settings', key: 'settings', icon: Settings }
 
@@ -49,7 +52,12 @@ const SETTINGS: NavItem = { to: '/settings', key: 'settings', icon: Settings }
  * raised Scan button (the Finder): these sit to its left, the rest to its right.
  */
 const DESK_LEFT: NavItem[] = [HOME, ...(flags.challenge ? [MISSIONS] : []), LESSONS]
-const DESK_RIGHT: NavItem[] = [...(flags.challenge ? [BADGES, GAMES] : []), TEACHER, SETTINGS]
+const DESK_RIGHT: NavItem[] = [
+  ...(flags.labJournal ? [LABBOOK] : []),
+  ...(flags.challenge ? [BADGES, GAMES] : []),
+  TEACHER,
+  SETTINGS,
+]
 
 /** Phones and tablets: Home, Lessons, Scan, one more tab, then More with everything else. */
 const BAR: NavItem[] = [HOME, LESSONS, FINDER, flags.challenge ? MISSIONS : TEACHER]

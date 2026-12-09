@@ -7,6 +7,7 @@ import { Palette, Star, TrendingUp } from 'lucide-react'
 import { NotFoundCard } from '@/components/NotFoundCard'
 import { Badge } from '@/components/ui/badge'
 import { ButtonLink } from '@/components/ui/button'
+import { AddedToLabBook } from '@/features/labbook/journal/AddedToLabBook'
 import { Card } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { getLesson, tr } from '@/content'
@@ -113,6 +114,7 @@ export function SummaryPage() {
         <div className="grid items-start gap-4 md:grid-cols-2">
           {/* An optional account to keep this progress (P8-110); never blocks anything. */}
           {!session.demo && <SaveProgressCard />}
+          {flags.labJournal && !session.demo && <AddedToLabBook session={session} />}
           {flags.challenge && gain && (
             <Card className="space-y-4">
               <div className="flex items-center justify-between">

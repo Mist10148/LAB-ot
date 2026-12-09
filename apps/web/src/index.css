@@ -73,6 +73,9 @@
   --font-display:
     'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  /* Journal headings (P8-301): a handwriting face the device already has; the body text
+     stays in the app font for reading. */
+  --font-hand: 'Kalam', 'Segoe Print', 'Bradley Hand', 'Chalkboard SE', 'Comic Neue', cursive;
   --radius-xl: 1rem;
   --radius-2xl: 1.25rem;
   --radius-3xl: 1.75rem;
@@ -454,5 +457,106 @@ h3 {
   .label-ring-pulse {
     animation: none;
     opacity: 0;
+  }
+}
+
+/* The Lab Book journal (P8-301): ruled paper, ribbons, taped sketches and page turns. */
+.journal {
+  perspective: 1600px;
+}
+.journal-page {
+  background-color: #fffdf6;
+  color: #1f2937;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 31px,
+    rgb(59 130 246 / 0.16) 31px 32px
+  );
+  border: 1px solid rgb(0 0 0 / 0.12);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+  transform-origin: left center;
+}
+.dark .journal-page {
+  background-color: #23262e;
+  color: #e5e7eb;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 31px,
+    rgb(147 197 253 / 0.12) 31px 32px
+  );
+}
+.journal-left {
+  border-radius: 6px 0 0 6px;
+  box-shadow:
+    inset -18px 0 24px -20px rgb(0 0 0 / 0.35),
+    0 8px 24px rgb(0 0 0 / 0.12);
+}
+.journal-right {
+  border-radius: 0 6px 6px 0;
+  box-shadow:
+    inset 18px 0 24px -20px rgb(0 0 0 / 0.35),
+    0 8px 24px rgb(0 0 0 / 0.12);
+}
+.journal-locked {
+  opacity: 0.85;
+}
+.journal-ribbon-materials {
+  background: #b45309;
+}
+.journal-ribbon-lessons {
+  background: #1d4ed8;
+}
+.journal-ribbon-tools {
+  background: #047857;
+}
+.journal-tape {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 56px;
+  height: 18px;
+  transform: translateX(-50%) rotate(-4deg);
+  background: rgb(253 224 71 / 0.7);
+  border-radius: 2px;
+}
+.journal-turn-next {
+  animation: journal-flip-next 360ms ease-out;
+}
+.journal-turn-prev {
+  animation: journal-flip-prev 360ms ease-out;
+}
+@keyframes journal-flip-next {
+  from {
+    transform: rotateY(-70deg);
+    opacity: 0.4;
+  }
+  to {
+    transform: rotateY(0);
+    opacity: 1;
+  }
+}
+@keyframes journal-flip-prev {
+  from {
+    transform: rotateY(70deg);
+    opacity: 0.4;
+  }
+  to {
+    transform: rotateY(0);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journal-turn-next,
+  .journal-turn-prev {
+    animation: journal-fade 200ms ease-out;
+  }
+}
+@keyframes journal-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }

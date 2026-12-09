@@ -41,8 +41,14 @@ const KitChallengePage = lazy(
     import('@/pages/KitChallengePage').then((m) => ({ default: m.KitChallengePage })),
   ),
 )
+// The journal Lab Book (P8-301) in builds with VITE_FEATURE_LAB_JOURNAL on; today's page
+// otherwise. Only the chosen one is in the build's chunks.
 const LabBookPage = lazy(
-  lazyRetry(() => import('@/pages/LabBookPage').then((m) => ({ default: m.LabBookPage }))),
+  lazyRetry(() =>
+    flags.labJournal
+      ? import('@/features/labbook/journal/LabJournal').then((m) => ({ default: m.LabJournal }))
+      : import('@/pages/LabBookPage').then((m) => ({ default: m.LabBookPage })),
+  ),
 )
 const DetectionCorrectionsPage = lazy(
   lazyRetry(() =>
