@@ -77,7 +77,8 @@ export function ScanControls({
         sizes={sizes}
         hint={detector.hint}
       />
-      <div className="flex items-center gap-2">
+      {/* The controls dock overlaps the camera's bottom edge, like a game HUD. */}
+      <div className="relative z-10 mx-3 -mt-10 flex items-center gap-2 rounded-[20px] border border-line bg-surface p-2 shadow-clay">
         {scan.scanning ? (
           <Button variant="outline" onClick={scan.stopScan} block>
             <Square className="size-4" /> {t('finder.stopScan')}
@@ -88,7 +89,9 @@ export function ScanControls({
               <ScanLine className="size-5" /> {t('finder.scan')}
             </Button>
             <Button variant="outline" onClick={() => void scan.scanOnce()}>
-              <Timer className="size-4" /> {t('finder.scanOnce')}
+              <span className="flex items-center gap-2 whitespace-nowrap">
+                <Timer className="size-4" /> {t('finder.scanOnce')}
+              </span>
             </Button>
           </>
         )}
@@ -108,7 +111,9 @@ export function ScanControls({
       {scan.scanning && (
         <p className="text-xs text-ink-soft" aria-live="polite">
           {detector.status === 'loading' && t('finder.detectorLoading')}
-          {detector.status === 'ready' && `${detector.backend?.toUpperCase()} · ${detector.ms} ms`}
+          {detector.status === 'ready' && (
+            <span className="num">{`${detector.backend?.toUpperCase()} · ${detector.ms} ms`}</span>
+          )}
           {detector.status === 'error' && t('finder.detectorError', { error: detector.error })}
         </p>
       )}

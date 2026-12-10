@@ -1,6 +1,7 @@
 import { cn } from '@/lib/utils'
 
-/** Field Kit progress: an outlined strip with a solid fill (no gradient). */
+/** Progress as a glass tube filling with liquid: recessed clay track, a solid fill with a
+ *  meniscus highlight on top (no gradient). The value is also given to screen readers. */
 export function Progress({
   value,
   className,
@@ -21,14 +22,14 @@ export function Progress({
       aria-valuemin={0}
       aria-valuemax={100}
       className={cn(
-        'h-3 w-full overflow-hidden rounded-full border-2 border-edge bg-surface',
+        'clay-recessed h-3.5 w-full overflow-hidden rounded-full border border-ink/20 bg-surface-2',
         className,
       )}
     >
       <div
         className={cn(
-          'h-full transition-[width] duration-500 ease-out',
-          tone === 'sun' ? 'bg-sun-300' : 'bg-brand-600',
+          'h-full rounded-full shadow-[inset_0_2px_0_rgb(255_255_255/0.45)] transition-[width] duration-500 ease-out',
+          tone === 'sun' ? 'bg-sun-300' : 'bg-brand-500',
         )}
         style={{ width: `${pct}%` }}
       />

@@ -72,7 +72,7 @@ export function CameraView({
   }
 
   return (
-    <div ref={box} className={cn('relative overflow-hidden rounded-2xl bg-slate-900', className)}>
+    <div ref={box} className={cn('relative overflow-hidden rounded-[24px] bg-slate-900', className)}>
       <video
         ref={videoRef}
         className={cover ? 'absolute inset-0 h-full w-full object-cover' : 'block w-full'}
@@ -82,6 +82,10 @@ export function CameraView({
       />
       {status !== 'on' && (
         <CameraStatusCard status={status} onStart={onStart} otherModesHref={otherModesHref} />
+      )}
+      {status === 'on' && !cover && (
+        // The scanner's own viewfinder corners (the full-screen stage keeps its controls instead).
+        <div aria-hidden className="viewfinder pointer-events-none absolute inset-3" />
       )}
       {status === 'on' && (
         <div className="pointer-events-none absolute inset-0">
@@ -118,21 +122,22 @@ export function CameraView({
                 data-guess={guess || undefined}
                 className={cn(
                   'absolute rounded-lg border-2',
-                  forbidden ? 'border-danger' : 'border-sun-300',
+                  // Computer vision draws in powder blue; a danger is always solid red.
+                  forbidden ? 'border-danger' : 'border-clay-blue',
                   // Only the border fades: the label of a guess stays readable (D9).
-                  guess && 'border-dashed border-sun-300/60',
+                  guess && 'border-dashed border-clay-blue/70',
                 )}
                 style={at}
               >
                 <span
                   className={cn(
-                    'absolute left-0 whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-bold shadow',
+                    'absolute left-0 whitespace-nowrap rounded-[8px_8px_8px_2px] px-1.5 py-0.5 text-xs font-bold shadow-clay-sm',
                     atTop ? 'top-1' : '-top-7',
                     forbidden
                       ? 'bg-danger text-white'
                       : guess
-                        ? 'bg-sun-100 text-ink'
-                        : 'bg-sun-300 text-ink',
+                        ? 'bg-tint-sky text-[#303342]'
+                        : 'bg-clay-blue text-[#303342]',
                   )}
                 >
                   <MaterialIcon

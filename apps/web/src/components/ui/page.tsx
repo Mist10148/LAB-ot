@@ -23,7 +23,7 @@ export function PageHeader({
             {eyebrow}
           </p>
         )}
-        <h1 className="font-display text-[28px] font-extrabold leading-[1.08] tracking-tight sm:text-[34px]">
+        <h1 className="font-display text-[28px] font-extrabold leading-[1.05] tracking-[-0.02em] sm:text-[36px]">
           {title}
         </h1>
         {subtitle && <p className="max-w-2xl text-ink-muted">{subtitle}</p>}
@@ -46,9 +46,9 @@ export function EmptyState({
   action?: ReactNode
 }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-[18px] border-[2.5px] border-dashed border-ink-soft/60 px-6 py-10 text-center">
+    <div className="flex flex-col items-center gap-2 rounded-[24px] border-[1.5px] border-dashed border-ink/25 px-6 py-10 text-center">
       <div className="mb-1 text-ink-soft">{icon}</div>
-      <p className="font-display text-lg font-extrabold">{title}</p>
+      <p className="font-display text-lg font-bold">{title}</p>
       {body && <p className="max-w-sm text-sm text-ink-muted">{body}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>

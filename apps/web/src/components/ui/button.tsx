@@ -5,18 +5,19 @@ import { cn } from '@/lib/utils'
 type Variant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'success'
 type Size = 'sm' | 'md' | 'lg'
 
-/* Field Kit (F2DS, Components): a 2.5 px outline and a solid offset shadow. Filled buttons
-   sink 3 px into their shadow when pressed; one filled button per screen. */
-const PRESS =
-  'shadow-drop enabled:active:translate-x-[3px] enabled:active:translate-y-[3px] enabled:active:shadow-drop-press [&:is(a):active]:translate-x-[3px] [&:is(a):active]:translate-y-[3px] [&:is(a):active]:shadow-drop-press'
+/* Clay Notebook: filled buttons are raised clay with a translucent rim and sink 2 px into a
+   concave press (clay-press); secondary actions stay flat. One filled button per screen. */
+const RIM = 'border-white/40 dark:border-white/10'
 
 const variants: Record<Variant, string> = {
-  primary: cn('border-edge bg-brand-600 text-white hover:bg-brand-700', PRESS),
-  secondary: cn('border-edge bg-sun-300 text-brand-950 hover:bg-sun-200', PRESS),
-  outline: 'border-edge bg-surface text-ink hover:bg-surface-2',
+  // Dark-ink clay (light clay at night): reads as the one main action on any pastel.
+  primary: cn(RIM, 'bg-ink text-canvas shadow-clay-dark hover:bg-ink/90'),
+  // Peach clay, fixed ink text so it stays 7.8:1 in both themes.
+  secondary: cn(RIM, 'bg-clay-peach text-[#303342] shadow-clay hover:bg-[#fdc9c2]'),
+  outline: 'border-ink/25 bg-surface text-ink hover:border-ink/45 hover:bg-surface-2',
   ghost: 'border-transparent text-ink-muted hover:bg-surface-2 hover:text-ink',
-  danger: cn('border-edge bg-danger text-white hover:brightness-95', PRESS),
-  success: cn('border-edge bg-ok text-white hover:brightness-95', PRESS),
+  danger: cn(RIM, 'bg-danger text-white shadow-clay-dark hover:brightness-95'),
+  success: cn(RIM, 'bg-ok text-white shadow-clay-dark hover:brightness-95'),
 }
 
 const sizes: Record<Size, string> = {
@@ -37,7 +38,7 @@ export function buttonClasses(
   className?: string,
 ) {
   return cn(
-    'inline-flex select-none items-center justify-center gap-2 rounded-[14px] border-[2.5px] font-bold transition-[background-color,translate,box-shadow] duration-[120ms] ease-out',
+    'clay-press inline-flex select-none items-center justify-center gap-2 rounded-[16px] border-[1.5px] font-bold',
     'disabled:cursor-not-allowed disabled:border-disabled-edge disabled:bg-disabled disabled:text-disabled-ink disabled:shadow-none',
     variants[variant],
     sizes[size],

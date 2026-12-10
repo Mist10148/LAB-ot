@@ -1,12 +1,12 @@
 import type { HTMLAttributes } from 'react'
 import { cn } from '@/lib/utils'
 
-/** Field Kit card: paper-white, ink outline and a solid 4 px offset shadow (F2DS). */
+/** A flat paper sheet: reading surfaces never float (clay is kept for things you press). */
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       className={cn(
-        'rounded-[18px] border-[2.5px] border-edge bg-surface p-4 shadow-drop sm:p-5',
+        'rounded-[20px] border border-line bg-surface p-4 sm:p-5',
         className,
       )}
       {...props}
@@ -22,7 +22,7 @@ export function CardTitle({
 }: HTMLAttributes<HTMLHeadingElement> & { as?: 'h2' | 'h3' }) {
   return (
     <Tag
-      className={cn('font-display text-lg font-extrabold leading-tight tracking-tight', className)}
+      className={cn('font-display text-lg font-bold leading-tight tracking-tight', className)}
       {...props}
     />
   )

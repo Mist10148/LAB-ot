@@ -89,7 +89,7 @@ export function Sheet({
         aria-labelledby={titleId}
         tabIndex={-1}
         className={cn(
-          'sheet-panel relative z-10 max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-[24px] border-[3px] border-b-0 border-edge bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] outline-none md:rounded-[24px] md:border-b-[3px] md:shadow-drop',
+          'sheet-panel relative z-10 max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-[28px] border border-b-0 border-line bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] outline-none md:rounded-[28px] md:border-b md:shadow-lift',
           className,
         )}
       >
@@ -102,7 +102,7 @@ export function Sheet({
             <button
               onClick={onClose}
               aria-label={t('common.close')}
-              className="grid min-h-11 min-w-11 place-items-center rounded-[12px] border-2 border-edge bg-surface hover:bg-surface-2"
+              className="clay clay-press grid min-h-11 min-w-11 place-items-center rounded-[14px] bg-surface hover:bg-surface-2"
             >
               <X className="size-5" aria-hidden />
             </button>

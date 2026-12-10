@@ -91,8 +91,8 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'any',
-        theme_color: '#f7f6f1',
-        background_color: '#f7f6f1',
+        theme_color: '#faf8f2',
+        background_color: '#faf8f2',
         categories: ['education'],
         icons: [
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },

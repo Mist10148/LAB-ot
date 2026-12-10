@@ -13,37 +13,54 @@
   background-image: repeating-linear-gradient(
     -45deg,
     var(--color-sun-300) 0 10px,
-    #1b1b2f 10px 20px
+    #303342 10px 20px
   );
 }
 
 /*
- * LAB-ot design tokens: "Field Kit" (F2).
- * Brand: action blue (white text 5.5:1 on 600). Sun: Scan, rewards and talk (ink text).
- * Lagoon: indicator teal for results and stamps. Each ramp step keeps the brightness of
- * the step it replaced, so every text/background pair keeps its contrast.
- * Ground is notebook paper with a blue grid; night is a deep navy with a dim grid.
+ * LAB-ot design tokens: "Clay Notebook".
+ * Clay is the material (raised pressables, recessed selections), game UI is the composition
+ * (illustrated entrances, banners, a HUD on the camera), and a science notebook is the
+ * personality (warm paper, dot grid, ink diagrams, handwritten margin notes).
+ * Functional colours: computer vision = powder blue, AR / virtual lab = lavender,
+ * the Lab Guide (Baso) = peach, verified = sage, warnings = amber (sun), danger = red.
+ * Every text pair below is checked for WCAG AA; pastels carry ink text, never white.
  */
 @theme {
-  --color-brand-50: #f4f7fe;
-  --color-brand-100: #e1ebff;
-  --color-brand-200: #c1d4fe;
-  --color-brand-300: #9bbafe;
-  --color-brand-400: #769dfe;
-  --color-brand-500: #5886fe;
-  --color-brand-600: #2f5bea;
-  --color-brand-700: #2e51b5;
-  --color-brand-800: #2948a2;
-  --color-brand-900: #243d82;
-  --color-brand-950: #0f1e47;
+  /* Brand: a deep lab blue grown from powder blue (white text 5.5:1 on 600). */
+  --color-brand-50: #f3f9fb;
+  --color-brand-100: #e2f1f6;
+  --color-brand-200: #c6e4ee;
+  --color-brand-300: #add8e6;
+  --color-brand-400: #7fb9cf;
+  --color-brand-500: #4f97b4;
+  --color-brand-600: #2f6f8f;
+  --color-brand-700: #285d78;
+  --color-brand-800: #234e64;
+  --color-brand-900: #1f4253;
+  --color-brand-950: #10242f;
 
-  --color-lagoon-50: #e7fffa;
-  --color-lagoon-100: #bff8ee;
-  --color-lagoon-300: #63d9c8;
-  --color-lagoon-500: #0ba594;
-  --color-lagoon-700: #016b60;
-  --color-lagoon-900: #014841;
+  /* The clay set: illustration fills and feature colours (ink text on all of them). */
+  --color-clay-peach: #fdbcb4;
+  --color-clay-blue: #add8e6;
+  --color-clay-mint: #98ff98;
+  --color-clay-lavender: #e6e6fa;
+  --color-clay-pink: #ffd1dc;
+  --color-clay-sage: #b5ead7;
+  /* Their inks: icons and labels drawn in a feature's colour on paper (all 6:1 or more). */
+  --color-peach-ink: #8f3a2c;
+  --color-blue-ink: #1f5873;
+  --color-lavender-ink: #4d4590;
+  --color-sage-ink: #1b6650;
 
+  --color-lagoon-50: #ecf9f3;
+  --color-lagoon-100: #cdefe2;
+  --color-lagoon-300: #7fd3b5;
+  --color-lagoon-500: #2a9d78;
+  --color-lagoon-700: #1b6650;
+  --color-lagoon-900: #0f4636;
+
+  /* Sun: accessible amber for warnings and rewards (kept: safety colours do not move). */
   --color-sun-50: #fffaee;
   --color-sun-100: #ffefcf;
   --color-sun-200: #ffdf9a;
@@ -62,39 +79,39 @@
   --color-ph-magenta: #b0428f;
   --color-ph-teal: #1f9e8f;
 
-  --color-ok: #0b7a6c;
+  --color-ok: #1b6650;
   --color-warn: #8d5318;
-  --color-danger: #d62f45;
-  --color-stamp: #04655b;
+  --color-danger: #c62a3f;
+  --color-stamp: #1b6650;
 
-  --font-sans:
-    'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui,
-    -apple-system, Roboto, sans-serif;
+  --font-sans: 'DM Sans Variable', 'DM Sans', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
   --font-display:
     'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, Consolas, monospace;
-  /* Journal headings (P8-301): a handwriting face the device already has; the body text
-     stays in the app font for reading. */
+  --font-mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+  /* Handwriting (bundled Kalam): Lab Book journal headings (P8-301) and notebook margin notes.
+     Never for instructions or safety text. */
   --font-hand: 'Kalam', 'Segoe Print', 'Bradley Hand', 'Chalkboard SE', 'Comic Neue', cursive;
-  --radius-xl: 1rem;
-  --radius-2xl: 1.25rem;
-  --radius-3xl: 1.75rem;
 
-  /* Flat depth: a hairline under, or a solid offset (no blurred shadows). */
-  --shadow-soft: 0 2px 0 rgb(27 27 47 / 0.1);
-  --shadow-lift: 4px 4px 0 var(--drop);
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
+  --radius-organic: 2rem;
+
+  --shadow-soft: 0 1px 0 rgb(48 51 66 / 0.06), 0 2px 6px rgb(48 51 66 / 0.05);
+  --shadow-lift: var(--clay-lift);
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-spring: cubic-bezier(0.2, 0, 0, 1);
 
-  /* Motion spec (F2DS, Motion): short, no bounce, one-off; Lite and reduced motion fade. */
-  --animate-pop: pop 240ms cubic-bezier(0.2, 0, 0, 1) both;
-  --animate-rise: rise 250ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  /* Motion: 150-250 ms, ease-out, one-off; Lite and reduced motion fade. */
+  --animate-pop: pop 220ms cubic-bezier(0.2, 0, 0, 1) both;
+  --animate-rise: rise 240ms cubic-bezier(0.23, 1, 0.32, 1) both;
   --animate-glow: glow 1.2s ease-out 1;
+  --animate-settle: settle 600ms cubic-bezier(0.23, 1, 0.32, 1) both;
 
   @keyframes pop {
     0% {
-      transform: scale(1.4);
+      transform: scale(1.25);
       opacity: 0;
     }
     100% {
@@ -104,7 +121,7 @@
   }
   @keyframes rise {
     0% {
-      transform: translateY(12px);
+      transform: translateY(10px);
       opacity: 0;
     }
     100% {
@@ -115,10 +132,21 @@
   @keyframes glow {
     0%,
     100% {
-      box-shadow: 0 0 0 0 rgb(255 200 61 / 0.55);
+      box-shadow: 0 0 0 0 rgb(181 234 215 / 0.9);
     }
     50% {
-      box-shadow: 0 0 0 10px rgb(255 200 61 / 0);
+      box-shadow: 0 0 0 10px rgb(181 234 215 / 0);
+    }
+  }
+  /* A one-time wobble for illustrations when a screen opens (never loops). */
+  @keyframes settle {
+    0% {
+      transform: translateY(6px) rotate(-2deg);
+      opacity: 0;
+    }
+    100% {
+      transform: none;
+      opacity: 1;
     }
   }
 }
@@ -139,63 +167,106 @@
   --color-disabled: var(--disabled-bg);
   --color-disabled-ink: var(--disabled-ink);
   --color-disabled-edge: var(--disabled-edge);
-  /* Soft tints (E): a card or chip takes the tint of what it is. */
+  /* Soft tints: a surface takes the tint of what it is. */
   --color-tint-pink: var(--tint-pink);
   --color-tint-lilac: var(--tint-lilac);
   --color-tint-mint: var(--tint-mint);
   --color-tint-sky: var(--tint-sky);
-  /* Solid offset shadows (Field Kit depth): no blur anywhere. */
-  --shadow-drop: 4px 4px 0 var(--drop);
-  --shadow-drop-sm: 3px 3px 0 var(--drop);
-  --shadow-drop-press: 1px 1px 0 var(--drop);
-  --shadow-sun: 4px 4px 0 var(--color-sun-300);
+  --color-tint-peach: var(--tint-peach);
+  /* Clay depth (the names stay so every pressable picks the new material up). */
+  --shadow-drop: var(--clay-shadow);
+  --shadow-drop-sm: var(--clay-shadow-sm);
+  --shadow-drop-press: var(--clay-pressed);
+  --shadow-sun: var(--clay-shadow);
+  --shadow-clay: var(--clay-shadow);
+  --shadow-clay-sm: var(--clay-shadow-sm);
+  --shadow-clay-pressed: var(--clay-pressed);
+  --shadow-clay-dark: var(--clay-dark);
 }
 
 :root {
   color-scheme: light;
   -webkit-tap-highlight-color: transparent;
-  --canvas: #f7f6f1; /* notebook paper */
-  --surface: #ffffff;
-  --surface-2: #efeee6;
-  --line: #d5d9e3;
-  --grid: #dde6f1;
-  --ink: #1b1b2f; /* 15.6:1 on paper */
-  --ink-muted: #3a3a52; /* 10.2:1 */
-  --ink-soft: #5f6074; /* 5.3:1 on surface-2 */
-  --accent-ink: #2e51b5; /* link blue, 6.6:1 on paper */
-  --focus: #2f5bea; /* 5.1:1 on paper (1.4.11) */
-  --edge: #1b1b2f; /* 2.5 px outlines */
-  --drop: #1b1b2f; /* offset shadows */
-  --disabled-bg: #ececf2;
-  --disabled-ink: #5f6074; /* 5.2:1: still readable, and says why nearby */
-  --disabled-edge: #a9aab5;
-  --tint-pink: #f6c3d3; /* vinegar, results */
-  --tint-lilac: #dcd0f2; /* cabbage, missions */
-  --tint-mint: #bde6df; /* calamansi, sandbox */
-  --tint-sky: #cbd8fb; /* lantern, current tab */
+  --canvas: #faf8f2; /* warm paper */
+  --surface: #fffefb;
+  --surface-2: #f2efe6;
+  --line: #e3ded2;
+  --grid: #dcd6c8; /* dot grid */
+  --ink: #303342; /* 11.6:1 on paper */
+  --ink-muted: #4b4e60; /* 8:1 */
+  --ink-soft: #626575; /* 5.4:1 on paper, 5:1 on surface-2 */
+  --accent-ink: #285d78; /* link, 6.4:1 on paper */
+  --focus: #2f6f8f;
+  --edge: #4b4e60; /* control outlines, 8:1 (1.4.11) */
+  --drop: #303342;
+  --disabled-bg: #ecebe6;
+  --disabled-ink: #626575;
+  --disabled-edge: #b4b3ad;
+  --tint-pink: #ffe0e7;
+  --tint-lilac: #ebebfb;
+  --tint-mint: #d3f1e6;
+  --tint-sky: #d9eef5;
+  --tint-peach: #fed6d0;
+
+  --clay-shadow:
+    inset 2px 3px 5px rgb(255 255 255 / 0.65), inset -3px -4px 7px rgb(48 51 66 / 0.08),
+    0 5px 0 rgb(48 51 66 / 0.08), 0 8px 16px rgb(48 51 66 / 0.08);
+  --clay-shadow-sm:
+    inset 1px 2px 3px rgb(255 255 255 / 0.6), inset -2px -3px 5px rgb(48 51 66 / 0.07),
+    0 3px 0 rgb(48 51 66 / 0.08), 0 5px 10px rgb(48 51 66 / 0.07);
+  --clay-lift:
+    inset 2px 3px 5px rgb(255 255 255 / 0.65), inset -3px -4px 7px rgb(48 51 66 / 0.08),
+    0 7px 0 rgb(48 51 66 / 0.08), 0 12px 22px rgb(48 51 66 / 0.1);
+  --clay-pressed: inset 2px 3px 6px rgb(48 51 66 / 0.14);
+  /* Dark clay (the ink primary button): a dimmer highlight so it never looks grey. */
+  --clay-dark:
+    inset 2px 3px 4px rgb(255 255 255 / 0.16), inset -3px -4px 7px rgb(0 0 0 / 0.25),
+    0 5px 0 rgb(48 51 66 / 0.18), 0 8px 16px rgb(48 51 66 / 0.14);
 }
 
 .dark {
   color-scheme: dark;
-  --canvas: #0f1630; /* night */
-  --surface: #172042;
-  --surface-2: #1e2a55;
-  --line: #2c3a6b;
-  --grid: #1a2446;
-  --ink: #f2f3fa;
-  --ink-muted: #c5cae4;
-  --ink-soft: #a3abd3; /* 6.1:1 on dark surface-2 */
-  --accent-ink: #aec3ff;
-  --focus: #aec3ff;
-  --edge: #8d97cf; /* 6.3:1 on night */
-  --drop: #050914;
-  --disabled-bg: #2a3360;
-  --disabled-ink: #a3abd3;
-  --disabled-edge: #3d4880;
-  --tint-pink: #4a2440;
-  --tint-lilac: #33285a;
-  --tint-mint: #17443f;
-  --tint-sky: #24346e;
+  --canvas: #1b1d27; /* night notebook */
+  --surface: #252836;
+  --surface-2: #2e3142;
+  --line: #3b3f53;
+  --grid: #34384a;
+  --ink: #f3f0e9;
+  --ink-muted: #d0cdc6;
+  --ink-soft: #adabb8; /* 6.3:1 on night surface-2 */
+  --accent-ink: #a9d6e8;
+  --focus: #add8e6;
+  --edge: #8f92a6;
+  --drop: #0c0d13;
+  --disabled-bg: #33364a;
+  --disabled-ink: #adabb8;
+  --disabled-edge: #4a4e66;
+  --tint-pink: #4a2b36;
+  --tint-lilac: #35334f;
+  --tint-mint: #1d4136;
+  --tint-sky: #1f3d4b;
+  --tint-peach: #4b2f2a;
+
+  --clay-shadow:
+    inset 1px 2px 3px rgb(255 255 255 / 0.07), inset -2px -3px 6px rgb(0 0 0 / 0.25),
+    0 4px 0 rgb(0 0 0 / 0.3), 0 8px 16px rgb(0 0 0 / 0.3);
+  --clay-shadow-sm:
+    inset 1px 1px 2px rgb(255 255 255 / 0.06), 0 3px 0 rgb(0 0 0 / 0.3),
+    0 5px 10px rgb(0 0 0 / 0.25);
+  --clay-lift:
+    inset 1px 2px 3px rgb(255 255 255 / 0.08), 0 6px 0 rgb(0 0 0 / 0.3),
+    0 12px 22px rgb(0 0 0 / 0.35);
+  --clay-pressed: inset 2px 3px 6px rgb(0 0 0 / 0.4);
+  --clay-dark: var(--clay-shadow);
+}
+
+/* Lite tier (low-end phones): clay keeps its solid ledge but drops every blurred layer. */
+:root[data-tier='lite'] {
+  --clay-shadow: 0 4px 0 rgb(48 51 66 / 0.12);
+  --clay-shadow-sm: 0 3px 0 rgb(48 51 66 / 0.1);
+  --clay-lift: 0 5px 0 rgb(48 51 66 / 0.12);
+  --clay-pressed: inset 0 2px 0 rgb(48 51 66 / 0.14);
+  --clay-dark: 0 4px 0 rgb(48 51 66 / 0.25);
 }
 
 html,
@@ -207,11 +278,14 @@ body,
 body {
   @apply bg-canvas text-ink antialiased;
   font-size: 16px;
-  /* Notebook paper: a 24 px grid. Flat on the Lite tier (no texture work on low-end phones). */
-  background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  /* Dot-grid notebook paper, 24 px. Flat on the Lite tier (no texture work on low-end phones). */
+  --grid-line: var(--grid);
+  background-image: radial-gradient(circle at 1px 1px, var(--grid-line) 1.1px, transparent 1.6px);
   background-size: 24px 24px;
+}
+/* The teacher dashboard is dense: a fainter grid keeps the paper feel without the noise. */
+body:has([data-teacher-page]) {
+  --grid-line: color-mix(in srgb, var(--grid) 40%, transparent);
 }
 :root[data-tier='lite'] body {
   background-image: none;
@@ -238,14 +312,85 @@ h3 {
   padding-top: env(safe-area-inset-top);
 }
 
-/* Ink block behind hero sections: flat, no gradient (white text 16:1). Kept as `bg-sinag`
-   so existing screens keep working until each one is redesigned. */
+/* Ink block behind hero sections: flat, no gradient (white text 11:1). */
 @utility bg-sinag {
-  background-color: #1b1b2f;
+  background-color: #303342;
   background-image: none;
 }
 .dark .bg-sinag {
-  background-color: #0a0f24;
+  background-color: #14151d;
+}
+
+/* Clay surface: a raised blob with a translucent rim. Pressables and feature entrances only;
+   reading surfaces stay flat paper. */
+@utility clay {
+  border: 1.5px solid rgb(255 255 255 / 0.55);
+  box-shadow: var(--clay-shadow);
+}
+.dark .clay {
+  border-color: rgb(255 255 255 / 0.06);
+}
+/* Press: sinks 2 px into its ledge and goes concave (150 ms). */
+@utility clay-press {
+  transition:
+    translate 150ms var(--ease-out),
+    box-shadow 150ms var(--ease-out),
+    background-color 150ms var(--ease-out);
+  &:active:not(:disabled) {
+    translate: 0 2px;
+    box-shadow: var(--clay-pressed);
+  }
+}
+/* A selected item sits recessed in the surface instead of popping out. */
+@utility clay-recessed {
+  box-shadow: var(--clay-pressed);
+}
+
+/* A notebook sheet: flat paper with a ruled peach margin line on the left. */
+@utility notebook {
+  background-color: var(--surface);
+  background-image: linear-gradient(
+    90deg,
+    transparent 22px,
+    color-mix(in srgb, var(--color-clay-peach) 75%, transparent) 22px 23.5px,
+    transparent 23.5px
+  );
+}
+
+/* Margin notes in a teacher's hand. Short labels only, never steps or safety text. */
+@utility font-hand {
+  font-family: var(--font-hand);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* Measurements and counts: tabular, so numbers do not jump as they change. */
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Viewfinder corners for the scanner: four drawn brackets, no extra elements. */
+@utility viewfinder {
+  --vf: var(--color-clay-blue);
+  background:
+    linear-gradient(var(--vf) 0 0) top left / 28px 4px,
+    linear-gradient(var(--vf) 0 0) top left / 4px 28px,
+    linear-gradient(var(--vf) 0 0) top right / 28px 4px,
+    linear-gradient(var(--vf) 0 0) top right / 4px 28px,
+    linear-gradient(var(--vf) 0 0) bottom left / 28px 4px,
+    linear-gradient(var(--vf) 0 0) bottom left / 4px 28px,
+    linear-gradient(var(--vf) 0 0) bottom right / 28px 4px,
+    linear-gradient(var(--vf) 0 0) bottom right / 4px 28px;
+  background-repeat: no-repeat;
+}
+
+/* An illustration settles in once when its screen opens; never loops. */
+.art-settle {
+  animation: var(--animate-settle);
+}
+:root[data-tier='lite'] .art-settle {
+  animation: none;
 }
 
 /* Sticky bars and floating panels: solid paper, no blur (cheap on low-end phones). */

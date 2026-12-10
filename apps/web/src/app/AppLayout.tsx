@@ -71,7 +71,7 @@ function Logo({ compact = false }: { compact?: boolean }) {
       to="/"
       aria-label={t('app.name')}
       className={cn(
-        'grid shrink-0 place-items-center overflow-hidden rounded-[12px] border-[2.5px] border-edge bg-white',
+        'clay grid shrink-0 place-items-center overflow-hidden rounded-[14px] bg-white',
         compact ? 'h-11 w-[104px]' : 'h-11 w-[118px]',
       )}
     >
@@ -96,8 +96,8 @@ function ScanButton({ className }: { className?: string }) {
       // No "current page" ring: the raised yellow square already stands out, and NavLink's
       // aria-current still tells screen readers it is the page they are on.
       className={cn(
-        'grid size-[76px] shrink-0 place-items-center rounded-[22px] border-[3px] border-edge bg-sun-300 text-[#1b1b2f] shadow-drop',
-        'transition-[translate,box-shadow] duration-[120ms] active:translate-x-[3px] active:translate-y-[3px] active:shadow-drop-press',
+        // Computer vision is powder blue everywhere: the Scan key is its one raised clay button.
+        'clay clay-press grid size-[76px] shrink-0 place-items-center rounded-[26px_26px_26px_10px] bg-clay-blue text-[#303342]',
         className,
       )}
     >
@@ -151,7 +151,7 @@ function IconTab({ item }: { item: NavItem }) {
       className={({ isActive }) =>
         cn(
           'grid size-12 place-items-center rounded-[14px] border-[2.5px] transition-colors',
-          isActive ? 'border-edge bg-brand-600 text-white' : 'border-transparent text-ink',
+          isActive ? 'clay-recessed border-transparent bg-tint-sky text-blue-ink dark:text-brand-100' : 'border-transparent text-ink',
         )
       }
     >
@@ -173,7 +173,7 @@ function SettingsGear() {
       title={t(`nav.${SETTINGS.key}`)}
       className={({ isActive }) =>
         cn(
-          'grid size-12 shrink-0 place-items-center rounded-full border-[2.5px] border-edge transition-colors',
+          'grid size-12 shrink-0 place-items-center rounded-full border-[1.5px] border-ink/15 transition-colors',
           isActive ? 'bg-tint-sky text-accent-ink' : 'bg-surface text-ink hover:bg-surface-2',
         )
       }
@@ -239,7 +239,7 @@ export function AppLayout() {
     <div className="flex min-h-dvh flex-col">
       <a
         href="#main"
-        className="sr-only z-50 rounded-[12px] border-[2.5px] border-edge bg-brand-600 px-4 py-2 font-bold text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+        className="sr-only z-50 rounded-[12px] border-[1.5px] border-ink/15 bg-brand-600 px-4 py-2 font-bold text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
       >
         {t('nav.skip')}
       </a>
@@ -249,7 +249,7 @@ export function AppLayout() {
         <div className="no-print sticky top-0 z-30 hidden px-8 pt-5 desk:block">
           <nav
             aria-label={t('nav.main')}
-            className="mx-auto grid h-[76px] max-w-[1376px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center rounded-[24px] border-[3px] border-edge bg-surface pl-5 pr-3.5 shadow-[5px_5px_0_var(--drop)]"
+            className="mx-auto grid h-[76px] max-w-[1376px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center rounded-[24px] border border-line bg-surface pl-5 pr-3.5 shadow-clay"
           >
             <div className="flex min-w-0 items-center gap-3">
               <Logo compact />
@@ -318,7 +318,7 @@ export function AppLayout() {
           className="no-print pb-safe fixed inset-x-0 bottom-0 z-30 px-4 pb-3 md:px-6 md:pb-5 desk:hidden"
           aria-label={t('nav.main')}
         >
-          <ul className="mx-auto flex h-[70px] max-w-[1376px] items-center justify-around rounded-[26px] border-[2.5px] border-edge bg-surface px-1.5 shadow-drop md:h-20 md:rounded-[24px] md:border-[3px] md:px-4 md:shadow-[5px_5px_0_var(--drop)]">
+          <ul className="mx-auto flex h-[70px] max-w-[1376px] items-center justify-around rounded-[26px] border border-line bg-surface px-1.5 shadow-clay md:h-20 md:rounded-[24px] md:px-4">
             {BAR.map((item) =>
               item === FINDER ? (
                 <li key={item.to} className="flex flex-1 justify-center">
@@ -343,7 +343,7 @@ export function AppLayout() {
                 className={cn(
                   'grid size-12 place-items-center rounded-[14px] border-[2.5px] md:flex md:h-auto md:min-h-12 md:w-full md:flex-col md:items-center md:gap-1 md:rounded-[12px] md:border-0 md:text-[15px] md:font-extrabold',
                   overflowActive
-                    ? 'border-edge bg-brand-600 text-white md:bg-transparent md:text-accent-ink'
+                    ? 'clay-recessed border-transparent bg-tint-sky text-blue-ink dark:text-brand-100 md:bg-transparent md:text-accent-ink md:shadow-none'
                     : 'border-transparent text-ink',
                 )}
               >
@@ -369,12 +369,12 @@ export function AppLayout() {
                 to={to}
                 className={({ isActive }) =>
                   cn(
-                    'flex min-h-16 items-center gap-3.5 rounded-[18px] border-[2.5px] border-edge px-3 py-2 text-lg font-extrabold',
+                    'flex min-h-16 items-center gap-3.5 rounded-[18px] border border-line px-3 py-2 text-lg font-bold',
                     isActive ? 'bg-tint-sky text-accent-ink' : 'bg-surface text-ink',
                   )
                 }
               >
-                <span className="grid size-11 shrink-0 place-items-center rounded-[12px] border-[2.5px] border-edge bg-surface text-ink">
+                <span className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-surface-2 text-ink">
                   <Icon className="size-6" strokeWidth={2.4} aria-hidden />
                 </span>
                 {t(`nav.${key}`)}
