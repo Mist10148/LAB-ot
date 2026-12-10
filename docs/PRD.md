@@ -339,7 +339,7 @@ Challenge Mode is an optional layer on top of lessons, not a separate game. It t
 
 - **Bug hunts ("fix the broken setup"):** a story scene with planted mistakes (wrong liquid, missing material, unsafe item) that the group finds and fixes.
 - **A mission path** of short local stories (a barangay science fair, a sari-sari store) that branches, so groups choose what comes next. Experiments without a full lesson yet appear as "coming soon".
-- **Stars, LAB-ot points, sunrise levels and seven skill medals** (Bronze/Silver/Gold) for safe work, predicting first, careful observation, fixing mistakes, working independently, explaining, and the **Safety Steward** medal for spotting dangerous combinations. Never for speed.
+- **Stars, LAB-ot points, sunrise levels and eight skill medals** (Bronze/Silver/Gold) for safe work, predicting first, careful observation, fixing mistakes, working independently, explaining, the **Safety Steward** medal for spotting dangerous combinations, and the **Curious scientist** medal for experiments found in Sandbox mode (seven medals when Sandbox mode is turned off). Never for speed.
 - **Limited Kit Challenge:** a weekly kit, the same on every phone in the class, dealt from the Experiment Finder. The group finds the experiment the kit allows, spots the item that must stay out of the lab, and picks a safe substitute. This is the "teacher-made puzzle with limited materials" idea from the proposal.
 - **Mini-games:** *Safe or Not?*, *Never Mix* (dangerous pairs from the hazard list mixed with safe ones) and *Colour Detective*.
 - **Rotating roles** on the shared phone (Camera, Reader, Recorder, Safety Officer) so every member takes part.
