@@ -54,7 +54,15 @@ export interface ItemLook {
 // against the catalog. Drawn merged, as wall and skin alike, so the front shine also
 // shows the far inside wall and the rim. Geometry only: each instance keeps the bench
 // glass materials. Medium uses the lighter "-mid" file.
-const MODEL_ITEMS: ReadonlySet<string> = new Set<ItemId>(['cup', 'bottle', 'jar'])
+const MODEL_ITEMS: ReadonlySet<string> = new Set<ItemId>([
+  'cup',
+  'bottle',
+  'jar',
+  'beaker',
+  'flask',
+  'testTube',
+  'dropper',
+])
 const modelLoads = new Map<string, Promise<BufferGeometry>>()
 function loadModel(file: string): Promise<BufferGeometry> {
   let load = modelLoads.get(file)
