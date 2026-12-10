@@ -117,7 +117,12 @@ The stage now fills the whole screen and every control floats on the picture:
 - **The bench's controls** sit in a sheet just above the bar. The bench's sheet starts closed (one "Show controls" pill) and opens itself when it holds an error, scrolled so the error is in view (on a phone it can sit below the sheet's fold); the lesson camera's sheet starts open, since it carries the step's status lines. The bench's tool button moves into that sheet; Exit replaces the camera switch.
 - **Overlays in the picture** (mat status, restart, hand) start under the top controls: `--stage-top`, measured by the stage.
 - **Phone on its side:** tools down the left, the stepper and step on the right with Check under them, the sheet by the tools.
-- **Laptop** (`desk`): option A. The picture fills the window left of a 25rem panel that holds the stages, the step, the sheet and the bar.
+- **Laptop** (`desk`): the picture fills the whole window too (round 3 replaced the 25rem side panel). The stages and step sit level with the top buttons, the sheet floats at the bottom right and the bar at the bottom middle.
+- **The step's tasks** (round 3): the safety reminders, the checklist, Read colours and what Check said move into the top of the open sheet (`StageTasks` in `CameraStage.tsx`), so the group never has to leave the stage to act on them. The sheet opens itself while a reminder waits or Check's answer is not correct.
+- **The colour check** keeps the top of the picture clear for the white paper box: the stage shows the step line only, without the stepper (`compact`). A long step scrolls inside its card instead of running under the bar.
+- **No picture** (the camera blocked, missing or on an http:// link): the bench keeps its own backdrop and shows one card with the reason, Try again and Turn off; the mat hint shows only once the camera is on.
+- **Fit:** the 3D tray fits and centres in the part of the picture the controls leave free (`freeArea`, `camera.setViewOffset`). Its labels keep about 11 px text and show the cup's name only when there is no room for what is in it.
+- **2D and 3D:** the sheet has the view switch; choosing 2D leaves the stage for the 2D bench (a drawing cannot sit on the camera picture).
 - **A plain http:// link:** the camera card says the camera needs the https:// link instead of "unsupported" (`player.cameraInsecure`).
 - **Not on the stage yet:** Shared AR keeps its own room controls (`Bench.tsx` leaves `shared` out).
 
