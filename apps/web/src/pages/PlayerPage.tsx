@@ -163,7 +163,11 @@ export function PlayerPage() {
   const [benchCameraOverlay, setBenchCameraOverlay] = useState(false)
   // The lesson camera in the full-screen stage (P8-286), in builds with the flag on.
   const [cameraStaged, setCameraStaged] = useState(false)
-  const cameraFull = flags.fullscreenCamera && cameraStaged && camera.status === 'on'
+  // Kept through a restart ('starting'), so the stage never collapses and comes back.
+  const cameraFull =
+    flags.fullscreenCamera &&
+    cameraStaged &&
+    (camera.status === 'on' || camera.status === 'starting')
   const [benchEvent, setBenchEvent] = useState<BenchEvent | null>(null)
   const [sharedEntry] = useState<{ intent: 'host' | 'join'; helper: string; code: string } | null>(
     () => {
@@ -703,7 +707,7 @@ export function PlayerPage() {
     onStandUp,
     cameraOverlay: benchCameraOverlay && !usesCamera,
     onCameraOverlayChange: setBenchCameraOverlay,
-    cameraAvailable: !usesCamera,
+    cameraAvailable: deviceCamera && !usesCamera,
     mat: benchMat,
     stirReady: readyToStir(step.checks, progress.bench ?? benchNow()),
     // Label cards for this step's parts (P8-291), with the full-screen camera flag on.
