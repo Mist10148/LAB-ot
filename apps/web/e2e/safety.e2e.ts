@@ -77,7 +77,9 @@ test('circuits lesson: the board lights the bulb and ticks the step', async ({ p
   await page.getByRole('radio', { name: /Virtual/ }).click()
   await page.getByRole('button', { name: 'Start' }).click()
   await expect(page).toHaveURL(/\/play\//)
-  const target = page.getByRole('heading', { name: 'Light the bulb' })
+  // Exact: the lesson's title ("Light the Bulb: Simple Circuits") can still be on screen
+  // while the player loads.
+  const target = page.getByRole('heading', { name: 'Light the bulb', exact: true })
   for (let i = 0; i < 4 && !(await target.isVisible()); i++) await finishStep(page)
   await expect(target).toBeVisible()
 
