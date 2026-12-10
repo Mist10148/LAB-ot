@@ -8,8 +8,8 @@
 |-------|-------|
 | Product | LAB-ot |
 | Document | Product Requirements Document |
-| Version | 2.6 |
-| Status | Approved for hackathon build |
+| Version | 2.7 (10 December 2026) |
+| Status | Approved for the hackathon build. Build status per feature lives in [FEATURES](FEATURES.md), not here |
 | Event | Code 99: CSS Hackathon 2027 |
 | Track | EdTech (Educational Technology), with AI & Automation components |
 | Owners | Product lead (all roles review) |
@@ -17,17 +17,18 @@
 
 ### Revision history
 
-| Version | Change |
-|---------|--------|
-| 1.0 | First complete PRD based on the project proposal and background research |
-| 1.1 | Challenge Mode defined in full (points, medals, missions, bug hunts, roles, class goal) with research-based design rules; lesson builder v0 scope; responsive layout for phone, tablet and desktop (NFR); status of FR-80–FR-95 updated to match the build |
-| 2.0 | Second proposal revision: **safe improvisation first**. The Experiment Finder and Safety-First Improvisation lead; three modes focused on resource scarcity (Improvised as the main mode, Mixed Reality "fill the gap", Virtual), with standard lab equipment recognized when present; "AI Teacher" renamed **AI Lab Guide**; updated problem evidence (PISA 2022, PNU 2026 policy brief, EDCOM 2); Paper Mode moved to future enhancements; languages are Filipino and English; counts updated (26 catalog experiments, 7 lessons) |
-| 2.1 | Product renamed from Sinag Lab to **LAB-ot**, including the AI Lab Guide and Challenge Mode points; technical identifiers such as the repository, model files and storage keys keep their earlier names |
-| 2.2 | Paper Mode centers on **chemistry setups** (drawn apparatus, starting with separating mixtures) to match the rest of LAB-ot; circuit diagrams on paper become a possible later extension (FR-60–FR-62, FR-65, US-12) |
-| 2.3 | Virtual materials belong to **Virtual mode only** (P5-13). Full Kit counts confirmed physical equipment and Improvised counts confirmed materials or documented substitutes; the earlier Mixed Reality "fill the gap" behaviour (adding a virtual item to a real setup) is removed. A group with missing items switches to Virtual when the lesson and the teacher allow it |
-| 2.4 | **Paper Mode moves into Virtual mode** as an optional pathway for lessons that explicitly support it (separating-mixtures first), behind its flag and the teacher's Virtual permission; it is not a separate materials mode. Its overlays on the scan and on the printed sheet were built later (P7-31, P7-07), tested on synthetic pages only (P5-14) |
-| 2.5 | **Sandbox mode** (FR-140–FR-149, on by default since P8-114; `VITE_FEATURE_SANDBOX=false` turns it off): free play with no lesson and no steps, as a Virtual, Real-lab or Mixed sandbox; the rules engine decides every mix from the lessons' own reactions; dangerous pairs blocked or warned; the AI Lab Guide offers help once an on-device matcher recognises the experiment |
-| 2.6 | Every feature flag on by default since P8-331, Sandbox mode included; eight Challenge Mode medals (Curious scientist added); the **Lab Book** journal and its lab assistant (FR-96, FR-97); open questions updated; target audience and market (§5.4) |
+| Version | Date | Change |
+|---------|------|--------|
+| 1.0 | 2 Dec 2026 | First complete PRD based on the project proposal and background research |
+| 1.1 | 3 Dec 2026 | Challenge Mode defined in full (points, medals, missions, bug hunts, roles, class goal) with research-based design rules; lesson builder v0 scope; responsive layout for phone, tablet and desktop (NFR); status of FR-80–FR-95 updated to match the build |
+| 2.0 | 3 Dec 2026 | Second proposal revision: **safe improvisation first**. The Experiment Finder and Safety-First Improvisation lead; three modes focused on resource scarcity (Improvised as the main mode, Mixed Reality "fill the gap", Virtual), with standard lab equipment recognized when present; "AI Teacher" renamed **AI Lab Guide**; updated problem evidence (PISA 2022, PNU 2026 policy brief, EDCOM 2); Paper Mode moved to future enhancements; languages are Filipino and English; counts updated (26 catalog experiments, 7 lessons) |
+| 2.1 | 4 Dec 2026 | Product renamed from Sinag Lab to **LAB-ot**, including the AI Lab Guide and Challenge Mode points; technical identifiers such as the repository, model files and storage keys keep their earlier names |
+| 2.2 | 4 Dec 2026 | Paper Mode centers on **chemistry setups** (drawn apparatus, starting with separating mixtures) to match the rest of LAB-ot; circuit diagrams on paper become a possible later extension (FR-60–FR-62, FR-65, US-12) |
+| 2.3 | 6 Dec 2026 | Virtual materials belong to **Virtual mode only** (P5-13). Full Kit counts confirmed physical equipment and Improvised counts confirmed materials or documented substitutes; the earlier Mixed Reality "fill the gap" behaviour (adding a virtual item to a real setup) is removed. A group with missing items switches to Virtual when the lesson and the teacher allow it |
+| 2.4 | 6 Dec 2026 | **Paper Mode moves into Virtual mode** as an optional pathway for lessons that explicitly support it (separating-mixtures first), behind its flag and the teacher's Virtual permission; it is not a separate materials mode. Its overlays on the scan and on the printed sheet were built later (P7-31, P7-07), tested on synthetic pages only (P5-14) |
+| 2.5 | 7 Dec 2026 | **Sandbox mode** (FR-140–FR-149, on by default since P8-114; `VITE_FEATURE_SANDBOX=false` turns it off): free play with no lesson and no steps, as a Virtual, Real-lab or Mixed sandbox; the rules engine decides every mix from the lessons' own reactions; dangerous pairs blocked or warned; the AI Lab Guide offers help once an on-device matcher recognises the experiment |
+| 2.6 | 10 Dec 2026 | Every feature flag on by default since P8-331, Sandbox mode included; eight Challenge Mode medals (Curious scientist added); the **Lab Book** journal and its lab assistant (FR-96, FR-97); open questions updated; target audience and market (§5.4) |
+| 2.7 | 10 Dec 2026 | Review cleanup: build status moved to a Status column and ticket IDs taken out of the requirements; measured results next to every target (§10, §12); learner-account requirements (FR-150–FR-155, NFR-26–NFR-27, US-15, Persona D); features added beyond the original goals (§4.5); Paper Mode caveat stated once (§9.7); newest evidence first (§3.1); competitors named (§3.4) |
 
 ---
 
@@ -46,16 +47,16 @@ LAB-ot is a **mobile-first Progressive Web App (PWA)** that helps students in re
 
 The app runs in **three modes focused on resource scarcity**: **Improvised** (the main mode), **Full Kit** (standard lab equipment, when a school has it) and **Virtual**. Virtual materials are used only in Virtual mode; the physical modes never mix them into a real setup.
 
-The hackathon build includes the main module, the **red-cabbage pH indicator**, fully working, plus seven more complete lessons (baking soda balloon, solubility, separating mixtures, magnets, refraction, simple circuits, starch test with iodine) and a curated library of **27 safe household experiments** for the Experiment Finder ([EXPERIMENT-CATALOG](EXPERIMENT-CATALOG.md)). **Challenge Mode** (light gamification), a **lesson builder** and **Sandbox mode** are built as well. **Paper Mode** (drawing a setup on paper) is an **experimental preview** inside Virtual mode for the separating-mixtures lesson only. It has not been properly tested: only on synthetic pages, not on real phones or real hand drawings. Paper Mode for the other lessons is a future enhancement (§8.3, §9.7, §11.2.1).
+The hackathon build includes the main module, the **red-cabbage pH indicator**, fully working, plus seven more complete lessons (baking soda balloon, solubility, separating mixtures, magnets, refraction, simple circuits, starch test with iodine) and a curated library of **27 safe household experiments** for the Experiment Finder ([EXPERIMENT-CATALOG](EXPERIMENT-CATALOG.md)). **Challenge Mode** (light gamification), a **lesson builder** and **Sandbox mode** are built as well. **Paper Mode** (drawing a setup on paper) is an experimental preview for one lesson ([§9.7](#97-paper-mode-experimental-and-the-circuit-board)).
 
 ---
 
 ## 3. Problem
 
-### 3.1 Science learning is in crisis
+### 3.1 Science learning is far behind
 
-- **PISA 2022:** the Philippines placed third from last in science with a score of **356**, far below the OECD average of 485. Only **23%** of Filipino students reached basic proficiency (Level 2) in science, against an OECD average of 76% [R7].
-- **PISA 2025:** science rose to **373** (OECD average 482); about a third of students reached baseline proficiency, and the OECD notes a sampling caveat for the Philippines [R8][R9].
+- **PISA 2025:** Filipino 15-year-olds scored **373** in science (OECD average 482); only about a third reached baseline proficiency, against about three in four across the OECD. The OECD notes a sampling caveat for the Philippines [R8][R9].
+- **The trend:** in PISA 2022 the score was **356** (third from last; OECD average 485), with **23%** at basic proficiency (Level 2) against an OECD average of 76% [R7]. The 2025 result is better but still far behind.
 - **TIMSS 2019:** Grade 4 science scored **249**, lowest of 58 participating countries [R10].
 
 ### 3.2 Schools lack laboratory resources, facilities and trained teachers
@@ -66,7 +67,7 @@ The hackathon build includes the main module, the **red-cabbage pH indicator**, 
 - **Supporting context.** A 2012 official report, cited in the Philippine Senate in 2014, found that only **1,923 of 38,521 public elementary schools** and **2,809 of 7,490 public high schools** had a science laboratory [R1][R2].
 - Money set aside for science equipment has gone unspent: in 2015, ₱6.56 billion appropriated over two years for science and math equipment had not yet been used to buy anything [R4].
 - The basic classroom shortage is still about **166,000 classrooms** (2026), so dedicated lab rooms are an even lower priority [R5][R6].
-- An education-sector estimate puts **about 80% of public schools without science laboratory facilities** (PBEd 2017, cited in [R66]).
+- An education-sector estimate puts **about 80% of public schools without science laboratory facilities** (PBEd 2017, cited in [R66]). This and the 2012 counts are the newest school-level lab figures we found; newer DepEd or EDCOM data should replace them when available.
 - **Lack of resources is the root problem.** Even when some materials exist, teachers and students often cannot tell which experiments those materials can support *safely*, so practical work is skipped altogether.
 
 ### 3.3 What happens in classrooms today
@@ -82,8 +83,14 @@ The hackathon build includes the main module, the **red-cabbage pH indicator**, 
 
 ### 3.4 Gaps in existing digital tools
 
-- **Typical virtual labs** assume students have *no* equipment and replace hands-on work with screen taps.
-- **Typical AR lab apps** assume a *complete* lab or a purchased kit, and mostly label objects or play animations. They do not check what students actually built.
+| Tool type | Examples | What it does well | What it misses for our users |
+|-----------|----------|-------------------|------------------------------|
+| Free simulations | PhET Interactive Simulations | Free, well-researched, many topics | No hands-on work; nothing checks a real setup; no process assessment |
+| Commercial virtual labs | Labster | Rich 3D labs with built-in quizzes | Paid licenses; needs a steady connection and capable devices; English-first |
+| AR lab and kit apps | Kit-based AR science apps | Engaging AR visuals | Assume a complete lab or a purchased kit; mostly label objects or play animations; do not check what students built |
+
+LAB-ot differs in starting from household materials the group already has, checking the real setup step by step, working offline, and supporting Filipino.
+
 - Very few are designed around **improvised, household materials**, support **Filipino**, work **offline**, or run on **low-end Android phones**.
 - Very few tools assess the **process** (step order, safety, self-correction) rather than only the final answer.
 
@@ -126,12 +133,27 @@ To develop a mobile AI lab assistant that enables students in resource-limited P
 ### 4.4 Non-goals (for this release)
 
 - A full curriculum. Eight lessons are built; others are on the roadmap.
-- Paper Mode as a finished feature, or for every lesson. It is an experimental preview for one lesson (separating-mixtures) inside Virtual mode behind a flag (on by default since P8-331, and it can be turned off with `VITE_FEATURE_PAPER_MODE=false`). Its overlays (a photo overlay on a scan and a live overlay on the printed sheet, P7-31 and P7-07) are built and tested on synthetic pages only; field testing on real phones is open (P7-27) (§8.3, §9.7).
+- Paper Mode as a finished feature, or for every lesson. It is an experimental preview for one lesson ([§9.7](#97-paper-mode-experimental-and-the-circuit-board)).
 - Native iOS AR. iOS falls back to marker-based or plain 3D views.
 - Replacing the teacher. The AI Lab Guide supports the teacher; it does not grade high-stakes exams or make final decisions about students.
 - Face recognition, student identification by camera, or any biometric feature.
 - Continuous video action recognition. We verify the setup **at checkpoints** instead.
 - Hazardous experiments. The library has no open flames, strong chemicals or high voltage; lessons use only household-safe materials or teacher-handled steps.
+
+### 4.5 Features added beyond the original goals
+
+Several features were built after the goals above were set. Each one is kept only because it serves a goal; the rest of the team's time goes to the open items in §11.1 and §15.
+
+| Feature | Goal it serves | Decision |
+|---------|----------------|----------|
+| Sandbox mode (free play) | O5 (keep experimenting without a full kit) and O4 (the same hazard rules apply) | Keep; ask a teacher to review its content |
+| Lab Book journal and its assistant | O7 (engagement that rewards process) | Keep; local only, no new data |
+| Optional learner accounts | O8 (solo learners keep progress across phones) | Keep, with the requirements in §9.16 |
+| Shared AR Lab (laptop helper) | Not tied to a goal | Post-hackathon; not part of the demo |
+| Physics engines and model-detail levels | O8 (low-end phones get a lighter bench) | Keep; already chosen per device |
+| Paper Mode | Future enhancement (§11.2.1) | Experimental, one lesson only |
+
+Risk K10 (scope too large) has partly come true: the open items are now device tests, the hosted deploy and the APK, not features.
 
 ---
 
@@ -167,6 +189,12 @@ To develop a mobile AI lab assistant that enables students in resource-limited P
 
 - The school has some beakers and test tubes but no complete sets.
 - *Needs:* to know which lessons can run with the materials they already have, and a printable low-cost kit list with estimated prices.
+
+**Persona D: Bea, a Grade 8 student studying at home**
+
+- Her class has no science lab, and she wants to try an experiment her teacher mentioned. She uses her mother's phone in the evening.
+- *Needs:* to do a lesson alone, safely, with an adult nearby for riskier steps, and to keep her progress when she later uses another phone.
+- *Pain points:* no teacher to ask, a shared phone that may be cleared, and a mother who wants to know what data the app keeps.
 
 ### 5.3 Design principles derived from users
 
@@ -227,6 +255,7 @@ Stories are grouped by user. Each one links to the functional requirements in §
 | US-12 *(experimental, one lesson)* | draw our lab setup on paper and have it labelled and checked | we can plan a setup and spot mistakes before handling materials | FR-60–FR-62 |
 | US-13 | scan the things on our table and see which experiments we can do | we can do science with what we already have | FR-130–FR-134 |
 | US-14 | see what is missing for an experiment and what we can use instead | we don't give up because one item is missing | FR-133, FR-135 |
+| US-15 *(solo learner)* | keep my own progress in an optional account and get it back on another phone | I don't lose my medals and lessons when the phone changes | FR-150–FR-155 |
 
 ### 6.2 Teacher
 
@@ -319,16 +348,16 @@ Every lesson is written once. The mode decides **where the materials come from**
 
 **Trade-offs.** Improvised Mode gives the most authentic hands-on experience. Full Kit serves schools that have the equipment. Virtual Mode guarantees access but offers less physical practice. Virtual materials stay in Virtual mode: a physical setup is never completed with virtual items. The app always encourages the most hands-on option available: the Finder ranks "Ready now" experiments first, and Virtual is offered only when nothing real is available.
 
-**Standard equipment, when present.** Schools that do have beakers, droppers or test tubes are not left out: the same lessons recognize standard lab equipment too (the Full Kit mode, `full_kit` in the code). Improvised materials are the focus; complete lab equipment is never required. A group that chooses Full Kit first confirms every required material in the lesson's quantity (a checklist is enough; a camera scan is optional and only suggests items), and Full Kit offers no virtual stand-ins. If something is missing, the app names it and the quantity still needed (P5-10). The group can then continue the same session in Improvised or Virtual, keeping its progress, when the lesson, the device and the teacher's assignment allow it; otherwise it stays at the check with next steps (P5-11).
+**Standard equipment, when present.** Schools that do have beakers, droppers or test tubes are not left out: the same lessons recognize standard lab equipment too (the Full Kit mode, `full_kit` in the code). Improvised materials are the focus; complete lab equipment is never required. A group that chooses Full Kit first confirms every required material in the lesson's quantity (a checklist is enough; a camera scan is optional and only suggests items), and Full Kit offers no virtual stand-ins. If something is missing, the app names it and the quantity still needed. The group can then continue the same session in Improvised or Virtual, keeping its progress, when the lesson, the device and the teacher's assignment allow it; otherwise it stays at the check with next steps.
 
 ### 8.1 Missing materials
 
-Virtual materials are used **only while the group is in Virtual mode** (P5-13). Full Kit and Improvised never add a virtual item to a real setup.
+Virtual materials are used **only while the group is in Virtual mode**. Full Kit and Improvised never add a virtual item to a real setup.
 
-- **Full Kit** counts only physical equipment the group confirmed. Before the first step the group confirms every required item (P5-10); a missing item is named with the quantity still needed, and the group can continue the same session in Improvised or Virtual when allowed (P5-11).
-- **Improvised** counts confirmed physical materials and documented substitutes the group explicitly accepts. Before the lesson the group lists what it has (P5-12). When an item goes missing during the steps, the materials list offers "We have it" and the same documented substitutes for that lesson, clearly labelled as substitutes. An item with no documented substitute must be found, or the group moves to Virtual when allowed.
+- **Full Kit** counts only physical equipment the group confirmed. Before the first step the group confirms every required item; a missing item is named with the quantity still needed, and the group can continue the same session in Improvised or Virtual when allowed.
+- **Improvised** counts confirmed physical materials and documented substitutes the group explicitly accepts. Before the lesson the group lists what it has. When an item goes missing during the steps, the materials list offers "We have it" and the same documented substitutes for that lesson, clearly labelled as substitutes. An item with no documented substitute must be found, or the group moves to Virtual when allowed.
 - **Virtual** runs the whole experiment with virtual materials on the bench (or the circuit board in the circuits lesson). Virtual materials follow the **same rules** as real ones: results come from the reaction engine and the lesson's result table.
-- The assessment records how each material was covered (`material_detected` with its source, `gap_filled` with `how: "substitute"`). Sessions saved before P5-13 may hold virtual fills from a physical mode: they still load and keep their events, but those items count as missing again until the group confirms them or accepts a substitute. **Students are not penalized** for using Virtual mode.
+- The assessment records how each material was covered (`material_detected` with its source, `gap_filled` with `how: "substitute"`). Sessions saved before this rule may hold virtual fills from a physical mode: they still load and keep their events, but those items count as missing again until the group confirms them or accepts a substitute. **Students are not penalized** for using Virtual mode.
 
 ### 8.2 Safety-First Improvisation
 
@@ -356,9 +385,9 @@ flowchart LR
     Q4 -->|No| TD[Plain 3D view]
 ```
 
-Marker-anchored AR with a printed mat sits between WebXR and the plain 3D view: the camera overlay finds the four ArUco markers of the printed reference mat and stands the bench on it (P5-04, [spikes/marker.md](spikes/marker.md)).
+Marker-anchored AR with a printed mat sits between WebXR and the plain 3D view: the camera overlay finds the four ArUco markers of the printed reference mat and stands the bench on it ([spikes/marker.md](spikes/marker.md)).
 
-**Paper Mode: an optional Virtual pathway (experimental preview, one lesson).** Paper Mode is not a fourth mode and not a way to provide physical materials. Inside Virtual mode, a lesson that explicitly supports it (only separating-mixtures so far) asks the group, at each step whose setup can be drawn, to draw that step's setup, with the on-screen bench as the other option: students draw the step's apparatus (for example filtering a mixture through cloth) with labels and arrows, on the printed setup sheet or on any plain notebook or scratch-paper page (P7-22), scan and straighten the page on the device, name the apparatus with AI on request or by hand, correct the diagram and get a deterministic check against that step's setup. It runs inside the lesson player, so the session, the step and the progress are kept, and each result counts only for its own step (P5-14, P7-21). It needs `VITE_FEATURE_PAPER_MODE` (on by default since P8-331) and a teacher assignment that allows Virtual; AI naming also needs `AI_PAPER_SETUP` on the server and is skipped cleanly without it. After a drawing passes, labels and pour arrows are drawn over a photo of the page (P7-31) and, for the printed sheet only, live over the sheet when its four corner marks are in view (P7-07); the step's own pour can also be replayed on the bench (P7-29). Paper Mode is **experimental and has not been properly tested**: the scan, recognition and overlays have been tested on synthetic pages only, not on a real phone or real hand drawings, so no accuracy or reliability is claimed. It is limited to separating-mixtures; the other lessons, and circuit diagrams, are future work (§11.2.1). The on-screen bench is always the other option, and the flag turns the feature off.
+**Paper Mode: an optional Virtual pathway (experimental preview, one lesson).** Paper Mode is not a fourth mode and not a way to provide physical materials. Inside Virtual mode, a lesson that supports it lets the group draw a step's setup on paper instead of using the on-screen bench, and get it named and checked. Details and limits: [§9.7](#97-paper-mode-experimental-and-the-circuit-board).
 
 ### 8.4 Challenge Mode (light gamification)
 
@@ -383,211 +412,226 @@ Priority uses MoSCoW: **M** = Must (needed for the hackathon MVP), **S** = Shoul
 
 ### 9.1 Lesson and mode flow
 
-| ID | Requirement | Priority |
-|----|-------------|----------|
-| FR-01 | The app lists the available lessons, with grade level, subject, duration, and supported modes. | M |
-| FR-02 | Students choose a mode from the modes the teacher allowed. Modes the device cannot support (e.g. no camera) are hidden. | M |
-| FR-03 | Every lesson follows the same stages: **Prepare → Predict → Do → Observe → Explain**. | M |
-| FR-04 | A step card shows the instruction text, an illustration, the required materials, and the safety notes. Text can be read aloud. | M |
-| FR-05 | Lessons are loaded from a versioned JSON file (see [LESSON-SPEC](LESSON-SPEC.md)) and cached for offline use. | M |
-| FR-06 | Students can pause and resume a lesson. Progress survives an app restart. | S |
+| ID | Requirement | Priority | Status |
+|----|-------------|----------|--------|
+| FR-01 | The app lists the available lessons, with grade level, subject, duration, and supported modes. | M | Built |
+| FR-02 | Students choose a mode from the modes the teacher allowed. Modes the device cannot support (e.g. no camera) are hidden. | M | Built |
+| FR-03 | Every lesson follows the same stages: **Prepare → Predict → Do → Observe → Explain**. | M | Built |
+| FR-04 | A step card shows the instruction text, an illustration, the required materials, and the safety notes. Text can be read aloud. | M | Built |
+| FR-05 | Lessons are loaded from a versioned JSON file (see [LESSON-SPEC](LESSON-SPEC.md)) and cached for offline use. | M | Built |
+| FR-06 | Students can pause and resume a lesson. Progress survives an app restart. | S | Built |
 
 ### 9.2 Material and equipment recognition
 
-| ID | Requirement | Priority |
-|----|-------------|----------|
-| FR-10 | The camera view detects the lesson's materials on the device with a YOLO model (no upload needed). | M |
-| FR-11 | Each detected item gets an AR label with its name in the selected language. Improvised items also show the equipment they replace (e.g. "Cup → beaker"). | M |
-| FR-12 | A materials checklist ticks off items as they are detected. A detection counts only after it is **confirmed across several frames**. | M |
-| FR-13 | Students can confirm an item by hand ("I have this") when detection fails. This is logged as a manual confirmation. | M |
-| FR-14 | Detection runs at a reduced frame rate, or on a "Scan" tap, to save battery on low-end phones. | M |
-| FR-15 | PPE (safety goggles) detection is available for lessons that require it. | C |
+| ID | Requirement | Priority | Status |
+|----|-------------|----------|--------|
+| FR-10 | The camera view detects the lesson's materials on the device with a YOLO model (no upload needed). | M | Built |
+| FR-11 | Each detected item gets an AR label with its name in the selected language. Improvised items also show the equipment they replace (e.g. "Cup → beaker"). | M | Built |
+| FR-12 | A materials checklist ticks off items as they are detected. A detection counts only after it is **confirmed across several frames**. | M | Built |
+| FR-13 | Students can confirm an item by hand ("I have this") when detection fails. This is logged as a manual confirmation. | M | Built |
+| FR-14 | Detection runs at a reduced frame rate, or on a "Scan" tap, to save battery on low-end phones. | M | Built |
+| FR-15 | PPE (safety goggles) detection is available for lessons that require it. | C | Not started |
 
 ### 9.3 Step verification
 
-| ID | Requirement | Priority |
-|----|-------------|----------|
-| FR-20 | Each step defines **rule checks** (e.g. objects present, object count, color in range, ordering) evaluated on a "Check my step" tap. | M |
-| FR-21 | The result is one of **Correct**, **Not yet** (with the failed rule shown in plain words), or **Unsafe** (blocks progress). | M |
-| FR-22 | Color-based checks read the liquid color with **white-reference-card correction** and map it to a pH range. | M |
-| FR-23 | When the rule checks are uncertain, the app can ask the vision AI for a **second opinion**. The rule engine's decision has priority. | S |
-| FR-24 | The app logs every check attempt, its result, and any self-correction (a failed attempt followed by success without a hint). | M |
-| FR-25 | Steps that cannot be checked by camera use a self-report with a photo as evidence. | S |
+| ID | Requirement | Priority | Status |
+|----|-------------|----------|--------|
+| FR-20 | Each step defines **rule checks** (e.g. objects present, object count, color in range, ordering) evaluated on a "Check my step" tap. | M | Built |
+| FR-21 | The result is one of **Correct**, **Not yet** (with the failed rule shown in plain words), or **Unsafe** (blocks progress). | M | Built |
+| FR-22 | Color-based checks read the liquid color with **white-reference-card correction** and map it to a pH range. | M | Built |
+| FR-23 | When the rule checks are uncertain, the app can ask the vision AI for a **second opinion**. The rule engine's decision has priority. | S | Built (needs server) |
+| FR-24 | The app logs every check attempt, its result, and any self-correction (a failed attempt followed by success without a hint). | M | Built |
+| FR-25 | Steps that cannot be checked by camera use a self-report with a photo as evidence. | S | Built |
 
 ### 9.4 Prediction and safety
 
-| ID | Requirement | Priority |
-|----|-------------|----------|
-| FR-30 | Before key steps, students choose or say their **prediction** (multiple choice or color picker). | M |
-| FR-31 | After the step, the app compares the actual result with the prediction and explains the difference. | M |
-| FR-32 | Safety warnings appear **before** a risky step. The student must acknowledge each one before continuing. | M |
-| FR-33 | Unsafe combinations defined in the lesson (e.g. bleach + acid) trigger a blocking alert if they are detected or selected. | M |
-| FR-34 | Steps marked "teacher only" (e.g. handling boiling water) ask for teacher confirmation. | S |
+| ID | Requirement | Priority | Status |
+|----|-------------|----------|--------|
+| FR-30 | Before key steps, students choose or say their **prediction** (multiple choice or color picker). | M | Built |
+| FR-31 | After the step, the app compares the actual result with the prediction and explains the difference. | M | Built |
+| FR-32 | Safety warnings appear **before** a risky step. The student must acknowledge each one before continuing. | M | Built |
+| FR-33 | Unsafe combinations defined in the lesson (e.g. bleach + acid) trigger a blocking alert if they are detected or selected. | M | Built |
+| FR-34 | Steps marked "teacher only" (e.g. handling boiling water) ask for teacher confirmation. | S | Built |
 
 ### 9.5 Missing materials and Virtual Mode
 
-| ID | Requirement | Priority |
-|----|-------------|----------|
-| FR-40 | When a required material is missing in a physical mode, the app offers: confirm it by hand, a documented substitute (Improvised only), or another mode when allowed. It never offers a virtual stand-in (P5-13). | M |
-| FR-41 | In Virtual mode, virtual materials render in 3D on the bench, anchored with WebXR hit-test where supported, then on the printed marker mat through the camera overlay (P5-04), otherwise in a plain 3D view. | M |
-| FR-42 | Interactions with virtual materials (pour, mix, connect) produce results from the lesson's result table. | M |
-| FR-43 | Virtual Mode runs the full experiment with only virtual materials (AR on desk, or a plain 3D fallback). | M |
-| FR-44 | The assessment records how each material was covered (confirmed, camera, documented substitute) and the session's mode. | M |
+| ID | Requirement | Priority | Status |
+|----|-------------|----------|--------|
+| FR-40 | When a required material is missing in a physical mode, the app offers: confirm it by hand, a documented substitute (Improvised only), or another mode when allowed. It never offers a virtual stand-in. | M | Built |
+| FR-41 | In Virtual mode, virtual materials render in 3D on the bench, anchored with WebXR hit-test where supported, then on the printed marker mat through the camera overlay, otherwise in a plain 3D view. | M | Built |
+| FR-42 | Interactions with virtual materials (pour, mix, connect) produce results from the lesson's result table. | M | Built |
+| FR-43 | Virtual Mode runs the full experiment with only virtual materials (AR on desk, or a plain 3D fallback). | M | Built |
+| FR-44 | The assessment records how each material was covered (confirmed, camera, documented substitute) and the session's mode. | M | Built |
 
 ### 9.6 AI Lab Guide
 
-| ID | Requirement | Priority |
-|----|-------------|----------|
-| FR-50 | Students can ask questions anytime by **chat** (typing). | M |
-| FR-51 | Students can ask by **voice** (push-to-talk). Answers can be read aloud. | M |
-| FR-52 | When a question is asked or "Check" is tapped, the AI Lab Guide receives **context**: the current camera frame (downscaled), the current lesson step, detected objects, failed rule checks, and the selected language. | M |
-| FR-53 | The AI Lab Guide follows a **hint ladder**: guiding question → hint → worked explanation. It does not give quiz answers. | M |
-| FR-54 | The AI Lab Guide replies in **Filipino or English** (including Taglish), matching the student's language or the teacher's setting. | M |
-| FR-55 | When offline, the AI Lab Guide falls back to **prepared hints** stored in the lesson file. | M |
-| FR-56 | Teachers set per-lesson AI options: language, hint level (strict / balanced / supportive), and voice on or off. | S |
-| FR-57 | Hands-free voice mode (wake by tap-and-hold or a large button; no always-on listening). | S |
-| FR-58 | The AI provider and model are configured by environment variables through a provider-agnostic adapter (default: Gemini Flash; alternative: Claude). | M |
+| ID | Requirement | Priority | Status |
+|----|-------------|----------|--------|
+| FR-50 | Students can ask questions anytime by **chat** (typing). | M | Built |
+| FR-51 | Students can ask by **voice** (push-to-talk). Answers can be read aloud. | M | Built (phone check pending) |
+| FR-52 | When a question is asked or "Check" is tapped, the AI Lab Guide receives **context**: the current camera frame (downscaled), the current lesson step, detected objects, failed rule checks, and the selected language. | M | Built |
+| FR-53 | The AI Lab Guide follows a **hint ladder**: guiding question → hint → worked explanation. It does not give quiz answers. | M | Built |
+| FR-54 | The AI Lab Guide replies in **Filipino or English** (including Taglish), matching the student's language or the teacher's setting. | M | Built |
+| FR-55 | When offline, the AI Lab Guide falls back to **prepared hints** stored in the lesson file. | M | Built |
+| FR-56 | Teachers set per-lesson AI options: language, hint level (strict / balanced / supportive), and voice on or off. | S | Built |
+| FR-57 | Hands-free voice mode (wake by tap-and-hold or a large button; no always-on listening). | S | Built (phone check pending) |
+| FR-58 | The AI provider and model are configured by environment variables through a provider-agnostic adapter (default: Gemini Flash; alternative: Claude). | M | Built |
 
 ### 9.7 Paper Mode (experimental) and the circuit board
 
-Paper Mode is an **experimental preview**, not a finished or validated feature, and it exists for one lesson (separating-mixtures) only. It centers on chemistry setups (revision 2.2) and is an optional pathway inside Virtual mode for lessons that explicitly support it (revision 2.4, P5-14). For separating mixtures, the printable setup sheet, plain-paper scanning (page edges or tapped corners, P7-22), the on-device page scan, on-request apparatus recognition, the editable diagram and the setup check are built behind `VITE_FEATURE_PAPER_MODE` (and `AI_PAPER_SETUP` on the server for recognition), together with the photo overlay, the live overlay on the printed sheet and the bench replay. All of it has been tested on synthetic pages only; recognition has not yet been measured on real hand drawings, and the real-phone test is open (P7-27). FR-63 and FR-64 are built separately for the simple-circuits lesson as a **tap-to-build circuit board**.
+Paper Mode is an **experimental preview**, not a finished or validated feature, and it exists for one lesson (separating-mixtures) only. Inside Virtual mode, students draw a step's apparatus on the printed setup sheet or on plain paper, scan and straighten the page on the device, have the apparatus named (by AI on request, or by hand), correct the diagram and get a deterministic setup check. After a pass, labels and pour arrows are drawn over a photo of the page and, for the printed sheet, live over the sheet; the step's pour can be replayed on the bench. **It has been tested on synthetic pages only**: recognition has not been measured on real hand drawings, and the real-phone test is still open, so no accuracy is claimed. The on-screen bench is always the other option, and a feature flag turns Paper Mode off. FR-63 and FR-64 are built separately for the simple-circuits lesson as a tap-to-build circuit board.
 
-| ID | Requirement | Priority |
-|----|-------------|----------|
-| FR-60 | Students draw a lab setup on a printed setup sheet and scan it. | W (experimental: built for one lesson behind a flag; for the other lessons, future) |
-| FR-61 | The app names the drawn **apparatus** and how liquids flow between them, using the lesson's materials. | W (experimental: built for one lesson behind a flag; accuracy not measured; for the other lessons, future) |
-| FR-62 | Students see the recognized setup as an editable labelled diagram, correct it, and get a setup and safety check. | W (experimental: built for one lesson behind a flag; for the other lessons, future) |
-| FR-63 | The app simulates the circuit (DC solver) and shows the result (bulb lights up by power, current-carrying parts highlighted). | S (built: circuit board) |
-| FR-64 | The app detects open circuits and short circuits and explains them. | S (built: circuit board) |
-| FR-65 | Paper Mode for circuit diagrams (drawn circuit to netlist, reusing the circuit board and solver). | W (future) |
-| FR-66 | Paper Mode for the other lessons, not only separating-mixtures: each lesson gets its own apparatus list, setup rules and checks, reviewed by a teacher, and the feature stays labelled experimental until real-phone and hand-drawing tests pass. | W (future) |
+| ID | Requirement | Priority | Status |
+|----|-------------|----------|--------|
+| FR-60 | Students draw a lab setup on a printed setup sheet and scan it. | C | Experimental (one lesson) |
+| FR-61 | The app names the drawn **apparatus** and how liquids flow between them, using the lesson's materials. | C | Experimental (one lesson; accuracy not measured) |
+| FR-62 | Students see the recognized setup as an editable labelled diagram, correct it, and get a setup and safety check. | C | Experimental (one lesson) |
+| FR-63 | The app simulates the circuit (DC solver) and shows the result (bulb lights up by power, current-carrying parts highlighted). | S | Built |
+| FR-64 | The app detects open circuits and short circuits and explains them. | S | Built |
+| FR-65 | Paper Mode for circuit diagrams (drawn circuit to netlist, reusing the circuit board and solver). | W | Not started |
+| FR-66 | Paper Mode for the other lessons, not only separating-mixtures: each lesson gets its own apparatus list, setup rules and checks, reviewed by a teacher, and the feature stays labelled experimental until real-phone and hand-drawing tests pass. | W | Not started |
 
 ### 9.8 Teacher dashboard
 
-| ID | Requirement | Priority |
-|----|-------------|----------|
-| FR-70 | Teachers create classes. Each class has a short **join code**. | M |
-| FR-71 | Student groups join with the code and a group name. No individual student accounts are needed. | M |
-| FR-72 | A live overview shows each group's current step and status (on track / stuck / safety flag). | M |
-| FR-73 | A group detail view shows that group's check attempts, hints used, and predictions. | S |
-| FR-74 | A class summary shows the **most common mistakes** (most-failed rules). | S |
-| FR-75 | Each group's process score is shown by rubric criterion (see [ASSESSMENT](ASSESSMENT.md)). | M |
-| FR-76 | Scores are mapped to DepEd learning competencies. | S |
-| FR-77 | Teachers can export scores as **CSV**. | S |
+| ID | Requirement | Priority | Status |
+|----|-------------|----------|--------|
+| FR-70 | Teachers create classes. Each class has a short **join code**. | M | Built |
+| FR-71 | Student groups join with the code and a group name. No individual student accounts are needed (learner accounts are optional, §9.16). | M | Built |
+| FR-72 | A live overview shows each group's current step and status (on track / stuck / safety flag). | M | Built |
+| FR-73 | A group detail view shows that group's check attempts, hints used, and predictions. | S | Built |
+| FR-74 | A class summary shows the **most common mistakes** (most-failed rules). | S | Built |
+| FR-75 | Each group's process score is shown by rubric criterion (see [ASSESSMENT](ASSESSMENT.md)). | M | Built |
+| FR-76 | Scores are mapped to DepEd learning competencies. | S | Built (competency wording not yet verified, Q6) |
+| FR-77 | Teachers can export scores as **CSV**. | S | Built |
 
 ### 9.9 Lesson builder
 
-| ID | Requirement | Priority |
-|----|-------------|----------|
-| FR-80 | Teachers create a lesson from a form: title, grade, competencies, materials, steps. No coding needed. | C |
-| FR-81 | Teachers duplicate an existing lesson and change its text, materials, and AI options. *(Built: text, timing and AI options; materials stay as in the original.)* | S |
-| FR-82 | Steps can reuse rule-check templates (object present, count, color range, order). | C |
-| FR-83 | Lessons are validated against the schema before publishing. *(Built.)* | C |
-| FR-84 | Lessons can be shared with other teachers (export/import JSON). *(Built.)* | C |
+| ID | Requirement | Priority | Status |
+|----|-------------|----------|--------|
+| FR-80 | Teachers create a lesson from a form: title, grade, competencies, materials, steps. No coding needed. | C | Not started (copy-and-edit only, FR-81) |
+| FR-81 | Teachers duplicate an existing lesson and change its text, materials, and AI options. | S | Built (text, timing and AI options; materials stay as in the original) |
+| FR-82 | Steps can reuse rule-check templates (object present, count, color range, order). | C | Not started |
+| FR-83 | Lessons are validated against the schema before publishing. | C | Built |
+| FR-84 | Lessons can be shared with other teachers (export/import JSON). | C | Built |
 
 ### 9.10 Challenge Mode
 
-| ID | Requirement | Priority |
-|----|-------------|----------|
-| FR-90 | Stars are awarded for safe steps, correct predictions, and self-corrections. | S |
-| FR-91 | "Fix the broken setup" puzzles show a setup with one or more planted errors. *(Built: bug hunts.)* | C |
-| FR-92 | Missions unlock in order from simple to harder. *(Built: branching mission path.)* | C |
-| FR-93 | Class-wide goals with a shared progress bar. *(Built: class lantern.)* | C |
-| FR-94 | No individual public leaderboards. | M |
-| FR-95 | No loss mechanics: points are never deducted, and streaks pause instead of resetting with a penalty. | M |
-| FR-96 | A **Lab Book** journal lists the materials, lessons and lab tools the group has found, with search (English and Filipino), a Found / Not yet filter, progress, locked pages with hints and Play again. It is worked out from local sessions and stores nothing of its own. *(Built: `VITE_FEATURE_LAB_JOURNAL`, on by default since P8-331.)* | S |
-| FR-97 | A lab assistant in the Lab Book answers questions about the open page and keeps the group's notes. *(Built; the live assistant needs migration 20261215 and the `ai-teacher` deploy.)* | C |
+| ID | Requirement | Priority | Status |
+|----|-------------|----------|--------|
+| FR-90 | Stars are awarded for safe steps, correct predictions, and self-corrections. | S | Built |
+| FR-91 | "Fix the broken setup" puzzles show a setup with one or more planted errors. | C | Built |
+| FR-92 | Missions unlock in order from simple to harder. | C | Built |
+| FR-93 | Class-wide goals with a shared progress bar. | C | Built |
+| FR-94 | No individual public leaderboards. | M | Built |
+| FR-95 | No loss mechanics: points are never deducted, and streaks pause instead of resetting with a penalty. | M | Built |
+| FR-96 | A **Lab Book** journal lists the materials, lessons and lab tools the group has found, with search (English and Filipino), a Found / Not yet filter, progress, locked pages with hints and Play again. It is worked out from local sessions and stores nothing of its own. | S | Built |
+| FR-97 | A lab assistant in the Lab Book answers questions about the open page and keeps the group's notes. | C | Built (needs server) |
 
 ### 9.11 Localization
 
-| ID | Requirement | Priority |
-|----|-------------|----------|
-| FR-100 | The whole UI is available in **Filipino and English**. | M |
-| FR-101 | Lesson content (steps, hints, safety notes) is stored per language in the lesson file. | M |
-| FR-102 | Scientific terms show the English term alongside the local term (e.g. "Asido (acid)"). | S |
-| FR-103 | Text-to-speech uses the best available voice for the language, and falls back to on-screen text when no device voice exists. | S |
+| ID | Requirement | Priority | Status |
+|----|-------------|----------|--------|
+| FR-100 | The whole UI is available in **Filipino and English**. | M | Built |
+| FR-101 | Lesson content (steps, hints, safety notes) is stored per language in the lesson file. | M | Built |
+| FR-102 | Scientific terms show the English term alongside the local term (e.g. "Asido (acid)"). | S | Built |
+| FR-103 | Text-to-speech uses the best available voice for the language, and falls back to on-screen text when no device voice exists. | S | Built |
 
 ### 9.12 Offline support
 
-| ID | Requirement | Priority |
-|----|-------------|----------|
-| FR-110 | The app shell, lessons, 3D models, and the detection model are cached for offline use after the first load. | M |
-| FR-111 | Detection, rule checks, color reading, predictions, and safety warnings work **fully offline**. | M |
-| FR-112 | Assessment events are queued locally and synced when the device is back online. | M |
-| FR-113 | The UI clearly shows the online/offline state and which features need internet (AI chat, voice recognition). | M |
-| FR-114 | A teacher can download a class pack (lessons + roster codes) ahead of time. | C |
+| ID | Requirement | Priority | Status |
+|----|-------------|----------|--------|
+| FR-110 | The app shell, lessons, 3D models, and the detection model are cached for offline use after the first load. | M | Built |
+| FR-111 | Detection, rule checks, color reading, predictions, and safety warnings work **fully offline**. | M | Built |
+| FR-112 | Assessment events are queued locally and synced when the device is back online. | M | Built |
+| FR-113 | The UI clearly shows the online/offline state and which features need internet (AI chat, voice recognition). | M | Built |
+| FR-114 | A teacher can download a class pack (lessons + roster codes) ahead of time. | C | Not started |
 
 ### 9.13 Low-cost kit guide
 
-| ID | Requirement | Priority |
-|----|-------------|----------|
-| FR-120 | Each lesson has a printable list of improvised materials with **estimated costs in PHP**. | S |
-| FR-121 | A coordinator can tick the materials the school has and see which lessons and modes are possible. | C |
+| ID | Requirement | Priority | Status |
+|----|-------------|----------|--------|
+| FR-120 | Each lesson has a printable list of improvised materials with **estimated costs in PHP**. | S | Built |
+| FR-121 | A coordinator can tick the materials the school has and see which lessons and modes are possible. | C | Partial (checklist in the Finder; no saved school list) |
 
 ### 9.14 Experiment Finder
 
 Design: [EXPERIMENT-FINDER](EXPERIMENT-FINDER.md) · Catalog: [EXPERIMENT-CATALOG](EXPERIMENT-CATALOG.md)
 
-| ID | Requirement | Priority |
-|----|-------------|----------|
-| FR-130 | The camera builds a **materials inventory** from confirmed detections, mapped to generic material IDs through the material ontology. | M |
-| FR-131 | Students can add and remove inventory items from an illustrated checklist. Manual entries override detections. | M |
-| FR-132 | The Finder ranks catalog experiments into **Ready now**, **Almost** (1–2 missing), and **Virtual only** tiers, using the explainable score in the design doc. | M |
-| FR-133 | Each suggestion shows an explanation: items found, substitutions used, missing items, and grade/competency. | M |
-| FR-134 | Experiments above the allowed safety level or outside the class grade band are hidden. | M |
-| FR-135 | Missing items show the cheapest substitute. A virtual-only suggestion starts the lesson in Virtual mode, and only when the lesson has Virtual and the teacher's assignment allows it. | S |
-| FR-136 | Teachers and coordinators can run the Finder from a saved school inventory without the camera. | C |
-| FR-137 | The Finder has a **safety check**: the group marks hazardous products nearby (bleach, cleaners, alcohol, peroxide) and the app lists every dangerous pair with what it makes and why, from the sourced hazard list. | M |
-| FR-138 | Suggestions come only from the curated catalog; the AI may explain a suggestion but never invents an experiment. | M |
+| ID | Requirement | Priority | Status |
+|----|-------------|----------|--------|
+| FR-130 | The camera builds a **materials inventory** from confirmed detections, mapped to generic material IDs through the material ontology. | M | Built |
+| FR-131 | Students can add and remove inventory items from an illustrated checklist. Manual entries override detections. | M | Built |
+| FR-132 | The Finder ranks catalog experiments into **Ready now**, **Almost** (1–2 missing), and **Virtual only** tiers, using the explainable score in the design doc. | M | Built |
+| FR-133 | Each suggestion shows an explanation: items found, substitutions used, missing items, and grade/competency. | M | Built |
+| FR-134 | Experiments above the allowed safety level or outside the class grade band are hidden. | M | Built |
+| FR-135 | Missing items show the cheapest substitute. A virtual-only suggestion starts the lesson in Virtual mode, and only when the lesson has Virtual and the teacher's assignment allows it. | S | Built |
+| FR-136 | Teachers and coordinators can run the Finder from a saved school inventory without the camera. | C | Partial (checklist in the Finder; no saved school list) |
+| FR-137 | The Finder has a **safety check**: the group marks hazardous products nearby (bleach, cleaners, alcohol, peroxide) and the app lists every dangerous pair with what it makes and why, from the sourced hazard list. | M | Built |
+| FR-138 | Suggestions come only from the curated catalog; the AI may explain a suggestion but never invents an experiment. | M | Built |
 
 ### 9.15 Sandbox mode (free play)
 
-Design: [plan](plans/sandbox-mode.md). On by default since P8-114; `VITE_FEATURE_SANDBOX=false` hides it and drops its pages from the build.
+Design: [plan](plans/sandbox-mode.md). On by default.
 
-| ID | Requirement | Priority |
-|----|-------------|----------|
-| FR-140 | A **Sandbox** entry on Home and in the Lessons list opens a picker: **Virtual**, **Real lab** or **Mixed**. Under Virtual, Paper Mode is offered when its flag is on. | S |
-| FR-141 | The Virtual sandbox has a searchable shelf (English and Filipino) of every pourable liquid, the bench's containers, the other virtual materials (to look at) and the household chemicals that must never be mixed; anything can be put on the 2D or 3D bench with buttons. | S |
-| FR-142 | Every material has a **"What is this?" card** built only from existing data: what it is and does, how it is used (Lab Almanac), how to handle it (lesson safety notes), never-mix reasons with sources, and the lessons and experiments that use it. | S |
-| FR-143 | Every mix goes through the rules engine over one reaction table built from the lessons' `virtual` reactions. A mix the data doesn't know shows **"Nothing visible happens"**, never an invented reaction. | S |
-| FR-144 | A dangerous pair from `hazards.json` is **blocked** in the Virtual sandbox and gets a **stop warning** in the Real lab, with the reason and the source. | M |
-| FR-145 | S2 materials follow the adult rule (a student alone is asked once; the class's supervision setting decides in a class); S3 never exists. | M |
-| FR-146 | The Real lab reuses the Finder's scan and corrections; the group reports what it poured with buttons, and the app says what the lesson data expects and asks what they saw, never claiming to have seen it. The Mixed sandbox marks scanned items on the shelf and logs real pours next to virtual ones. | S |
-| FR-147 | An on-device matcher recognises the experiment from the action log (confidence ≥ 0.6, a 0.15 lead, two pours) and the AI Lab Guide offers a hint, the next step, the guided lesson or a chat; it can be dismissed, and "Don't ask again" lasts the session. | S |
-| FR-148 | With network and access, the AI Lab Guide receives the matched experiment and a short action log (no image), under the same limits and safety filter; offline, the matched lesson's prepared hints. | S |
-| FR-149 | Sandbox sessions save locally and sync; the teacher sees "explored: …; found: …"; LAB-ot points (each material and experiment once) and the **Curious scientist** medal, with no right-or-wrong scoring. | C |
+| ID | Requirement | Priority | Status |
+|----|-------------|----------|--------|
+| FR-140 | A **Sandbox** entry on Home and in the Lessons list opens a picker: **Virtual**, **Real lab** or **Mixed**. Under Virtual, Paper Mode is offered when its flag is on. | S | Built |
+| FR-141 | The Virtual sandbox has a searchable shelf (English and Filipino) of every pourable liquid, the bench's containers, the other virtual materials (to look at) and the household chemicals that must never be mixed; anything can be put on the 2D or 3D bench with buttons. | S | Built |
+| FR-142 | Every material has a **"What is this?" card** built only from existing data: what it is and does, how it is used (Lab Almanac), how to handle it (lesson safety notes), never-mix reasons with sources, and the lessons and experiments that use it. | S | Built |
+| FR-143 | Every mix goes through the rules engine over one reaction table built from the lessons' `virtual` reactions. A mix the data doesn't know shows **"Nothing visible happens"**, never an invented reaction. | S | Built |
+| FR-144 | A dangerous pair from `hazards.json` is **blocked** in the Virtual sandbox and gets a **stop warning** in the Real lab, with the reason and the source. | M | Built |
+| FR-145 | S2 materials follow the adult rule (a student alone is asked once; the class's supervision setting decides in a class); S3 never exists. | M | Built |
+| FR-146 | The Real lab reuses the Finder's scan and corrections; the group reports what it poured with buttons, and the app says what the lesson data expects and asks what they saw, never claiming to have seen it. The Mixed sandbox marks scanned items on the shelf and logs real pours next to virtual ones. | S | Built |
+| FR-147 | An on-device matcher recognises the experiment from the action log (confidence ≥ 0.6, a 0.15 lead, two pours) and the AI Lab Guide offers a hint, the next step, the guided lesson or a chat; it can be dismissed, and "Don't ask again" lasts the session. | S | Built |
+| FR-148 | With network and access, the AI Lab Guide receives the matched experiment and a short action log (no image), under the same limits and safety filter; offline, the matched lesson's prepared hints. | S | Built (needs server) |
+| FR-149 | Sandbox sessions save locally and sync; the teacher sees "explored: …; found: …"; LAB-ot points (each material and experiment once) and the **Curious scientist** medal, with no right-or-wrong scoring. | C | Built |
+
+### 9.16 Optional learner accounts
+
+Design: [plan](plans/student-accounts.md) · [PRIVACY-AND-SAFETY §2.7](PRIVACY-AND-SAFETY.md)
+
+| ID | Requirement | Priority | Status |
+|----|-------------|----------|--------|
+| FR-150 | A learner may create an account to keep their own progress. It is never required: no lesson, the Finder, games or the sandbox wait for one, and with no server configured nothing about accounts is shown. | S | Built |
+| FR-151 | Sign-up upgrades the device's existing anonymous user in place, so its history, AI usage counts and class group stay attached. The password is never stored on the device. | S | Built |
+| FR-152 | The sign-up card says in English and Filipino what is saved (lesson results, points, medals, quests) and why, and asks anyone **under 18** to get a parent's, guardian's or teacher's help. | M | Built |
+| FR-153 | The email is used only to recover the account. Teachers never see a learner's email, and a learner's solo work (no class) is never visible to a teacher. | M | Built |
+| FR-154 | Signing in on another phone restores the learner's progress. A teacher account cannot sign in as a learner, and a learner cannot become a teacher. | S | Built |
+| FR-155 | The learner can delete the account from Settings. Deleting it removes the learner record, sessions and events on the server, and the dialog says what will be removed, with an option to also clear the phone. | M | Built |
 
 ---
 
 ## 10. Non-functional requirements
 
-| ID | Category | Requirement | Target |
-|----|----------|-------------|--------|
-| NFR-01 | Device support | Runs on Android phones with Chrome, from entry-level devices (2–3 GB RAM, Android 10+) upward | Usable on the team's lowest-spec test phone |
-| NFR-02 | Device support | Runs on school laptops (Chrome/Edge) for the teacher dashboard and Virtual Mode | Latest two major browser versions |
-| NFR-03 | iOS | Works on iOS Safari without WebXR (marker or plain 3D fallback) | Core lesson flow works |
-| NFR-04 | Performance | Detection model size | ≤ 6 MB (quantized, 320 px input) |
-| NFR-05 | Performance | Detection latency per inference on a mid-range phone | ≤ 150 ms (WebGPU) / ≤ 400 ms (WASM) |
-| NFR-06 | Performance | "Check my step" result (offline rules) | ≤ 1.5 s |
-| NFR-07 | Performance | AI Lab Guide first response (online, streaming) | ≤ 4 s to first words on 4G |
-| NFR-08 | Performance | First load of the app shell on 4G | ≤ 5 s; later loads ≤ 2 s from cache |
-| NFR-09 | Size | Total offline cache for one lesson (shell + model + 3D assets) | ≤ 25 MB |
-| NFR-10 | Offline | All non-AI features work with no network | 100% of lesson steps completable offline |
-| NFR-11 | Reliability | Assessment events are never lost on network failure | Outbox with retry; idempotent upserts |
-| NFR-12 | Accuracy | Object detection on unseen test images | mAP@0.5 ≥ 0.80; per-class recall ≥ 0.85 for required items |
-| NFR-13 | Accuracy | pH color range classification under classroom light with reference card | ≥ 85% correct range |
-| NFR-14 | Usability | A new group completes "join + choose lesson + mode" without help | ≤ 2 minutes |
-| NFR-15 | Usability | Touch targets and text readable at arm's length | Targets ≥ 48 px; body text ≥ 16 px |
-| NFR-16 | Accessibility | Color is never the only signal (icons + text for status); WCAG 2.1 AA contrast | AA |
-| NFR-17 | Localization | No hardcoded UI strings; all strings in locale files | 100% of strings |
-| NFR-18 | Privacy | No faces or personal data sent to the AI provider; frames are cropped/blurred to the work area | See [PRIVACY-AND-SAFETY](PRIVACY-AND-SAFETY.md) |
-| NFR-19 | Privacy | Student groups are identified by group name + class code only; no student names required | — |
-| NFR-20 | Security | AI keys live only in Supabase Edge Function secrets; Row Level Security on all tables | No secrets in client bundle |
-| NFR-21 | Security | HTTPS only (camera and WebXR require a secure context) | — |
-| NFR-22 | Cost | AI calls only on question or "Check" (never per frame); per-group rate limit | ≤ 6 calls/min/group |
-| NFR-23 | Maintainability | TypeScript strict mode; lesson files validated by schema | CI fails on schema errors |
-| NFR-24 | Responsive layout | The student and teacher screens work on phones, tablets and desktops (portrait and landscape), in light and dark themes | No horizontal scrolling at 375 px, 768 px and 1440 px (checked by the e2e tests) |
-| NFR-25 | Portability | AI provider swappable without code changes (env config) | Switch tested for both providers |
+| ID | Category | Requirement | Target | Current (10 Dec 2026) |
+|----|----------|-------------|--------|------------------------|
+| NFR-01 | Device support | Runs on Android phones with Chrome, from entry-level devices (2–3 GB RAM, Android 10+) upward | Usable on the team's lowest-spec test phone | One phone tested (TECNO KJ8); a 2–3 GB phone not yet tested |
+| NFR-02 | Device support | Runs on school laptops (Chrome/Edge) for the teacher dashboard and Virtual Mode | Latest two major browser versions | Not measured yet |
+| NFR-03 | iOS | Works on iOS Safari without WebXR (marker or plain 3D fallback) | Core lesson flow works | Not measured yet |
+| NFR-04 | Performance | Detection model size | ≤ 6 MB (quantized, 320 px input) | **Over budget:** household model 10.6 MB (FP32; an INT8 trial was 2.97 MB but 75% slower); the lab model adds 10.6 MB |
+| NFR-05 | Performance | Detection latency per inference on a mid-range phone | ≤ 150 ms (WebGPU) / ≤ 400 ms (WASM) | One phone, still images: median 262 ms per frame, 413 ms when both models run; WebGPU and WASM not yet measured separately |
+| NFR-06 | Performance | "Check my step" result (offline rules) | ≤ 1.5 s | Not measured yet |
+| NFR-07 | Performance | AI Lab Guide first response (online, streaming) | ≤ 4 s to first words on 4G | Not measured yet |
+| NFR-08 | Performance | First load of the app shell on 4G | ≤ 5 s; later loads ≤ 2 s from cache | Lighthouse, simulated slow 4G: LCP 0.9–1.7 s; first load 326 kB gzip |
+| NFR-09 | Size | Total offline cache for one lesson (shell + model + 3D assets) | ≤ 25 MB | Not measured yet |
+| NFR-10 | Offline | All non-AI features work with no network | 100% of lesson steps completable offline | Not measured yet |
+| NFR-11 | Reliability | Assessment events are never lost on network failure | Outbox with retry; idempotent upserts | Not measured yet |
+| NFR-12 | Accuracy | Object detection on unseen test images | mAP@0.5 ≥ 0.80; per-class recall ≥ 0.85 for required items | Lab model, dataset test split: mAP@50 0.988, recall 0.971. Household (COCO) model on a COCO household subset: recall 12.7%. No classroom test set yet |
+| NFR-13 | Accuracy | pH color range classification under classroom light with reference card | ≥ 85% correct range | Synthetic colors only; real-extract calibration pending |
+| NFR-14 | Usability | A new group completes "join + choose lesson + mode" without help | ≤ 2 minutes | Not measured yet |
+| NFR-15 | Usability | Touch targets and text readable at arm's length | Targets ≥ 48 px; body text ≥ 16 px | Not measured yet |
+| NFR-16 | Accessibility | Color is never the only signal (icons + text for status); WCAG 2.1 AA contrast | AA | Lighthouse accessibility 100 (home); axe checks in CI |
+| NFR-17 | Localization | No hardcoded UI strings; all strings in locale files | 100% of strings | Not measured yet |
+| NFR-18 | Privacy | No faces or personal data sent to the AI provider; frames are cropped/blurred to the work area | See [PRIVACY-AND-SAFETY](PRIVACY-AND-SAFETY.md) | Not measured yet |
+| NFR-19 | Privacy | Student groups are identified by group name + class code only; no student names required | — | Not measured yet |
+| NFR-20 | Security | AI keys live only in Supabase Edge Function secrets; Row Level Security on all tables | No secrets in client bundle | Secret scan and pgTAP RLS tests run in CI |
+| NFR-21 | Security | HTTPS only (camera and WebXR require a secure context) | — | Not measured yet |
+| NFR-22 | Cost | AI calls only on question or "Check" (never per frame); per-group rate limit | ≤ 6 calls/min/group | Enforced: 6 a minute per group; 4 a minute in solo mode |
+| NFR-23 | Maintainability | TypeScript strict mode; lesson files validated by schema | CI fails on schema errors | Lesson schema validation runs in CI |
+| NFR-24 | Responsive layout | The student and teacher screens work on phones, tablets and desktops (portrait and landscape), in light and dark themes | No horizontal scrolling at 375 px, 768 px and 1440 px (checked by the e2e tests) | Checked by the e2e tests at all three widths |
+| NFR-25 | Portability | AI provider swappable without code changes (env config) | Switch tested for both providers | Both providers in the adapter; live switch test pending |
+| NFR-26 | Privacy | A learner account stores only an email (for recovery) and an optional display name; teachers have no access to learners' data outside their class | No teacher-readable learner rows (RLS) | pgTAP RLS tests in CI |
+| NFR-27 | Privacy | A school using learner accounts covers them in its Privacy Impact Assessment, following RA 10173 and NPC Advisory 2024-03 (under 18 counts as a child) | PIA template includes accounts | Not done yet |
 
 ---
 
@@ -620,19 +664,19 @@ Joining a class later keeps the student's progress. See [AI-LAB-GUIDE §9.1](AI-
 
 All earlier stretch items are built, with Paper Mode as an experimental preview for one lesson that is not yet field-tested: Challenge Mode (FR-90–95), common mistakes, competency mapping and CSV export (FR-74, FR-76, FR-77), teacher AI settings (FR-56), the lesson builder v0 (FR-80–84), the printable kit guide (FR-120), the vision-AI second opinion behind a flag (FR-23), and the simple-circuits lesson with its circuit board (FR-63, FR-64).
 
-**Sandbox mode (on by default since P8-114; `VITE_FEATURE_SANDBOX=false` turns it off).** A free-play lab with no steps: Virtual, Real-lab and Mixed sandboxes, the hazard gate, material cards from existing data, an on-device experiment matcher and the AI Lab Guide's gentle prompt (FR-140–FR-149, [plan](plans/sandbox-mode.md)). A teacher review of its content is still recommended.
+**Sandbox mode.** A free-play lab with no steps: Virtual, Real-lab and Mixed sandboxes, the hazard gate, material cards from existing data, an on-device experiment matcher and the AI Lab Guide's gentle prompt (FR-140–FR-149, [plan](plans/sandbox-mode.md)). A teacher review of its content is still recommended.
 
-### 11.2.1 Future enhancements
+#### 11.2.1 Future enhancements
 
-1. **Paper Mode** (FR-60–62), **experimental and not yet properly tested**: draw a lab setup on paper and see it labelled and checked in AR. Sheet, scan, recognition, correction and setup check are built behind a flag as a Virtual pathway for one lesson, separating-mixtures (P5-14); the overlays (P7-31, P7-07) are built and tested on synthetic pages only, and field testing on real phones remains (P7-27). Still to do: field tests and a measured accuracy on real hand drawings; **Paper Mode for all the other lessons** (FR-66), each with its own setup rules and teacher review; and Paper Mode for circuit diagrams (FR-65).
-2. A detector trained on our own photos of local household items (P2-02), and INT8 static quantization once that calibration set exists.
-3. Real-phone validation of marker-anchored AR on the printed mat (built in P5-04).
+1. **Paper Mode** (FR-60–62, [§9.7](#97-paper-mode-experimental-and-the-circuit-board)): field tests and a measured accuracy on real hand drawings; Paper Mode for the other lessons (FR-66), each with its own setup rules and teacher review; and Paper Mode for circuit diagrams (FR-65).
+2. A detector trained on our own photos of local household items, and INT8 static quantization once that calibration set exists.
+3. Real-phone validation of marker-anchored AR on the printed mat (already built).
 
 ### 11.3 Roadmap (after the hackathon)
 
 | Horizon | Items |
 |---------|-------|
-| Next | Full lesson builder (FR-80–84); more chemistry lessons (density, chemical vs physical change); PPE detection |
+| Next | Full lesson builder: create from a form and rule templates (FR-80, FR-82); more chemistry lessons (density, chemical vs physical change); PPE detection |
 | Later | Biology lessons (microscope-free cell models, plant transpiration); physics (pendulum, simple machines) using phone sensors |
 | Later | Teacher community lesson library; division-level reports; regional languages as auxiliary support, each with native-speaker review |
 | Research | On-device small language model for a fully offline AI Lab Guide |
@@ -643,18 +687,20 @@ All earlier stretch items are built, with Paper Mode as an experimental preview 
 
 ### 12.1 Product and technical metrics
 
-| Metric | Target | How measured |
-|--------|--------|--------------|
-| Detection mAP@0.5 (held-out test set) | ≥ 0.80 | Ultralytics validation on unseen photos ([TESTING](TESTING-AND-EVALUATION.md)) |
-| Recall for required lesson items | ≥ 0.85 | Per-class recall |
-| Step-verification accuracy | ≥ 90% agreement with a human judge | 30+ scripted correct/incorrect setups |
-| pH range accuracy with reference card | ≥ 85% | 5 known solutions × 3 lighting conditions |
-| Lesson completion rate (pilot groups) | ≥ 80% complete the lesson | Event logs |
-| Offline completion | 100% of steps offline | Airplane-mode test |
-| AI Lab Guide grounded answers | ≥ 80% of answers reference the actual setup correctly | Rubric rating of 30 sampled conversations |
-| AI Lab Guide Socratic compliance | ≥ 90% of first replies are guiding questions/hints, not direct answers | Same sample |
+| Metric | Target | How measured | Current (10 Dec 2026) |
+|--------|--------|--------------|------------------------|
+| Detection mAP@0.5 (held-out test set) | ≥ 0.80 | Ultralytics validation on unseen photos ([TESTING](TESTING-AND-EVALUATION.md)) | Lab model 0.988 on its dataset test split; household model not measured on a classroom set |
+| Recall for required lesson items | ≥ 0.85 | Per-class recall | Lab classes 88–100%; household items 12.7% on COCO stills (detector limit) |
+| Step-verification accuracy | ≥ 90% agreement with a human judge | 30+ scripted correct/incorrect setups | Not measured yet |
+| pH range accuracy with reference card | ≥ 85% | 5 known solutions × 3 lighting conditions | Synthetic colors only; not measured with real extract |
+| Lesson completion rate (pilot groups) | ≥ 80% complete the lesson | Event logs | No pilot yet (Q3) |
+| Offline completion | 100% of steps offline | Airplane-mode test | Not tested on a real phone yet |
+| AI Lab Guide grounded answers | ≥ 80% of answers reference the actual setup correctly | Rubric rating of 30 sampled conversations | Not rated yet; the 30 recorded scenarios need a live model run |
+| AI Lab Guide Socratic compliance | ≥ 90% of first replies are guiding questions/hints, not direct answers | Same sample | Not rated yet; 43 safety scenarios are validated in CI without a model call |
 
 ### 12.2 Learning and classroom impact (pilot)
+
+**No pilot has run yet (Q3).** Until one can, the team will run a short usability test with one or two groups of students and one teacher (consent and the school's approval first): time to join and start a lesson (NFR-14), lesson completion, and an exit survey. The targets below apply to a real pilot.
 
 | Metric | Target | How measured |
 |--------|--------|--------------|
@@ -672,7 +718,7 @@ All earlier stretch items are built, with Paper Mode as an experimental preview 
 | Technical Implementation (20%) | On-device YOLO via ONNX Runtime Web; color correction; rule engine; provider-agnostic AI adapter; offline sync |
 | Design & Presentation (20%) | Polished UI, live demo with real materials, clear pitch ([DEMO-SCRIPT](DEMO-SCRIPT.md)) |
 | Completeness & Polish (10%) | Web build and complete docs; the APK and real-device tests are still open ([README status](../README.md#project-status)) |
-| Educational / Practical Impact (10%) | Aligned with DepEd competencies; built for under-resourced schools; pilot data |
+| Educational / Practical Impact (10%) | Mapped to DepEd competencies (wording still to be verified, Q6); built for under-resourced schools; pilot data once a pilot runs |
 
 ---
 
@@ -721,7 +767,7 @@ All earlier stretch items are built, with Paper Mode as an experimental preview 
 | K10 | Scope too large for the timeline | High | High | Strict MVP cut-line; stretch items isolated behind feature flags |
 | K11 | Unsafe student behavior with materials, or dangerous products nearby | Low | High | Household-safe materials only; dangerous-combination check in the Finder; bleach flagged by the camera; teacher-only steps; blocking safety alerts; AI reply filter |
 | K12 | APK (TWA) camera or verification issues | Low | Medium | Test early; also submit web build `.zip`; hosted URL |
-| K13 | Experimental Paper Mode misreads real hand drawings or fails on real phones (it has only been tested on synthetic pages) | Medium | Medium | Labelled experimental in the app and the docs; the apparatus can always be named or corrected by hand; the check is deterministic, never an AI verdict; the on-screen bench is always available; `VITE_FEATURE_PAPER_MODE=false` turns it off; real-phone test P7-27 |
+| K13 | Experimental Paper Mode misreads real hand drawings or fails on real phones (it has only been tested on synthetic pages) | Medium | Medium | Labelled experimental in the app and the docs; the apparatus can always be named or corrected by hand; the check is deterministic, never an AI verdict; the on-screen bench is always available; a real-phone test is planned |
 
 ---
 
@@ -729,10 +775,10 @@ All earlier stretch items are built, with Paper Mode as an experimental preview 
 
 | # | Question | Owner | Status |
 |---|----------|-------|--------|
-| Q1 | Which exact Gemini Flash model ID is current at build time, and its free-tier limits? | AI/Backend | Decided: not hardcoded; set at deploy with `LLM_MODEL` from the provider's docs ([AI-LAB-GUIDE](AI-LAB-GUIDE.md)). Free-tier limits to check on the day of the deploy (P9-01) |
+| Q1 | Which exact Gemini Flash model ID is current at build time, and its free-tier limits? | AI/Backend | Decided: not hardcoded; set at deploy with `LLM_MODEL` from the provider's docs ([AI-LAB-GUIDE](AI-LAB-GUIDE.md)). Free-tier limits to check on the day of the deploy |
 | Q2 | Does `fil-PH` speech recognition and TTS work on the team's test phones? | Frontend | Open: the mic button appears only where the phone supports speech, and chat always works; still to be checked on the team's real phones (P0 device spikes) |
-| Q3 | Can we run a small pilot (with consent) before Demo Day, or only a simulated pilot? | Content/Pedagogy | Open: no pilot run yet (P9-10) |
-| Q4 | Do we need a native Filipino reviewer for lesson text? | Content/Pedagogy | Yes, recommended: the Filipino text still needs a native-speaker review (P1-04) |
+| Q3 | Can we run a small pilot (with consent) before Demo Day, or only a simulated pilot? | Content/Pedagogy | Open: no pilot run yet |
+| Q4 | Do we need a native Filipino reviewer for lesson text? | Content/Pedagogy | Yes, recommended: the Filipino text still needs a native-speaker review |
 | Q5 | Printed marker mat design: ArUco marker IDs and size | CV/ML | Decided: ArUco 4×4 IDs 4–7 at the corners, 20 mm, on an A4 landscape mat ([spikes/marker.md](spikes/marker.md)) |
 | Q6 | Exact MATATAG competency wording — confirm against the official DepEd curriculum guide | Content/Pedagogy | Open: still to be checked against the official DepEd curriculum guide |
 
