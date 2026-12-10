@@ -700,12 +700,12 @@ All earlier stretch items are built, with Paper Mode as a preview that is not ye
 
 | # | Question | Owner | Status |
 |---|----------|-------|--------|
-| Q1 | Which exact Gemini Flash model ID is current at build time, and its free-tier limits? | AI/Backend | Check provider docs at P0 |
-| Q2 | Does `fil-PH` speech recognition and TTS work on the team's test phones? | Frontend | Spike in P0 |
-| Q3 | Can we run a small pilot (with consent) before Demo Day, or only a simulated pilot? | Content/Pedagogy | Open |
-| Q4 | Do we need a native Filipino reviewer for lesson text? | Content/Pedagogy | Recommended |
+| Q1 | Which exact Gemini Flash model ID is current at build time, and its free-tier limits? | AI/Backend | Decided: not hardcoded; set at deploy with `LLM_MODEL` from the provider's docs ([AI-LAB-GUIDE](AI-LAB-GUIDE.md)). Free-tier limits to check on the day of the deploy (P9-01) |
+| Q2 | Does `fil-PH` speech recognition and TTS work on the team's test phones? | Frontend | Open: the mic button appears only where the phone supports speech, and chat always works; still to be checked on the team's real phones (P0 device spikes) |
+| Q3 | Can we run a small pilot (with consent) before Demo Day, or only a simulated pilot? | Content/Pedagogy | Open: no pilot run yet (P9-10) |
+| Q4 | Do we need a native Filipino reviewer for lesson text? | Content/Pedagogy | Yes, recommended: the Filipino text still needs a native-speaker review (P1-04) |
 | Q5 | Printed marker mat design: ArUco marker IDs and size | CV/ML | Decided: ArUco 4×4 IDs 4–7 at the corners, 20 mm, on an A4 landscape mat ([spikes/marker.md](spikes/marker.md)) |
-| Q6 | Exact MATATAG competency wording — confirm against the official DepEd curriculum guide | Content/Pedagogy | Open (verify) |
+| Q6 | Exact MATATAG competency wording — confirm against the official DepEd curriculum guide | Content/Pedagogy | Open: still to be checked against the official DepEd curriculum guide |
 
 ---
 
