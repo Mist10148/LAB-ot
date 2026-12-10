@@ -50,8 +50,9 @@ function backdropTexture(dark: boolean) {
       t.colorSpace = SRGBColorSpace
       return t
     }
-    // Light: Direction E's paper fading into its grid blue; the tray itself stays light.
-    backdrops = { light: make('#f7f6f1', '#e3e9f1'), dark: make('#232850', '#141831') }
+    // Light: Direction E's paper fading into its grid blue, a shade deeper than the tray
+    // so clear glass on it still has something to read against.
+    backdrops = { light: make('#efe9df', '#d9dfe7'), dark: make('#232850', '#141831') }
   }
   return backdrops[dark ? 'dark' : 'light']
 }

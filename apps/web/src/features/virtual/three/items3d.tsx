@@ -4,7 +4,7 @@
  * colour on the reaction's timing, and the liquid in a tipped bottle kept level by a
  * world-space clipping plane. Spec: docs/BENCH-ART.md §7, §8
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import {
   CanvasTexture,
@@ -32,7 +32,7 @@ import type { ReactionEvent } from '@/features/rules/reactions'
 import { eventPhase, useEventClock } from './effects3d'
 import { capGeometry, liquidGeometry, MM, skinGeometry, wallGeometry } from './geometry'
 import { surfaceHeight, surfaceRing } from '@/features/bench/restPose'
-import { makeLiquidMaterial, ORDER, useGlassMaterials } from './materials3d'
+import { makeLiquidMaterial, ORDER, RIM_INK, useGlassMaterials } from './materials3d'
 import { easeLevel, transferProgress } from './pourTiming'
 import type { PourVia } from '@/features/bench/interaction'
 
@@ -64,6 +64,22 @@ const MODEL_ITEMS: ReadonlySet<string> = new Set<ItemId>([
   'dropper',
 ])
 const modelLoads = new Map<string, Promise<BufferGeometry>>()
+
+// How many bench models have finished loading, for the tray's one-frame contact shadow:
+// it is captured again once a model arrives, not left as the shadow of the stand-in shell.
+let modelsLoaded = 0
+const modelListeners = new Set<() => void>()
+function subscribeModels(listener: () => void) {
+  modelListeners.add(listener)
+  return () => {
+    modelListeners.delete(listener)
+  }
+}
+/** A number that goes up each time a bench model finishes loading. */
+export function useBenchModelsLoaded() {
+  return useSyncExternalStore(subscribeModels, () => modelsLoaded)
+}
+
 function loadModel(file: string): Promise<BufferGeometry> {
   let load = modelLoads.get(file)
   if (!load) {
@@ -79,6 +95,11 @@ function loadModel(file: string): Promise<BufferGeometry> {
         })
         const merged = parts.length ? mergeGeometries(parts) : null
         if (!merged) throw new Error(`Empty or mismatched bench model: ${file}`)
+        // After every waiting item has swapped its shell for the model (next task).
+        setTimeout(() => {
+          modelsLoaded++
+          modelListeners.forEach((l) => l())
+        }, 0)
         return merged
       })
     modelLoads.set(file, load)
@@ -147,9 +168,32 @@ export function ItemShell({
           <mesh geometry={skin} material={mats.front} renderOrder={ORDER.front} />
         </>
       )}
+      {!opaque && <LipRing item={item} segments={look.segments} />}
       {spec.handle && <SpoonHandle item={item} />}
       {outline && <SelectionGlow item={item} kind={outline} />}
     </group>
+  )
+}
+
+/**
+ * A thin dark ring at the rim of see-through items, drawn after the glass: each container
+ * keeps an outline on a light tray, in light and dark alike.
+ */
+function LipRing({ item, segments }: { item: ItemId; segments: number }) {
+  const spec = CATALOG[item]
+  const open = spec.outer[spec.outer.length - 1][0] > 0.001 && item !== 'balloon'
+  if (!open) return null
+  const r = outerRadiusAt(spec, rimY(spec))
+  return (
+    <mesh
+      position={[0, rimY(spec) * MM, 0]}
+      rotation={[Math.PI / 2, 0, 0]}
+      scale={[spec.stretchX ?? 1, 1, 1]}
+      renderOrder={ORDER.front}
+    >
+      <torusGeometry args={[r * MM, 0.45 * MM, 6, Math.max(24, segments * 2)]} />
+      <meshBasicMaterial color={RIM_INK} transparent opacity={0.5} depthWrite={false} />
+    </mesh>
   )
 }
 

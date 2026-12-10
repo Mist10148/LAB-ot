@@ -85,7 +85,13 @@ import {
   Vapor3D,
 } from './three/effects3d'
 import { MM } from './three/geometry'
-import { ItemShell, Liquid3D, liquidRadiusAt, type ItemLook } from './three/items3d'
+import {
+  ItemShell,
+  Liquid3D,
+  liquidRadiusAt,
+  useBenchModelsLoaded,
+  type ItemLook,
+} from './three/items3d'
 import { BakedShadow, TableTop, Tray, TrayShadows, WorkArea } from './three/stage3d'
 import {
   byHand,
@@ -812,6 +818,8 @@ export function BenchScene({
     ? (vessels.find((v) => v.id === heldSource.from)?.liquid ?? heldSource.liquid ?? null)
     : (heldSource?.liquid ?? null)
   const [shadowVersion, setShadowVersion] = useState(0)
+  // The one-frame tray shadow is captured again once each bench model has loaded.
+  const modelsLoaded = useBenchModelsLoaded()
   const physicsMoving = useRef(false)
   const [bodiesMoving, setBodiesMoving] = useState(false)
 
@@ -1216,7 +1224,7 @@ export function BenchScene({
           depth={layout.tray.depth}
           moving={moving}
           soft={q.detail === 'high'}
-          version={shadowVersion + vessels.length * 7 + sources.length}
+          version={shadowVersion + modelsLoaded * 1000 + vessels.length * 7 + sources.length}
         />
       )}
       {puddles.map((p) => (
