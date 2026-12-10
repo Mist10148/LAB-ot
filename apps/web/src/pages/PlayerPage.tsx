@@ -388,7 +388,9 @@ export function PlayerPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per passing result
   }, [passed])
 
-  if (!P.loaded) return <p className="p-4">…</p>
+  if (!P.loaded)
+    // A blank, busy space while the saved session loads (a few ms), not a flash of "…".
+    return <div className="min-h-[60dvh]" aria-busy="true" />
   if (!lesson || !step || !session) return <NotFoundCard message={t('errors.sessionNotFound')} />
 
   if (kitGate) {

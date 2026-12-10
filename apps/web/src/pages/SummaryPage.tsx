@@ -67,7 +67,9 @@ export function SummaryPage() {
     return diffProgress(before, after)
   }, [ready, session, sessions, events, group, choices])
 
-  if (session === undefined) return <p className="p-4 text-ink-soft">…</p>
+  if (session === undefined)
+    // A blank, busy space while the saved session loads (a few ms), not a flash of "…".
+    return <div className="min-h-[60dvh]" aria-busy="true" />
   const lesson = session ? getLesson(session.lessonId) : undefined
   const score = session?.score
   if (!session || !lesson || !score) return <NotFoundCard message={t('errors.sessionNotFound')} />
