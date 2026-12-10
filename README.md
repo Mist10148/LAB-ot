@@ -94,7 +94,7 @@ Also built: **simple electric circuits** with real cells and foil (Improvised) o
 
 **Behind flags, on by default since P8-331:** one **welcome and sign-in page** for students, class groups and teachers (with password reset), and a **Teacher area** with its own pages for classes, assignments, results and class settings (turn the AI off for a class). → [docs/plans/sign-in-and-teacher-area.md](docs/plans/sign-in-and-teacher-area.md)
 
-**Paper Mode (preview, behind a flag that is on by default):** inside Virtual mode, lessons that support it (separating-mixtures so far) let students draw the lab setup on a printed sheet, scan it and have the apparatus named and checked. After a drawing passes its check, labels and pour arrows are drawn over a photo of the page, and over the printed sheet live when its four corner marks are in view; the step's own bench pour can also be replayed on the on-screen bench. The scan, recognition and overlays are tested on synthetic pages only; real-phone and hand-drawing tests are still open.
+**Paper Mode (experimental, not yet properly tested; behind a flag that is on by default, `VITE_FEATURE_PAPER_MODE=false` turns it off):** inside Virtual mode, lessons that support it (separating-mixtures so far) let students draw the lab setup on a printed sheet, scan it and have the apparatus named and checked. After a drawing passes its check, labels and pour arrows are drawn over a photo of the page, and over the printed sheet live when its four corner marks are in view; the step's own bench pour can also be replayed on the on-screen bench. It is an experimental feature: the scan, recognition and overlays are tested on synthetic pages only, so the recognition is not measured on real hand drawings and the real-phone tests are still open. Treat it as a preview, not a finished feature. It works for one lesson only (separating-mixtures); Paper Mode for the other lessons and for circuit diagrams is a future enhancement, because each lesson needs its own apparatus list, setup rules and teacher review.
 
 ### Screenshots
 
@@ -247,7 +247,7 @@ The signed APK, `assetlinks.json` hosting, and installation on two real phones s
 | [Architecture](docs/ARCHITECTURE.md) | System design, data flow, offline and AR strategies |
 | [Tech Stack](docs/TECH-STACK.md) | Technology choices, alternatives, and risks |
 | [AI Lab Guide](docs/AI-LAB-GUIDE.md) | Adapter, context, prompt, hint ladder, guardrails |
-| [Computer Vision](docs/COMPUTER-VISION.md) | Classes, datasets, training, color reading, Paper Mode (preview) |
+| [Computer Vision](docs/COMPUTER-VISION.md) | Classes, datasets, training, color reading, Paper Mode (experimental) |
 | [Experiment Finder](docs/EXPERIMENT-FINDER.md) | Suggests experiments from available materials |
 | [Experiment Catalog](docs/EXPERIMENT-CATALOG.md) | 27 safe, low-cost experiments (8 with guided lessons) |
 | [Lesson Specification](docs/LESSON-SPEC.md) | Lesson JSON format: materials, steps, rules |
@@ -279,7 +279,7 @@ For the status of each feature rather than each phase, see [docs/FEATURES.md](do
 | P4 AI Lab Guide (Edge Function, chat, voice, hint ladder, offline hints, second opinion, eval set) | 🟨 Implemented · 30 recorded frame scenarios with two raters, live AI and phone voice evaluation pending |
 | P5 Virtual Mode and mode boundaries (R3F, WebXR, marker-mat anchoring, reaction engine, real-size bench art in 2D and 3D) | 🟨 Implemented · real-device WebXR and mat validation pending |
 | P6 Assessment, sync, server score recompute, teacher sign-in, classes, assignments, live dashboard | 🟨 Implemented (incl. Background Sync) · live Supabase classroom flows pending |
-| P7 Stretch: simple circuits (with LED), Challenge Mode (quests, Limited Kit, Never Mix, Lab Book journal with a lab assistant), lesson builder (text, materials, AI options), kit guide | 🟨 Mostly done · circuit detector classes pending; Paper Mode is a preview (on by default, tested on synthetic pages only) |
+| P7 Stretch: simple circuits (with LED), Challenge Mode (quests, Limited Kit, Never Mix, Lab Book journal with a lab assistant), lesson builder (text, materials, AI options), kit guide | 🟨 Mostly done · circuit detector classes pending; Paper Mode is experimental (on by default, one lesson only, tested on synthetic pages only) |
 | P8 Quality: nine code audits (252 logged fixes, see [BUGFIX-LOG](docs/BUGFIX-LOG.md)), accessibility, e2e under CSP incl. fake camera and a printed-mat camera, 2D bench with automatic fallback, graphics settings, direct manipulation in AR, bench art with a gallery, visual snapshots and frame-rate checks ([BENCH-ART](docs/BENCH-ART.md)), Lighthouse; **real physics** (Realistic: Rapier in 3D, planck.js in 2D; Quirky: hand-made motion) and **model detail** (Low-, Mid-, High-poly) chosen per device ([plan](docs/plans/bench-physics.md)) | 🟨 Partly done · device and field evaluations pending |
 | P9 APK, release, submission | 🟨 Started · project description PDF, repo-link PDF, the promotional poster and the `npm run package` zip done; APK, deploy and uploads pending |
 
