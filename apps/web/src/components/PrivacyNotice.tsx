@@ -1,4 +1,4 @@
-import { Camera, Cpu, UserRound, type LucideIcon } from 'lucide-react'
+import { Camera, Check, Cpu, UserRound, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { Baso } from '@/components/mascot/Baso'
@@ -18,49 +18,71 @@ const POINTS: { key: 'body1' | 'body2' | 'body3'; icon: LucideIcon; tint: string
 /**
  * Baso's hello, the language choice and the three privacy points: the first-run card's
  * opening, and the welcome page's first block (P8-314) in builds with VITE_FEATURE_WELCOME.
+ * With a `title` (the welcome page) Baso sits beside the page's h1 and a one-line pitch, and
+ * everything is sized to fit one phone screen with the actions under it.
  */
-export function WelcomeIntro() {
+export function WelcomeIntro({ title }: { title?: string }) {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
   const setLocale = useSettings((s) => s.setLocale)
   return (
     <>
       <div className="flex items-center gap-3">
-        <Baso pose="hello" className="w-16" />
-        <p className="min-w-0 text-base leading-snug font-semibold text-pretty">
-          {t('privacy.welcome')}
-        </p>
+        <Baso pose="hello" className={title ? 'w-14' : 'w-16'} />
+        {title ? (
+          <div className="min-w-0">
+            <h1 className="font-display text-xl leading-tight font-extrabold text-balance sm:text-2xl">
+              {title}
+            </h1>
+            <p className="mt-0.5 text-sm leading-snug text-ink-muted text-pretty">
+              {t('welcome.pitch')}
+            </p>
+          </div>
+        ) : (
+          <p className="min-w-0 text-base leading-snug font-semibold text-pretty">
+            {t('privacy.welcome')}
+          </p>
+        )}
       </div>
 
-      <div role="group" aria-label={t('settings.language')} className="mt-5 grid grid-cols-2 gap-2">
-        {LOCALES.map((l) => (
-          <button
-            key={l}
-            type="button"
-            onClick={() => setLocale(l)}
-            aria-pressed={locale === l}
-            className={cn(
-              'flex min-h-14 items-center gap-2 rounded-2xl border-2 px-3 text-start font-bold transition-colors',
-              locale === l
-                ? 'border-ink bg-tint-sky text-ink'
-                : 'border-line bg-surface text-ink-muted hover:border-ink hover:text-ink',
-            )}
-          >
-            <span className="font-mono text-xs">{l.toUpperCase()}</span>
-            <span className="min-w-0">{LANGUAGE_NAMES[l]}</span>
-          </button>
-        ))}
-      </div>
-
-      <ul className="mt-5 space-y-3 text-base">
-        {POINTS.map(({ key, icon: Icon, tint }) => (
-          <li key={key} className="flex items-start gap-3">
-            <span
-              className={cn('grid size-9 shrink-0 place-items-center rounded-xl text-ink', tint)}
+      {/* One segmented control. The chosen language is filled and ticked, not just coloured. */}
+      <div
+        role="group"
+        aria-label={t('settings.language')}
+        className="mt-4 grid grid-cols-2 gap-1 rounded-2xl border-2 border-line bg-surface-2 p-1"
+      >
+        {LOCALES.map((l) => {
+          const on = locale === l
+          return (
+            <button
+              key={l}
+              type="button"
+              onClick={() => setLocale(l)}
+              aria-pressed={on}
+              className={cn(
+                'flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 px-2 font-bold transition-colors',
+                on
+                  ? 'border-ink bg-tint-sky text-ink'
+                  : 'border-transparent text-ink-muted hover:text-ink',
+              )}
             >
-              <Icon className="size-5" aria-hidden />
+              {on && <Check className="size-4 shrink-0" aria-hidden />}
+              <span className="font-mono text-xs">{l.toUpperCase()}</span>
+              <span className="min-w-0 truncate">{LANGUAGE_NAMES[l]}</span>
+            </button>
+          )
+        })}
+      </div>
+
+      <ul className="mt-4 space-y-2 text-sm leading-snug">
+        {POINTS.map(({ key, icon: Icon, tint }) => (
+          <li key={key} className="flex items-center gap-3">
+            <span
+              className={cn('grid size-8 shrink-0 place-items-center rounded-lg text-ink', tint)}
+            >
+              <Icon className="size-4" aria-hidden />
             </span>
-            <span className="min-w-0 pt-1">{t(`privacy.${key}`)}</span>
+            <span className="min-w-0">{t(`privacy.${key}`)}</span>
           </li>
         ))}
       </ul>

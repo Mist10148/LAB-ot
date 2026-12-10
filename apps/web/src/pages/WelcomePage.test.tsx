@@ -71,7 +71,7 @@ describe('WelcomeGate', () => {
   it('sends a first start to the welcome page, keeping where it was going', () => {
     at('/lessons/red-cabbage-ph')
     expect(screen.getByTestId('welcome')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: /Continue without an account/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }))
     expect(screen.getByTestId('where').textContent).toBe('/lessons/red-cabbage-ph')
     expect(useSettings.getState()).toMatchObject({ welcome: 'skipped', privacyAccepted: true })
   })
@@ -87,19 +87,20 @@ describe('WelcomeGate', () => {
 })
 
 describe('WelcomePage', () => {
-  it('shows the language and privacy block and, with no backend, only the class code', () => {
+  it('shows the language and privacy block, Start and, with no backend, only the class code', () => {
     at('/welcome')
-    expect(screen.getByText('Who are you?')).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1, name: 'Welcome to LAB-ot' })).toBeTruthy()
     expect(screen.getByRole('group', { name: 'Language' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /Class group/ })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: /Student \(on my own\)/ })).toBeNull()
-    expect(screen.queryByRole('button', { name: /^Teacher/ })).toBeNull()
-    expect(screen.getByText(/has no accounts/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Start' })).toBeTruthy()
+    expect(screen.getByText(/No account needed/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Join my class' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Student' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Teacher' })).toBeNull()
   })
   it('offers a student, a class group and a teacher with a backend', () => {
     backend.configured = true
     at('/welcome')
-    for (const name of [/Student \(on my own\)/, /Class group/, /^Teacher/])
+    for (const name of ['Join my class', 'Student', 'Teacher'])
       expect(screen.getByRole('button', { name })).toBeTruthy()
   })
   it('opens each way in with its own form, and Back returns', () => {
@@ -108,10 +109,10 @@ describe('WelcomePage', () => {
     expect(screen.getByTestId('welcome-student')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Forgot password?' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-    fireEvent.click(screen.getByRole('button', { name: /Teacher/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Teacher' }))
     expect(screen.getByText(/This is for teachers/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Back' }))
-    fireEvent.click(screen.getByRole('button', { name: /Class group/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Join my class' }))
     expect(screen.getByTestId('welcome-group')).toBeTruthy()
   })
   it('a class code with no backend is kept on this phone and goes on', () => {

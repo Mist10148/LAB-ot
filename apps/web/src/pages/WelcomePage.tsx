@@ -1,15 +1,16 @@
 /**
  * One welcome and sign-in page for everyone (P8-312 to P8-317, VITE_FEATURE_WELCOME, on by
- * default since P8-331; docs/plans/sign-in-and-teacher-area.md). Baso, the language and the privacy points
- * come first (the first-run card's own block, Zneb's work), then "Who are you?": a student on
- * their own (LearnerAuthForm), a class group (JoinForm) or a teacher (AuthCard). The same
- * forms and auth functions as before, so a class is still a group account (AD-6). With no
- * backend, only the class code (kept on this phone) and Continue show.
+ * default since P8-331; docs/plans/sign-in-and-teacher-area.md). It fits one screen: Baso, the
+ * language and three short privacy points (the first-run card's own block, Zneb's work), then
+ * Start (no account) and a row of other ways in: a class group (JoinForm), a student on their
+ * own (LearnerAuthForm) or a teacher (AuthCard). The same forms and auth functions as before,
+ * so a class is still a group account (AD-6). With no backend, only the class code (kept on
+ * this phone) and Start show.
  *
  *   /welcome?role=student|group|teacher&next=/path   /signin and /signup lead here too.
  *   /welcome?reset=1                                  the password reset link lands here.
  */
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router'
 import {
@@ -20,6 +21,7 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react'
+import { Baso } from '@/components/mascot/Baso'
 import { WelcomeIntro } from '@/components/PrivacyNotice'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -30,6 +32,7 @@ import { useAuth } from '@/lib/auth'
 import { isSupabaseConfigured } from '@/lib/backend'
 import { setNewPassword } from '@/lib/learner'
 import { useSettings } from '@/lib/settings'
+import { cn } from '@/lib/utils'
 import { JoinForm } from './JoinPage'
 
 export type WelcomeRole = 'student' | 'group' | 'teacher'
@@ -87,14 +90,17 @@ export function WelcomePage() {
 
   if (role) {
     return (
-      <div className="mx-auto max-w-md space-y-5" data-testid={`welcome-${role}`}>
-        <div className="flex items-center justify-between gap-2">
-          <Button variant="ghost" size="sm" onClick={() => choose(null)}>
-            <ChevronLeft className="size-4" aria-hidden />
+      <div className="mx-auto max-w-md space-y-4" data-testid={`welcome-${role}`}>
+        <header className="flex items-center gap-2">
+          <Button variant="ghost" className="-ms-2 px-2" onClick={() => choose(null)}>
+            <ChevronLeft className="size-5" aria-hidden />
             {t('welcome.back')}
           </Button>
-          <h1 className="text-lg font-bold">{t(`welcome.${role}`)}</h1>
-        </div>
+          <Baso pose="hello" className="ms-auto w-10" />
+          <h1 className="font-display text-lg leading-tight font-extrabold">
+            {t(`welcome.${role}`)}
+          </h1>
+        </header>
         {role === 'student' && (
           <Card>
             <LearnerAuthForm
@@ -115,53 +121,54 @@ export function WelcomePage() {
     )
   }
 
+  // Joining a class is the common way in, so it comes first in the row.
+  const ways = [...ROLES]
+    .sort((a, b) => Number(b.role === 'group') - Number(a.role === 'group'))
+    .filter((r) => offered.includes(r.role))
+  // One screen, no scrolling (360x740 up): the intro, then Start and the other ways in. On a
+  // laptop the two halves sit side by side in one card.
   return (
-    <div className="mx-auto max-w-2xl space-y-6" data-testid="welcome">
-      <h1 className="text-2xl font-bold">{t('welcome.title')}</h1>
-      <Card>
-        <WelcomeIntro />
+    <div className="mx-auto max-w-md lg:max-w-4xl" data-testid="welcome">
+      <Card className="sm:p-6 lg:grid lg:grid-cols-2 lg:gap-10 lg:p-8">
+        <div>
+          <WelcomeIntro title={t('welcome.title')} />
+        </div>
+        <div className="mt-5 flex flex-col justify-center lg:mt-0 lg:border-s-2 lg:border-line lg:ps-10">
+          <Button block size="lg" onClick={() => finish('skipped')}>
+            {t('welcome.start')}
+            <ArrowRight className="size-5" aria-hidden />
+          </Button>
+          <p className="mt-1.5 text-center text-xs text-ink-soft">{t('welcome.startBody')}</p>
+          <section className="mt-4 border-t-2 border-line pt-3" aria-labelledby="welcome-more">
+            <h2 id="welcome-more" className="text-center text-sm font-bold text-ink-muted">
+              {t('welcome.more')}
+            </h2>
+            <ul
+              className={cn(
+                'mt-2 grid gap-2',
+                ways.length === 3 ? 'grid-cols-3' : ways.length === 2 ? 'grid-cols-2' : '',
+              )}
+            >
+              {ways.map(({ role: r, icon: Icon }) => (
+                <li key={r}>
+                  <button
+                    type="button"
+                    onClick={() => choose(r)}
+                    className={cn(
+                      'flex h-full min-h-12 w-full items-center justify-center gap-2 rounded-[14px] border-2 border-edge bg-surface px-2 py-2 text-sm leading-tight font-bold text-ink transition-colors hover:bg-surface-2',
+                      ways.length === 3 && 'flex-col gap-1 text-center',
+                    )}
+                  >
+                    <Icon className="size-5 shrink-0 text-accent-ink" aria-hidden />
+                    {t(`welcome.${r}Short`)}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
       </Card>
-      <section className="space-y-3" aria-labelledby="welcome-who">
-        <h2 id="welcome-who" className="text-lg font-bold">
-          {t('welcome.who')}
-        </h2>
-        <ul className="grid gap-3 sm:grid-cols-3">
-          {ROLES.filter((r) => offered.includes(r.role)).map(({ role: r, icon: Icon }) => (
-            <li key={r}>
-              <RoleCard icon={Icon} title={t(`welcome.${r}`)} onClick={() => choose(r)}>
-                {t(`welcome.${r}Body`)}
-              </RoleCard>
-            </li>
-          ))}
-        </ul>
-        {!configured && <p className="text-sm text-ink-soft">{t('welcome.noBackend')}</p>}
-      </section>
-      <ContinueLink onClick={() => finish('skipped')} />
     </div>
-  )
-}
-
-function RoleCard({
-  icon: Icon,
-  title,
-  children,
-  onClick,
-}: {
-  icon: LucideIcon
-  title: string
-  children: ReactNode
-  onClick: () => void
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex h-full min-h-24 w-full flex-col items-start gap-1 rounded-2xl border-2 border-line bg-surface p-4 text-start transition-colors hover:border-ink"
-    >
-      <Icon className="size-6 text-accent-ink" aria-hidden />
-      <span className="font-bold">{title}</span>
-      <span className="text-sm text-ink-muted">{children}</span>
-    </button>
   )
 }
 
