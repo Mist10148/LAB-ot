@@ -12,7 +12,11 @@ export function LanguageSwitcher({ className }: { className?: string }) {
   const { t } = useTranslation()
   return (
     <div
-      className={cn('inline-flex rounded-full bg-surface/20 p-0.5', className)}
+      // The ink outline is a ring, outside the box, so each language keeps a full 48 px target.
+      className={cn(
+        'inline-flex shrink-0 rounded-full bg-surface ring-[2.5px] ring-edge',
+        className,
+      )}
       role="group"
       aria-label={t('settings.language')}
     >
@@ -23,10 +27,8 @@ export function LanguageSwitcher({ className }: { className?: string }) {
           aria-pressed={locale === l}
           title={LANGUAGE_NAMES[l]}
           className={cn(
-            'min-h-8 rounded-full px-2.5 text-xs font-bold transition-colors',
-            locale === l
-              ? 'bg-surface text-accent-ink shadow-soft'
-              : 'text-ink-muted hover:text-ink',
+            'min-h-12 min-w-12 rounded-full px-2 text-[15px] font-extrabold transition-colors',
+            locale === l ? 'bg-ink text-surface' : 'text-ink hover:bg-surface-2',
           )}
         >
           {SHORT[l]}
