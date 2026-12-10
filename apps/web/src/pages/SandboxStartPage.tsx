@@ -50,7 +50,7 @@ export function SandboxStartPage() {
                 className={cn(
                   'flex w-full items-center gap-3 rounded-2xl border-2 p-4 text-left transition-colors',
                   on
-                    ? 'border-[2.5px] border-edge bg-tint-sky text-ink'
+                    ? 'clay-recessed border-[1.5px] border-blue-ink/40 bg-tint-sky text-ink'
                     : 'border-line bg-surface hover:border-edge',
                 )}
               >

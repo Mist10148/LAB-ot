@@ -7,7 +7,8 @@ import {
   Clock,
   GraduationCap,
   Repeat2,
-  Sparkles,
+  Box,
+  Lightbulb,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button, ButtonLink } from '@/components/ui/button'
@@ -23,7 +24,7 @@ import { MaterialIcon } from '@/components/MaterialIcon'
 const TIER_ICON = {
   ready: <CheckCircle2 className="size-7 shrink-0 text-ok" aria-hidden />,
   almost: <Clock className="size-7 shrink-0 text-warn" aria-hidden />,
-  virtual: <Sparkles className="size-7 shrink-0 text-sky-600 dark:text-sky-400" aria-hidden />,
+  virtual: <Box className="size-7 shrink-0 text-lavender-ink dark:text-[#d9d6ff]" aria-hidden />,
   hidden: null,
 }
 
@@ -79,8 +80,8 @@ export function SuggestionCard({
       </div>
 
       {reason && (
-        <p className="rounded-xl bg-sun-50 px-3 py-2 text-sm text-ink dark:bg-sun-950/40">
-          <Sparkles className="mr-1 inline size-4 text-sun-600" aria-hidden />
+        <p className="rounded-[12px] border-l-[3px] border-clay-peach bg-tint-peach/60 px-3 py-2 text-sm text-ink">
+          <Lightbulb className="mr-1 inline size-4 text-peach-ink" aria-hidden />
           {reason}
         </p>
       )}
@@ -149,10 +150,12 @@ export function SuggestionCard({
           to={suggestionHref(s, canVirtual)}
           block
           variant={virtualMode ? 'secondary' : 'primary'}
+          // Virtual / AR is lavender wherever it appears.
+          className={virtualMode ? 'bg-clay-lavender hover:bg-[#dcdcf7]' : undefined}
         >
           {virtualMode ? (
             <>
-              <Sparkles className="size-4" aria-hidden /> {t('finder.tryVirtual')}
+              <Box className="size-4" aria-hidden /> {t('finder.tryVirtual')}
             </>
           ) : (
             <>

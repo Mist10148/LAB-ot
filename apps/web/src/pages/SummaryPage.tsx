@@ -78,7 +78,7 @@ export function SummaryPage() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="mx-auto max-w-4xl space-y-6">
-        <section className="relative overflow-hidden rounded-[22px] border-[2.5px] border-edge bg-tint-mint text-center text-ink shadow-drop px-6 py-10">
+        <section className="relative overflow-hidden rounded-[22px] border-[1.5px] border-ink/15 bg-tint-mint text-center text-ink shadow-drop px-6 py-10">
           <SunBurst />
           <div className="relative space-y-2">
             <motion.h1

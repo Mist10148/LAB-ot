@@ -37,7 +37,7 @@ export function StepCard({
   return (
     <div className="space-y-2">
       <div className="flex items-end justify-between gap-3">
-        <span className="rounded-full border-2 border-edge bg-tint-sky px-3 py-1 font-mono text-xs font-semibold tracking-[0.08em] text-ink uppercase">
+        <span className="rounded-[6px] bg-tint-sky px-2 py-1 font-mono text-xs font-semibold tracking-[0.08em] text-ink uppercase">
           {t(`stage.${stage}`)}
         </span>
         <StepIllustration
@@ -53,7 +53,7 @@ export function StepCard({
           <button
             onClick={() => reader.read(`${title}. ${text}`)}
             aria-label={t('ai.speak')}
-            className="grid size-12 shrink-0 place-items-center rounded-2xl border-[2.5px] border-edge bg-surface text-ink shadow-drop-sm hover:bg-surface-2 enabled:active:translate-x-[2px] enabled:active:translate-y-[2px] enabled:active:shadow-drop-press"
+            className="grid size-12 shrink-0 place-items-center rounded-2xl clay bg-surface text-ink hover:bg-surface-2 enabled:active:translate-y-[2px] enabled:active:shadow-drop-press"
           >
             <Volume2 className="size-5" />
           </button>

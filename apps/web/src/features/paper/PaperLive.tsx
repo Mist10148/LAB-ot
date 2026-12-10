@@ -60,7 +60,7 @@ export function PaperLive({
   const unavailable = track.status === 'unavailable'
 
   return (
-    <div className="space-y-2 rounded-2xl border-2 border-edge bg-surface p-3" data-paper-live>
+    <div className="space-y-2 notebook rounded-[20px] border border-line p-3 pl-9" data-paper-live>
       <p className="text-sm text-ink-muted">{t('paper.liveNote')}</p>
       {!on ? (
         <Button variant="secondary" onClick={() => onChange(true)}>

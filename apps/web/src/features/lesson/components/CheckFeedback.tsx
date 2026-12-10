@@ -70,7 +70,7 @@ export function CheckFeedback({
       role="status"
       aria-live="assertive"
       className={cn(
-        'animate-rise space-y-2 overflow-hidden rounded-2xl border-[2.5px] border-edge p-4',
+        'animate-rise space-y-2 overflow-hidden rounded-2xl border-[1.5px] border-ink/15 p-4',
         s.cls,
       )}
     >

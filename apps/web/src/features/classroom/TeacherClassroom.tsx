@@ -461,7 +461,7 @@ export function TeacherClassroom({
         </select>
       )}
       {current && (
-        <div className="rounded-[18px] border-[2.5px] border-edge bg-sun-300 p-4 text-center text-[#1b1b2f] shadow-drop">
+        <div className="rounded-[18px] border-[1.5px] border-ink/15 bg-sun-300 p-4 text-center text-[#1b1b2f] shadow-drop">
           <p className="font-mono text-xs font-semibold tracking-[0.08em] uppercase">
             {t('teacherx.joinCode')}
           </p>
