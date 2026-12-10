@@ -68,6 +68,19 @@ function Stage({
     exitRef.current?.focus({ preventScroll: true })
     return () => {
       if (before?.isConnected) before.focus({ preventScroll: true })
+      // Left by choosing 2D, the button that opened the stage is gone or hidden: focus goes
+      // to the bench's view switch instead of the page's top. The 2D bench mounts a few
+      // frames later, so try until focus lands, for up to half a second.
+      let frames = 30
+      const retry = () => {
+        if (document.activeElement && document.activeElement !== document.body) return
+        const view = document.querySelector<HTMLElement>(
+          '[data-bench-view] button[aria-pressed="true"]',
+        )
+        if (view) view.focus({ preventScroll: true })
+        else if (frames-- > 0) requestAnimationFrame(retry)
+      }
+      requestAnimationFrame(retry)
     }
   }, [active])
 
@@ -104,7 +117,10 @@ function Stage({
       role={active ? 'region' : undefined}
       aria-label={active ? t('camStage.label') : undefined}
       data-testid={active ? 'camera-stage' : undefined}
-      className={cn(active && 'camera-stage fixed inset-0 z-40 bg-black')}
+      className={cn(
+        // m-0: a space-y parent would otherwise give the fixed stage a bottom margin.
+        active && 'camera-stage fixed inset-0 z-40 m-0 bg-black',
+      )}
       // The bar floats over the picture; the sheet sits just above it.
       // The bench's own overlays (mat status, restart) sit under the top controls.
       style={
@@ -114,20 +130,9 @@ function Stage({
       }
     >
       {active && <StageChrome onExit={() => exit.current()} exitRef={exitRef} />}
-      {/* Laptop (board F8, option A): the step and controls get their own panel on the right. */}
-      {active && (
-        <div
-          aria-hidden
-          className="absolute inset-y-0 right-0 hidden w-[25rem] bg-[#141424] desk:block"
-        />
-      )}
       {/* Always the same wrapper, so opening or closing the stage never re-mounts the bench
           (its 3D canvas, camera and state carry on). */}
-      <div
-        className={cn(active ? 'absolute inset-0 flex flex-col desk:right-[25rem]' : 'space-y-3')}
-      >
-        {children}
-      </div>
+      <div className={cn(active ? 'absolute inset-0 flex flex-col' : 'space-y-3')}>{children}</div>
     </div>
   )
 }
@@ -251,10 +256,10 @@ function Sheetish({
       className={cn(
         'absolute inset-x-0 bottom-[calc(var(--stage-bar,0px)+0.5rem)] z-20 mx-auto border-edge bg-surface',
         // A phone on its side: by the tools column, clear of the step on the right.
-        // A laptop: in the right-hand panel, above Check.
-        'phone-land:right-auto phone-land:bottom-3 phone-land:left-[4.75rem] phone-land:mx-0 desk:right-[-24.25rem] desk:left-auto desk:mx-0',
+        // A laptop: a floating card at the bottom right, over the picture, above the bar.
+        'phone-land:right-auto phone-land:bottom-3 phone-land:left-[4.75rem] phone-land:mx-0 desk:right-[max(0.75rem,env(safe-area-inset-right))] desk:left-auto desk:mx-0',
         open
-          ? 'max-h-[45%] w-[calc(100%-1.5rem)] max-w-[560px] overflow-y-auto rounded-3xl border-[3px] px-3 pb-3 shadow-drop phone-land:max-h-[calc(100%-1.5rem)] phone-land:w-[19rem] desk:max-h-[50%] desk:w-[23.5rem]'
+          ? 'max-h-[45%] w-[calc(100%-1.5rem)] max-w-[560px] overflow-y-auto rounded-3xl border-[3px] px-3 pb-3 shadow-drop phone-land:max-h-[calc(100%-1.5rem)] phone-land:w-[19rem] desk:max-h-[calc(100%-var(--stage-bar,0px)-9rem)] desk:w-[23.5rem]'
           : 'w-fit rounded-full border-2 px-4',
       )}
     >

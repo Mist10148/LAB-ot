@@ -92,7 +92,7 @@ export function StageChrome({
       data-testid="stage-chrome"
       className="pointer-events-none absolute inset-x-0 top-0 z-30 flex flex-col gap-2 px-[max(0.75rem,env(safe-area-inset-left))] pt-[max(0.75rem,env(safe-area-inset-top))] phone-land:right-auto phone-land:bottom-0 phone-land:w-16"
     >
-      <div className="pointer-events-auto flex items-center gap-2 phone-land:flex-col phone-land:items-start desk:mr-[25rem]">
+      <div className="pointer-events-auto flex items-center gap-2 phone-land:flex-col phone-land:items-start">
         <button ref={exitRef} type="button" onClick={onExit} className={PILL}>
           <X className="size-5" aria-hidden />
           <span className="max-sm:sr-only phone-land:sr-only">{t('camStage.exit')}</span>
@@ -129,9 +129,10 @@ export function StageChrome({
 function LessonTop({ lesson }: { lesson: StageLesson }) {
   // One card for where the group is: the stages, then the step. On a phone it is compact (no
   // stage names under the discs: the step line names the stage), so the picture keeps the
-  // screen.
+  // screen. On a laptop it rises level with the buttons, between them, and stays in the
+  // flow so the stage's top height (and the mat hint under it) counts it.
   return (
-    <div className="pointer-events-auto mx-auto w-full max-w-[30rem] rounded-3xl border-2 border-white bg-[#141424]/75 p-2 text-white backdrop-blur-sm sm:p-3 phone-land:fixed phone-land:top-[max(0.75rem,env(safe-area-inset-top))] phone-land:right-[max(0.75rem,env(safe-area-inset-right))] phone-land:w-[19rem] desk:fixed desk:top-3 desk:right-3 desk:w-[23.5rem]">
+    <div className="pointer-events-auto mx-auto w-full max-w-[30rem] rounded-3xl border-2 border-white bg-[#141424]/75 p-2 text-white backdrop-blur-sm sm:p-3 phone-land:fixed phone-land:top-[max(0.75rem,env(safe-area-inset-top))] phone-land:right-[max(0.75rem,env(safe-area-inset-right))] phone-land:w-[19rem] desk:-mt-14">
       <Stepper lesson={lesson} />
       <StepLine lesson={lesson} />
     </div>
