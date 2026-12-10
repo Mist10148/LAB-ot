@@ -102,8 +102,10 @@ export function SuggestionCard({
         <p className="mb-1 text-sm font-semibold">
           {t('finder.have', { have: haveCount, total: s.required.length })}
         </p>
+        {/* The bar agrees with the count above it ("0 of 3" is an empty bar); the ranking
+            still weighs items that are easy to get. */}
         <Progress
-          value={s.coverage * 100}
+          value={s.required.length ? (haveCount / s.required.length) * 100 : 100}
           label={t('finder.have', { have: haveCount, total: s.required.length })}
         />
       </div>
