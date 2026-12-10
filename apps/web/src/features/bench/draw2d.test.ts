@@ -67,10 +67,10 @@ describe('model detail in 2D (P8-57)', () => {
     expect(roles('high')).toContain('wall')
     expect(roles('high').filter((r) => r === 'streak')).toHaveLength(2)
   })
-  it('uses no SVG filters for the extra detail (frame rate)', () => {
-    const d = drawItem(CATALOG.beaker, { scale: 1, id: 't', detail: 'high' })
-    expect(d.layers.filter((l) => (l.role === 'wall' || l.role === 'streak') && l.filter)).toEqual(
-      [],
-    )
+  it('uses no SVG filters at any detail, the shadow included (frame rate)', () => {
+    for (const detail of ['low', 'mid', 'high'] as const) {
+      const d = drawItem(CATALOG.beaker, { scale: 1, id: 't', detail })
+      expect(drawingSvg(d)).not.toContain('<filter')
+    }
   })
 })
