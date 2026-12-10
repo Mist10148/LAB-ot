@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils'
 import { addMaterial, MAX_QUANTITY, materialUsedBy, removeMaterial, setText } from './custom'
 
 const field =
-  'min-h-11 w-full rounded-xl border border-line bg-surface px-3 text-base text-ink focus:border-brand-600 focus:outline-none'
+  'min-h-12 w-full rounded-xl border border-line bg-surface px-3 text-base text-ink focus:border-brand-600 focus:outline-none'
 
 export function MaterialsEditor({
   draft,

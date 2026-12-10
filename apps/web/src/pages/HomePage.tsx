@@ -162,7 +162,10 @@ export function HomePage() {
             <p className="text-xs font-semibold text-ink-soft uppercase">{t('home.group')}</p>
             <p className="font-bold [overflow-wrap:anywhere]">
               {groupName || (
-                <Link to="/settings" className="text-accent-ink underline">
+                <Link
+                  to="/settings"
+                  className="inline-flex min-h-12 items-center text-accent-ink underline"
+                >
                   {t('home.noGroup')}
                 </Link>
               )}

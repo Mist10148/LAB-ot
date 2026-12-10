@@ -23,7 +23,7 @@ import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 
 const field =
-  'w-full rounded-xl border border-line bg-surface px-3 py-2 text-base text-ink focus:border-brand-600 focus:outline-none'
+  'min-h-12 w-full rounded-xl border border-line bg-surface px-3 py-2 text-base text-ink focus:border-brand-600 focus:outline-none'
 const LOCALES: readonly { value: Locale; label: string }[] = [
   { value: 'en', label: 'EN' },
   { value: 'fil', label: 'FIL' },
