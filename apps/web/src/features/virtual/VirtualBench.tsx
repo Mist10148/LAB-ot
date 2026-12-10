@@ -54,6 +54,7 @@ import {
 import { useSettings, type ArInteraction } from '@/lib/settings'
 import { intentAllowed } from '@/features/bench/input/intents'
 import { useCamera } from '@/features/camera/useCamera'
+import { CameraStatusCard } from '@/features/camera/CameraStatusCard'
 import { StageSheet } from '@/components/camera/CameraStage'
 import { LabelLayer } from '@/features/ar-labels/LabelLayer'
 import { PartsBar } from '@/features/ar-labels/PartsBar'
@@ -100,14 +101,98 @@ const xrActive = () => !!xrStore.getState().session
 
 const FOV = 32
 
+/** The part of the picture the stage's floating controls leave free, in CSS pixels. */
+interface FreeArea {
+  /** Free width / free height, to 0.1. */
+  aspect: number
+  /** Free height / picture height, to 0.05. */
+  share: number
+  /** Free width, to 20 px. */
+  width: number
+  /** How far the free area's centre is from the picture's (right and down are positive). */
+  dx: number
+  dy: number
+}
+
+const px = (el: Element, name: string) =>
+  parseFloat(getComputedStyle(el).getPropertyValue(name)) || 0
+
+/**
+ * In the full-screen stage the top controls, the lesson bar and (a phone on its side) the
+ * side columns cover parts of the picture: the bench fits and centres in what is left.
+ */
+function freeArea(el: HTMLElement): FreeArea {
+  const W = el.clientWidth || 1
+  const H = el.clientHeight || 1
+  const stage = el.closest('.camera-stage')
+  let top = 0
+  let bottom = 0
+  let left = 0
+  let right = 0
+  if (stage) {
+    const side = window.matchMedia?.('(orientation: landscape) and (max-height: 540px)').matches
+    if (side) {
+      left = 76 // the tools column
+      // In a lesson the step card holds the top right corner and the bar the bottom right:
+      // the tray, in the middle band, only keeps clear of their inner part.
+      right = document.querySelector('[data-player-bar]') ? 200 : 0
+    } else {
+      top = px(stage, '--stage-top')
+      bottom = px(stage, '--stage-bar') + 56 // the bar, and the sheet's handle above it
+    }
+  }
+  const w = Math.max(120, W - left - right)
+  const h = Math.max(120, H - top - bottom)
+  return {
+    aspect: Math.round((w / h) * 10) / 10,
+    share: Math.round((h / H) * 20) / 20,
+    width: Math.round(w / 20) * 20,
+    dx: Math.round((left - right) / 2),
+    dy: Math.round((top - bottom) / 2),
+  }
+}
+
+const sameArea = (a: FreeArea, b: FreeArea) =>
+  a.aspect === b.aspect &&
+  a.share === b.share &&
+  a.width === b.width &&
+  a.dx === b.dx &&
+  a.dy === b.dy
+    ? a
+    : b
+
+/** Shifts the picture's centre to the free area's centre (camera.setViewOffset). */
+function ViewOffset({ dx, dy }: { dx: number; dy: number }) {
+  const camera = useThree((s) => s.camera) as PerspectiveCamera
+  const width = useThree((s) => s.size.width)
+  const height = useThree((s) => s.size.height)
+  const invalidate = useThree((s) => s.invalidate)
+  useEffect(() => {
+    if (dx || dy) camera.setViewOffset(width, height, -dx, -dy, width, height)
+    else camera.clearViewOffset()
+    camera.updateProjectionMatrix()
+    invalidate()
+  }, [camera, width, height, dx, dy, invalidate])
+  useEffect(
+    () => () => {
+      camera.clearViewOffset()
+      camera.updateProjectionMatrix()
+    },
+    [camera],
+  )
+  return null
+}
+
 /**
  * Where the camera starts and what it orbits: far enough back that the whole tray fits
  * a portrait phone, looking down at about 24° (real size, metres).
  */
-export function fitView(layout: BenchLayout, aspect = 0.75) {
+export function fitView(layout: BenchLayout, aspect = 0.75, heightShare = 1) {
   const w = layout.tray.width * MM
   const h = layout.height * MM
-  const vfov = (FOV * Math.PI) / 180
+  // Fit into the share of the picture the stage's controls leave free (1: all of it).
+  const vfov =
+    2 * Math.atan(Math.tan((FOV * Math.PI) / 360) * Math.min(1, Math.max(0.3, heightShare)))
   const hfov = 2 * Math.atan(Math.tan(vfov / 2) * Math.max(aspect, 0.5))
   // Fit the tray's width (with a little air) and the tallest item's height.
   const distance = Math.max((w * 0.64) / Math.tan(hfov / 2), (h * 0.8) / Math.tan(vfov / 2), 0.3)
@@ -115,7 +200,7 @@ export function fitView(layout: BenchLayout, aspect = 0.75) {
   const el = (24 * Math.PI) / 180
   const ty = h * 0.32
   return {
-    key: `${Math.round(w * 1000)}x${Math.round(h * 1000)}@${aspect}`,
+    key: `${Math.round(w * 1000)}x${Math.round(h * 1000)}@${aspect}/${heightShare}`,
     distance,
     target: [0, ty, 0] as [number, number, number],
     position: [0, ty + Math.sin(el) * distance, Math.cos(el) * distance] as [
@@ -493,19 +578,22 @@ export function VirtualBench({
   const [estimated, setEstimated] = useState(false)
   const dark = useIsDark()
   const layout = useMemo(() => layoutBench(vessels, sources), [vessels, sources])
-  const [aspect, setAspect] = useState(1.6)
-  const [boxWidth, setBoxWidth] = useState(560)
+  const [free, setFree] = useState<FreeArea>({ aspect: 1.6, share: 1, width: 560, dx: 0, dy: 0 })
+  const boxWidth = free.width
   useEffect(() => {
     const el = boxRef.current
     if (!el || typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(() => {
-      if (el.clientHeight) setAspect(Math.round((el.clientWidth / el.clientHeight) * 10) / 10)
-      if (el.clientWidth) setBoxWidth(Math.round(el.clientWidth / 20) * 20)
-    })
+    const measure = () => setFree((old) => sameArea(old, freeArea(el)))
+    const ro = new ResizeObserver(measure)
     ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
-  const view = useMemo(() => fitView(layout, aspect), [layout, aspect])
+    // The stage sets its control heights a frame after it opens.
+    const frame = requestAnimationFrame(() => requestAnimationFrame(measure))
+    return () => {
+      ro.disconnect()
+      cancelAnimationFrame(frame)
+    }
+  }, [staged])
+  const view = useMemo(() => fitView(layout, free.aspect, free.share), [layout, free])
   const grabbedPointer = useRef<number | null>(null)
   const boxRef = useRef<HTMLDivElement>(null)
   const {
@@ -514,6 +602,11 @@ export function VirtualBench({
     start: startCamera,
     stop: stopCamera,
   } = useCamera()
+  // Over the camera, but no picture: the bench keeps its own backdrop and says why, rather
+  // than an empty frame with a mat hint the camera can never act on.
+  const cameraOn = cameraStatus === 'on'
+  const cameraBlocked =
+    cameraStatus === 'denied' || cameraStatus === 'unsupported' || cameraStatus === 'error'
   // Marker-anchored AR (P5-04): over the camera feed, the tray sits on the printed
   // reference mat when its markers are in view; "Place by hand" turns this off.
   const [useMat, setUseMat] = useState(true)
@@ -666,10 +759,14 @@ export function VirtualBench({
       }
     : {}
 
+  // The setup's own size over the camera (a pinch), and the tray's width on screen.
+  const placedScale = cameraOverlay && !anchored && !sharedLab ? overlay.scale : 1
+  const trayPx = boxWidth * 0.78 * placedScale
+
   const scene = (placedOrNotAR: boolean) => (
     <>
       <StudioLights envResolution={quality.tier === 'low' ? 128 : 256} estimated={estimated} />
-      {!cameraOverlay && !inXR && <Backdrop dark={dark} />}
+      {(!cameraOverlay || !cameraOn) && !inXR && <Backdrop dark={dark} />}
       {inXR && <ArLightEstimation onActive={setEstimated} />}
       <AnchorToMat mat={anchored || (sharedLab && mat.matrix) ? mat : null} box={boxRef} />
       <group name="bench-tray-anchor">
@@ -708,8 +805,18 @@ export function VirtualBench({
             surface={surface}
             // Real glass needs the in-scene backdrop behind it (not the camera feed).
             seeThrough={!cameraOverlay && !inXR}
-            // Labels keep about 11 px text: larger in metres when the bench is narrow.
-            labelHeight={Math.min(0.06, Math.max(0.026, (0.03 * 560) / Math.max(240, boxWidth)))}
+            // Labels keep about 11 px text whatever the size: their height in metres follows
+            // how wide the tray is on screen (it fills about 78% of the free width, times
+            // the pinch over the camera).
+            labelHeight={
+              Math.min(
+                0.06,
+                Math.max(0.012, (34 * layout.tray.width * MM) / Math.max(240, boxWidth * 0.78)),
+              ) / placedScale
+            }
+            // About 100 px a cup is needed for "purple, 45 ml"; less, and the cups say their
+            // names only (what is in each is listed under the bench too).
+            shortLabels={trayPx / Math.max(1, vessels.length) < 100}
             event={event ?? null}
             dark={dark}
             trayScaleRef={trayScaleRef}
@@ -769,6 +876,7 @@ export function VirtualBench({
   // Lost, or not found for 10 s: coach the group and offer the way out (D7).
   const coach =
     cameraOverlay &&
+    cameraOn &&
     useMat &&
     !sharedLab &&
     (mat.status === 'lost' || (mat.status === 'searching' && searchedLong))
@@ -789,7 +897,7 @@ export function VirtualBench({
       {cameraOverlay && (
         <video
           ref={cameraVideoRef}
-          className="absolute inset-0 h-full w-full object-cover"
+          className={cn('absolute inset-0 h-full w-full object-cover', !cameraOn && 'invisible')}
           playsInline
           muted
           aria-label={t('player.camera')}
@@ -819,6 +927,7 @@ export function VirtualBench({
         }}
       >
         <RedrawOnResize />
+        <ViewOffset dx={anchored ? 0 : free.dx} dy={anchored ? 0 : free.dy} />
         <ResetViewOn
           when={`${cameraOverlay}-${anchored}-${view.key}`}
           position={view.position}
@@ -908,7 +1017,7 @@ export function VirtualBench({
           )}
         </div>
       )}
-      {cameraOverlay && (
+      {cameraOverlay && cameraOn && (
         <p
           role="status"
           data-testid="mat-status"
@@ -920,6 +1029,30 @@ export function VirtualBench({
         >
           {matMessage}
         </p>
+      )}
+      {cameraOverlay && cameraBlocked && (
+        <div className="absolute inset-0 z-20 grid place-items-center p-4 pt-[calc(var(--stage-top,0px)+1rem)] pb-[calc(var(--stage-bar,0px)+1rem)]">
+          <div
+            data-testid="bench-camera-off"
+            onPointerDown={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-3xl border-2 border-white bg-[#141424]/90 pb-4 backdrop-blur-sm"
+          >
+            <CameraStatusCard
+              status={cameraStatus as 'denied' | 'unsupported' | 'error'}
+              onStart={() => void startCamera()}
+              className="aspect-auto"
+            />
+            <div className="flex justify-center">
+              <button
+                type="button"
+                onClick={() => onCameraOverlayChange(false)}
+                className="inline-flex min-h-12 items-center rounded-2xl px-3 text-sm font-semibold text-white underline"
+              >
+                {t('player.cameraOverlayStop')}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
       {coach && (
         <div
@@ -1085,11 +1218,6 @@ export function VirtualBench({
           {t('player.cameraStarting')}
         </p>
       )}
-      {cameraOverlay && ['denied', 'unsupported', 'error'].includes(cameraStatus) && (
-        <p role="alert" className="text-sm text-danger">
-          {t('player.cameraOverlayError')}
-        </p>
-      )}
     </>
   )
 
@@ -1102,9 +1230,8 @@ export function VirtualBench({
         active={staged}
         defaultOpen={false}
         notice={staged && !!stageHasProblems}
-        attention={
-          !!arError || (cameraOverlay && ['denied', 'unsupported', 'error'].includes(cameraStatus))
-        }
+        // A blocked camera has its own card over the picture (bench-camera-off), not the sheet.
+        attention={!!arError}
       >
         {staged && stageFeedback}
         {controls}

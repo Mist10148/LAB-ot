@@ -8,7 +8,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { lazyRetry } from '@/app/lazyRetry'
-import { useWebgl } from '@/lib/capabilities'
+import { useCapabilities, useWebgl } from '@/lib/capabilities'
 import { chooseBenchView, readDevice } from '@/lib/graphics'
 import { useSettings } from '@/lib/settings'
 import { useDeviceCheckStatus } from '@/lib/device-check'
@@ -91,6 +91,10 @@ export function Bench(props: BenchHostProps) {
     onProbe: quality.report,
   }
   const { cameraOverlay, onCameraOverlayChange } = props
+  // No camera here (none, or a plain-http link that browsers refuse it on): never offer
+  // the camera view, which would only open a black screen with an error.
+  const deviceCamera = useCapabilities((s) => s.camera || !s.checked)
+  const cameraOffered = props.cameraAvailable !== false && deviceCamera
   // Effects play once per engine event. A bench that mounts later (back from a step
   // without a bench, or after switching 2D/3D) must not replay the last one (B-139).
   const [seen, setSeen] = useState({ view, seq: props.event?.seq ?? 0 })
@@ -99,8 +103,8 @@ export function Bench(props: BenchHostProps) {
 
   // The camera overlay belongs to the 3D bench: leaving 3D turns it off.
   useEffect(() => {
-    if (view === '2d' && cameraOverlay) onCameraOverlayChange(false)
-  }, [view, cameraOverlay, onCameraOverlayChange])
+    if ((view === '2d' || !deviceCamera) && cameraOverlay) onCameraOverlayChange(false)
+  }, [view, deviceCamera, cameraOverlay, onCameraOverlayChange])
 
   // This layer (front camera) runs on the plain bench only. Over the camera overlay the
   // hand is read from the back camera instead, on the mat (HandCamera, P8-295), and the
@@ -140,7 +144,7 @@ export function Bench(props: BenchHostProps) {
           onView={(v) => update({ benchView: v })}
           canSwitchView={webgl && !failed}
           camera={
-            view === '3d' && props.cameraAvailable !== false
+            view === '3d' && cameraOffered
               ? { on: cameraOverlay, onChange: onCameraOverlayChange }
               : undefined
           }
@@ -200,7 +204,9 @@ export function Bench(props: BenchHostProps) {
                     <BenchToolbar
                       view={view}
                       onView={(v) => update({ benchView: v })}
-                      canSwitchView={false}
+                      // 2D is a drawing, not something on the camera picture: choosing it
+                      // leaves the stage for the 2D bench.
+                      canSwitchView={webgl && !failed}
                     />
                   ) : undefined
                 }

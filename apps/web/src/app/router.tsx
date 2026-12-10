@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ReactNode } from 'react'
+import { lazy, type ReactNode } from 'react'
 import { createBrowserRouter, Navigate, useParams, useSearchParams } from 'react-router'
 import { AppLayout } from './AppLayout'
 import { lazyRetry } from './lazyRetry'
@@ -141,9 +141,11 @@ function PaperSessionRedirect() {
   return <Navigate to={`/play/${sessionId}`} replace />
 }
 
-const page = (node: ReactNode) => (
-  <Suspense fallback={<p className="p-4 text-ink-soft">…</p>}>{node}</Suspense>
-)
+/**
+ * Lazy pages share the one Suspense boundary around the outlet in AppLayout, so a click
+ * keeps the old page on screen while the next one loads (no blank "…" in between).
+ */
+const page = (node: ReactNode) => node
 
 export const router = createBrowserRouter([
   {

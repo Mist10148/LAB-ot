@@ -3,7 +3,7 @@
 // "camera overlay: …") meet the stage too.
 import { expect, test } from '@playwright/test'
 import { FAKE_CAMERA } from './browserArgs'
-import { trackErrors } from './helpers'
+import { open, trackErrors } from './helpers'
 import { goToStep, startVirtual } from './lesson'
 
 trackErrors()
@@ -48,9 +48,12 @@ test('the camera overlay fills the screen, keeps Check and Next, and Esc goes ba
     'aria-disabled',
     'true',
   )
-  // The bench's controls start in a closed sheet over the picture, and show and hide.
+  // The bench's controls sit in a sheet over the picture. Step 2 has a safety reminder
+  // waiting, so it opens itself; it hides and shows.
   const sheet = page.getByTestId('stage-sheet')
   await expect(sheet).toBeVisible()
+  await expect(sheet.getByRole('button', { name: 'Bench tools' })).toBeVisible()
+  await sheet.getByRole('button', { name: 'Hide controls' }).click()
   await sheet.getByRole('button', { name: 'Show controls' }).click()
   await expect(sheet.getByRole('button', { name: 'Bench tools' })).toBeVisible()
   await sheet.getByRole('button', { name: 'Hide controls' }).click()
@@ -112,4 +115,93 @@ test('labels name the parts and say what to do; Show labels Off hides them (P8-2
   await page.keyboard.press('Escape')
   await expect(page.getByTestId('label-card')).toHaveCount(0)
   await expect(parts).toHaveCount(0)
+})
+
+test('a blocked camera says why over the bench, with no mat hint, and Turn off leaves', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = () =>
+      Promise.reject(new DOMException('blocked', 'NotAllowedError'))
+  })
+  await startVirtual(page)
+  await page.getByRole('button', { name: '3D', exact: true }).click()
+  await expect(page.locator('[data-testid="bench-3d"] canvas')).toBeVisible({ timeout: 30_000 })
+  await page.getByRole('button', { name: 'Show 3D over camera' }).click()
+  const card = page.getByTestId('bench-camera-off')
+  await expect(card).toBeVisible()
+  await expect(card.getByRole('alert')).toContainText('The camera is blocked')
+  await expect(card.getByRole('button', { name: 'Try again' })).toBeVisible()
+  // Nothing about the printed mat while there is no picture to find it in.
+  await expect(page.getByTestId('mat-status')).toHaveCount(0)
+  await card.getByRole('button', { name: 'Turn off camera overlay' }).click()
+  await expect(page.getByTestId('camera-stage')).toHaveCount(0)
+})
+
+test('2D in the stage leaves for the 2D bench and keeps focus on the view switch', async ({
+  page,
+}) => {
+  await startVirtual(page)
+  await page.getByRole('button', { name: '3D', exact: true }).click()
+  await expect(page.locator('[data-testid="bench-3d"] canvas')).toBeVisible({ timeout: 30_000 })
+  await page.getByRole('button', { name: 'Show 3D over camera' }).click()
+  const sheet = page.getByTestId('stage-sheet')
+  await sheet.getByRole('button', { name: 'Show controls' }).click()
+  await sheet.getByRole('button', { name: '2D', exact: true }).click()
+  await expect(page.getByTestId('camera-stage')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: '2D', exact: true })).toBeFocused()
+  await expect(page.getByRole('button', { name: '2D', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+})
+
+test("the step's safety reminders and Check's answer are in the stage, not behind it", async ({
+  page,
+}) => {
+  await startVirtual(page)
+  await goToStep(page, 2)
+  await page.getByRole('button', { name: '3D', exact: true }).click()
+  await expect(page.locator('[data-testid="bench-3d"] canvas')).toBeVisible({ timeout: 30_000 })
+  await page.getByRole('button', { name: 'Show 3D over camera' }).click()
+  const stage = page.getByTestId('camera-stage')
+  await expect(stage).toBeVisible()
+  // A safety reminder waits to be accepted: the sheet opens itself and shows it.
+  const tasks = stage.getByTestId('stage-tasks')
+  const ack = tasks.getByRole('button', { name: 'I understand' }).first()
+  await expect(ack).toBeVisible()
+  await expect(
+    stage.getByTestId('stage-sheet').getByRole('button', { name: 'Hide controls' }),
+  ).toBeVisible()
+  // Check before accepting: its answer shows in the stage too.
+  await page.getByRole('button', { name: 'Check my step' }).click()
+  await expect(tasks.getByText(/safety reminder/)).toBeVisible()
+  for (let i = await tasks.getByRole('button', { name: 'I understand' }).count(); i > 0; i--)
+    await tasks.getByRole('button', { name: 'I understand' }).first().click()
+  // Leaving puts them back on the page.
+  await page.getByRole('button', { name: 'Exit camera' }).click()
+  await expect(page.getByTestId('stage-tasks')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Check my step' })).toBeVisible()
+})
+
+test('the Finder scan opens the camera full screen with its controls on top', async ({ page }) => {
+  await open(page, '/finder')
+  await page.getByRole('button', { name: 'Scan table' }).click()
+  const stage = page.getByTestId('camera-stage')
+  await expect(stage).toBeVisible()
+  // Scan's own controls and what was found float on the picture.
+  await expect(stage.getByRole('button', { name: 'Stop scanning' })).toBeVisible()
+  await expect(stage.getByTestId('stage-found')).toBeVisible()
+  // No bench here: Exit only, without Sound and Labels.
+  await expect(stage.getByRole('button', { name: /Labels/ })).toHaveCount(0)
+  // "See experiments" goes back to the list, with the scan still running.
+  await stage.getByRole('button', { name: /See experiments/ }).click()
+  await expect(stage).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Stop scanning' })).toBeVisible()
+  await page.getByRole('button', { name: 'Stop scanning' }).click()
+  // Esc leaves too.
+  await page.getByRole('button', { name: 'Scan table' }).click()
+  await expect(page.getByTestId('camera-stage')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('camera-stage')).toHaveCount(0)
 })

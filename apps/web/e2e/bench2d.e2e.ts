@@ -77,7 +77,9 @@ test('pours by carrying a bottle and tipping it by hand on the 2D bench', async 
 
 test('falls back to 2D when the WebGL context is lost', async ({ page }) => {
   await startVirtual(page)
-  await expect(page.locator('canvas')).toBeVisible({ timeout: 20_000 })
+  // three.js marks the canvas once its renderer is up: lose the context after that, not
+  // while the renderer is still being made.
+  await expect(page.locator('canvas[data-engine]')).toBeVisible({ timeout: 20_000 })
   await page.evaluate(() => {
     const gl = document.querySelector('canvas')?.getContext('webgl2')
     gl?.getExtension('WEBGL_lose_context')?.loseContext()

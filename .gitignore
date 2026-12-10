@@ -208,3 +208,6 @@ graphify-out/
 
 # redesign working files (local only)
 .redesign-work/
+
+# Local https dev certificate (scripts/dev-https.mjs)
+apps/web/.cert/

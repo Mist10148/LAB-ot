@@ -164,7 +164,8 @@ export function drawItem(spec: ItemSpec, o: DrawOptions): Drawing {
   )
 
   const gradients: Gradient[] = [
-    // Back wall: faint and cool, darker toward the right (the fill light is weaker).
+    // Back wall: cool grey-blue, darker toward the right (the fill light is weaker), deep
+    // enough to read on the light tray.
     {
       id: `${id}-back`,
       x1: 0,
@@ -172,8 +173,8 @@ export function drawItem(spec: ItemSpec, o: DrawOptions): Drawing {
       x2: 1,
       y2: 0,
       stops: [
-        { offset: 0, color: 'var(--bench-glass, #eef6fb)', opacity: 0.5 },
-        { offset: 1, color: 'var(--bench-glass-shade, #c9d8e3)', opacity: 0.35 },
+        { offset: 0, color: 'var(--bench-glass, #dce8f1)', opacity: 0.5 },
+        { offset: 1, color: 'var(--bench-glass-shade, #b4c6d4)', opacity: 0.35 },
       ],
     },
     // Front wall: clear in the middle, brighter at both edges (fresnel), key light left.
@@ -267,7 +268,7 @@ export function drawItem(spec: ItemSpec, o: DrawOptions): Drawing {
       stroke: 'currentColor',
       strokeWidth: stroke * 0.55,
       fill: 'none',
-      opacity: 0.45,
+      opacity: 0.7,
     })
   }
 

@@ -89,7 +89,13 @@ import {
   Vapor3D,
 } from './three/effects3d'
 import { MM } from './three/geometry'
-import { ItemShell, Liquid3D, liquidRadiusAt, type ItemLook } from './three/items3d'
+import {
+  ItemShell,
+  Liquid3D,
+  liquidRadiusAt,
+  useBenchModelsLoaded,
+  type ItemLook,
+} from './three/items3d'
 import { BakedShadow, TableTop, Tray, TrayShadows, WorkArea } from './three/stage3d'
 import {
   byHand,
@@ -437,6 +443,7 @@ function Vessel({
   event,
   showLabel,
   labelHeight,
+  shortLabel = false,
   onTap,
   hold,
   hidden = false,
@@ -453,6 +460,8 @@ function Vessel({
   body?: (id: string) => BodyPose | null
   /** One label line's height, metres (larger on small screens). */
   labelHeight: number
+  /** The name only, without what is in it (a narrow bench). */
+  shortLabel?: boolean
   /** Wobble or tip (Job D): drawn as a lean about the base edge. */
   motion: MotionState
   vessel: BenchVessel
@@ -633,7 +642,11 @@ function Vessel({
       </group>
       {showLabel && (
         <Label3D
-          text={labelText(vessel.label, withAmount(vessel.stateName, vessel.volumeMl))}
+          text={
+            shortLabel
+              ? vessel.label
+              : labelText(vessel.label, withAmount(vessel.stateName, vessel.volumeMl))
+          }
           position={[0, labelY * MM, 0]}
           highlight={outline !== null}
           height={labelHeight}
@@ -752,6 +765,7 @@ export function BenchScene({
   dark,
   seeThrough = true,
   labelHeight = 0.03,
+  shortLabels = false,
   surface = 'tray',
   canChoose = interactive,
   stepId,
@@ -772,6 +786,8 @@ export function BenchScene({
   surface?: BenchSurface
   /** One label line's height, metres: the bench makes labels larger on small screens. */
   labelHeight?: number
+  /** Too little room between the cups for "purple, 45 ml": each cup shows its name only. */
+  shortLabels?: boolean
   vessels: BenchVessel[]
   sources: BenchSource[]
   layout: BenchLayout
@@ -823,6 +839,8 @@ export function BenchScene({
     ? (vessels.find((v) => v.id === heldSource.from)?.liquid ?? heldSource.liquid ?? null)
     : (heldSource?.liquid ?? null)
   const [shadowVersion, setShadowVersion] = useState(0)
+  // The one-frame tray shadow is captured again once each bench model has loaded.
+  const modelsLoaded = useBenchModelsLoaded()
   const physicsMoving = useRef(false)
   const [bodiesMoving, setBodiesMoving] = useState(false)
 
@@ -1250,7 +1268,7 @@ export function BenchScene({
           depth={layout.tray.depth}
           moving={moving}
           soft={q.detail === 'high'}
-          version={shadowVersion + vessels.length * 7 + sources.length}
+          version={shadowVersion + modelsLoaded * 1000 + vessels.length * 7 + sources.length}
         />
       )}
       {puddles.map((p) => (
@@ -1272,6 +1290,7 @@ export function BenchScene({
             event={event ?? null}
             showLabel={q.labels3d}
             labelHeight={labelHeight}
+            shortLabel={shortLabels}
             motion={bench.motion(v.id)}
             body={host.realistic ? host.pose : undefined}
             tray={layout.tray}

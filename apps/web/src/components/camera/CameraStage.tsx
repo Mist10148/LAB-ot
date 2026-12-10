@@ -17,7 +17,9 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
+import { create } from 'zustand'
 import { flags } from '@/lib/flags'
 import { cn } from '@/lib/utils'
 import { setStageMuted } from '@/lib/stageMute'
@@ -27,7 +29,13 @@ import { StageChrome } from './StageChrome'
 /** The lesson's bottom bar, which the stage leaves room for (PlayerPage). */
 export const STAGE_BAR = '[data-player-bar]'
 
-export function CameraStage(props: { active: boolean; onExit: () => void; children: ReactNode }) {
+export function CameraStage(props: {
+  active: boolean
+  onExit: () => void
+  children: ReactNode
+  /** No bench under the picture (the Finder's scan): Exit only, without Sound and Labels. */
+  plain?: boolean
+}) {
   if (!flags.fullscreenCamera) return <>{props.children}</>
   return <Stage {...props} />
 }
@@ -36,10 +44,12 @@ function Stage({
   active,
   onExit,
   children,
+  plain = false,
 }: {
   active: boolean
   onExit: () => void
   children: ReactNode
+  plain?: boolean
 }) {
   const { t } = useTranslation()
   const box = useRef<HTMLDivElement>(null)
@@ -68,6 +78,19 @@ function Stage({
     exitRef.current?.focus({ preventScroll: true })
     return () => {
       if (before?.isConnected) before.focus({ preventScroll: true })
+      // Left by choosing 2D, the button that opened the stage is gone or hidden: focus goes
+      // to the bench's view switch instead of the page's top. The 2D bench mounts a few
+      // frames later, so try until focus lands, for up to half a second.
+      let frames = 30
+      const retry = () => {
+        if (document.activeElement && document.activeElement !== document.body) return
+        const view = document.querySelector<HTMLElement>(
+          '[data-bench-view] button[aria-pressed="true"]',
+        )
+        if (view) view.focus({ preventScroll: true })
+        else if (frames-- > 0) requestAnimationFrame(retry)
+      }
+      requestAnimationFrame(retry)
     }
   }, [active])
 
@@ -104,7 +127,10 @@ function Stage({
       role={active ? 'region' : undefined}
       aria-label={active ? t('camStage.label') : undefined}
       data-testid={active ? 'camera-stage' : undefined}
-      className={cn(active && 'camera-stage fixed inset-0 z-40 bg-black')}
+      className={cn(
+        // m-0: a space-y parent would otherwise give the fixed stage a bottom margin.
+        active && 'camera-stage fixed inset-0 z-40 m-0 bg-black',
+      )}
       // The bar floats over the picture; the sheet sits just above it.
       // The bench's own overlays (mat status, restart) sit under the top controls.
       style={
@@ -113,21 +139,10 @@ function Stage({
           : undefined
       }
     >
-      {active && <StageChrome onExit={() => exit.current()} exitRef={exitRef} />}
-      {/* Laptop (board F8, option A): the step and controls get their own panel on the right. */}
-      {active && (
-        <div
-          aria-hidden
-          className="absolute inset-y-0 right-0 hidden w-[25rem] bg-[#141424] desk:block"
-        />
-      )}
+      {active && <StageChrome onExit={() => exit.current()} exitRef={exitRef} plain={plain} />}
       {/* Always the same wrapper, so opening or closing the stage never re-mounts the bench
           (its 3D canvas, camera and state carry on). */}
-      <div
-        className={cn(active ? 'absolute inset-0 flex flex-col desk:right-[25rem]' : 'space-y-3')}
-      >
-        {children}
-      </div>
+      <div className={cn(active ? 'absolute inset-0 flex flex-col' : 'space-y-3')}>{children}</div>
     </div>
   )
 }
@@ -213,6 +228,40 @@ export function StageSheet({
   )
 }
 
+/**
+ * Where the step's own tasks go while the stage is open: the open sheet's top. The sheet
+ * offers the place; StageTasks moves its children there, so the safety reminders, the
+ * checklist and what Check said are on the camera picture, not hidden behind it.
+ */
+const useTaskSlot = create<{ el: HTMLElement | null; asks: number }>(() => ({
+  el: null,
+  asks: 0,
+}))
+
+/**
+ * The step's tasks (safety, checklist, Read colours, what Check said). In place on the
+ * page; in the open stage's sheet while there is one (the lesson camera or the bench over
+ * the camera). `attention`: something there must be done or read first (a safety reminder
+ * to accept, a "Not yet"), so the sheet opens itself.
+ */
+export function StageTasks({
+  attention = false,
+  children,
+}: {
+  attention?: boolean
+  children: ReactNode
+}) {
+  const el = useTaskSlot((s) => s.el)
+  const on = flags.fullscreenCamera && !!el
+  useEffect(() => {
+    if (!on || !attention) return
+    useTaskSlot.setState((s) => ({ asks: s.asks + 1 }))
+    return () => useTaskSlot.setState((s) => ({ asks: s.asks - 1 }))
+  }, [on, attention])
+  if (on) return createPortal(children, el)
+  return <>{children}</>
+}
+
 /** A block that becomes the stage's picture area when active (PlayerPage's lesson camera). */
 export function StageBox({ active, children }: { active: boolean; children: ReactNode }) {
   if (!flags.fullscreenCamera) return <>{children}</>
@@ -235,25 +284,27 @@ function Sheetish({
   notice: boolean
 }) {
   const { t } = useTranslation()
+  const asks = useTaskSlot((s) => s.asks)
+  const need = attention || (active && asks > 0)
   // Closed, it shrinks to one pill so the picture has the screen (board F8). The lesson
   // camera's sheet starts open: it carries the step's status lines (line up the cups).
-  const [open, setOpen] = useState(defaultOpen || attention)
+  const [open, setOpen] = useState(defaultOpen || need)
   // An error appearing opens the sheet, so it is never hidden behind the handle.
-  const [seen, setSeen] = useState(attention)
-  if (seen !== attention) {
-    setSeen(attention)
-    if (attention) setOpen(true)
+  const [seen, setSeen] = useState(need)
+  if (seen !== need) {
+    setSeen(need)
+    if (need) setOpen(true)
   }
   // Opening is not enough on a phone: the error can sit below the sheet's fold. Bring the
   // first alert inside it into view once it has rendered.
   const sheet = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (!active || !open || !attention) return
+    if (!active || !open || !need) return
     const frame = requestAnimationFrame(() =>
       sheet.current?.querySelector('[role="alert"]')?.scrollIntoView({ block: 'nearest' }),
     )
     return () => cancelAnimationFrame(frame)
-  }, [active, open, attention])
+  }, [active, open, need])
   if (!active) return <div className={spacing}>{children}</div>
   return (
     <div
@@ -262,10 +313,10 @@ function Sheetish({
       className={cn(
         'absolute inset-x-0 bottom-[calc(var(--stage-bar,0px)+0.5rem)] z-20 mx-auto border-edge bg-surface',
         // A phone on its side: by the tools column, clear of the step on the right.
-        // A laptop: in the right-hand panel, above Check.
-        'phone-land:right-auto phone-land:bottom-3 phone-land:left-[4.75rem] phone-land:mx-0 desk:right-[-24.25rem] desk:left-auto desk:mx-0',
+        // A laptop: a floating card at the bottom right, over the picture, above the bar.
+        'phone-land:right-auto phone-land:bottom-3 phone-land:left-[4.75rem] phone-land:mx-0 desk:right-[max(0.75rem,env(safe-area-inset-right))] desk:left-auto desk:mx-0',
         open
-          ? 'max-h-[45%] w-[calc(100%-1.5rem)] max-w-[560px] overflow-y-auto rounded-3xl border-[3px] px-3 pb-3 shadow-drop phone-land:max-h-[calc(100%-1.5rem)] phone-land:w-[19rem] desk:max-h-[50%] desk:w-[23.5rem]'
+          ? 'max-h-[45%] w-[calc(100%-1.5rem)] max-w-[560px] overflow-y-auto rounded-3xl border-[3px] px-3 pb-3 shadow-drop phone-land:max-h-[calc(100%-1.5rem)] phone-land:w-[19rem] desk:max-h-[calc(100%-var(--stage-bar,0px)-9rem)] desk:w-[23.5rem]'
           : 'w-fit rounded-full border-2 px-4',
       )}
     >
@@ -289,6 +340,13 @@ function Sheetish({
         )}
       </button>
       <div className="space-y-2" hidden={!open}>
+        <div
+          ref={(el) => {
+            useTaskSlot.setState({ el })
+          }}
+          data-testid="stage-tasks"
+          className="space-y-3 empty:hidden"
+        />
         {children}
       </div>
     </div>

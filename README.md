@@ -6,7 +6,7 @@
 
 LAB-ot is a mobile-first web app (PWA) for Philippine public schools without a science lab. A student group points one phone at the materials on their table. LAB-ot recognizes them, suggests safe experiments they allow, warns about dangerous combinations, checks each step of the real experiment, and answers questions through an AI Lab Guide in Filipino or English. Teachers see how every group worked, not only the final answer.
 
-> *LAB-ot* plays on two Hiligaynon meanings: *labot* (care and concern) and *lab-ot* (reaching for something).
+> _LAB-ot_ plays on two Hiligaynon meanings: _labot_ (care and concern) and _lab-ot_ (reaching for something).
 > Built for **Code 99: CSS Hackathon 2027**, EdTech track (with AI & Automation components).
 
 **For judges:** [Try it in five minutes](#try-it-in-five-minutes) · [How to run](#how-to-run) · [Every feature and its status](docs/FEATURES.md) · [Product requirements](docs/PRD.md) · [Project status](#project-status)
@@ -15,15 +15,15 @@ LAB-ot is a mobile-first web app (PWA) for Philippine public schools without a s
 
 ## At a glance
 
-| | |
-|---|---|
-| **Who it's for** | Grade 5–10 science classes in Philippine public schools without a science lab, and their teachers |
-| **The problem** | Most public schools have no science lab, so experiments are skipped or replaced by worksheets |
-| **Three modes** | **Improvised** (household materials, the main mode) · **Full Kit** (school lab equipment) · **Virtual** (the whole experiment on a 3D bench or in AR) |
-| **Content** | 8 guided lessons and 27 safety-reviewed household experiments |
-| **Runs on** | Chrome or Edge on Android phones, tablets and laptops; works offline after the first visit; no backend or API keys needed to try it |
-| **Built with** | React, TypeScript, Vite, three.js and WebXR, YOLO11n on ONNX Runtime Web, Supabase, Gemini or Claude |
-| **Status** | Every feature is built and on in the demo build. The hosted deploy, the Android APK and tests on real phones in classrooms are still open |
+|                  |                                                                                                                                                       |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Who it's for** | Grade 5–10 science classes in Philippine public schools without a science lab, and their teachers                                                     |
+| **The problem**  | Most public schools have no science lab, so experiments are skipped or replaced by worksheets                                                         |
+| **Three modes**  | **Improvised** (household materials, the main mode) · **Full Kit** (school lab equipment) · **Virtual** (the whole experiment on a 3D bench or in AR) |
+| **Content**      | 8 guided lessons and 27 safety-reviewed household experiments                                                                                         |
+| **Runs on**      | Chrome or Edge on Android phones, tablets and laptops; works offline after the first visit; no backend or API keys needed to try it                   |
+| **Built with**   | React, TypeScript, Vite, three.js and WebXR, YOLO11n on ONNX Runtime Web, Supabase, Gemini or Claude                                                  |
+| **Status**       | Every feature is built and on in the demo build. The hosted deploy, the Android APK and tests on real phones in classrooms are still open             |
 
 ## The problem
 
@@ -36,9 +36,9 @@ Sources: [PRD §3](docs/PRD.md#3-problem) · [REFERENCES](docs/REFERENCES.md)
 
 ## What it does
 
-- **Experiment Finder.** Scan the table (or tick items by hand) and get experiments from a curated library of 27, ranked *Ready now*, *Almost* (with a safe local substitute) or *Virtual*. It counts items (5 cups, not 1), names the one item that would unlock the most experiments, and never takes suggestions from free-form AI answers.
+- **Experiment Finder.** Scan the table (or tick items by hand) and get experiments from a curated library of 27, ranked _Ready now_, _Almost_ (with a safe local substitute) or _Virtual_. It counts items (5 cups, not 1), names the one item that would unlock the most experiments, and never takes suggestions from free-form AI answers.
 - **Safety first.** Only household-safe materials are in the library. A dangerous-combination check warns when bleach, ammonia cleaners, muriatic acid, drain cleaner, rubbing alcohol or hydrogen peroxide are nearby and explains what each forbidden pair makes. Safety notes must be acknowledged before each step, and steps with sharp items, chemicals or hot water wait for an adult.
-- **Step-by-step checks of real work.** On-device detection labels each item ("cup → beaker"), and "Check my step" runs rule checks for presence, count, color, order and safety. The pH lesson reads color against a white reference card and reports a pH *range*.
+- **Step-by-step checks of real work.** On-device detection labels each item ("cup → beaker"), and "Check my step" runs rule checks for presence, count, color, order and safety. The pH lesson reads color against a white reference card and reports a pH _range_.
 - **AI Lab Guide.** Voice or chat in Filipino or English. It sees the current step and a cropped picture of the work area, asks guiding questions instead of giving answers, and falls back to prepared hints offline. It supports the teacher; it does not replace them.
 - **Teacher tools.** Classes with a join code, lesson assignments (allowed modes, AI language, hint level), a live dashboard with common mistakes, process-based scores and CSV export.
 - **Challenge Mode.** Points, medals, a mission path, bug hunts, weekly quests, mini-games and a Lab Book journal. It rewards good process, never speed: no leaderboards, no timers, and nothing is ever taken away.
@@ -49,19 +49,19 @@ Also built: Sandbox free play, a lesson builder, printable kit guides and refere
 
 ### Screenshots
 
-| Home | Finder safety check | Teacher dashboard |
-|:---:|:---:|:---:|
-| <img src="docs/img/home.png" width="220" alt="Home screen: What can we do with what we have?"> | <img src="docs/img/finder-safety.png" width="220" alt="Experiment Finder warning that bleach and vinegar make chlorine gas"> | <img src="docs/img/teacher.png" width="220" alt="Teacher dashboard with demo group scores"> |
-| **Limited Kit Challenge** | **Mission path** | **Never Mix** |
-| <img src="docs/img/kit-challenge.png" width="220" alt="Weekly Limited Kit Challenge with its household kit"> | <img src="docs/img/missions.png" width="220" alt="Branching mission path of lessons"> | <img src="docs/img/never-mix.png" width="220" alt="Never Mix mini-game explaining a safe pair"> |
+|                                                     Home                                                     |                                                     Finder safety check                                                      |                                        Teacher dashboard                                        |
+| :----------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------: |
+|        <img src="docs/img/home.png" width="220" alt="Home screen: What can we do with what we have?">        | <img src="docs/img/finder-safety.png" width="220" alt="Experiment Finder warning that bleach and vinegar make chlorine gas"> |   <img src="docs/img/teacher.png" width="220" alt="Teacher dashboard with demo group scores">   |
+|                                          **Limited Kit Challenge**                                           |                                                       **Mission path**                                                       |                                          **Never Mix**                                          |
+| <img src="docs/img/kit-challenge.png" width="220" alt="Weekly Limited Kit Challenge with its household kit"> |                    <img src="docs/img/missions.png" width="220" alt="Branching mission path of lessons">                     | <img src="docs/img/never-mix.png" width="220" alt="Never Mix mini-game explaining a safe pair"> |
 
 ## Try it in five minutes
 
-1. **Find** → open "Add items the camera can't see" → tick *Clear cup or glass*, *Red cabbage (extract)*, *Vinegar*, *Baking soda* and *Clean water*. The red-cabbage lesson appears under **Ready now**.
+1. **Find** → open "Add items the camera can't see" → tick _Clear cup or glass_, _Red cabbage (extract)_, _Vinegar_, _Baking soda_ and _Clean water_. The red-cabbage lesson appears under **Ready now**.
 2. Start it in **Virtual** mode, pick a liquid, and drag its bottle over a cup (or tap the cup) to pour.
 3. **Teacher** → **Load demo data** to see the dashboard with eight sample groups.
 4. **Missions** → follow the path; after the lesson, the bug hunt "Lina's messy table" unlocks.
-5. **Games** → play *Safe or Not?* or *Colour Detective*; the **Lab Book** shows what you have found.
+5. **Games** → play _Safe or Not?_ or _Colour Detective_; the **Lab Book** shows what you have found.
 
 ## How it works
 
@@ -106,18 +106,19 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
-The camera and WebXR need **HTTPS** or `localhost`. To test on a phone, use a preview deploy (Vercel or Netlify) or an HTTPS tunnel.
+The camera and WebXR need **HTTPS** or `localhost`. To test on a phone on the same Wi-Fi, run `npm run dev:https`; otherwise use a preview deploy (Vercel or Netlify) or an HTTPS tunnel.
 
-| Command | What it does |
-|---------|--------------|
-| `npm test` | Unit, component and accessibility tests (Vitest) |
-| `npm run test:e2e` | Playwright journeys on phone, tablet and desktop profiles under the production CSP (after `npm run build`) |
-| `npm run test:visual` | Bench snapshot and frame-rate checks |
-| `npm run lint` / `npm run typecheck` | ESLint / TypeScript |
-| `npm run lessons:validate` | Validate lessons, catalog, materials, challenges and missions |
-| `npm run build` / `npm run preview` | Production PWA build / local preview |
-| `npm run check:secrets` | Scan the build for API keys and service-role tokens |
-| `npm run package` | Build `release/LAB-ot.zip` with `HOW-TO-RUN.txt` and `serve.py` |
+| Command                              | What it does                                                                                                                   |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run dev:https`                  | Dev server over https on your Wi-Fi (port 5190), so a phone can use the camera; accept the certificate warning once per device |
+| `npm test`                           | Unit, component and accessibility tests (Vitest)                                                                               |
+| `npm run test:e2e`                   | Playwright journeys on phone, tablet and desktop profiles under the production CSP (after `npm run build`)                     |
+| `npm run test:visual`                | Bench snapshot and frame-rate checks                                                                                           |
+| `npm run lint` / `npm run typecheck` | ESLint / TypeScript                                                                                                            |
+| `npm run lessons:validate`           | Validate lessons, catalog, materials, challenges and missions                                                                  |
+| `npm run build` / `npm run preview`  | Production PWA build / local preview                                                                                           |
+| `npm run check:secrets`              | Scan the build for API keys and service-role tokens                                                                            |
+| `npm run package`                    | Build `release/LAB-ot.zip` with `HOW-TO-RUN.txt` and `serve.py`                                                                |
 
 ### Connect the backend (optional)
 
@@ -138,16 +139,16 @@ Every feature flag is on by default in the demo build. Set any of these to `fals
 
 ## Project status
 
-| Area | Status |
-|------|--------|
-| App shell, offline store, themes, Filipino and English | Built · Filipino native-speaker review and offline test on real phones pending |
-| Computer vision (two on-device YOLO11n models) | Built · household model is COCO-pretrained; classroom accuracy not yet measured |
-| Lessons, Experiment Finder, dangerous-combination check | Built · real cabbage-extract color calibration pending |
-| AI Lab Guide (chat, voice, hint ladder, offline hints) | Built · live AI and phone-voice evaluation pending |
-| Virtual mode, AR and the printed-mat overlay | Built · real-device WebXR and mat checks pending |
-| Assessment, sync, teacher classes and dashboard | Built · live classroom run pending |
-| Challenge Mode, Sandbox, lesson builder, kit guide | Built · Paper Mode experimental (one lesson) |
-| Release: APK, hosted deploy, GitHub Release | Started · project description PDF and packaged zip done; APK and deploy pending |
+| Area                                                    | Status                                                                          |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| App shell, offline store, themes, Filipino and English  | Built · Filipino native-speaker review and offline test on real phones pending  |
+| Computer vision (two on-device YOLO11n models)          | Built · household model is COCO-pretrained; classroom accuracy not yet measured |
+| Lessons, Experiment Finder, dangerous-combination check | Built · real cabbage-extract color calibration pending                          |
+| AI Lab Guide (chat, voice, hint ladder, offline hints)  | Built · live AI and phone-voice evaluation pending                              |
+| Virtual mode, AR and the printed-mat overlay            | Built · real-device WebXR and mat checks pending                                |
+| Assessment, sync, teacher classes and dashboard         | Built · live classroom run pending                                              |
+| Challenge Mode, Sandbox, lesson builder, kit guide      | Built · Paper Mode experimental (one lesson)                                    |
+| Release: APK, hosted deploy, GitHub Release             | Started · project description PDF and packaged zip done; APK and deploy pending |
 
 **Latest local test run (7 December 2026):** 1,061 Vitest tests in 137 files and 46 Playwright cases (138 runs across phone, tablet and desktop) pass. These results do not prove real-device, physical-camera or offline completion. History and measured results: [TESTING-AND-EVALUATION](docs/TESTING-AND-EVALUATION.md) · build plan: [PHASE-TASKS](docs/PHASE-TASKS.md)
 
@@ -177,13 +178,13 @@ Start at the [documentation index](docs/README.md). The main documents are [Feat
 
 ## Team
 
-| Role | Responsibility |
-|------|----------------|
-| Frontend | PWA, UI, camera, AR/3D |
-| CV/ML | Datasets, detector, color reading |
-| AI/Backend | Supabase, Edge Functions, AI Lab Guide |
-| Content/Pedagogy | Lessons, translations, assessment, pilot |
-| Design/Docs | UI/UX, illustrations, documentation, poster, pitch |
+| Role             | Responsibility                                     |
+| ---------------- | -------------------------------------------------- |
+| Frontend         | PWA, UI, camera, AR/3D                             |
+| CV/ML            | Datasets, detector, color reading                  |
+| AI/Backend       | Supabase, Edge Functions, AI Lab Guide             |
+| Content/Pedagogy | Lessons, translations, assessment, pilot           |
+| Design/Docs      | UI/UX, illustrations, documentation, poster, pitch |
 
 ## Contributing, credits and license
 

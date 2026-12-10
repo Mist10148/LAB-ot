@@ -72,8 +72,8 @@ export function FinderPage() {
     <div className="space-y-6">
       <PageHeader title={t('finder.title')} subtitle={t('home.findBody')} />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <div className="space-y-4 lg:sticky lg:top-24">
-          <ScanControls scan={scan} />
+        <div className="space-y-4 lg:sticky lg:top-24 lg:has-[.camera-stage]:static">
+          <ScanControls scan={scan} fullScreen results={suggestions.length} />
           <InventoryCard scan={scan} locale={locale} />
           <SafetyCheckCard inventoryIds={[...inventory.keys(), ...scan.hazards]} />
         </div>

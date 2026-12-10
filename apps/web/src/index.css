@@ -849,7 +849,7 @@ body[data-camera-stage] [data-player-bar] {
   padding: 0.75rem max(0.75rem, env(safe-area-inset-right))
     max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
 }
-/* A phone on its side and a laptop: the bar sits under the step, in the right-hand column. */
+/* A phone on its side: the bar sits under the step, in the right-hand column. */
 @media (orientation: landscape) and (max-height: 540px) {
   body[data-camera-stage] [data-player-bar] {
     left: auto;
@@ -863,10 +863,12 @@ body[data-camera-stage] [data-player-bar] {
 body[data-camera-stage] [data-player-bar] button {
   white-space: nowrap;
 }
+/* A laptop: the bar floats over the picture too, centred and no wider than it needs. */
 @media (min-width: 1280px) and (pointer: fine) {
   body[data-camera-stage] [data-player-bar] {
-    left: auto;
-    width: 25rem;
+    left: 50%;
+    width: min(46rem, 100%);
+    transform: translateX(-50%);
   }
 }
 body[data-camera-stage] [data-player-bar] :is([data-bar-ask], [data-bar-back]) {

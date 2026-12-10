@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Minus, Plus, ScanLine, Square, Timer, X } from 'lucide-react'
+import { ArrowRight, Minus, Plus, ScanLine, Square, Timer, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -16,6 +16,9 @@ import { MaterialPicker } from './MaterialPicker'
 import { useFinderStore } from './store'
 import type { InventoryScan } from './useInventoryScan'
 import { MaterialIcon } from '@/components/MaterialIcon'
+import { CameraStage, StageBox, StageSheet } from '@/components/camera/CameraStage'
+import { flags } from '@/lib/flags'
+import { cn } from '@/lib/utils'
 
 /**
  * The camera with its scan buttons and detector status (Finder and sandbox, P8-69): Scan,
@@ -25,14 +28,39 @@ import { MaterialIcon } from '@/components/MaterialIcon'
 export function ScanControls({
   scan,
   source = 'finder',
+  fullScreen = false,
+  results = 0,
 }: {
   scan: InventoryScan
   /** Where the corrections are counted (P8-136). */
   source?: 'finder' | 'sandbox'
+  /**
+   * The Finder: Turn on camera, Scan and Scan once open the camera full screen, with the
+   * scan buttons, the questions and what was found floating over the picture (like the
+   * lessons' camera). Only where the camera can open (an https link), never a black screen.
+   */
+  fullScreen?: boolean
+  /** How many experiments the list suggests now ("See experiments (5)" leaves the stage). */
+  results?: number
 }) {
   const { t } = useTranslation()
   const locale = useSettings((s) => s.locale)
   const { camera, detector } = scan
+  const [staged, setStaged] = useState(false)
+  const canStage =
+    fullScreen &&
+    flags.fullscreenCamera &&
+    typeof window !== 'undefined' &&
+    window.isSecureContext &&
+    !!navigator.mediaDevices?.getUserMedia
+  // Open the stage, then start: the picture comes up full screen as the camera starts.
+  const stageThen = (go: () => unknown) => () => {
+    if (canStage) setStaged(true)
+    void go()
+  }
+  // A camera that fails to start (denied, none) leaves the stage: its card shows on the page.
+  const active =
+    staged && (camera.status === 'on' || camera.status === 'starting' || camera.status === 'idle')
   const tableScale = useTableScale(camera.videoRef, scan.scanning && camera.status === 'on')
   const sizes = useMemo(() => {
     const out = new Map<number, string>()
@@ -65,59 +93,113 @@ export function ScanControls({
       answer(d.id, label)
     }
   }, [tableScale, detections, answer])
-  return (
-    <>
-      <CameraView
-        videoRef={camera.videoRef}
-        status={camera.status}
-        onStart={scan.startScan}
-        detections={detector.detections}
-        confirmedLabels={scan.confirmedLabels}
-        frameSize={detector.frameSize}
-        sizes={sizes}
-        hint={detector.hint}
-      />
-      {/* The controls dock overlaps the camera's bottom edge, like a game HUD. */}
-      <div className="relative z-10 mx-3 -mt-10 flex items-center gap-2 rounded-[20px] border border-line bg-surface p-2 shadow-clay">
-        {scan.scanning ? (
-          <Button variant="outline" onClick={scan.stopScan} block>
-            <Square className="size-4" /> {t('finder.stopScan')}
-          </Button>
-        ) : (
-          <>
-            <Button onClick={scan.startScan} block>
-              <ScanLine className="size-5" /> {t('finder.scan')}
-            </Button>
-            <Button variant="outline" onClick={() => void scan.scanOnce()}>
-              <span className="flex items-center gap-2 whitespace-nowrap">
-                <Timer className="size-4" /> {t('finder.scanOnce')}
-              </span>
-            </Button>
-          </>
-        )}
-      </div>
-      <AskChips
-        detections={detector.detections}
-        locale={locale}
-        onAnswer={(id, label, ask) => {
-          detector.answer(id, label)
-          const from = ask.find((l) => l !== label) ?? ask[0]
-          void recordCorrection(
-            label ? { source, kind: 'ask', from, to: label } : { source, kind: 'neither', from },
-          )
-        }}
-      />
-      {scan.scanning && <p className="text-sm text-ink-muted">{t('finder.panSlowly')}</p>}
-      {scan.scanning && (
-        <p className="text-xs text-ink-soft" aria-live="polite">
-          {detector.status === 'loading' && t('finder.detectorLoading')}
-          {detector.status === 'ready' && (
-            <span className="num">{`${detector.backend?.toUpperCase()} · ${detector.ms} ms`}</span>
-          )}
-          {detector.status === 'error' && t('finder.detectorError', { error: detector.error })}
-        </p>
+  const buttons = (
+    <div
+      className={cn(
+        'flex items-center gap-2',
+        // On the page the controls dock overlaps the camera's bottom edge, like a game HUD;
+        // full screen they sit in the sheet over the picture.
+        !active &&
+          'relative z-10 mx-3 -mt-10 rounded-[20px] border border-line bg-surface p-2 shadow-clay',
       )}
+    >
+      {scan.scanning ? (
+        <Button variant="outline" onClick={scan.stopScan} block>
+          <Square className="size-4" /> {t('finder.stopScan')}
+        </Button>
+      ) : (
+        <>
+          <Button onClick={stageThen(scan.startScan)} block>
+            <ScanLine className="size-5" /> {t('finder.scan')}
+          </Button>
+          <Button
+            variant="outline"
+            className="shrink-0 whitespace-nowrap"
+            onClick={stageThen(scan.scanOnce)}
+          >
+            <Timer className="size-4" /> {t('finder.scanOnce')}
+          </Button>
+        </>
+      )}
+    </div>
+  )
+  const status = scan.scanning && (
+    <>
+      <p className="text-sm text-ink-muted">{t('finder.panSlowly')}</p>
+      <p className="text-xs text-ink-soft" aria-live="polite">
+        {detector.status === 'loading' && t('finder.detectorLoading')}
+        {detector.status === 'ready' && (
+          <span className="num">{`${detector.backend?.toUpperCase()} · ${detector.ms} ms`}</span>
+        )}
+        {detector.status === 'error' && t('finder.detectorError', { error: detector.error })}
+      </p>
     </>
+  )
+  const asks = (
+    <AskChips
+      detections={detector.detections}
+      locale={locale}
+      onAnswer={(id, label, ask) => {
+        detector.answer(id, label)
+        const from = ask.find((l) => l !== label) ?? ask[0]
+        void recordCorrection(
+          label ? { source, kind: 'ask', from, to: label } : { source, kind: 'neither', from },
+        )
+      }}
+    />
+  )
+  return (
+    <CameraStage active={active} onExit={() => setStaged(false)} plain>
+      <StageBox active={active}>
+        <CameraView
+          cover={active}
+          className={active ? 'h-full rounded-none' : undefined}
+          videoRef={camera.videoRef}
+          status={camera.status}
+          onStart={stageThen(scan.startScan)}
+          detections={detector.detections}
+          confirmedLabels={scan.confirmedLabels}
+          frameSize={detector.frameSize}
+          sizes={sizes}
+          hint={detector.hint}
+        />
+        <StageSheet active={active} spacing="space-y-3">
+          {buttons}
+          {asks}
+          {status}
+          {active && (
+            // What the camera has found so far, and the way back to the experiments.
+            <div className="space-y-2" data-testid="stage-found">
+              <p className="text-sm font-bold">{t('finder.found')}</p>
+              {scan.inventory.size === 0 ? (
+                <p className="text-sm text-ink-soft">{t('finder.foundNone')}</p>
+              ) : (
+                <ul className="flex flex-wrap gap-1.5">
+                  {[...scan.inventory.values()].map((item) => {
+                    const m = materialById.get(item.materialId)
+                    return (
+                      <li key={item.materialId}>
+                        <Badge
+                          tone={item.source === 'detected' ? 'info' : 'brand'}
+                          className="py-1 text-sm"
+                        >
+                          <MaterialIcon id={m?.id} fallback={m?.icon} /> {tr(m?.name, locale)}
+                          {item.source !== 'manual' && ` ×${item.count}`}
+                        </Badge>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+              <Button variant="outline" block onClick={() => setStaged(false)}>
+                {t('finder.seeExperiments', { n: results })}
+                <ArrowRight className="size-4" aria-hidden />
+              </Button>
+            </div>
+          )}
+        </StageSheet>
+      </StageBox>
+    </CameraStage>
   )
 }
 

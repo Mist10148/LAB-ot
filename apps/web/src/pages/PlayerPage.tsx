@@ -13,7 +13,7 @@ import { lazyRetry } from '@/app/lazyRetry'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, ArrowRight, ChevronLeft, Maximize, ScanEye } from 'lucide-react'
-import { CameraStage, StageBox, StageSheet } from '@/components/camera/CameraStage'
+import { CameraStage, StageBox, StageSheet, StageTasks } from '@/components/camera/CameraStage'
 import {
   StageLessonProvider,
   type StageLesson as StageLessonValue,
@@ -164,7 +164,11 @@ export function PlayerPage() {
   const [benchCameraOverlay, setBenchCameraOverlay] = useState(false)
   // The lesson camera in the full-screen stage (P8-286), in builds with the flag on.
   const [cameraStaged, setCameraStaged] = useState(false)
-  const cameraFull = flags.fullscreenCamera && cameraStaged && camera.status === 'on'
+  // Kept through a restart ('starting'), so the stage never collapses and comes back.
+  const cameraFull =
+    flags.fullscreenCamera &&
+    cameraStaged &&
+    (camera.status === 'on' || camera.status === 'starting')
   const [benchEvent, setBenchEvent] = useState<BenchEvent | null>(null)
   const [sharedEntry] = useState<{ intent: 'host' | 'join'; helper: string; code: string } | null>(
     () => {
@@ -385,7 +389,9 @@ export function PlayerPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per passing result
   }, [passed])
 
-  if (!P.loaded) return <p className="p-4">…</p>
+  if (!P.loaded)
+    // A blank, busy space while the saved session loads (a few ms), not a flash of "…".
+    return <div className="min-h-[60dvh]" aria-busy="true" />
   if (!lesson || !step || !session) return <NotFoundCard message={t('errors.sessionNotFound')} />
 
   if (kitGate) {
@@ -706,7 +712,7 @@ export function PlayerPage() {
     onStandUp,
     cameraOverlay: benchCameraOverlay && !usesCamera,
     onCameraOverlayChange: setBenchCameraOverlay,
-    cameraAvailable: !usesCamera,
+    cameraAvailable: deviceCamera && !usesCamera,
     mat: benchMat,
     stirReady: readyToStir(step.checks, progress.bench ?? benchNow()),
     // Label cards for this step's parts (P8-291), with the full-screen camera flag on.
@@ -750,6 +756,12 @@ export function PlayerPage() {
       </div>
     )
   }
+
+  // In the full-screen camera the step's tasks sit in its sheet, which opens itself when a
+  // safety reminder waits to be accepted or Check has said something other than correct.
+  const stageNeedsSafety =
+    !P.supervised || (step.safetyNotes ?? []).some((id) => !progress.acknowledged.includes(id))
+  const stageNeedsResult = !!P.lastResult && P.lastResult.status !== 'correct'
 
   // The play area: the camera, the paper step or the bench (bench-ux-research D1). A sticky
   // box is its own stacking context, so while it holds the full-screen camera stage it goes
@@ -905,6 +917,7 @@ export function PlayerPage() {
       onGoToStage={actions.goToStage}
       locale={replyLocale}
       readAloud={voice.readAloud}
+      compact={usesCamera && !!lesson.colorGuide && colorRegions.length > 0}
     >
       <div className="space-y-4 pb-28">
         {isVirtual &&
@@ -963,173 +976,178 @@ export function PlayerPage() {
           </div>
           {hasMedia && stage}
           <div className="space-y-4 lg:col-start-2 lg:row-start-2 phone-land:col-start-2 phone-land:row-start-2">
-            <SupervisionNotice
-              kinds={P.supervision}
-              confirmed={P.supervised}
-              onConfirm={() => actions.acknowledge(supervisionNoteId(step.id))}
-            />
-
-            <SafetyNotes
-              lesson={lesson}
-              noteIds={step.safetyNotes ?? []}
-              acknowledged={progress.acknowledged}
-              onAck={actions.acknowledge}
-            />
-
-            {/* Virtual: draw this step's setup on paper, or use the on-screen bench (P7-21). */}
-            {paperStage && (
-              <PaperPathChoice use={paperUse(progress, step.id)} onChange={actions.setPaperUse} />
-            )}
-            {wipeFirst && (
-              <p id="wipe-first" role="status" className="text-sm font-semibold text-warn">
-                {t('player.wipeFirst')}
-              </p>
-            )}
-            {onPaper && !paperPassed && !progress.completedSteps.includes(step.id) && (
-              <p id="paper-check-first" role="status" className="text-sm font-semibold">
-                {t('paper.checkFirst')}
-              </p>
-            )}
-            {/* Virtual without a bench: the step's result stands in for the observation. */}
-            {isVirtual && !hasBench && step.result?.text && (
-              <Card className="space-y-1" data-virtual-result>
-                <h2 className="text-sm font-bold uppercase text-ink-soft">
-                  {t('player.whatHappens')}
-                </h2>
-                <p>{tr(step.result.text, locale)}</p>
-              </Card>
-            )}
-
-            {!isVirtual && (
-              <MaterialsPanel
-                lesson={lesson}
-                materialIds={stepMaterials}
-                states={materialStates}
-                onHaveIt={actions.confirmManual}
-                onNotRight={rejectAndCount}
-                substituteNames={Object.fromEntries(
-                  Object.entries(progress.substitutes ?? {}).map(([id, sub]) => [
-                    id,
-                    tr(materialById.get(sub)?.name, locale),
-                  ]),
-                )}
-                substitutesFor={
-                  mode === 'improvised'
-                    ? (id) =>
-                        substituteOptions(lesson, id, {
-                          materials: materialById,
-                          catalog: catalogById,
-                          hazards: hazardsFile,
-                        })
-                    : undefined
-                }
-                onAcceptSubstitute={actions.acceptSubstitute}
-                onClearSubstitute={actions.clearSubstitute}
+            {/* In the full-screen camera these move into its sheet (StageTasks). */}
+            <StageTasks attention={stageNeedsSafety}>
+              <SupervisionNotice
+                kinds={P.supervision}
+                confirmed={P.supervised}
+                onConfirm={() => actions.acknowledge(supervisionNoteId(step.id))}
               />
-            )}
+
+              <SafetyNotes
+                lesson={lesson}
+                noteIds={step.safetyNotes ?? []}
+                acknowledged={progress.acknowledged}
+                onAck={actions.acknowledge}
+              />
+
+              {/* Virtual: draw this step's setup on paper, or use the on-screen bench (P7-21). */}
+              {paperStage && (
+                <PaperPathChoice use={paperUse(progress, step.id)} onChange={actions.setPaperUse} />
+              )}
+              {wipeFirst && (
+                <p id="wipe-first" role="status" className="text-sm font-semibold text-warn">
+                  {t('player.wipeFirst')}
+                </p>
+              )}
+              {onPaper && !paperPassed && !progress.completedSteps.includes(step.id) && (
+                <p id="paper-check-first" role="status" className="text-sm font-semibold">
+                  {t('paper.checkFirst')}
+                </p>
+              )}
+              {/* Virtual without a bench: the step's result stands in for the observation. */}
+              {isVirtual && !hasBench && step.result?.text && (
+                <Card className="space-y-1" data-virtual-result>
+                  <h2 className="text-sm font-bold uppercase text-ink-soft">
+                    {t('player.whatHappens')}
+                  </h2>
+                  <p>{tr(step.result.text, locale)}</p>
+                </Card>
+              )}
+
+              {!isVirtual && (
+                <MaterialsPanel
+                  lesson={lesson}
+                  materialIds={stepMaterials}
+                  states={materialStates}
+                  onHaveIt={actions.confirmManual}
+                  onNotRight={rejectAndCount}
+                  substituteNames={Object.fromEntries(
+                    Object.entries(progress.substitutes ?? {}).map(([id, sub]) => [
+                      id,
+                      tr(materialById.get(sub)?.name, locale),
+                    ]),
+                  )}
+                  substitutesFor={
+                    mode === 'improvised'
+                      ? (id) =>
+                          substituteOptions(lesson, id, {
+                            materials: materialById,
+                            catalog: catalogById,
+                            hazards: hazardsFile,
+                          })
+                      : undefined
+                  }
+                  onAcceptSubstitute={actions.acceptSubstitute}
+                  onClearSubstitute={actions.clearSubstitute}
+                />
+              )}
+            </StageTasks>
           </div>
           <div className="space-y-4 lg:col-start-2 lg:row-start-3 phone-land:col-start-2 phone-land:row-start-3">
-            {step.predictions?.map((id) => {
-              const pred = lesson.predictions.find((p) => p.id === id)
-              return pred ? (
-                <PredictionPicker
-                  key={id}
-                  prediction={pred}
-                  value={progress.predictions[id]}
-                  onChange={(o) => actions.predict(id, o)}
-                  locked={progress.completedSteps.includes(step.id)}
-                />
-              ) : null
-            })}
-
-            <SelfReport
-              // On paper, the setup check answers the step's self-reports (P7-25).
-              checks={onPaper ? step.checks.filter((c) => c.type !== 'self_report') : step.checks}
-              confirmed={progress.selfReports}
-              onToggle={actions.setSelfReport}
-              canRuleOut={canRuleOut}
-              lookalikeSeen={lookalikeSeen}
-            />
-
-            {step.observe && (
-              <div className="space-y-2">
-                <Button variant="secondary" block onClick={() => void onReadColors()}>
-                  <ScanEye className="size-5" /> {t('player.readColors')}
-                </Button>
-                {matStatus && usesCamera && (
-                  <p role="status" className="text-sm text-ink-soft">
-                    {t(matStatus === 'found' ? 'player.matFound' : 'player.matGuide')}
-                  </p>
-                )}
-                <ObservePanel lesson={lesson} regions={step.observe} progress={progress} />
-              </div>
-            )}
-
-            {step.reflections && (
-              <ReflectionPanel
-                reflections={lesson.reflections.filter((r) => step.reflections!.includes(r.id))}
-                answers={progress.reflections}
-                onSubmit={actions.answerReflection}
-              />
-            )}
-
-            {P.lastResult && (
-              <CheckFeedback
-                step={step}
-                result={P.lastResult}
-                hintIndex={issueHints}
-                onHint={() => actions.takeHint()}
-              />
-            )}
-            {flags.secondOpinion &&
-              usesCamera &&
-              lesson.colorGuide &&
-              P.lastResult &&
-              P.lastResult.status !== 'unsafe' &&
-              (() => {
-                // Advisory only, for the first low-confidence colour region (P4-12).
-                const guide = lesson.colorGuide
-                const region = guide.regions.find(
-                  (r) => colorRegions.includes(r.id) && progress.colors[r.id]?.uncertain,
-                )
-                if (!region) return null
-                const nameOf = (label: string | null | undefined) =>
-                  label
-                    ? (lesson.colorTable?.find((b) => b.label === label)?.name.en ?? label)
-                    : null
-                const expected = step.result?.regions?.[region.id]
-                return (
-                  <SecondOpinion
-                    lessonId={lesson.id}
-                    lessonTitle={tr(lesson.title, 'en')}
-                    stepId={step.id}
-                    regionLabel={tr(region.label, locale)}
-                    reading={nameOf(progress.colors[region.id]?.label)}
-                    expected={expected ? [nameOf(expected) ?? expected] : []}
-                    language={
-                      assignment && assignment.aiLanguage !== 'auto'
-                        ? assignment.aiLanguage
-                        : locale
-                    }
-                    getImage={() =>
-                      camera.videoRef.current
-                        ? captureForTutor(camera.videoRef.current, detector.detections, [
-                            guide.white,
-                            region,
-                          ])
-                        : Promise.resolve(null)
-                    }
+            <StageTasks attention={stageNeedsResult}>
+              {step.predictions?.map((id) => {
+                const pred = lesson.predictions.find((p) => p.id === id)
+                return pred ? (
+                  <PredictionPicker
+                    key={id}
+                    prediction={pred}
+                    value={progress.predictions[id]}
+                    onChange={(o) => actions.predict(id, o)}
+                    locked={progress.completedSteps.includes(step.id)}
                   />
-                )
-              })()}
-            {P.lastResult?.status === 'correct' && comparePred && (
-              <PredictionCompare
-                prediction={comparePred}
-                chosen={progress.predictions[comparePred.id]}
-                actualLabel={actualBand ? tr(actualBand.name, locale) : undefined}
-                actualId={actualBand?.label}
+                ) : null
+              })}
+
+              <SelfReport
+                // On paper, the setup check answers the step's self-reports (P7-25).
+                checks={onPaper ? step.checks.filter((c) => c.type !== 'self_report') : step.checks}
+                confirmed={progress.selfReports}
+                onToggle={actions.setSelfReport}
+                canRuleOut={canRuleOut}
+                lookalikeSeen={lookalikeSeen}
               />
-            )}
+
+              {step.observe && (
+                <div className="space-y-2">
+                  <Button variant="secondary" block onClick={() => void onReadColors()}>
+                    <ScanEye className="size-5" /> {t('player.readColors')}
+                  </Button>
+                  {matStatus && usesCamera && (
+                    <p role="status" className="text-sm text-ink-soft">
+                      {t(matStatus === 'found' ? 'player.matFound' : 'player.matGuide')}
+                    </p>
+                  )}
+                  <ObservePanel lesson={lesson} regions={step.observe} progress={progress} />
+                </div>
+              )}
+
+              {step.reflections && (
+                <ReflectionPanel
+                  reflections={lesson.reflections.filter((r) => step.reflections!.includes(r.id))}
+                  answers={progress.reflections}
+                  onSubmit={actions.answerReflection}
+                />
+              )}
+
+              {P.lastResult && (
+                <CheckFeedback
+                  step={step}
+                  result={P.lastResult}
+                  hintIndex={issueHints}
+                  onHint={() => actions.takeHint()}
+                />
+              )}
+              {flags.secondOpinion &&
+                usesCamera &&
+                lesson.colorGuide &&
+                P.lastResult &&
+                P.lastResult.status !== 'unsafe' &&
+                (() => {
+                  // Advisory only, for the first low-confidence colour region (P4-12).
+                  const guide = lesson.colorGuide
+                  const region = guide.regions.find(
+                    (r) => colorRegions.includes(r.id) && progress.colors[r.id]?.uncertain,
+                  )
+                  if (!region) return null
+                  const nameOf = (label: string | null | undefined) =>
+                    label
+                      ? (lesson.colorTable?.find((b) => b.label === label)?.name.en ?? label)
+                      : null
+                  const expected = step.result?.regions?.[region.id]
+                  return (
+                    <SecondOpinion
+                      lessonId={lesson.id}
+                      lessonTitle={tr(lesson.title, 'en')}
+                      stepId={step.id}
+                      regionLabel={tr(region.label, locale)}
+                      reading={nameOf(progress.colors[region.id]?.label)}
+                      expected={expected ? [nameOf(expected) ?? expected] : []}
+                      language={
+                        assignment && assignment.aiLanguage !== 'auto'
+                          ? assignment.aiLanguage
+                          : locale
+                      }
+                      getImage={() =>
+                        camera.videoRef.current
+                          ? captureForTutor(camera.videoRef.current, detector.detections, [
+                              guide.white,
+                              region,
+                            ])
+                          : Promise.resolve(null)
+                      }
+                    />
+                  )
+                })()}
+              {P.lastResult?.status === 'correct' && comparePred && (
+                <PredictionCompare
+                  prediction={comparePred}
+                  chosen={progress.predictions[comparePred.id]}
+                  actualLabel={actualBand ? tr(actualBand.name, locale) : undefined}
+                  actualId={actualBand?.label}
+                />
+              )}
+            </StageTasks>
           </div>
         </div>
 
@@ -1264,6 +1282,7 @@ function StageLesson({
   onGoToStage,
   locale,
   readAloud,
+  compact,
   children,
 }: {
   steps: ReadonlyArray<{ stage?: string; title: Step['title']; instruction: Step['instruction'] }>
@@ -1271,6 +1290,8 @@ function StageLesson({
   onGoToStage: (stage: string) => void
   locale: Locale
   readAloud: boolean
+  /** The top of the picture must stay clear (the white paper box of the colour check). */
+  compact: boolean
   children: ReactNode
 }) {
   const appLocale = useSettings((s) => s.locale)
@@ -1290,9 +1311,10 @@ function StageLesson({
       title,
       text,
       onReadAloud: readAloud ? () => reader.read(`${title}. ${text}`) : undefined,
+      compact,
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reader is a fresh object each render
-  }, [steps, step, stepIndex, onGoToStage, appLocale, readAloud, locale])
+  }, [steps, step, stepIndex, onGoToStage, appLocale, readAloud, locale, compact])
   return <StageLessonProvider value={value}>{children}</StageLessonProvider>
 }
 

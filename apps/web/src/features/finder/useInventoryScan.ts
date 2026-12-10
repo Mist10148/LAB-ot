@@ -45,6 +45,12 @@ export function useInventoryScan(context: ScanContext = FINDER) {
   async function begin(still = false): Promise<number | null> {
     const token = ++scanToken.current
     window.clearTimeout(onceTimer.current)
+    // No camera API here (a plain-http link): let the camera report why, and leave the
+    // scan state and the group's list alone instead of flashing "Stop scan".
+    if (camera.status !== 'on' && !navigator.mediaDevices?.getUserMedia) {
+      await camera.start()
+      return null
+    }
     setScanning(true)
     clearRemoved()
     // A new scan starts from what the camera sees now, not from earlier scans

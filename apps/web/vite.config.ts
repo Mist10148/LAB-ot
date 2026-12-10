@@ -74,6 +74,16 @@ export default defineConfig({
     __LAB_MODEL_HASH__: JSON.stringify(LAB_MODEL_HASH),
   },
   preview: { headers: productionHeaders },
+  // `npm run dev:https` (scripts/dev-https.mjs): the LAN dev server over https with a local
+  // self-signed certificate, so phones on the same Wi-Fi can open the camera.
+  server: process.env.DEV_HTTPS
+    ? {
+        https: {
+          key: readFileSync(new URL('./.cert/key.pem', import.meta.url)),
+          cert: readFileSync(new URL('./.cert/cert.pem', import.meta.url)),
+        },
+      }
+    : undefined,
   plugins: [
     normalizeFeatureFlags(),
     react(),

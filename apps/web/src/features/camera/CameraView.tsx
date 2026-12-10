@@ -165,7 +165,11 @@ export function CameraView({
             <p
               role="status"
               data-testid="scan-hint"
-              className="absolute left-1/2 top-2 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-sm font-semibold text-white"
+              className={cn(
+                'absolute left-1/2 -translate-x-1/2 rounded-full bg-black/70 px-3 py-1 text-sm font-semibold text-white',
+                // Full screen, it sits under the stage's top controls.
+                cover ? 'top-[calc(var(--stage-top,0px)+0.5rem)]' : 'top-2',
+              )}
             >
               {t(`scanHint.${hint}`)}
             </p>
