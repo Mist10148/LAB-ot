@@ -8,7 +8,7 @@
 |-------|-------|
 | Product | LAB-ot |
 | Document | Product Requirements Document |
-| Version | 2.5 |
+| Version | 2.6 |
 | Status | Approved for hackathon build |
 | Event | Code 99: CSS Hackathon 2027 |
 | Track | EdTech (Educational Technology), with AI & Automation components |
@@ -27,6 +27,7 @@
 | 2.3 | Virtual materials belong to **Virtual mode only** (P5-13). Full Kit counts confirmed physical equipment and Improvised counts confirmed materials or documented substitutes; the earlier Mixed Reality "fill the gap" behaviour (adding a virtual item to a real setup) is removed. A group with missing items switches to Virtual when the lesson and the teacher allow it |
 | 2.4 | **Paper Mode moves into Virtual mode** as an optional pathway for lessons that explicitly support it (separating-mixtures first), behind its flag and the teacher's Virtual permission; it is not a separate materials mode. Its overlays on the scan and on the printed sheet were built later (P7-31, P7-07), tested on synthetic pages only (P5-14) |
 | 2.5 | **Sandbox mode** (FR-140–FR-149, on by default since P8-114; `VITE_FEATURE_SANDBOX=false` turns it off): free play with no lesson and no steps, as a Virtual, Real-lab or Mixed sandbox; the rules engine decides every mix from the lessons' own reactions; dangerous pairs blocked or warned; the AI Lab Guide offers help once an on-device matcher recognises the experiment |
+| 2.6 | Every feature flag on by default since P8-331, Sandbox mode included; eight Challenge Mode medals (Curious scientist added); the **Lab Book** journal and its lab assistant (FR-96, FR-97); open questions updated |
 
 ---
 
