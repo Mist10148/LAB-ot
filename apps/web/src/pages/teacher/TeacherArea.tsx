@@ -1,5 +1,5 @@
 /**
- * The Teacher area (P8-318 to P8-325, VITE_FEATURE_TEACHER_AREA, off by default;
+ * The Teacher area (P8-318 to P8-325, VITE_FEATURE_TEACHER_AREA, on by default since P8-331;
  * docs/plans/sign-in-and-teacher-area.md). Signed out, /teacher is a landing page with one
  * card per use; signed in, it has its own pages (Overview, Classes, Assignments, Results,
  * Builder, Print, Class settings) with a side nav on a laptop or tablet and scrolling tabs

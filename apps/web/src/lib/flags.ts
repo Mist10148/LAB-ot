@@ -16,7 +16,7 @@ export const flags = {
   webxr: on(import.meta.env.VITE_FEATURE_WEBXR, D.VITE_FEATURE_WEBXR),
   /** Teacher lesson builder (P7-16). */
   lessonBuilder: on(import.meta.env.VITE_FEATURE_LESSON_BUILDER, D.VITE_FEATURE_LESSON_BUILDER),
-  /** Paper Mode preview: printable lab setup sheet and page scan (P7-02, P7-03). Unfinished, so off by default. */
+  /** Paper Mode preview: printable lab setup sheet and page scan (P7-02, P7-03). On by default since P8-331. */
   paperMode: on(import.meta.env.VITE_FEATURE_PAPER_MODE, D.VITE_FEATURE_PAPER_MODE),
   /** Real rigid-body physics on capable devices (P8-49–62), on since P8-62. Off: Quirky
    *  motion everywhere and no physics engine is ever downloaded. */
@@ -24,11 +24,11 @@ export const flags = {
   /** Sandbox mode: free play with any material, no steps (P8-63–79). On by default since
    *  P8-114; `false` drops its route and chunks from the build. */
   sandbox: on(import.meta.env.VITE_FEATURE_SANDBOX, D.VITE_FEATURE_SANDBOX),
-  /** Hand mode: work the bench with one hand in front of the camera (P8-174–181). Off by
-   *  default: the Hand choice is hidden and the hand-tracking code and model never load. */
+  /** Hand mode: work the bench with one hand in front of the camera (P8-174–181). On by
+   *  default since P8-331. Off: the Hand choice is hidden and the hand-tracking code and model never load. */
   handTracking: on(import.meta.env.VITE_FEATURE_HAND_TRACKING, D.VITE_FEATURE_HAND_TRACKING),
-  /** Full-screen camera stage for the bench's camera overlay and mat AR (P8-283–288). Off
-   *  until after the 12 Dec demo: the overlay stays inside the page as before. */
+  /** Full-screen camera stage for the bench's camera overlay and mat AR (P8-283–288). On by
+   *  default since P8-331. Off: the overlay stays inside the page as before. */
   fullscreenCamera: on(
     import.meta.env.VITE_FEATURE_FULLSCREEN_CAMERA,
     D.VITE_FEATURE_FULLSCREEN_CAMERA,

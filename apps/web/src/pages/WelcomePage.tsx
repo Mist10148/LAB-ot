@@ -1,6 +1,6 @@
 /**
- * One welcome and sign-in page for everyone (P8-312 to P8-317, VITE_FEATURE_WELCOME, off by
- * default; docs/plans/sign-in-and-teacher-area.md). Baso, the language and the privacy points
+ * One welcome and sign-in page for everyone (P8-312 to P8-317, VITE_FEATURE_WELCOME, on by
+ * default since P8-331; docs/plans/sign-in-and-teacher-area.md). Baso, the language and the privacy points
  * come first (the first-run card's own block, Zneb's work), then "Who are you?": a student on
  * their own (LearnerAuthForm), a class group (JoinForm) or a teacher (AuthCard). The same
  * forms and auth functions as before, so a class is still a group account (AD-6). With no

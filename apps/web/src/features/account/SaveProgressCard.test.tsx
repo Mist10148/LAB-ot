@@ -19,6 +19,18 @@ vi.mock('@/lib/supabase', () => ({
   getAccessToken: async () => null,
 }))
 
+// The welcome flag (on by default since P8-331) changes where sign-in goes; tests pick it.
+const flagState = vi.hoisted(() => ({ welcome: false }))
+vi.mock('@/lib/flags', async (orig) => {
+  const m = await orig<typeof import('@/lib/flags')>()
+  return {
+    ...m,
+    flags: new Proxy(m.flags, {
+      get: (t, k) => (k === 'welcome' ? flagState.welcome : t[k as keyof typeof t]),
+    }),
+  }
+})
+
 const { SaveProgressCard } = await import('./SaveProgressCard')
 
 const done: SessionRecord = {
@@ -49,6 +61,7 @@ describe('"Save your progress?" (P8-110)', () => {
     await db.sessions.clear()
     useSettings.setState({ accountPromptSnoozedUntil: null })
     useAuth.setState({ role: null, anonymous: false, userId: null })
+    flagState.welcome = false
   })
 
   it('is offered after the first finished lesson, with what is saved and the adult-help line', async () => {
@@ -59,6 +72,19 @@ describe('"Save your progress?" (P8-110)', () => {
     expect(screen.getByRole('link', { name: 'Create account' })).toHaveAttribute(
       'href',
       '/settings?account=signup#account',
+    )
+  })
+
+  it('with the welcome page on, sends both choices there', async () => {
+    flagState.welcome = true
+    await db.sessions.put(done)
+    show()
+    expect(await screen.findByRole('link', { name: 'Create account' })).toHaveAttribute(
+      'href',
+      '/welcome?role=student&mode=up&next=/lessons',
+    )
+    expect(screen.getByRole('link', { name: 'Sign in' }).getAttribute('href')).toMatch(
+      /^\/welcome\?/,
     )
   })
 

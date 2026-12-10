@@ -19,8 +19,8 @@ describe('flagDefines: the build plugin (B-168)', () => {
   it.each(['true', 'TRUE', '1', 'on'])('%j keeps it on', (v) => {
     expect(flagDefines({ VITE_FEATURE_SANDBOX: v })[SANDBOX]).toBe('"true"')
   })
-  it('Paper Mode stays off when unset', () => {
-    expect(flagDefines({})['import.meta.env.VITE_FEATURE_PAPER_MODE']).toBe('"false"')
+  it('Paper Mode is on when unset (P8-331)', () => {
+    expect(flagDefines({})['import.meta.env.VITE_FEATURE_PAPER_MODE']).toBe('"true"')
   })
   it('passes an unknown flag through only when it is set', () => {
     expect(flagDefines({ VITE_FEATURE_NEW: 'yes' })['import.meta.env.VITE_FEATURE_NEW']).toBe(

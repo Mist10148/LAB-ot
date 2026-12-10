@@ -37,9 +37,9 @@ beforeEach(async () => {
 })
 
 describe('paperEligible', () => {
-  it('needs the feature flag (off by default)', () => {
-    expect(flags.paperMode).toBe(false)
-    expect(paperEligible(mixtures)).toBe(false)
+  it('needs the feature flag (on by default since P8-331)', () => {
+    expect(paperEligible(mixtures)).toBe(flags.paperMode)
+    expect(paperEligible(mixtures, { enabled: false })).toBe(false)
     expect(paperEligible(mixtures, { enabled: true })).toBe(true)
   })
 
@@ -128,8 +128,8 @@ describe('supported setup steps (P7-21)', () => {
     // Physical modes never get Paper Mode.
     expect(paperStageAt(mixtures, filter, { mode: 'improvised', ...on })).toBeNull()
     expect(paperStageAt(mixtures, filter, { mode: 'full_kit', ...on })).toBeNull()
-    // The flag (off by default) and the teacher's assignment.
-    expect(paperStageAt(mixtures, filter, { mode: 'virtual' })).toBeNull()
+    // The flag (on by default since P8-331) and the teacher's assignment.
+    expect(paperStageAt(mixtures, filter, { mode: 'virtual', enabled: false })).toBeNull()
     expect(
       paperStageAt(mixtures, filter, { mode: 'virtual', allowed: ['improvised'], ...on }),
     ).toBeNull()

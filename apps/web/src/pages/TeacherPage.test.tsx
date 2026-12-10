@@ -13,6 +13,17 @@ const env = vi.hoisted(() => ({
   classes: [] as object[],
   dash: { sessions: [], events: [], loading: false, error: null, live: false } as ClassDashboard,
 }))
+// The welcome flag (on by default since P8-331) changes where sign-in goes; tests pick it.
+const flagState = vi.hoisted(() => ({ welcome: false }))
+vi.mock('@/lib/flags', async (orig) => {
+  const m = await orig<typeof import('@/lib/flags')>()
+  return {
+    ...m,
+    flags: new Proxy(m.flags, {
+      get: (t, k) => (k === 'welcome' ? flagState.welcome : t[k as keyof typeof t]),
+    }),
+  }
+})
 vi.mock('@/lib/backend', () => ({
   get isSupabaseConfigured() {
     return env.backend
@@ -83,6 +94,7 @@ describe('teacherView (P8-223)', () => {
 
 describe('Teacher page states (P8-224 to P8-227)', () => {
   beforeEach(async () => {
+    flagState.welcome = false
     env.backend = true
     env.classes = []
     env.dash = { sessions: [], events: [], loading: false, error: null, live: false }
@@ -113,6 +125,16 @@ describe('Teacher page states (P8-224 to P8-227)', () => {
     // The sign-in card comes before the phone section.
     const signIn = screen.getByText('Teacher sign-in')
     expect(signIn.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('B with the welcome page on: one sign-in link to it, back to the Teacher page', async () => {
+    flagState.welcome = true
+    show()
+    expect(await screen.findByRole('link', { name: /sign in/i })).toHaveAttribute(
+      'href',
+      '/welcome?role=teacher&next=/teacher',
+    )
+    expect(screen.queryByText('Teacher sign-in')).toBeNull()
   })
 
   it('B: opens when this phone has sessions; demo-path runs never show', async () => {
@@ -167,6 +189,7 @@ describe('Teacher page states (P8-224 to P8-227)', () => {
 
 describe('Teacher page state E (P8-225)', () => {
   beforeEach(async () => {
+    flagState.welcome = false
     env.backend = true
     env.classes = [{ id: 'c1', name: '7-Rizal', gradeLevel: 7, joinCode: 'ABC123', joinOpen: true }]
     useAuth.setState({ role: 'teacher', email: 't@school.test' })

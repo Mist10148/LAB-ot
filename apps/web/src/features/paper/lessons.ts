@@ -15,7 +15,7 @@ export const PAPER_SHEET_PARAM = 'lab-setup'
 /**
  * Whether Paper Mode is offered for a lesson (P5-14). Paper Mode is an optional pathway
  * inside Virtual mode, not a separate materials mode, so it needs all of:
- * - the Paper Mode feature flag (`VITE_FEATURE_PAPER_MODE`, off by default);
+ * - the Paper Mode feature flag (`VITE_FEATURE_PAPER_MODE`, on by default since P8-331);
  * - explicit Paper Mode support for the lesson (`PAPER_LESSON_IDS`);
  * - a Virtual mode in the lesson;
  * - the teacher's assignment, if any, allowing Virtual.
