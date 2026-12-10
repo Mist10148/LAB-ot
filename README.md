@@ -11,9 +11,23 @@ It starts from what students have: improvised household materials first, documen
 
 ![Status](https://img.shields.io/badge/status-in%20development-orange) ![License](https://img.shields.io/badge/license-MIT-blue) ![Platform](https://img.shields.io/badge/platform-PWA%20%7C%20Android-green)
 
-**For judges:** 📋 [Every feature and its status](docs/FEATURES.md) · 👥 [Who it's for](#who-its-for) · 🧪 [Try it without materials](#try-it-without-materials) · 📈 [Project status](#project-status)
+**For judges:** 🧭 [Project overview](#project-overview) · ▶️ [How to run](#how-to-run) · 📋 [Every feature and its status](docs/FEATURES.md) · 👥 [Who it's for](#who-its-for) · 🧪 [Try it without materials](#try-it-without-materials) · 📈 [Project status](#project-status)
 
 ---
+
+## Project overview
+
+| | |
+|---|---|
+| **What it is** | A mobile-first web app (PWA) that guides student groups through real, safe science experiments with one phone |
+| **Who it's for** | Grade 5–10 science classes in Philippine public schools without a science lab, and their teachers ([more](#who-its-for)) |
+| **The problem** | About 80% of public schools lack science labs, so experiments are skipped or replaced by worksheets ([more](#the-problem)) |
+| **How it works** | The phone camera recognises the materials on the table; the Experiment Finder suggests safe experiments they allow; rule checks verify each step; an AI Lab Guide gives hints in Filipino or English; teachers see how every group worked |
+| **Three modes** | **Improvised** (household materials, the main mode) · **Full Kit** (school lab equipment) · **Virtual** (the whole experiment on a 3D bench or in AR) |
+| **Also inside** | Eight guided lessons, 27 safe experiments, a dangerous-combination check, Sandbox free play, Challenge Mode with the Lab Book, a teacher dashboard and a lesson builder ([every feature](docs/FEATURES.md)) |
+| **Runs on** | Chrome or Edge on Android phones, tablets and laptops; works offline after the first visit; no backend or API keys needed to try it |
+| **Built with** | React, TypeScript, Vite, three.js and WebXR, YOLO11n on ONNX Runtime Web, Supabase, Gemini or Claude ([tech stack](#tech-stack)) |
+| **Status** | Every feature is built and on in the demo build; the hosted deploy, the Android APK and real-phone checks are still open ([status](#project-status)) |
 
 ## The problem
 
