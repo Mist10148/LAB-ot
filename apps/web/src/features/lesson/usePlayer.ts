@@ -743,6 +743,25 @@ export function usePlayer(sessionId: string) {
     update((p) => ({ ...p, stepIndex: Math.max(0, p.stepIndex - 1) }))
   }, [update])
 
+  /**
+   * Jump back to the first step of an earlier stage (the camera stage's stepper). Only
+   * backwards: a later stage never opens this way, so no Check or safety step is skipped.
+   * Completed steps and check records stay as they are, like Back.
+   */
+  const goToStage = useCallback(
+    (stage: string) => {
+      const target = stageJump(
+        steps as Array<{ stage?: string }>,
+        stage,
+        progressRef.current.stepIndex,
+      )
+      if (target === null) return
+      setLastResult(null)
+      update((p) => ({ ...p, stepIndex: target }))
+    },
+    [steps, update],
+  )
+
   return {
     loaded,
     session,
@@ -785,6 +804,20 @@ export function usePlayer(sessionId: string) {
       reportAiReply,
       next,
       back,
+      goToStage,
     },
   }
+}
+
+/**
+ * Where the camera stage's stepper may jump: the first step of `stage`, only when that is
+ * before `current`. null for the current stage, a later one, or one the lesson lacks.
+ */
+export function stageJump(
+  steps: ReadonlyArray<{ stage?: string }>,
+  stage: string,
+  current: number,
+): number | null {
+  const target = steps.findIndex((s) => s.stage === stage)
+  return target >= 0 && target < current ? target : null
 }
