@@ -19,18 +19,26 @@ import type { RGB } from '@/features/bench/liquids'
 
 export const ORDER = { back: 1, liquid: 2, front: 3, label: 10 } as const
 
-/** Faint tint of each surface when it is see-through. */
+/**
+ * Tint of each surface when it is see-through: cool grey-blue rather than near white, so
+ * glass still reads against the light tray and backdrop.
+ */
 const TINT: Record<Surface, string> = {
-  pet: '#f4f9fc',
-  glass: '#eef7f6',
-  pp: '#f7f7f4',
+  pet: '#dfeaf2',
+  glass: '#d6ebe8',
+  pp: '#e8e8e2',
   steel: '#c9d1d8',
   latex: '#e94b3c',
 }
 
+/** The ink the fresnel rim and the lip ring darken toward: an outline in light and dark. */
+export const RIM_INK = 'rgb(40,52,70)'
+const INK = 'vec3(0.157, 0.204, 0.275)'
+
 /**
  * Adds a cheap fresnel rim to a standard material: edges facing away from the viewer get
- * brighter and more opaque, which reads as glass without a transmission pass (Low).
+ * darker (toward the ink) and more opaque, with a little white on top, which reads as
+ * glass without a transmission pass and stays visible on a light tray.
  */
 function withFresnel<M extends MeshStandardMaterial>(m: M, strength: number): M {
   m.onBeforeCompile = (shader) => {
@@ -38,11 +46,12 @@ function withFresnel<M extends MeshStandardMaterial>(m: M, strength: number): M 
       '#include <dithering_fragment>',
       `#include <dithering_fragment>
       float rim = pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 2.0);
-      gl_FragColor.rgb += vec3(${strength.toFixed(2)}) * rim;
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, ${INK}, rim * 0.35);
+      gl_FragColor.rgb += vec3(${(strength * 0.4).toFixed(2)}) * rim;
       gl_FragColor.a = clamp(gl_FragColor.a + rim * ${(strength * 0.9).toFixed(2)}, 0.0, 1.0);`,
     )
   }
-  m.customProgramCacheKey = () => `fresnel-${strength}`
+  m.customProgramCacheKey = () => `fresnel-ink-${strength}`
   return m
 }
 
@@ -125,9 +134,9 @@ export function useGlassMaterials(
           side === FrontSide ? 0.32 : 0.12,
         )
       return {
-        body: glossy(BackSide, 0.16),
-        back: glossy(BackSide, 0.16),
-        front: glossy(FrontSide, 0.2),
+        body: glossy(BackSide, 0.28),
+        back: glossy(BackSide, 0.28),
+        front: glossy(FrontSide, 0.34),
       }
     }
     const make = (side: typeof FrontSide | typeof BackSide, opacity: number) =>
@@ -143,7 +152,7 @@ export function useGlassMaterials(
         }),
         side === FrontSide ? 0.26 : 0.1,
       )
-    return { body: make(BackSide, 0.18), back: make(BackSide, 0.18), front: make(FrontSide, 0.22) }
+    return { body: make(BackSide, 0.28), back: make(BackSide, 0.28), front: make(FrontSide, 0.34) }
   }, [surface, realistic, clear])
   // R3F frees only what it creates: materials passed as props stay on the GPU unless
   // freed here (B-140: a new step's sources or the camera overlay leaked a set each time).
