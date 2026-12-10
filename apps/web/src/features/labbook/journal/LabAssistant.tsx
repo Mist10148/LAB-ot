@@ -8,7 +8,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import { Bot, NotebookPen, Send, X } from 'lucide-react'
+import { NotebookPen, Send, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Sheet } from '@/components/ui/sheet'
 import { askLabBook, TutorUnavailableError, type TutorFailure } from '@/features/ai/client'
@@ -19,6 +19,7 @@ import { filterReply } from '@/features/ai/safety'
 import { useSettings } from '@/lib/settings'
 import type { JournalPage } from './journal'
 import { GENERAL_NOTES, useLabNotes } from './notes'
+import { Baso } from '@/components/mascot/Baso'
 
 interface Turn {
   role: 'user' | 'assistant'
@@ -221,7 +222,7 @@ export function LabAssistant({
               {m.role === 'assistant' ? (
                 <>
                   <div className="flex gap-2">
-                    <Bot className="mt-0.5 size-4 shrink-0 text-brand-700" aria-hidden />
+                    <Baso pose="hello" className="w-6" />
                     {m.text ? (
                       <RichReply text={m.text} />
                     ) : (
@@ -302,10 +303,10 @@ export function LabAssistant({
     return (
       <aside
         aria-labelledby={titleId}
-        className="sticky top-4 flex max-h-[calc(100dvh-8rem)] w-[23.5rem] shrink-0 flex-col self-start overflow-hidden rounded-[22px] border-[3px] border-edge bg-surface shadow-drop"
+        className="sticky top-4 flex max-h-[calc(100dvh-8rem)] w-[23.5rem] shrink-0 flex-col self-start overflow-hidden rounded-[22px] border-[1.5px] border-ink/15 bg-surface shadow-drop"
       >
-        <div className="flex items-center gap-2.5 border-b-[2.5px] border-edge bg-tint-lilac px-4 py-2.5">
-          <Bot className="size-6 shrink-0" aria-hidden />
+        <div className="flex items-center gap-2.5 border-b border-line bg-tint-peach px-4 py-2.5">
+          <Baso pose="hello" className="w-8" />
           <h2 id={titleId} className="flex-1 font-display text-lg leading-tight font-extrabold">
             {t('labAssistant.title')}
           </h2>
@@ -313,7 +314,7 @@ export function LabAssistant({
             type="button"
             onClick={onClose}
             aria-label={t('common.close')}
-            className="grid size-12 shrink-0 place-items-center rounded-full border-[2.5px] border-edge bg-surface text-ink"
+            className="grid size-12 shrink-0 place-items-center rounded-full border-[1.5px] border-ink/15 bg-surface text-ink"
           >
             <X className="size-5" aria-hidden />
           </button>

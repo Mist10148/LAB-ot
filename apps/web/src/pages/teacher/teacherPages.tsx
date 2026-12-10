@@ -8,7 +8,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import {
-  Bot,
+  MessagesSquare,
   CheckCircle2,
   ClipboardList,
   Database,
@@ -51,7 +51,7 @@ const USES: { key: string; icon: LucideIcon }[] = [
   { key: 'watch', icon: ShieldAlert },
   { key: 'print', icon: Printer },
   { key: 'build', icon: Hammer },
-  { key: 'ai', icon: Bot },
+  { key: 'ai', icon: MessagesSquare },
 ]
 
 /** Signed out (P8-319): what the area is for, sign in, the demo, this phone's sessions. */

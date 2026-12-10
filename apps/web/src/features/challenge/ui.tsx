@@ -7,7 +7,7 @@ import {
   MessageCircle,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
+  Star,
   Wrench,
   type LucideIcon,
 } from 'lucide-react'
@@ -142,7 +142,7 @@ export function ClassGoal({
               transform="rotate(-90 32 32)"
             />
           </svg>
-          <Sparkles
+          <Star
             className={cn('size-7', pct > 0 ? 'text-sun-500' : 'text-ink-soft')}
             aria-hidden
           />

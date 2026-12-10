@@ -10,6 +10,8 @@ import { dealKit, logKit } from '@/features/challenge/kit'
 import { POINTS } from '@/features/challenge/progress'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
+import { Baso } from '@/components/mascot/Baso'
+import { MaterialIcon } from '@/components/MaterialIcon'
 
 /**
  * Limited Kit Challenge (ASSESSMENT §7.8): this week's kit, the same on every phone.
@@ -70,9 +72,7 @@ export function KitChallengePage() {
             key={it.id}
             className="flex items-center gap-2 rounded-xl bg-surface-2 px-3 py-2 text-sm font-semibold"
           >
-            <span aria-hidden className="text-xl">
-              {it.icon}
-            </span>
+            <MaterialIcon id={it.id} fallback={it.icon} hazard={it.hazard} className="size-7" />
             {tr(it.name, locale)}
           </li>
         ))}
@@ -84,9 +84,7 @@ export function KitChallengePage() {
     return (
       <div className="mx-auto max-w-xl space-y-5">
         <Card className="space-y-3 text-center">
-          <p className="text-5xl" aria-hidden>
-            {score === deal.questions.length ? '🌞' : '🌤️'}
-          </p>
+          <Baso pose={score === deal.questions.length ? 'cheer' : 'hello'} className="mx-auto w-24" />
           <h1 className="text-2xl font-extrabold">
             {t('games.result', { score, total: deal.questions.length })}
           </h1>
@@ -152,9 +150,7 @@ export function KitChallengePage() {
                   chosen !== null && !isAnswer && !isWrongPick && 'border-line opacity-60',
                 )}
               >
-                <span aria-hidden className="text-2xl">
-                  {o.icon}
-                </span>
+                <MaterialIcon id={o.id} fallback={o.icon} hazard={o.hazard} className="size-8" />
                 <span className="flex-1">{tr(o.name, locale)}</span>
                 {isAnswer && <Check className="size-5 text-ok" aria-hidden />}
                 {isWrongPick && <X className="size-5 text-amber-600" aria-hidden />}

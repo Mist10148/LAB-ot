@@ -1,4 +1,4 @@
-import { Sparkles } from 'lucide-react'
+import { Lightbulb } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -71,7 +71,7 @@ export function SecondOpinion(p: Props) {
       {typeof state === 'object' ? (
         <div className="space-y-1" role="status">
           <p className="font-semibold text-ink">
-            <Sparkles className="mr-1 inline size-4 text-accent-ink" aria-hidden />
+            <Lightbulb className="mr-1 inline size-4 text-accent-ink" aria-hidden />
             {t(`secondOpinion.${state.verdict}`, { region: p.regionLabel })}
           </p>
           {state.note && <p className="text-ink-muted">{state.note}</p>}
@@ -81,7 +81,7 @@ export function SecondOpinion(p: Props) {
         <div className="flex flex-wrap items-center gap-2">
           <p className="min-w-0 flex-1 text-ink-muted">{t('secondOpinion.prompt')}</p>
           <Button size="sm" variant="outline" onClick={ask} disabled={state === 'busy'}>
-            <Sparkles className="size-4" aria-hidden />
+            <Lightbulb className="size-4" aria-hidden />
             {state === 'busy' ? t('secondOpinion.asking') : t('secondOpinion.ask')}
           </Button>
           {state === 'error' && (

@@ -44,3 +44,10 @@ describe('RichReply', () => {
     expect(container.textContent).toContain('<img src=x onerror=alert(1)>')
   })
 })
+
+describe('RichReply without emoji', () => {
+  it('drops emoji a model adds, keeping the words (no-emoji interface rule)', () => {
+    const { container } = render(<RichReply text={'Great job! 🎉 The **acid** 🧪 turns it pink ✅'} />)
+    expect(container.textContent).toBe('Great job! The acid turns it pink')
+  })
+})

@@ -92,18 +92,22 @@ function renderInlines(inlines: Inline[]): ReactNode {
   )
 }
 
-/** Render a reply as paragraphs and bullet lists. */
+/** Emoji (and the joiners/variation marks around them) plus the extra space they leave. */
+const EMOJI = /[ \t]*(?:\p{Extended_Pictographic}(?:\u200d|\ufe0f)*)+/gu
+
+/** Render a reply as paragraphs and bullet lists. The interface shows no emoji, so a model's
+ *  are dropped here; read-aloud and reports keep the original text. */
 export function RichReply({ text }: { text: string }) {
   return (
     <div className="space-y-1.5 break-words leading-relaxed">
-      {parseReply(text).map((b, i) =>
+      {parseReply(text.replace(EMOJI, '')).map((b, i) =>
         b.kind === 'p' ? (
           <p key={i}>{renderInlines(b.inlines)}</p>
         ) : (
           <ul key={i} className="space-y-1 pl-1">
             {b.items.map((item, j) => (
               <li key={j} className="flex gap-2">
-                <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-sun-500" />
+                <span aria-hidden className="mt-2.5 h-0.5 w-2.5 shrink-0 rounded-full bg-peach-ink/70" />
                 <span>{renderInlines(item)}</span>
               </li>
             ))}

@@ -24,6 +24,8 @@ import { neverMixCards } from '@/features/challenge/neverMix'
 import { POINTS } from '@/features/challenge/progress'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
+import { Baso } from '@/components/mascot/Baso'
+import { MaterialIcon } from '@/components/MaterialIcon'
 
 const GAME_ICON: Record<GameId, typeof ShieldCheck> = {
   'safe-or-not': ShieldCheck,
@@ -195,9 +197,10 @@ function Game({ game }: { game: GameId }) {
     return (
       <div className="mx-auto max-w-xl space-y-5">
         <Card className="space-y-3 text-center">
-          <p className="text-5xl" aria-hidden>
-            {score === rounds.length ? '🌞' : score >= rounds.length / 2 ? '🌤️' : '🌱'}
-          </p>
+          <Baso
+            pose={score === rounds.length ? 'cheer' : score >= rounds.length / 2 ? 'hello' : 'notyet'}
+            className="mx-auto w-24"
+          />
           <h1 className="text-2xl font-extrabold">
             {t('games.result', { score, total: rounds.length })}
           </h1>
@@ -241,7 +244,7 @@ function Game({ game }: { game: GameId }) {
             aria-hidden
             className="grid size-16 shrink-0 place-items-center rounded-2xl bg-surface-2 text-4xl"
           >
-            {round.icon}
+            <MaterialIcon fallback={round.icon} className="size-11" />
           </span>
           <p className="text-lg font-bold leading-snug">{round.prompt}</p>
         </div>

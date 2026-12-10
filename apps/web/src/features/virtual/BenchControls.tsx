@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils'
 import { colorSummary, cupName, type BenchPour, type BenchProps } from './bench-shared'
 import { onRadioKey } from '@/lib/radioKeys'
 import { dispatchIntent } from '@/features/bench/input/intents'
+import { MaterialIcon } from '@/components/MaterialIcon'
 
 export function BenchControls({
   vessels,
@@ -80,7 +81,7 @@ export function BenchControls({
                     ),
               )}
             >
-              {s.icon} {s.label}
+              <MaterialIcon id={s.id} fallback={s.icon} /> {s.label}
             </button>
           ))}
         </div>

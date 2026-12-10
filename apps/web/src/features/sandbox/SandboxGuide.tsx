@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Bot, Lightbulb, ListChecks, X } from 'lucide-react'
+import { Lightbulb, ListChecks, MessageCircleQuestion, X } from 'lucide-react'
+import { Baso } from '@/components/mascot/Baso'
 import { Button, ButtonLink } from '@/components/ui/button'
 
 /**
@@ -34,11 +35,11 @@ export function SandboxGuide({
   return (
     <aside
       aria-labelledby="sandbox-guide-h"
-      className="space-y-3 rounded-2xl border-[2.5px] border-edge bg-tint-lilac p-4 text-ink"
+      className="space-y-3 rounded-2xl border-[1.5px] border-ink/15 bg-tint-lilac p-4 text-ink"
     >
       <div className="flex items-start justify-between gap-2">
         <p id="sandbox-guide-h" className="flex items-center gap-2 font-bold">
-          <Bot className="size-5 shrink-0" aria-hidden />
+          <Baso pose="thinking" className="w-9" />
           {t('sandbox.guideGuess', { title })}
         </p>
         <button
@@ -65,7 +66,7 @@ export function SandboxGuide({
           </ButtonLink>
         )}
         <Button size="sm" variant="outline" onClick={onAsk}>
-          <Bot className="size-4" aria-hidden /> {t('sandbox.guideAsk')}
+          <MessageCircleQuestion className="size-4" aria-hidden /> {t('sandbox.guideAsk')}
         </Button>
       </div>
       <p aria-live="polite" className="text-sm">

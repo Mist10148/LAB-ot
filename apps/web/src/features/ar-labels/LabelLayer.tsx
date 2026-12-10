@@ -137,7 +137,7 @@ export function LabelLayer({
               </p>
               {c.about && <p className="text-xs leading-snug text-white/90">{c.about}</p>}
               {c.todo && (
-                <p className="text-xs font-semibold leading-snug text-sun-200">▶ {c.todo}</p>
+                <p className="text-xs font-semibold leading-snug text-sun-200">› {c.todo}</p>
               )}
             </li>
           )

@@ -12,7 +12,7 @@ import type { ComponentType } from 'react'
 import { lazyRetry } from '@/app/lazyRetry'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, ArrowRight, Bot, ChevronLeft, Maximize, ScanEye } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronLeft, Maximize, ScanEye } from 'lucide-react'
 import { CameraStage, StageBox, StageSheet } from '@/components/camera/CameraStage'
 import {
   StageLessonProvider,
@@ -97,6 +97,7 @@ import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 import { recordCorrection } from '@/features/detection/corrections'
 import { useShallow } from 'zustand/react/shallow'
+import { Baso } from '@/components/mascot/Baso'
 
 // three.js + WebXR (~1 MB) load only when a step shows the virtual bench (P8-07).
 // Through lazyRetry: after a deploy the old chunk is gone and a plain lazy() crashes (B-96).
@@ -1148,7 +1149,7 @@ export function PlayerPage() {
               onClick={() => setAiOpen(true)}
               aria-label={t('player.askTeacher')}
             >
-              <Bot className="size-5" aria-hidden />{' '}
+              <Baso pose="hello" className="w-6" />{' '}
               <span className="hidden sm:inline">{t('player.askTeacher')}</span>
             </Button>
             {needsCheck &&

@@ -125,7 +125,7 @@ export function MaterialsEditor({
           <option value="">{t('builder.addPick')}</option>
           {library.map((m) => (
             <option key={m.id} value={m.id}>
-              {m.icon} {tr(m.name, lang)}
+              {tr(m.name, lang)}
             </option>
           ))}
         </select>

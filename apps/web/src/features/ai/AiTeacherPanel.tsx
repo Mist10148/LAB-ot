@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  Bot,
   Flag,
   Lightbulb,
+  ListChecks,
   MessageCircleQuestion,
   Mic,
   RotateCcw,
@@ -12,6 +12,7 @@ import {
   WifiOff,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
+import { Baso } from '@/components/mascot/Baso'
 import { Button } from '@/components/ui/button'
 import { Sheet } from '@/components/ui/sheet'
 import type { Locale, Step } from '@/content/types'
@@ -50,7 +51,7 @@ export const TUTOR_FIRST_BYTE_MS = 45_000
 export const TUTOR_TIMEOUT_MS = TUTOR_IDLE_MS
 
 const RUNG_KEY: Record<Rung, string> = { 0: 'ai.rung0', 1: 'ai.rung1', 2: 'ai.rung2' }
-const RUNG_ICON = { 0: MessageCircleQuestion, 1: Lightbulb, 2: Bot } as const
+const RUNG_ICON = { 0: MessageCircleQuestion, 1: Lightbulb, 2: ListChecks } as const
 
 /** Pick the next prepared hint from the step (offline fallback, FR-55). */
 export function nextOfflineHint(
@@ -300,9 +301,11 @@ export function AiTeacherPanel({
 
   return (
     <Sheet open={open} onClose={onClose} title={t('ai.title')} className="md:max-w-2xl">
-      <p className="mb-3 flex items-center gap-1.5 text-xs text-ink-soft">
-        <Bot className="size-3.5 shrink-0" aria-hidden /> {t('ai.disclaimer')}
-      </p>
+      {/* Baso, the Lab Guide, on a peach strip: the guide's colour wherever he speaks. */}
+      <div className="mb-3 flex items-end gap-3 rounded-[20px_20px_20px_6px] bg-tint-peach px-3 pt-2">
+        <Baso pose={busy ? 'thinking' : 'hello'} className="-mb-1 w-14 shrink-0" />
+        <p className="pb-2.5 text-xs text-ink-muted">{t('ai.disclaimer')}</p>
+      </div>
       {note && (
         <Badge tone="warn" className="mb-3">
           <WifiOff className="size-3.5" aria-hidden /> {note}
@@ -325,7 +328,7 @@ export function AiTeacherPanel({
                 <button
                   key={s.key}
                   onClick={() => void ask(t(s.key), { safety: s.safety })}
-                  className="min-h-11 rounded-full border-2 border-edge bg-tint-sky px-3 py-1.5 text-start text-sm font-semibold text-ink transition-colors hover:bg-surface-2"
+                  className="clay clay-press min-h-11 rounded-[14px_14px_14px_4px] bg-clay-peach/70 px-3 py-1.5 text-start text-sm font-semibold text-[#303342]"
                 >
                   {t(s.key)}
                 </button>
@@ -338,7 +341,7 @@ export function AiTeacherPanel({
           if (m.role === 'user')
             return (
               <div key={i} className="flex justify-end">
-                <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-brand-600 px-3.5 py-2 text-base text-white">
+                <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-[16px_16px_4px_16px] bg-tint-sky px-3.5 py-2 text-base text-ink">
                   {m.text}
                 </p>
               </div>
@@ -348,13 +351,14 @@ export function AiTeacherPanel({
             <div key={i} className="flex justify-start">
               <div
                 className={cn(
-                  'max-w-[92%] rounded-2xl rounded-bl-md border px-3.5 py-2.5 text-base shadow-soft',
+                  // The guide's answers are notebook notes (a peach margin rule), not chat bubbles.
+                  'max-w-[94%] border-l-[3px] py-1 pr-1 pl-3.5 text-base',
                   m.offline
-                    ? 'border-sun-200 bg-sun-50 dark:border-sun-800 dark:bg-sun-950/40'
-                    : 'border-line bg-surface-2',
+                    ? 'rounded-r-[12px] border-sun-500 bg-sun-50 py-2 dark:bg-sun-950/40'
+                    : 'border-clay-peach',
                 )}
               >
-                <p className="mb-1 flex flex-wrap items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-accent-ink">
+                <p className="mb-1 flex flex-wrap items-center gap-1.5 num text-[11px] font-semibold uppercase tracking-[0.08em] text-peach-ink dark:text-clay-peach">
                   <Icon className="size-3.5" aria-hidden />
                   {m.offline ? t('ai.savedHint') : t('ai.label')}
                   {!m.offline && m.rung !== undefined && (
@@ -370,7 +374,7 @@ export function AiTeacherPanel({
                     {[0, 1, 2].map((d) => (
                       <span
                         key={d}
-                        className="size-2 animate-bounce rounded-full bg-ink-soft motion-reduce:animate-none"
+                        className="size-2 animate-pulse rounded-full bg-peach-ink motion-reduce:animate-none"
                         style={{ animationDelay: `${d * 150}ms` }}
                       />
                     ))}

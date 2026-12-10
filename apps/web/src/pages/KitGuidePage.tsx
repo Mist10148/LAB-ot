@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/card'
 import { PageHeader } from '@/components/ui/page'
 import { getLesson, materialById, tr } from '@/content'
 import { useSettings } from '@/lib/settings'
+import { MaterialIcon } from '@/components/MaterialIcon'
 
 const peso = (n: number) => `₱${n.toLocaleString()}`
 
@@ -98,7 +99,7 @@ export function KitGuidePage() {
           <ul className="space-y-2 text-sm">
             {notes.map(([id, n]) => (
               <li key={id} className="flex gap-2">
-                <span aria-hidden>{n.icon ?? '⚠️'}</span>
+                <MaterialIcon hazard />
                 <span>
                   {tr(n.text, locale)}
                   {n.teacherOnly && (
@@ -132,9 +133,7 @@ export function KitGuidePage() {
                 key={m.id}
                 className="flex gap-3 rounded-2xl border border-line p-3 print:break-inside-avoid"
               >
-                <span className="text-2xl" aria-hidden>
-                  {main?.icon ?? '•'}
-                </span>
+                <MaterialIcon id={main?.id} fallback={main?.icon} className="size-8" />
                 <div className="min-w-0 flex-1 space-y-1">
                   <p className="font-semibold">
                     {tr(m.name, locale)}

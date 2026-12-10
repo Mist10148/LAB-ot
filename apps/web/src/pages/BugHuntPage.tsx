@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Bug, Check, ClipboardList, Lightbulb, Sparkles } from 'lucide-react'
+import { Bug, Check, ClipboardList, Lightbulb, Star } from 'lucide-react'
 import { NotFoundCard } from '@/components/NotFoundCard'
 import { Badge } from '@/components/ui/badge'
 import { Button, ButtonLink } from '@/components/ui/button'
@@ -17,6 +17,7 @@ import { SunBurst } from '@/features/challenge/SunBurst'
 import { recordEvent } from '@/lib/db'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
+import { MaterialIcon } from '@/components/MaterialIcon'
 
 /**
  * Bug-hunt events stay on this device: they belong to no lesson session, so they
@@ -96,11 +97,11 @@ function BugHunt({ lessonId, challengeId }: { lessonId: string; challengeId: str
   if (solved)
     return (
       <div className="mx-auto max-w-xl space-y-6">
-        <section className="relative overflow-hidden rounded-[22px] border-[2.5px] border-edge bg-tint-mint text-center text-ink shadow-drop px-6 py-12">
+        <section className="relative overflow-hidden rounded-[22px] border-[1.5px] border-ink/15 bg-tint-mint text-center text-ink shadow-drop px-6 py-12">
           <SunBurst />
           <div className="relative space-y-3">
-            <span className="mx-auto grid size-20 animate-pop place-items-center rounded-[22px] border-[3px] border-edge bg-sun-300 text-[#1b1b2f] shadow-drop">
-              <Sparkles className="size-10" aria-hidden />
+            <span className="mx-auto grid size-20 animate-pop place-items-center rounded-[22px] clay bg-sun-300 text-[#1b1b2f] shadow-drop">
+              <Star className="size-10" aria-hidden />
             </span>
             <h1 className="font-display text-3xl font-extrabold tracking-tight">
               {t('challenge.solvedTitle')}
@@ -121,9 +122,7 @@ function BugHunt({ lessonId, challengeId }: { lessonId: string; challengeId: str
               const item = challenge.scene.find((x) => x.id === b.item)
               return (
                 <li key={b.id} className="flex gap-3">
-                  <span aria-hidden className="text-2xl leading-none">
-                    {item?.icon}
-                  </span>
+                  <MaterialIcon fallback={item?.icon} className="size-7" />
                   <span>
                     <span className="font-semibold">{tr(item?.label, locale)}: </span>
                     {tr(b.why, locale)}
@@ -188,9 +187,7 @@ function BugHunt({ lessonId, challengeId }: { lessonId: string; challengeId: str
                         <Check className="size-4" aria-hidden />
                       </span>
                     )}
-                    <span className="text-4xl" aria-hidden>
-                      {item.icon}
-                    </span>
+                    <MaterialIcon fallback={item.icon} className="size-11" />
                     <span className="text-sm font-bold">{tr(item.label, locale)}</span>
                     {item.detail && (
                       <span className="text-xs text-ink-muted">{tr(item.detail, locale)}</span>

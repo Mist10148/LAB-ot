@@ -7,6 +7,7 @@ import { tr } from '@/content'
 import type { Locale } from '@/content/types'
 import { cn } from '@/lib/utils'
 import { searchShelf, type ShelfEntry, type ShelfGroup } from './shelf'
+import { MaterialIcon } from '@/components/MaterialIcon'
 
 const GROUPS: ShelfGroup[] = ['containers', 'liquids', 'materials', 'household']
 
@@ -101,9 +102,12 @@ export function SandboxShelf({
                     key={e.key}
                     className="flex items-center gap-2 rounded-xl border border-line bg-surface px-2 py-1"
                   >
-                    <span className="text-xl" aria-hidden>
-                      {e.icon}
-                    </span>
+                    <MaterialIcon
+                      id={'materialId' in e ? e.materialId : undefined}
+                      fallback={e.icon}
+                      hazard={'hazardId' in e && !!e.hazardId}
+                      className="size-7"
+                    />
                     <span className="min-w-0 flex-1 text-sm">
                       <span className="font-semibold">{name}</span>{' '}
                       {blocked && <Badge tone="warn">{t('sandbox.needsAdult')}</Badge>}

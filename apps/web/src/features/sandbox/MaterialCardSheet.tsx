@@ -5,6 +5,7 @@ import { Sheet } from '@/components/ui/sheet'
 import { tr } from '@/content'
 import type { Locale } from '@/content/types'
 import type { MaterialCard } from './card'
+import { MaterialIcon } from '@/components/MaterialIcon'
 
 /** "What is this?": the material card in a sheet (P8-66). Every line comes from the data. */
 export function MaterialCardSheet({
@@ -25,9 +26,11 @@ export function MaterialCardSheet({
     <Sheet open onClose={onClose} title={t('sandbox.cardTitle', { name })}>
       <div className="space-y-4 text-sm">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-3xl" aria-hidden>
-            {card.icon}
-          </span>
+          <MaterialIcon
+            fallback={card.icon}
+            hazard={card.category === 'hazard'}
+            className="size-10"
+          />
           <Badge tone={card.category === 'hazard' ? 'danger' : 'neutral'}>
             {card.category === 'hazard'
               ? t('sandbox.cardHazard')

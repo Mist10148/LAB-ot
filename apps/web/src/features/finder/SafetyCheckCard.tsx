@@ -6,6 +6,7 @@ import { checkCombos, comboItemName } from '@/features/rules/hazards'
 import { useSettings } from '@/lib/settings'
 import { cn } from '@/lib/utils'
 import { useFinderStore } from './store'
+import { MaterialIcon } from '@/components/MaterialIcon'
 
 /**
  * Safety-First Improvisation in the Finder: the group marks cleaning products that are
@@ -42,7 +43,7 @@ export function SafetyCheckCard({ inventoryIds }: { inventoryIds: readonly strin
                   : 'border-line bg-surface hover:border-red-300',
               )}
             >
-              <span aria-hidden>{h.icon}</span> {tr(h.name, locale)}
+              <MaterialIcon hazard /> {tr(h.name, locale)}
             </button>
           )
         })}

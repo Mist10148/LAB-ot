@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Sparkles } from 'lucide-react'
+import { Lightbulb } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { materialById, tr } from '@/content'
 import { askPicks, TutorUnavailableError, type Pick } from '@/features/ai/client'
@@ -84,7 +84,7 @@ export function AskSinagPick({
   return (
     <div className="flex flex-wrap items-center gap-3">
       <Button variant="secondary" onClick={() => void ask()} disabled={busy || !online}>
-        <Sparkles className="size-4" aria-hidden />
+        <Lightbulb className="size-4" aria-hidden />
         {busy ? t('finder.picking') : t('finder.pick')}
       </Button>
       <p className="text-xs text-ink-soft" aria-live="polite">

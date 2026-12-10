@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import {
   BookOpen,
-  Bot,
+  MessageCircleQuestion,
   ChevronLeft,
   ChevronRight,
   FlaskConical,
@@ -21,7 +21,6 @@ import {
   ScanLine,
   Search,
   ShieldAlert,
-  Sparkles,
   Wrench,
   X,
 } from 'lucide-react'
@@ -202,7 +201,7 @@ export function LabJournal() {
               onClick={() => setSearching(true)}
             />
             <ToolButton
-              icon={Bot}
+              icon={MessageCircleQuestion}
               label={t('labAssistant.open')}
               short={t('journal.assistantShort')}
               pressed={docked ? assistant : undefined}
@@ -373,7 +372,7 @@ function ToolButton({
       aria-label={label}
       aria-pressed={pressed}
       className={cn(
-        'inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-full border-[2.5px] border-edge bg-surface px-3 font-extrabold outline-offset-2 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-focus sm:ps-3 sm:pe-4',
+        'inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-ink/15 bg-surface px-3 font-extrabold outline-offset-2 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-focus sm:ps-3 sm:pe-4',
         pressed && 'bg-tint-sky',
       )}
     >
@@ -422,7 +421,7 @@ function SearchSheet({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('labbook.search')}
-            className="min-h-13 w-full rounded-full border-[2.5px] border-edge bg-surface py-2 ps-11 pe-4 text-base"
+            className="min-h-13 w-full rounded-full border-[1.5px] border-ink/15 bg-surface py-2 ps-11 pe-4 text-base"
           />
         </label>
         {query.trim() && (
@@ -440,7 +439,7 @@ function SearchSheet({
                     type="button"
                     aria-label={t('journal.goTo', { title: p.title })}
                     onClick={() => onGo(entries.indexOf(p))}
-                    className="flex min-h-14 w-full items-center gap-3 rounded-2xl border-[2.5px] border-edge bg-surface px-3 py-1.5 text-start hover:bg-surface-2"
+                    className="flex min-h-14 w-full items-center gap-3 rounded-2xl border-[1.5px] border-ink/15 bg-surface px-3 py-1.5 text-start hover:bg-surface-2"
                   >
                     <PageIcon page={p} className="size-9" />
                     <span className="flex min-w-0 flex-1 flex-col">
@@ -467,7 +466,7 @@ function PageIcon({ page, className }: { page: JournalPage; className?: string }
   return page.icon.material ? (
     <MaterialIcon id={page.icon.material} className={cn('shrink-0', className)} />
   ) : (
-    <Sparkles className={cn('shrink-0 p-1 text-sun-600', className)} aria-hidden />
+    <MaterialIcon className={cn('shrink-0', className)} />
   )
 }
 
@@ -597,7 +596,7 @@ function Contents({
                 aria-label={t('journal.sectionGo', { name, n, total: list.length })}
                 onClick={() => onGo(first)}
                 style={secVars(s)}
-                className="flex min-h-15 w-full items-center gap-3 rounded-2xl border-2 border-edge bg-surface py-1.5 ps-1.5 pe-2.5 text-start hover:bg-surface-2"
+                className="flex min-h-15 w-full items-center gap-3 rounded-2xl border-[1.5px] border-ink/15 bg-surface py-1.5 ps-1.5 pe-2.5 text-start hover:bg-surface-2"
               >
                 <Ring n={n} total={list.length} section={s} />
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -626,7 +625,7 @@ function Contents({
         </div>
       )}
       {ready && foundAll === 0 && (
-        <div className="space-y-2 rounded-2xl border-[2.5px] border-dashed border-edge bg-surface p-3.5">
+        <div className="space-y-2 rounded-2xl border-[1.5px] border-dashed border-ink/25 bg-surface p-3.5">
           <p className="text-lg font-extrabold">{t('journal.emptyTitle')}</p>
           <p className="text-ink-soft">{t('journal.emptyBody')}</p>
           <ButtonLink to="/finder" variant="secondary">
@@ -647,7 +646,7 @@ function Contents({
                   type="button"
                   aria-label={t('journal.goTo', { title: p.title })}
                   onClick={() => onGo(entries.indexOf(p))}
-                  className="flex min-h-12 items-center gap-2 rounded-full border-2 border-edge bg-surface py-1 ps-1.5 pe-3 text-start text-sm font-extrabold hover:bg-surface-2"
+                  className="flex min-h-12 items-center gap-2 rounded-full border-[1.5px] border-ink/15 bg-surface py-1 ps-1.5 pe-3 text-start text-sm font-extrabold hover:bg-surface-2"
                 >
                   <PageIcon page={p} className="size-8" />
                   {p.title}
@@ -667,7 +666,7 @@ function Sketch({ page }: { page: JournalPage }) {
     <div
       style={secVars(page.section)}
       className={cn(
-        'grid size-22 shrink-0 -rotate-2 place-items-center rounded-2xl border-[2.5px] border-edge',
+        'grid size-22 shrink-0 -rotate-2 place-items-center rounded-2xl border-[1.5px] border-ink/15',
         page.found ? 'bg-[var(--sec-tint)]' : 'border-dashed bg-transparent',
       )}
     >
@@ -746,7 +745,7 @@ function Entry({ page, locale, n }: { page: JournalPage; locale: string; n: numb
       </div>
       {page.about && <p className="font-hand text-lg leading-normal">{page.about}</p>}
       {page.saw.length > 0 && (
-        <div className="rounded-2xl border-2 border-edge bg-surface p-3">
+        <div className="rounded-2xl border-[1.5px] border-ink/15 bg-surface p-3">
           <Block title={t('journal.saw')}>
             <ul className="list-disc ps-5">
               {page.saw.map((s) => (

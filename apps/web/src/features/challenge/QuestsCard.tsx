@@ -1,11 +1,37 @@
 import { useTranslation } from 'react-i18next'
-import { Check, Compass } from 'lucide-react'
+import {
+  Check,
+  Compass,
+  Dices,
+  Eye,
+  FlaskConical,
+  Hand,
+  MessageCircle,
+  ScanSearch,
+  ShieldCheck,
+  Sparkle,
+  Wrench,
+  type LucideIcon,
+} from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { cn } from '@/lib/utils'
 import { MAX_ACCEPTED, QUEST_BONUS } from './quests'
 import { groupKey, toggleQuest } from './questStore'
 import { useChallenge, useCurrentGroup } from './useChallenge'
+
+/** One drawn mark per quest (the emoji in quests.ts stays as data only). */
+const QUEST_ICON: Record<string, LucideIcon> = {
+  predict: Sparkle,
+  'self-fix': Wrench,
+  safety: ShieldCheck,
+  observe: Eye,
+  explain: MessageCircle,
+  'bug-hunt': ScanSearch,
+  'new-lesson': FlaskConical,
+  'mini-game': Dices,
+  'own-hands': Hand,
+}
 
 /**
  * This week's quests. The group chooses up to two (autonomy); each tracks a science
@@ -47,9 +73,14 @@ export function QuestsCard({ compact = false }: { compact?: boolean }) {
               )}
             >
               <div className="flex items-start gap-3">
-                <span aria-hidden className="text-2xl leading-none">
-                  {q.icon}
-                </span>
+                {(() => {
+                  const Icon = QUEST_ICON[q.id] ?? Sparkle
+                  return (
+                    <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-tint-sky text-blue-ink dark:text-brand-100">
+                      <Icon className="size-5" strokeWidth={2.2} aria-hidden />
+                    </span>
+                  )
+                })()}
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold leading-snug">
                     {t(`quests.${q.id}`, { n: q.target })}

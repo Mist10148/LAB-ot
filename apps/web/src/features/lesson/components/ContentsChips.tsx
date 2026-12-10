@@ -3,6 +3,7 @@ import { materialById, tr } from '@/content'
 import type { Lesson, Locale } from '@/content/types'
 import { labelName } from '@/features/detection/labelName'
 import { contentsOptions } from '../scanRoute'
+import { MaterialIcon } from '@/components/MaterialIcon'
 
 /**
  * "What's in it?" (P8-209). The camera confirmed a cup, bowl or bottle, but it can't
@@ -48,7 +49,7 @@ export function ContentsChips({
                   className="min-h-11 rounded-xl border border-line bg-surface px-3 font-semibold"
                   onClick={() => onPick(lm.id, container)}
                 >
-                  {icon && <span aria-hidden>{icon} </span>}
+                  <MaterialIcon id={lm.materialIds[0]} fallback={icon} />{' '}
                   {tr(lm.name, locale)}
                 </button>
               )
