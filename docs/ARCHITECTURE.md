@@ -557,7 +557,7 @@ sinag-lab/
 | 768 px and up (tablet, touch) | The same header and bottom card, with names under the icons | Two columns where it helps (lesson start, player) |
 | ≥ 1280 px and a mouse (laptop) | One floating top bar: wordmark and EN/FIL, then every page around the raised Scan, then Settings as a gear. The online badge appears under the bar only when offline | `max-w-[1376px]`; player shows camera/bench and the step side by side |
 
-Safe-area insets are respected, the theme follows the system or the Settings choice, and motion follows the device's reduce-motion setting.
+Safe-area insets are respected, the theme is Light unless the Settings choice says Dark or System, and motion follows the device's reduce-motion setting.
 
 ---
 
