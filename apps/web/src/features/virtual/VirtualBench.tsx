@@ -666,6 +666,7 @@ export function VirtualBench({
       <group name="bench-tray-anchor">
         <group
           ref={trayRef}
+          name="liquid-gravity-frame"
           position={
             sharedLab
               ? [sharedLab.placement.x * MM, 0, sharedLab.placement.z * MM]

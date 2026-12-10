@@ -35,6 +35,7 @@ import { surfaceHeight, surfaceRing } from '@/features/bench/restPose'
 import { makeLiquidMaterial, ORDER, useGlassMaterials } from './materials3d'
 import { easeLevel, transferProgress } from './pourTiming'
 import type { PourVia } from '@/features/bench/interaction'
+import { benchDirectionToWorld, findGravityFrame } from './gravityFrame'
 
 export interface ItemLook {
   segments: number
@@ -303,6 +304,10 @@ export function Liquid3D({
     // Which way is up in the item's own frame: leaning, the surface stays level (B-173).
     mesh.updateWorldMatrix(true, false)
     mesh.getWorldPosition(positionTmp)
+    // The camera overlay rotates the whole bench to match the printed mat. Gravity
+    // follows that bench, rather than the fixed axes of the camera's scene.
+    const gravityFrame = findGravityFrame(mesh)
+    if (gravityFrame) gravityFrame.worldToLocal(positionTmp)
     const dt = Math.max(1 / 120, Math.min(delta, 0.05))
     if (Math.abs(s.ml - s.headMl) > 0.05) {
       s.headMl = s.ml
@@ -312,6 +317,7 @@ export function Liquid3D({
     if (look.still) s.slosh.reset()
     else if (s.slosh.step(positionTmp.x, positionTmp.z, dt, s.headroom * 0.8)) st.invalidate()
     normalTmp.set(-s.slosh.x, 1, -s.slosh.z).normalize()
+    benchDirectionToWorld(normalTmp, gravityFrame, gravityQTmp)
     mesh.getWorldQuaternion(qTmp)
     const up = upTmp.copy(normalTmp).applyQuaternion(qTmp.invert())
     const lean = up.y < LEVEL_COS && volumeMl > 0 && !!brim
@@ -406,6 +412,7 @@ export function Liquid3D({
 }
 
 const qTmp = new Quaternion()
+const gravityQTmp = new Quaternion()
 const upTmp = new Vector3()
 const pTmp = new Vector3()
 const positionTmp = new Vector3()
