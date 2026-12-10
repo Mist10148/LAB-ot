@@ -28,7 +28,13 @@ export function CameraStatusCard({
     status === 'denied'
       ? t('player.cameraDenied')
       : status === 'unsupported'
-        ? t('player.cameraUnsupported')
+        ? // A plain http:// link (a laptop's LAN address): the browser hides the camera, so
+          // say what fixes it instead of blaming the browser.
+          t(
+            typeof window !== 'undefined' && window.isSecureContext === false
+              ? 'player.cameraInsecure'
+              : 'player.cameraUnsupported',
+          )
         : status === 'error'
           ? t('player.cameraError')
           : status === 'starting'

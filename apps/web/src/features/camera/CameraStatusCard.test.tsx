@@ -39,4 +39,16 @@ describe('CameraStatusCard (P8-155)', () => {
     expect(screen.queryByRole('button')).toBeNull()
     expect(screen.getByRole('link', { name: 'Choose another mode' })).toBeInTheDocument()
   })
+
+  it('on a plain http:// link it says the camera needs the https:// link', () => {
+    const was = Object.getOwnPropertyDescriptor(window, 'isSecureContext')
+    Object.defineProperty(window, 'isSecureContext', { configurable: true, value: false })
+    try {
+      setup('unsupported', '/x')
+      expect(screen.getByRole('alert')).toHaveTextContent(/https:\/\//)
+    } finally {
+      if (was) Object.defineProperty(window, 'isSecureContext', was)
+      else delete (window as { isSecureContext?: boolean }).isSecureContext
+    }
+  })
 })
