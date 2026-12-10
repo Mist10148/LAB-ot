@@ -49,8 +49,7 @@ export function ContentsChips({
                   className="min-h-11 rounded-xl border border-line bg-surface px-3 font-semibold"
                   onClick={() => onPick(lm.id, container)}
                 >
-                  <MaterialIcon id={lm.materialIds[0]} fallback={icon} />{' '}
-                  {tr(lm.name, locale)}
+                  <MaterialIcon id={lm.materialIds[0]} fallback={icon} /> {tr(lm.name, locale)}
                 </button>
               )
             })}

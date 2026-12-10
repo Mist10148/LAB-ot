@@ -45,7 +45,10 @@ export function PaperReplay({
   }
 
   return (
-    <div className="space-y-2 notebook rounded-[20px] border border-line p-3 pl-9" data-paper-replay>
+    <div
+      className="space-y-2 notebook rounded-[20px] border border-line p-3 pl-9"
+      data-paper-replay
+    >
       <p className="text-sm text-ink-muted">{t('paper.replayNote')}</p>
       <Button variant="secondary" size="md" onClick={() => void run()} disabled={running}>
         <Play className="size-4" aria-hidden />

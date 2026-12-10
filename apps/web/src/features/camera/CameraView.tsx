@@ -72,7 +72,10 @@ export function CameraView({
   }
 
   return (
-    <div ref={box} className={cn('relative overflow-hidden rounded-[24px] bg-slate-900', className)}>
+    <div
+      ref={box}
+      className={cn('relative overflow-hidden rounded-[24px] bg-slate-900', className)}
+    >
       <video
         ref={videoRef}
         className={cover ? 'absolute inset-0 h-full w-full object-cover' : 'block w-full'}

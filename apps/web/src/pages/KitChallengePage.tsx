@@ -84,7 +84,10 @@ export function KitChallengePage() {
     return (
       <div className="mx-auto max-w-xl space-y-5">
         <Card className="space-y-3 text-center">
-          <Baso pose={score === deal.questions.length ? 'cheer' : 'hello'} className="mx-auto w-24" />
+          <Baso
+            pose={score === deal.questions.length ? 'cheer' : 'hello'}
+            className="mx-auto w-24"
+          />
           <h1 className="text-2xl font-extrabold">
             {t('games.result', { score, total: deal.questions.length })}
           </h1>

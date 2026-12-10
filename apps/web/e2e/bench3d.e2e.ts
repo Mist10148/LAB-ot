@@ -51,7 +51,9 @@ test('an overfill keeps the camera stage stable and offers a fix in its controls
   await expect(stage).toBeVisible()
   const before = (await stage.boundingBox())!
   const sheet = page.getByTestId('stage-sheet')
-  await sheet.getByRole('button', { name: 'Show controls' }).click()
+  // Step 2's safety reminder may have opened the sheet already.
+  const show = sheet.getByRole('button', { name: 'Show controls' })
+  if (await show.isVisible()) await show.click()
   const pour = sheet.getByRole('button', { name: 'Pour into Cup A' })
   await pour.click()
   await pour.click()

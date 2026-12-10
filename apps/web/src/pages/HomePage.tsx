@@ -134,7 +134,10 @@ export function HomePage() {
             art={<NotebookArt className="w-28 sm:w-32" />}
             title={t('home.lessonsCta')}
             cta={t('nav.lessons')}
-            className={cn('notebook border-line pl-9 text-ink sm:mt-8 sm:min-h-56 sm:self-start sm:pl-10', !flags.sandbox && 'col-span-2 sm:col-span-1')}
+            className={cn(
+              'notebook border-line pl-9 text-ink sm:mt-8 sm:min-h-56 sm:self-start sm:pl-10',
+              !flags.sandbox && 'col-span-2 sm:col-span-1',
+            )}
           />
           {flags.sandbox && (
             <ModeBanner
