@@ -151,7 +151,9 @@ function IconTab({ item }: { item: NavItem }) {
       className={({ isActive }) =>
         cn(
           'grid size-12 place-items-center rounded-[14px] border-[2.5px] transition-colors',
-          isActive ? 'clay-recessed border-transparent bg-tint-sky text-blue-ink dark:text-brand-100' : 'border-transparent text-ink',
+          isActive
+            ? 'clay-recessed border-transparent bg-tint-sky text-blue-ink dark:text-brand-100'
+            : 'border-transparent text-ink',
         )
       }
     >

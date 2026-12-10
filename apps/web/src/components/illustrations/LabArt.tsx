@@ -150,13 +150,7 @@ export function SubjectArt({ subject, className }: { subject: Subject; className
           <path d="M18 14v20a14 14 0 0028 0V14h-9v20a5 5 0 01-10 0V14z" fill="#e6e6fa" />
           <path d="M18 14h9v7h-9zM37 14h9v7h-9z" fill="#c62a3f" />
         </g>
-        <g
-          fill="none"
-          stroke="#4d4590"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeDasharray="1 5"
-        >
+        <g fill="none" stroke="#4d4590" strokeWidth="2" strokeLinecap="round" strokeDasharray="1 5">
           <path d="M10 22q-6 14 6 28M54 22q6 14-6 28" />
         </g>
       </Art>

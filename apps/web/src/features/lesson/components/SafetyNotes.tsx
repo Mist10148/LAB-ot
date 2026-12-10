@@ -42,9 +42,7 @@ export function SafetyNotes({
             ) : (
               <ShieldAlert className="size-7 shrink-0 text-warn" aria-hidden />
             )}
-            <p className="min-w-0 flex-1 basis-48 font-semibold">
-              {tr(note.text, locale)}
-            </p>
+            <p className="min-w-0 flex-1 basis-48 font-semibold">{tr(note.text, locale)}</p>
             {!done && (
               <Button
                 size="sm"

@@ -108,7 +108,12 @@ export function LessonsPage() {
                   <p className="text-sm text-ink-muted">{tr(l.summary, locale)}</p>
                   <span className="flex gap-1" aria-hidden>
                     {icons.map((m, i) => (
-                      <MaterialIcon key={`${m.id}-${i}`} id={m.id} fallback={m.icon} className="size-8" />
+                      <MaterialIcon
+                        key={`${m.id}-${i}`}
+                        id={m.id}
+                        fallback={m.icon}
+                        className="size-8"
+                      />
                     ))}
                   </span>
                   <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-dashed border-ink/15 pt-3 text-sm text-ink-muted">

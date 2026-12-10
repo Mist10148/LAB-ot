@@ -107,7 +107,10 @@ export function RichReply({ text }: { text: string }) {
           <ul key={i} className="space-y-1 pl-1">
             {b.items.map((item, j) => (
               <li key={j} className="flex gap-2">
-                <span aria-hidden className="mt-2.5 h-0.5 w-2.5 shrink-0 rounded-full bg-peach-ink/70" />
+                <span
+                  aria-hidden
+                  className="mt-2.5 h-0.5 w-2.5 shrink-0 rounded-full bg-peach-ink/70"
+                />
                 <span>{renderInlines(item)}</span>
               </li>
             ))}

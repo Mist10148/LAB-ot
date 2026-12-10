@@ -142,10 +142,7 @@ export function ClassGoal({
               transform="rotate(-90 32 32)"
             />
           </svg>
-          <Star
-            className={cn('size-7', pct > 0 ? 'text-sun-500' : 'text-ink-soft')}
-            aria-hidden
-          />
+          <Star className={cn('size-7', pct > 0 ? 'text-sun-500' : 'text-ink-soft')} aria-hidden />
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-xs font-bold uppercase tracking-wider text-accent-ink">

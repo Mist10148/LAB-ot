@@ -84,7 +84,8 @@
   --color-danger: #c62a3f;
   --color-stamp: #1b6650;
 
-  --font-sans: 'DM Sans Variable', 'DM Sans', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --font-sans:
+    'DM Sans Variable', 'DM Sans', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
   --font-display:
     'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
