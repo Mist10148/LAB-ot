@@ -178,6 +178,7 @@ function BenchQualitySettings() {
           {t('settings.modelDetail')}
         </span>
         <Segmented
+          wrap
           options={DETAILS.map((d) => ({ value: d, label: detailName(d) }))}
           value={graphics.modelDetail}
           onChange={(modelDetail) =>

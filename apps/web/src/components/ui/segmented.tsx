@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 /**
@@ -12,6 +12,7 @@ export function Segmented<T extends string | number>({
   className,
   'aria-labelledby': labelledBy,
   'aria-label': label,
+  wrap = false,
 }: {
   options: readonly { value: T; label: ReactNode }[]
   value: T
@@ -19,6 +20,8 @@ export function Segmented<T extends string | number>({
   className?: string
   'aria-labelledby'?: string
   'aria-label'?: string
+  /** Long labels: two per row on a phone, one row from `sm`. Lines are gaps over the ink. */
+  wrap?: boolean
 }) {
   return (
     <div
@@ -26,10 +29,17 @@ export function Segmented<T extends string | number>({
       aria-labelledby={labelledBy}
       aria-label={label}
       className={cn(
-        'grid overflow-hidden rounded-[14px] border-[2.5px] border-edge bg-surface',
+        'grid overflow-hidden rounded-[14px] border-[2.5px] border-edge',
+        wrap
+          ? 'grid-cols-2 gap-0.5 bg-edge sm:grid-cols-[repeat(var(--seg-cols),minmax(0,1fr))]'
+          : 'bg-surface',
         className,
       )}
-      style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
+      style={
+        wrap
+          ? ({ '--seg-cols': options.length } as CSSProperties)
+          : { gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }
+      }
     >
       {options.map((o, i) => {
         const on = o.value === value
@@ -41,8 +51,10 @@ export function Segmented<T extends string | number>({
             onClick={() => onChange(o.value)}
             className={cn(
               'flex min-h-11 items-center justify-center gap-1.5 px-2 text-center text-sm font-bold leading-tight transition-colors',
-              i > 0 && 'border-l-2 border-edge',
-              on ? 'bg-ink text-surface' : 'text-ink-muted hover:bg-surface-2 hover:text-ink',
+              !wrap && i > 0 && 'border-l-2 border-edge',
+              on
+                ? 'bg-ink text-surface'
+                : cn('text-ink-muted hover:bg-surface-2 hover:text-ink', wrap && 'bg-surface'),
             )}
           >
             {o.label}
