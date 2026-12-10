@@ -133,8 +133,9 @@ function freeArea(el: HTMLElement): FreeArea {
     const side = window.matchMedia?.('(orientation: landscape) and (max-height: 540px)').matches
     if (side) {
       left = 76 // the tools column
-      // The step card and the bar, in a lesson (the sandbox has neither).
-      right = document.querySelector('[data-player-bar]') ? 352 : 0
+      // In a lesson the step card holds the top right corner and the bar the bottom right:
+      // the tray, in the middle band, only keeps clear of their inner part.
+      right = document.querySelector('[data-player-bar]') ? 200 : 0
     } else {
       top = px(stage, '--stage-top')
       bottom = px(stage, '--stage-bar') + 56 // the bar, and the sheet's handle above it
@@ -749,6 +750,10 @@ export function VirtualBench({
       }
     : {}
 
+  // The setup's own size over the camera (a pinch), and the tray's width on screen.
+  const placedScale = cameraOverlay && !anchored && !sharedLab ? overlay.scale : 1
+  const trayPx = boxWidth * 0.78 * placedScale
+
   const scene = (placedOrNotAR: boolean) => (
     <>
       <StudioLights envResolution={quality.tier === 'low' ? 128 : 256} estimated={estimated} />
@@ -791,11 +796,17 @@ export function VirtualBench({
             // Real glass needs the in-scene backdrop behind it (not the camera feed).
             seeThrough={!cameraOverlay && !inXR}
             // Labels keep about 11 px text whatever the size: their height in metres follows
-            // how wide the tray is on screen (it fills about 78% of the free width).
-            labelHeight={Math.min(
-              0.06,
-              Math.max(0.012, (34 * layout.tray.width * MM) / Math.max(240, boxWidth * 0.78)),
-            )}
+            // how wide the tray is on screen (it fills about 78% of the free width, times
+            // the pinch over the camera).
+            labelHeight={
+              Math.min(
+                0.06,
+                Math.max(0.012, (34 * layout.tray.width * MM) / Math.max(240, boxWidth * 0.78)),
+              ) / placedScale
+            }
+            // About 100 px a cup is needed for "purple, 45 ml"; less, and the cups say their
+            // names only (what is in each is listed under the bench too).
+            shortLabels={trayPx / Math.max(1, vessels.length) < 100}
             event={event ?? null}
             dark={dark}
             trayScaleRef={trayScaleRef}

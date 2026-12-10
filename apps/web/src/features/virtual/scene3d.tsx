@@ -439,6 +439,7 @@ function Vessel({
   event,
   showLabel,
   labelHeight,
+  shortLabel = false,
   onTap,
   hold,
   hidden = false,
@@ -455,6 +456,8 @@ function Vessel({
   body?: (id: string) => BodyPose | null
   /** One label line's height, metres (larger on small screens). */
   labelHeight: number
+  /** The name only, without what is in it (a narrow bench). */
+  shortLabel?: boolean
   /** Wobble or tip (Job D): drawn as a lean about the base edge. */
   motion: MotionState
   vessel: BenchVessel
@@ -635,7 +638,11 @@ function Vessel({
       </group>
       {showLabel && (
         <Label3D
-          text={labelText(vessel.label, withAmount(vessel.stateName, vessel.volumeMl))}
+          text={
+            shortLabel
+              ? vessel.label
+              : labelText(vessel.label, withAmount(vessel.stateName, vessel.volumeMl))
+          }
           position={[0, labelY * MM, 0]}
           highlight={outline !== null}
           height={labelHeight}
@@ -754,6 +761,7 @@ export function BenchScene({
   dark,
   seeThrough = true,
   labelHeight = 0.03,
+  shortLabels = false,
   surface = 'tray',
   canChoose = interactive,
   stepId,
@@ -774,6 +782,8 @@ export function BenchScene({
   surface?: BenchSurface
   /** One label line's height, metres: the bench makes labels larger on small screens. */
   labelHeight?: number
+  /** Too little room between the cups for "purple, 45 ml": each cup shows its name only. */
+  shortLabels?: boolean
   vessels: BenchVessel[]
   sources: BenchSource[]
   layout: BenchLayout
@@ -1246,6 +1256,7 @@ export function BenchScene({
             event={event ?? null}
             showLabel={q.labels3d}
             labelHeight={labelHeight}
+            shortLabel={shortLabels}
             motion={bench.motion(v.id)}
             body={host.realistic ? host.pose : undefined}
             tray={layout.tray}
