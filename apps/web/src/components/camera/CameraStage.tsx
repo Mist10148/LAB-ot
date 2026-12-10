@@ -17,7 +17,9 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
+import { create } from 'zustand'
 import { flags } from '@/lib/flags'
 import { cn } from '@/lib/utils'
 import { setStageMuted } from '@/lib/stageMute'
@@ -209,6 +211,40 @@ export function StageSheet({
   )
 }
 
+/**
+ * Where the step's own tasks go while the stage is open: the open sheet's top. The sheet
+ * offers the place; StageTasks moves its children there, so the safety reminders, the
+ * checklist and what Check said are on the camera picture, not hidden behind it.
+ */
+const useTaskSlot = create<{ el: HTMLElement | null; asks: number }>(() => ({
+  el: null,
+  asks: 0,
+}))
+
+/**
+ * The step's tasks (safety, checklist, Read colours, what Check said). In place on the
+ * page; in the open stage's sheet while there is one (the lesson camera or the bench over
+ * the camera). `attention`: something there must be done or read first (a safety reminder
+ * to accept, a "Not yet"), so the sheet opens itself.
+ */
+export function StageTasks({
+  attention = false,
+  children,
+}: {
+  attention?: boolean
+  children: ReactNode
+}) {
+  const el = useTaskSlot((s) => s.el)
+  const on = flags.fullscreenCamera && !!el
+  useEffect(() => {
+    if (!on || !attention) return
+    useTaskSlot.setState((s) => ({ asks: s.asks + 1 }))
+    return () => useTaskSlot.setState((s) => ({ asks: s.asks - 1 }))
+  }, [on, attention])
+  if (on) return createPortal(children, el)
+  return <>{children}</>
+}
+
 /** A block that becomes the stage's picture area when active (PlayerPage's lesson camera). */
 export function StageBox({ active, children }: { active: boolean; children: ReactNode }) {
   if (!flags.fullscreenCamera) return <>{children}</>
@@ -229,25 +265,27 @@ function Sheetish({
   attention: boolean
 }) {
   const { t } = useTranslation()
+  const asks = useTaskSlot((s) => s.asks)
+  const need = attention || (active && asks > 0)
   // Closed, it shrinks to one pill so the picture has the screen (board F8). The lesson
   // camera's sheet starts open: it carries the step's status lines (line up the cups).
-  const [open, setOpen] = useState(defaultOpen || attention)
+  const [open, setOpen] = useState(defaultOpen || need)
   // An error appearing opens the sheet, so it is never hidden behind the handle.
-  const [seen, setSeen] = useState(attention)
-  if (seen !== attention) {
-    setSeen(attention)
-    if (attention) setOpen(true)
+  const [seen, setSeen] = useState(need)
+  if (seen !== need) {
+    setSeen(need)
+    if (need) setOpen(true)
   }
   // Opening is not enough on a phone: the error can sit below the sheet's fold. Bring the
   // first alert inside it into view once it has rendered.
   const sheet = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (!active || !open || !attention) return
+    if (!active || !open || !need) return
     const frame = requestAnimationFrame(() =>
       sheet.current?.querySelector('[role="alert"]')?.scrollIntoView({ block: 'nearest' }),
     )
     return () => cancelAnimationFrame(frame)
-  }, [active, open, attention])
+  }, [active, open, need])
   if (!active) return <div className={spacing}>{children}</div>
   return (
     <div
@@ -280,6 +318,13 @@ function Sheetish({
         {t(open ? 'camStage.hideControls' : 'camStage.showControls')}
       </button>
       <div className="space-y-2" hidden={!open}>
+        <div
+          ref={(el) => {
+            useTaskSlot.setState({ el })
+          }}
+          data-testid="stage-tasks"
+          className="space-y-3 empty:hidden"
+        />
         {children}
       </div>
     </div>

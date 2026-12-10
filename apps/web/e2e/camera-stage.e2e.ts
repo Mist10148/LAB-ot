@@ -48,9 +48,12 @@ test('the camera overlay fills the screen, keeps Check and Next, and Esc goes ba
     'aria-disabled',
     'true',
   )
-  // The bench's controls start in a closed sheet over the picture, and show and hide.
+  // The bench's controls sit in a sheet over the picture. Step 2 has a safety reminder
+  // waiting, so it opens itself; it hides and shows.
   const sheet = page.getByTestId('stage-sheet')
   await expect(sheet).toBeVisible()
+  await expect(sheet.getByRole('button', { name: 'Bench tools' })).toBeVisible()
+  await sheet.getByRole('button', { name: 'Hide controls' }).click()
   await sheet.getByRole('button', { name: 'Show controls' }).click()
   await expect(sheet.getByRole('button', { name: 'Bench tools' })).toBeVisible()
   await sheet.getByRole('button', { name: 'Hide controls' }).click()
@@ -151,4 +154,32 @@ test('2D in the stage leaves for the 2D bench and keeps focus on the view switch
     'aria-pressed',
     'true',
   )
+})
+
+test("the step's safety reminders and Check's answer are in the stage, not behind it", async ({
+  page,
+}) => {
+  await startVirtual(page)
+  await goToStep(page, 2)
+  await page.getByRole('button', { name: '3D', exact: true }).click()
+  await expect(page.locator('[data-testid="bench-3d"] canvas')).toBeVisible({ timeout: 30_000 })
+  await page.getByRole('button', { name: 'Show 3D over camera' }).click()
+  const stage = page.getByTestId('camera-stage')
+  await expect(stage).toBeVisible()
+  // A safety reminder waits to be accepted: the sheet opens itself and shows it.
+  const tasks = stage.getByTestId('stage-tasks')
+  const ack = tasks.getByRole('button', { name: 'I understand' }).first()
+  await expect(ack).toBeVisible()
+  await expect(
+    stage.getByTestId('stage-sheet').getByRole('button', { name: 'Hide controls' }),
+  ).toBeVisible()
+  // Check before accepting: its answer shows in the stage too.
+  await page.getByRole('button', { name: 'Check my step' }).click()
+  await expect(tasks.getByText(/safety reminder/)).toBeVisible()
+  for (let i = await tasks.getByRole('button', { name: 'I understand' }).count(); i > 0; i--)
+    await tasks.getByRole('button', { name: 'I understand' }).first().click()
+  // Leaving puts them back on the page.
+  await page.getByRole('button', { name: 'Exit camera' }).click()
+  await expect(page.getByTestId('stage-tasks')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Check my step' })).toBeVisible()
 })
