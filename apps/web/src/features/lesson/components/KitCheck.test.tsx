@@ -69,9 +69,7 @@ describe('KitCheck', () => {
         />
       </MemoryRouter>,
     )
-    expect(screen.getByRole('status')).toHaveTextContent(
-      /Two clear cups \(camera sees 1 of 2\)/,
-    )
+    expect(screen.getByRole('status')).toHaveTextContent(/Two clear cups \(camera sees 1 of 2\)/)
   })
 
   it('offers only the modes it is given, and switching keeps the session', () => {
