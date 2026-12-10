@@ -312,7 +312,6 @@
     "cameraOverlayStart": "Ipakita ang 3D sa camera",
     "cameraOverlayStop": "Patayin ang camera overlay",
     "cameraOverlayHint": "Nananatili sa screen ang 3D setup; hindi ito nakakapit sa mesa. I-drag para paikutin.",
-    "cameraOverlayError": "Hindi magamit ang camera. Payagan ang camera sa browser at subukan muli.",
     "benchNoLiquid": "Sundin muna ang hakbang na ito. Maaaring magbuhos kapag may likido na sa hakbang.",
     "benchKeys": "Mga key: 1–9 para magbuhos sa tasang iyon, U para itayo ang natumbang tasa.",
     "overlayAdjust": "Ayusin ang virtual na setup",

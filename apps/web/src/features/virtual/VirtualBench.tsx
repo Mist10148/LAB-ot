@@ -54,6 +54,7 @@ import {
 import { useSettings, type ArInteraction } from '@/lib/settings'
 import { intentAllowed } from '@/features/bench/input/intents'
 import { useCamera } from '@/features/camera/useCamera'
+import { CameraStatusCard } from '@/features/camera/CameraStatusCard'
 import { StageSheet } from '@/components/camera/CameraStage'
 import { LabelLayer } from '@/features/ar-labels/LabelLayer'
 import { PartsBar } from '@/features/ar-labels/PartsBar'
@@ -598,6 +599,11 @@ export function VirtualBench({
     start: startCamera,
     stop: stopCamera,
   } = useCamera()
+  // Over the camera, but no picture: the bench keeps its own backdrop and says why, rather
+  // than an empty frame with a mat hint the camera can never act on.
+  const cameraOn = cameraStatus === 'on'
+  const cameraBlocked =
+    cameraStatus === 'denied' || cameraStatus === 'unsupported' || cameraStatus === 'error'
   // Marker-anchored AR (P5-04): over the camera feed, the tray sits on the printed
   // reference mat when its markers are in view; "Place by hand" turns this off.
   const [useMat, setUseMat] = useState(true)
@@ -746,7 +752,7 @@ export function VirtualBench({
   const scene = (placedOrNotAR: boolean) => (
     <>
       <StudioLights envResolution={quality.tier === 'low' ? 128 : 256} estimated={estimated} />
-      {!cameraOverlay && !inXR && <Backdrop dark={dark} />}
+      {(!cameraOverlay || !cameraOn) && !inXR && <Backdrop dark={dark} />}
       {inXR && <ArLightEstimation onActive={setEstimated} />}
       <AnchorToMat mat={anchored || (sharedLab && mat.matrix) ? mat : null} box={boxRef} />
       <group name="bench-tray-anchor">
@@ -849,6 +855,7 @@ export function VirtualBench({
   // Lost, or not found for 10 s: coach the group and offer the way out (D7).
   const coach =
     cameraOverlay &&
+    cameraOn &&
     useMat &&
     !sharedLab &&
     (mat.status === 'lost' || (mat.status === 'searching' && searchedLong))
@@ -869,7 +876,7 @@ export function VirtualBench({
       {cameraOverlay && (
         <video
           ref={cameraVideoRef}
-          className="absolute inset-0 h-full w-full object-cover"
+          className={cn('absolute inset-0 h-full w-full object-cover', !cameraOn && 'invisible')}
           playsInline
           muted
           aria-label={t('player.camera')}
@@ -989,7 +996,7 @@ export function VirtualBench({
           )}
         </div>
       )}
-      {cameraOverlay && (
+      {cameraOverlay && cameraOn && (
         <p
           role="status"
           data-testid="mat-status"
@@ -997,6 +1004,30 @@ export function VirtualBench({
         >
           {matMessage}
         </p>
+      )}
+      {cameraOverlay && cameraBlocked && (
+        <div className="absolute inset-0 z-20 grid place-items-center p-4 pt-[calc(var(--stage-top,0px)+1rem)] pb-[calc(var(--stage-bar,0px)+1rem)]">
+          <div
+            data-testid="bench-camera-off"
+            onPointerDown={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-3xl border-2 border-white bg-[#141424]/90 pb-4 backdrop-blur-sm"
+          >
+            <CameraStatusCard
+              status={cameraStatus as 'denied' | 'unsupported' | 'error'}
+              onStart={() => void startCamera()}
+              className="aspect-auto"
+            />
+            <div className="flex justify-center">
+              <button
+                type="button"
+                onClick={() => onCameraOverlayChange(false)}
+                className="inline-flex min-h-12 items-center rounded-2xl px-3 text-sm font-semibold text-white underline"
+              >
+                {t('player.cameraOverlayStop')}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
       {coach && (
         <div
@@ -1157,11 +1188,6 @@ export function VirtualBench({
           {t('player.cameraStarting')}
         </p>
       )}
-      {cameraOverlay && ['denied', 'unsupported', 'error'].includes(cameraStatus) && (
-        <p role="alert" className="text-sm text-danger">
-          {t('player.cameraOverlayError')}
-        </p>
-      )}
     </>
   )
 
@@ -1170,13 +1196,7 @@ export function VirtualBench({
   return flags.fullscreenCamera ? (
     <div className={staged ? 'relative h-full' : 'space-y-2'}>
       {picture}
-      <StageSheet
-        active={staged}
-        defaultOpen={false}
-        attention={
-          !!arError || (cameraOverlay && ['denied', 'unsupported', 'error'].includes(cameraStatus))
-        }
-      >
+      <StageSheet active={staged} defaultOpen={false} attention={!!arError}>
         {controls}
       </StageSheet>
     </div>

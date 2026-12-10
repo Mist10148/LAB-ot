@@ -312,7 +312,6 @@
     "cameraOverlayStart": "Show 3D over camera",
     "cameraOverlayStop": "Turn off camera overlay",
     "cameraOverlayHint": "The 3D setup stays on your screen; it does not track the desk. Drag to rotate it.",
-    "cameraOverlayError": "Camera unavailable. Allow camera access in your browser and try again.",
     "benchNoLiquid": "Follow this step first. Pouring becomes available when a liquid is introduced.",
     "benchKeys": "Keys: 1–9 pour into that cup, U stands a knocked-over cup up.",
     "overlayAdjust": "Adjust the virtual setup",
