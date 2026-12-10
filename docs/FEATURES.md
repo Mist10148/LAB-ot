@@ -1,6 +1,6 @@
 # LAB-ot features
 
-← [Back to the README](../README.md) · [Project overview](../README.md#project-overview) · [How to run](../README.md#how-to-run) · [Who it's for](../README.md#who-its-for) · [Try it without materials](../README.md#try-it-without-materials)
+← [Back to the README](../README.md) · [At a glance](../README.md#at-a-glance) · [How to run](../README.md#how-to-run) · [Try it in five minutes](../README.md#try-it-in-five-minutes)
 
 Every feature in the app, grouped by what it is for. Since P8-331 (10 December 2026) every feature flag is on by default; the flags and their defaults are in `apps/web/src/lib/flagDefaults.ts`.
 
