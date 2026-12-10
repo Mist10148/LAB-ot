@@ -136,7 +136,7 @@ The preset sets the **model detail** (P8-56, P8-57): High → **High-poly (reali
 
 The one table of segments is `DETAIL_SEGMENTS` in `lib/graphics.ts` (B-135). The 2D detail layers are gradients and paths only, never SVG filters, so the 2D bench keeps its frame rate.
 
-**Draw order** (so cups, liquids and glass never flicker or show through in the wrong order): opaque things first, then liquid (render order 1, writes depth), then glass back faces (2), then glass front faces (3). Glass never writes depth. Low keeps the same shapes, colours and layout: it must look tidy and deliberate, not broken.
+**Draw order** (so cups, liquids and glass never flicker or show through in the wrong order): opaque things first, then glass back faces (render order 1), then liquid (2, writes depth), then glass front faces (3) (`ORDER` in `materials3d.tsx`). Glass never writes depth. Low keeps the same shapes, colours and layout: it must look tidy and deliberate, not broken.
 
 ## 9. Interaction feel
 
