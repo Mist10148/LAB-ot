@@ -29,7 +29,13 @@ import { StageChrome } from './StageChrome'
 /** The lesson's bottom bar, which the stage leaves room for (PlayerPage). */
 export const STAGE_BAR = '[data-player-bar]'
 
-export function CameraStage(props: { active: boolean; onExit: () => void; children: ReactNode }) {
+export function CameraStage(props: {
+  active: boolean
+  onExit: () => void
+  children: ReactNode
+  /** No bench under the picture (the Finder's scan): Exit only, without Sound and Labels. */
+  plain?: boolean
+}) {
   if (!flags.fullscreenCamera) return <>{props.children}</>
   return <Stage {...props} />
 }
@@ -38,10 +44,12 @@ function Stage({
   active,
   onExit,
   children,
+  plain = false,
 }: {
   active: boolean
   onExit: () => void
   children: ReactNode
+  plain?: boolean
 }) {
   const { t } = useTranslation()
   const box = useRef<HTMLDivElement>(null)
@@ -131,7 +139,7 @@ function Stage({
           : undefined
       }
     >
-      {active && <StageChrome onExit={() => exit.current()} exitRef={exitRef} />}
+      {active && <StageChrome onExit={() => exit.current()} exitRef={exitRef} plain={plain} />}
       {/* Always the same wrapper, so opening or closing the stage never re-mounts the bench
           (its 3D canvas, camera and state carry on). */}
       <div className={cn(active ? 'absolute inset-0 flex flex-col' : 'space-y-3')}>{children}</div>

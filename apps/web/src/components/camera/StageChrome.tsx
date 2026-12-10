@@ -79,9 +79,12 @@ const NEXT_LABELS: Record<ShowLabels, ShowLabels> = { on: 'tap', tap: 'off', off
 export function StageChrome({
   onExit,
   exitRef,
+  plain = false,
 }: {
   onExit: () => void
   exitRef: RefObject<HTMLButtonElement | null>
+  /** Exit only: the page has no bench sounds or labels (the Finder's scan). */
+  plain?: boolean
 }) {
   const { t } = useTranslation()
   const lesson = useContext(LessonContext)
@@ -99,29 +102,33 @@ export function StageChrome({
           <X className="size-5" aria-hidden />
           <span className="max-sm:sr-only phone-land:sr-only">{t('camStage.exit')}</span>
         </button>
-        <button
-          type="button"
-          onClick={() => setStageMuted(!muted)}
-          aria-pressed={muted}
-          aria-label={t(muted ? 'camStage.soundOff' : 'camStage.soundOn')}
-          className={PILL}
-        >
-          {muted ? (
-            <VolumeX className="size-5" aria-hidden />
-          ) : (
-            <Volume2 className="size-5" aria-hidden />
-          )}
-        </button>
-        <span className="flex-1 phone-land:hidden" />
-        <button
-          type="button"
-          onClick={() => update({ showLabels: NEXT_LABELS[labels] })}
-          aria-label={t('camStage.labels', { state: t(`labels.show_${labels}`) })}
-          className={PILL}
-        >
-          <Tags className="size-5" aria-hidden />
-          <span className="max-sm:sr-only phone-land:sr-only">{t('camStage.labelsShort')}</span>
-        </button>
+        {!plain && (
+          <>
+            <button
+              type="button"
+              onClick={() => setStageMuted(!muted)}
+              aria-pressed={muted}
+              aria-label={t(muted ? 'camStage.soundOff' : 'camStage.soundOn')}
+              className={PILL}
+            >
+              {muted ? (
+                <VolumeX className="size-5" aria-hidden />
+              ) : (
+                <Volume2 className="size-5" aria-hidden />
+              )}
+            </button>
+            <span className="flex-1 phone-land:hidden" />
+            <button
+              type="button"
+              onClick={() => update({ showLabels: NEXT_LABELS[labels] })}
+              aria-label={t('camStage.labels', { state: t(`labels.show_${labels}`) })}
+              className={PILL}
+            >
+              <Tags className="size-5" aria-hidden />
+              <span className="max-sm:sr-only phone-land:sr-only">{t('camStage.labelsShort')}</span>
+            </button>
+          </>
+        )}
       </div>
       {lesson && <LessonTop lesson={lesson} />}
     </div>

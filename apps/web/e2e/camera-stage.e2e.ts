@@ -3,7 +3,7 @@
 // "camera overlay: …") meet the stage too.
 import { expect, test } from '@playwright/test'
 import { FAKE_CAMERA } from './browserArgs'
-import { trackErrors } from './helpers'
+import { open, trackErrors } from './helpers'
 import { goToStep, startVirtual } from './lesson'
 
 trackErrors()
@@ -182,4 +182,26 @@ test("the step's safety reminders and Check's answer are in the stage, not behin
   await page.getByRole('button', { name: 'Exit camera' }).click()
   await expect(page.getByTestId('stage-tasks')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Check my step' })).toBeVisible()
+})
+
+test('the Finder scan opens the camera full screen with its controls on top', async ({ page }) => {
+  await open(page, '/finder')
+  await page.getByRole('button', { name: 'Scan table' }).click()
+  const stage = page.getByTestId('camera-stage')
+  await expect(stage).toBeVisible()
+  // Scan's own controls and what was found float on the picture.
+  await expect(stage.getByRole('button', { name: 'Stop scanning' })).toBeVisible()
+  await expect(stage.getByTestId('stage-found')).toBeVisible()
+  // No bench here: Exit only, without Sound and Labels.
+  await expect(stage.getByRole('button', { name: /Labels/ })).toHaveCount(0)
+  // "See experiments" goes back to the list, with the scan still running.
+  await stage.getByRole('button', { name: /See experiments/ }).click()
+  await expect(stage).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Stop scanning' })).toBeVisible()
+  await page.getByRole('button', { name: 'Stop scanning' }).click()
+  // Esc leaves too.
+  await page.getByRole('button', { name: 'Scan table' }).click()
+  await expect(page.getByTestId('camera-stage')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('camera-stage')).toHaveCount(0)
 })
