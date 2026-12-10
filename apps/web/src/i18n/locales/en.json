@@ -235,7 +235,17 @@
     "exit": "Exit camera",
     "hideControls": "Hide controls",
     "showControls": "Show controls",
-    "enter": "Full screen"
+    "enter": "Full screen",
+    "soundOn": "Sound on. Tap to mute while the camera is open",
+    "soundOff": "Sound off. Tap to turn sound back on",
+    "labels": "Labels: {{state}}. Tap to change",
+    "stages": "Lesson stages, {{done}} of {{total}} done",
+    "stageNow": "you are here",
+    "stageDone": "done, tap to go back",
+    "stageLater": "not open yet",
+    "showStep": "Show the whole step",
+    "hideStep": "Hide the step text",
+    "labelsShort": "Labels"
   },
   "player": {
     "step": "Step {{n}} of {{total}}",
@@ -277,6 +287,7 @@
     "cameraStart": "Turn on camera",
     "cameraDenied": "The camera is blocked. To allow it, click the camera or lock icon in the address bar, choose Allow, then tap Try again. You can also continue with the manual checks below.",
     "cameraUnsupported": "This browser cannot use a camera here. You can continue with the manual checks below, or choose another mode.",
+    "cameraInsecure": "This link starts with http://, so the browser won't share the camera. Ask your teacher for the https:// link, or choose another mode.",
     "cameraRetry": "Try again",
     "cameraError": "The camera could not start. Close other apps that use it, then tap Try again.",
     "cameraStarting": "Starting the camera…",

@@ -235,7 +235,17 @@
     "exit": "Lumabas sa camera",
     "hideControls": "Itago ang mga kontrol",
     "showControls": "Ipakita ang mga kontrol",
-    "enter": "Buong screen"
+    "enter": "Buong screen",
+    "soundOn": "Bukas ang tunog. I-tap para i-mute habang bukas ang camera",
+    "soundOff": "Patay ang tunog. I-tap para buksan ulit",
+    "labels": "Mga label: {{state}}. I-tap para palitan",
+    "stages": "Mga yugto ng aralin, {{done}} sa {{total}} tapos",
+    "stageNow": "nandito ka",
+    "stageDone": "tapos na, i-tap para bumalik",
+    "stageLater": "hindi pa bukas",
+    "showStep": "Ipakita ang buong hakbang",
+    "hideStep": "Itago ang teksto ng hakbang",
+    "labelsShort": "Mga label"
   },
   "player": {
     "step": "Hakbang {{n}} sa {{total}}",
@@ -277,6 +287,7 @@
     "cameraStart": "Buksan ang camera",
     "cameraDenied": "Naka-block ang camera. Para payagan ito, i-click ang icon ng camera o kandado sa address bar, piliin ang Allow, saka pindutin ang Subukan ulit. Puwede ring magpatuloy gamit ang manwal na pagsusuri sa ibaba.",
     "cameraUnsupported": "Hindi makagamit ng camera ang browser na ito rito. Puwedeng magpatuloy gamit ang manwal na pagsusuri sa ibaba, o pumili ng ibang mode.",
+    "cameraInsecure": "Nagsisimula sa http:// ang link na ito, kaya hindi ibinibigay ng browser ang camera. Hingin sa guro ang https:// na link, o pumili ng ibang mode.",
     "cameraRetry": "Subukan ulit",
     "cameraError": "Hindi nakapagsimula ang camera. Isara ang ibang app na gumagamit nito, saka pindutin ang Subukan ulit.",
     "cameraStarting": "Binubuksan ang camera…",
