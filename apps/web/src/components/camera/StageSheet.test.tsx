@@ -3,6 +3,17 @@ import { render, screen } from '@testing-library/react'
 import { StageSheet } from './CameraStage'
 
 describe('StageSheet', () => {
+  it('indicates a recoverable problem without opening over the camera', () => {
+    render(
+      <StageSheet active defaultOpen={false} notice>
+        <p>Fix the problem</p>
+      </StageSheet>,
+    )
+    expect(
+      screen.getByRole('button', { name: /Show controls.*Check an issue/, expanded: false }),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('Fix the problem')).not.toBeVisible()
+  })
   it('opens itself on an error and brings the alert into view', async () => {
     const scroll = vi.fn()
     Element.prototype.scrollIntoView = scroll

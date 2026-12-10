@@ -400,6 +400,8 @@ export function VirtualBench({
   shared: sharedLab,
   staged = false,
   stageTools,
+  stageFeedback,
+  stageHasProblems,
   labels,
 }: BenchProps & {
   shared?: SharedBench
@@ -520,6 +522,13 @@ export function VirtualBench({
     tracking && cameraStatus === 'on' ? cameraVideoRef.current : null,
     tracking && cameraStatus === 'on',
   )
+  const [showTrackingNotice, setShowTrackingNotice] = useState(true)
+  useEffect(() => {
+    setShowTrackingNotice(true)
+    if (mat.status !== 'tracking') return
+    const id = window.setTimeout(() => setShowTrackingNotice(false), 4000)
+    return () => window.clearTimeout(id)
+  }, [mat.status])
   const [searchedLong, setSearchedLong] = useState(false)
   const searching = cameraOverlay && useMat && mat.status === 'searching'
   useEffect(() => {
@@ -903,7 +912,11 @@ export function VirtualBench({
         <p
           role="status"
           data-testid="mat-status"
-          className="pointer-events-none absolute inset-x-2 top-[calc(var(--stage-top,0px)+0.5rem)] z-10 mx-auto w-fit in-[.camera-stage]:inset-x-14 phone-land:in-[.camera-stage]:right-[21rem] phone-land:in-[.camera-stage]:left-16 rounded-xl bg-black/70 px-3 py-1.5 text-center text-sm font-semibold text-white max-sm:in-[.camera-stage]:max-w-[17rem] max-sm:in-[.camera-stage]:text-xs"
+          className={cn(
+            'pointer-events-none absolute inset-x-2 top-[calc(var(--stage-top,0px)+0.5rem)] z-10 mx-auto w-fit in-[.camera-stage]:inset-x-14 phone-land:in-[.camera-stage]:right-[21rem] phone-land:in-[.camera-stage]:left-16 rounded-xl bg-black/70 px-3 py-1.5 text-center text-sm font-semibold text-white max-sm:in-[.camera-stage]:max-w-[17rem] max-sm:in-[.camera-stage]:text-xs',
+            staged && mat.status === 'tracking' && !showTrackingNotice && 'sr-only',
+            coach && 'sr-only',
+          )}
         >
           {matMessage}
         </p>
@@ -917,7 +930,12 @@ export function VirtualBench({
             'absolute inset-x-3 z-10 space-y-2 rounded-2xl bg-black/80 p-3 text-sm text-white',
             // In the camera stage the sheet is at the bottom, so the coach sits under the top controls.
             staged
-              ? 'top-[calc(var(--stage-top,0px)+3rem)] z-30 mx-auto max-w-[560px]'
+              ? cn(
+                  'z-30 mx-auto max-w-[400px]',
+                  handInCamera
+                    ? 'top-[calc(var(--stage-top,0px)+7rem)]'
+                    : 'top-[calc(var(--stage-top,0px)+3rem)]',
+                )
               : 'bottom-3',
           )}
         >
@@ -953,7 +971,7 @@ export function VirtualBench({
           </Button>
         </p>
       )}
-      {!sharedLab && (note || (direct && bench.canPour)) && (
+      {!sharedLab && !(staged && stageHasProblems) && (note || (direct && bench.canPour)) && (
         <p
           data-testid="bench-hint"
           className={note ? 'text-sm font-semibold text-warn' : 'text-sm text-ink-soft'}
@@ -1083,10 +1101,12 @@ export function VirtualBench({
       <StageSheet
         active={staged}
         defaultOpen={false}
+        notice={staged && !!stageHasProblems}
         attention={
           !!arError || (cameraOverlay && ['denied', 'unsupported', 'error'].includes(cameraStatus))
         }
       >
+        {staged && stageFeedback}
         {controls}
       </StageSheet>
     </div>

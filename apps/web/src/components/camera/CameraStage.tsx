@@ -186,6 +186,7 @@ export function StageSheet({
   spacing = 'space-y-2',
   defaultOpen = true,
   attention = false,
+  notice = false,
 }: {
   active: boolean
   children: ReactNode
@@ -195,10 +196,18 @@ export function StageSheet({
   defaultOpen?: boolean
   /** Something in it the group must see (an error): the sheet opens itself. */
   attention?: boolean
+  /** A recoverable bench problem is available in the sheet, without opening it. */
+  notice?: boolean
 }) {
   if (!flags.fullscreenCamera) return <>{children}</>
   return (
-    <Sheetish active={active} spacing={spacing} defaultOpen={defaultOpen} attention={attention}>
+    <Sheetish
+      active={active}
+      spacing={spacing}
+      defaultOpen={defaultOpen}
+      attention={attention}
+      notice={notice}
+    >
       {children}
     </Sheetish>
   )
@@ -216,12 +225,14 @@ function Sheetish({
   spacing,
   defaultOpen,
   attention,
+  notice,
 }: {
   active: boolean
   children: ReactNode
   spacing: string
   defaultOpen: boolean
   attention: boolean
+  notice: boolean
 }) {
   const { t } = useTranslation()
   // Closed, it shrinks to one pill so the picture has the screen (board F8). The lesson
@@ -273,6 +284,9 @@ function Sheetish({
           <ChevronUp className="size-5" aria-hidden />
         )}
         {t(open ? 'camStage.hideControls' : 'camStage.showControls')}
+        {notice && !open && (
+          <span className="text-amber-800 dark:text-amber-200">{t('camStage.checkIssue')}</span>
+        )}
       </button>
       <div className="space-y-2" hidden={!open}>
         {children}

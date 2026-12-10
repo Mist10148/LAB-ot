@@ -621,6 +621,8 @@ export function PlayerPage() {
     const el = shakeRef.current
     if (!el) return
     el.classList.remove('bench-shake')
+    // A transform on an ancestor changes the containing block of the fixed camera stage.
+    if (benchCameraOverlay || cameraFull) return
     void el.offsetWidth // restart the animation if it was still running
     el.classList.add('bench-shake')
   }
@@ -715,6 +717,21 @@ export function PlayerPage() {
       isVirtual && benchSetup && !circuitGoal ? (
         <BenchOverlay messages={coach} onRestart={onRestartStep} />
       ) : undefined,
+    stageFeedback:
+      isVirtual && benchSetup && !circuitGoal ? (
+        <BenchCoach
+          problems={problems}
+          spilled={spilled}
+          cupName={(id) => vessels.find((v) => v.id === id)?.label ?? id}
+          liquidName={(id) =>
+            (liquids.get(id) ? tr(liquids.get(id)!.name, locale) : id).toLocaleLowerCase(locale)
+          }
+          onStandUp={onStandUp}
+          onWipe={() => useSpills.getState().wipe()}
+          onRestart={onRestartStep}
+        />
+      ) : undefined,
+    stageHasProblems: problems.length > 0 || spilled,
   }
   const sharedBenchProps = {
     ...benchProps,

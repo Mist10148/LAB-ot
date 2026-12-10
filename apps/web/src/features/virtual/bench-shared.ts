@@ -207,6 +207,9 @@ export interface BenchProps {
   mat?: { guide?: ColorGuide; sources: readonly { id: string; item?: ItemId }[] }
   /** Drawn over the bench's upper corners (the player's restart icon and mistake phrase). */
   overlay?: ReactNode
+  /** Actionable lesson feedback inside the full-screen camera controls. */
+  stageFeedback?: ReactNode
+  stageHasProblems?: boolean
   /** The step has a stir button and its amounts are right, so it can be used (P8-256). */
   stirReady?: boolean
   /** Label cards for this step's parts (P8-291), in builds with the full-screen camera flag. */

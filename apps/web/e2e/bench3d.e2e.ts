@@ -40,6 +40,36 @@ async function use3D(page: Page) {
   await page.waitForTimeout(500)
 }
 
+test('an overfill keeps the camera stage stable and offers a fix in its controls', async ({
+  page,
+}) => {
+  await startVirtual(page)
+  await goToStep(page, 2)
+  await use3D(page)
+  await page.getByRole('button', { name: 'Show 3D over camera' }).click()
+  const stage = page.getByTestId('camera-stage')
+  await expect(stage).toBeVisible()
+  const before = (await stage.boundingBox())!
+  const sheet = page.getByTestId('stage-sheet')
+  await sheet.getByRole('button', { name: 'Show controls' }).click()
+  const pour = sheet.getByRole('button', { name: 'Pour into Cup A' })
+  await pour.click()
+  await pour.click()
+  await expect(sheet.getByTestId('bench-coach')).toContainText('too much')
+  await expect(page.locator('[data-testid="toaster"] a[href^="/labbook"]').first()).toBeHidden()
+  await expect(page.locator('.bench-shake:has(.camera-stage)')).toHaveCount(0)
+  const after = (await stage.boundingBox())!
+  expect(Math.abs(after.x - before.x)).toBeLessThan(1)
+  expect(Math.abs(after.y - before.y)).toBeLessThan(1)
+  expect(after.width).toBeCloseTo(before.width, 0)
+  expect(after.height).toBeCloseTo(before.height, 0)
+  await sheet.getByRole('button', { name: 'Hide controls' }).click()
+  await expect(sheet.getByRole('button', { name: /Show controls.*Check an issue/ })).toBeVisible()
+  await sheet.getByRole('button', { name: /Show controls.*Check an issue/ }).click()
+  await sheet.getByTestId('coach-restart').click()
+  await expect(sheet.getByTestId('bench-coach')).toBeEmpty()
+})
+
 test('simulated hand pointer can grab, move and cancel a 3D source', async ({ page }) => {
   await startVirtual(page)
   await goToStep(page, 2)

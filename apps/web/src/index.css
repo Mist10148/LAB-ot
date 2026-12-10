@@ -447,6 +447,10 @@ h3 {
 .bench-shake {
   animation: bench-shake 320ms ease-out 1;
 }
+/* A transformed ancestor traps a fixed camera stage and makes it flash out of place. */
+.bench-shake:has(.camera-stage) {
+  animation: none;
+}
 :root[data-tier='lite'] .bench-shake {
   animation: none;
 }
@@ -887,10 +891,24 @@ body[data-camera-stage] [data-player-bar] :is([data-bar-ask], [data-bar-back]) >
 /* In the camera stage, notes (the "Done! Next" note, toasts) sit just above the controls pill
    and the bar, so they never cover Exit, Sound, the step or Check. */
 body[data-camera-stage] [data-testid='done-note'] {
-  top: auto;
-  bottom: calc(var(--stage-bar, 5rem) + 4rem);
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 body[data-camera-stage] [data-testid='toaster'] {
   z-index: 50;
   bottom: calc(var(--stage-bar, 5rem) + 7rem);
+}
+/* Camera-stage feedback lives in its controls sheet instead of covering the mat. */
+body[data-camera-stage] [data-testid='bench-toast'] {
+  display: none;
+}
+/* Lab Book unlocks remain in the journal; don't cover a live experiment with them. */
+body[data-camera-stage] [data-testid='toaster'] li:has(a[href^='/labbook']) {
+  display: none;
 }
