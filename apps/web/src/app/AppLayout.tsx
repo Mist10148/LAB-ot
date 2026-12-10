@@ -57,12 +57,11 @@ const DESK_RIGHT: NavItem[] = [
   ...(flags.labJournal ? [LABBOOK] : []),
   ...(flags.challenge ? [BADGES, GAMES] : []),
   TEACHER,
-  SETTINGS,
 ]
 
 /** Phones and tablets: Home, Lessons, Scan, one more tab, then More with everything else. */
 const BAR: NavItem[] = [HOME, LESSONS, FINDER, flags.challenge ? MISSIONS : TEACHER]
-const OVERFLOW: NavItem[] = [...DESK_LEFT, ...DESK_RIGHT].filter((i) => !BAR.includes(i))
+const OVERFLOW: NavItem[] = [...DESK_LEFT, ...DESK_RIGHT, SETTINGS].filter((i) => !BAR.includes(i))
 
 /** The team's hand-drawn wordmark on a white tag, shown as drawn. */
 function Logo({ compact = false }: { compact?: boolean }) {
@@ -118,7 +117,9 @@ function LabelledTab({ item, row = false }: { item: NavItem; row?: boolean }) {
       className={({ isActive }) =>
         cn(
           'flex min-h-12 min-w-12 items-center justify-center rounded-[12px] font-extrabold transition-colors',
-          row ? 'gap-2 px-2.5 text-base whitespace-nowrap' : 'w-full flex-col gap-1 text-[15px]',
+          row
+            ? 'gap-1.5 px-1.5 text-[15px] whitespace-nowrap min-[1400px]:gap-2 min-[1400px]:px-2.5 min-[1400px]:text-base'
+            : 'w-full flex-col gap-1 text-[15px]',
           isActive ? 'text-accent-ink' : 'text-ink hover:bg-surface-2',
           isActive && row && 'shadow-[inset_0_-4px_0_var(--accent-ink)]',
         )
@@ -155,6 +156,29 @@ function IconTab({ item }: { item: NavItem }) {
       }
     >
       <Icon className="size-6" strokeWidth={2.4} aria-hidden />
+    </NavLink>
+  )
+}
+
+/**
+ * Laptop bar: Settings as a round 48 px gear at the trailing end. The language switch sits by the
+ * wordmark, where the bar has room, so every tab still fits at 1280 with Scan in the centre.
+ */
+function SettingsGear() {
+  const { t } = useTranslation()
+  return (
+    <NavLink
+      to={SETTINGS.to}
+      aria-label={t(`nav.${SETTINGS.key}`)}
+      title={t(`nav.${SETTINGS.key}`)}
+      className={({ isActive }) =>
+        cn(
+          'grid size-12 shrink-0 place-items-center rounded-full border-[2.5px] border-edge transition-colors',
+          isActive ? 'bg-tint-sky text-accent-ink' : 'bg-surface text-ink hover:bg-surface-2',
+        )
+      }
+    >
+      <Settings className="size-[22px]" strokeWidth={2.4} aria-hidden />
     </NavLink>
   )
 }
@@ -227,6 +251,7 @@ export function AppLayout() {
           >
             <div className="flex min-w-0 items-center gap-3">
               <Logo compact />
+              <LanguageSwitcher />
               <ul className="flex min-w-0 flex-1 justify-end gap-0.5">
                 {DESK_LEFT.map((item) => (
                   <li key={item.to}>
@@ -238,14 +263,19 @@ export function AppLayout() {
             <div className="flex w-[112px] justify-center">
               <ScanButton className="-mb-9" />
             </div>
-            <ul className="flex min-w-0 gap-0.5">
-              {DESK_RIGHT.map((item) => (
-                <li key={item.to}>
-                  <LabelledTab item={item} row />
-                </li>
-              ))}
-            </ul>
+            <div className="flex min-w-0 items-center gap-2">
+              <ul className="flex min-w-0 flex-1 gap-0.5">
+                {DESK_RIGHT.map((item) => (
+                  <li key={item.to}>
+                    <LabelledTab item={item} row />
+                  </li>
+                ))}
+              </ul>
+              <SettingsGear />
+            </div>
           </nav>
+          {/* Offline only: floats under the bar's end so it never pushes the page down */}
+          <OnlineBadge offlineOnly className="absolute end-8 top-full mt-3" />
         </div>
       )}
 
@@ -265,20 +295,12 @@ export function AppLayout() {
           </div>
         </header>
 
-        {/* Laptop: the online badge and EN/FIL sit under the top bar, outside the page itself */}
-        {!immersive && (
-          <div className="no-print mx-auto hidden w-full max-w-[1376px] items-center justify-end gap-2 px-8 pt-12 desk:flex">
-            <OnlineBadge />
-            <LanguageSwitcher />
-          </div>
-        )}
-
         <main
           id="main"
           className={cn(
             // A phone on its side has little height: the header scrolls away (P8-164).
             'mx-auto w-full max-w-6xl flex-1 px-4 py-5 md:px-6 md:py-8 phone-land:py-3',
-            !immersive && 'pb-36 md:pb-40 desk:max-w-[1376px] desk:px-8 desk:pb-10 desk:pt-4',
+            !immersive && 'pb-36 md:pb-40 desk:max-w-[1376px] desk:px-8 desk:pb-10 desk:pt-12',
           )}
         >
           <Outlet />
