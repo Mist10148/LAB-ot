@@ -76,7 +76,7 @@ Also built: **simple electric circuits** with real cells and foil (Improvised) o
 
 **Behind flags, on by default since P8-331:** one **welcome and sign-in page** for students, class groups and teachers (with password reset), and a **Teacher area** with its own pages for classes, assignments, results and class settings (turn the AI off for a class). → [docs/plans/sign-in-and-teacher-area.md](docs/plans/sign-in-and-teacher-area.md)
 
-**Paper Mode (preview, behind a flag that is on by default):** inside Virtual mode, lessons that support it (separating-mixtures so far) let students draw the lab setup on a printed sheet, scan it and have the apparatus named and checked. Showing it in AR over the paper is planned.
+**Paper Mode (preview, behind a flag that is on by default):** inside Virtual mode, lessons that support it (separating-mixtures so far) let students draw the lab setup on a printed sheet, scan it and have the apparatus named and checked. After a drawing passes its check, labels and pour arrows are drawn over a photo of the page, and over the printed sheet live when its four corner marks are in view; the step's own bench pour can also be replayed on the on-screen bench. The scan, recognition and overlays are tested on synthetic pages only; real-phone and hand-drawing tests are still open.
 
 ### Screenshots
 
@@ -145,8 +145,8 @@ The app is **local-first**. It runs fully on the device with the bundled lessons
 ### Run locally
 
 ```bash
-git clone https://github.com/Mist10148/LAB-ot.git
-cd LAB-ot
+git clone https://github.com/Mist10148/sinag-lab.git
+cd sinag-lab
 npm install
 npm run dev          # http://localhost:5173
 ```
@@ -184,7 +184,7 @@ The camera and WebXR need **HTTPS** or `localhost`. To test on a phone, deploy a
 cp .env.example apps/web/.env.local        # set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
 supabase link --project-ref <project-ref>
 supabase db push                           # migrations in supabase/migrations
-supabase secrets set LLM_PROVIDER=gemini LLM_MODEL=gemini-3.8-flash GEMINI_API_KEY=<key>
+supabase secrets set LLM_PROVIDER=gemini LLM_MODEL=<current-gemini-flash-model-id> GEMINI_API_KEY=<key>
 supabase functions deploy ai-teacher
 supabase functions deploy score-session    # server-side score recompute
 ```
@@ -259,7 +259,7 @@ Start at the [documentation index](docs/README.md) for the recommended reading o
 | P5 Virtual Mode and mode boundaries (R3F, WebXR, marker-mat anchoring, reaction engine, real-size bench art in 2D and 3D) | 🟨 Implemented · real-device WebXR and mat validation pending |
 | P6 Assessment, sync, server score recompute, teacher sign-in, classes, assignments, live dashboard | 🟨 Implemented (incl. Background Sync) · live Supabase classroom flows pending |
 | P7 Stretch: simple circuits (with LED), Challenge Mode (quests, Limited Kit, Never Mix, almanac), lesson builder (text, materials, AI options), kit guide | 🟨 Mostly done · circuit detector classes pending; Paper Mode is a preview behind a flag |
-| P8 Quality: seven code audits (186 logged fixes, see [BUGFIX-LOG](docs/BUGFIX-LOG.md)), accessibility, e2e under CSP incl. fake camera and a printed-mat camera, 2D bench with automatic fallback, graphics settings, direct manipulation in AR, bench art with a gallery, visual snapshots and frame-rate checks ([BENCH-ART](docs/BENCH-ART.md)), Lighthouse; **real physics** (Realistic: Rapier in 3D, planck.js in 2D; Quirky: hand-made motion) and **model detail** (Low-, Mid-, High-poly) chosen per device ([plan](docs/plans/bench-physics.md)) | 🟨 Partly done · device and field evaluations pending |
+| P8 Quality: nine code audits (252 logged fixes, see [BUGFIX-LOG](docs/BUGFIX-LOG.md)), accessibility, e2e under CSP incl. fake camera and a printed-mat camera, 2D bench with automatic fallback, graphics settings, direct manipulation in AR, bench art with a gallery, visual snapshots and frame-rate checks ([BENCH-ART](docs/BENCH-ART.md)), Lighthouse; **real physics** (Realistic: Rapier in 3D, planck.js in 2D; Quirky: hand-made motion) and **model detail** (Low-, Mid-, High-poly) chosen per device ([plan](docs/plans/bench-physics.md)) | 🟨 Partly done · device and field evaluations pending |
 | P9 APK, release, submission | 🟨 Started · project description PDF, repo-link PDF and the `npm run package` zip built; poster, APK, deploy and uploads pending |
 
 [CI run 47523424789](https://github.com/Mist10148/LAB-ot/actions/runs/47523424789) and [Visual run 47523424821](https://github.com/Mist10148/LAB-ot/actions/runs/47523424821) passed on commit `ca8a993`: 705 Vitest tests in 91 files, 33 Playwright cases (99 executions on phone, tablet and desktop) under the production CSP, lesson validation, generated-file freshness, formatting, type checks, lint, production build, secret scan, Deno checks and 43 AI eval scenarios validated without a model call; the bench gallery's 15 snapshots per platform match in the pinned Playwright image. Locally (5 December 2026, Windows): the same unit and e2e results, and `npm run test:visual` with Low at 54 fps with the CPU slowed 4×. These results do not prove real-device, physical-camera or offline PWA completion. Locally (7 December 2026, Windows, after the sandbox work): 982 Vitest tests in 124 files, 42 Playwright cases (126 executions, with Sandbox mode on in its own preview build), the visual suite (10 checks) and the Deno checks pass. Locally (7 December 2026, after the liquid tilt, scan accuracy and learner accounts work): 1,061 Vitest tests in 137 files and 45 Playwright cases (135 executions) pass; the pgTAP RLS tests run in CI's `database` job. Sandbox mode is on by default since P8-114; its e2e tests run against the default build (46 Playwright cases, 138 executions).
