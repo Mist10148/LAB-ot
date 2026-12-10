@@ -399,11 +399,14 @@ export function VirtualBench({
   onProbe,
   shared: sharedLab,
   staged = false,
+  stageTools,
   labels,
 }: BenchProps & {
   shared?: SharedBench
   /** In the full-screen camera stage (P8-284): the picture fills it, controls sit in a sheet. */
   staged?: boolean
+  /** The bench's tool button, shown in the stage's sheet while staged (board F8). */
+  stageTools?: ReactNode
   /** Physics engine (P8-55): 'rapier3d' for Realistic, else Quirky. */
   physics?: BenchBackend
   /** Model detail from the device check (P8-56); the graphics settings' own otherwise. */
@@ -766,7 +769,7 @@ export function VirtualBench({
       className={cn(
         'relative overflow-hidden bench-backdrop',
         staged
-          ? 'h-full rounded-xl'
+          ? 'h-full'
           : cn('rounded-2xl', cameraOverlay ? 'h-[min(55vh,420px)]' : 'h-64 phone-land:h-48'),
       )}
       style={overlayGestures || sharedLab ? { touchAction: 'none' } : undefined}
@@ -879,7 +882,7 @@ export function VirtualBench({
       {/* Hand mode reaches into the picture only on the mat: overlay, mat and Hand all on (P8-299).
           It sits under the mat status line, not at the bottom, where the camera stage's sheet is. */}
       {handInCamera && (
-        <div className="absolute inset-x-2 top-12 z-20">
+        <div className="absolute inset-x-2 top-[calc(var(--stage-top,0px)+3rem)] z-20">
           {anchored && cameraVideoRef.current && HandCamera ? (
             <Suspense fallback={null}>
               <HandCamera video={cameraVideoRef.current} stage={() => boxRef.current} />
@@ -888,7 +891,7 @@ export function VirtualBench({
             <p
               role="status"
               data-testid="hand-needs-mat"
-              className="rounded-xl bg-black/70 px-3 py-1.5 text-center text-sm font-semibold text-white"
+              className="rounded-xl bg-black/70 px-3 py-1.5 text-center text-sm font-semibold text-white max-sm:in-[.camera-stage]:max-w-[17rem] max-sm:in-[.camera-stage]:text-xs"
             >
               {t('hand.needsMat')}
             </p>
@@ -899,7 +902,7 @@ export function VirtualBench({
         <p
           role="status"
           data-testid="mat-status"
-          className="pointer-events-none absolute inset-x-2 top-2 z-10 mx-auto w-fit rounded-xl bg-black/70 px-3 py-1.5 text-center text-sm font-semibold text-white"
+          className="pointer-events-none absolute inset-x-2 top-[calc(var(--stage-top,0px)+0.5rem)] z-10 mx-auto w-fit in-[.camera-stage]:inset-x-14 phone-land:in-[.camera-stage]:right-[21rem] phone-land:in-[.camera-stage]:left-16 rounded-xl bg-black/70 px-3 py-1.5 text-center text-sm font-semibold text-white max-sm:in-[.camera-stage]:max-w-[17rem] max-sm:in-[.camera-stage]:text-xs"
         >
           {matMessage}
         </p>
@@ -909,7 +912,13 @@ export function VirtualBench({
           data-testid="mat-coach"
           // Its button must not also start a drag on the overlay underneath.
           onPointerDown={(e) => e.stopPropagation()}
-          className="absolute inset-x-3 bottom-3 z-10 space-y-2 rounded-2xl bg-black/80 p-3 text-sm text-white"
+          className={cn(
+            'absolute inset-x-3 z-10 space-y-2 rounded-2xl bg-black/80 p-3 text-sm text-white',
+            // In the camera stage the sheet is at the bottom, so the coach sits under the top controls.
+            staged
+              ? 'top-[calc(var(--stage-top,0px)+3rem)] z-30 mx-auto max-w-[560px]'
+              : 'bottom-3',
+          )}
         >
           <p className="font-semibold">{t('player.matCoach')}</p>
           <Button variant="secondary" size="sm" onClick={() => setUseMat(false)}>
@@ -921,6 +930,7 @@ export function VirtualBench({
   )
   const controls = (
     <>
+      {staged && stageTools}
       {showLabels && (
         <PartsBar
           cards={labels!.cards}
@@ -1069,7 +1079,15 @@ export function VirtualBench({
   return flags.fullscreenCamera ? (
     <div className={staged ? 'relative h-full' : 'space-y-2'}>
       {picture}
-      <StageSheet active={staged}>{controls}</StageSheet>
+      <StageSheet
+        active={staged}
+        defaultOpen={false}
+        attention={
+          !!arError || (cameraOverlay && ['denied', 'unsupported', 'error'].includes(cameraStatus))
+        }
+      >
+        {controls}
+      </StageSheet>
     </div>
   ) : (
     <div className="space-y-2">

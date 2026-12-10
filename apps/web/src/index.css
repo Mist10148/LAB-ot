@@ -560,3 +560,66 @@ h3 {
     opacity: 1;
   }
 }
+
+/*
+ * Camera stage (board F8): while it is open the lesson's bar floats over the picture
+ * instead of sitting under it, so the camera runs edge to edge behind Ask and Check.
+ * Back and Ask become round buttons; Check and Next stay wide.
+ */
+body[data-camera-stage] [data-player-bar] {
+  z-index: 45;
+  border-top: 0;
+  background: transparent;
+  backdrop-filter: none;
+  padding: 0.75rem max(0.75rem, env(safe-area-inset-right))
+    max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+}
+/* A phone on its side and a laptop: the bar sits under the step, in the right-hand column. */
+@media (orientation: landscape) and (max-height: 540px) {
+  body[data-camera-stage] [data-player-bar] {
+    left: auto;
+    width: calc(19rem + 1.5rem);
+  }
+  body[data-camera-stage] [data-player-bar] :is([data-bar-ask], [data-bar-back]) {
+    width: 3rem !important;
+    height: 3rem !important;
+  }
+}
+body[data-camera-stage] [data-player-bar] button {
+  white-space: nowrap;
+}
+@media (min-width: 1280px) and (pointer: fine) {
+  body[data-camera-stage] [data-player-bar] {
+    left: auto;
+    width: 25rem;
+  }
+}
+body[data-camera-stage] [data-player-bar] :is([data-bar-ask], [data-bar-back]) {
+  width: 3.5rem;
+  height: 3.5rem;
+  flex-shrink: 0;
+  padding: 0;
+  border-radius: 9999px;
+  border: 2.5px solid var(--edge);
+  background: var(--surface);
+  color: var(--ink);
+}
+body[data-camera-stage] [data-player-bar] :is([data-bar-ask], [data-bar-back]) > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* In the camera stage, notes (the "Done! Next" note, toasts) sit just above the controls pill
+   and the bar, so they never cover Exit, Sound, the step or Check. */
+body[data-camera-stage] [data-testid='done-note'] {
+  top: auto;
+  bottom: calc(var(--stage-bar, 5rem) + 4rem);
+}
+body[data-camera-stage] [data-testid='toaster'] {
+  z-index: 50;
+  bottom: calc(var(--stage-bar, 5rem) + 7rem);
+}

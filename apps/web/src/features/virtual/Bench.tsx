@@ -133,7 +133,8 @@ export function Bench(props: BenchHostProps) {
           {t('player.bench3dFailed')}
         </p>
       )}
-      {!props.shared && (
+      {/* In the camera stage, Exit replaces the camera switch and the tools move to its sheet. */}
+      {!props.shared && !staged && (
         <BenchToolbar
           view={view}
           onView={(v) => update({ benchView: v })}
@@ -194,6 +195,15 @@ export function Bench(props: BenchHostProps) {
                 onFailure={fail}
                 interaction={interaction}
                 staged={staged}
+                stageTools={
+                  staged ? (
+                    <BenchToolbar
+                      view={view}
+                      onView={(v) => update({ benchView: v })}
+                      canSwitchView={false}
+                    />
+                  ) : undefined
+                }
               />
             </Suspense>
           </ErrorBoundary>

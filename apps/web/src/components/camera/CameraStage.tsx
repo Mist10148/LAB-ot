@@ -1,18 +1,28 @@
 /**
- * The full-screen camera stage (P8-283, docs/plans/camera-ar-layout.md). When `active`, its
- * children fill the screen over a black backdrop, inside the safe areas, and the lesson's
- * bottom bar (Back, Ask, Check, Next) stays on top of it. Esc or the Exit button leaves,
- * and focus goes back to where it was.
+ * The full-screen camera stage (P8-283, docs/plans/camera-ar-layout.md, board F8). When
+ * `active`, its children fill the whole screen edge to edge and every control floats over
+ * the picture: Exit, Sound and Labels at the top (StageChrome), with the lesson's stages and
+ * step when there is a lesson, and the lesson's own bar (Back, Ask, Check, Next) floating at
+ * the bottom. Esc or Exit leaves, and focus goes back to where it was.
  *
  * When not active it is a plain block, so turning the stage on or off never re-mounts the
  * bench under it (the 3D canvas and the camera keep running). With the flag off it adds no
  * element at all, so the demo build's pages are exactly as before.
  */
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type RefObject,
+} from 'react'
 import { useTranslation } from 'react-i18next'
-import { X } from 'lucide-react'
 import { flags } from '@/lib/flags'
 import { cn } from '@/lib/utils'
+import { setStageMuted } from '@/lib/stageMute'
+import { ChevronUp } from 'lucide-react'
+import { StageChrome } from './StageChrome'
 
 /** The lesson's bottom bar, which the stage leaves room for (PlayerPage). */
 export const STAGE_BAR = '[data-player-bar]'
@@ -39,6 +49,17 @@ function Stage({
     exit.current = onExit
   }, [onExit])
   const bar = useBarHeight(active)
+  const top = useChromeHeight(active, box)
+  // Notes outside the stage (the "Done! Next" note, toasts) place themselves by the controls.
+  useEffect(() => {
+    if (!active) return
+    document.body.style.setProperty('--stage-top', `${top}px`)
+    document.body.style.setProperty('--stage-bar', `${bar}px`)
+    return () => {
+      document.body.style.removeProperty('--stage-top')
+      document.body.style.removeProperty('--stage-bar')
+    }
+  }, [active, top, bar])
 
   // Focus moves into the stage on entry and back out on exit.
   useEffect(() => {
@@ -72,6 +93,8 @@ function Stage({
     return () => {
       document.body.style.overflow = prev
       delete document.body.dataset.cameraStage
+      // The Sound button only lasts while the stage is open.
+      setStageMuted(false)
     }
   }, [active])
 
@@ -81,36 +104,30 @@ function Stage({
       role={active ? 'region' : undefined}
       aria-label={active ? t('camStage.label') : undefined}
       data-testid={active ? 'camera-stage' : undefined}
-      className={cn(
-        active ? 'camera-stage fixed inset-x-0 top-0 z-40 flex flex-col bg-black' : 'space-y-3',
-      )}
+      className={cn(active && 'camera-stage fixed inset-0 z-40 bg-black')}
+      // The bar floats over the picture; the sheet sits just above it.
+      // The bench's own overlays (mat status, restart) sit under the top controls.
       style={
         active
-          ? {
-              bottom: bar,
-              paddingTop: 'max(0.5rem, env(safe-area-inset-top))',
-              paddingLeft: 'max(0.5rem, env(safe-area-inset-left))',
-              paddingRight: 'max(0.5rem, env(safe-area-inset-right))',
-              paddingBottom: bar ? '0.5rem' : 'max(0.5rem, env(safe-area-inset-bottom))',
-            }
+          ? ({ '--stage-bar': `${bar}px`, '--stage-top': `${top}px` } as CSSProperties)
           : undefined
       }
     >
+      {active && <StageChrome onExit={() => exit.current()} exitRef={exitRef} />}
+      {/* Laptop (board F8, option A): the step and controls get their own panel on the right. */}
       {active && (
-        <div className="mb-2 flex items-center gap-2">
-          <button
-            ref={exitRef}
-            type="button"
-            onClick={() => exit.current()}
-            className="inline-flex min-h-12 items-center gap-1.5 rounded-full border-2 border-white/80 bg-black/70 px-4 text-sm font-bold text-white outline-offset-2 focus-visible:outline-2 focus-visible:outline-white"
-          >
-            <X className="size-5" aria-hidden />
-            {t('camStage.exit')}
-          </button>
-          <p className="truncate text-sm font-semibold text-white/90">{t('camStage.title')}</p>
-        </div>
+        <div
+          aria-hidden
+          className="absolute inset-y-0 right-0 hidden w-[25rem] bg-[#141424] desk:block"
+        />
       )}
-      {children}
+      {/* Always the same wrapper, so opening or closing the stage never re-mounts the bench
+          (its 3D canvas, camera and state carry on). */}
+      <div
+        className={cn(active ? 'absolute inset-0 flex flex-col desk:right-[25rem]' : 'space-y-3')}
+      >
+        {children}
+      </div>
     </div>
   )
 }
@@ -132,6 +149,33 @@ function useBarHeight(active: boolean): number {
 }
 
 /**
+ * The height of the stage's top controls, so overlays inside the picture start under them.
+ * 0 on a phone on its side, where the controls run down the sides instead.
+ */
+function useChromeHeight(active: boolean, box: RefObject<HTMLDivElement | null>): number {
+  const [h, setH] = useState(0)
+  useEffect(() => {
+    if (!active) return
+    const el = box.current?.querySelector<HTMLElement>('[data-testid="stage-chrome"]')
+    if (!el) return
+    const side =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(orientation: landscape) and (max-height: 540px)')
+        : null
+    const measure = () => setH(side?.matches ? 0 : el.getBoundingClientRect().height)
+    measure()
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
+    ro?.observe(el)
+    side?.addEventListener?.('change', measure)
+    return () => {
+      ro?.disconnect()
+      side?.removeEventListener?.('change', measure)
+    }
+  }, [active, box])
+  return active ? h : 0
+}
+
+/**
  * The bench's controls as a sheet over the bottom of the picture: a handle that shows or
  * hides them, so the camera can have the whole screen. When the stage is off it is a plain
  * box and the controls sit under the bench as before.
@@ -140,15 +184,21 @@ export function StageSheet({
   active,
   children,
   spacing = 'space-y-2',
+  defaultOpen = true,
+  attention = false,
 }: {
   active: boolean
   children: ReactNode
   /** The gap between the controls when they sit under the picture. */
   spacing?: string
+  /** Whether the sheet starts open. Closed leaves the picture the whole screen (board F8). */
+  defaultOpen?: boolean
+  /** Something in it the group must see (an error): the sheet opens itself. */
+  attention?: boolean
 }) {
   if (!flags.fullscreenCamera) return <>{children}</>
   return (
-    <Sheetish active={active} spacing={spacing}>
+    <Sheetish active={active} spacing={spacing} defaultOpen={defaultOpen} attention={attention}>
       {children}
     </Sheetish>
   )
@@ -164,26 +214,53 @@ function Sheetish({
   active,
   children,
   spacing,
+  defaultOpen,
+  attention,
 }: {
   active: boolean
   children: ReactNode
   spacing: string
+  defaultOpen: boolean
+  attention: boolean
 }) {
   const { t } = useTranslation()
-  const [open, setOpen] = useState(true)
+  // Closed, it shrinks to one pill so the picture has the screen (board F8). The lesson
+  // camera's sheet starts open: it carries the step's status lines (line up the cups).
+  const [open, setOpen] = useState(defaultOpen || attention)
+  // An error appearing opens the sheet, so it is never hidden behind the handle.
+  const [seen, setSeen] = useState(attention)
+  if (seen !== attention) {
+    setSeen(attention)
+    if (attention) setOpen(true)
+  }
   if (!active) return <div className={spacing}>{children}</div>
   return (
     <div
       data-testid="stage-sheet"
-      className="absolute inset-x-0 bottom-0 z-20 mx-auto max-h-[55%] w-full max-w-[560px] overflow-y-auto rounded-t-2xl bg-surface/95 px-3 pb-3 shadow-lg"
+      className={cn(
+        'absolute inset-x-0 bottom-[calc(var(--stage-bar,0px)+0.5rem)] z-20 mx-auto border-edge bg-surface',
+        // A phone on its side: by the tools column, clear of the step on the right.
+        // A laptop: in the right-hand panel, above Check.
+        'phone-land:right-auto phone-land:bottom-3 phone-land:left-[4.75rem] phone-land:mx-0 desk:right-[-24.25rem] desk:left-auto desk:mx-0',
+        open
+          ? 'max-h-[45%] w-[calc(100%-1.5rem)] max-w-[560px] overflow-y-auto rounded-3xl border-[3px] px-3 pb-3 shadow-drop phone-land:max-h-[calc(100%-1.5rem)] phone-land:w-[19rem] desk:max-h-[50%] desk:w-[23.5rem]'
+          : 'w-fit rounded-full border-2 px-4',
+      )}
     >
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="sticky top-0 z-10 flex min-h-11 w-full flex-col items-center justify-center gap-1 bg-surface/95 text-sm font-semibold text-ink-soft"
+        className={cn(
+          'sticky top-0 z-10 flex min-h-12 w-full items-center justify-center gap-1.5 bg-surface text-sm font-bold text-ink',
+          open && 'flex-col gap-1',
+        )}
       >
-        <span aria-hidden className="h-1.5 w-10 rounded-full bg-line" />
+        {open ? (
+          <span aria-hidden className="h-1.5 w-10 rounded-full bg-line" />
+        ) : (
+          <ChevronUp className="size-5" aria-hidden />
+        )}
         {t(open ? 'camStage.hideControls' : 'camStage.showControls')}
       </button>
       <div className="space-y-2" hidden={!open}>

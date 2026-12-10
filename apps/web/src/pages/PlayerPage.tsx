@@ -1,17 +1,31 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import type { ComponentType } from 'react'
 import { lazyRetry } from '@/app/lazyRetry'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, ArrowRight, Bot, ChevronLeft, Maximize, ScanEye } from 'lucide-react'
 import { CameraStage, StageBox, StageSheet } from '@/components/camera/CameraStage'
+import {
+  StageLessonProvider,
+  type StageLesson as StageLessonValue,
+} from '@/components/camera/StageChrome'
+import { useReadAloud } from '@/features/lesson/useReadAloud'
 import { benchCards } from '@/features/ar-labels/labelContent'
 import { NotFoundCard } from '@/components/NotFoundCard'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { catalogById, hazardsFile, materialById, materialsFile, tr } from '@/content'
-import type { Check } from '@/content/types'
+import type { Check, Locale, Step } from '@/content/types'
 import { AiTeacherPanel } from '@/features/ai/AiTeacherPanel'
 import { SecondOpinion } from '@/features/ai/SecondOpinion'
 import { buildPayload, captureForTutor, type TutorTurn } from '@/features/ai/context'
@@ -729,7 +743,7 @@ export function PlayerPage() {
           <StageBox active={cameraFull}>
             <CameraView
               cover={cameraFull}
-              className={cameraFull ? 'h-full rounded-xl' : undefined}
+              className={cameraFull ? 'h-full rounded-none' : undefined}
               videoRef={camera.videoRef}
               status={camera.status}
               onStart={() => void startCameraAndDetector()}
@@ -867,337 +881,401 @@ export function PlayerPage() {
   )
 
   return (
-    <div className="space-y-4 pb-28">
-      {isVirtual &&
-        lesson.id === 'red-cabbage-ph' &&
-        step.id !== 'do-a' &&
-        (sharedEntry || sharedRoom.identity) && (
-          <SharedLab {...sharedBenchProps} {...sharedOptions} room={sharedRoom} showBench={false} />
-        )}
-      <div className={cn('flex items-center gap-3', !hasMedia && 'mx-auto max-w-3xl')}>
-        {/* Back to the lesson page, where the students can pick another mode. */}
-        <Button variant="ghost" size="sm" onClick={() => navigate(`/lessons/${lesson.id}`)}>
-          <ArrowLeft className="size-5" aria-hidden />
-          <span className="max-sm:sr-only">{t('player.leaveShort')}</span>
-          <span className="sr-only">: {tr(lesson.title, locale)}</span>
-        </Button>
-        <div className="flex-1">
-          <p className="text-xs font-semibold text-ink-soft">
-            {tr(lesson.title, locale)} · {t('player.step', { n: progress.stepIndex + 1, total })}
-          </p>
-          <Progress
-            value={((progress.stepIndex + 1) / total) * 100}
-            label={t('player.step', { n: progress.stepIndex + 1, total })}
-          />
-        </div>
-      </div>
-
-      {P.saveError && (
-        <p role="alert" className="rounded-xl bg-danger/10 p-3 text-sm font-semibold text-danger">
-          {t('player.saveError')}
-        </p>
-      )}
-
-      {/* Phones: step, then the stage, then what to do with it (bench-ux-research D1).
-          Wide screens and a phone on its side: the stage in a sticky left column (D4, D5). */}
-      <div
-        className={cn(
-          'space-y-4',
-          hasMedia
-            ? 'lg:grid lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-6 lg:gap-y-4 lg:space-y-0 phone-land:grid phone-land:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] phone-land:grid-rows-[auto_auto_1fr] phone-land:items-start phone-land:gap-x-4 phone-land:gap-y-3 phone-land:space-y-0'
-            : 'mx-auto max-w-3xl',
-        )}
-      >
-        <div className="space-y-4 lg:col-start-2 lg:row-start-1 phone-land:col-start-2 phone-land:row-start-1">
-          {flags.challenge && <RoleChip stepIndex={progress.stepIndex} />}
-          <StepCard
-            step={step}
-            stage={step.stage}
-            speechLocale={replyLocale}
-            readAloud={voice.readAloud}
-          />
-        </div>
-        {hasMedia && stage}
-        <div className="space-y-4 lg:col-start-2 lg:row-start-2 phone-land:col-start-2 phone-land:row-start-2">
-          <SupervisionNotice
-            kinds={P.supervision}
-            confirmed={P.supervised}
-            onConfirm={() => actions.acknowledge(supervisionNoteId(step.id))}
-          />
-
-          <SafetyNotes
-            lesson={lesson}
-            noteIds={step.safetyNotes ?? []}
-            acknowledged={progress.acknowledged}
-            onAck={actions.acknowledge}
-          />
-
-          {/* Virtual: draw this step's setup on paper, or use the on-screen bench (P7-21). */}
-          {paperStage && (
-            <PaperPathChoice use={paperUse(progress, step.id)} onChange={actions.setPaperUse} />
-          )}
-          {wipeFirst && (
-            <p id="wipe-first" role="status" className="text-sm font-semibold text-warn">
-              {t('player.wipeFirst')}
-            </p>
-          )}
-          {onPaper && !paperPassed && !progress.completedSteps.includes(step.id) && (
-            <p id="paper-check-first" role="status" className="text-sm font-semibold">
-              {t('paper.checkFirst')}
-            </p>
-          )}
-          {/* Virtual without a bench: the step's result stands in for the observation. */}
-          {isVirtual && !hasBench && step.result?.text && (
-            <Card className="space-y-1" data-virtual-result>
-              <h2 className="text-sm font-bold uppercase text-ink-soft">
-                {t('player.whatHappens')}
-              </h2>
-              <p>{tr(step.result.text, locale)}</p>
-            </Card>
-          )}
-
-          {!isVirtual && (
-            <MaterialsPanel
-              lesson={lesson}
-              materialIds={stepMaterials}
-              states={materialStates}
-              onHaveIt={actions.confirmManual}
-              onNotRight={rejectAndCount}
-              substituteNames={Object.fromEntries(
-                Object.entries(progress.substitutes ?? {}).map(([id, sub]) => [
-                  id,
-                  tr(materialById.get(sub)?.name, locale),
-                ]),
-              )}
-              substitutesFor={
-                mode === 'improvised'
-                  ? (id) =>
-                      substituteOptions(lesson, id, {
-                        materials: materialById,
-                        catalog: catalogById,
-                        hazards: hazardsFile,
-                      })
-                  : undefined
-              }
-              onAcceptSubstitute={actions.acceptSubstitute}
-              onClearSubstitute={actions.clearSubstitute}
+    <StageLesson
+      steps={P.steps}
+      stepIndex={progress.stepIndex}
+      onGoToStage={actions.goToStage}
+      locale={replyLocale}
+      readAloud={voice.readAloud}
+    >
+      <div className="space-y-4 pb-28">
+        {isVirtual &&
+          lesson.id === 'red-cabbage-ph' &&
+          step.id !== 'do-a' &&
+          (sharedEntry || sharedRoom.identity) && (
+            <SharedLab
+              {...sharedBenchProps}
+              {...sharedOptions}
+              room={sharedRoom}
+              showBench={false}
             />
           )}
-        </div>
-        <div className="space-y-4 lg:col-start-2 lg:row-start-3 phone-land:col-start-2 phone-land:row-start-3">
-          {step.predictions?.map((id) => {
-            const pred = lesson.predictions.find((p) => p.id === id)
-            return pred ? (
-              <PredictionPicker
-                key={id}
-                prediction={pred}
-                value={progress.predictions[id]}
-                onChange={(o) => actions.predict(id, o)}
-                locked={progress.completedSteps.includes(step.id)}
-              />
-            ) : null
-          })}
-
-          <SelfReport
-            // On paper, the setup check answers the step's self-reports (P7-25).
-            checks={onPaper ? step.checks.filter((c) => c.type !== 'self_report') : step.checks}
-            confirmed={progress.selfReports}
-            onToggle={actions.setSelfReport}
-            canRuleOut={canRuleOut}
-            lookalikeSeen={lookalikeSeen}
-          />
-
-          {step.observe && (
-            <div className="space-y-2">
-              <Button variant="secondary" block onClick={() => void onReadColors()}>
-                <ScanEye className="size-5" /> {t('player.readColors')}
-              </Button>
-              {matStatus && usesCamera && (
-                <p role="status" className="text-sm text-ink-soft">
-                  {t(matStatus === 'found' ? 'player.matFound' : 'player.matGuide')}
-                </p>
-              )}
-              <ObservePanel lesson={lesson} regions={step.observe} progress={progress} />
-            </div>
-          )}
-
-          {step.reflections && (
-            <ReflectionPanel
-              reflections={lesson.reflections.filter((r) => step.reflections!.includes(r.id))}
-              answers={progress.reflections}
-              onSubmit={actions.answerReflection}
-            />
-          )}
-
-          {P.lastResult && (
-            <CheckFeedback
-              step={step}
-              result={P.lastResult}
-              hintIndex={issueHints}
-              onHint={() => actions.takeHint()}
-            />
-          )}
-          {flags.secondOpinion &&
-            usesCamera &&
-            lesson.colorGuide &&
-            P.lastResult &&
-            P.lastResult.status !== 'unsafe' &&
-            (() => {
-              // Advisory only, for the first low-confidence colour region (P4-12).
-              const guide = lesson.colorGuide
-              const region = guide.regions.find(
-                (r) => colorRegions.includes(r.id) && progress.colors[r.id]?.uncertain,
-              )
-              if (!region) return null
-              const nameOf = (label: string | null | undefined) =>
-                label ? (lesson.colorTable?.find((b) => b.label === label)?.name.en ?? label) : null
-              const expected = step.result?.regions?.[region.id]
-              return (
-                <SecondOpinion
-                  lessonId={lesson.id}
-                  lessonTitle={tr(lesson.title, 'en')}
-                  stepId={step.id}
-                  regionLabel={tr(region.label, locale)}
-                  reading={nameOf(progress.colors[region.id]?.label)}
-                  expected={expected ? [nameOf(expected) ?? expected] : []}
-                  language={
-                    assignment && assignment.aiLanguage !== 'auto' ? assignment.aiLanguage : locale
-                  }
-                  getImage={() =>
-                    camera.videoRef.current
-                      ? captureForTutor(camera.videoRef.current, detector.detections, [
-                          guide.white,
-                          region,
-                        ])
-                      : Promise.resolve(null)
-                  }
-                />
-              )
-            })()}
-          {P.lastResult?.status === 'correct' && comparePred && (
-            <PredictionCompare
-              prediction={comparePred}
-              chosen={progress.predictions[comparePred.id]}
-              actualLabel={actualBand ? tr(actualBand.name, locale) : undefined}
-              actualId={actualBand?.label}
-            />
-          )}
-        </div>
-      </div>
-
-      {flags.fullscreenCamera && (
-        <p
-          role="status"
-          aria-live="polite"
-          data-testid="done-note"
-          className={cn(
-            'pointer-events-none fixed inset-x-0 top-3 z-50 mx-auto w-fit max-w-[90vw] rounded-full bg-ok px-4 py-2 text-center text-sm font-bold text-white shadow-lg',
-            !doneNote && 'sr-only',
-          )}
-        >
-          {doneNote ? `✓ ${doneNote}` : ''}
-        </p>
-      )}
-      <div
-        data-player-bar
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 p-3 backdrop-blur phone-land:py-1.5"
-      >
-        <div
-          className={cn('mx-auto flex items-center gap-2', hasMedia ? 'max-w-6xl' : 'max-w-3xl')}
-        >
-          {/* Previous step: hidden on the first step, where there is nothing to go back to. */}
-          {progress.stepIndex > 0 && (
-            <Button variant="ghost" onClick={actions.back}>
-              <ChevronLeft className="size-5" aria-hidden />
-              <span className="max-sm:sr-only">{t('player.back')}</span>
-            </Button>
-          )}
-          <Button
-            variant="outline"
-            onClick={() => setAiOpen(true)}
-            aria-label={t('player.askTeacher')}
-          >
-            <Bot className="size-5" aria-hidden />{' '}
-            <span className="hidden sm:inline">{t('player.askTeacher')}</span>
+        <div className={cn('flex items-center gap-3', !hasMedia && 'mx-auto max-w-3xl')}>
+          {/* Back to the lesson page, where the students can pick another mode. */}
+          <Button variant="ghost" size="sm" onClick={() => navigate(`/lessons/${lesson.id}`)}>
+            <ArrowLeft className="size-5" aria-hidden />
+            <span className="max-sm:sr-only">{t('player.leaveShort')}</span>
+            <span className="sr-only">: {tr(lesson.title, locale)}</span>
           </Button>
-          {needsCheck &&
-          P.lastResult?.status !== 'correct' &&
-          !progress.completedSteps.includes(step.id) ? (
-            <Button
-              className="flex-1"
-              size="lg"
-              onClick={() => void onCheck()}
-              // On paper, the drawing's setup check comes first (P7-25).
-              disabled={busy || !P.supervised || (onPaper && !paperPassed) || wipeFirst}
-              aria-describedby={
-                wipeFirst ? 'wipe-first' : onPaper && !paperPassed ? 'paper-check-first' : undefined
-              }
-            >
-              {busy ? t('player.checking') : t('player.check')}
-            </Button>
-          ) : (
-            <Button
-              className="flex-1"
-              size="lg"
-              variant="success"
-              onClick={() => void onNext()}
-              disabled={!P.canAdvance || wipeFirst}
-              aria-describedby={wipeFirst ? 'wipe-first' : undefined}
-            >
-              {progress.stepIndex + 1 >= total ? t('player.finish') : t('player.next')}{' '}
-              <ArrowRight className="size-5" />
-            </Button>
-          )}
+          <div className="flex-1">
+            <p className="text-xs font-semibold text-ink-soft">
+              {tr(lesson.title, locale)} · {t('player.step', { n: progress.stepIndex + 1, total })}
+            </p>
+            <Progress
+              value={((progress.stepIndex + 1) / total) * 100}
+              label={t('player.step', { n: progress.stepIndex + 1, total })}
+            />
+          </div>
         </div>
-      </div>
 
-      <AiTeacherPanel
-        open={aiOpen}
-        onClose={() => setAiOpen(false)}
-        step={step}
-        allowVoice={voice.talk}
-        readAloud={voice.readAloud}
-        issueId={P.lastResult?.firstIssue?.id}
-        hintsUsed={hintsUsed}
-        hintLevel={hintLevel}
-        replyLocale={replyLocale}
-        checkFailing={P.lastResult?.status === 'not_yet' || P.lastResult?.status === 'unsafe'}
-        onAsked={actions.recordAiHint}
-        onReport={actions.reportAiReply}
-        buildPayload={async (question: string, history: TutorTurn[], countsAsHint: boolean) => {
-          const image =
-            usesCamera && camera.videoRef.current
-              ? await captureForTutor(
-                  camera.videoRef.current,
-                  detector.detections,
-                  lesson.colorGuide && colorRegions.length
-                    ? [
-                        lesson.colorGuide.white,
-                        ...lesson.colorGuide.regions.filter((r) => colorRegions.includes(r.id)),
-                      ]
-                    : [],
+        {P.saveError && (
+          <p role="alert" className="rounded-xl bg-danger/10 p-3 text-sm font-semibold text-danger">
+            {t('player.saveError')}
+          </p>
+        )}
+
+        {/* Phones: step, then the stage, then what to do with it (bench-ux-research D1).
+          Wide screens and a phone on its side: the stage in a sticky left column (D4, D5). */}
+        <div
+          className={cn(
+            'space-y-4',
+            hasMedia
+              ? 'lg:grid lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-6 lg:gap-y-4 lg:space-y-0 phone-land:grid phone-land:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] phone-land:grid-rows-[auto_auto_1fr] phone-land:items-start phone-land:gap-x-4 phone-land:gap-y-3 phone-land:space-y-0'
+              : 'mx-auto max-w-3xl',
+          )}
+        >
+          <div className="space-y-4 lg:col-start-2 lg:row-start-1 phone-land:col-start-2 phone-land:row-start-1">
+            {flags.challenge && <RoleChip stepIndex={progress.stepIndex} />}
+            <StepCard
+              step={step}
+              stage={step.stage}
+              speechLocale={replyLocale}
+              readAloud={voice.readAloud}
+            />
+          </div>
+          {hasMedia && stage}
+          <div className="space-y-4 lg:col-start-2 lg:row-start-2 phone-land:col-start-2 phone-land:row-start-2">
+            <SupervisionNotice
+              kinds={P.supervision}
+              confirmed={P.supervised}
+              onConfirm={() => actions.acknowledge(supervisionNoteId(step.id))}
+            />
+
+            <SafetyNotes
+              lesson={lesson}
+              noteIds={step.safetyNotes ?? []}
+              acknowledged={progress.acknowledged}
+              onAck={actions.acknowledge}
+            />
+
+            {/* Virtual: draw this step's setup on paper, or use the on-screen bench (P7-21). */}
+            {paperStage && (
+              <PaperPathChoice use={paperUse(progress, step.id)} onChange={actions.setPaperUse} />
+            )}
+            {wipeFirst && (
+              <p id="wipe-first" role="status" className="text-sm font-semibold text-warn">
+                {t('player.wipeFirst')}
+              </p>
+            )}
+            {onPaper && !paperPassed && !progress.completedSteps.includes(step.id) && (
+              <p id="paper-check-first" role="status" className="text-sm font-semibold">
+                {t('paper.checkFirst')}
+              </p>
+            )}
+            {/* Virtual without a bench: the step's result stands in for the observation. */}
+            {isVirtual && !hasBench && step.result?.text && (
+              <Card className="space-y-1" data-virtual-result>
+                <h2 className="text-sm font-bold uppercase text-ink-soft">
+                  {t('player.whatHappens')}
+                </h2>
+                <p>{tr(step.result.text, locale)}</p>
+              </Card>
+            )}
+
+            {!isVirtual && (
+              <MaterialsPanel
+                lesson={lesson}
+                materialIds={stepMaterials}
+                states={materialStates}
+                onHaveIt={actions.confirmManual}
+                onNotRight={rejectAndCount}
+                substituteNames={Object.fromEntries(
+                  Object.entries(progress.substitutes ?? {}).map(([id, sub]) => [
+                    id,
+                    tr(materialById.get(sub)?.name, locale),
+                  ]),
+                )}
+                substitutesFor={
+                  mode === 'improvised'
+                    ? (id) =>
+                        substituteOptions(lesson, id, {
+                          materials: materialById,
+                          catalog: catalogById,
+                          hazards: hazardsFile,
+                        })
+                    : undefined
+                }
+                onAcceptSubstitute={actions.acceptSubstitute}
+                onClearSubstitute={actions.clearSubstitute}
+              />
+            )}
+          </div>
+          <div className="space-y-4 lg:col-start-2 lg:row-start-3 phone-land:col-start-2 phone-land:row-start-3">
+            {step.predictions?.map((id) => {
+              const pred = lesson.predictions.find((p) => p.id === id)
+              return pred ? (
+                <PredictionPicker
+                  key={id}
+                  prediction={pred}
+                  value={progress.predictions[id]}
+                  onChange={(o) => actions.predict(id, o)}
+                  locked={progress.completedSteps.includes(step.id)}
+                />
+              ) : null
+            })}
+
+            <SelfReport
+              // On paper, the setup check answers the step's self-reports (P7-25).
+              checks={onPaper ? step.checks.filter((c) => c.type !== 'self_report') : step.checks}
+              confirmed={progress.selfReports}
+              onToggle={actions.setSelfReport}
+              canRuleOut={canRuleOut}
+              lookalikeSeen={lookalikeSeen}
+            />
+
+            {step.observe && (
+              <div className="space-y-2">
+                <Button variant="secondary" block onClick={() => void onReadColors()}>
+                  <ScanEye className="size-5" /> {t('player.readColors')}
+                </Button>
+                {matStatus && usesCamera && (
+                  <p role="status" className="text-sm text-ink-soft">
+                    {t(matStatus === 'found' ? 'player.matFound' : 'player.matGuide')}
+                  </p>
+                )}
+                <ObservePanel lesson={lesson} regions={step.observe} progress={progress} />
+              </div>
+            )}
+
+            {step.reflections && (
+              <ReflectionPanel
+                reflections={lesson.reflections.filter((r) => step.reflections!.includes(r.id))}
+                answers={progress.reflections}
+                onSubmit={actions.answerReflection}
+              />
+            )}
+
+            {P.lastResult && (
+              <CheckFeedback
+                step={step}
+                result={P.lastResult}
+                hintIndex={issueHints}
+                onHint={() => actions.takeHint()}
+              />
+            )}
+            {flags.secondOpinion &&
+              usesCamera &&
+              lesson.colorGuide &&
+              P.lastResult &&
+              P.lastResult.status !== 'unsafe' &&
+              (() => {
+                // Advisory only, for the first low-confidence colour region (P4-12).
+                const guide = lesson.colorGuide
+                const region = guide.regions.find(
+                  (r) => colorRegions.includes(r.id) && progress.colors[r.id]?.uncertain,
                 )
-              : null
-          return buildPayload({
-            lesson,
-            step,
-            mode,
-            language: replyLocale,
-            hintLevel,
-            question,
-            confirmed: detector.confirmed,
-            virtual: virtualForMode(mode, progress),
-            failed: P.lastResult?.results.filter((r) => r.outcome !== 'pass') ?? [],
-            colors: progress.colors,
-            // A general question gets a guiding first answer, not the next hint rung.
-            hintsUsed: countsAsHint ? hintsUsed : 0,
-            history,
-            image,
-          })
-        }}
-      />
-    </div>
+                if (!region) return null
+                const nameOf = (label: string | null | undefined) =>
+                  label
+                    ? (lesson.colorTable?.find((b) => b.label === label)?.name.en ?? label)
+                    : null
+                const expected = step.result?.regions?.[region.id]
+                return (
+                  <SecondOpinion
+                    lessonId={lesson.id}
+                    lessonTitle={tr(lesson.title, 'en')}
+                    stepId={step.id}
+                    regionLabel={tr(region.label, locale)}
+                    reading={nameOf(progress.colors[region.id]?.label)}
+                    expected={expected ? [nameOf(expected) ?? expected] : []}
+                    language={
+                      assignment && assignment.aiLanguage !== 'auto'
+                        ? assignment.aiLanguage
+                        : locale
+                    }
+                    getImage={() =>
+                      camera.videoRef.current
+                        ? captureForTutor(camera.videoRef.current, detector.detections, [
+                            guide.white,
+                            region,
+                          ])
+                        : Promise.resolve(null)
+                    }
+                  />
+                )
+              })()}
+            {P.lastResult?.status === 'correct' && comparePred && (
+              <PredictionCompare
+                prediction={comparePred}
+                chosen={progress.predictions[comparePred.id]}
+                actualLabel={actualBand ? tr(actualBand.name, locale) : undefined}
+                actualId={actualBand?.label}
+              />
+            )}
+          </div>
+        </div>
+
+        {flags.fullscreenCamera && (
+          <p
+            role="status"
+            aria-live="polite"
+            data-testid="done-note"
+            className={cn(
+              'pointer-events-none fixed inset-x-0 top-3 z-50 mx-auto w-fit max-w-[90vw] rounded-full bg-ok px-4 py-2 text-center text-sm font-bold text-white shadow-lg',
+              !doneNote && 'sr-only',
+            )}
+          >
+            {doneNote ? `✓ ${doneNote}` : ''}
+          </p>
+        )}
+        <div
+          data-player-bar
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 p-3 backdrop-blur phone-land:py-1.5"
+        >
+          <div
+            className={cn('mx-auto flex items-center gap-2', hasMedia ? 'max-w-6xl' : 'max-w-3xl')}
+          >
+            {/* Previous step: hidden on the first step, where there is nothing to go back to. */}
+            {progress.stepIndex > 0 && (
+              <Button variant="ghost" data-bar-back onClick={actions.back}>
+                <ChevronLeft className="size-5" aria-hidden />
+                <span className="max-sm:sr-only">{t('player.back')}</span>
+              </Button>
+            )}
+            <Button
+              variant="outline"
+              data-bar-ask
+              onClick={() => setAiOpen(true)}
+              aria-label={t('player.askTeacher')}
+            >
+              <Bot className="size-5" aria-hidden />{' '}
+              <span className="hidden sm:inline">{t('player.askTeacher')}</span>
+            </Button>
+            {needsCheck &&
+            P.lastResult?.status !== 'correct' &&
+            !progress.completedSteps.includes(step.id) ? (
+              <Button
+                className="flex-1"
+                size="lg"
+                onClick={() => void onCheck()}
+                // On paper, the drawing's setup check comes first (P7-25).
+                disabled={busy || !P.supervised || (onPaper && !paperPassed) || wipeFirst}
+                aria-describedby={
+                  wipeFirst
+                    ? 'wipe-first'
+                    : onPaper && !paperPassed
+                      ? 'paper-check-first'
+                      : undefined
+                }
+              >
+                {busy ? t('player.checking') : t('player.check')}
+              </Button>
+            ) : (
+              <Button
+                className="flex-1"
+                size="lg"
+                variant="success"
+                onClick={() => void onNext()}
+                disabled={!P.canAdvance || wipeFirst}
+                aria-describedby={wipeFirst ? 'wipe-first' : undefined}
+              >
+                {progress.stepIndex + 1 >= total ? t('player.finish') : t('player.next')}{' '}
+                <ArrowRight className="size-5" />
+              </Button>
+            )}
+          </div>
+        </div>
+
+        <AiTeacherPanel
+          open={aiOpen}
+          onClose={() => setAiOpen(false)}
+          step={step}
+          allowVoice={voice.talk}
+          readAloud={voice.readAloud}
+          issueId={P.lastResult?.firstIssue?.id}
+          hintsUsed={hintsUsed}
+          hintLevel={hintLevel}
+          replyLocale={replyLocale}
+          checkFailing={P.lastResult?.status === 'not_yet' || P.lastResult?.status === 'unsafe'}
+          onAsked={actions.recordAiHint}
+          onReport={actions.reportAiReply}
+          buildPayload={async (question: string, history: TutorTurn[], countsAsHint: boolean) => {
+            const image =
+              usesCamera && camera.videoRef.current
+                ? await captureForTutor(
+                    camera.videoRef.current,
+                    detector.detections,
+                    lesson.colorGuide && colorRegions.length
+                      ? [
+                          lesson.colorGuide.white,
+                          ...lesson.colorGuide.regions.filter((r) => colorRegions.includes(r.id)),
+                        ]
+                      : [],
+                  )
+                : null
+            return buildPayload({
+              lesson,
+              step,
+              mode,
+              language: replyLocale,
+              hintLevel,
+              question,
+              confirmed: detector.confirmed,
+              virtual: virtualForMode(mode, progress),
+              failed: P.lastResult?.results.filter((r) => r.outcome !== 'pass') ?? [],
+              colors: progress.colors,
+              // A general question gets a guiding first answer, not the next hint rung.
+              hintsUsed: countsAsHint ? hintsUsed : 0,
+              history,
+              image,
+            })
+          }}
+        />
+      </div>
+    </StageLesson>
   )
+}
+
+/**
+ * Tells the camera stage where the group is: the lesson's stages, the step, and read-aloud,
+ * so the stage can show them over the picture (board F8).
+ */
+function StageLesson({
+  steps,
+  stepIndex,
+  onGoToStage,
+  locale,
+  readAloud,
+  children,
+}: {
+  steps: ReadonlyArray<{ stage?: string; title: Step['title']; instruction: Step['instruction'] }>
+  stepIndex: number
+  onGoToStage: (stage: string) => void
+  locale: Locale
+  readAloud: boolean
+  children: ReactNode
+}) {
+  const appLocale = useSettings((s) => s.locale)
+  const reader = useReadAloud(locale)
+  const step = steps[stepIndex]
+  const value = useMemo<StageLessonValue | null>(() => {
+    if (!step?.stage) return null
+    const stages = [...new Set(steps.map((s) => s.stage).filter((x): x is string => !!x))]
+    const title = tr(step.title, appLocale)
+    const text = tr(step.instruction, appLocale)
+    return {
+      stages,
+      current: step.stage,
+      onGoToStage,
+      stepNumber: stepIndex + 1,
+      total: steps.length,
+      title,
+      text,
+      onReadAloud: readAloud ? () => reader.read(`${title}. ${text}`) : undefined,
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reader is a fresh object each render
+  }, [steps, step, stepIndex, onGoToStage, appLocale, readAloud, locale])
+  return <StageLessonProvider value={value}>{children}</StageLessonProvider>
 }
 
 function BenchForStep({

@@ -52,7 +52,7 @@ export function BenchOverlay({
         aria-label={t('player.restartStep')}
         data-testid="restart-step"
         // A 44 px target around the same 36 px icon (WCAG 2.5.8, layout.e2e.ts; B-223).
-        className="group absolute left-2 top-2 z-10 grid size-11 place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+        className="group absolute left-2 top-[calc(var(--stage-top,0px)+0.5rem)] z-10 grid size-11 place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
       >
         <span className="grid size-9 place-items-center rounded-full bg-white/90 text-slate-900 shadow ring-1 ring-slate-300 group-hover:bg-white">
           <RotateCcw className="size-4" aria-hidden />
@@ -62,7 +62,7 @@ export function BenchOverlay({
         <p
           aria-hidden
           data-testid="bench-toast"
-          className="pointer-events-none absolute left-1/2 top-3 z-10 max-w-[80%] -translate-x-1/2 rounded-full border-2 border-amber-600 bg-amber-50 px-3 py-1 text-center text-sm font-semibold text-slate-900 shadow"
+          className="pointer-events-none absolute left-1/2 top-[calc(var(--stage-top,0px)+0.75rem)] z-10 max-w-[80%] -translate-x-1/2 rounded-full border-2 border-amber-600 bg-amber-50 px-3 py-1 text-center text-sm font-semibold text-slate-900 shadow"
         >
           {toast}
         </p>
