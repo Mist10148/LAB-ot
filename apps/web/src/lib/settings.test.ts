@@ -9,8 +9,14 @@ import {
 } from './settings'
 
 describe('settings migration (P8-17)', () => {
-  it('is at version 8', () => {
-    expect(SETTINGS_VERSION).toBe(8)
+  it('is at version 9', () => {
+    expect(SETTINGS_VERSION).toBe(9)
+  })
+  it('v9 makes Light the default theme and keeps a chosen Dark', () => {
+    expect(migrateSettings({ theme: 'system' }, 8).theme).toBe('light')
+    expect(migrateSettings({}, 8).theme).toBe('light')
+    expect(migrateSettings({ theme: 'dark' }, 8).theme).toBe('dark')
+    expect(migrateSettings({ theme: 'system' }, 9).theme).toBe('system')
   })
   it('v8 marks the welcome page done for anyone past the first-run card (P8-312)', () => {
     expect(migrateSettings({ privacyAccepted: true }, 7).welcome).toBe('done')

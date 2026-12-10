@@ -62,7 +62,7 @@ export interface DeviceCheck {
 }
 
 /** Persisted settings version; see `migrateSettings`. */
-export const SETTINGS_VERSION = 8
+export const SETTINGS_VERSION = 9
 
 export const DEFAULT_GRAPHICS: GraphicsSettings = {
   preset: 'auto',
@@ -126,7 +126,8 @@ export const useSettings = create<SettingsState>()(
       voice: true,
       sounds: true,
       privacyAccepted: false,
-      theme: 'system',
+      // Light unless the user picks Dark or System in Settings.
+      theme: 'light',
       graphics: DEFAULT_GRAPHICS,
       benchView: 'auto',
       arInteraction: 'touch',
@@ -175,6 +176,9 @@ type Persisted = Partial<Omit<SettingsState, 'setLocale' | 'update'>> & { locale
  * - v5 added the bench tray choice (P8-169): Auto, which is what everyone had before.
  * - v6 renamed the Direct interaction to Touch & mouse (P8-174): same behaviour.
  * - v7 added Show labels (P8-291): On when the 3D labels were on, Off when they were off.
+ * - v8 marked the welcome page done for anyone past the first-run card.
+ * - v9 made Light the default theme: a save still on the old System default becomes Light;
+ *   a saved Dark stays Dark.
  */
 export function migrateSettings(persisted: unknown, version: number): Persisted {
   const s = { ...((persisted ?? {}) as Persisted) }
@@ -202,6 +206,7 @@ export function migrateSettings(persisted: unknown, version: number): Persisted 
   if (version < 7) s.showLabels ??= s.graphics?.labels3d === false ? 'off' : 'on'
   // Anyone past the first-run card already chose: the welcome page never shows to them.
   if (version < 8 && s.privacyAccepted) s.welcome ??= 'done'
+  if (version < 9 && (s.theme ?? 'system') === 'system') s.theme = 'light'
   return s
 }
 

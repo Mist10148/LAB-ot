@@ -3,7 +3,10 @@
 ;(function () {
   try {
     var saved = JSON.parse(localStorage.getItem('sinag-settings') || '{}')
-    var pref = (saved.state && saved.state.theme) || 'system'
+    // Light is the default. Saves from before settings v9 kept System as the default,
+    // so read those as Light too (the app's migration does the same).
+    var pref = (saved.state && saved.state.theme) || 'light'
+    if (pref === 'system' && !(saved.version >= 9)) pref = 'light'
     var dark =
       pref === 'dark' ||
       (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
