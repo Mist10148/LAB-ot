@@ -45,6 +45,8 @@ export type StageLesson = {
   text: string
   /** Read the step aloud; absent when Voice is off. */
   onReadAloud?: () => void
+  /** Keep the top of the picture clear (the colour check's white paper box): step only. */
+  compact?: boolean
 }
 
 const LessonContext = createContext<StageLesson | null>(null)
@@ -133,7 +135,7 @@ function LessonTop({ lesson }: { lesson: StageLesson }) {
   // flow so the stage's top height (and the mat hint under it) counts it.
   return (
     <div className="pointer-events-auto mx-auto w-full max-w-[30rem] rounded-3xl border-2 border-white bg-[#141424]/75 p-2 text-white backdrop-blur-sm sm:p-3 phone-land:fixed phone-land:top-[max(0.75rem,env(safe-area-inset-top))] phone-land:right-[max(0.75rem,env(safe-area-inset-right))] phone-land:w-[19rem] desk:-mt-14">
-      <Stepper lesson={lesson} />
+      {!lesson.compact && <Stepper lesson={lesson} />}
       <StepLine lesson={lesson} />
     </div>
   )
@@ -215,7 +217,7 @@ function StepLine({ lesson }: { lesson: StageLesson }) {
   return (
     <section
       aria-label={t('player.step', { n: lesson.stepNumber, total: lesson.total })}
-      className="mt-1 border-t border-white/25 pt-1"
+      className={cn(!lesson.compact && 'mt-1 border-t border-white/25 pt-1')}
     >
       <button
         type="button"
@@ -241,7 +243,10 @@ function StepLine({ lesson }: { lesson: StageLesson }) {
       </button>
       {open && (
         <div className="flex items-start gap-2 px-2 pb-1">
-          <p className="min-w-0 flex-1 text-base leading-relaxed">{lesson.text}</p>
+          {/* A long step scrolls inside the card instead of running under the bar. */}
+          <p className="max-h-[30dvh] min-w-0 flex-1 overflow-y-auto text-base leading-relaxed phone-land:max-h-[calc(100dvh-var(--stage-bar,0px)-9.5rem)]">
+            {lesson.text}
+          </p>
           {lesson.onReadAloud && (
             <button
               type="button"

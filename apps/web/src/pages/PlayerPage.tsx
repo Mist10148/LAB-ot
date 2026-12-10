@@ -899,6 +899,7 @@ export function PlayerPage() {
       onGoToStage={actions.goToStage}
       locale={replyLocale}
       readAloud={voice.readAloud}
+      compact={usesCamera && !!lesson.colorGuide && colorRegions.length > 0}
     >
       <div className="space-y-4 pb-28">
         {isVirtual &&
@@ -1263,6 +1264,7 @@ function StageLesson({
   onGoToStage,
   locale,
   readAloud,
+  compact,
   children,
 }: {
   steps: ReadonlyArray<{ stage?: string; title: Step['title']; instruction: Step['instruction'] }>
@@ -1270,6 +1272,8 @@ function StageLesson({
   onGoToStage: (stage: string) => void
   locale: Locale
   readAloud: boolean
+  /** The top of the picture must stay clear (the white paper box of the colour check). */
+  compact: boolean
   children: ReactNode
 }) {
   const appLocale = useSettings((s) => s.locale)
@@ -1289,9 +1293,10 @@ function StageLesson({
       title,
       text,
       onReadAloud: readAloud ? () => reader.read(`${title}. ${text}`) : undefined,
+      compact,
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reader is a fresh object each render
-  }, [steps, step, stepIndex, onGoToStage, appLocale, readAloud, locale])
+  }, [steps, step, stepIndex, onGoToStage, appLocale, readAloud, locale, compact])
   return <StageLessonProvider value={value}>{children}</StageLessonProvider>
 }
 
