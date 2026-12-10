@@ -113,108 +113,115 @@ export function SummaryPage() {
           </div>
         </section>
 
+        {/* Two stacks that fill independently, so a short card never leaves a hole beside
+            a tall one: the score and the Lab Book on one side, the group's light on the other. */}
         <div className="grid items-start gap-4 md:grid-cols-2">
-          {/* An optional account to keep this progress (P8-110); never blocks anything. */}
-          {!session.demo && <SaveProgressCard />}
-          {flags.labJournal && !session.demo && <AddedToLabBook session={session} />}
-          {flags.challenge && gain && (
-            <Card className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="font-bold">{t('challenge.yourProgress')}</h2>
-                <Badge tone="sun" className="text-sm">
-                  {t('challenge.gained', { n: gain.points })}
-                </Badge>
-              </div>
-              {gain.levelUp && (
-                <p className="flex items-center gap-2 rounded-2xl bg-sun-50 p-3 font-semibold text-sun-700 dark:bg-sun-700/15 dark:text-sun-200">
-                  <TrendingUp className="size-5" aria-hidden />
-                  {t('challenge.levelUp', { level: t(`challenge.level_${gain.levelUp}`) })}
-                </p>
-              )}
-              {gain.tiers.length > 0 && (
-                <ul className="space-y-2">
-                  {gain.tiers.map(({ skill, tier }) => (
-                    <motion.li
-                      key={skill}
-                      initial={{ scale: 0.9, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      className="flex items-center gap-3"
-                    >
-                      <Medal skill={skill} tier={tier} size="sm" />
-                      <span className="text-sm font-semibold">
-                        {t('challenge.newMedal', {
-                          skill: t(`challenge.skill_${skill}`),
-                          tier: t(`challenge.tier_${tier}`),
-                        })}
-                      </span>
-                    </motion.li>
-                  ))}
-                </ul>
-              )}
-              {gain.colors.length > 0 && (
-                <div className="space-y-2">
-                  <p className="flex items-center gap-2 text-sm font-semibold">
-                    <Palette className="size-4 text-accent-ink" aria-hidden />{' '}
-                    {t('challenge.newColors')}
+          <div className="space-y-4">
+            {demoPath ? (
+              <Card className="space-y-3" data-demo-summary>
+                <h2 className="font-bold">{t('demo.doneTitle')}</h2>
+                <p className="text-sm text-ink-muted">{t('demo.doneBody')}</p>
+                {lesson.demo?.say && (
+                  <p className="rounded-2xl bg-surface-2 p-3">
+                    <span className="font-semibold">{t('demo.say')} </span>
+                    {tr(lesson.demo.say, locale)}
                   </p>
-                  <div className="flex flex-wrap gap-2">
-                    {gain.colors.map((label) => {
-                      const band = lesson.colorTable?.find((b) => b.label === label)
-                      return (
-                        <span
-                          key={label}
-                          className="flex items-center gap-1.5 rounded-full bg-surface-2 py-1 pl-1 pr-3 text-xs font-semibold"
-                        >
-                          <span
-                            className="size-5 rounded-full"
-                            style={band ? { background: `rgb(${band.rgb.join(' ')})` } : undefined}
-                            aria-hidden
-                          />
-                          {band ? tr(band.name, locale) : label}
+                )}
+              </Card>
+            ) : (
+              <Card className="space-y-3">
+                <div className="flex items-baseline justify-between">
+                  <h2 className="font-bold">{t('summary.score')}</h2>
+                  <p className="text-3xl font-extrabold text-accent-ink">
+                    {formatTotal(score.total)}
+                  </p>
+                </div>
+                <p className="font-semibold">{t(`summary.level_${score.level}`)}</p>
+                {CRITERIA.map((c) => (
+                  <div key={c.id} className="space-y-1">
+                    <div className="flex justify-between text-sm">
+                      <span>{t(`summary.criteria_${c.id}`)}</span>
+                      <span className="font-semibold">
+                        {score.criteria[c.id]} / {c.max}
+                      </span>
+                    </div>
+                    <Progress
+                      value={(score.criteria[c.id] / c.max) * 100}
+                      label={t(`summary.criteria_${c.id}`)}
+                    />
+                  </div>
+                ))}
+              </Card>
+            )}
+            {/* An optional account to keep this progress (P8-110); never blocks anything. */}
+            {!session.demo && <SaveProgressCard />}
+            {flags.labJournal && !session.demo && <AddedToLabBook session={session} />}
+          </div>
+          {flags.challenge && gain && (
+            <div className="space-y-4">
+              <Card className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-bold">{t('challenge.yourProgress')}</h2>
+                  <Badge tone="sun" className="text-sm">
+                    {t('challenge.gained', { n: gain.points })}
+                  </Badge>
+                </div>
+                {gain.levelUp && (
+                  <p className="flex items-center gap-2 rounded-2xl bg-sun-50 p-3 font-semibold text-sun-700 dark:bg-sun-700/15 dark:text-sun-200">
+                    <TrendingUp className="size-5" aria-hidden />
+                    {t('challenge.levelUp', { level: t(`challenge.level_${gain.levelUp}`) })}
+                  </p>
+                )}
+                {gain.tiers.length > 0 && (
+                  <ul className="space-y-2">
+                    {gain.tiers.map(({ skill, tier }) => (
+                      <motion.li
+                        key={skill}
+                        initial={{ scale: 0.9, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        className="flex items-center gap-3"
+                      >
+                        <Medal skill={skill} tier={tier} size="sm" />
+                        <span className="text-sm font-semibold">
+                          {t('challenge.newMedal', {
+                            skill: t(`challenge.skill_${skill}`),
+                            tier: t(`challenge.tier_${tier}`),
+                          })}
                         </span>
-                      )
-                    })}
+                      </motion.li>
+                    ))}
+                  </ul>
+                )}
+                {gain.colors.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="flex items-center gap-2 text-sm font-semibold">
+                      <Palette className="size-4 text-accent-ink" aria-hidden />{' '}
+                      {t('challenge.newColors')}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {gain.colors.map((label) => {
+                        const band = lesson.colorTable?.find((b) => b.label === label)
+                        return (
+                          <span
+                            key={label}
+                            className="flex items-center gap-1.5 rounded-full bg-surface-2 py-1 pl-1 pr-3 text-xs font-semibold"
+                          >
+                            <span
+                              className="size-5 rounded-full"
+                              style={
+                                band ? { background: `rgb(${band.rgb.join(' ')})` } : undefined
+                              }
+                              aria-hidden
+                            />
+                            {band ? tr(band.name, locale) : label}
+                          </span>
+                        )
+                      })}
+                    </div>
                   </div>
-                </div>
-              )}
-            </Card>
-          )}
-
-          {demoPath ? (
-            <Card className="space-y-3" data-demo-summary>
-              <h2 className="font-bold">{t('demo.doneTitle')}</h2>
-              <p className="text-sm text-ink-muted">{t('demo.doneBody')}</p>
-              {lesson.demo?.say && (
-                <p className="rounded-2xl bg-surface-2 p-3">
-                  <span className="font-semibold">{t('demo.say')} </span>
-                  {tr(lesson.demo.say, locale)}
-                </p>
-              )}
-            </Card>
-          ) : (
-            <Card className="space-y-3">
-              <div className="flex items-baseline justify-between">
-                <h2 className="font-bold">{t('summary.score')}</h2>
-                <p className="text-3xl font-extrabold text-accent-ink">
-                  {formatTotal(score.total)}
-                </p>
-              </div>
-              <p className="font-semibold">{t(`summary.level_${score.level}`)}</p>
-              {CRITERIA.map((c) => (
-                <div key={c.id} className="space-y-1">
-                  <div className="flex justify-between text-sm">
-                    <span>{t(`summary.criteria_${c.id}`)}</span>
-                    <span className="font-semibold">
-                      {score.criteria[c.id]} / {c.max}
-                    </span>
-                  </div>
-                  <Progress
-                    value={(score.criteria[c.id] / c.max) * 100}
-                    label={t(`summary.criteria_${c.id}`)}
-                  />
-                </div>
-              ))}
-            </Card>
+                )}
+              </Card>
+            </div>
           )}
         </div>
 
