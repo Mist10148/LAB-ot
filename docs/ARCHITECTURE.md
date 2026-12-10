@@ -553,9 +553,9 @@ sinag-lab/
 
 | Width | Navigation | Content |
 |-------|-----------|---------|
-| < 768 px (phone) | Top bar plus a bottom tab bar (Home, Missions, Finder, Lessons, More) | One column; sheets slide up from the bottom |
-| 768–1279 px (tablet) | Icon side rail | Two columns where it helps (lesson start, player) |
-| ≥ 1280 px (desktop) | Side rail with labels | `max-w-6xl`; player shows camera/bench and the step side by side |
+| < 768 px (phone) | Wordmark header with the online badge and the EN/FIL switch; a floating bottom card, icon only: Home, Lessons, the raised Scan (Finder), Missions, More (Lab Book, Badges, Games, Teacher, Settings) | One column; sheets slide up from the bottom; Settings has section jump links |
+| 768 px and up (tablet, touch) | The same header and bottom card, with names under the icons | Two columns where it helps (lesson start, player) |
+| ≥ 1280 px and a mouse (laptop) | One floating top bar: wordmark and EN/FIL, then every page around the raised Scan, then Settings as a gear. The online badge appears under the bar only when offline | `max-w-[1376px]`; player shows camera/bench and the step side by side |
 
 Safe-area insets are respected, the theme follows the system or the Settings choice, and motion follows the device's reduce-motion setting.
 
