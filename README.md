@@ -154,6 +154,7 @@ npm run dev          # http://localhost:5173
 | Command | What it does |
 |---------|--------------|
 | `npm run dev` | Dev server (copies onnxruntime-web binaries to `public/ort/` first) |
+| `npm run dev:https` | The dev server on your Wi-Fi over **https** (port 5190), so a phone or tablet can use the camera. It makes a local self-signed certificate once with OpenSSL (it comes with Git for Windows) in `apps/web/.cert/`; on each device open `https://<this computer's address>:5190` and choose Advanced, then Proceed, once. `-- --new` makes a new certificate after the address changes |
 | `npm test` | Unit, component and accessibility tests (Vitest) |
 | `npm run test:e2e` | 42 Playwright cases across phone, tablet and desktop Chromium profiles (126 executions), incl. solo-mode AI against a mock provider under the production CSP, incl. a synthetic-camera scan; service workers are blocked (after `npm run build`; locally add `PW_CHANNEL=msedge` or `chrome` to use an installed browser) |
 | `npm run test:visual` | Bench gallery snapshots and frame-rate checks against the dev server (`-win32` snapshots locally; CI runs them in a pinned Playwright Docker image with `-linux` snapshots, refreshed by the manual "Update visual snapshots" workflow; see [TESTING §1.4](docs/TESTING-AND-EVALUATION.md#14-bench-art-checks-p8-25-to-p8-40)) |
@@ -167,7 +168,7 @@ npm run dev          # http://localhost:5173
 | `npm run bench:examples` | Draw the bench's example item drawings into `docs/images/bench/examples/` |
 | `npm run package` | Package the web build with `HOW-TO-RUN.txt` (school-PC and phone steps), `serve.py` (a Python server with correct MIME types) and `README.txt` as `release/LAB-ot.zip`; `TEAM_NAME=…` renames it and `APK=path/to/app.apk` adds the Android app |
 
-The camera and WebXR need **HTTPS** or `localhost`. To test on a phone, deploy a preview (Vercel/Netlify) or use an HTTPS tunnel.
+The camera and WebXR need **HTTPS** or `localhost`. To test on a phone on the same Wi-Fi, run `npm run dev:https`; otherwise deploy a preview (Vercel/Netlify) or use an HTTPS tunnel. On a plain `http://` LAN link the app hides the camera options and says why.
 
 ### Try it without materials
 
