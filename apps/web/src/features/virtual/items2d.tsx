@@ -188,7 +188,7 @@ export function Item2D({
         liquid: liquid ? { state: liquid, volumeMl } : null,
         fill,
         highlight,
-        stroke: 1.6,
+        stroke: 2.2,
         detail,
         lean: leanQ,
         precipitate:
