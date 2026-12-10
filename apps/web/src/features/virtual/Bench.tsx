@@ -204,7 +204,9 @@ export function Bench(props: BenchHostProps) {
                     <BenchToolbar
                       view={view}
                       onView={(v) => update({ benchView: v })}
-                      canSwitchView={false}
+                      // 2D is a drawing, not something on the camera picture: choosing it
+                      // leaves the stage for the 2D bench.
+                      canSwitchView={webgl && !failed}
                     />
                   ) : undefined
                 }
