@@ -25,6 +25,8 @@ export function InteractionPicker({ className }: { className?: string }) {
     <Segmented
       className={className}
       aria-label={t('settings.interaction')}
+      // Four options with long labels ("Touch & mouse", more in Filipino): two per row on a phone.
+      wrap
       options={INTERACTION_MODES.map((m) => ({ value: m, label: t(`settings.interaction_${m}`) }))}
       value={mode === 'hand' && !flags.handTracking ? 'touch' : mode}
       onChange={(arInteraction) => update({ arInteraction })}
