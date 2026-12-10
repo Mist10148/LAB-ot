@@ -100,13 +100,10 @@ try {
   await go('/missions')
   await shot('missions')
 
-  await go('/teacher')
-  await page.getByRole('button', { name: 'Load demo data' }).click()
-  await page
-    .getByRole('heading', { name: /Groups/ })
-    .first()
-    .waitFor()
-  await page.waitForTimeout(800)
+  // The Teacher area's demo dashboard, the page "Try the demo dashboard" opens.
+  await go('/teacher/demo')
+  await page.getByRole('button', { name: 'Load the demo class' }).click()
+  await page.waitForTimeout(1500)
   await shot('teacher')
 
   // Home on the other two sizes: an iPad in landscape (touch, bottom bar) and a laptop
