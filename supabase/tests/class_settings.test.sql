@@ -37,28 +37,31 @@ end $$;
 -- ---------------------------------------------------------------- teacher D
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000d1', 'teacher', null, false);
 
-select is(
-  (with u as (update public.classes set ai_enabled = false, default_hint_level = 'strict'
-              where id = '10000000-0000-0000-0000-0000000000d0' returning 1)
-   select count(*) from u)::int, 1, 'a teacher changes their own class''s settings');
-select is(
-  (with u as (update public.classes set ai_enabled = false
-              where id = '10000000-0000-0000-0000-0000000000e0' returning 1)
-   select count(*) from u)::int, 0, 'a teacher cannot change another teacher''s class');
+-- A data-modifying WITH cannot sit inside a subquery, so run each update on its own and
+-- read the result back as the table owner below. RLS hides rows silently, so a refused
+-- update changes nothing rather than raising.
+update public.classes set ai_enabled = false, default_hint_level = 'strict'
+  where id = '10000000-0000-0000-0000-0000000000d0';
+update public.classes set ai_enabled = false
+  where id = '10000000-0000-0000-0000-0000000000e0';
 
 -- ---------------------------------------------------------------- group D
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000d2', 'group', '10000000-0000-0000-0000-0000000000d0', true);
 
-select is(
-  (with u as (update public.classes set ai_enabled = true
-              where id = '10000000-0000-0000-0000-0000000000d0' returning 1)
-   select count(*) from u)::int, 0, 'a group cannot turn its class''s AI back on');
+update public.classes set ai_enabled = true, default_hint_level = 'balanced'
+  where id = '10000000-0000-0000-0000-0000000000d0';
 
 reset role;
-select is((select ai_enabled from public.classes where id = '10000000-0000-0000-0000-0000000000d0'),
-  false, 'the teacher''s choice stands');
+select is((select default_hint_level from public.classes where id = '10000000-0000-0000-0000-0000000000d0'),
+  'strict'::text, 'a teacher changes their own class''s settings');
 select is((select ai_enabled from public.classes where id = '10000000-0000-0000-0000-0000000000e0'),
-  true, 'the other class is untouched');
+  true, 'a teacher cannot change another teacher''s class');
+select is((select ai_enabled from public.classes where id = '10000000-0000-0000-0000-0000000000d0'),
+  false, 'a group cannot turn its class''s AI back on');
+select is((select default_hint_level from public.classes where id = '10000000-0000-0000-0000-0000000000d0'),
+  'strict'::text, 'the teacher''s choice stands');
+select is((select count(*) from public.classes where id in ('10000000-0000-0000-0000-0000000000d0', '10000000-0000-0000-0000-0000000000e0'))::int,
+  2, 'both classes are still there');
 
 select * from finish();
 rollback;
