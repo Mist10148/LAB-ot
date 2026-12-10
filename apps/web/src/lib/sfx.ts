@@ -118,8 +118,24 @@ function fadeOut(c: AudioContext, src: AudioBufferSourceNode, gain: GainNode, at
   src.stop(t + 0.16)
 }
 
-/** Play a sound once. */
+/** Haptics for the outcome sounds, so a group with sound off still feels a result. */
+const BUZZ: Partial<Record<Sfx, number[]>> = {
+  success: [30],
+  complete: [30, 60, 30, 60, 80],
+  error: [40, 60, 40],
+}
+
+/** Vibrate where the device can, and only after a tap (browsers refuse it before one). */
+export function buzz(pattern: number[]) {
+  const nav = navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }
+  if (typeof nav.vibrate !== 'function' || nav.userActivation?.hasBeenActive === false) return
+  nav.vibrate(pattern)
+}
+
+/** Play a sound once (and its buzz, if it has one). */
 export function playSfx(name: Sfx, opts?: { seconds?: number; delay?: number }) {
+  const pattern = BUZZ[name]
+  if (pattern) buzz(pattern)
   if (enabled()) void start(name, opts)
 }
 
