@@ -6,6 +6,8 @@ import type { BenchTray } from '@/features/bench/surface'
 
 export type HintLevel = 'strict' | 'balanced' | 'supportive'
 export type ThemePref = 'system' | 'light' | 'dark'
+/** The look: Clay Notebook (the default) or Marker Notebook (thick ink outlines, hard shadows). */
+export type DesignPref = 'clay' | 'marker'
 
 /** Graphics preset (P8-17). Low is the compatibility mode; Custom means a toggle was changed. */
 export type GraphicsPreset = 'auto' | 'low' | 'medium' | 'high' | 'custom'
@@ -91,6 +93,7 @@ interface SettingsState {
   sounds: boolean
   privacyAccepted: boolean
   theme: ThemePref
+  design: DesignPref
   graphics: GraphicsSettings
   benchView: BenchView
   arInteraction: ArInteraction
@@ -128,6 +131,8 @@ export const useSettings = create<SettingsState>()(
       privacyAccepted: false,
       // Light unless the user picks Dark or System in Settings.
       theme: 'light',
+      // Saves from before the switch have no design: the merge over these defaults gives Clay.
+      design: 'clay',
       graphics: DEFAULT_GRAPHICS,
       benchView: 'auto',
       arInteraction: 'touch',

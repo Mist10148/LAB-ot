@@ -31,7 +31,7 @@ import { LANGUAGE_NAMES } from '@/i18n'
 import { useAuth } from '@/lib/auth'
 import { useCapabilities, useWebgl } from '@/lib/capabilities'
 import { db } from '@/lib/db'
-import { useSettings, type HintLevel, type ThemePref } from '@/lib/settings'
+import { useSettings, type DesignPref, type HintLevel, type ThemePref } from '@/lib/settings'
 import { flushOutbox, retryDeadLetters, uploadableCount } from '@/lib/sync'
 import { isSupabaseConfigured } from '@/lib/backend'
 
@@ -46,6 +46,8 @@ const THEMES: { value: ThemePref; icon: LucideIcon }[] = [
   { value: 'light', icon: Sun },
   { value: 'dark', icon: Moon },
 ]
+
+const DESIGNS: readonly DesignPref[] = ['clay', 'marker']
 
 /** A labelled form field. `group` is for button groups: a <label> would forward clicks to the first button. */
 function Field({
@@ -253,6 +255,13 @@ export function SettingsPage() {
               value={s.theme}
               onChange={(theme) => s.update({ theme })}
             />
+            <Field label={t('settings.design')} hint={t('settings.designHint')} group>
+              <Segmented
+                options={DESIGNS.map((value) => ({ value, label: t(`settings.design_${value}`) }))}
+                value={s.design}
+                onChange={(design) => s.update({ design })}
+              />
+            </Field>
           </Section>
         </div>
 
