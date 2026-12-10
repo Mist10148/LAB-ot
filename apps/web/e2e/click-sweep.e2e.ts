@@ -19,7 +19,11 @@ async function watchPlaceholders(page: import('@playwright/test').Page) {
   })
 }
 
-test('the main nav moves between pages without a reload or a blank flash', async ({ page }) => {
+test('the main nav moves between pages without a reload or a blank flash', async ({
+  page,
+}, info) => {
+  // The full nav bar is the laptop's (fine pointer); touch screens keep most pages in More.
+  test.skip(info.project.name !== 'desktop', 'laptop nav bar')
   await page.setViewportSize({ width: 1440, height: 900 })
   await open(page, '/')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
