@@ -91,7 +91,7 @@ function Section({
   id?: string
 }) {
   return (
-    <Card className="space-y-4" id={id}>
+    <Card className="scroll-mt-24 space-y-4 desk:scroll-mt-36" id={id}>
       <h2 className="flex items-center gap-2 font-bold">
         <span className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-edge bg-tint-sky text-ink">
           <Icon className="size-4" aria-hidden />
@@ -149,6 +149,8 @@ function SyncCard() {
   )
 }
 
+const JUMPS = ['profile', 'theme', 'teaching', 'graphics', 'device'] as const
+
 export function SettingsPage() {
   const webgl = useWebgl()
   const { t } = useTranslation()
@@ -159,9 +161,24 @@ export function SettingsPage() {
   return (
     <div className="space-y-6">
       <PageHeader title={t('settings.title')} />
+      {/* Phones and tablets: one long column, so the sections are a tap away */}
+      <nav aria-label={t('settings.jumpTo')} className="lg:hidden">
+        <ul className="flex flex-wrap gap-2">
+          {JUMPS.map((k) => (
+            <li key={k}>
+              <a
+                href={`#${k}`}
+                className="inline-flex min-h-12 items-center rounded-full border-2 border-edge bg-surface px-4 text-sm font-bold text-ink hover:bg-surface-2"
+              >
+                {t(`settings.${k}`)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <div className="space-y-4">
-          <Section icon={UserRound} title={t('settings.profile')}>
+          <Section icon={UserRound} title={t('settings.profile')} id="profile">
             <Field label={t('settings.language')} group>
               <Segmented
                 options={LOCALES.map((l) => ({ value: l, label: LANGUAGE_NAMES[l] }))}
@@ -223,7 +240,7 @@ export function SettingsPage() {
             </Section>
           )}
 
-          <Section icon={Palette} title={t('settings.theme')}>
+          <Section icon={Palette} title={t('settings.theme')} id="theme">
             <Segmented
               options={THEMES.map(({ value, icon: Icon }) => ({
                 value,
@@ -240,7 +257,7 @@ export function SettingsPage() {
         </div>
 
         <div className="space-y-4">
-          <Section icon={ShieldCheck} title={t('settings.teaching')}>
+          <Section icon={ShieldCheck} title={t('settings.teaching')} id="teaching">
             <label className="flex items-center gap-3 rounded-2xl bg-surface-2 p-3">
               <input
                 type="checkbox"
@@ -310,11 +327,11 @@ export function SettingsPage() {
             <ScanLine className="size-4" aria-hidden /> {t('corrections.open')}
           </ButtonLink>
 
-          <Section icon={MonitorCog} title={t('settings.graphics')}>
+          <Section icon={MonitorCog} title={t('settings.graphics')} id="graphics">
             <GraphicsSettings />
           </Section>
 
-          <Section icon={Smartphone} title={t('settings.device')}>
+          <Section icon={Smartphone} title={t('settings.device')} id="device">
             <div className="flex flex-wrap gap-2">
               {(
                 [
