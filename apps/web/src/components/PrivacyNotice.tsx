@@ -80,7 +80,9 @@ export function PrivacyNotice() {
   const accepted = useSettings((s) => s.privacyAccepted)
   const update = useSettings((s) => s.update)
   const start = (to?: string) => {
-    update({ privacyAccepted: true })
+    // Past the card is a way in: the welcome page never shows to them once its flag is on
+    // (as the v8 migration does for older cards, B-233).
+    update({ privacyAccepted: true, welcome: 'done' })
     if (to) navigate(to)
   }
   return (
