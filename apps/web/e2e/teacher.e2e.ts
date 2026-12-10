@@ -1,5 +1,5 @@
 // P8-227: with a class server and nobody signed in (state B), the Teacher page leads with the
-// teacher sign-in; this phone's own sessions sit below it in "On this phone", and the page
+// teacher sign-in; this device's own sessions sit below it in "On this device", and the page
 // never names the server.
 import { expect, test } from '@playwright/test'
 import { open, trackErrors } from './helpers'

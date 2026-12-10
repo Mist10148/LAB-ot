@@ -93,15 +93,15 @@ export function Stat({
   tone?: keyof typeof STAT_TONES
 }) {
   return (
-    <Card className="flex items-center gap-3 p-4">
+    <div className="flex items-center gap-3">
       <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl', STAT_TONES[tone])}>
         <Icon className="size-5" aria-hidden />
       </span>
       <div className="min-w-0">
-        <p className="truncate text-xs font-semibold text-ink-soft">{label}</p>
+        <p className="truncate text-sm font-semibold text-ink-soft">{label}</p>
         <p className="text-xl font-extrabold">{value}</p>
       </div>
-    </Card>
+    </div>
   )
 }
 
@@ -192,15 +192,35 @@ export function TeacherPage() {
     [],
     [] as LabEvent[],
   )
-  // "On this phone" starts open when this phone has sessions; the teacher can fold it either way.
-  const [phoneToggled, setPhoneToggled] = useState<boolean | null>(null)
-  const phoneOpen = phoneToggled ?? localSessions.length > 0
-  const setPhoneOpen = (open: boolean) => {
-    if (open !== phoneOpen) setPhoneToggled(open)
-  }
+  // The extra tools (demo data, this phone's export and sessions) start folded away; their
+  // contents mount only when opened, so a class view never mixes in this phone's groups.
+  const [phoneOpen, setPhoneOpen] = useState(false)
+  const phoneSection = (
+    <details
+      open={phoneOpen}
+      onToggle={(e) => setPhoneOpen(e.currentTarget.open)}
+      data-on-this-phone
+      className="rounded-[18px] border-[2.5px] border-dashed border-line px-4"
+    >
+      <summary className="flex min-h-13 cursor-pointer list-none items-center gap-2 font-bold">
+        <ChevronRight
+          className={cn('size-4 transition-transform', phoneOpen && 'rotate-90')}
+          aria-hidden
+        />
+        {t('teacher.onThisDevice')} <Badge>{localSessions.length}</Badge>
+      </summary>
+      {phoneOpen && (
+        <div className="space-y-4 pb-4">
+          <p className="text-sm text-ink-soft">{t('teacher.onThisDeviceHint')}</p>
+          <PhoneActions sessions={localSessions} />
+          <Dashboard sessions={localSessions} events={localEvents} live={false} />
+        </div>
+      )}
+    </details>
+  )
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" data-teacher-page>
       <PageHeader
         title={
           <span className="flex items-center gap-2">
@@ -229,30 +249,6 @@ export function TeacherPage() {
         </>
       )}
 
-      {view === 'B' && (
-        <details
-          open={phoneOpen}
-          onToggle={(e) => setPhoneOpen(e.currentTarget.open)}
-          data-on-this-phone
-          className="rounded-2xl border border-line bg-surface p-4"
-        >
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-bold">
-            <ChevronRight
-              className={cn('size-4 transition-transform', phoneOpen && 'rotate-90')}
-              aria-hidden
-            />
-            {t('teacher.onThisPhone')} <Badge>{localSessions.length}</Badge>
-          </summary>
-          {phoneOpen && (
-            <div className="mt-4 space-y-4">
-              <p className="text-sm text-ink-soft">{t('teacher.onThisPhoneHint')}</p>
-              <PhoneActions sessions={localSessions} />
-              <Dashboard sessions={localSessions} events={localEvents} live={false} />
-            </div>
-          )}
-        </details>
-      )}
-
       {view === 'E' &&
         (dash.error ? (
           <p className="text-sm text-ink-muted">{t('teacherx.loadError')}</p>
@@ -263,6 +259,8 @@ export function TeacherPage() {
             {t('teacher.loadingClass')}
           </p>
         ))}
+
+      {(view === 'B' || view === 'E') && phoneSection}
     </div>
   )
 }
@@ -296,170 +294,189 @@ export function Dashboard({
     ? Math.round(scored.reduce((n, s) => n + (s.score?.total ?? 0), 0) / scored.length)
     : null
 
+  const alerts = sessions.filter((_, i) => statuses[i] === 'safety')
+
   return (
-    <>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat icon={Users} label={t('teacher.groups')} value={sessions.length} />
-        <Stat
-          icon={CheckCircle2}
-          label={t('teacher.done')}
-          value={statuses.filter((x) => x === 'done').length}
-          tone="ok"
-        />
-        <Stat
-          icon={Hand}
-          label={t('teacher.stuck')}
-          value={statuses.filter((x) => x === 'stuck').length}
-          tone="warn"
-        />
-        <Stat
-          icon={ShieldAlert}
-          label={t('teacher.safety')}
-          value={statuses.filter((x) => x === 'safety').length}
-          tone="danger"
-        />
-      </div>
-
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <Card>
-          <h2 className="mb-3 flex items-center gap-2 font-bold">
-            {t('teacher.groups')} <Badge>{sessions.length}</Badge>
-          </h2>
-          {sessions.length === 0 ? (
-            <EmptyState icon={<Users className="size-10" />} title={t('teacher.noSessions')} />
-          ) : (
-            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {sessions.map((s, i) => {
-                const st = statuses[i]
-                const lesson = getLesson(s.lessonId)
-                const sandbox =
-                  s.lessonId === 'sandbox'
-                    ? sandboxSummary(s.id, events, {
-                        material: (id) =>
-                          tr(
-                            materialById.get(id)?.name ??
-                              hazardsFile.hazards.find((h) => h.id === id)?.name,
-                            locale,
-                          ) || id,
-                        experiment: (id) => tr(catalogById.get(id)?.title, locale) || id,
-                      })
-                    : null
-                const step =
-                  lesson && s.currentStepId
-                    ? flattenSteps(lesson).find((x) => x.id === s.currentStepId)
-                    : undefined
-                return (
-                  <li key={s.id}>
-                    <button
-                      onClick={() => setSelected(s)}
-                      className={cn(
-                        'h-full w-full rounded-2xl border border-line bg-surface p-3 text-left transition hover:border-brand-500 hover:shadow-soft',
-                        st === 'safety' && 'border-red-300 dark:border-red-800',
-                      )}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="truncate font-bold">{s.groupName}</span>
-                        <Badge tone={STATUS_TONE[st]}>{t(STATUS_KEY[st])}</Badge>
-                      </div>
-                      <p className="mt-1 line-clamp-2 text-xs text-ink-soft">
-                        {lesson
-                          ? tr(lesson.title, locale)
-                          : sandbox
-                            ? t('teacher.sandbox')
-                            : s.lessonId}
-                        {step && ` · ${tr(step.title, locale)}`}
-                      </p>
-                      {sandbox && (sandbox.explored.length > 0 || sandbox.found.length > 0) && (
-                        <p className="mt-1 text-xs text-ink-muted">
-                          {t('teacher.sandboxSummary', {
-                            explored: sandbox.explored.join(', ') || '—',
-                            found: sandbox.found.join(', ') || '—',
-                          })}
-                        </p>
-                      )}
-                      {s.score && (
-                        <p className="mt-2 flex items-center gap-1 text-sm font-semibold text-accent-ink">
-                          {s.score.total} / 100 ·
-                          <Star className="size-4 fill-sun-400 text-sun-400" aria-hidden />{' '}
-                          {s.score.stars.length}
-                        </p>
-                      )}
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-        </Card>
-
-        <div className="space-y-4">
-          {scored.length > 0 && (
-            <Card>
-              <div className="mb-2 flex items-baseline justify-between">
-                <h2 className="font-bold">{t('teacher.average')}</h2>
-                {avgScore != null && (
-                  <span className="text-2xl font-extrabold text-accent-ink">{avgScore}</span>
-                )}
-              </div>
-              <div className="h-56" role="img" aria-label={t('teacher.average')}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={averages} layout="vertical" margin={{ left: 8, right: 16 }}>
-                    <XAxis
-                      type="number"
-                      dataKey="pct"
-                      domain={[0, 100]}
-                      tickFormatter={(v) => `${v}%`}
-                      tick={{ fontSize: 11, fill: 'var(--ink-soft)' }}
-                      stroke="var(--line)"
-                    />
-                    <YAxis
-                      type="category"
-                      dataKey="name"
-                      width={140}
-                      tick={{ fontSize: 12, fill: 'var(--ink-muted)' }}
-                      stroke="var(--line)"
-                    />
-                    <Tooltip
-                      formatter={(v) => `${v}%`}
-                      cursor={{ fill: 'var(--surface-2)' }}
-                      contentStyle={{
-                        background: 'var(--surface)',
-                        border: '1px solid var(--line)',
-                        borderRadius: 12,
-                      }}
-                    />
-                    <Bar
-                      dataKey="pct"
-                      fill="var(--color-brand-500)"
-                      radius={[0, 8, 8, 0]}
-                      isAnimationActive={false}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </Card>
-          )}
-
-          <QuestionsCard events={events} />
-          <CoverageCard sessions={sessions} />
-
-          {mistakes.length > 0 && (
-            <Card>
-              <h2 className="mb-2 font-bold">{t('teacher.mistakes')}</h2>
-              <ol className="space-y-2 text-sm">
-                {mistakes.map((m, i) => (
-                  <li key={m.checkId} className="flex items-start gap-2">
-                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-surface-2 text-xs font-bold">
-                      {i + 1}
-                    </span>
-                    <span className="flex-1">{checkLabel(m.checkId, locale)}</span>
-                    <Badge tone="warn">×{m.count}</Badge>
-                  </li>
-                ))}
-              </ol>
-            </Card>
-          )}
+    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <Card className="space-y-4">
+        <h2 className="flex items-center gap-2 font-bold">
+          {t('teacher.liveSessions')} <Badge>{sessions.length}</Badge>
+        </h2>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Stat icon={Users} label={t('teacher.groups')} value={sessions.length} />
+          <Stat
+            icon={CheckCircle2}
+            label={t('teacher.done')}
+            value={statuses.filter((x) => x === 'done').length}
+            tone="ok"
+          />
+          <Stat
+            icon={Hand}
+            label={t('teacher.stuck')}
+            value={statuses.filter((x) => x === 'stuck').length}
+            tone="warn"
+          />
+          <Stat
+            icon={ShieldAlert}
+            label={t('teacher.safety')}
+            value={statuses.filter((x) => x === 'safety').length}
+            tone="danger"
+          />
         </div>
+        {sessions.length === 0 ? (
+          <EmptyState icon={<Users className="size-10" />} title={t('teacher.noSessions')} />
+        ) : (
+          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {sessions.map((s, i) => {
+              const st = statuses[i]
+              const lesson = getLesson(s.lessonId)
+              const sandbox =
+                s.lessonId === 'sandbox'
+                  ? sandboxSummary(s.id, events, {
+                      material: (id) =>
+                        tr(
+                          materialById.get(id)?.name ??
+                            hazardsFile.hazards.find((h) => h.id === id)?.name,
+                          locale,
+                        ) || id,
+                      experiment: (id) => tr(catalogById.get(id)?.title, locale) || id,
+                    })
+                  : null
+              const step =
+                lesson && s.currentStepId
+                  ? flattenSteps(lesson).find((x) => x.id === s.currentStepId)
+                  : undefined
+              return (
+                <li key={s.id}>
+                  <button
+                    onClick={() => setSelected(s)}
+                    className={cn(
+                      'h-full w-full rounded-2xl border border-line bg-surface p-3 text-left transition hover:border-brand-500 hover:shadow-soft',
+                      st === 'safety' && 'border-red-300 dark:border-red-800',
+                    )}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate font-bold">{s.groupName}</span>
+                      <Badge tone={STATUS_TONE[st]}>{t(STATUS_KEY[st])}</Badge>
+                    </div>
+                    <p className="mt-1 line-clamp-2 text-xs text-ink-soft">
+                      {lesson
+                        ? tr(lesson.title, locale)
+                        : sandbox
+                          ? t('teacher.sandbox')
+                          : s.lessonId}
+                      {step && ` · ${tr(step.title, locale)}`}
+                    </p>
+                    {sandbox && (sandbox.explored.length > 0 || sandbox.found.length > 0) && (
+                      <p className="mt-1 text-xs text-ink-muted">
+                        {t('teacher.sandboxSummary', {
+                          explored: sandbox.explored.join(', ') || '—',
+                          found: sandbox.found.join(', ') || '—',
+                        })}
+                      </p>
+                    )}
+                    {s.score && (
+                      <p className="mt-2 flex items-center gap-1 text-sm font-semibold text-accent-ink">
+                        {s.score.total} / 100 ·
+                        <Star className="size-4 fill-sun-400 text-sun-400" aria-hidden />{' '}
+                        {s.score.stars.length}
+                      </p>
+                    )}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </Card>
+
+      <div className="space-y-4">
+        {(scored.length > 0 || mistakes.length > 0) && (
+          <Card className="space-y-3">
+            <div className="flex items-baseline justify-between">
+              <h2 className="font-bold">{t('teacher.progress')}</h2>
+              {avgScore != null && (
+                <span className="text-2xl font-extrabold text-accent-ink">{avgScore}</span>
+              )}
+            </div>
+            {scored.length > 0 && (
+              <>
+                <h3 className="text-sm font-semibold text-ink-soft">{t('teacher.average')}</h3>
+                <div className="h-56" role="img" aria-label={t('teacher.average')}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={averages} layout="vertical" margin={{ left: 8, right: 16 }}>
+                      <XAxis
+                        type="number"
+                        dataKey="pct"
+                        domain={[0, 100]}
+                        tickFormatter={(v) => `${v}%`}
+                        tick={{ fontSize: 11, fill: 'var(--ink-soft)' }}
+                        stroke="var(--line)"
+                      />
+                      <YAxis
+                        type="category"
+                        dataKey="name"
+                        width={140}
+                        tick={{ fontSize: 12, fill: 'var(--ink-muted)' }}
+                        stroke="var(--line)"
+                      />
+                      <Tooltip
+                        formatter={(v) => `${v}%`}
+                        cursor={{ fill: 'var(--surface-2)' }}
+                        contentStyle={{
+                          background: 'var(--surface)',
+                          border: '1px solid var(--line)',
+                          borderRadius: 12,
+                        }}
+                      />
+                      <Bar
+                        dataKey="pct"
+                        fill="var(--color-brand-500)"
+                        radius={[0, 8, 8, 0]}
+                        isAnimationActive={false}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </>
+            )}
+            {mistakes.length > 0 && (
+              <>
+                <h3 className="font-bold">{t('teacher.mistakes')}</h3>
+                <ol className="space-y-2 text-sm">
+                  {mistakes.map((m, i) => (
+                    <li key={m.checkId} className="flex items-start gap-2">
+                      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-surface-2 text-xs font-bold">
+                        {i + 1}
+                      </span>
+                      <span className="flex-1">{checkLabel(m.checkId, locale)}</span>
+                      <Badge tone="warn">×{m.count}</Badge>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )}
+          </Card>
+        )}
+
+        {alerts.length > 0 && (
+          <Card className="space-y-2 border-red-600 dark:border-red-400" data-safety-alerts>
+            <h2 className="font-bold">{t('teacher.safetyAlerts')}</h2>
+            <ul className="divide-y divide-line">
+              {alerts.map((s) => (
+                <li key={s.id} className="flex min-h-13 items-center justify-between gap-2 py-1">
+                  <span className="truncate font-bold">{s.groupName}</span>
+                  <Button size="sm" variant="outline" onClick={() => setSelected(s)}>
+                    {t('teacher.open')}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )}
+
+        <QuestionsCard events={events} />
+        <CoverageCard sessions={sessions} />
       </div>
 
       <Sheet open={!!selected} onClose={() => setSelected(null)} title={selected?.groupName ?? ''}>
@@ -472,6 +489,6 @@ export function Dashboard({
           </>
         )}
       </Sheet>
-    </>
+    </div>
   )
 }

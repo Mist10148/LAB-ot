@@ -161,7 +161,11 @@
     "done": "Done",
     "open": "Open lesson",
     "steps": "{{n}} steps",
-    "assigned": "Assigned"
+    "assigned": "Assigned",
+    "subject_chemistry": "Chemistry",
+    "subject_physics": "Physics",
+    "subject_biology": "Biology",
+    "no": "No."
   },
   "kitCheck": {
     "title": "Prepare your lab.",
@@ -498,13 +502,19 @@
     "ev_sandbox_explored": "Explored a material (sandbox)",
     "ev_sandbox_found": "The guide recognised an experiment (sandbox)",
     "phoneNote": "Sessions saved on this phone. Groups on other phones do not show here.",
-    "onThisPhone": "On this phone",
-    "onThisPhoneHint": "Sessions saved on this phone only. Sign in above to see your whole class live.",
+    "onThisDevice": "On this device",
+    "onThisDeviceHint": "Sessions saved on this device only. They do not show in a class view.",
     "clearDemo": "Clear demo sessions",
     "clearConfirm": "Delete the demo sessions on this phone? Real group sessions stay.",
     "exportPhone": "Export this phone's CSV",
     "exportClass": "Export class CSV",
-    "loadingClass": "Loading the class…"
+    "loadingClass": "Loading the class…",
+    "liveSessions": "Live sessions",
+    "progress": "Student progress",
+    "safetyAlerts": "Safety alerts",
+    "open": "Open",
+    "onThisPhone": "On this phone",
+    "onThisPhoneHint": "Sessions saved on this phone only. Sign in above to see your whole class live."
   },
   "settings": {
     "title": "Settings",

@@ -49,6 +49,7 @@ vi.mock('@/features/classroom/api', () => ({
   createGoal: async () => ({}),
   deleteAssignment: async () => {},
   setJoinOpen: async () => {},
+  fetchSessionEvents: async () => [],
 }))
 vi.mock('@/features/classroom/useClassDashboard', async (orig) => ({
   ...(await orig<object>()),
@@ -122,6 +123,7 @@ describe('Teacher page states (P8-224 to P8-227)', () => {
     const section = container.querySelector('[data-on-this-phone]') as HTMLDetailsElement
     expect(section).not.toBeNull()
     expect(section.open).toBe(false)
+    expect(section.querySelector('summary')).toHaveTextContent('On this device')
     // The sign-in card comes before the phone section.
     const signIn = screen.getByText('Teacher sign-in')
     expect(signIn.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -137,15 +139,15 @@ describe('Teacher page states (P8-224 to P8-227)', () => {
     expect(screen.queryByText('Teacher sign-in')).toBeNull()
   })
 
-  it('B: opens when this phone has sessions; demo-path runs never show', async () => {
+  it('B: starts collapsed even with sessions; opened, it lists them but never demo-path runs', async () => {
     await db.sessions.bulkPut([session('g1'), session('demo-abc', { demo: true })])
     const { container } = show()
+    const section = container.querySelector('[data-on-this-phone]') as HTMLDetailsElement
+    await waitFor(() => expect(section.querySelector('summary')).toHaveTextContent('1'))
+    expect(section.open).toBe(false)
+    expect(screen.queryByText('Group g1')).toBeNull()
+    fireEvent.click(section.querySelector('summary')!)
     expect(await screen.findByText('Group g1')).toBeInTheDocument()
-    await waitFor(() =>
-      expect((container.querySelector('[data-on-this-phone]') as HTMLDetailsElement).open).toBe(
-        true,
-      ),
-    )
     expect(screen.queryByText('Group demo-abc')).toBeNull()
   })
 
@@ -172,7 +174,8 @@ describe('Teacher page states (P8-224 to P8-227)', () => {
     show()
     expect(screen.getByRole('link', { name: /account/i })).toBeInTheDocument()
     expect(screen.queryByText('Group g1')).toBeNull()
-    expect(screen.queryByText('On this phone')).toBeNull()
+    expect(screen.queryByText('On this device')).toBeNull()
+    expect(screen.queryByText(/Sessions saved on this device/)).toBeNull()
     expect(screen.queryByText(/Sessions saved on this phone/)).toBeNull()
   })
 
@@ -208,6 +211,26 @@ describe('Teacher page state E (P8-225)', () => {
     expect(screen.queryByText('Group local')).toBeNull()
     expect(screen.queryByRole('button', { name: /Load demo data/ })).toBeNull()
     expect(screen.queryByRole('button', { name: /Clear demo sessions/ })).toBeNull()
+    // This phone's tools sit below the class, folded away.
+    const section = document.querySelector('[data-on-this-phone]') as HTMLDetailsElement
+    expect(section).not.toBeNull()
+    expect(section.open).toBe(false)
+  })
+
+  it('lists a safety-flagged group under Safety alerts', async () => {
+    env.dash = {
+      sessions: [session('srv', { flag: 'safety' } as Partial<SessionRecord>)],
+      events: [],
+      loading: false,
+      error: null,
+      live: true,
+    }
+    const { container } = show()
+    expect(await screen.findByText('Safety alerts')).toBeInTheDocument()
+    const alerts = container.querySelector('[data-safety-alerts]') as HTMLElement
+    expect(alerts).toHaveTextContent('Group srv')
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
   })
 
   it('says it is loading instead of falling back to this phone', async () => {

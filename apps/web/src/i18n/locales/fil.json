@@ -161,7 +161,11 @@
     "done": "Tapos na",
     "open": "Buksan ang aralin",
     "steps": "{{n}} hakbang",
-    "assigned": "Itinakda"
+    "assigned": "Itinakda",
+    "subject_chemistry": "Kimika",
+    "subject_physics": "Pisika",
+    "subject_biology": "Biyolohiya",
+    "no": "Blg."
   },
   "kitCheck": {
     "title": "Ihanda ang inyong lab.",
@@ -498,13 +502,19 @@
     "ev_sandbox_explored": "Sumubok ng materyales (sandbox)",
     "ev_sandbox_found": "Nakilala ng gabay ang isang eksperimento (sandbox)",
     "phoneNote": "Mga session na naka-save sa phone na ito. Hindi lumalabas dito ang mga grupo sa ibang phone.",
-    "onThisPhone": "Sa phone na ito",
-    "onThisPhoneHint": "Mga session na naka-save lang sa phone na ito. Mag-sign in sa itaas para makita nang live ang buong klase.",
+    "onThisDevice": "Sa device na ito",
+    "onThisDeviceHint": "Mga session na naka-save lang sa device na ito. Hindi sila lumalabas sa view ng klase.",
     "clearDemo": "Burahin ang mga demo session",
     "clearConfirm": "Burahin ang mga demo session sa phone na ito? Mananatili ang mga totoong session ng grupo.",
     "exportPhone": "I-export ang CSV ng phone na ito",
     "exportClass": "I-export ang CSV ng klase",
-    "loadingClass": "Nilo-load ang klase…"
+    "loadingClass": "Nilo-load ang klase…",
+    "liveSessions": "Mga sesyon ngayon",
+    "progress": "Pag-unlad ng mga mag-aaral",
+    "safetyAlerts": "Mga babala sa kaligtasan",
+    "open": "Buksan",
+    "onThisPhone": "Sa phone na ito",
+    "onThisPhoneHint": "Mga session na naka-save lang sa phone na ito. Mag-sign in sa itaas para makita nang live ang buong klase."
   },
   "settings": {
     "title": "Mga setting",
