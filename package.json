@@ -9,6 +9,7 @@
   ],
   "scripts": {
     "dev": "npm run dev -w apps/web",
+    "dev:https": "node scripts/dev-https.mjs",
     "build": "npm run build -w apps/web",
     "preview": "npm run preview -w apps/web",
     "test": "npm run test -w apps/web && node --test scripts/shared-ar-helper.test.mjs",
