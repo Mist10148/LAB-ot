@@ -1,4 +1,5 @@
-"""Build LAB-ot's bench models (cup, bottle, jar, tray) from the catalog outlines.
+"""Build LAB-ot's bench models (cup, bottle, jar, beaker, flask, test tube, dropper, tray)
+from the catalog outlines.
 
 Run headless (never against a live session; it starts from an empty factory scene):
   D:\\Blender\\blender.exe -b --factory-startup --python-exit-code 1 --python scripts/build-bench-assets.py
@@ -9,7 +10,8 @@ and <item>-mid.glb (Medium). Each GLB holds "<item>_outer" (the outside skin and
 bead) and, for vessels, "<item>_inner" (the inside); the app merges them for the wall and draws
 its own glass materials, so the files carry geometry only: no textures, UVs or animation.
 Millimetres in the JSON, metres out; Y-up in the GLB; the pivot is the base centre.
-The features (lip bead, stacking foot, threads, ribs, petaloid base, moulded tray edge)
+The features (lip bead, stacking foot, threads, ribs, petaloid base, moulded tray edge,
+the beaker's spout, raised graduation marks, flared rims, the dropper's collar)
 live in declared bands that bench-assets.test.ts leaves out of the ±0.5 mm outline check.
 Spec: docs/BENCH-ART.md §7, docs/plans/bench-hands-on-pour.md
 """
@@ -182,6 +184,99 @@ def jar_outer(p, q):
     return base + refine(side, lo, hi, round((hi - lo) / pitch * q['per_pitch']))
 
 
+# ---- glassware (beaker, flask, test tube) and the dropper ----------------------
+#
+# Front is glTF +Z, Blender -Y: theta = -pi/2. Graduation marks face the front; the beaker's
+# spout points to the side (theta = 0), the way a beaker is held for a pour.
+FRONT = -math.pi / 2
+MARK = (0.7, 0.35)              # ridge half height (mm along y), how far it stands out
+BEAKER_SPOUT = (10.0, 3.5, 1.0)  # from this far under the rim, pulled out, lifted at the top
+FLARE = {'flask': (4.0, 0.9), 'testTube': (5.0, 1.1)}  # last mm of the neck, flared out by
+COLLAR = (108.0, 112.0, 0.5)    # the dropper's moulded collar where the bulb meets the stem
+
+
+def volume_heights(p, step_ml, top_ml):
+    """Heights (mm) where the inside holds step_ml, 2 step_ml, ... up to top_ml (profile.ts)."""
+    pts = [tuple(q) for q in p['inner']]
+
+    def r_at(y):
+        for (r0, y0), (r1, y1) in zip(pts, pts[1:]):
+            if y0 <= y <= y1 and y1 > y0:
+                return r0 + (r1 - r0) * (y - y0) / (y1 - y0)
+        return pts[-1][0]
+    out, ml, y, want = [], 0.0, p['base'], step_ml
+    while want <= top_ml + 1e-6 and y < p['rim']:
+        dy = 0.05
+        r = r_at(y + dy / 2)
+        ml += math.pi * r * r * dy / 1000
+        y += dy
+        if ml >= want:
+            out.append(round(y, 2))
+            want += step_ml
+    return out
+
+
+MARKS = {}  # item -> [(height mm, half arc in radians)], filled in main() from the profiles
+
+
+def mark_bump(th, y, marks):
+    d = 0.0
+    for h, arc in marks:
+        dy = abs(y - h) / MARK[0]
+        da = abs(math.atan2(math.sin(th - FRONT), math.cos(th - FRONT))) / arc
+        if dy < 1 and da < 1:
+            d = max(d, MARK[1] * (0.5 + 0.5 * math.cos(math.pi * dy)) * smooth((1 - da) / 0.25))
+    return d
+
+
+def spout(th, r, y, rim):
+    lo = rim - BEAKER_SPOUT[0]
+    if y <= lo:
+        return r, y
+    a = max(0.0, math.cos(th)) ** 8
+    t = smooth((y - lo) / BEAKER_SPOUT[0])
+    lift = BEAKER_SPOUT[2] * a * smooth((y - rim + 1.0) / 1.0) if y > rim - 1.0 else 0.0
+    return r + BEAKER_SPOUT[1] * a * t * t, y + lift
+
+
+def flare(item, r, y, rim):
+    n, out = FLARE[item]
+    return (r + out * smooth((y - (rim - n)) / n) ** 2, y) if y > rim - n else (r, y)
+
+
+def glass_warp(item, p, outside):
+    rim = p['rim']
+
+    def warp(th, r, y):
+        if item == 'beaker':
+            r, y = spout(th, r, y, rim)
+        elif item in FLARE:
+            r, y = flare(item, r, y, rim)
+        if outside and MARKS.get(item):
+            r += mark_bump(th, y, MARKS[item])
+        if outside and item == 'dropper':
+            lo, hi, out = COLLAR
+            r += out * smooth((y - lo) / 0.8) * smooth((hi - y) / 0.8)
+        return r, y
+    return warp
+
+
+def glass_outer(item):
+    def outer(p, q):
+        side = [tuple(x) for x in p['outer']]
+        rim = p['rim']
+        for h, _ in MARKS.get(item, []):
+            side = refine(side, h - MARK[0], h + MARK[0], q['rib'] + 1)
+        if item == 'beaker':
+            side = refine(side, rim - BEAKER_SPOUT[0], rim, q['stack'] + 1)
+        elif item in FLARE:
+            side = refine(side, rim - FLARE[item][0], rim, q['stack'])
+        elif item == 'dropper':
+            side = refine(side, COLLAR[0], COLLAR[1], q['stack'])
+        return side
+    return outer
+
+
 def inner_rings(p, q):
     """From where the rim bead ends, down the inside to the floor centre."""
     inside = [tuple(q) for q in reversed(p['inner'])]
@@ -191,12 +286,31 @@ def inner_rings(p, q):
 def build_item(item, lod):
     p, q = PROFILES['items'][item], LODS[lod]
     suffix = '' if lod == 'high' else '_mid'
-    outer, warp = {
-        'cup': (cup_outer, None), 'bottle': (bottle_outer, bottle_warp), 'jar': (jar_outer, jar_warp),
-    }[item]
+    if item == 'dropper':
+        # Closed: the bulb's dome meets the axis, so there is no rim bead; the inside follows
+        # the wall down from the top of the bulb to the tip.
+        ob_out = lathe(f'dropper{suffix}_outer', glass_outer(item)(p, q), q['segs'],
+                       glass_warp(item, p, True), outward=True)
+        inside = [tuple(x) for x in reversed(p['inner'])]
+        if inside[0][0] > 1e-6:
+            inside = [(0, inside[0][1])] + inside
+        ob_in = lathe(f'dropper{suffix}_inner', inside, q['segs'], None, outward=False)
+        return [ob_out, ob_in]
+    if item in ('beaker', 'flask', 'testTube'):
+        outer, warp, warp_in = glass_outer(item), glass_warp(item, p, True), glass_warp(item, p, False)
+        rings_in = inner_rings(p, q)
+        if item == 'beaker':
+            rings_in = refine(rings_in[::-1], p['rim'] - BEAKER_SPOUT[0], p['rim'], q['stack'] + 1)[::-1]
+        elif item in FLARE:
+            rings_in = refine(rings_in[::-1], p['rim'] - FLARE[item][0], p['rim'], q['stack'])[::-1]
+    else:
+        (outer, warp), warp_in = {
+            'cup': (cup_outer, None), 'bottle': (bottle_outer, bottle_warp), 'jar': (jar_outer, jar_warp),
+        }[item], None
+        rings_in = inner_rings(p, q)
     # The skin carries the rim bead so the front shine draws the rim (the cup reads as open).
     ob_out = lathe(f'{item}{suffix}_outer', outer(p, q) + bead(p, q['bead']), q['segs'], warp, outward=True)
-    ob_in = lathe(f'{item}{suffix}_inner', inner_rings(p, q), q['segs'], None, outward=False)
+    ob_in = lathe(f'{item}{suffix}_inner', rings_in, q['segs'], warp_in, outward=False)
     return [ob_out, ob_in]
 
 
@@ -282,7 +396,17 @@ def main():
     for ob in list(bpy.data.objects):
         bpy.data.objects.remove(ob)
     report = {}
-    for item in ('cup', 'bottle', 'jar', 'tray'):
+    # Raised marks every 50 mL to the fill line (100 and 200 mL longer); the dropper's stem
+    # every 0.25 mL up to where the stem meets the bulb.
+    for item, step in (('beaker', 50), ('flask', 50)):
+        p = PROFILES['items'][item]
+        MARKS[item] = [(h, 0.42 if k % 2 else 0.24)
+                       for k, h in enumerate(volume_heights(p, step, 250))]
+    MARKS['dropper'] = [(h, 0.5 if k % 2 else 0.3)
+                        for k, h in enumerate(volume_heights(PROFILES['items']['dropper'], 0.25, 3))
+                        if 32 < h < COLLAR[0] - 2]
+    print('@@MARKS@@' + json.dumps(MARKS))
+    for item in ('cup', 'bottle', 'jar', 'beaker', 'flask', 'testTube', 'dropper', 'tray'):
         for lod in LODS:
             objs = build_tray(lod) if item == 'tray' else build_item(item, lod)
             orient(objs)

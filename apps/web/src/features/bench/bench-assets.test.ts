@@ -10,14 +10,22 @@ import { describe, expect, it } from 'vitest'
 import { MODEL_TRAY } from '@/features/virtual/three/geometry'
 import { CATALOG, type ItemId } from './catalog'
 import { layoutBench } from './layout'
-import { innerRadiusAt, outerRadiusAt, rimY } from './profile'
+import { innerRadiusAt, levelForVolume, outerRadiusAt, rimY } from './profile'
 
 // Vitest runs this in Node from apps/web, but the app tsconfig has no Node types: name
 // only what is used.
 const { readFileSync } = (await import(/* @vite-ignore */ `node:${'fs'}`)) as {
   readFileSync(path: string): Uint8Array
 }
-const MODELS = ['cup', 'bottle', 'jar'] as const satisfies readonly ItemId[]
+const MODELS = [
+  'cup',
+  'bottle',
+  'jar',
+  'beaker',
+  'flask',
+  'testTube',
+  'dropper',
+] as const satisfies readonly ItemId[]
 
 const round = (n: number) => Math.round(n * 1000) / 1000
 
@@ -105,10 +113,25 @@ function readGlb(file: string): { meshes: Mesh[]; bytes: number; json: Record<st
 type Band = readonly [from: number, to: number]
 const inBand = (y: number, bands: readonly Band[]) => bands.some(([a, b]) => y >= a && y <= b)
 
+/** Raised graduation marks: a band around each mark's height (the script's own sum, ±1.2 mm). */
+function marks(item: ItemId, step: number, top: number, keep = (_y: number) => true): Band[] {
+  const out: Band[] = []
+  for (let ml = step; ml <= top + 1e-6; ml += step) {
+    const y = levelForVolume(CATALOG[item], ml)
+    if (keep(y)) out.push([y - 1.2, y + 1.2])
+  }
+  return out
+}
+const BEAKER_RIM = rimY(CATALOG.beaker)
+const FLASK_RIM = rimY(CATALOG.flask)
+const TUBE_RIM = rimY(CATALOG.testTube)
+
 /**
  * Where the models leave the catalog outline on purpose, mm from the base: the cup's
  * moulded foot and stacking ledge, the bottle's petaloid base, grip ribs and neck
- * thread, the jar's punted base and thread (scripts/build-bench-assets.py).
+ * thread, the jar's punted base and thread, the beaker's spout, the flask's and test
+ * tube's flared rims, raised graduation marks and the dropper's collar
+ * (scripts/build-bench-assets.py).
  */
 const FEATURES: Record<(typeof MODELS)[number], { outer: Band[]; inner: Band[] }> = {
   cup: {
@@ -133,6 +156,19 @@ const FEATURES: Record<(typeof MODELS)[number], { outer: Band[]; inner: Band[] }
     ],
     inner: [],
   },
+  beaker: {
+    outer: [...marks('beaker', 50, 250), [BEAKER_RIM - 10, BEAKER_RIM + 0.01]],
+    inner: [[BEAKER_RIM - 10, BEAKER_RIM + 0.01]],
+  },
+  flask: {
+    outer: [...marks('flask', 50, 250), [FLASK_RIM - 4, FLASK_RIM + 0.01]],
+    inner: [[FLASK_RIM - 4, FLASK_RIM + 0.01]],
+  },
+  testTube: { outer: [[TUBE_RIM - 5, TUBE_RIM + 0.01]], inner: [[TUBE_RIM - 5, TUBE_RIM + 0.01]] },
+  dropper: {
+    outer: [...marks('dropper', 0.25, 3, (y) => y > 32 && y < 106), [107, 113]],
+    inner: [],
+  },
 }
 const TOLERANCE = 0.5 // mm
 const MAX_BYTES = 300 * 1024
@@ -143,6 +179,14 @@ const BUDGET: Record<string, number> = {
   'bottle-mid': 4000,
   jar: 5000,
   'jar-mid': 2500,
+  beaker: 7000,
+  'beaker-mid': 3500,
+  flask: 7000,
+  'flask-mid': 3500,
+  testTube: 3000,
+  'testTube-mid': 1500,
+  dropper: 6000,
+  'dropper-mid': 3500,
   tray: 2000,
   'tray-mid': 800,
 }
@@ -204,11 +248,17 @@ describe.each(MODELS)('the %s model', (item) => {
       const { meshes, bytes, json } = readGlb(`${file}.glb`)
       const pts = meshes.flatMap((m) => m.pts)
       const ys = pts.map((p) => p[1])
-      const xs = pts.map((p) => p[0])
-      const zs = pts.map((p) => p[2])
+      // The centre from the plain body: features (a spout, marks, petal feet) and the rim
+      // bead stand out on one side on purpose.
+      const body = pts.filter(
+        (p) => p[1] < rimY(spec) - 1e-3 && !inBand(p[1], FEATURES[item].outer),
+      )
+      const xs = body.map((p) => p[0])
+      const zs = body.map((p) => p[2])
       expect(Math.min(...ys)).toBeCloseTo(0, 3)
       // Y-up in metres: as tall as the catalog item (a mm or a Z-up file would be far off).
-      expect(Math.max(...ys)).toBeGreaterThan(rimY(spec))
+      // A closed item (the dropper's bulb) ends at its rim; the rest carry a bead above it.
+      expect(Math.max(...ys)).toBeGreaterThanOrEqual(rimY(spec) - 1e-3)
       expect(Math.max(...ys)).toBeLessThan(rimY(spec) + 3)
       expect((Math.max(...xs) + Math.min(...xs)) / 2).toBeCloseTo(0, 2)
       expect((Math.max(...zs) + Math.min(...zs)) / 2).toBeCloseTo(0, 2)
