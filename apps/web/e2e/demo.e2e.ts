@@ -75,6 +75,12 @@ async function doStep(page: Page, pours: [RegExp | null, RegExp][] = []) {
     await box.fill('Because the salt can dissolve in water and the sand cannot, as we saw.')
   const submit = main.getByRole('button', { name: 'Submit answers' })
   if (await submit.isVisible()) await submit.click()
+  if (pours.length) {
+    // Paper Mode (on by default since P8-331) asks first at a paper step: use the bench.
+    const bench = main.getByRole('radio', { name: /Use the on-screen bench/ })
+    await bench.or(main.locator('[data-bench-view]')).first().waitFor()
+    if (await bench.isVisible()) await bench.click()
+  }
   for (const [source, target] of pours) {
     if (source) await main.getByRole('radio', { name: source }).click()
     const buttons = main.getByRole('button', { name: target })

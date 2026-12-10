@@ -5,6 +5,18 @@ import { defineConfig, devices } from '@playwright/test'
 
 const channel = process.env.PW_CHANNEL || undefined
 
+// The seven flags on by default since P8-331, turned off: the 4174 build keeps testing the
+// pages people get with them off (today's first-run card, Settings, Teacher page, Lab Book).
+const FLAGS_OFF = {
+  VITE_FEATURE_PAPER_MODE: 'false',
+  VITE_FEATURE_SECOND_OPINION: 'false',
+  VITE_FEATURE_HAND_TRACKING: 'false',
+  VITE_FEATURE_FULLSCREEN_CAMERA: 'false',
+  VITE_FEATURE_LAB_JOURNAL: 'false',
+  VITE_FEATURE_WELCOME: 'false',
+  VITE_FEATURE_TEACHER_AREA: 'false',
+}
+
 export default defineConfig({
   testDir: './e2e',
   testMatch: /.*\.e2e\.ts$/,
@@ -43,6 +55,7 @@ export default defineConfig({
         'npx vite build --mode e2e --outDir dist-e2e --emptyOutDir && npx vite preview --outDir dist-e2e --port 4174 --strictPort --bypass-lock',
       url: 'http://localhost:4174',
       env: {
+        ...FLAGS_OFF,
         VITE_SUPABASE_URL: 'https://e2e-mock.supabase.co',
         VITE_SUPABASE_ANON_KEY: 'e2e-mock-public-key',
       },

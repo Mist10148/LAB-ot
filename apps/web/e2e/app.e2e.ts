@@ -5,19 +5,25 @@ import { contrast, noHorizontalScroll, open, trackErrors } from './helpers'
 
 trackErrors()
 
-test('first launch shows the privacy notice once', async ({ page }) => {
-  await page.goto('/')
-  await expect(page.getByRole('dialog', { name: 'Before we start' })).toBeVisible()
-  await page.getByRole('button', { name: "OK, let's start" }).click()
-  await page.reload()
-  await expect(page.getByRole('dialog')).toBeHidden()
-})
+// The first-run card is what people get with the welcome page off (on by default since
+// P8-331; the welcome page itself is welcome.e2e.ts): the 4174 build has the flags off.
+test.describe('with the welcome page off', () => {
+  test.use({ baseURL: 'http://localhost:4174' })
 
-test('first launch: a class with a code goes straight to Join', async ({ page }) => {
-  await page.goto('/')
-  await page.getByRole('button', { name: 'We have a class code' }).click()
-  await expect(page).toHaveURL(/\/join$/)
-  await expect(page.getByRole('dialog')).toBeHidden()
+  test('first launch shows the privacy notice once', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByRole('dialog', { name: 'Before we start' })).toBeVisible()
+    await page.getByRole('button', { name: "OK, let's start" }).click()
+    await page.reload()
+    await expect(page.getByRole('dialog')).toBeHidden()
+  })
+
+  test('first launch: a class with a code goes straight to Join', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: 'We have a class code' }).click()
+    await expect(page).toHaveURL(/\/join$/)
+    await expect(page.getByRole('dialog')).toBeHidden()
+  })
 })
 
 test('home, missions and badges', async ({ page }, info) => {

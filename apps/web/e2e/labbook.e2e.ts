@@ -7,6 +7,10 @@ import { completeStep, startVirtual, stepNumber } from './lesson'
 
 trackErrors()
 
+// Today's Lab Book page, which people get with the journal flag off (on by default since
+// P8-331; the journal is journal.e2e.ts): the 4174 build has the flags off.
+test.use({ baseURL: 'http://localhost:4174' })
+
 test('a finished virtual lesson and its tools show in the Lab Book', async ({ page }) => {
   test.setTimeout(150_000)
   await page.addInitScript(() => {

@@ -11,6 +11,18 @@ import { defineConfig, devices } from '@playwright/test'
 
 const channel = process.env.PW_CHANNEL || undefined
 
+// The seven flags on by default since P8-331, turned off: servers that keep testing (and
+// picturing) the pages people get with them off.
+const FLAGS_OFF = {
+  VITE_FEATURE_PAPER_MODE: 'false',
+  VITE_FEATURE_SECOND_OPINION: 'false',
+  VITE_FEATURE_HAND_TRACKING: 'false',
+  VITE_FEATURE_FULLSCREEN_CAMERA: 'false',
+  VITE_FEATURE_LAB_JOURNAL: 'false',
+  VITE_FEATURE_WELCOME: 'false',
+  VITE_FEATURE_TEACHER_AREA: 'false',
+}
+
 export default defineConfig({
   testDir: './e2e-visual',
   testMatch: /.*\.visual\.ts$/,
@@ -54,7 +66,7 @@ export default defineConfig({
     {
       // Physics on (P8-60): the slowed-CPU check sees what Auto picks with the feature live.
       command: 'npx vite --port 5182 --strictPort --bypass-lock',
-      env: { VITE_FEATURE_PHYSICS: 'true' },
+      env: { ...FLAGS_OFF, VITE_FEATURE_PHYSICS: 'true' },
       url: 'http://localhost:5182',
       reuseExistingServer: true,
       timeout: 120_000,
@@ -62,7 +74,7 @@ export default defineConfig({
     {
       // Teacher page state A (P8-227): no class server, whatever .env.local says.
       command: 'npx vite --port 5183 --strictPort --bypass-lock',
-      env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '' },
+      env: { ...FLAGS_OFF, VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '' },
       url: 'http://localhost:5183',
       reuseExistingServer: true,
       timeout: 120_000,
@@ -71,6 +83,7 @@ export default defineConfig({
       // Teacher page state B: a fake project the test answers itself, so nothing leaves the machine.
       command: 'npx vite --port 5184 --strictPort --bypass-lock',
       env: {
+        ...FLAGS_OFF,
         VITE_SUPABASE_URL: 'https://e2e-mock.supabase.co',
         VITE_SUPABASE_ANON_KEY: 'e2e-mock-public-key',
       },
@@ -83,6 +96,7 @@ export default defineConfig({
       // server: the pictures of what each flag would show.
       command: 'npx vite --port 5185 --strictPort --bypass-lock',
       env: {
+        ...FLAGS_OFF,
         VITE_SUPABASE_URL: '',
         VITE_SUPABASE_ANON_KEY: '',
         VITE_FEATURE_LAB_JOURNAL: 'true',
@@ -98,6 +112,7 @@ export default defineConfig({
       env: {
         VITE_SUPABASE_URL: 'https://e2e-mock.supabase.co',
         VITE_SUPABASE_ANON_KEY: 'e2e-mock-public-key',
+        ...FLAGS_OFF,
         VITE_FEATURE_WELCOME: 'true',
         VITE_FEATURE_TEACHER_AREA: 'true',
       },

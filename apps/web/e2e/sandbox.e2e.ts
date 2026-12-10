@@ -1,6 +1,7 @@
 // Sandbox mode (P8-78, docs/plans/sandbox-mode.md §10) against the default production build
 // (port 4173), where the sandbox is on since P8-114. Only the Paper Mode case uses the
-// build with Paper Mode on (port 4175, playwright.config.ts); Paper Mode stays off by default.
+// build with Paper Mode on (port 4175, playwright.config.ts), and the off case the 4174 build;
+// Paper Mode is on by default since P8-331.
 import { expect, test, type Page } from '@playwright/test'
 import { open, trackErrors } from './helpers'
 
@@ -76,8 +77,16 @@ test.describe('with Paper Mode on', () => {
   })
 })
 
-test('Paper Mode is not offered in a default build', async ({ page }) => {
+test('Paper Mode is offered in a default build (on since P8-331)', async ({ page }) => {
   await open(page, '/sandbox')
-  await expect(page.getByRole('radio', { name: /Virtual sandbox/ })).toBeVisible()
-  await expect(page.getByRole('link', { name: /Paper Mode: / })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /Paper Mode: / })).toBeVisible()
+})
+
+test.describe('with Paper Mode off', () => {
+  test.use({ baseURL: 'http://localhost:4174' })
+  test('Paper Mode is not offered', async ({ page }) => {
+    await open(page, '/sandbox')
+    await expect(page.getByRole('radio', { name: /Virtual sandbox/ })).toBeVisible()
+    await expect(page.getByRole('link', { name: /Paper Mode: / })).toHaveCount(0)
+  })
 })

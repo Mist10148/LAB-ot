@@ -1,6 +1,6 @@
-// The full-screen camera stage (P8-283–288) in the flag build (port 4175, where
-// VITE_FEATURE_FULLSCREEN_CAMERA is on). The default build keeps the overlay inside the
-// page: bench3d.e2e.ts "camera overlay: …" covers that.
+// The full-screen camera stage (P8-283–288) in the flag build (port 4175). The flag is on
+// by default since P8-331, so the default build's camera tests (ar.e2e.ts, bench3d.e2e.ts
+// "camera overlay: …") meet the stage too.
 import { expect, test } from '@playwright/test'
 import { FAKE_CAMERA } from './browserArgs'
 import { trackErrors } from './helpers'

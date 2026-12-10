@@ -106,6 +106,10 @@ test('camera overlay stays active across steps and pours into one cup at a time'
   await page.getByTestId('bench-3d').scrollIntoViewIfNeeded()
   await page.waitForTimeout(300)
   await page.waitForFunction(() => !!(window as unknown as { __bench3d?: unknown }).__bench3d)
+  // The full-screen camera (on by default since P8-331) puts the controls in a sheet over the
+  // bottom of the picture; a phone hides them to reach the cups under it.
+  const hide = page.getByRole('button', { name: 'Hide controls' })
+  if (await hide.isVisible()) await hide.click()
   const c = await page.evaluate(() =>
     (
       window as unknown as {
@@ -115,5 +119,8 @@ test('camera overlay stays active across steps and pours into one cup at a time'
   )
   if (!c) throw new Error('cup C is not on screen')
   await page.mouse.click(c.x, c.y)
+  // What each cup holds is in the controls: show them again.
+  const show = page.getByRole('button', { name: 'Show controls' })
+  if (await show.isVisible()) await show.click()
   await expect(page.getByText(/Cup C: purple/)).toBeVisible()
 })

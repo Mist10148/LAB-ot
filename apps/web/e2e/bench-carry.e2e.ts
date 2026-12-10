@@ -10,13 +10,16 @@ async function ack(page: Page) {
   }
 }
 
-/** Paper Mode (off by default) asks first at this step; the default build goes straight to
- *  the bench (B-224). */
+/** Paper Mode (on by default since P8-331) asks first at this step; a build with it off goes
+ *  straight to the bench (B-224). */
 async function onScreenBench(page: Page) {
   await expect(page.getByText(/Step 2 of/)).toBeVisible()
   const choice = page.getByRole('radio', { name: /Use the on-screen bench/ })
   await choice.or(page.locator('[data-bench-view]')).first().waitFor()
   if (await choice.isVisible()) await choice.click()
+  // On a phone the bench opens below the choice: bring it into view before dragging.
+  const cup = page.getByTestId('cup-cupA')
+  if (await cup.count()) await cup.scrollIntoViewIfNeeded()
 }
 
 test('lifting Cup A, putting it down, then tipping it over Cup B decants it', async ({ page }) => {
