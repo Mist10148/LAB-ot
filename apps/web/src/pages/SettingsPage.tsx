@@ -337,7 +337,7 @@ export function SettingsPage() {
               ))}
             </div>
             <button
-              className="text-sm font-semibold text-accent-ink underline"
+              className="min-h-12 text-sm font-semibold text-accent-ink underline"
               onClick={() => s.update({ privacyAccepted: false })}
             >
               {t('settings.privacy')}

@@ -215,7 +215,7 @@ export function InventoryCard({
         </div>
       )}
       <details>
-        <summary className="cursor-pointer py-2 text-sm font-bold text-accent-ink">
+        <summary className="cursor-pointer py-3.5 text-sm font-bold text-accent-ink">
           {t('finder.addItems')}
         </summary>
         <div className="pt-2">

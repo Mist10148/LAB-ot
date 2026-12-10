@@ -66,7 +66,7 @@ export function QuestsCard({ compact = false }: { compact?: boolean }) {
                     disabled={full}
                     aria-pressed={q.accepted}
                     className={cn(
-                      'shrink-0 rounded-full border px-3 py-1 text-xs font-bold transition disabled:opacity-40',
+                      'min-h-12 shrink-0 rounded-full border-2 px-4 text-sm font-bold transition disabled:opacity-40',
                       q.accepted
                         ? 'border-sun-500 bg-sun-500 text-sun-950'
                         : 'border-line bg-surface hover:border-sun-400',

@@ -92,7 +92,7 @@ export function SafetyCheckCard({ inventoryIds }: { inventoryIds: readonly strin
       )}
 
       <details className="text-sm">
-        <summary className="cursor-pointer py-1 font-bold text-accent-ink">
+        <summary className="cursor-pointer py-3 font-bold text-accent-ink">
           {t('finder.safetyNeverList')}
         </summary>
         <ul className="list-disc space-y-1 pl-5 pt-1 text-ink-muted">

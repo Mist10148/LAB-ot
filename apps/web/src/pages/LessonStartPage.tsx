@@ -145,7 +145,7 @@ export function LessonStartPage() {
           {cost != null && <Badge tone="sun">≈ ₱{cost}</Badge>}
           <Link
             to={`/lessons/${lesson.id}/kit`}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-accent-ink underline"
+            className="inline-flex min-h-12 items-center gap-1 text-sm font-semibold text-accent-ink underline"
           >
             <ClipboardList className="size-4" aria-hidden /> {t('kit.open')}
           </Link>
