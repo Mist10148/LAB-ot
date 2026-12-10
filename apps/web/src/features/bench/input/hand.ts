@@ -83,26 +83,27 @@ export const TILT_REARM_DEG = 15
 /** The wrist's tilt is sent again once it has changed this much, degrees (P8-202). */
 export const TILT_SEND_DEG = 2
 
-const dist = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y)
+const dist = (a: Pt, b: Pt, aspect = 1) => Math.hypot((a.x - b.x) * aspect, a.y - b.y)
 
-export function pinchRatio(lm: Landmarks): number {
-  const palm = dist(lm[0], lm[9])
-  return palm > 0 ? dist(lm[4], lm[8]) / palm : Infinity
+export function pinchRatio(lm: Landmarks, aspect = 1): number {
+  const palm = dist(lm[0], lm[9], aspect)
+  return palm > 0 ? dist(lm[4], lm[8], aspect) / palm : Infinity
 }
 
 const TIPS = [8, 12, 16, 20]
-export function isFist(lm: Landmarks, needsOpenThumb = false): boolean {
+export function isFist(lm: Landmarks, needsOpenThumb = false, aspect = 1): boolean {
   let curled = 0
-  for (const tip of TIPS) if (dist(lm[tip], lm[0]) < dist(lm[tip - 2], lm[0])) curled++
+  for (const tip of TIPS)
+    if (dist(lm[tip], lm[0], aspect) < dist(lm[tip - 2], lm[0], aspect)) curled++
   if (curled < 3) return false
   // A tight pinch curls the index and the others too; in a fist the thumb wraps the
   // fingers instead of touching the index tip.
-  return !needsOpenThumb || pinchRatio(lm) > PINCH_ON
+  return !needsOpenThumb || pinchRatio(lm, aspect) > PINCH_ON
 }
 
 /** The knuckle line's angle in degrees, (-180, 180]. */
-export function rollDeg(lm: Landmarks): number {
-  return (Math.atan2(lm[17].y - lm[5].y, lm[17].x - lm[5].x) * 180) / Math.PI
+export function rollDeg(lm: Landmarks, aspect = 1): number {
+  return (Math.atan2(lm[17].y - lm[5].y, (lm[17].x - lm[5].x) * aspect) * 180) / Math.PI
 }
 
 /** a − b, wrapped to (-180, 180]. */
@@ -169,6 +170,8 @@ export interface HandView {
 }
 
 export interface HandSetup {
+  /** Video width divided by height, to measure normalized landmarks in image pixels. */
+  aspectRatio?: () => number
   /** The source under an image point, if any. */
   pick: (p: Pt) => string | null
   /** An image point on the bench, in bench millimetres. */
@@ -210,6 +213,8 @@ export class HandMachine {
         const was = this.carried
         if (was) intents.push({ type: 'cancel' })
         this.toIdle()
+        // A returning hand may be somewhere else; don't drag the cursor from its old pose.
+        this.smooth.reset()
         this.view = {
           phase: 'idle',
           cursor: null,
@@ -229,14 +234,15 @@ export class HandMachine {
     this.lost = 0
     const mid = { x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 }
     const cursor = this.smooth.filter(mid, tMs)
-    const ratio = pinchRatio(lm)
+    const aspect = this.setup.aspectRatio?.() || 1
+    const ratio = pinchRatio(lm, aspect)
     const pinched = this.gate.update(ratio)
-    const fist = isFist(lm, this.tune.fistNeedsOpenThumb)
+    const fist = isFist(lm, this.tune.fistNeedsOpenThumb, aspect)
     // 1 at the pinch-on edge or closer, 0 at twice the release edge.
     const span = 2 * this.tune.pinchOff - this.tune.pinchOn
     const strength = Math.min(1, Math.max(0, (2 * this.tune.pinchOff - ratio) / span))
     let dropped: DropReason | undefined
-    const roll = rollDeg(lm)
+    const roll = rollDeg(lm, aspect)
     const startPinch = pinched && !this.wasPinched
     this.wasPinched = pinched
 

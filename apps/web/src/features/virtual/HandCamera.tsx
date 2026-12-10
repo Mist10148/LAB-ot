@@ -10,8 +10,8 @@
  * - The occlusion mask (P8-298): a 2D canvas over the WebGL picture copies the camera's
  *   pixels inside the hand's outline (the hull of its 21 points, 12% wider), so a real
  *   finger covers a bottle. Only while the model runs at 20 fps or more. Nothing is kept.
- * - Fallbacks (P8-299): a slow or failed model, or no hand for more than 5 s after one was
- *   seen, goes back to Touch & mouse with a note.
+ * - A lost hand releases the held object, then waits for the hand to return. A slow or
+ *   failed model goes back to Touch & mouse with a note.
  *
  * Mounted by VirtualBench only when the overlay, the mat and Hand mode are all on, and
  * only in builds with `VITE_FEATURE_HAND_TRACKING` on. Frames and points stay in this tab.
@@ -34,9 +34,6 @@ import {
 import { PointerBridge } from '@/features/bench/input/pointerBridge'
 import { useHandTracker } from '@/features/bench/input/useHandTracker'
 
-/** No hand for this long, after one was seen, hands the bench back to touch, ms. */
-export const LOST_LIMIT_MS = 5000
-
 const RING_R = 16
 const RING_C = 2 * Math.PI * RING_R
 
@@ -58,7 +55,6 @@ export default function HandCamera({
   const [phase, setPhase] = useState<HandView['phase'] | 'none'>('none')
   const [dropped, setDropped] = useState<HandView['dropped']>()
   const [depth, setDepth] = useState<number | null>(null)
-  const seen = useRef<number | null>(null)
   const fpsRef = useRef(0)
 
   const stageRef = useRef(stage)
@@ -77,6 +73,7 @@ export default function HandCamera({
   const machine = useMemo(
     () =>
       new HandMachine({
+        aspectRatio: () => frame().width / frame().height,
         pick: (p) => {
           const c = toClient(p)
           const el = document.elementFromPoint(c.x, c.y)
@@ -88,7 +85,7 @@ export default function HandCamera({
           return { x: c.x, z: c.y }
         },
       }),
-    [toClient],
+    [toClient, frame],
   )
   // The mask canvas must not catch the bridge's presses: it is pointer-events: none, and
   // elementFromPoint skips such elements, so the press lands on the WebGL canvas below.
@@ -133,7 +130,6 @@ export default function HandCamera({
 
   const onFrame = useCallback(
     (lm: Landmarks | null, tMs: number) => {
-      if (lm) seen.current = tMs
       const { view, intents } = machine.step(lm, tMs)
       bridge.apply(intents)
       const c = view.cursor && toClient(view.cursor)
@@ -148,14 +144,8 @@ export default function HandCamera({
       if (view.dropped) setDropped(view.dropped)
       else if (view.phase === 'grabbed') setDropped(undefined)
       setPhase(view.cursor ? view.phase : 'none')
-      // A hand seen once and then gone for 5 s: back to touch (P8-299).
-      if (!lm && seen.current !== null && tMs - seen.current > LOST_LIMIT_MS) {
-        seen.current = null
-        toast(t('hand.lostTooLong'))
-        update({ arInteraction: 'touch' })
-      }
     },
-    [machine, bridge, toClient, drawMask, frame, t, update],
+    [machine, bridge, toClient, drawMask, frame],
   )
   const { status, failure, delegate, fps } = useHandTracker({
     videoRef: noVideo,

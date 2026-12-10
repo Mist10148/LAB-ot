@@ -3,6 +3,7 @@ import {
   BENCH_TILT_EVENT,
   HAND_POINTER_ID,
   PointerBridge,
+  scenePointerCapture,
   type BenchTiltDetail,
 } from './pointerBridge'
 
@@ -26,6 +27,19 @@ function setup() {
 }
 
 describe('PointerBridge (P8-180)', () => {
+  it('allows R3F capture to continue when the browser rejects a simulated hand pointer', () => {
+    const target = {
+      setPointerCapture: () => {
+        throw new DOMException('not active', 'NotFoundError')
+      },
+      releasePointerCapture: () => {
+        throw new DOMException('not active', 'NotFoundError')
+      },
+    }
+    expect(() => scenePointerCapture(target, HAND_POINTER_ID, 'set', false)).not.toThrow()
+    expect(() => scenePointerCapture(target, HAND_POINTER_ID, 'release', false)).not.toThrow()
+    expect(() => scenePointerCapture(target, HAND_POINTER_ID, 'set', true)).toThrow()
+  })
   it('a pinch presses where the cursor is, then moves and lifts on that element', () => {
     const { bridge, log } = setup()
     bridge.apply([

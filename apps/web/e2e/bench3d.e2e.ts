@@ -40,6 +40,47 @@ async function use3D(page: Page) {
   await page.waitForTimeout(500)
 }
 
+test('simulated hand pointer can grab, move and cancel a 3D source', async ({ page }) => {
+  await startVirtual(page)
+  await goToStep(page, 2)
+  await use3D(page)
+  await page.getByTestId('bench-3d').scrollIntoViewIfNeeded()
+  const jar = await toScreen(page, 'extract')
+  const cup = await toScreen(page, 'cupA')
+  const send = async (type: string, p: { x: number; y: number }) => {
+    await page.locator('[data-testid="bench-3d"] canvas').evaluate(
+      (canvas, event) => {
+        canvas.dispatchEvent(
+          new PointerEvent(event.type, {
+            bubbles: true,
+            cancelable: true,
+            pointerId: 1234,
+            pointerType: 'mouse',
+            isPrimary: true,
+            clientX: event.p.x,
+            clientY: event.p.y,
+            button: event.type === 'pointermove' ? -1 : 0,
+            buttons: event.type === 'pointercancel' || event.type === 'pointerup' ? 0 : 1,
+          }),
+        )
+      },
+      { type, p },
+    )
+  }
+  await send('pointerdown', jar)
+  await send('pointermove', cup)
+  await expect(page.getByTestId('tilt-gauge')).toBeVisible()
+  await send('pointercancel', cup)
+  await expect(page.getByTestId('tilt-gauge')).toHaveCount(0)
+  // A second grab must work after cancellation, with no stale R3F capture.
+  await page.waitForTimeout(700)
+  await send('pointerdown', await toScreen(page, 'extract'))
+  await send('pointermove', cup)
+  await expect(page.getByTestId('tilt-gauge')).toBeVisible()
+  await send('pointerup', cup)
+  await expect(page.getByTestId('tilt-gauge')).toHaveCount(0)
+})
+
 test('carries the calamansi bottle over cup A, tips it by hand and pours (P8-198)', async ({
   page,
 }) => {

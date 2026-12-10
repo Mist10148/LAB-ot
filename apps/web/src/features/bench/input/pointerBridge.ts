@@ -17,6 +17,21 @@ export const HAND_POINTER_ID = 1
 export const BENCH_TILT_EVENT = 'sinag:bench-tilt'
 export type BenchTiltDetail = { deg: number }
 
+/** R3F records its own capture before the browser rejects a simulated pointer. */
+export function scenePointerCapture(
+  target: Pick<Element, 'setPointerCapture' | 'releasePointerCapture'>,
+  pointerId: number,
+  action: 'set' | 'release',
+  trusted: boolean,
+) {
+  try {
+    if (action === 'set') target.setPointerCapture(pointerId)
+    else target.releasePointerCapture(pointerId)
+  } catch (error) {
+    if (trusted || !(error instanceof DOMException) || error.name !== 'NotFoundError') throw error
+  }
+}
+
 export class PointerBridge {
   private down: Element | null = null
   private last = { x: 0, y: 0 }

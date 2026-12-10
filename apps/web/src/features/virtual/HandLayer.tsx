@@ -55,6 +55,10 @@ export default function HandLayer({ stage }: { stage: () => HTMLElement | null }
   const machine = useMemo(
     () =>
       new HandMachine({
+        aspectRatio: () => {
+          const video = videoRef.current
+          return video?.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : 1
+        },
         // Any point on the bench can be pressed: on a bottle it picks it up, elsewhere the
         // bench does what a press there does (turn the 3D view, stand a cup up…).
         pick: (p) => {

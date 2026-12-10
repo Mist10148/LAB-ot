@@ -27,6 +27,15 @@ describe('hand measures', () => {
     const near = pose({ pinch: true }).map((p) => ({ x: p.x * 2, y: p.y * 2 }))
     expect(pinchRatio(near)).toBeCloseTo(pinchRatio(pose({ pinch: true })), 6)
   })
+  it('measures the same hand correctly in wide and tall camera frames', () => {
+    const hand = pose({ pinch: true, roll: 40 })
+    for (const aspect of [16 / 9, 9 / 16]) {
+      const normalized = hand.map((p) => ({ ...p, x: p.x / aspect }))
+      expect(pinchRatio(normalized, aspect)).toBeCloseTo(pinchRatio(hand), 6)
+      expect(rollDeg(normalized, aspect)).toBeCloseTo(rollDeg(hand), 6)
+      expect(isFist(normalized, true, aspect)).toBe(isFist(hand, true))
+    }
+  })
   it('a fist is a fist; an open or pinching hand is not', () => {
     expect(isFist(pose({ fist: true }))).toBe(true)
     expect(isFist(pose())).toBe(false)
@@ -191,6 +200,15 @@ describe('HandMachine (P8-178)', () => {
       coach: 'showHand',
       dropped: 'lost',
     })
+  })
+  it('places the cursor at the returning hand after a tracking loss', () => {
+    const m = machine()
+    run(m, [{ at: overJar }])
+    run(m, Array(HAND_TUNING.lostFrames).fill(null))
+    const returned = run(m, [{ at: overCups, pinch: true }]).view.cursor!
+    const landmarks = pose({ at: overCups, pinch: true })
+    expect(returned.x).toBeCloseTo((landmarks[4].x + landmarks[8].x) / 2, 6)
+    expect(returned.y).toBeCloseTo((landmarks[4].y + landmarks[8].y) / 2, 6)
   })
   it('one open frame in the middle of a carry does not drop it (P8-281)', () => {
     const m = machine()

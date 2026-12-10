@@ -48,7 +48,11 @@ import {
   type HeldPose,
   type Target,
 } from '@/features/bench/interaction'
-import { BENCH_TILT_EVENT, type BenchTiltDetail } from '@/features/bench/input/pointerBridge'
+import {
+  BENCH_TILT_EVENT,
+  scenePointerCapture,
+  type BenchTiltDetail,
+} from '@/features/bench/input/pointerBridge'
 import type { BenchLayout } from '@/features/bench/layout'
 import { liquidTable, type LiquidState } from '@/features/bench/liquids'
 import { levelForVolume, mouthRadius, rimY } from '@/features/bench/profile'
@@ -804,7 +808,14 @@ export function BenchScene({
   // switch it off synchronously while an item is held, and restore it after.
   const controls = useThree((s) => s.controls) as { enabled: boolean } | null
   const controlsWere = useRef(true)
-  const press = useRef<{ id: string; pointerId: number; x: number; y: number } | null>(null)
+  const press = useRef<{
+    id: string
+    pointerId: number
+    x: number
+    y: number
+    target: Element
+    trusted: boolean
+  } | null>(null)
   const [held, setHeld] = useState<HeldSource | null>(null)
   // What the held source pours: a cup poured from carries its own contents (P8-261).
   const heldSource = held ? sources.find((s) => s.id === held.id) : undefined
@@ -962,8 +973,10 @@ export function BenchScene({
       pointerId: e.pointerId,
       x: e.nativeEvent.clientX,
       y: e.nativeEvent.clientY,
+      target: e.target as unknown as Element,
+      trusted: e.nativeEvent.isTrusted,
     }
-    ;(e.target as unknown as Element).setPointerCapture?.(e.pointerId)
+    scenePointerCapture(press.current.target, e.pointerId, 'set', press.current.trusted)
   }
   const onMove = (e: ThreeEvent<PointerEvent>) => {
     const p = press.current
@@ -985,7 +998,7 @@ export function BenchScene({
     const p = press.current
     if (!p || p.pointerId !== e.pointerId) return
     e.stopPropagation()
-    ;(e.target as unknown as Element).releasePointerCapture?.(e.pointerId)
+    scenePointerCapture(p.target, e.pointerId, 'release', p.trusted)
     const api = getApi()
     if (api?.dragging()) api.end()
     else bench.setSource(p.id) // a tap chooses the source (tap-to-pour)
@@ -998,6 +1011,7 @@ export function BenchScene({
   const onCancel = (e: ThreeEvent<PointerEvent>) => {
     const p = press.current
     if (!p || p.pointerId !== e.pointerId) return
+    scenePointerCapture(p.target, p.pointerId, 'release', p.trusted)
     getApi()?.cancel()
     press.current = null
     grabbedPointer.current = null
@@ -1011,13 +1025,33 @@ export function BenchScene({
     const cancel = (e: PointerEvent) => {
       const p = press.current
       if (!p || p.pointerId !== e.pointerId) return
+      // OrbitControls listens on the parent and cannot release a simulated pointer.
+      if (!e.isTrusted) e.stopPropagation()
+      scenePointerCapture(p.target, p.pointerId, 'release', p.trusted)
       getApi()?.cancel()
       press.current = null
       grabbedPointer.current = null
       if (controls) controls.enabled = controlsWere.current
     }
+    const stopHandRelease = (e: PointerEvent) => {
+      const p = press.current
+      if (e.isTrusted || !p || p.pointerId !== e.pointerId) return
+      // Complete the hand gesture here before preventing OrbitControls from seeing it.
+      e.stopPropagation()
+      scenePointerCapture(p.target, p.pointerId, 'release', false)
+      const api = getApi()
+      if (api?.dragging()) api.end()
+      else bench.setSource(p.id)
+      press.current = null
+      grabbedPointer.current = null
+      if (controls) controls.enabled = controlsWere.current
+    }
     canvas.addEventListener('pointercancel', cancel)
-    return () => canvas.removeEventListener('pointercancel', cancel)
+    canvas.addEventListener('pointerup', stopHandRelease)
+    return () => {
+      canvas.removeEventListener('pointercancel', cancel)
+      canvas.removeEventListener('pointerup', stopHandRelease)
+    }
   })
 
   // Other ways to tip a held source (P8-198): the wheel, the ↑/↓ keys, a second finger

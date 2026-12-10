@@ -339,7 +339,8 @@ export function Bench2D({
   function onSourceDown(e: ReactPointerEvent<SVGGElement>, id: string) {
     if (!pointerOn || !bench.canPour) return
     e.preventDefault()
-    e.currentTarget.setPointerCapture?.(e.pointerId)
+    // The hand bridge already sends subsequent simulated events to this element.
+    if (e.nativeEvent.isTrusted) e.currentTarget.setPointerCapture?.(e.pointerId)
     press.current = {
       id,
       pointerId: e.pointerId,
@@ -390,7 +391,7 @@ export function Bench2D({
   function onSourceUp(e: ReactPointerEvent<SVGGElement>) {
     const p = press.current
     if (!p || e.pointerId !== p.pointerId) return
-    e.currentTarget.releasePointerCapture?.(e.pointerId)
+    if (e.nativeEvent.isTrusted) e.currentTarget.releasePointerCapture?.(e.pointerId)
     if (p.dragging) {
       drag.end()
       playSfx('putdown')
