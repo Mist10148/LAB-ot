@@ -233,9 +233,20 @@ function Sheetish({
     setSeen(attention)
     if (attention) setOpen(true)
   }
+  // Opening is not enough on a phone: the error can sit below the sheet's fold. Bring the
+  // first alert inside it into view once it has rendered.
+  const sheet = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!active || !open || !attention) return
+    const frame = requestAnimationFrame(() =>
+      sheet.current?.querySelector('[role="alert"]')?.scrollIntoView({ block: 'nearest' }),
+    )
+    return () => cancelAnimationFrame(frame)
+  }, [active, open, attention])
   if (!active) return <div className={spacing}>{children}</div>
   return (
     <div
+      ref={sheet}
       data-testid="stage-sheet"
       className={cn(
         'absolute inset-x-0 bottom-[calc(var(--stage-bar,0px)+0.5rem)] z-20 mx-auto border-edge bg-surface',
