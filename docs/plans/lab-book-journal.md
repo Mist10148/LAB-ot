@@ -69,6 +69,17 @@ Needs the AI Lab Guide working ([B-222](../BUGFIX-LOG.md)).
 | P8-310 | Failure notes and the class AI setting |
 | P8-311 | AI-LAB-GUIDE section, privacy table, tests |
 
+## Find it, read it, never lose your place (10 December 2026, board F9)
+
+- **Opens on the contents.** Each section is a row with a progress ring (a soft track, an arc in the section colour, the share inside), "3 of 11 found · 8 to go", and a jump to its first page. The three newest finds sit under it as chips. A device with nothing found says what to do first (Scan your table).
+- **Tools above the book.** The title, then Search and Assistant as 48 px pills (icon only on a phone). Previous · 12 / 76 · Next is one line under the book; the page scrolls inside itself, so they never fall under the nav (L2, L3).
+- **Bookmark tabs.** One size, one paper family: the open tab is cut from the page and flows into it, the others a shade darker behind. Each keeps its section colour as a stripe and in its icon, with the word. A phone has a Contents tab; a spread does not need one. In Filipino on a phone the icon sits above the word, so nothing is cut.
+- **Pages.** Ruled paper with a pink margin rule, two page edges stacked behind, a cloth bookmark in the section colour on the page in front, the sketch tinted by its section, a stamp line for when it was found. The page number is the last line, never over the text.
+- **Spread.** Only on a wide screen held sideways (1024 px and landscape). The contents stay on the left and the right page turns, so the cover and its Open button are not shown there (L4); a phone still has the cover before the contents.
+- **Search** is a sheet over the book with its own results (section, page, found or not). The page behind does not turn while it or the assistant sheet is open (L1).
+- **The assistant** is a sheet on phones and tablets and a panel beside the book on a laptop.
+- **Colours are tokens** (`--journal-*`, `--sec-*` in `index.css`), with dark values (L6). No page turn plays on first load.
+
 ## Where it stands (9 December 2026)
 
 | ID | State |
