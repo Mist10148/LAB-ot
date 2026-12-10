@@ -12,7 +12,7 @@ Thanks for helping build LAB-ot! This guide explains how we work together: branc
 
 ## 2. Local setup
 
-The app code is added in Phase 0 (see the [README](README.md#getting-started)). In short:
+The app code is added in Phase 0 (see the [README](README.md#how-to-run)). In short:
 
 ```bash
 git clone https://github.com/Mist10148/LAB-ot.git

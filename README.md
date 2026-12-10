@@ -163,9 +163,36 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 Why these choices: [docs/TECH-STACK.md](docs/TECH-STACK.md)
 
-## Getting started
+## How to run
 
 The app is **local-first**. It runs fully on the device with the bundled lessons and the detector model, with no backend and no API keys. Supabase and the AI provider are optional. They add sync, a multi-device dashboard, and live AI Lab Guide answers.
+
+### Choose how to run it
+
+| You want to… | Do this | You need |
+|--------------|---------|----------|
+| **Try it quickly on a laptop** | [Run the packaged build](#run-the-packaged-build) | The build zip, Python 3 or Node.js 18+, Chrome or Edge |
+| **Run it from the source code** | [Run locally](#run-locally) | Node.js 22+, git, Chrome or Edge |
+| **Try it on a phone** | Open an HTTPS copy of the app (a preview deploy or an HTTPS tunnel to your laptop) in Chrome, then *Install app* | An Android phone with Chrome |
+| **Use classes, the live dashboard and live AI answers** | [Connect the backend](#connect-the-backend-optional) | A Supabase project and a Gemini or Anthropic API key |
+
+Once it is open, follow [Try it without materials](#try-it-without-materials) for a five-minute tour.
+
+### Run the packaged build
+
+The build zip (`LAB-ot.zip`, submitted for Milestone 3 and made with `npm run package`) holds the finished app in `dist/`, plus `serve.py` and `HOW-TO-RUN.txt`.
+
+1. Unzip it and open a terminal (Windows: PowerShell) in the unzipped folder.
+2. Start a local server with **one** of these:
+
+   ```bash
+   python serve.py               # Python 3
+   npx serve -s dist -l 8080     # Node.js 18 or newer
+   ```
+
+3. Open **http://localhost:8080** in Chrome or Edge and allow the camera when asked.
+
+Don't double-click `index.html`: browsers block the camera and offline features on `file://` pages. On an older computer, choose **Settings → Graphics → Quality: Low** or **Bench view: 2D**.
 
 ### Prerequisites
 
@@ -177,8 +204,8 @@ The app is **local-first**. It runs fully on the device with the bundled lessons
 ### Run locally
 
 ```bash
-git clone https://github.com/Mist10148/sinag-lab.git
-cd sinag-lab
+git clone https://github.com/Mist10148/LAB-ot.git
+cd LAB-ot
 npm install
 npm run dev          # http://localhost:5173
 ```
