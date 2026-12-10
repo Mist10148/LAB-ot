@@ -5,10 +5,10 @@
  * in one line (Task 1's reasons) with no retry loop: the journal keeps working without it.
  * Signing in (anonymously, for a student alone) happens only when they first tap Ask.
  */
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import { Bot, NotebookPen, Send } from 'lucide-react'
+import { Bot, NotebookPen, Send, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Sheet } from '@/components/ui/sheet'
 import { askLabBook, TutorUnavailableError, type TutorFailure } from '@/features/ai/client'
@@ -85,8 +85,11 @@ export function LabAssistant({
   pages,
   reflections,
   privateWords,
+  docked = false,
 }: {
   open: boolean
+  /** On a laptop: a panel beside the book instead of a sheet over it (board F9). */
+  docked?: boolean
   onClose: () => void
   pages: readonly JournalPage[]
   reflections: readonly string[]
@@ -105,6 +108,7 @@ export function LabAssistant({
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState<string | null>(null)
   const abortRef = useRef<AbortController | null>(null)
+  const titleId = useId()
   useEffect(() => () => abortRef.current?.abort(), [])
 
   async function ask(q: string, page = pageForQuestion(pages, q)) {
@@ -188,112 +192,138 @@ export function LabAssistant({
     void ask(question)
   }
 
-  return (
-    <Sheet open={open} onClose={onClose} title={t('labAssistant.title')}>
-      <div className="space-y-4" data-testid="lab-assistant">
-        <details open={turns.length === 0} className="rounded-xl border border-line p-3">
-          <summary className="min-h-11 cursor-pointer font-semibold">
-            {t('labAssistant.willSee')}
-          </summary>
-          <pre
-            data-testid="lab-assistant-context"
-            className="mt-2 max-h-56 overflow-y-auto font-sans text-xs whitespace-pre-wrap text-ink-soft"
-          >
-            {context}
-          </pre>
-          <p className="mt-2 text-xs text-ink-muted">{t('labAssistant.privacy')}</p>
-        </details>
+  const body = (
+    <div className="space-y-4" data-testid="lab-assistant" data-lab-assistant>
+      <details open={turns.length === 0} className="rounded-xl border border-line p-3">
+        <summary className="min-h-11 cursor-pointer font-semibold">
+          {t('labAssistant.willSee')}
+        </summary>
+        <pre
+          data-testid="lab-assistant-context"
+          className="mt-2 max-h-56 overflow-y-auto font-sans text-xs whitespace-pre-wrap text-ink-soft"
+        >
+          {context}
+        </pre>
+        <p className="mt-2 text-xs text-ink-muted">{t('labAssistant.privacy')}</p>
+      </details>
 
-        {turns.length > 0 && (
-          <ul className="space-y-3" aria-live="polite">
-            {turns.map((m, i) => (
-              <li
-                key={i}
-                className={
-                  m.role === 'user'
-                    ? 'ml-8 rounded-2xl bg-brand-50 px-3 py-2 text-sm dark:bg-brand-950/60'
-                    : 'mr-4 space-y-2 rounded-2xl bg-surface-2 px-3 py-2 text-sm'
-                }
-              >
-                {m.role === 'assistant' ? (
-                  <>
-                    <div className="flex gap-2">
-                      <Bot className="mt-0.5 size-4 shrink-0 text-brand-700" aria-hidden />
-                      {m.text ? (
-                        <RichReply text={m.text} />
-                      ) : (
-                        <p className="text-ink-soft">{t('labAssistant.thinking')}</p>
-                      )}
-                    </div>
-                    {m.cut && <p className="text-xs text-ink-soft">{t('ai.cut')}</p>}
-                    {m.text && !busy && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="min-h-11"
-                        disabled={m.saved}
-                        onClick={() => keep(i)}
-                      >
-                        <NotebookPen className="size-4" aria-hidden />
-                        {m.saved ? t('labAssistant.saved') : t('labAssistant.save')}
-                      </Button>
+      {turns.length > 0 && (
+        <ul className="space-y-3" aria-live="polite">
+          {turns.map((m, i) => (
+            <li
+              key={i}
+              className={
+                m.role === 'user'
+                  ? 'ml-8 rounded-2xl bg-brand-50 px-3 py-2 text-sm dark:bg-brand-950/60'
+                  : 'mr-4 space-y-2 rounded-2xl bg-surface-2 px-3 py-2 text-sm'
+              }
+            >
+              {m.role === 'assistant' ? (
+                <>
+                  <div className="flex gap-2">
+                    <Bot className="mt-0.5 size-4 shrink-0 text-brand-700" aria-hidden />
+                    {m.text ? (
+                      <RichReply text={m.text} />
+                    ) : (
+                      <p className="text-ink-soft">{t('labAssistant.thinking')}</p>
                     )}
-                  </>
-                ) : (
-                  m.text
-                )}
+                  </div>
+                  {m.cut && <p className="text-xs text-ink-soft">{t('ai.cut')}</p>}
+                  {m.text && !busy && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="min-h-11"
+                      disabled={m.saved}
+                      onClick={() => keep(i)}
+                    >
+                      <NotebookPen className="size-4" aria-hidden />
+                      {m.saved ? t('labAssistant.saved') : t('labAssistant.save')}
+                    </Button>
+                  )}
+                </>
+              ) : (
+                m.text
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {note && (
+        <p
+          role="status"
+          className="rounded-xl border border-sun-200 bg-sun-50 px-3 py-2 text-sm dark:border-sun-800 dark:bg-sun-950/40"
+        >
+          {note}
+        </p>
+      )}
+
+      {turns.length === 0 && (
+        <div className="space-y-2">
+          <p className="text-sm font-semibold">{t('labAssistant.try')}</p>
+          <ul className="flex flex-wrap gap-2">
+            {sugs.map((s) => (
+              <li key={s.text}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="min-h-11 text-left"
+                  disabled={busy}
+                  onClick={() => void ask(s.text, s.page)}
+                >
+                  {s.text}
+                </Button>
               </li>
             ))}
           </ul>
-        )}
+        </div>
+      )}
 
-        {note && (
-          <p
-            role="status"
-            className="rounded-xl border border-sun-200 bg-sun-50 px-3 py-2 text-sm dark:border-sun-800 dark:bg-sun-950/40"
+      <form onSubmit={onSubmit} className="flex gap-2">
+        <label className="flex-1">
+          <span className="sr-only">{t('labAssistant.question')}</span>
+          <input
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            maxLength={500}
+            placeholder={t('labAssistant.question')}
+            className="min-h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm"
+          />
+        </label>
+        <Button type="submit" disabled={busy || !question.trim()} className="min-h-11">
+          <Send className="size-4" aria-hidden />
+          {t('labAssistant.ask')}
+        </Button>
+      </form>
+    </div>
+  )
+  if (docked)
+    return (
+      <aside
+        aria-labelledby={titleId}
+        className="sticky top-4 flex max-h-[calc(100dvh-8rem)] w-[23.5rem] shrink-0 flex-col self-start overflow-hidden rounded-[22px] border-[3px] border-edge bg-surface shadow-drop"
+      >
+        <div className="flex items-center gap-2.5 border-b-[2.5px] border-edge bg-tint-lilac px-4 py-2.5">
+          <Bot className="size-6 shrink-0" aria-hidden />
+          <h2 id={titleId} className="flex-1 font-display text-lg leading-tight font-extrabold">
+            {t('labAssistant.title')}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t('common.close')}
+            className="grid size-12 shrink-0 place-items-center rounded-full border-[2.5px] border-edge bg-surface text-ink"
           >
-            {note}
-          </p>
-        )}
-
-        {turns.length === 0 && (
-          <div className="space-y-2">
-            <p className="text-sm font-semibold">{t('labAssistant.try')}</p>
-            <ul className="flex flex-wrap gap-2">
-              {sugs.map((s) => (
-                <li key={s.text}>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="min-h-11 text-left"
-                    disabled={busy}
-                    onClick={() => void ask(s.text, s.page)}
-                  >
-                    {s.text}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        <form onSubmit={onSubmit} className="flex gap-2">
-          <label className="flex-1">
-            <span className="sr-only">{t('labAssistant.question')}</span>
-            <input
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              maxLength={500}
-              placeholder={t('labAssistant.question')}
-              className="min-h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm"
-            />
-          </label>
-          <Button type="submit" disabled={busy || !question.trim()} className="min-h-11">
-            <Send className="size-4" aria-hidden />
-            {t('labAssistant.ask')}
-          </Button>
-        </form>
-      </div>
+            <X className="size-5" aria-hidden />
+          </button>
+        </div>
+        <div className="min-h-0 overflow-y-auto p-4">{body}</div>
+      </aside>
+    )
+  return (
+    <Sheet open={open} onClose={onClose} title={t('labAssistant.title')}>
+      {body}
     </Sheet>
   )
 }
