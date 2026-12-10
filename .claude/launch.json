@@ -12,7 +12,8 @@
         "--",
         "--port",
         "5173",
-        "--strictPort"
+        "--strictPort",
+        "--bypass-lock"
       ],
       "port": 5173
     },
