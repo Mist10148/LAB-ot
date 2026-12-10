@@ -74,9 +74,9 @@ A safe, cheap chemistry experiment that uses calamansi, vinegar, water, baking s
 
 Also built: **simple electric circuits** with real cells and foil (Improvised) or the circuit board (Virtual). → [docs/modules/simple-circuits.md](docs/modules/simple-circuits.md)
 
-**After the demo, behind flags that are off:** one **welcome and sign-in page** for students, class groups and teachers (with password reset), and a **Teacher area** with its own pages for classes, assignments, results and class settings (turn the AI off for a class). → [docs/plans/sign-in-and-teacher-area.md](docs/plans/sign-in-and-teacher-area.md)
+**Behind flags, on by default since P8-331:** one **welcome and sign-in page** for students, class groups and teachers (with password reset), and a **Teacher area** with its own pages for classes, assignments, results and class settings (turn the AI off for a class). → [docs/plans/sign-in-and-teacher-area.md](docs/plans/sign-in-and-teacher-area.md)
 
-**Paper Mode (preview, behind a flag):** inside Virtual mode, lessons that support it (separating-mixtures so far) let students draw the lab setup on a printed sheet, scan it and have the apparatus named and checked. Showing it in AR over the paper is planned.
+**Paper Mode (preview, behind a flag that is on by default):** inside Virtual mode, lessons that support it (separating-mixtures so far) let students draw the lab setup on a printed sheet, scan it and have the apparatus named and checked. Showing it in AR over the paper is planned.
 
 ### Screenshots
 

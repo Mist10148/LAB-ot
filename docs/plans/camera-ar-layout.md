@@ -1,6 +1,8 @@
 # Plan: full-screen camera with controls on top, and labels on the AR objects
 
 **Status:** built behind `VITE_FEATURE_FULLSCREEN_CAMERA` (off) on 9 December 2026; e2e and snapshots open · **Branch:** `main` · **Tasks:** P8-283 to P8-294
+
+> **Update, 10 December 2026 (P8-331):** `VITE_FEATURE_FULLSCREEN_CAMERA` is on by default, so the demo build has the full-screen camera, including on the Red Cabbage mat card. What follows records the plan as it was written.
 > Related: [bench-ux-research](bench-ux-research.md) (the current camera and AR layout, P8-163 to P8-168) · [bench-modes-graphics-ar](bench-modes-graphics-ar.md) · [hand-mode](hand-mode.md) (Task 6 builds on this layout) · [SHARED-AR](../SHARED-AR.md) · [BENCH-ART](../BENCH-ART.md)
 
 **Flag:** `VITE_FEATURE_FULLSCREEN_CAMERA`, **off by default until after the 12 December demo**, because the demo's Red Cabbage card uses the camera overlay on the printed mat ([DEMO.md](../DEMO.md)). With the flag off every camera view looks and works as it does today. The label setting (Task 5) is always there, but its default keeps today's look.

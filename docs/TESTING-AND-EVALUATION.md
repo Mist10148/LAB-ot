@@ -150,6 +150,8 @@ Measured with `npm run build` before and after the performance commits of this r
 | Lab Book journal and assistant (lazy, flag off) | one chunk, 21 kB raw, 7.2 kB gzip, fetched only when the flag is on and `/labbook` opens |
 | Welcome page / Teacher area (flag on only; not built by default) | `WelcomePage` 1.7 kB gzip, `LearnerAuthForm` 3.6 kB, `TeacherArea` 4.1 kB; the area reuses `TeacherPage` (122 kB gzip, mostly charts) |
 
+**After P8-331 (10 December 2026), every flag on by default.** The first load is 15 files, 1,086 kB raw and **326 kB gzip** (+9 kB, mostly the strings and small switches the new screens add to existing chunks). The Hand, welcome, Teacher area and journal chunks are built but none is in the first load (`npm run check:flags`), and the off path keeps its e2e on the 4174 build, which sets the seven flags off.
+
 Left as they are: the English strings stay in the start-up chunk (offline first start needs them; splitting them by page is a larger change than the 2.6 kB is worth before the demo), and the handwriting font (Kalam) waits for the owner's OK to download. Lighthouse was not re-run (not installed on this machine); the 6 December figures above stand.
 
 A Lighthouse run on a real phone over the school network is still left (P8-07).

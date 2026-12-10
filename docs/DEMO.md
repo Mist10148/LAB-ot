@@ -82,8 +82,9 @@ Every path in every mode is covered by `apps/web/e2e/demo.e2e.ts` (phone, tablet
 - [ ] Phones charged; screen timeout set long; brightness up.
 - [ ] Settings → Show demo list on, on both phones.
 - [ ] Materials packed with spares; tray and paper towels.
-- [ ] Hand mode stays off.
-- [ ] The demo build sets none of the after-the-demo flags: `VITE_FEATURE_HAND_TRACKING`, `VITE_FEATURE_FULLSCREEN_CAMERA`, `VITE_FEATURE_LAB_JOURNAL`, `VITE_FEATURE_WELCOME` and `VITE_FEATURE_TEACHER_AREA` are all off by default (`lib/flagDefaults.ts`), so first run shows the usual card and **Teacher** is today's page. `npm run check:flags` confirms their code is not in the first load.
+- [ ] Hand mode is in the build (on since P8-331) but not yet checked on a real phone: try it on the demo phone before showing it, or leave it out.
+- [ ] The demo build has every feature on (P8-331): Hand mode, the full-screen camera, the Lab Book journal, the welcome page, the Teacher area, Paper Mode and the AI second opinion are on by default (`lib/flagDefaults.ts`). First run opens the welcome page and **Teacher** is the Teacher area. `npm run check:flags` confirms their code still loads only when used, not in the first load.
+- [ ] The class server is ready for them: `db push` (migrations 20261215 and 20261216) and `functions deploy ai-teacher` for the Lab Book assistant and Class settings, and the secrets `AI_SECOND_OPINION=true` and `AI_PAPER_SETUP=true` for the second opinion and Paper Mode's naming.
 
 ## Not yet checked
 

@@ -236,7 +236,7 @@ The lesson file stores Lab reference values for each color band (see [modules/re
 
 ---
 
-## 6. Paper Mode (chemistry setups, optional and off by default)
+## 6. Paper Mode (chemistry setups, optional, on by default since P8-331)
 
 ### 6.1 Pipeline
 
@@ -277,7 +277,7 @@ flowchart LR
 
 ### 6.2 Built so far: printed setup sheet, plain paper and page scan (P7-02, P7-03, P7-22)
 
-Behind `VITE_FEATURE_PAPER_MODE` (off by default), Paper Mode runs inside the lesson player (P7-21). In a Virtual separating-mixtures session whose assignment allows Virtual, the two setup steps ask the group to draw that step's setup: `do-filter` (the filter setup) and `do-evaporate` (the evaporating dish). Each offers "Draw it on paper" (picked first) or "Use the on-screen bench"; the choice and the last setup check are saved in the session per step, so opening, leaving or retrying never restarts anything. Every other step, every physical-mode session and every other lesson runs as before. The lesson page only mentions Paper Mode under Virtual. Old links to `/play/<session>/paper` open that session's player, and old links to `/lessons/<id>/paper` open the lesson page with Virtual picked.
+Behind `VITE_FEATURE_PAPER_MODE` (on by default since P8-331), Paper Mode runs inside the lesson player (P7-21). In a Virtual separating-mixtures session whose assignment allows Virtual, the two setup steps ask the group to draw that step's setup: `do-filter` (the filter setup) and `do-evaporate` (the evaporating dish). Each offers "Draw it on paper" (picked first) or "Use the on-screen bench"; the choice and the last setup check are saved in the session per step, so opening, leaving or retrying never restarts anything. Every other step, every physical-mode session and every other lesson runs as before. The lesson page only mentions Paper Mode under Virtual. Old links to `/play/<session>/paper` open that session's player, and old links to `/lessons/<id>/paper` open the lesson page with Virtual picked.
 
 | Part | Implementation |
 |------|----------------|

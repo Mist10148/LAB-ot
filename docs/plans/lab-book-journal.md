@@ -1,6 +1,8 @@
 # Plan: the Lab Book as a lab journal, with a lab assistant
 
 **Status:** Tasks 8 and 9 built behind `VITE_FEATURE_LAB_JOURNAL` (off), 9 and 10 December 2026; the assistant needs the owner's deploy · **Branch:** `main` · **Tasks:** P8-301 to P8-311
+
+> **Update, 10 December 2026 (P8-331):** `VITE_FEATURE_LAB_JOURNAL` is on by default, so the demo build has the journal; the assistant still needs migration 20261215 and the `ai-teacher` deploy. What follows records the plan as it was written.
 > Related: [ASSESSMENT §7.9](../ASSESSMENT.md) (the Lab Book, P8-187 to P8-192) · [AI-LAB-GUIDE](../AI-LAB-GUIDE.md) · [PRIVACY-AND-SAFETY](../PRIVACY-AND-SAFETY.md)
 
 **Flag:** `VITE_FEATURE_LAB_JOURNAL`, **off by default until after the 12 December demo** (the demo script shows today's Lab Book page). With it off, `/labbook` is today's `LabBookPage` (P8-189, with CzarinaManingo's Back button and Zneb Delariman's drawings) unchanged. The nav entry and the summary link (P8-305) are not flagged: they open whichever Lab Book is on.

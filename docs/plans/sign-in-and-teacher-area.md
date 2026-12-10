@@ -1,6 +1,8 @@
 # Plan: one sign-in page, and a Teacher area
 
 **Status:** built behind both flags, off (10 December 2026) · **Branch:** `main` · **Tasks:** P8-312 to P8-325
+
+> **Update, 10 December 2026 (P8-331):** `VITE_FEATURE_WELCOME` and `VITE_FEATURE_TEACHER_AREA` are on by default, so the demo build has the welcome page and the Teacher area; saving Class settings still needs migration 20261216. What follows records the plan as it was written.
 > Related: [student-accounts](student-accounts.md) (learner accounts, P8-100 to P8-112) · [teacher-page-cleanup](teacher-page-cleanup.md) (P8-223 to P8-227) · [DATA-MODEL](../DATA-MODEL.md) · [PRIVACY-AND-SAFETY](../PRIVACY-AND-SAFETY.md) · [ARCHITECTURE](../ARCHITECTURE.md)
 
 **Flags:** `VITE_FEATURE_WELCOME` (Task 10) and `VITE_FEATURE_TEACHER_AREA` (Task 11), both **off by default until after the 12 December demo**. With them off, first run shows today's card (`PrivacyNotice`, by Zneb Delariman), and `/teacher` is today's page (P8-223 to P8-227). Nothing is deleted: the new pages reuse those components.

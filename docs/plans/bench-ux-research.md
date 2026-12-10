@@ -256,7 +256,7 @@ Four ways to work the bench, picked in Settings or the Bench tools sheet:
 
 | Mode | What it does | Who it is for |
 |---|---|---|
-| Hand (flag `VITE_FEATURE_HAND_TRACKING`, off by default) | Show one hand to the front camera; pinch over a bottle to pick it up, move, turn the wrist to pour, open the hand to put it down, make a fist to put it back. Touch keeps working | Hands that are wet or gloved, a demo on a projector, play |
+| Hand (flag `VITE_FEATURE_HAND_TRACKING`, on by default since P8-331) | Show one hand to the front camera; pinch over a bottle to pick it up, move, turn the wrist to pour, open the hand to put it down, make a fist to put it back. Touch keeps working | Hands that are wet or gloved, a demo on a projector, play |
 | Touch & mouse (was Direct) | Drag a bottle to pour, tap to pick; one finger or left/right-drag turns the 3D view, pinch or the wheel zooms | Most people |
 | Buttons | The source radio group (arrow keys), "Pour into…" and "Stand up…" buttons; keys 1–9 pour into that cup and U stands a cup up | Screen readers, switch and keyboard users, very small screens |
 | View only | Nothing pours; the 3D view still turns and zooms | Demos and teachers explaining |

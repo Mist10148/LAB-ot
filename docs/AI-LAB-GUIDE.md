@@ -342,7 +342,7 @@ Rules that keep it advisory:
 
 ## 12. Lab Book assistant
 
-In the Lab Book journal (`VITE_FEATURE_LAB_JOURNAL`, off by default), the **Lab assistant** button opens a sheet where a student asks about their own journal (P8-307 to P8-311, [plan](plans/lab-book-journal.md)). It uses the same `ai-teacher` function, provider, sign-in and limits as the AI Lab Guide. It adds no provider and no dependency.
+In the Lab Book journal (`VITE_FEATURE_LAB_JOURNAL`, on by default since P8-331), the **Lab assistant** button opens a sheet where a student asks about their own journal (P8-307 to P8-311, [plan](plans/lab-book-journal.md)). It uses the same `ai-teacher` function, provider, sign-in and limits as the AI Lab Guide. It adds no provider and no dependency.
 
 | Step | What happens |
 |---|---|

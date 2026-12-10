@@ -1,6 +1,8 @@
 # Plan: Hand mode, try-out, tuning, hands in the camera view, and the decision
 
 **Status:** built behind the flag, off (10 December 2026); real phones and hands not checked · **Branch:** `main` · **Tasks:** P8-276 to P8-282, P8-295 to P8-300
+
+> **Update, 10 December 2026 (P8-331):** `VITE_FEATURE_HAND_TRACKING` is on by default, so the demo build has Hand mode; it is still not checked on a real phone, so try it there before showing it. What follows records the plan as it was written.
 > Related: [bench-ux-research](bench-ux-research.md) (P8-174 to P8-181, where Hand mode was built) · [bench-hands-on-pour](bench-hands-on-pour.md) · [camera-ar-layout](camera-ar-layout.md) · [PRIVACY-AND-SAFETY](../PRIVACY-AND-SAFETY.md) · [ARCHITECTURE](../ARCHITECTURE.md)
 
 `VITE_FEATURE_HAND_TRACKING` **stays off by default** in every task here. The default build has no Hand code (`npm run check:flags`), and [DEMO.md](../DEMO.md) keeps "Hand mode stays off".
