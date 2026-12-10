@@ -342,6 +342,7 @@ Challenge Mode is an optional layer on top of lessons, not a separate game. It t
 - **Stars, LAB-ot points, sunrise levels and eight skill medals** (Bronze/Silver/Gold) for safe work, predicting first, careful observation, fixing mistakes, working independently, explaining, the **Safety Steward** medal for spotting dangerous combinations, and the **Curious scientist** medal for experiments found in Sandbox mode (seven medals when Sandbox mode is turned off). Never for speed.
 - **Limited Kit Challenge:** a weekly kit, the same on every phone in the class, dealt from the Experiment Finder. The group finds the experiment the kit allows, spots the item that must stay out of the lab, and picks a safe substitute. This is the "teacher-made puzzle with limited materials" idea from the proposal.
 - **Mini-games:** *Safe or Not?*, *Never Mix* (dangerous pairs from the hazard list mixed with safe ones) and *Colour Detective*.
+- **Lab Book:** a lab journal of every material, lesson and lab tool the group has found, in English and Filipino: what it is, when it was first found, what each lesson taught, how to use each tool and a safety tip. Pages not found yet stay pencilled in with a hint, and a lab assistant answers questions about the page and keeps the group's notes ([plan](plans/lab-book-journal.md)).
 - **Rotating roles** on the shared phone (Camera, Reader, Recorder, Safety Officer) so every member takes part.
 - **One class lantern goal** instead of leaderboards, so struggling groups are not discouraged.
 - **No loss mechanics:** points are never taken away and a missed week resets nothing.
@@ -466,6 +467,8 @@ Paper Mode centers on chemistry setups (revision 2.2) and is an optional pathway
 | FR-93 | Class-wide goals with a shared progress bar. *(Built: class lantern.)* | C |
 | FR-94 | No individual public leaderboards. | M |
 | FR-95 | No loss mechanics: points are never deducted, and streaks pause instead of resetting with a penalty. | M |
+| FR-96 | A **Lab Book** journal lists the materials, lessons and lab tools the group has found, with search (English and Filipino), a Found / Not yet filter, progress, locked pages with hints and Play again. It is worked out from local sessions and stores nothing of its own. *(Built: `VITE_FEATURE_LAB_JOURNAL`, on by default since P8-331.)* | S |
+| FR-97 | A lab assistant in the Lab Book answers questions about the open page and keeps the group's notes. *(Built; the live assistant needs migration 20261215 and the `ai-teacher` deploy.)* | C |
 
 ### 9.11 Localization
 
