@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Bench, type BenchHostProps } from '@/features/virtual/Bench'
 import { useSharedRoom, type Placement } from './useSharedRoom'
+import { newId } from '@/features/assessment/events'
 
 /** Optional, visual-only collaboration at the selected lesson step. */
 export function SharedLab({
@@ -65,7 +66,7 @@ export function SharedLab({
       z: Math.max(-80, Math.min(80, z)),
       epoch,
       seq: ++moveSeq.current,
-      action: crypto.randomUUID(),
+      action: newId(),
     })
   }
   const place = (update: Partial<Placement>) => {
