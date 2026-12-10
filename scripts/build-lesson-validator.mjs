@@ -7,7 +7,7 @@
 import { createRequire } from 'node:module'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 // Ajv 8 from the web app (the root may hoist an older major for other tools).
@@ -40,5 +40,10 @@ const header = [
   ...helpers,
 ]
 const out = resolve(root, 'apps/web/src/content/validateLesson.gen.js')
-writeFileSync(out, `${header.join('\n')}\n${code}\n`)
+// Format with the repo's Prettier config so the committed file stays readable and
+// CI's freshness diff compares like with like.
+const prettierMod = await import(pathToFileURL(require.resolve('prettier')).href)
+const prettier = prettierMod.resolveConfig ? prettierMod : prettierMod.default
+const options = { ...(await prettier.resolveConfig(out)), filepath: out }
+writeFileSync(out, await prettier.format(`${header.join('\n')}\n${code}\n`, options))
 console.log('✔ wrote apps/web/src/content/validateLesson.gen.js')
