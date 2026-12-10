@@ -1,4 +1,5 @@
 import { useSettings } from './settings'
+import { isStageMuted } from './stageMute'
 
 /**
  * Short bench and lesson sounds (CC0 packs, CREDITS.md), played with Web Audio and loaded
@@ -81,7 +82,10 @@ function load(c: AudioContext, name: Sfx) {
 }
 
 const enabled = () =>
-  useSettings.getState().sounds && typeof document !== 'undefined' && !document.hidden
+  useSettings.getState().sounds &&
+  !isStageMuted() &&
+  typeof document !== 'undefined' &&
+  !document.hidden
 
 /** Start a sound; `seconds` cuts it short with a quick fade, `delay` waits first (s). */
 async function start(name: Sfx, opts: { seconds?: number; delay?: number; loop?: boolean } = {}) {

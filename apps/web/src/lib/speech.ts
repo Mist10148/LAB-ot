@@ -7,6 +7,7 @@
  */
 import type { Locale } from '@/content/types'
 import { SPEECH_LANG } from '@/i18n'
+import { isStageMuted } from './stageMute'
 
 const VOICE_PREFIXES: Record<Locale, string[]> = {
   en: ['en-PH', 'en_PH', 'en-US', 'en'],
@@ -46,6 +47,8 @@ export type SpeakResult = 'ok' | 'no_voice' | 'unsupported'
 
 export function speak(text: string, locale: Locale): SpeakResult {
   if (!canSpeak() || !text) return 'unsupported'
+  // The camera stage's Sound button is off: stay quiet, but nothing is wrong with the voice.
+  if (isStageMuted()) return 'ok'
   window.speechSynthesis.cancel()
   const u = new SpeechSynthesisUtterance(text)
   const voices = window.speechSynthesis.getVoices()
