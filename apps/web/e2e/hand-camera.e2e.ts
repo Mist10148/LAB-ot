@@ -7,7 +7,7 @@
 import { expect, test } from '@playwright/test'
 import { fileURLToPath } from 'node:url'
 import { FAKE_CAMERA } from './browserArgs'
-import { trackErrors } from './helpers'
+import { showStageControls, trackErrors } from './helpers'
 import { startVirtual } from './lesson'
 
 const video = fileURLToPath(new URL('./fixtures/mat.y4m', import.meta.url))
@@ -58,6 +58,7 @@ test('on the mat, the hand is read from the overlay camera, coaches, and stops b
     await panel.getByRole('button', { name: 'Stop Hand mode' }).click()
   }
   await expect(panel).toHaveCount(0)
+  await showStageControls(page)
   await page.getByRole('button', { name: 'Bench tools' }).click()
   await expect(
     page
@@ -73,6 +74,7 @@ test('off the mat, Hand mode says the mat is needed and touch keeps working', as
   await chooseMode(page, 'Hand')
   await page.getByRole('button', { name: 'Show 3D over camera' }).click()
   await expect(page.getByText(/On the printed mat/)).toBeVisible({ timeout: 30_000 })
+  await showStageControls(page)
   await page.getByRole('button', { name: /Place by hand/ }).click()
   await expect(page.getByTestId('hand-needs-mat')).toBeVisible()
   await expect(page.getByTestId('hand-camera')).toHaveCount(0)

@@ -2,7 +2,7 @@
 // overlay finds it and puts the tray on it; "Place by hand" goes back to manual placing.
 import { expect, test } from '@playwright/test'
 import { fileURLToPath } from 'node:url'
-import { trackErrors } from './helpers'
+import { showStageControls, trackErrors } from './helpers'
 import { FAKE_CAMERA } from './browserArgs'
 import { startVirtual } from './lesson'
 
@@ -69,6 +69,7 @@ test('the camera overlay anchors the tray to the printed mat', async ({ page }) 
     }
   // Anchored: the manual placing arrows are gone.
   await expect(page.getByRole('button', { name: 'Make setup larger' })).toHaveCount(0)
+  await showStageControls(page)
   await page.getByRole('button', { name: 'Place by hand' }).click()
   await expect(page.getByText(/Placed by hand/)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Make setup larger' })).toBeVisible()

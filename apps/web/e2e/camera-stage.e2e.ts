@@ -29,23 +29,41 @@ test('the camera overlay fills the screen, keeps Check and Next, and Esc goes ba
   await expect(page.getByRole('region', { name: 'Camera, full screen' })).toBeVisible()
   // Focus moves into the stage.
   await expect(page.getByRole('button', { name: 'Exit camera' })).toBeFocused()
-  // The picture fills the stage's width; the stage stops above the lesson's bottom bar.
+  // The picture fills the whole screen, edge to edge, and the lesson's bar floats over it
+  // (board F8).
   const view = page.viewportSize()!
   const s = (await stage.boundingBox())!
   const bench = (await page.getByTestId('bench-3d').boundingBox())!
   const bar = (await page.locator('[data-player-bar]').boundingBox())!
   expect(s.x).toBeLessThanOrEqual(1)
+  expect(s.y).toBeLessThanOrEqual(1)
   expect(s.width).toBeGreaterThanOrEqual(view.width - 1)
-  expect(bench.height).toBeGreaterThan(view.height * 0.4)
-  expect(s.y + s.height).toBeLessThanOrEqual(bar.y + 1)
-  // The pour controls sit in the sheet over the picture, and hide and show.
+  expect(s.height).toBeGreaterThanOrEqual(view.height - 1)
+  expect(bench.height).toBeGreaterThan(view.height * 0.6)
+  expect(bar.y + bar.height).toBeLessThanOrEqual(s.y + s.height + 1)
+  // The stages and the step float at the top.
+  await expect(page.getByRole('navigation', { name: /Lesson stages/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Prepare, you are here/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Do, not open yet/ })).toHaveAttribute(
+    'aria-disabled',
+    'true',
+  )
+  // The bench's controls start in a closed sheet over the picture, and show and hide.
   const sheet = page.getByTestId('stage-sheet')
   await expect(sheet).toBeVisible()
-  await sheet.getByRole('button', { name: 'Hide controls' }).click()
   await sheet.getByRole('button', { name: 'Show controls' }).click()
+  await expect(sheet.getByRole('button', { name: 'Bench tools' })).toBeVisible()
+  await sheet.getByRole('button', { name: 'Hide controls' }).click()
   // Check my step and Ask stay reachable on top.
   await expect(page.getByRole('button', { name: 'Check my step' })).toBeVisible()
   await expect(page.getByRole('button', { name: /Ask/ }).first()).toBeVisible()
+  // Sound mutes for this camera session only.
+  const sound = page.getByRole('button', { name: /Sound on/ })
+  await sound.click()
+  await expect(page.getByRole('button', { name: /Sound off/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
 
   await page.keyboard.press('Escape')
   await expect(stage).toHaveCount(0)

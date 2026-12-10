@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { open, trackErrors } from './helpers'
+import { open, showStageControls, trackErrors } from './helpers'
 import { FAKE_CAMERA } from './browserArgs'
 
 trackErrors()
@@ -19,6 +19,7 @@ test('camera overlay starts a live stream and stops it when closed', async ({ pa
   await page.getByRole('radio', { name: /Virtual/ }).click()
   await page.getByRole('button', { name: 'Start' }).click()
   await page.getByRole('button', { name: 'Show 3D over camera' }).click()
+  await showStageControls(page)
   await expect
     .poll(
       () =>
@@ -34,7 +35,7 @@ test('camera overlay starts a live stream and stops it when closed', async ({ pa
     const stream = document.querySelector('video')?.srcObject as MediaStream
     ;(window as Window & { testStream?: MediaStream }).testStream = stream
   })
-  await page.getByRole('button', { name: 'Turn off camera overlay' }).click()
+  await page.getByRole('button', { name: 'Exit camera' }).click()
   await expect(page.locator('video')).toHaveCount(0)
   await expect
     .poll(() =>
@@ -85,13 +86,14 @@ test('camera overlay stays active across steps and pours into one cup at a time'
   await page.getByRole('radio', { name: /Virtual/ }).click()
   await page.getByRole('button', { name: 'Start' }).click()
   await page.getByRole('button', { name: 'Show 3D over camera' }).click()
+  await showStageControls(page)
   await expect(page.getByText(/does not track the desk/)).toBeVisible()
   await expect(page.getByText(/Pouring becomes available/)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Pour into Cup A' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Check my step' }).click()
   await page.getByRole('button', { name: 'Next', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Add the indicator' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Turn off camera overlay' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Exit camera' })).toBeVisible()
   await expect
     .poll(() => page.evaluate(() => !!document.querySelector('video')?.srcObject), {
       timeout: 20_000,

@@ -86,7 +86,7 @@ test('shows a useful message when an AR session cannot start', async ({ page }) 
   await page.getByRole('button', { name: 'Start' }).click()
   await page.getByRole('button', { name: 'Place on desk (AR)' }).click({ timeout: 20_000 })
   await expect(page.getByRole('alert').first()).toContainText('Surface-tracked AR is unavailable')
-  await expect(page.getByRole('button', { name: 'Turn off camera overlay' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Exit camera' })).toBeVisible()
 })
 
 test('bug hunt opens from the mission path', async ({ page }) => {

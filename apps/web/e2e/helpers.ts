@@ -105,3 +105,13 @@ export async function completePrep(page: Page) {
     if (!(await box.isChecked())) await box.check()
   await start.click()
 }
+
+/**
+ * The camera stage keeps the bench's controls in a sheet that starts closed (board F8):
+ * open it when it is there. A no-op where there is no stage.
+ */
+export async function showStageControls(page: Page) {
+  const show = page.getByTestId('stage-sheet').getByRole('button', { name: 'Show controls' })
+  await show.waitFor({ state: 'visible', timeout: 5_000 }).catch(() => {})
+  if (await show.isVisible()) await show.click()
+}

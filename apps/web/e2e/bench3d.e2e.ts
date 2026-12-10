@@ -1,6 +1,6 @@
 // Touch & mouse on the 3D bench and the interaction modes (P8-22, P8-23).
 import { expect, test, type Page } from '@playwright/test'
-import { trackErrors } from './helpers'
+import { showStageControls, trackErrors } from './helpers'
 import { FAKE_CAMERA } from './browserArgs'
 import { goToStep, startVirtual } from './lesson'
 
@@ -209,6 +209,7 @@ test('camera overlay: pinch and drag move the setup, arrows still work', async (
   await startVirtual(page)
   await use3D(page)
   await page.getByRole('button', { name: 'Show 3D over camera' }).click()
+  await showStageControls(page)
   await expect(page.getByText(/Drag to move it, pinch to resize/)).toBeVisible()
   const box = page.getByTestId('bench-3d')
   await expect(box).toHaveCSS('touch-action', 'none')
@@ -219,7 +220,7 @@ test('camera overlay: pinch and drag move the setup, arrows still work', async (
   await page.mouse.move(b.x + 120, b.y + 80, { steps: 6 })
   await page.mouse.up()
   await page.getByRole('button', { name: 'Make setup larger' }).click()
-  await page.getByRole('button', { name: 'Turn off camera overlay' }).click()
+  await page.getByRole('button', { name: 'Exit camera' }).click()
 })
 
 test('a stream tipped over the bare tray leaves a puddle and pours nothing (P8-199)', async ({
