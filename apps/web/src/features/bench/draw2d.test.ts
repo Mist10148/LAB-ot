@@ -33,14 +33,16 @@ describe('2D drawing layers (P8-37, BENCH-ART §5)', () => {
     expect(surface(150)).toBeLessThan(surface(50)) // SVG y points down
   })
 
-  it('scopes gradients and filters to the item id', () => {
+  it('scopes gradients and radial fades to the item id', () => {
     const d = drawItem(CATALOG.beaker, {
       scale: 1,
       id: 'xyz',
       liquid: { state: water, volumeMl: 100 },
     })
     for (const g of d.gradients) expect(g.id.startsWith('xyz-')).toBe(true)
-    for (const fl of d.filters) expect(fl.id.startsWith('xyz-')).toBe(true)
+    for (const r of d.radials) expect(r.id.startsWith('xyz-')).toBe(true)
+    // The shadow fades with a gradient: no SVG filter in the drawing (frame rate).
+    expect(drawingSvg(d)).not.toContain('<filter')
     expect(drawingSvg(d)).toContain('url(#xyz-liquid)')
   })
 

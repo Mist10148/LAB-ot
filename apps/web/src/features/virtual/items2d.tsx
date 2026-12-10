@@ -66,7 +66,7 @@ export function useRunning(
   return on
 }
 
-/** Renders a drawing's layers (gradients and blur filters scoped to it). */
+/** Renders a drawing's layers (gradients and radial fades scoped to it). */
 export function DrawingLayers({ d, only }: { d: Drawing; only?: (l: Layer) => boolean }) {
   const layers = only ? d.layers.filter(only) : d.layers
   return (
@@ -89,10 +89,12 @@ export function DrawingLayers({ d, only }: { d: Drawing; only?: (l: Layer) => bo
             ))}
           </linearGradient>
         ))}
-        {d.filters.map((f) => (
-          <filter key={f.id} id={f.id} x="-50%" y="-200%" width="200%" height="500%">
-            <feGaussianBlur stdDeviation={f.blur} />
-          </filter>
+        {d.radials.map((r) => (
+          <radialGradient key={r.id} id={r.id}>
+            {r.stops.map((s, i) => (
+              <stop key={i} offset={s.offset} stopColor={r.color} stopOpacity={s.opacity} />
+            ))}
+          </radialGradient>
         ))}
       </defs>
       {layers.map((l, i) => {
@@ -104,7 +106,6 @@ export function DrawingLayers({ d, only }: { d: Drawing; only?: (l: Layer) => bo
           strokeLinecap: l.stroke ? ('round' as const) : undefined,
           strokeLinejoin: l.stroke ? ('round' as const) : undefined,
           opacity: l.opacity,
-          filter: l.filter ? `url(#${l.filter})` : undefined,
           'data-role': l.role,
         }
         return l.ellipse ? (

@@ -435,9 +435,6 @@ export function Bench2D({
               <stop offset="0" stopColor="#fdf9f4" />
               <stop offset="1" stopColor="#efe6dc" />
             </linearGradient>
-            <filter id="bench-tray-soft" x="-20%" y="-50%" width="140%" height="200%">
-              <feGaussianBlur stdDeviation="3" />
-            </filter>
           </defs>
           {surface === 'table' ? (
             // No tray (P8-172): a plain table top from edge to edge.
@@ -459,16 +456,19 @@ export function Bench2D({
           ) : (
             // The tray: a soft shadow, the top face and its rounded front edge.
             <g data-testid="bench-tray-2d">
-              <rect
-                x={trayL.x + 4}
-                y={trayL.y + 4}
-                width={trayR.x - trayL.x}
-                height={trayR.y - trayL.y + 6}
-                rx="10"
-                fill="#3b2a1f"
-                opacity="0.16"
-                filter="url(#bench-tray-soft)"
-              />
+              {/* A soft edge from three stacked rectangles: no blur filter (frame rate). */}
+              {[4.5, 2.5, 0.5].map((grow) => (
+                <rect
+                  key={grow}
+                  x={trayL.x + 4 - grow}
+                  y={trayL.y + 4 - grow}
+                  width={trayR.x - trayL.x + grow * 2}
+                  height={trayR.y - trayL.y + 6 + grow * 2}
+                  rx={10 + grow}
+                  fill="#3b2a1f"
+                  opacity="0.055"
+                />
+              ))}
               <rect
                 x={trayL.x}
                 y={trayL.y}

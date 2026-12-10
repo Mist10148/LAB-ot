@@ -60,14 +60,15 @@ export interface Layer {
   stroke?: string
   strokeWidth?: number
   opacity?: number
-  /** Id of a blur filter in `Drawing.filters`. */
-  filter?: string
 }
 
 export interface Drawing {
   gradients: Gradient[]
-  /** Gaussian blur filters: id and standard deviation (px). */
-  filters: { id: string; blur: number }[]
+  /**
+   * Radial fades (the soft shadow): a gradient over the ellipse's own box, in place of a
+   * blur filter, which costs frames on a low-end phone (BENCH-ART §8).
+   */
+  radials: { id: string; color: string; stops: { offset: number; opacity: number }[] }[]
   layers: Layer[]
   /** Bounding box of the item (not the shadow), px. */
   box: { x: number; y: number; w: number; h: number }
@@ -190,7 +191,20 @@ export function drawItem(spec: ItemSpec, o: DrawOptions): Drawing {
       ],
     },
   ]
-  const filters = [{ id: `${id}-soft`, blur: Math.max(1.2, 3 * s) }]
+  // A blurred ellipse, drawn as one that fades out: as wide as the blur reached (about 2σ).
+  const blur = Math.max(1.2, 3 * s)
+  const radials = [
+    {
+      id: `${id}-soft`,
+      color: 'var(--bench-shadow, #3b2a1f)',
+      stops: [
+        { offset: 0, opacity: 1 },
+        { offset: 0.45, opacity: 0.85 },
+        { offset: 0.75, opacity: 0.35 },
+        { offset: 1, opacity: 0 },
+      ],
+    },
+  ]
   const layers: Layer[] = []
 
   // 1. Shadow: soft, down and to the right of the base, always touching it.
@@ -200,12 +214,11 @@ export function drawItem(spec: ItemSpec, o: DrawOptions): Drawing {
     ellipse: {
       cx: f(foot * 0.12 + 1.5),
       cy: f(1.5),
-      rx: f(foot * 1.12),
-      ry: f(Math.max(2, foot * 0.2)),
+      rx: f(foot * 1.12 + blur * 2),
+      ry: f(Math.max(2, foot * 0.2) + blur * 2),
     },
-    fill: 'var(--bench-shadow, #3b2a1f)',
+    fill: `url(#${id}-soft)`,
     opacity: 0.22,
-    filter: `${id}-soft`,
   })
 
   // Spoon handle (behind the bowl's front).
@@ -440,7 +453,7 @@ export function drawItem(spec: ItemSpec, o: DrawOptions): Drawing {
 
   return {
     gradients,
-    filters,
+    radials,
     layers,
     box: {
       x: -maxR * s,
@@ -468,7 +481,6 @@ export function drawingSvg(d: Drawing, pad = 12, label?: string): string {
       l.strokeWidth !== undefined && `stroke-width="${l.strokeWidth}"`,
       l.stroke && 'stroke-linecap="round" stroke-linejoin="round"',
       l.opacity !== undefined && `opacity="${l.opacity}"`,
-      l.filter && `filter="url(#${l.filter})"`,
     ]
       .filter(Boolean)
       .join(' ')
@@ -482,9 +494,14 @@ export function drawingSvg(d: Drawing, pad = 12, label?: string): string {
           )
           .join('')}</linearGradient>`,
     ),
-    ...d.filters.map(
-      (fl) =>
-        `<filter id="${fl.id}" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="${fl.blur}"/></filter>`,
+    ...d.radials.map(
+      (r) =>
+        `<radialGradient id="${r.id}">${r.stops
+          .map(
+            (s) =>
+              `<stop offset="${s.offset}" stop-color="${r.color}" stop-opacity="${s.opacity}"/>`,
+          )
+          .join('')}</radialGradient>`,
     ),
   ].join('')
   const body = d.layers
