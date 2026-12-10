@@ -113,3 +113,42 @@ test('labels name the parts and say what to do; Show labels Off hides them (P8-2
   await expect(page.getByTestId('label-card')).toHaveCount(0)
   await expect(parts).toHaveCount(0)
 })
+
+test('a blocked camera says why over the bench, with no mat hint, and Turn off leaves', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = () =>
+      Promise.reject(new DOMException('blocked', 'NotAllowedError'))
+  })
+  await startVirtual(page)
+  await page.getByRole('button', { name: '3D', exact: true }).click()
+  await expect(page.locator('[data-testid="bench-3d"] canvas')).toBeVisible({ timeout: 30_000 })
+  await page.getByRole('button', { name: 'Show 3D over camera' }).click()
+  const card = page.getByTestId('bench-camera-off')
+  await expect(card).toBeVisible()
+  await expect(card.getByRole('alert')).toContainText('The camera is blocked')
+  await expect(card.getByRole('button', { name: 'Try again' })).toBeVisible()
+  // Nothing about the printed mat while there is no picture to find it in.
+  await expect(page.getByTestId('mat-status')).toHaveCount(0)
+  await card.getByRole('button', { name: 'Turn off camera overlay' }).click()
+  await expect(page.getByTestId('camera-stage')).toHaveCount(0)
+})
+
+test('2D in the stage leaves for the 2D bench and keeps focus on the view switch', async ({
+  page,
+}) => {
+  await startVirtual(page)
+  await page.getByRole('button', { name: '3D', exact: true }).click()
+  await expect(page.locator('[data-testid="bench-3d"] canvas')).toBeVisible({ timeout: 30_000 })
+  await page.getByRole('button', { name: 'Show 3D over camera' }).click()
+  const sheet = page.getByTestId('stage-sheet')
+  await sheet.getByRole('button', { name: 'Show controls' }).click()
+  await sheet.getByRole('button', { name: '2D', exact: true }).click()
+  await expect(page.getByTestId('camera-stage')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: '2D', exact: true })).toBeFocused()
+  await expect(page.getByRole('button', { name: '2D', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+})
