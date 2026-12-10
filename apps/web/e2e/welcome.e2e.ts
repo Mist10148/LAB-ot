@@ -25,6 +25,8 @@ test('a first start shows the welcome page; Continue skips it for good, and the 
   await expect(welcome(page)).toBeVisible()
   await expect(page).toHaveURL(/\/welcome\?next=%2Flessons/)
   await expect(welcome(page).getByRole('group', { name: 'Language' })).toBeVisible()
+  // No app navigation until a way in is chosen: every tab would lead back here.
+  await expect(page.getByRole('link', { name: 'Lessons' })).toHaveCount(0)
   await page.getByRole('button', { name: /Continue without an account/ }).click()
   await expect(page).toHaveURL(/\/lessons$/)
   expect(await settingsOf(page)).toMatchObject({ welcome: 'skipped', privacyAccepted: true })
