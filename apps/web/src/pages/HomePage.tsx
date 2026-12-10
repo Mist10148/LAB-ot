@@ -1,12 +1,18 @@
-import { useMemo } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowRight, BookOpen, FlaskConical, Play, ScanSearch, Users } from 'lucide-react'
+import { ArrowRight, Play, Users } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { ButtonLink } from '@/components/ui/button'
 import { Card, CardText, CardTitle, Eyebrow } from '@/components/ui/card'
 import { Baso } from '@/components/mascot/Baso'
+import {
+  NotebookArt,
+  ScannerArt,
+  ShelfBackdrop,
+  VirtualArt,
+} from '@/components/illustrations/LabArt'
 import { getLesson, missions, tr } from '@/content'
 import { LevelCard } from '@/features/challenge/LevelCard'
 import { missionStates, nextMission } from '@/features/challenge/missions'
@@ -18,14 +24,62 @@ import { QuestsCard } from '@/features/challenge/QuestsCard'
 import { db } from '@/lib/db'
 import { flags } from '@/lib/flags'
 import { useSettings } from '@/lib/settings'
-
-/** Info cards in Direction E are outlined, without the offset shadow kept for pressables. */
-const INFO = 'shadow-none'
+import { cn } from '@/lib/utils'
 
 /**
- * Home (F6 phone and iPad, F7 laptop): the question card is the one hero and grows into spare
- * room; continue, the next mission and the tiles follow; the group's light, quests, the weekly
- * goal and the group name sit in the side column on wide screens and below on phones.
+ * One entrance to a mode, drawn like a game's mode-select banner: a roman numeral tag, an
+ * illustration that breaks out of the top edge, and the whole banner is the link.
+ */
+function ModeBanner({
+  to,
+  numeral,
+  art,
+  title,
+  body,
+  cta,
+  className,
+}: {
+  to: string
+  numeral: string
+  art: ReactNode
+  title: string
+  body?: string
+  cta: string
+  className?: string
+}) {
+  return (
+    <Link
+      to={to}
+      className={cn(
+        'clay clay-press group relative flex min-w-0 flex-col rounded-[28px_28px_28px_10px] p-4 pt-3 text-[#303342] sm:p-5',
+        className,
+      )}
+    >
+      <span
+        aria-hidden
+        className="num absolute top-3 left-4 rounded-[6px] bg-white/70 px-1.5 text-xs font-semibold tracking-[0.12em] text-[#303342]"
+      >
+        {numeral}
+      </span>
+      <span className="art-settle -mt-9 mb-1 flex justify-end">{art}</span>
+      <span className="font-display text-xl leading-tight font-bold tracking-tight">{title}</span>
+      {body && <span className="mt-1.5 max-w-prose text-sm text-pretty">{body}</span>}
+      <span className="mt-auto flex items-center gap-1.5 pt-4 text-sm font-bold">
+        {cta}
+        <ArrowRight
+          className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
+          aria-hidden
+        />
+      </span>
+    </Link>
+  )
+}
+
+/**
+ * Home: the entrance to the student's own lab. The question and Baso on his shelf open the
+ * page; three numbered mode banners (scan, lessons, sandbox) replace a grid of equal cards;
+ * continue, the next mission and badges follow; progress sits in the side column on wide
+ * screens and below on phones.
  */
 export function HomePage() {
   const { t } = useTranslation()
@@ -42,32 +96,65 @@ export function HomePage() {
   const nextHref = next ? nodeHref(next) : null
 
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-6">
-      <div className="min-w-0 space-y-4">
-        <section className="relative overflow-hidden rounded-[22px] border-[2.5px] border-edge bg-tint-sky p-5 text-ink shadow-drop sm:p-7">
-          <div className="flex items-start gap-4">
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-ink-muted">{t('app.tagline')}</p>
-              <h1 className="mt-2 max-w-xl font-display text-3xl leading-tight font-extrabold tracking-tight text-balance sm:text-4xl">
-                {t('home.findTitle')}
-              </h1>
-              <p className="mt-3 max-w-xl text-pretty">{t('home.findBody')}</p>
-            </div>
-            <Baso pose="hello" className="hidden w-24 sm:block lg:w-28" />
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-8">
+      <div className="min-w-0 space-y-8">
+        <header className="relative pt-2">
+          <div className="pointer-events-none absolute right-0 bottom-0 hidden w-72 sm:block lg:w-80">
+            <ShelfBackdrop className="w-full" />
+            <Baso pose="hello" className="art-settle absolute right-10 bottom-[9%] w-20 lg:w-24" />
           </div>
-          <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-            <ButtonLink to="/finder" variant="secondary" size="lg">
-              <ScanSearch className="size-5" aria-hidden /> {t('home.findCta')}
-            </ButtonLink>
-            <ButtonLink to="/lessons" variant="outline" size="lg">
-              <BookOpen className="size-5" aria-hidden /> {t('home.lessonsCta')}
-            </ButtonLink>
+          <div className="relative max-w-xl sm:pr-60 lg:pr-64">
+            <p className="font-hand text-lg text-peach-ink dark:text-clay-peach">
+              {t('app.tagline')}
+            </p>
+            <h1 className="mt-1 font-display text-[32px] leading-[1.04] font-extrabold tracking-[-0.025em] text-balance sm:text-[40px]">
+              {t('home.findTitle')}
+            </h1>
           </div>
-        </section>
+        </header>
+
+        <div
+          className={cn(
+            'grid grid-cols-2 gap-x-3 gap-y-10 pt-6 sm:gap-x-4',
+            flags.sandbox ? 'sm:grid-cols-[1.35fr_1fr_1fr]' : 'sm:grid-cols-[1.35fr_1fr]',
+          )}
+        >
+          <ModeBanner
+            to="/finder"
+            numeral="I"
+            art={<ScannerArt className="w-32 sm:w-36" />}
+            title={t('home.findCta')}
+            body={t('home.findBody')}
+            cta={t('nav.finder')}
+            className="col-span-2 bg-clay-blue sm:col-span-1 sm:min-h-72"
+          />
+          <ModeBanner
+            to="/lessons"
+            numeral="II"
+            art={<NotebookArt className="w-28 sm:w-32" />}
+            title={t('home.lessonsCta')}
+            cta={t('nav.lessons')}
+            className={cn('notebook border-line pl-9 text-ink sm:mt-8 sm:min-h-56 sm:self-start sm:pl-10', !flags.sandbox && 'col-span-2 sm:col-span-1')}
+          />
+          {flags.sandbox && (
+            <ModeBanner
+              to="/sandbox"
+              numeral="III"
+              art={<VirtualArt className="w-28 sm:w-32" />}
+              title={t('sandbox.homeTitle')}
+              cta={t('sandbox.start')}
+              className="bg-clay-lavender sm:mt-3 sm:min-h-60 sm:self-start"
+            />
+          )}
+        </div>
 
         {resume && resumeLesson && (
-          <Card className={`${INFO} flex flex-wrap items-center justify-between gap-3`}>
-            <div className="min-w-0 flex-1">
+          <section className="relative flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-line bg-surface py-4 pr-4 pl-6">
+            <span
+              aria-hidden
+              className="absolute top-0 left-3 h-8 w-3 bg-clay-peach [clip-path:polygon(0_0,100%_0,100%_100%,50%_75%,0_100%)]"
+            />
+            <div className="min-w-0 flex-1 pl-2">
               <Eyebrow>{t('home.continue')}</Eyebrow>
               <CardTitle as="h2" className="mt-1">
                 {tr(resumeLesson.title, locale)}
@@ -77,11 +164,11 @@ export function HomePage() {
             <ButtonLink to={`/play/${resume.id}`}>
               <Play className="size-4" aria-hidden /> {t('home.continue')}
             </ButtonLink>
-          </Card>
+          </section>
         )}
 
         {flags.challenge && (
-          <Card className={`${INFO} space-y-3`}>
+          <Card className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <Eyebrow className="text-accent-ink">{t('challenge.next')}</Eyebrow>
               <Link
@@ -117,36 +204,21 @@ export function HomePage() {
           </Card>
         )}
 
-        {(flags.sandbox || flags.challenge) && (
-          <div className="grid gap-4 sm:grid-cols-2">
-            {flags.sandbox && (
-              <div className="flex min-w-0 flex-col gap-3 rounded-[18px] border-[2.5px] border-edge bg-tint-mint p-4 sm:p-5">
-                <div className="min-w-0 flex-1">
-                  <CardTitle as="h2">{t('sandbox.homeTitle')}</CardTitle>
-                  <p className="mt-1 text-sm text-ink">{t('sandbox.homeBody')}</p>
-                </div>
-                <ButtonLink to="/sandbox" variant="outline" className="self-start">
-                  <FlaskConical className="size-4" aria-hidden /> {t('sandbox.start')}
-                </ButtonLink>
-              </div>
-            )}
-            {flags.challenge && (
-              <Link
-                to="/badges"
-                className="flex min-w-0 flex-col justify-between gap-3 rounded-[18px] border-[2.5px] border-edge bg-tint-lilac p-4 text-ink shadow-drop transition-[translate,box-shadow] active:translate-x-[3px] active:translate-y-[3px] active:shadow-drop-press sm:p-5"
-              >
-                <span className="flex items-center justify-between gap-2 font-display text-lg font-extrabold">
-                  {t('challenge.badgesTitle')}
-                  <ArrowRight className="size-5 shrink-0" aria-hidden />
-                </span>
-                <span className="grid grid-cols-4 justify-items-start gap-1.5">
-                  {skillsShown(flags.sandbox).map((s) => (
-                    <Medal key={s} skill={s} tier={progress.skills[s].tier} size="sm" />
-                  ))}
-                </span>
-              </Link>
-            )}
-          </div>
+        {flags.challenge && (
+          <Link
+            to="/badges"
+            className="clay clay-press flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-[10px_24px_24px_24px] bg-tint-pink p-4 text-ink sm:p-5"
+          >
+            <span className="flex items-center gap-2 font-display text-lg font-bold">
+              {t('challenge.badgesTitle')}
+              <ArrowRight className="size-5 shrink-0" aria-hidden />
+            </span>
+            <span className="flex flex-wrap gap-1.5">
+              {skillsShown(flags.sandbox).map((s) => (
+                <Medal key={s} skill={s} tier={progress.skills[s].tier} size="sm" />
+              ))}
+            </span>
+          </Link>
         )}
       </div>
 
@@ -154,12 +226,12 @@ export function HomePage() {
         {flags.challenge && <LevelCard p={progress} />}
         {flags.challenge && <QuestsCard compact />}
         {flags.challenge && <ClassGoal stars={progress.stars} weekStars={progress.weekStars} />}
-        <Card className={`${INFO} flex items-center gap-3`}>
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-tint-pink text-ink">
+        <div className="flex items-center gap-3 border-t border-dashed border-ink/20 pt-4">
+          <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-tint-peach text-ink">
             <Users className="size-5" aria-hidden />
           </span>
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-ink-soft uppercase">{t('home.group')}</p>
+            <p className="num text-xs font-semibold text-ink-soft uppercase">{t('home.group')}</p>
             <p className="font-bold [overflow-wrap:anywhere]">
               {groupName || (
                 <Link
@@ -171,7 +243,7 @@ export function HomePage() {
               )}
             </p>
           </div>
-        </Card>
+        </div>
       </aside>
     </div>
   )
