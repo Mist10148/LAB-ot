@@ -4,6 +4,7 @@
  * or skipped (`settings.welcome`), and never for someone already signed in (a learner, a
  * teacher or a class group). It replaces the first-run card in those builds.
  */
+import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import { useAuth } from '@/lib/auth'
 import { useSettings } from '@/lib/settings'
@@ -22,18 +23,27 @@ export function safeNext(next: string | null | undefined, fallback = '/'): strin
   return WELCOME_PATHS.test(next) ? fallback : next
 }
 
-export function WelcomeGate() {
+/**
+ * Where the welcome step sends this page: a `/welcome?next=…` path, `'wait'` while a
+ * saved sign-in is still loading (show nothing yet, so a page never paints and then
+ * jumps away), or `null` to show the page.
+ */
+export function useWelcomeRedirect(): string | 'wait' | null {
   const welcome = useSettings((s) => s.welcome)
   const signedIn = useAuth(isSignedIn)
   // With a backend, wait for the saved session: someone signed in never passes through.
   const ready = useAuth((a) => a.ready)
   const { pathname, search } = useLocation()
-  if (!ready || welcome || signedIn || WELCOME_PATHS.test(pathname)) return null
+  if (welcome || signedIn || WELCOME_PATHS.test(pathname)) return null
+  if (!ready) return 'wait'
   const here = pathname + search
-  return (
-    <Navigate
-      to={here === '/' ? '/welcome' : `/welcome?next=${encodeURIComponent(here)}`}
-      replace
-    />
-  )
+  return here === '/' ? '/welcome' : `/welcome?next=${encodeURIComponent(here)}`
+}
+
+/** Renders the page, or goes to the welcome step first, before the page ever paints. */
+export function WelcomeGate({ children = null }: { children?: ReactNode }) {
+  const to = useWelcomeRedirect()
+  if (to === 'wait') return null
+  if (to) return <Navigate to={to} replace />
+  return <>{children}</>
 }

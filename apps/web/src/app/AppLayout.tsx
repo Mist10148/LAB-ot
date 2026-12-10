@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import {
   Award,
@@ -192,6 +192,8 @@ function SettingsGear() {
  * page has no navigation either: until a way in is chosen every route leads back to it,
  * so tabs there would change the address and nothing else.
  */
+const WELCOME_ON = import.meta.env.VITE_FEATURE_WELCOME === 'true'
+
 export function AppLayout() {
   const { t } = useTranslation()
   const detect = useCapabilities((s) => s.detect)
@@ -227,7 +229,8 @@ export function AppLayout() {
       window.removeEventListener('focus', onWake)
     }
   }, [classId, refreshClass])
-  useEffect(() => {
+  // Before paint, so a new page never shows for a frame at the old scroll position.
+  useLayoutEffect(() => {
     setMoreOpen(false)
     window.scrollTo({ top: 0 })
   }, [pathname])
@@ -305,7 +308,18 @@ export function AppLayout() {
             !immersive && 'pb-36 md:pb-40 desk:max-w-[1376px] desk:px-8 desk:pb-10 desk:pt-12',
           )}
         >
-          <Outlet />
+          {/* One boundary for every lazy page: on a click the router keeps the old page on
+              screen until the next one has loaded, instead of blanking it to a placeholder.
+              The welcome step (P8-312) redirects before a page paints, never after. */}
+          <Suspense fallback={<div className="min-h-[60dvh]" aria-busy="true" />}>
+            {WELCOME_ON ? (
+              <WelcomeGate>
+                <Outlet />
+              </WelcomeGate>
+            ) : (
+              <Outlet />
+            )}
+          </Suspense>
         </main>
       </div>
 
@@ -384,7 +398,7 @@ export function AppLayout() {
         </ul>
       </Sheet>
       {/* The welcome page replaces the first-run card where it is on (P8-312). */}
-      {import.meta.env.VITE_FEATURE_WELCOME === 'true' ? <WelcomeGate /> : <PrivacyNotice />}
+      {!WELCOME_ON && <PrivacyNotice />}
     </div>
   )
 }
