@@ -107,6 +107,20 @@ Phone (portrait)                      Laptop / tablet (landscape)
 | P8-293 | Narration with the mute toggle, muted by default |
 | P8-294 | 2D text fallback; tests; snapshots `labels-3d-desktop`, `labels-camera-phone` |
 
+## Edge to edge, with Lab-ot's own controls (10 December 2026, board F8)
+
+The stage now fills the whole screen and every control floats on the picture:
+
+- **Top:** Exit, Sound and Labels (`components/camera/StageChrome.tsx`). Sound mutes bench sounds and read-aloud for this camera session only (`lib/stageMute.ts`); the saved Sounds and Voice settings are untouched, and it turns off when the stage closes. Labels cycles Show labels (On, Only on tap, Off).
+- **The lesson** (PlayerPage only, through `StageLessonProvider`): the five stages as one stepper (done stages go back to their first step, the current one is the large yellow disc, later ones are locked) and the current step with read-aloud and the full instruction. Going back uses `goToStage` in `usePlayer`, backwards only (`stageJump`), so no Check or safety step is skipped.
+- **Bottom:** the lesson's own bar (Back, Ask, Check, Next) floats over the picture: `body[data-camera-stage] [data-player-bar]` in `index.css`. Back and Ask are round; Check and Next stay wide.
+- **The bench's controls** sit in a sheet just above the bar. The bench's sheet starts closed (one "Show controls" pill) and opens itself when it holds an error; the lesson camera's sheet starts open, since it carries the step's status lines. The bench's tool button moves into that sheet; Exit replaces the camera switch.
+- **Overlays in the picture** (mat status, restart, hand) start under the top controls: `--stage-top`, measured by the stage.
+- **Phone on its side:** tools down the left, the stepper and step on the right with Check under them, the sheet by the tools.
+- **Laptop** (`desk`): option A. The picture fills the window left of a 25rem panel that holds the stages, the step, the sheet and the bar.
+- **A plain http:// link:** the camera card says the camera needs the https:// link instead of "unsupported" (`player.cameraInsecure`).
+- **Not on the stage yet:** Shared AR keeps its own room controls (`Bench.tsx` leaves `shared` out).
+
 ## Where it stands (9 December 2026)
 
 | ID | State |
