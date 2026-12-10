@@ -1504,7 +1504,22 @@
     "sections": "Lab Book sections",
     "turnHint": "Swipe, or use the arrow keys, to turn the pages.",
     "added": "Added to your Lab Book: {{names}}",
-    "openBook": "Open the Lab Book"
+    "openBook": "Open the Lab Book",
+    "searchShort": "Search",
+    "assistantShort": "Assistant",
+    "prevShort": "Previous",
+    "nextShort": "Next",
+    "pagesFound": "{{n}} of {{total}} pages",
+    "ringLabel": "{{n}} of {{total}} found",
+    "sectionGo": "Go to {{name}}: {{n}} of {{total}} found",
+    "sectionFound": "{{n}} of {{total}} found · {{left}} to go",
+    "sectionAll": "All {{total}} found",
+    "sectionEmpty": "Nothing yet. Scan to start.",
+    "emptyTitle": "Your Lab Book is empty",
+    "emptyBody": "Scan your table. Each thing you find gets a page.",
+    "emptyScan": "Scan your table",
+    "justFound": "Just found",
+    "foundShort": "Found"
   },
   "labAssistant": {
     "open": "Lab assistant",

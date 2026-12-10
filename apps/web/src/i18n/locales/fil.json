@@ -1504,7 +1504,22 @@
     "sections": "Mga bahagi ng Lab Book",
     "turnHint": "Mag-swipe, o gamitin ang mga arrow key, para ilipat ang pahina.",
     "added": "Nadagdag sa inyong Lab Book: {{names}}",
-    "openBook": "Buksan ang Lab Book"
+    "openBook": "Buksan ang Lab Book",
+    "searchShort": "Hanapin",
+    "assistantShort": "Katulong",
+    "prevShort": "Nakaraan",
+    "nextShort": "Susunod",
+    "pagesFound": "{{n}} sa {{total}} pahina",
+    "ringLabel": "{{n}} sa {{total}} ang nahanap",
+    "sectionGo": "Pumunta sa {{name}}: {{n}} sa {{total}} ang nahanap",
+    "sectionFound": "{{n}} sa {{total}} ang nahanap · {{left}} pa",
+    "sectionAll": "Nahanap lahat ng {{total}}",
+    "sectionEmpty": "Wala pa. Mag-scan para magsimula.",
+    "emptyTitle": "Wala pang laman ang Lab Book mo",
+    "emptyBody": "I-scan ang mesa ninyo. May sariling pahina ang bawat mahahanap ninyo.",
+    "emptyScan": "I-scan ang mesa",
+    "justFound": "Bagong nahanap",
+    "foundShort": "Nahanap"
   },
   "labAssistant": {
     "open": "Katulong sa lab",

@@ -3,17 +3,31 @@
  * builds with VITE_FEATURE_LAB_JOURNAL on; today's Lab Book page shows otherwise. A cover,
  * a contents page with search and progress, index ribbons for the three sections, and one
  * page per material, lesson and tool. Pages turn with a swipe, the arrow keys, Page Up and
- * Page Down, or the buttons; with reduced motion they cross-fade. Two pages side by side
- * from 1024 px. Everything is worked out from what this device already keeps.
+ * Page Down, or the buttons; with reduced motion they cross-fade. It opens on the contents;
+ * on a wide screen held sideways the contents stay on the left and the right page turns
+ * (board F9). Search is a sheet; on a laptop the assistant docks beside the book.
+ * Everything is worked out from what this device already keeps.
  */
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { Bot, ChevronLeft, ChevronRight, Search, ShieldAlert, Sparkles, X } from 'lucide-react'
-import { BackButton } from '@/components/BackButton'
+import {
+  BookOpen,
+  Bot,
+  ChevronLeft,
+  ChevronRight,
+  FlaskConical,
+  List,
+  ScanLine,
+  Search,
+  ShieldAlert,
+  Sparkles,
+  Wrench,
+  X,
+} from 'lucide-react'
 import { MaterialIcon } from '@/components/MaterialIcon'
-import { Button } from '@/components/ui/button'
-import { Progress } from '@/components/ui/progress'
+import { Button, ButtonLink } from '@/components/ui/button'
+import { Sheet } from '@/components/ui/sheet'
 import {
   useChallenge,
   useChallengeData,
@@ -29,30 +43,52 @@ import {
   lessonObservations,
   searchPages,
   SECTIONS,
-  spreadStart,
   type JournalPage,
   type Section,
 } from './journal'
 import { LabAssistant } from './LabAssistant'
 import { GENERAL_NOTES, useLabNotes } from './notes'
 
-/** Two pages side by side on a wide screen. */
-function usePerView(): 1 | 2 {
-  const query = '(min-width: 1024px)'
-  const [wide, setWide] = useState(() =>
+/** Whether a media query matches, kept up to date. */
+function useMedia(query: string): boolean {
+  const [on, setOn] = useState(() =>
     typeof matchMedia === 'undefined' ? false : matchMedia(query).matches,
   )
   useEffect(() => {
     if (typeof matchMedia === 'undefined') return
     const m = matchMedia(query)
-    const on = () => setWide(m.matches)
-    m.addEventListener('change', on)
-    return () => m.removeEventListener('change', on)
-  }, [])
-  return wide ? 2 : 1
+    const change = () => setOn(m.matches)
+    change()
+    m.addEventListener('change', change)
+    return () => m.removeEventListener('change', change)
+  }, [query])
+  return on
 }
 
 type Leaf = { kind: 'cover' } | { kind: 'contents' } | { kind: 'entry'; page: JournalPage }
+type Tab = 'contents' | Section
+
+const TAB_ICONS: Record<Tab, typeof List> = {
+  contents: List,
+  materials: FlaskConical,
+  lessons: BookOpen,
+  tools: Wrench,
+}
+
+const TAB_LABEL: Record<Tab, string> = {
+  contents: 'journal.contents',
+  materials: 'labbook.tab_materials',
+  lessons: 'labbook.tab_lessons',
+  tools: 'labbook.tab_tools',
+}
+
+/** A section's colour and its soft tint, for the tab, ring, sketch and bookmark. */
+function secVars(s: Tab): CSSProperties {
+  return { '--sec': `var(--sec-${s})`, '--sec-tint': `var(--sec-${s}-tint)` } as CSSProperties
+}
+
+/** The first leaf that is a page (the cover is 0, the contents 1). */
+const FIRST_ENTRY = 2
 
 export function LabJournal() {
   const { t } = useTranslation()
@@ -61,7 +97,11 @@ export function LabJournal() {
   const { almanac: found, labBook: book, ready } = useChallenge()
   const { sessions, events } = useChallengeData()
   const group = useCurrentGroup()
-  const perView = usePerView()
+  // Two pages side by side only on a wide screen held sideways (board F9): a 1024 tablet in
+  // portrait keeps one readable page.
+  const spread = useMedia('(min-width: 1024px) and (orientation: landscape)')
+  // On a laptop the assistant sits beside the book, so the page it talks about stays readable.
+  const docked = useMedia('(min-width: 1280px) and (pointer: fine)')
 
   const mine = useMemo(() => groupData(sessions, events, group), [sessions, events, group])
   const entries = useMemo(() => {
@@ -86,6 +126,7 @@ export function LabJournal() {
     [groupName, classCode, email],
   )
   const [assistant, setAssistant] = useState(false)
+  const [searching, setSearching] = useState(false)
 
   const leaves: Leaf[] = useMemo(
     () => [
@@ -95,30 +136,35 @@ export function LabJournal() {
     ],
     [entries],
   )
-  const [at, setAt] = useState(0)
-  const [dir, setDir] = useState<1 | -1>(1)
-  const start = spreadStart(Math.min(at, leaves.length - 1), perView)
-  const shown = leaves.slice(start, start + perView)
+  const last = leaves.length - 1
+  // The book opens on its contents (board F9). On a spread the contents stay on the left and
+  // the right-hand page turns.
+  const lowest = spread ? Math.min(FIRST_ENTRY, last) : 0
+  const [want, setWant] = useState(1)
+  const at = Math.max(lowest, Math.min(want, last))
+  // No turn on the first page shown: only a page turned by the group animates.
+  const [dir, setDir] = useState<1 | -1 | 0>(0)
   const go = (i: number) => {
-    const next = Math.max(0, Math.min(leaves.length - 1, i))
+    const next = Math.max(lowest, Math.min(last, i))
     setDir(next >= at ? 1 : -1)
-    setAt(next)
+    setWant(next)
   }
-  const turn = (by: 1 | -1) => go(start + by * perView)
-  const firstOf = (s: Section) => 2 + entries.findIndex((p) => p.section === s)
-  // The ribbon follows the page jumped to: on a spread, a section's first page can be the
-  // right-hand one, with the section before it still on the left (B-231).
-  const aimed = leaves[Math.min(at, leaves.length - 1)]
-  const firstEntry = shown.find((l) => l.kind === 'entry') as { page: JournalPage } | undefined
-  const current: Section | null =
-    aimed?.kind === 'entry' ? aimed.page.section : (firstEntry?.page.section ?? null)
+  const turn = (by: 1 | -1) => go(at + by)
+  const pageOf = (i: number) => FIRST_ENTRY + i
+  const firstOf = (s: Section) => pageOf(entries.findIndex((p) => p.section === s))
+  const leaf = leaves[at]
+  const current: Tab = leaf?.kind === 'entry' ? leaf.page.section : 'contents'
+  const tabs: Tab[] = spread ? [...SECTIONS] : ['contents', ...SECTIONS]
+  const openTab = (tab: Tab) => go(tab === 'contents' ? 1 : firstOf(tab))
 
-  // Arrow keys and Page Up/Down turn pages, unless typing in the search box.
-  const book$ = useRef<HTMLDivElement>(null)
+  // Arrow keys and Page Up/Down turn pages, unless typing, on the tabs, or while search or
+  // the assistant is open (L1: the page behind never turns).
+  const covered = searching || (assistant && !docked)
   useEffect(() => {
+    if (covered) return
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null
-      if (el?.closest('input, textarea, [role="tablist"]')) return
+      if (el?.closest('input, textarea, [role="tablist"], [data-lab-assistant]')) return
       if (e.key === 'ArrowRight' || e.key === 'PageDown') turn(1)
       else if (e.key === 'ArrowLeft' || e.key === 'PageUp') turn(-1)
       else return
@@ -130,121 +176,298 @@ export function LabJournal() {
 
   // A horizontal swipe turns a page.
   const swipe = useRef<{ x: number; y: number } | null>(null)
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
 
-  const sectionTabs = useRef<(HTMLButtonElement | null)[]>([])
+  const pageBody = (l: Leaf | undefined, n: number) =>
+    !l ? null : l.kind === 'cover' ? (
+      <Cover name={groupName} onOpen={() => go(1)} />
+    ) : l.kind === 'contents' ? (
+      <Contents entries={entries} ready={ready} onGo={(i) => go(pageOf(i))} />
+    ) : (
+      <Entry page={l.page} locale={locale} n={n} />
+    )
+
   return (
-    <div className="space-y-4">
-      <BackButton />
-      <div role="tablist" aria-label={t('journal.sections')} className="flex gap-1 overflow-x-auto">
-        {SECTIONS.map((s, i) => (
-          <button
-            key={s}
-            ref={(el) => {
-              sectionTabs.current[i] = el
-            }}
-            type="button"
-            role="tab"
-            aria-selected={current === s}
-            tabIndex={current === s || (!current && i === 0) ? 0 : -1}
-            onClick={() => go(firstOf(s))}
-            onKeyDown={(e) => {
-              const j = radioKeyTarget(e.key, i, SECTIONS.length)
-              if (j < 0) return
-              e.preventDefault()
-              go(firstOf(SECTIONS[j]))
-              sectionTabs.current[j]?.focus()
-            }}
-            className={cn(
-              'journal-ribbon min-h-11 shrink-0 rounded-b-lg px-4 pt-1 text-sm font-bold text-white shadow',
-              `journal-ribbon-${s}`,
-              current === s && 'translate-y-1',
-            )}
-          >
-            {t(`labbook.tab_${s}`)}
-          </button>
-        ))}
-      </div>
+    <div className="journal-shell flex gap-6">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="mb-2 flex min-h-12 items-center justify-between gap-3">
+          <h1 className="font-display text-[1.65rem] leading-none font-extrabold sm:text-3xl">
+            {t('labbook.title')}
+          </h1>
+          <div className="flex shrink-0 gap-2">
+            <ToolButton
+              icon={Search}
+              label={t('labbook.search')}
+              short={t('journal.searchShort')}
+              onClick={() => setSearching(true)}
+            />
+            <ToolButton
+              icon={Bot}
+              label={t('labAssistant.open')}
+              short={t('journal.assistantShort')}
+              pressed={docked ? assistant : undefined}
+              onClick={() => setAssistant((v) => !v)}
+            />
+          </div>
+        </div>
 
-      <div
-        ref={book$}
-        data-testid="journal"
-        aria-roledescription="book"
-        aria-label={t('labbook.title')}
-        className={cn('journal grid gap-0', perView === 2 ? 'grid-cols-2' : 'grid-cols-1')}
-        style={{ touchAction: 'pan-y' }}
-        onPointerDown={(e) => {
-          swipe.current = { x: e.clientX, y: e.clientY }
-        }}
-        onPointerUp={(e) => {
-          const s = swipe.current
-          swipe.current = null
-          if (!s) return
-          const dx = e.clientX - s.x
-          if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(e.clientY - s.y) * 1.5)
-            turn(dx < 0 ? 1 : -1)
-        }}
-      >
-        {shown.map((leaf, k) => (
-          <section
-            key={`${start + k}`}
-            data-testid="journal-page"
-            data-page={start + k}
-            aria-label={t('journal.pageOf', { n: start + k + 1, total: leaves.length })}
-            className={cn(
-              'journal-page relative min-h-[28rem] p-5 sm:p-7',
-              dir === 1 ? 'journal-turn-next' : 'journal-turn-prev',
-              perView === 2 && k === 0 && 'journal-left',
-              perView === 2 && k === 1 && 'journal-right',
-            )}
-          >
-            {leaf.kind === 'cover' ? (
-              <Cover name={groupName} onOpen={() => go(1)} />
-            ) : leaf.kind === 'contents' ? (
-              <Contents entries={entries} ready={ready} onGo={(i) => go(2 + i)} />
-            ) : (
-              <Entry page={leaf.page} locale={locale} />
-            )}
-            <p className="absolute bottom-3 right-5 font-hand text-sm text-ink-soft" aria-hidden>
-              {t('journal.pageNo', { n: start + k + 1 })}
-            </p>
-          </section>
-        ))}
-      </div>
-
-      <div className="flex items-center justify-between gap-2">
-        <Button variant="outline" onClick={() => turn(-1)} disabled={start === 0}>
-          <ChevronLeft className="size-5" aria-hidden />
-          <span>{t('journal.prev')}</span>
-        </Button>
-        <p className="text-sm text-ink-soft" aria-live="polite">
-          {t('journal.pageOf', { n: start + 1, total: leaves.length })}
-        </p>
-        <Button
-          variant="outline"
-          onClick={() => turn(1)}
-          disabled={start + perView >= leaves.length}
+        <div
+          role="tablist"
+          aria-label={t('journal.sections')}
+          className="relative z-[2] flex items-end px-1 sm:px-4"
         >
-          <span>{t('journal.next')}</span>
-          <ChevronRight className="size-5" aria-hidden />
-        </Button>
+          {tabs.map((s, i) => {
+            const on = current === s
+            const Icon = TAB_ICONS[s]
+            return (
+              <button
+                key={s}
+                ref={(el) => {
+                  tabRefs.current[i] = el
+                }}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                tabIndex={on || (!tabs.includes(current) && i === 0) ? 0 : -1}
+                onClick={() => openTab(s)}
+                onKeyDown={(e) => {
+                  const j = radioKeyTarget(e.key, i, tabs.length)
+                  if (j < 0) return
+                  e.preventDefault()
+                  openTab(tabs[j])
+                  tabRefs.current[j]?.focus()
+                }}
+                style={secVars(s)}
+                className={cn('journal-tab', on && 'journal-tab-on', i > 0 && 'ms-0.5 sm:ms-1')}
+              >
+                <Icon className="journal-tab-icon size-3.5 shrink-0 sm:size-[18px]" aria-hidden />
+                <span className="whitespace-nowrap">{t(TAB_LABEL[s])}</span>
+              </button>
+            )
+          })}
+        </div>
+
+        <div
+          data-testid="journal"
+          aria-roledescription="book"
+          aria-label={t('labbook.title')}
+          className={cn('journal journal-book', spread ? 'grid grid-cols-2' : 'flex')}
+          style={{ touchAction: 'pan-y' }}
+          onPointerDown={(e) => {
+            swipe.current = { x: e.clientX, y: e.clientY }
+          }}
+          onPointerUp={(e) => {
+            const s = swipe.current
+            swipe.current = null
+            if (!s) return
+            const dx = e.clientX - s.x
+            if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(e.clientY - s.y) * 1.5)
+              turn(dx < 0 ? 1 : -1)
+          }}
+        >
+          {spread && (
+            <section
+              data-testid="journal-page"
+              data-page={1}
+              aria-label={t('journal.pageOf', { n: 2, total: leaves.length })}
+              className="journal-page journal-left"
+            >
+              {pageBody(leaves[1], 2)}
+            </section>
+          )}
+          <section
+            key={at}
+            data-testid="journal-page"
+            data-page={at}
+            aria-label={t('journal.pageOf', { n: at + 1, total: leaves.length })}
+            className={cn(
+              'journal-page min-w-0 flex-1',
+              dir === 1 && 'journal-turn-next',
+              dir === -1 && 'journal-turn-prev',
+              spread && 'journal-right',
+            )}
+          >
+            {leaf?.kind === 'entry' && (
+              <span aria-hidden className="journal-mark" style={secVars(leaf.page.section)} />
+            )}
+            {pageBody(leaf, at + 1)}
+          </section>
+        </div>
+
+        {/* One line at every size: Previous · 12 / 76 · Next. */}
+        <div className="flex items-center justify-between gap-2 pt-3">
+          <Button
+            variant="outline"
+            onClick={() => turn(-1)}
+            disabled={at <= lowest}
+            aria-label={t('journal.prev')}
+          >
+            <ChevronLeft className="size-5" aria-hidden />
+            <span aria-hidden className="max-[359px]:sr-only">
+              {t('journal.prevShort')}
+            </span>
+          </Button>
+          <p className="font-mono text-[15px] tabular-nums" aria-live="polite">
+            <span aria-hidden>
+              {at + 1} / {leaves.length}
+            </span>
+            <span className="sr-only">
+              {t('journal.pageOf', { n: at + 1, total: leaves.length })}
+            </span>
+          </p>
+          <Button
+            variant="outline"
+            onClick={() => turn(1)}
+            disabled={at >= last}
+            aria-label={t('journal.next')}
+          >
+            <span aria-hidden className="max-[359px]:sr-only">
+              {t('journal.nextShort')}
+            </span>
+            <ChevronRight className="size-5" aria-hidden />
+          </Button>
+        </div>
       </div>
-      <p className="text-center text-xs text-ink-muted">{t('journal.turnHint')}</p>
-      <div className="flex justify-center">
-        <Button variant="outline" onClick={() => setAssistant(true)}>
-          <Bot className="size-5" aria-hidden />
-          {t('labAssistant.open')}
-        </Button>
-      </div>
+
       {assistant && (
         <LabAssistant
           open
+          docked={docked}
           onClose={() => setAssistant(false)}
           pages={entries}
           reflections={reflections}
           privateWords={privateWords}
         />
       )}
+      <SearchSheet
+        open={searching}
+        onClose={() => setSearching(false)}
+        entries={entries}
+        onGo={(i) => {
+          setSearching(false)
+          go(pageOf(i))
+        }}
+      />
     </div>
+  )
+}
+
+/** Search and the assistant: 48 px pills above the book, icon-only on a phone. */
+function ToolButton({
+  icon: Icon,
+  label,
+  short,
+  pressed,
+  onClick,
+}: {
+  icon: typeof Search
+  label: string
+  short: string
+  pressed?: boolean
+  onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      aria-pressed={pressed}
+      className={cn(
+        'inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-full border-[2.5px] border-edge bg-surface px-3 font-extrabold outline-offset-2 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-focus sm:ps-3 sm:pe-4',
+        pressed && 'bg-tint-sky',
+      )}
+    >
+      <Icon className="size-[22px] shrink-0" aria-hidden />
+      <span aria-hidden className="max-sm:hidden">
+        {short}
+      </span>
+    </button>
+  )
+}
+
+/** Search opens as a sheet (board F9); the book behind stays still while it is open. */
+function SearchSheet({
+  open,
+  onClose,
+  entries,
+  onGo,
+}: {
+  open: boolean
+  onClose: () => void
+  entries: readonly JournalPage[]
+  onGo: (index: number) => void
+}) {
+  const { t } = useTranslation()
+  const [query, setQuery] = useState('')
+  const input = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (!open) return
+    // After the sheet has focused its first control.
+    const id = requestAnimationFrame(() => input.current?.focus())
+    return () => cancelAnimationFrame(id)
+  }, [open])
+  const hits = searchPages(entries, query)
+  return (
+    <Sheet open={open} onClose={onClose} title={t('labbook.search')}>
+      <div className="space-y-3">
+        <label className="relative block">
+          <span className="sr-only">{t('labbook.search')}</span>
+          <Search
+            className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-ink-soft"
+            aria-hidden
+          />
+          <input
+            ref={input}
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t('labbook.search')}
+            className="min-h-13 w-full rounded-full border-[2.5px] border-edge bg-surface py-2 ps-11 pe-4 text-base"
+          />
+        </label>
+        {query.trim() && (
+          <>
+            <p
+              className="font-mono text-xs tracking-[0.06em] text-ink-soft uppercase"
+              role="status"
+            >
+              {hits.length ? t('journal.results', { n: hits.length }) : t('labbook.none')}
+            </p>
+            <ul className="space-y-2">
+              {hits.slice(0, 12).map((p) => (
+                <li key={p.key}>
+                  <button
+                    type="button"
+                    aria-label={t('journal.goTo', { title: p.title })}
+                    onClick={() => onGo(entries.indexOf(p))}
+                    className="flex min-h-14 w-full items-center gap-3 rounded-2xl border-[2.5px] border-edge bg-surface px-3 py-1.5 text-start hover:bg-surface-2"
+                  >
+                    <PageIcon page={p} className="size-9" />
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="truncate font-extrabold">{p.title}</span>
+                      <span className="font-mono text-xs tracking-[0.04em] text-ink-soft uppercase">
+                        {t(TAB_LABEL[p.section])} ·{' '}
+                        {t('journal.pageNo', { n: FIRST_ENTRY + entries.indexOf(p) + 1 })} ·{' '}
+                        {p.found ? t('journal.foundShort') : t('journal.locked')}
+                      </span>
+                    </span>
+                    <ChevronRight className="size-5 shrink-0 text-accent-ink" aria-hidden />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+    </Sheet>
+  )
+}
+
+function PageIcon({ page, className }: { page: JournalPage; className?: string }) {
+  return page.icon.material ? (
+    <MaterialIcon id={page.icon.material} className={cn('shrink-0', className)} />
+  ) : (
+    <Sparkles className={cn('shrink-0 p-1 text-sun-600', className)} aria-hidden />
   )
 }
 
@@ -260,13 +483,13 @@ function Notes({ page }: { page: string }) {
         {notes.map((n) => (
           <li
             key={n.at}
-            className="relative rounded-md bg-sun-50 p-2 pr-12 font-hand dark:bg-sun-950/40"
+            className="relative rounded-xl bg-sun-50 p-2 pe-12 font-hand text-lg text-accent-ink dark:bg-sun-950/40"
           >
             {n.question && <p className="text-ink-soft">{n.question}</p>}
             <p>{n.text}</p>
             <button
               type="button"
-              className="absolute top-0 right-0 grid size-11 place-items-center text-ink-soft"
+              className="absolute end-0 top-0 grid size-12 place-items-center text-ink-soft"
               aria-label={t('labAssistant.removeNote')}
               onClick={() => remove(page, n.at)}
             >
@@ -283,13 +506,53 @@ function Cover({ name, onOpen }: { name: string; onOpen: () => void }) {
   const { t } = useTranslation()
   return (
     <div className="flex h-full flex-col items-center justify-center gap-6 text-center">
-      <h1 className="font-hand text-4xl font-bold">{t('journal.coverTitle')}</h1>
+      <h2 className="font-hand text-4xl font-bold">{t('journal.coverTitle')}</h2>
       {/* The name on this device only: it is never sent anywhere. */}
       <p className="font-hand text-2xl">
         {name ? t('journal.coverOf', { name }) : t('journal.coverNoName')}
       </p>
       <Button onClick={onOpen}>{t('journal.coverOpen')}</Button>
     </div>
+  )
+}
+
+/** A section's progress as a ring: a soft track, an arc in the section colour, the share inside. */
+function Ring({ n, total, section }: { n: number; total: number; section: Section }) {
+  const { t } = useTranslation()
+  const r = 20
+  const c = 2 * Math.PI * r
+  const pct = total ? Math.round((100 * n) / total) : 0
+  return (
+    <svg
+      viewBox="0 0 48 48"
+      role="img"
+      aria-label={t('journal.ringLabel', { n, total })}
+      className="size-12 shrink-0"
+      style={secVars(section)}
+    >
+      <circle cx="24" cy="24" r={r} fill="none" stroke="var(--sec-tint)" strokeWidth="6" />
+      {n > 0 && (
+        <circle
+          cx="24"
+          cy="24"
+          r={r}
+          fill="none"
+          stroke="var(--sec)"
+          strokeWidth="6"
+          strokeLinecap="round"
+          strokeDasharray={`${(c * n) / total} ${c}`}
+          transform="rotate(-90 24 24)"
+        />
+      )}
+      <text
+        x="24"
+        y="28.5"
+        textAnchor="middle"
+        className="fill-current font-mono text-[12px] font-bold"
+      >
+        {pct}%
+      </text>
+    </svg>
   )
 }
 
@@ -303,68 +566,91 @@ function Contents({
   onGo: (index: number) => void
 }) {
   const { t } = useTranslation()
-  const [query, setQuery] = useState('')
-  const hits = searchPages(entries, query)
+  const foundAll = entries.filter((p) => p.found).length
+  const recent = entries
+    .filter((p) => p.found && p.at)
+    .sort((a, b) => (b.at ?? 0) - (a.at ?? 0))
+    .slice(0, 3)
   return (
-    <div className="space-y-5">
-      <h2 className="font-hand text-3xl font-bold">{t('journal.contents')}</h2>
-      {ready &&
-        SECTIONS.map((s) => {
-          const list = entries.filter((p) => p.section === s)
-          const n = list.filter((p) => p.found).length
-          const first = entries.findIndex((p) => p.section === s)
-          return (
-            <div key={s} className="space-y-1">
-              <button
-                type="button"
-                className="flex min-h-11 w-full items-baseline justify-between font-hand text-xl font-bold underline-offset-4 hover:underline"
-                onClick={() => onGo(first)}
-              >
-                {t(`labbook.tab_${s}`)}
-                <span className="font-sans text-sm text-ink-soft tabular-nums">
-                  {n}/{list.length}
-                </span>
-              </button>
-              <Progress
-                value={list.length ? (n / list.length) * 100 : 0}
-                tone="sun"
-                label={t(`labbook.tab_${s}`)}
-              />
-            </div>
-          )
-        })}
-      <label className="relative block">
-        <span className="sr-only">{t('labbook.search')}</span>
-        <Search
-          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-soft"
-          aria-hidden
-        />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t('labbook.search')}
-          className="min-h-11 w-full rounded-xl border border-line bg-surface/80 py-2 pr-3 pl-9 text-sm"
-        />
-      </label>
-      {query.trim() && (
-        <div className="space-y-1">
-          <p className="text-sm text-ink-soft" role="status">
-            {hits.length ? t('journal.results', { n: hits.length }) : t('labbook.none')}
+    <div className="space-y-4">
+      <div className="flex items-end justify-between gap-3">
+        <h2 className="font-display text-[1.75rem] leading-none font-extrabold">
+          {t('journal.contents')}
+        </h2>
+        {ready && (
+          <p className="font-mono text-xs tracking-[0.06em] text-ink-soft uppercase">
+            {t('journal.pagesFound', { n: foundAll, total: entries.length })}
           </p>
-          <ul className="space-y-1">
-            {hits.slice(0, 8).map((p) => (
+        )}
+      </div>
+      {ready && (
+        <div className="space-y-2">
+          {SECTIONS.map((s) => {
+            const list = entries.filter((p) => p.section === s)
+            const n = list.filter((p) => p.found).length
+            const first = entries.findIndex((p) => p.section === s)
+            const name = t(TAB_LABEL[s])
+            return (
+              <button
+                key={s}
+                type="button"
+                aria-label={t('journal.sectionGo', { name, n, total: list.length })}
+                onClick={() => onGo(first)}
+                style={secVars(s)}
+                className="flex min-h-15 w-full items-center gap-3 rounded-2xl border-2 border-edge bg-surface py-1.5 ps-1.5 pe-2.5 text-start hover:bg-surface-2"
+              >
+                <Ring n={n} total={list.length} section={s} />
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="flex items-center gap-2">
+                    <span aria-hidden className="size-2.5 shrink-0 rounded-[3px] bg-[var(--sec)]" />
+                    <span className="font-display text-lg leading-tight font-extrabold">
+                      {name}
+                    </span>
+                  </span>
+                  <span className="text-sm text-ink-soft">
+                    {n === 0
+                      ? t('journal.sectionEmpty')
+                      : n === list.length
+                        ? t('journal.sectionAll', { total: list.length })
+                        : t('journal.sectionFound', {
+                            n,
+                            total: list.length,
+                            left: list.length - n,
+                          })}
+                  </span>
+                </span>
+                <ChevronRight className="size-5 shrink-0 text-accent-ink" aria-hidden />
+              </button>
+            )
+          })}
+        </div>
+      )}
+      {ready && foundAll === 0 && (
+        <div className="space-y-2 rounded-2xl border-[2.5px] border-dashed border-edge bg-surface p-3.5">
+          <p className="text-lg font-extrabold">{t('journal.emptyTitle')}</p>
+          <p className="text-ink-soft">{t('journal.emptyBody')}</p>
+          <ButtonLink to="/finder" variant="secondary">
+            <ScanLine className="size-5" aria-hidden />
+            {t('journal.emptyScan')}
+          </ButtonLink>
+        </div>
+      )}
+      {recent.length > 0 && (
+        <div className="space-y-2">
+          <p className="font-mono text-xs font-bold tracking-[0.08em] text-ink-soft uppercase">
+            {t('journal.justFound')}
+          </p>
+          <ul className="flex flex-wrap gap-2">
+            {recent.map((p) => (
               <li key={p.key}>
                 <button
                   type="button"
-                  className="min-h-11 text-left font-semibold underline underline-offset-4"
                   aria-label={t('journal.goTo', { title: p.title })}
                   onClick={() => onGo(entries.indexOf(p))}
+                  className="flex min-h-12 items-center gap-2 rounded-full border-2 border-edge bg-surface py-1 ps-1.5 pe-3 text-start text-sm font-extrabold hover:bg-surface-2"
                 >
+                  <PageIcon page={p} className="size-8" />
                   {p.title}
-                  {!p.found && (
-                    <span className="ml-2 text-xs text-ink-soft">({t('journal.locked')})</span>
-                  )}
                 </button>
               </li>
             ))}
@@ -378,12 +664,19 @@ function Contents({
 
 function Sketch({ page }: { page: JournalPage }) {
   return (
-    <div className="journal-sketch relative grid size-24 shrink-0 place-items-center rounded-md bg-white/90 shadow-sm">
-      <span aria-hidden className="journal-tape" />
-      {page.icon.material ? (
-        <MaterialIcon id={page.icon.material} className="size-16" />
+    <div
+      style={secVars(page.section)}
+      className={cn(
+        'grid size-22 shrink-0 -rotate-2 place-items-center rounded-2xl border-[2.5px] border-edge',
+        page.found ? 'bg-[var(--sec-tint)]' : 'border-dashed bg-transparent',
+      )}
+    >
+      {page.found ? (
+        <PageIcon page={page} className="size-15" />
       ) : (
-        <Sparkles className="size-10 text-sun-600" aria-hidden />
+        <span aria-hidden className="font-hand text-4xl text-ink-soft">
+          ?
+        </span>
       )}
     </div>
   )
@@ -392,26 +685,33 @@ function Sketch({ page }: { page: JournalPage }) {
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="space-y-1">
-      <h3 className="font-hand text-lg font-bold">{title}</h3>
-      <div className="text-sm leading-relaxed">{children}</div>
+      <h3 className="font-mono text-xs font-bold tracking-[0.08em] text-ink-soft uppercase">
+        {title}
+      </h3>
+      <div className="text-base leading-relaxed">{children}</div>
     </div>
   )
 }
 
-function Entry({ page, locale }: { page: JournalPage; locale: string }) {
+function Entry({ page, locale, n }: { page: JournalPage; locale: string; n: number }) {
   const { t } = useTranslation()
+  const pageNo = (
+    <p className="text-end font-mono text-[13px] text-ink-soft" aria-hidden>
+      {t('journal.pageNo', { n })}
+    </p>
+  )
   if (!page.found) {
     return (
-      <div className="journal-locked flex h-full flex-col gap-4" data-locked>
-        <h2 className="font-hand text-3xl font-bold text-ink-soft">{page.title}</h2>
-        <div
-          aria-hidden
-          className="grid size-24 place-items-center rounded-md border-2 border-dashed border-ink-muted font-hand text-4xl text-ink-muted"
-        >
-          ?
+      <div className="journal-locked flex flex-col gap-3" data-locked>
+        <div className="flex items-center gap-4 pe-8">
+          <Sketch page={page} />
+          <h2 className="min-w-0 font-display text-[1.75rem] leading-tight font-extrabold break-words text-ink-soft">
+            {page.title}
+          </h2>
         </div>
-        <p className="font-hand text-lg text-ink-soft">{t('journal.locked')}</p>
+        <p className="font-hand text-xl text-ink-soft">{t('journal.locked')}</p>
         {page.hint && <p className="font-hand text-lg text-ink-soft">{page.hint}</p>}
+        {pageNo}
       </div>
     )
   }
@@ -424,12 +724,14 @@ function Entry({ page, locale }: { page: JournalPage; locale: string }) {
     : null
   return (
     <div className="space-y-4">
-      <div className="flex items-start gap-4">
+      <div className="flex items-center gap-4 pe-8">
         <Sketch page={page} />
         <div className="min-w-0 space-y-1">
-          <h2 className="font-hand text-3xl font-bold break-words">{page.title}</h2>
+          <h2 className="font-display text-[1.75rem] leading-[1.05] font-extrabold break-words">
+            {page.title}
+          </h2>
           {date && (
-            <p className="text-sm text-ink-soft">
+            <p className="journal-stamp font-mono text-xs tracking-[0.04em] uppercase">
               {t(page.section === 'lessons' ? 'journal.firstStarted' : 'journal.firstFound', {
                 date,
               })}
@@ -442,25 +744,30 @@ function Entry({ page, locale }: { page: JournalPage; locale: string }) {
           )}
         </div>
       </div>
-      {page.about && <Block title={t('journal.about')}>{page.about}</Block>}
+      {page.about && <p className="font-hand text-lg leading-normal">{page.about}</p>}
+      {page.saw.length > 0 && (
+        <div className="rounded-2xl border-2 border-edge bg-surface p-3">
+          <Block title={t('journal.saw')}>
+            <ul className="list-disc ps-5">
+              {page.saw.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ul>
+          </Block>
+        </div>
+      )}
       {page.usedIn.length > 0 && (
         <Block title={t('journal.usedIn')}>
-          <ul className="list-disc pl-5">
+          <ul className="list-disc ps-5">
             {page.usedIn.map((l) => (
               <li key={l.id}>
-                <Link className="underline underline-offset-4" to={`/lessons/${l.id}`}>
+                <Link
+                  className="text-accent-ink underline underline-offset-4"
+                  to={`/lessons/${l.id}`}
+                >
                   {l.title}
                 </Link>
               </li>
-            ))}
-          </ul>
-        </Block>
-      )}
-      {page.saw.length > 0 && (
-        <Block title={t('journal.saw')}>
-          <ul className="list-disc pl-5">
-            {page.saw.map((s) => (
-              <li key={s}>{s}</li>
             ))}
           </ul>
         </Block>
@@ -470,7 +777,7 @@ function Entry({ page, locale }: { page: JournalPage; locale: string }) {
           <ul className="space-y-1">
             {page.safety.map((s) => (
               <li key={s} className="flex gap-2">
-                <ShieldAlert className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden />
+                <ShieldAlert className="mt-1 size-4 shrink-0 text-danger" aria-hidden />
                 {s}
               </li>
             ))}
@@ -494,11 +801,12 @@ function Entry({ page, locale }: { page: JournalPage; locale: string }) {
       {page.section === 'lessons' && (
         <Link
           to={`/lessons/${page.id}`}
-          className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+          className="inline-flex min-h-12 items-center font-semibold text-accent-ink underline underline-offset-4"
         >
           {t('labbook.replay', { title: page.title })}
         </Link>
       )}
+      {pageNo}
     </div>
   )
 }
