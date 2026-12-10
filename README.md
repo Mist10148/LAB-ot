@@ -24,6 +24,20 @@ It starts from what students have: improvised household materials first, documen
 
 Sources and details: [docs/PRD.md §3](docs/PRD.md#3-problem) · [docs/REFERENCES.md](docs/REFERENCES.md)
 
+## Who it's for
+
+| Audience | Who | What LAB-ot gives them |
+|----------|-----|------------------------|
+| **Students (main users)** | Grade 5–10 science groups in Philippine public schools without a science lab, sharing one phone | Real experiments with household materials, checked step by step, in Filipino or English |
+| **Science teachers** | Teachers with large sections and little equipment, many without science training | Safety-reviewed lessons, a live dashboard and process-based scores |
+| **Partially equipped schools** | Schools with some lab equipment but no complete sets | Full Kit mode for what they have, Virtual mode for the rest |
+| **School heads and coordinators** | People who plan lab resources | Which lessons the school's materials allow, and a low-cost kit list |
+| **Learners on their own** | A student with no class, or a curious adult | Solo mode, with stricter AI limits and an adult check for riskier experiments |
+
+**The market:** about **80%** of Philippine public schools are estimated to lack science laboratory facilities (PBEd 2017), and a 2012 report found labs in only 1,923 of 38,521 public elementary schools and 2,809 of 7,490 public high schools. LAB-ot needs no new hardware (one Android phone per group and household materials), costs the school nothing, and runs offline after the first visit.
+
+Sources and details: [docs/PRD.md §5](docs/PRD.md#5-target-users-and-personas)
+
 ## The solution
 
 ### Start from what you have: the Experiment Finder
