@@ -8,7 +8,7 @@
 |-------|-------|
 | Product | LAB-ot |
 | Document | Product Requirements Document |
-| Version | 2.2 |
+| Version | 2.5 |
 | Status | Approved for hackathon build |
 | Event | Code 99: CSS Hackathon 2027 |
 | Track | EdTech (Educational Technology), with AI & Automation components |
@@ -25,7 +25,7 @@
 | 2.1 | Product renamed from Sinag Lab to **LAB-ot**, including the AI Lab Guide and Challenge Mode points; technical identifiers such as the repository, model files and storage keys keep their earlier names |
 | 2.2 | Paper Mode centers on **chemistry setups** (drawn apparatus, starting with separating mixtures) to match the rest of LAB-ot; circuit diagrams on paper become a possible later extension (FR-60–FR-62, FR-65, US-12) |
 | 2.3 | Virtual materials belong to **Virtual mode only** (P5-13). Full Kit counts confirmed physical equipment and Improvised counts confirmed materials or documented substitutes; the earlier Mixed Reality "fill the gap" behaviour (adding a virtual item to a real setup) is removed. A group with missing items switches to Virtual when the lesson and the teacher allow it |
-| 2.4 | **Paper Mode moves into Virtual mode** as an optional pathway for lessons that explicitly support it (separating-mixtures first), behind its flag and the teacher's Virtual permission; it is not a separate materials mode. The AR overlay on the paper stays planned (P5-14) |
+| 2.4 | **Paper Mode moves into Virtual mode** as an optional pathway for lessons that explicitly support it (separating-mixtures first), behind its flag and the teacher's Virtual permission; it is not a separate materials mode. Its overlays on the scan and on the printed sheet were built later (P7-31, P7-07), tested on synthetic pages only (P5-14) |
 | 2.5 | **Sandbox mode** (FR-140–FR-149, on by default since P8-114; `VITE_FEATURE_SANDBOX=false` turns it off): free play with no lesson and no steps, as a Virtual, Real-lab or Mixed sandbox; the rules engine decides every mix from the lessons' own reactions; dangerous pairs blocked or warned; the AI Lab Guide offers help once an on-device matcher recognises the experiment |
 
 ---
@@ -45,7 +45,7 @@ LAB-ot is a **mobile-first Progressive Web App (PWA)** that helps students in re
 
 The app runs in **three modes focused on resource scarcity**: **Improvised** (the main mode), **Full Kit** (standard lab equipment, when a school has it) and **Virtual**. Virtual materials are used only in Virtual mode; the physical modes never mix them into a real setup.
 
-The hackathon build includes the main module, the **red-cabbage pH indicator**, fully working, plus seven more complete lessons (baking soda balloon, solubility, separating mixtures, magnets, refraction, simple circuits, starch test with iodine) and a curated library of **27 safe household experiments** for the Experiment Finder ([EXPERIMENT-CATALOG](EXPERIMENT-CATALOG.md)). **Challenge Mode** (light gamification) and a **lesson builder** are built as well. **Paper Mode** (drawing a setup on paper) is a future enhancement.
+The hackathon build includes the main module, the **red-cabbage pH indicator**, fully working, plus seven more complete lessons (baking soda balloon, solubility, separating mixtures, magnets, refraction, simple circuits, starch test with iodine) and a curated library of **27 safe household experiments** for the Experiment Finder ([EXPERIMENT-CATALOG](EXPERIMENT-CATALOG.md)). **Challenge Mode** (light gamification), a **lesson builder** and **Sandbox mode** are built as well. **Paper Mode** (drawing a setup on paper) is a preview inside Virtual mode for the separating-mixtures lesson, tested on synthetic pages only (§8.3, §9.7).
 
 ---
 
@@ -124,7 +124,7 @@ To develop a mobile AI lab assistant that enables students in resource-limited P
 
 ### 4.4 Non-goals (for this release)
 
-- A full curriculum. Seven lessons are built; others are on the roadmap.
+- A full curriculum. Eight lessons are built; others are on the roadmap.
 - Paper Mode as a finished feature. It is a preview inside Virtual mode behind a flag (on by default since P8-331). Its overlays (a photo overlay on a scan and a live overlay on the printed sheet, P7-31 and P7-07) are built and tested on synthetic pages only; field testing on real phones is open (P7-27) (§8.3, §9.7).
 - Native iOS AR. iOS falls back to marker-based or plain 3D views.
 - Replacing the teacher. The AI Lab Guide supports the teacher; it does not grade high-stakes exams or make final decisions about students.
@@ -331,7 +331,7 @@ flowchart LR
 
 Marker-anchored AR with a printed mat sits between WebXR and the plain 3D view: the camera overlay finds the four ArUco markers of the printed reference mat and stands the bench on it (P5-04, [spikes/marker.md](spikes/marker.md)).
 
-**Paper Mode: an optional Virtual pathway (preview).** Paper Mode is not a fourth mode and not a way to provide physical materials. Inside Virtual mode, a lesson that explicitly supports it (only separating-mixtures so far) asks the group, at each step whose setup can be drawn, to draw that step's setup, with the on-screen bench as the other option: students draw the step's apparatus (for example filtering a mixture through cloth) with labels and arrows, on the printed setup sheet or on any plain notebook or scratch-paper page (P7-22), scan and straighten the page on the device, name the apparatus with AI on request or by hand, correct the diagram and get a deterministic check against that step's setup. It runs inside the lesson player, so the session, the step and the progress are kept, and each result counts only for its own step (P5-14, P7-21). It needs `VITE_FEATURE_PAPER_MODE` (on by default since P8-331) and a teacher assignment that allows Virtual; AI naming also needs `AI_PAPER_SETUP` on the server and is skipped cleanly without it. Showing labels and arrows over the paper in AR (P7-07) is planned, not built, and the scan and recognition have not been tested on a real phone or real hand drawings (§9.7).
+**Paper Mode: an optional Virtual pathway (preview).** Paper Mode is not a fourth mode and not a way to provide physical materials. Inside Virtual mode, a lesson that explicitly supports it (only separating-mixtures so far) asks the group, at each step whose setup can be drawn, to draw that step's setup, with the on-screen bench as the other option: students draw the step's apparatus (for example filtering a mixture through cloth) with labels and arrows, on the printed setup sheet or on any plain notebook or scratch-paper page (P7-22), scan and straighten the page on the device, name the apparatus with AI on request or by hand, correct the diagram and get a deterministic check against that step's setup. It runs inside the lesson player, so the session, the step and the progress are kept, and each result counts only for its own step (P5-14, P7-21). It needs `VITE_FEATURE_PAPER_MODE` (on by default since P8-331) and a teacher assignment that allows Virtual; AI naming also needs `AI_PAPER_SETUP` on the server and is skipped cleanly without it. After a drawing passes, labels and pour arrows are drawn over a photo of the page (P7-31) and, for the printed sheet only, live over the sheet when its four corner marks are in view (P7-07); the step's own pour can also be replayed on the bench (P7-29). The scan, recognition and overlays have been tested on synthetic pages only, not on a real phone or real hand drawings (§9.7).
 
 ### 8.4 Challenge Mode (light gamification)
 
@@ -401,7 +401,7 @@ Priority uses MoSCoW: **M** = Must (needed for the hackathon MVP), **S** = Shoul
 | ID | Requirement | Priority |
 |----|-------------|----------|
 | FR-40 | When a required material is missing in a physical mode, the app offers: confirm it by hand, a documented substitute (Improvised only), or another mode when allowed. It never offers a virtual stand-in (P5-13). | M |
-| FR-41 | In Virtual mode, virtual materials render in 3D on the bench, anchored with WebXR hit-test where supported, otherwise in a plain 3D view (printed marker mat planned, §11.2.1). | M |
+| FR-41 | In Virtual mode, virtual materials render in 3D on the bench, anchored with WebXR hit-test where supported, then on the printed marker mat through the camera overlay (P5-04), otherwise in a plain 3D view. | M |
 | FR-42 | Interactions with virtual materials (pour, mix, connect) produce results from the lesson's result table. | M |
 | FR-43 | Virtual Mode runs the full experiment with only virtual materials (AR on desk, or a plain 3D fallback). | M |
 | FR-44 | The assessment records how each material was covered (confirmed, camera, documented substitute) and the session's mode. | M |
@@ -420,9 +420,9 @@ Priority uses MoSCoW: **M** = Must (needed for the hackathon MVP), **S** = Shoul
 | FR-57 | Hands-free voice mode (wake by tap-and-hold or a large button; no always-on listening). | S |
 | FR-58 | The AI provider and model are configured by environment variables through a provider-agnostic adapter (default: Gemini Flash; alternative: Claude). | M |
 
-### 9.7 Paper Mode (future enhancement) and the circuit board
+### 9.7 Paper Mode (preview) and the circuit board
 
-Paper Mode centers on chemistry setups (revision 2.2) and is an optional pathway inside Virtual mode for lessons that explicitly support it (revision 2.4, P5-14). For separating mixtures, the printable setup sheet, plain-paper scanning (page edges or tapped corners, P7-22), the on-device page scan, on-request apparatus recognition, the editable diagram and the setup check are built behind `VITE_FEATURE_PAPER_MODE` (and `AI_PAPER_SETUP` on the server for recognition); the AR overlay is not. Recognition has not yet been measured on real hand drawings. FR-63 and FR-64 are built separately for the simple-circuits lesson as a **tap-to-build circuit board**.
+Paper Mode centers on chemistry setups (revision 2.2) and is an optional pathway inside Virtual mode for lessons that explicitly support it (revision 2.4, P5-14). For separating mixtures, the printable setup sheet, plain-paper scanning (page edges or tapped corners, P7-22), the on-device page scan, on-request apparatus recognition, the editable diagram and the setup check are built behind `VITE_FEATURE_PAPER_MODE` (and `AI_PAPER_SETUP` on the server for recognition), together with the photo overlay, the live overlay on the printed sheet and the bench replay. All of it has been tested on synthetic pages only; recognition has not yet been measured on real hand drawings, and the real-phone test is open (P7-27). FR-63 and FR-64 are built separately for the simple-circuits lesson as a **tap-to-build circuit board**.
 
 | ID | Requirement | Priority |
 |----|-------------|----------|
@@ -587,9 +587,9 @@ Design: [plan](plans/sandbox-mode.md). On by default since P8-114; `VITE_FEATURE
 
 Joining a class later keeps the student's progress. See [AI-LAB-GUIDE §9.1](AI-LAB-GUIDE.md#91-solo-mode-a-student-with-no-class) and [PRIVACY-AND-SAFETY §2.5](PRIVACY-AND-SAFETY.md#25-using-lab-ot-without-a-teacher-solo-mode).
 
-All earlier stretch items except a finished Paper Mode are built: Challenge Mode (FR-90–95), common mistakes, competency mapping and CSV export (FR-74, FR-76, FR-77), teacher AI settings (FR-56), the lesson builder v0 (FR-80–84), the printable kit guide (FR-120), the vision-AI second opinion behind a flag (FR-23), and the simple-circuits lesson with its circuit board (FR-63, FR-64).
+All earlier stretch items are built, with Paper Mode as a preview that is not yet field-tested: Challenge Mode (FR-90–95), common mistakes, competency mapping and CSV export (FR-74, FR-76, FR-77), teacher AI settings (FR-56), the lesson builder v0 (FR-80–84), the printable kit guide (FR-120), the vision-AI second opinion behind a flag (FR-23), and the simple-circuits lesson with its circuit board (FR-63, FR-64).
 
-**Sandbox mode (behind its flag).** A free-play lab with no steps: Virtual, Real-lab and Mixed sandboxes, the hazard gate, material cards from existing data, an on-device experiment matcher and the AI Lab Guide's gentle prompt (FR-140–FR-149, [plan](plans/sandbox-mode.md)). It stays off by default until it passes every check and a teacher has reviewed it.
+**Sandbox mode (on by default since P8-114; `VITE_FEATURE_SANDBOX=false` turns it off).** A free-play lab with no steps: Virtual, Real-lab and Mixed sandboxes, the hazard gate, material cards from existing data, an on-device experiment matcher and the AI Lab Guide's gentle prompt (FR-140–FR-149, [plan](plans/sandbox-mode.md)). A teacher review of its content is still recommended.
 
 ### 11.2.1 Future enhancements
 
@@ -601,7 +601,7 @@ All earlier stretch items except a finished Paper Mode are built: Challenge Mode
 
 | Horizon | Items |
 |---------|-------|
-| Next | Full lesson builder (FR-80–84); more chemistry lessons (density, solubility, chemical vs physical change); PPE detection |
+| Next | Full lesson builder (FR-80–84); more chemistry lessons (density, chemical vs physical change); PPE detection |
 | Later | Biology lessons (microscope-free cell models, plant transpiration); physics (pendulum, simple machines) using phone sensors |
 | Later | Teacher community lesson library; division-level reports; regional languages as auxiliary support, each with native-speaker review |
 | Research | On-device small language model for a fully offline AI Lab Guide |
@@ -636,11 +636,11 @@ All earlier stretch items except a finished Paper Mode are built: Challenge Mode
 
 | Judging criterion (weight) | How LAB-ot addresses it |
 |----------------------------|----------------------------|
-| Originality & Innovation (20%) | Starts from what students have (Experiment Finder); safe improvisation with dangerous-combination warnings; checks *real* hands-on work; real + virtual mixing; predicts before it happens |
+| Originality & Innovation (20%) | Starts from what students have (Experiment Finder); safe improvisation with dangerous-combination warnings; checks *real* hands-on work; predicts before it happens; Virtual mode that follows the same rules as real work |
 | Functionality & UX (20%) | End-to-end flow from join to assessment; simple, consistent lesson structure; voice |
 | Technical Implementation (20%) | On-device YOLO via ONNX Runtime Web; color correction; rule engine; provider-agnostic AI adapter; offline sync |
 | Design & Presentation (20%) | Polished UI, live demo with real materials, clear pitch ([DEMO-SCRIPT](DEMO-SCRIPT.md)) |
-| Completeness & Polish (10%) | APK + web build; complete docs; tested on real devices |
+| Completeness & Polish (10%) | Web build and complete docs; the APK and real-device tests are still open ([README status](../README.md#project-status)) |
 | Educational / Practical Impact (10%) | Aligned with DepEd competencies; built for under-resourced schools; pilot data |
 
 ---
@@ -720,6 +720,6 @@ Delivery is organized into phases in [PHASE-TASKS.md](PHASE-TASKS.md):
 | P5 | Virtual Mode and mode boundaries | Virtual Mode working; physical modes count only physical materials |
 | P6 | Assessment and dashboard | Teacher sees process scores |
 | — | **MVP cut-line** | Everything above is required for Demo Day |
-| P7 | Stretch | Simple circuits, Challenge Mode, lesson builder (Paper Mode deferred) |
+| P7 | Stretch | Simple circuits, Challenge Mode, lesson builder, Paper Mode preview (not field-tested) |
 | P8 | Quality | Accuracy evaluation, device tests, accessibility |
 | P9 | Release and submission | APK, web build, docs, poster, demo rehearsal |
