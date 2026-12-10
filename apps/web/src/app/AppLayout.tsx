@@ -17,7 +17,7 @@ import { useTranslation } from 'react-i18next'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { OnlineBadge } from '@/components/OnlineBadge'
 import { PrivacyNotice } from '@/components/PrivacyNotice'
-import { WelcomeGate } from '@/features/welcome/WelcomeGate'
+import { WELCOME_PATHS, WelcomeGate } from '@/features/welcome/WelcomeGate'
 import { Sheet } from '@/components/ui/sheet'
 import { Toaster } from '@/components/ui/toast'
 import { LabBookUnlocks } from '@/features/labbook/LabBookUnlocks'
@@ -188,13 +188,15 @@ function SettingsGear() {
  *  - phone (< 768 px): wordmark header + F2's floating card, icon-only, the raised Scan in the middle
  *  - tablet and iPad (768 px and up, touch): the same card along the bottom with names under the icons
  *  - laptop / PC (1280 px and a mouse): one top bar with every destination around Scan
- * The lesson player is immersive (no navigation) so the camera gets the room.
+ * The lesson player is immersive (no navigation) so the camera gets the room. The welcome
+ * page has no navigation either: until a way in is chosen every route leads back to it,
+ * so tabs there would change the address and nothing else.
  */
 export function AppLayout() {
   const { t } = useTranslation()
   const detect = useCapabilities((s) => s.detect)
   const { pathname } = useLocation()
-  const immersive = pathname.startsWith('/play/')
+  const immersive = pathname.startsWith('/play/') || WELCOME_PATHS.test(pathname)
   const [moreOpen, setMoreOpen] = useState(false)
   useApplyTheme()
   useApplyUiTier()
