@@ -16,7 +16,7 @@ const settingsOf = (page: Page) =>
       JSON.parse(localStorage.getItem('sinag-settings') ?? '{}').state as Record<string, unknown>,
   )
 
-test('a first start shows the welcome page; Continue skips it for good, and the app works offline', async ({
+test('a first start shows the welcome page; Start skips it for good, and the app works offline', async ({
   page,
   context,
 }) => {
@@ -27,7 +27,7 @@ test('a first start shows the welcome page; Continue skips it for good, and the 
   await expect(welcome(page).getByRole('group', { name: 'Language' })).toBeVisible()
   // No app navigation until a way in is chosen: every tab would lead back here.
   await expect(page.getByRole('link', { name: 'Lessons' })).toHaveCount(0)
-  await page.getByRole('button', { name: /Continue without an account/ }).click()
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
   await expect(page).toHaveURL(/\/lessons$/)
   expect(await settingsOf(page)).toMatchObject({ welcome: 'skipped', privacyAccepted: true })
   // Never again.
@@ -44,6 +44,26 @@ test('a first start shows the welcome page; Continue skips it for good, and the 
   await expect(welcome(page)).toHaveCount(0)
   await context.setOffline(false)
 })
+
+// One screen: nothing to scroll on a small phone, a tablet or a laptop, and every way in shows.
+for (const [width, height] of [
+  [360, 740],
+  [768, 1024],
+  [1280, 800],
+] as const) {
+  test(`the welcome page fits one screen at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await mockSupabase(page)
+    await page.goto('/welcome')
+    await expect(welcome(page)).toBeVisible()
+    for (const name of ['Start', 'Join my class', 'Student', 'Teacher'])
+      await expect(welcome(page).getByRole('button', { name, exact: true })).toBeInViewport()
+    const fits = await page.evaluate(
+      () => document.scrollingElement!.scrollHeight <= window.innerHeight,
+    )
+    expect(fits).toBe(true)
+  })
+}
 
 test('a student signs in on the welcome page and goes on to where they were going', async ({
   page,
@@ -74,9 +94,7 @@ test('a wrong password says so in plain words, and Forgot password is there', as
 test('a class group joins with the code and goes on', async ({ page }) => {
   await mockSupabase(page)
   await page.goto('/welcome')
-  await welcome(page)
-    .getByRole('button', { name: /Class group/ })
-    .click()
+  await welcome(page).getByRole('button', { name: 'Join my class' }).click()
   await page.getByPlaceholder('K7P2QX').fill('K7P2QX')
   await page.getByPlaceholder('Grupo 3').fill('Grupo 3')
   await page.getByRole('button', { name: 'Join class' }).click()
