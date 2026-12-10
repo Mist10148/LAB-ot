@@ -1,4 +1,4 @@
-// The Lab Book as a paper journal (P8-306) on a phone and a desktop, on the flag dev server
+// The Lab Book as a paper journal (P8-306, board F9) on a phone and a desktop, on the flag dev server
 // (:5185, VITE_FEATURE_LAB_JOURNAL on, no class server). A fresh device has found nothing,
 // so every entry is locked and the pictures do not depend on what was saved.
 import { expect, test, type Page } from '@playwright/test'
@@ -30,22 +30,22 @@ const shot = async (page: Page, name: string) => {
 }
 
 for (const [size, viewport] of SIZES) {
-  test(`labbook cover and spread: ${size}`, async ({ page }) => {
+  // It opens on the contents (board F9); a laptop shows them beside the first page.
+  test(`labbook contents: ${size}`, async ({ page }) => {
     await page.setViewportSize(viewport)
     await openBook(page)
-    await shot(page, `labbook-cover-${size}.png`)
-    await page.getByRole('button', { name: 'Open the Lab Book' }).click()
     await expect(page.getByRole('heading', { name: 'Contents' })).toBeVisible()
-    await shot(page, `labbook-spread-${size}.png`)
+    await shot(page, `labbook-contents-${size}.png`)
   })
 
   test(`labbook search and a locked page: ${size}`, async ({ page }) => {
     await page.setViewportSize(viewport)
     await openBook(page)
-    await page.getByRole('button', { name: 'Open the Lab Book' }).click()
+    await page.getByRole('button', { name: 'Search the Lab Book' }).click()
     await page.getByRole('searchbox').fill('vinegar')
     await expect(page.getByText(/\d+ pages? match/)).toBeVisible()
-    await shot(page, `labbook-search-${size}.png`)
+    await page.waitForTimeout(500)
+    await expect(page).toHaveScreenshot(`labbook-search-${size}.png`, { animations: 'disabled' })
     await page
       .getByRole('button', { name: /^Go to .*vinegar/i })
       .first()
