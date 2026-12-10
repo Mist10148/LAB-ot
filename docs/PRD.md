@@ -27,7 +27,7 @@
 | 2.3 | Virtual materials belong to **Virtual mode only** (P5-13). Full Kit counts confirmed physical equipment and Improvised counts confirmed materials or documented substitutes; the earlier Mixed Reality "fill the gap" behaviour (adding a virtual item to a real setup) is removed. A group with missing items switches to Virtual when the lesson and the teacher allow it |
 | 2.4 | **Paper Mode moves into Virtual mode** as an optional pathway for lessons that explicitly support it (separating-mixtures first), behind its flag and the teacher's Virtual permission; it is not a separate materials mode. Its overlays on the scan and on the printed sheet were built later (P7-31, P7-07), tested on synthetic pages only (P5-14) |
 | 2.5 | **Sandbox mode** (FR-140–FR-149, on by default since P8-114; `VITE_FEATURE_SANDBOX=false` turns it off): free play with no lesson and no steps, as a Virtual, Real-lab or Mixed sandbox; the rules engine decides every mix from the lessons' own reactions; dangerous pairs blocked or warned; the AI Lab Guide offers help once an on-device matcher recognises the experiment |
-| 2.6 | Every feature flag on by default since P8-331, Sandbox mode included; eight Challenge Mode medals (Curious scientist added); the **Lab Book** journal and its lab assistant (FR-96, FR-97); open questions updated |
+| 2.6 | Every feature flag on by default since P8-331, Sandbox mode included; eight Challenge Mode medals (Curious scientist added); the **Lab Book** journal and its lab assistant (FR-96, FR-97); open questions updated; target audience and market (§5.4) |
 
 ---
 
@@ -176,6 +176,32 @@ To develop a mobile AI lab assistant that enables students in resource-limited P
 4. **Same structure every lesson.** Every experiment follows *Prepare → Predict → Do → Observe → Explain*, so students learn the routine.
 5. **Local first.** Local materials, local languages, local prices, and offline use.
 6. **Teacher stays in charge.** The teacher sets the hint level, language, and strictness for each lesson.
+
+### 5.4 Target audience and market
+
+**Who LAB-ot is for**
+
+| Segment | Who | What LAB-ot gives them |
+|---------|-----|------------------------|
+| **Primary: public schools without a science lab** | Grade 5–10 science classes in Philippine public schools, working in groups around one phone | Real experiments with household materials (Improvised mode), checked step by step, in Filipino or English |
+| **Science teachers, especially those not trained in science** | Teachers with large sections, little equipment, and often no science training | Ready-made, safety-reviewed lessons, a live dashboard and process-based scores without extra paperwork |
+| **Partially equipped schools** | Schools with some beakers and test tubes but no complete sets | Full Kit mode for the equipment they have, the Experiment Finder for what it allows, and Virtual mode for the rest |
+| **School heads and science coordinators** | People who plan lab resources | Which lessons can run with the school's materials, and a printable low-cost kit list |
+| **Learners on their own** | A student with no class, or a curious adult | Solo mode and optional learner accounts, with stricter AI limits and an adult check for S2 experiments |
+
+**How big the need is**
+
+- In a 2012 official report, only **1,923 of 38,521 public elementary schools** and **2,809 of 7,490 public high schools** had a science laboratory [R1][R2]. About **80%** of public schools are still estimated to lack science laboratory facilities (PBEd 2017, cited in [R66]).
+- Over half of all teachers in science have no training in the subject [R90].
+- Most public schools are now connected to the internet, but quality varies [R32][R33]; LAB-ot runs offline after the first visit.
+
+**Why it fits this market**
+
+- **No new hardware.** One Android phone per group, which the teacher or a student usually already has, plus household materials.
+- **No cost to the school.** LAB-ot is a free web app that installs from the browser; the AI and backend run on free tiers during development (§13.2).
+- **Built for the setting.** Offline-first, low-end phones, Filipino and English, and lessons mapped to DepEd competencies.
+
+**Beyond the first market (see §11.3):** more lessons across chemistry, biology and physics; a teacher community lesson library; division-level reports; and regional languages as auxiliary support.
 
 ---
 
