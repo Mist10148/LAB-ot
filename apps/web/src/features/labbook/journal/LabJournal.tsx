@@ -258,7 +258,10 @@ function Notes({ page }: { page: string }) {
     <Block title={t('labAssistant.notes')}>
       <ul className="space-y-2" data-testid="lab-notes">
         {notes.map((n) => (
-          <li key={n.at} className="relative rounded-md bg-sun-50 p-2 pr-12 font-hand">
+          <li
+            key={n.at}
+            className="relative rounded-md bg-sun-50 p-2 pr-12 font-hand dark:bg-sun-950/40"
+          >
             {n.question && <p className="text-ink-soft">{n.question}</p>}
             <p>{n.text}</p>
             <button

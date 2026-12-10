@@ -211,7 +211,7 @@ export function LabAssistant({
                 key={i}
                 className={
                   m.role === 'user'
-                    ? 'ml-8 rounded-2xl bg-brand-50 px-3 py-2 text-sm'
+                    ? 'ml-8 rounded-2xl bg-brand-50 px-3 py-2 text-sm dark:bg-brand-950/60'
                     : 'mr-4 space-y-2 rounded-2xl bg-surface-2 px-3 py-2 text-sm'
                 }
               >
@@ -248,7 +248,10 @@ export function LabAssistant({
         )}
 
         {note && (
-          <p role="status" className="rounded-xl bg-sun-50 px-3 py-2 text-sm">
+          <p
+            role="status"
+            className="rounded-xl border border-sun-200 bg-sun-50 px-3 py-2 text-sm dark:border-sun-800 dark:bg-sun-950/40"
+          >
             {note}
           </p>
         )}
