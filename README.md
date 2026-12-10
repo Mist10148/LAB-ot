@@ -11,6 +11,8 @@ It starts from what students have: improvised household materials first, documen
 
 ![Status](https://img.shields.io/badge/status-in%20development-orange) ![License](https://img.shields.io/badge/license-MIT-blue) ![Platform](https://img.shields.io/badge/platform-PWA%20%7C%20Android-green)
 
+**For judges:** 📋 [Every feature and its status](docs/FEATURES.md) · 👥 [Who it's for](#who-its-for) · 🧪 [Try it without materials](#try-it-without-materials) · 📈 [Project status](#project-status)
+
 ---
 
 ## The problem
@@ -61,6 +63,8 @@ Scan the table (or tick items by hand) and LAB-ot suggests experiments the group
 Improvised Mode gives the most authentic hands-on practice, Full Kit serves schools with standard lab equipment (beakers, droppers, test tubes), and Virtual guarantees access. Virtual materials are used **only in Virtual mode**: a missing item in a physical mode is confirmed by hand, covered by a documented substitute (Improvised), or the group switches to Virtual when allowed. The app always encourages the most hands-on option available.
 
 ### Key features
+
+> These are the highlights. **[docs/FEATURES.md](docs/FEATURES.md)** lists every feature by area, with whether it is ready in the demo build, needs the server, is a preview, or still needs a real-phone check.
 
 - **Experiment Finder** with a **safety check.** It counts what you need (5 cups, not 1), explains every suggestion, names the **one item that would unlock the most experiments**, lists every dangerous pair among the products nearby, and can optionally ask the AI which to try first (only from the Finder's own list).
 - **Material recognition with AR labels**, using on-device YOLO through ONNX Runtime Web. It works offline, and students learn equipment names as they go.
@@ -263,6 +267,8 @@ The signed APK, `assetlinks.json` hosting, and installation on two real phones s
 Start at the [documentation index](docs/README.md) for the recommended reading order.
 
 ## Project status
+
+For the status of each feature rather than each phase, see [docs/FEATURES.md](docs/FEATURES.md).
 
 | Phase | Status |
 |-------|--------|
