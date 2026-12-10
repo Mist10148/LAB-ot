@@ -223,6 +223,7 @@ The signed APK, `assetlinks.json` hosting, and installation on two real phones s
 
 | Document | Description |
 |----------|-------------|
+| [Features](docs/FEATURES.md) | Every feature, grouped by area, with its status |
 | [Product Requirements (PRD)](docs/PRD.md) | Problem, users, modes, requirements, scope, metrics, risks |
 | [Phase Tasks](docs/PHASE-TASKS.md) | Build plan by phase, with tasks, owners, and exit criteria |
 | [Architecture](docs/ARCHITECTURE.md) | System design, data flow, offline and AR strategies |
