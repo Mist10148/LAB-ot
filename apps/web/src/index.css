@@ -7,6 +7,8 @@
 /* A laptop or PC: wide and clicked, not touched. The nav moves to a top bar here; a big
    iPad in landscape (also wide) keeps the touch bottom bar. */
 @custom-variant desk (@media (min-width: 1280px) and (pointer: fine));
+/* Marker Notebook, the second design (Settings, Appearance): `mkr:` styles apply under it. */
+@custom-variant mkr (&:where([data-design='marker'], [data-design='marker'] *));
 
 /* The Stop card's yellow-and-ink hazard band (F2 Stop card, kept in Direction E). */
 @utility hazard-stripes {
@@ -268,6 +270,122 @@
   --clay-lift: 0 5px 0 rgb(48 51 66 / 0.12);
   --clay-pressed: inset 0 2px 0 rgb(48 51 66 / 0.14);
   --clay-dark: 0 4px 0 rgb(48 51 66 / 0.25);
+}
+
+/*
+ * "Marker Notebook": the neo-brutalist design (thick ink outlines, solid offset shadows,
+ * flat bold colour), chosen in Settings. One attribute on <html> swaps the tokens back;
+ * the shared components add their `mkr:` styles. Clay Notebook stays the default.
+ */
+:root[data-design='marker'] {
+  --color-brand-50: #f4f7fe;
+  --color-brand-100: #e1ebff;
+  --color-brand-200: #c1d4fe;
+  --color-brand-300: #9bbafe;
+  --color-brand-400: #769dfe;
+  --color-brand-500: #5886fe;
+  --color-brand-600: #2f5bea;
+  --color-brand-700: #2e51b5;
+  --color-brand-800: #2948a2;
+  --color-brand-900: #243d82;
+  --color-brand-950: #0f1e47;
+  --color-lagoon-50: #e7fffa;
+  --color-lagoon-100: #bff8ee;
+  --color-lagoon-300: #63d9c8;
+  --color-lagoon-500: #0ba594;
+  --color-lagoon-700: #016b60;
+  --color-lagoon-900: #014841;
+  --color-ok: #0b7a6c;
+  --color-danger: #d62f45;
+  --color-stamp: #04655b;
+  --font-sans:
+    'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui,
+    -apple-system, Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.75rem;
+  --shadow-soft: 0 2px 0 rgb(27 27 47 / 0.1);
+
+  --canvas: #f7f6f1;
+  --surface: #ffffff;
+  --surface-2: #efeee6;
+  --line: #d5d9e3;
+  --grid: #dde6f1;
+  --ink: #1b1b2f;
+  --ink-muted: #3a3a52;
+  --ink-soft: #5f6074;
+  --accent-ink: #2e51b5;
+  --focus: #2f5bea;
+  --edge: #1b1b2f;
+  --drop: #1b1b2f;
+  --disabled-bg: #ececf2;
+  --disabled-ink: #5f6074;
+  --disabled-edge: #a9aab5;
+  --tint-pink: #f6c3d3;
+  --tint-lilac: #dcd0f2;
+  --tint-mint: #bde6df;
+  --tint-sky: #cbd8fb;
+
+  /* Solid offset shadows, no blur (cheap on every tier). */
+  --clay-shadow: 4px 4px 0 var(--drop);
+  --clay-shadow-sm: 3px 3px 0 var(--drop);
+  --clay-lift: 4px 4px 0 var(--drop);
+  --clay-pressed: 1px 1px 0 var(--drop);
+  --clay-dark: 4px 4px 0 var(--drop);
+}
+:root.dark[data-design='marker'] {
+  --canvas: #0f1630;
+  --surface: #172042;
+  --surface-2: #1e2a55;
+  --line: #2c3a6b;
+  --grid: #1a2446;
+  --ink: #f2f3fa;
+  --ink-muted: #c5cae4;
+  --ink-soft: #a3abd3;
+  --accent-ink: #aec3ff;
+  --focus: #aec3ff;
+  --edge: #8d97cf;
+  --drop: #050914;
+  --disabled-bg: #2a3360;
+  --disabled-ink: #a3abd3;
+  --disabled-edge: #3d4880;
+  --tint-pink: #4a2440;
+  --tint-lilac: #33285a;
+  --tint-mint: #17443f;
+  --tint-sky: #24346e;
+}
+/* Notebook paper with a ruled grid instead of dots. */
+[data-design='marker'] body {
+  --grid-line: var(--grid);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+}
+:root[data-design='marker'][data-tier='lite'] body {
+  background-image: none;
+}
+/* Clay pieces become inked blocks: a 2.5 px outline and a solid shadow they sink into. */
+[data-design='marker'] .clay {
+  border: 2.5px solid var(--edge);
+}
+[data-design='marker'] .clay-press:active:not(:disabled) {
+  translate: 3px 3px;
+}
+[data-design='marker'] .clay-recessed {
+  box-shadow: none;
+}
+/* The soft hairline outlines used across pages draw as ink. */
+[data-design='marker'] :is(.border-ink\/15, .border-ink\/20, .border-ink\/25) {
+  border-color: var(--edge);
+}
+[data-design='marker'] .border-\[1\.5px\] {
+  border-width: 2.5px;
+}
+[data-design='marker'] .bg-sinag {
+  background-color: #1b1b2f;
+}
+.dark[data-design='marker'] .bg-sinag {
+  background-color: #0a0f24;
 }
 
 html,

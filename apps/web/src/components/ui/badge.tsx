@@ -23,6 +23,8 @@ export function Badge({
     <span
       className={cn(
         'inline-flex items-center gap-1 rounded-[6px] px-2 py-0.5 text-xs font-semibold',
+        // Marker Notebook: an outlined, rounder tag in bold.
+        'mkr:rounded-lg mkr:border-2 mkr:border-edge mkr:font-bold',
         tones[tone],
         className,
       )}

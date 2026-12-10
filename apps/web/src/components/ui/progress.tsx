@@ -23,13 +23,16 @@ export function Progress({
       aria-valuemax={100}
       className={cn(
         'clay-recessed h-3.5 w-full overflow-hidden rounded-full border border-ink/20 bg-surface-2',
+        // Marker Notebook: an outlined strip with a flat fill.
+        'mkr:h-3 mkr:border-2 mkr:bg-surface',
         className,
       )}
     >
       <div
         className={cn(
           'h-full rounded-full shadow-[inset_0_2px_0_rgb(255_255_255/0.45)] transition-[width] duration-500 ease-out',
-          tone === 'sun' ? 'bg-sun-300' : 'bg-brand-500',
+          tone === 'sun' ? 'bg-sun-300' : 'bg-brand-500 mkr:bg-brand-600',
+          'mkr:rounded-none mkr:shadow-none',
         )}
         style={{ width: `${pct}%` }}
       />

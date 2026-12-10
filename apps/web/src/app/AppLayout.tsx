@@ -98,6 +98,8 @@ function ScanButton({ className }: { className?: string }) {
       className={cn(
         // Computer vision is powder blue everywhere: the Scan key is its one raised clay button.
         'clay clay-press grid size-[76px] shrink-0 place-items-center rounded-[26px_26px_26px_10px] bg-clay-blue text-[#303342]',
+        // Marker Notebook: the sun-yellow Scan key with a heavier outline.
+        'mkr:rounded-[22px] mkr:border-[3px] mkr:bg-sun-300 mkr:text-[#1b1b2f]',
         className,
       )}
     >
@@ -152,7 +154,7 @@ function IconTab({ item }: { item: NavItem }) {
         cn(
           'grid size-12 place-items-center rounded-[14px] border-[2.5px] transition-colors',
           isActive
-            ? 'clay-recessed border-transparent bg-tint-sky text-blue-ink dark:text-brand-100'
+            ? 'clay-recessed border-transparent bg-tint-sky text-blue-ink dark:text-brand-100 mkr:text-accent-ink'
             : 'border-transparent text-ink',
         )
       }
@@ -254,7 +256,7 @@ export function AppLayout() {
         <div className="no-print sticky top-0 z-30 hidden px-8 pt-5 desk:block">
           <nav
             aria-label={t('nav.main')}
-            className="mx-auto grid h-[76px] max-w-[1376px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center rounded-[24px] border border-line bg-surface pl-5 pr-3.5 shadow-clay"
+            className="mx-auto grid h-[76px] max-w-[1376px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center rounded-[24px] border border-line bg-surface pl-5 pr-3.5 shadow-clay mkr:border-[3px] mkr:border-edge mkr:shadow-[5px_5px_0_var(--drop)]"
           >
             <div className="flex min-w-0 items-center gap-3">
               <Logo compact />
@@ -334,7 +336,7 @@ export function AppLayout() {
           className="no-print pb-safe fixed inset-x-0 bottom-0 z-30 px-4 pb-3 md:px-6 md:pb-5 desk:hidden"
           aria-label={t('nav.main')}
         >
-          <ul className="mx-auto flex h-[70px] max-w-[1376px] items-center justify-around rounded-[26px] border border-line bg-surface px-1.5 shadow-clay md:h-20 md:rounded-[24px] md:px-4">
+          <ul className="mx-auto flex h-[70px] max-w-[1376px] items-center justify-around rounded-[26px] border border-line bg-surface px-1.5 shadow-clay md:h-20 md:rounded-[24px] md:px-4 mkr:border-[2.5px] mkr:border-edge mkr:md:border-[3px] mkr:md:shadow-[5px_5px_0_var(--drop)]">
             {BAR.map((item) =>
               item === FINDER ? (
                 <li key={item.to} className="flex flex-1 justify-center">
@@ -359,7 +361,7 @@ export function AppLayout() {
                 className={cn(
                   'grid size-12 place-items-center rounded-[14px] border-[2.5px] md:flex md:h-auto md:min-h-12 md:w-full md:flex-col md:items-center md:gap-1 md:rounded-[12px] md:border-0 md:text-[15px] md:font-extrabold',
                   overflowActive
-                    ? 'clay-recessed border-transparent bg-tint-sky text-blue-ink dark:text-brand-100 md:bg-transparent md:text-accent-ink md:shadow-none'
+                    ? 'clay-recessed border-transparent bg-tint-sky text-blue-ink dark:text-brand-100 md:bg-transparent md:text-accent-ink md:shadow-none mkr:border-edge mkr:bg-brand-600 mkr:text-white mkr:md:border-transparent mkr:md:bg-transparent mkr:md:text-accent-ink'
                     : 'border-transparent text-ink',
                 )}
               >
@@ -385,7 +387,7 @@ export function AppLayout() {
                 to={to}
                 className={({ isActive }) =>
                   cn(
-                    'flex min-h-16 items-center gap-3.5 rounded-[18px] border border-line px-3 py-2 text-lg font-bold',
+                    'flex min-h-16 items-center gap-3.5 rounded-[18px] border border-line px-3 py-2 text-lg font-bold mkr:border-[2.5px] mkr:border-edge mkr:font-extrabold',
                     isActive ? 'bg-tint-sky text-accent-ink' : 'bg-surface text-ink',
                   )
                 }

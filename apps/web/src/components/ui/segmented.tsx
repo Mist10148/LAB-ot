@@ -30,8 +30,9 @@ export function Segmented<T extends string | number>({
       aria-label={label}
       className={cn(
         'grid overflow-hidden rounded-[14px] border-[1.5px] border-ink/15',
+        'mkr:border-[2.5px] mkr:border-edge',
         wrap
-          ? 'grid-cols-2 gap-0.5 bg-ink/15 sm:grid-cols-[repeat(var(--seg-cols),minmax(0,1fr))]'
+          ? 'grid-cols-2 gap-0.5 bg-ink/15 mkr:bg-edge sm:grid-cols-[repeat(var(--seg-cols),minmax(0,1fr))]'
           : 'bg-surface',
         className,
       )}

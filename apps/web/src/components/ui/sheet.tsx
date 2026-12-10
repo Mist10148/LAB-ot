@@ -90,6 +90,7 @@ export function Sheet({
         tabIndex={-1}
         className={cn(
           'sheet-panel relative z-10 max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-[28px] border border-b-0 border-line bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] outline-none md:rounded-[28px] md:border-b md:shadow-lift',
+          'mkr:rounded-t-[24px] mkr:border-[3px] mkr:border-b-0 mkr:border-edge mkr:md:rounded-[24px] mkr:md:border-b-[3px]',
           className,
         )}
       >
