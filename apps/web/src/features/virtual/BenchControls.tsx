@@ -6,6 +6,7 @@
  * Keys (P8-177), while focus is in these controls: 1–9 pour into that cup, U stands the
  * first knocked-over cup up. They go through the same intents as every other mode.
  */
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -42,6 +43,15 @@ export function BenchControls({
   const targets = chosen?.into ? vessels.filter((v) => chosen.into!.includes(v.id)) : vessels
   const actionKey = `player.action_${chosen?.action ?? 'pour'}`
   const tipped = vessels.filter((v) => v.tipped)
+  // "Pour into Cup A" five times wraps into ragged rows: where the cup ends the phrase,
+  // the phrase becomes the row's heading and each button just names its cup. The button's
+  // accessible name stays the whole action.
+  const MARK = '\u0000'
+  const phrase = t(actionKey, { target: MARK, source: chosen?.label ?? '' })
+  const heading = phrase.endsWith(MARK) ? phrase.slice(0, -1).trim() : null
+  const fromId = useId()
+  const intoId = useId()
+  const label = 'text-xs font-bold text-ink-soft'
   const onKey = (e: React.KeyboardEvent) => {
     if (!showPour || e.altKey || e.ctrlKey || e.metaKey) return
     const n = /^[1-9]$/.test(e.key) ? Number(e.key) - 1 : -1
@@ -57,49 +67,85 @@ export function BenchControls({
     // `contents`: the wrapper only listens for keys; the parent still lays the parts out.
     <div className="contents" onKeyDown={onKey}>
       {showPour && listed.length > 0 && (
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('player.source')}>
-          {listed.map((s, i) => (
-            <button
-              key={s.id}
-              type="button"
-              role="radio"
-              aria-checked={pour.source === s.id}
-              // One tab stop for the group; arrow keys move and choose (WAI-ARIA radio
-              // group pattern, B-118).
-              tabIndex={pour.source === s.id || (!pour.source && i === 0) ? 0 : -1}
-              onKeyDown={(e) => onRadioKey(e, i, listed, (next) => pour.setSource(next.id))}
-              onClick={() => pour.setSource(s.id)}
-              className={cn(
-                'min-h-11 px-3 text-sm font-semibold',
-                overlay
-                  ? 'rounded-lg border border-line aria-checked:bg-sun-300'
-                  : cn(
-                      'rounded-xl border-2',
-                      pour.source === s.id
-                        ? 'border-brand-700 bg-brand-50 dark:bg-brand-950/60'
-                        : 'border-line bg-surface',
-                    ),
-              )}
-            >
-              <MaterialIcon id={s.id} fallback={s.icon} /> {s.label}
-            </button>
-          ))}
+        <div className="space-y-1.5">
+          {!overlay && (
+            <p id={fromId} className={label}>
+              {t('player.source')}
+            </p>
+          )}
+          <div
+            className="flex flex-wrap gap-2"
+            role="radiogroup"
+            {...(overlay ? { 'aria-label': t('player.source') } : { 'aria-labelledby': fromId })}
+          >
+            {listed.map((s, i) => (
+              <button
+                key={s.id}
+                type="button"
+                role="radio"
+                aria-checked={pour.source === s.id}
+                // One tab stop for the group; arrow keys move and choose (WAI-ARIA radio
+                // group pattern, B-118).
+                tabIndex={pour.source === s.id || (!pour.source && i === 0) ? 0 : -1}
+                onKeyDown={(e) => onRadioKey(e, i, listed, (next) => pour.setSource(next.id))}
+                onClick={() => pour.setSource(s.id)}
+                className={cn(
+                  'min-h-11 px-3 text-sm font-semibold',
+                  overlay
+                    ? 'rounded-lg border border-line aria-checked:bg-sun-300'
+                    : cn(
+                        'rounded-xl border-2',
+                        pour.source === s.id
+                          ? 'border-brand-700 bg-brand-50 dark:bg-brand-950/60'
+                          : 'border-line bg-surface',
+                      ),
+                )}
+              >
+                <MaterialIcon id={s.id} fallback={s.icon} /> {s.label}
+              </button>
+            ))}
+          </div>
         </div>
       )}
       {showPour && pour.canPour && targets.length > 0 && (
-        <div className="flex flex-wrap gap-2" role="group" aria-label={t('player.pourTargets')}>
-          {targets.map((v, i) => (
-            <Button
-              key={v.id}
-              variant="outline"
-              size="sm"
-              className="min-h-11"
-              aria-keyshortcuts={i < 9 ? String(i + 1) : undefined}
-              onClick={() => pour.pour(v.id, undefined, 'button')}
-            >
-              {t(actionKey, { target: cupName(t, v.label), source: chosen?.label ?? '' })}
-            </Button>
-          ))}
+        <div className="space-y-1.5 pt-2">
+          {heading && (
+            <p id={intoId} className={label}>
+              {heading}
+            </p>
+          )}
+          <div
+            className="flex flex-wrap gap-2"
+            role="group"
+            {...(heading
+              ? { 'aria-labelledby': intoId }
+              : { 'aria-label': t('player.pourTargets') })}
+          >
+            {targets.map((v, i) => {
+              const action = t(actionKey, {
+                target: cupName(t, v.label),
+                source: chosen?.label ?? '',
+              })
+              return (
+                <Button
+                  key={v.id}
+                  variant="outline"
+                  size="sm"
+                  className={cn(
+                    'min-h-11 min-w-16',
+                    // The cups share one row (a phone, the stage's side panel) instead of
+                    // leaving one alone, without stretching across a wide page.
+                    heading && targets.length <= 5 && 'min-w-0 max-w-32 flex-1 px-1',
+                  )}
+                  aria-label={heading ? action : undefined}
+                  aria-keyshortcuts={i < 9 ? String(i + 1) : undefined}
+                  onClick={() => pour.pour(v.id, undefined, 'button')}
+                >
+                  {heading ? cupName(t, v.label) : action}
+                </Button>
+              )
+            })}
+          </div>
         </div>
       )}
       {/* A knocked-over vessel can always be stood up, from the keyboard too (Job D). */}
