@@ -133,8 +133,9 @@ export function BenchControls({
                   size="sm"
                   className={cn(
                     'min-h-11 min-w-16',
-                    // A phone: the cups share one row instead of leaving one alone.
-                    heading && targets.length <= 5 && 'max-sm:min-w-0 max-sm:flex-1 max-sm:px-1',
+                    // The cups share one row (a phone, the stage's side panel) instead of
+                    // leaving one alone, without stretching across a wide page.
+                    heading && targets.length <= 5 && 'min-w-0 max-w-32 flex-1 px-1',
                   )}
                   aria-label={heading ? action : undefined}
                   aria-keyshortcuts={i < 9 ? String(i + 1) : undefined}
