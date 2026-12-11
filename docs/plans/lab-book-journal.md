@@ -79,6 +79,7 @@ Needs the AI Lab Guide working ([B-222](../BUGFIX-LOG.md)).
 - **Search** is a sheet over the book with its own results (section, page, found or not). The page behind does not turn while it or the assistant sheet is open (L1).
 - **The assistant** is a sheet on phones and tablets and a panel beside the book on a laptop.
 - **Colours are tokens** (`--journal-*`, `--sec-*` in `index.css`), with dark values (L6). No page turn plays on first load.
+- **Page turn.** The new page swings down onto the stack from the spine (Previous: from its outer edge) in 420 ms, with real depth (`perspective()` in the transform) and a slight shade that lifts as it lands. The book clips the swinging edge. Reduced motion and Lite phones get a 200 ms fade.
 
 ## Where it stands (9 December 2026)
 

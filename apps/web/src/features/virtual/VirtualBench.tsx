@@ -139,6 +139,13 @@ function freeArea(el: HTMLElement): FreeArea {
     } else {
       top = px(stage, '--stage-top')
       bottom = px(stage, '--stage-bar') + 56 // the bar, and the sheet's handle above it
+      // On a wide screen the open controls float down the right side: keep the tray (and
+      // its last cup) clear of them, as the bottom keeps clear of the bar.
+      const sheet = stage.querySelector<HTMLElement>('[data-testid="stage-sheet"]')
+      const box = el.getBoundingClientRect()
+      const r = sheet?.getBoundingClientRect()
+      if (r && r.left > box.left + W / 2 && r.height > H * 0.4)
+        right = Math.max(0, box.right - r.left + 16)
     }
   }
   const w = Math.max(120, W - left - right)
@@ -586,6 +593,9 @@ export function VirtualBench({
     const measure = () => setFree((old) => sameArea(old, freeArea(el)))
     const ro = new ResizeObserver(measure)
     ro.observe(el)
+    // Opening or closing the stage's controls changes the room the tray has.
+    const sheet = el.closest('.camera-stage')?.querySelector('[data-testid="stage-sheet"]')
+    if (sheet) ro.observe(sheet)
     // The stage sets its control heights a frame after it opens.
     const frame = requestAnimationFrame(() => requestAnimationFrame(measure))
     return () => {

@@ -425,26 +425,29 @@ export function PlayerPage() {
         </div>
         <div className={cn('space-y-4', kitScan && 'lg:grid lg:grid-cols-2 lg:gap-6 lg:space-y-0')}>
           {kitScan && (
-            <CameraView
-              videoRef={camera.videoRef}
-              status={camera.status}
-              onStart={() => void startCameraAndDetector()}
-              otherModesHref={`/lessons/${lesson.id}`}
-              detections={detector.detections}
-              confirmedLabels={confirmedLabels}
-              frameSize={detector.frameSize}
-              hint={detector.hint}
-            />
-          )}
-          {kitScan && scanAsk}
-          {kitScan && (
-            <ContentsChips
-              lesson={lesson}
-              containers={containersSeen(lesson, confirmedLabels, materialById)}
-              covered={kit.items.filter((i) => i.covered).map((i) => i.id)}
-              locale={locale}
-              onPick={actions.confirmContents}
-            />
+            // The camera, its questions and the "what's in it" chips stay one column at the
+            // picture's own height (a grid cell stretched the box past the video, B-237),
+            // kept in view beside a long checklist on a laptop.
+            <div className="space-y-3 lg:sticky lg:top-6 lg:self-start">
+              <CameraView
+                videoRef={camera.videoRef}
+                status={camera.status}
+                onStart={() => void startCameraAndDetector()}
+                otherModesHref={`/lessons/${lesson.id}`}
+                detections={detector.detections}
+                confirmedLabels={confirmedLabels}
+                frameSize={detector.frameSize}
+                hint={detector.hint}
+              />
+              {scanAsk}
+              <ContentsChips
+                lesson={lesson}
+                containers={containersSeen(lesson, confirmedLabels, materialById)}
+                covered={kit.items.filter((i) => i.covered).map((i) => i.id)}
+                locale={locale}
+                onPick={actions.confirmContents}
+              />
+            </div>
           )}
           <KitCheck
             lesson={lesson}
