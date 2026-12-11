@@ -136,8 +136,10 @@ test('carries the calamansi bottle over cup A, tips it by hand and pours (P8-198
   await expect(page.getByTestId('tilt-gauge')).toBeVisible()
   await page.waitForTimeout(600)
   await expect(page.getByText(/Cup A: purple/)).toBeVisible()
-  // Hold still, then pull down: it tips past the pour angle and the stream flows.
-  await page.mouse.move(overA.x, overA.y + 95, { steps: 3 })
+  // Hold still, then pull down: it tips past the pour angle and the stream flows. A slow
+  // runner can still read the first step as a carry (it sees the rest late), so pull far
+  // enough that the other two alone pass 70° (2 × 53 px × 0.9°/px).
+  await page.mouse.move(overA.x, overA.y + 160, { steps: 3 })
   await expect(page.getByRole('meter', { name: 'Tilt' })).toHaveAttribute(
     'aria-valuenow',
     /^(7\d|8\d|9\d|1\d\d)$/,
@@ -317,8 +319,10 @@ test('a stream tipped over the bare tray leaves a puddle and pours nothing (P8-1
   await page.mouse.move(bottle.x, bottle.y)
   await page.mouse.down()
   await page.mouse.move(bare.x, bare.y, { steps: 3 })
-  await page.waitForTimeout(450)
-  await page.mouse.move(bare.x, bare.y + 95, { steps: 3 })
+  // No mouth here, so it tips only after a 300 ms rest, timed when the app handles the
+  // move: leave a slow runner room, and pull far enough to tip even if one step carries.
+  await page.waitForTimeout(1000)
+  await page.mouse.move(bare.x, bare.y + 160, { steps: 3 })
   await page.waitForTimeout(1200)
   await page.mouse.up()
   await expect.poll(puddles).toBe(1)
