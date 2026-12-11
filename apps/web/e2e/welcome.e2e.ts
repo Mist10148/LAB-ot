@@ -74,7 +74,8 @@ test('a student signs in on the welcome page and goes on to where they were goin
   await form.getByLabel('Email').fill('learner@example.com')
   await form.getByLabel(/^Password/).fill('a-good-password')
   await form.getByRole('button', { name: 'Sign in and get my progress back' }).click()
-  await expect(page).toHaveURL(/\/badges$/)
+  // The path itself: the welcome URL's ?next=/badges would match /\/badges$/ at once.
+  await expect(page).toHaveURL((url) => url.pathname === '/badges')
   expect(await settingsOf(page)).toMatchObject({ welcome: 'done' })
 })
 
