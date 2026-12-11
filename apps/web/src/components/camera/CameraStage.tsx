@@ -332,7 +332,7 @@ function Sheetish({
         // A laptop: a floating card at the bottom right, over the picture, above the bar.
         'phone-land:right-auto phone-land:bottom-3 phone-land:left-[4.75rem] phone-land:mx-0 desk:right-[max(0.75rem,env(safe-area-inset-right))] desk:left-auto desk:mx-0',
         open
-          ? 'max-h-[45%] w-[calc(100%-1.5rem)] max-w-[560px] overflow-y-auto rounded-3xl border-[3px] px-3 pb-3 shadow-drop phone-land:max-h-[calc(100%-1.5rem)] phone-land:w-[19rem] desk:max-h-[calc(100%-var(--stage-bar,0px)-9rem)] desk:w-[23.5rem]'
+          ? 'flex max-h-[45%] w-[calc(100%-1.5rem)] max-w-[560px] flex-col overflow-hidden rounded-3xl border-[3px] shadow-drop phone-land:max-h-[calc(100%-1.5rem)] phone-land:w-[19rem] desk:max-h-[calc(100%-var(--stage-bar,0px)-9rem)] desk:w-[23.5rem]'
           : 'w-fit rounded-full border-2 px-4',
       )}
     >
@@ -342,7 +342,7 @@ function Sheetish({
         onClick={() => setOpen((v) => !v)}
         className={cn(
           'sticky top-0 z-10 flex min-h-12 w-full items-center justify-center gap-1.5 bg-surface text-sm font-bold text-ink',
-          open && 'flex-col gap-1',
+          open && 'shrink-0 flex-col gap-1 px-3',
         )}
       >
         {open ? (
@@ -355,7 +355,11 @@ function Sheetish({
           <span className="text-amber-800 dark:text-amber-200">{t('camStage.checkIssue')}</span>
         )}
       </button>
-      <div className="space-y-2" hidden={!open}>
+      {/* Only the inside scrolls: a thin scrollbar inside the border, not through its curve. */}
+      <div
+        className="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 pb-3 [scrollbar-color:var(--line)_transparent] [scrollbar-gutter:stable] [scrollbar-width:thin]"
+        hidden={!open}
+      >
         <div
           ref={(el) => {
             useTaskSlot.setState({ el })
