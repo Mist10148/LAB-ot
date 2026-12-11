@@ -13,11 +13,11 @@ import { useLabelAnchors } from './anchors'
 import { cardLine, type LabelCard } from './labelContent'
 import { placeLabels } from './placeLabels'
 
-const CARD_W = 220
+const CARD_W = 180
 
 /** A rough card height for the placement pass: a title line and up to two more. */
-function cardHeight(c: LabelCard): number {
-  return 34 + (c.about ? 20 : 0) + (c.todo ? 22 : 0)
+function cardHeight(c: LabelCard, full: boolean): number {
+  return 30 + (full && c.about ? 20 : 0) + (c.todo ? 20 : 0)
 }
 
 export function LabelLayer({
@@ -48,10 +48,15 @@ export function LabelLayer({
       placeLabels(
         shown
           .filter((c) => points[c.id])
-          .map((c) => ({ id: c.id, ...points[c.id], w: CARD_W, h: cardHeight(c) })),
+          .map((c) => ({
+            id: c.id,
+            ...points[c.id],
+            w: CARD_W,
+            h: cardHeight(c, c.id === selected),
+          })),
         size,
       ),
-    [shown, points, size],
+    [shown, points, size, selected],
   )
   if (show === 'off' || !size.width) return null
   const from = guide ? points[guide.from] : undefined
@@ -126,16 +131,20 @@ export function LabelLayer({
               data-label-id={p.id}
               aria-label={cardLine(c)}
               className={cn(
-                'absolute rounded-xl bg-black/80 px-3 py-1.5 text-white shadow-lg',
+                'absolute rounded-lg bg-black/75 px-2.5 py-1 text-white shadow-md',
                 c.active && 'ring-2 ring-sun-300',
               )}
               style={{ left: p.left, top: p.top, width: p.w }}
             >
-              <p className="text-sm font-bold leading-tight">
+              <p className="text-[13px] font-bold leading-tight">
                 {c.name}
                 {c.kind && <span className="font-medium text-white/80"> · {c.kind}</span>}
               </p>
-              {c.about && <p className="text-xs leading-snug text-white/90">{c.about}</p>}
+              {/* The fact about it only on the part tapped: the step's own card says
+                  what to do and stays small over the bench. */}
+              {c.about && p.id === selected && (
+                <p className="text-xs leading-snug text-white/90">{c.about}</p>
+              )}
               {c.todo && (
                 <p className="text-xs font-semibold leading-snug text-sun-200">› {c.todo}</p>
               )}

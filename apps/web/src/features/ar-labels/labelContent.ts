@@ -65,9 +65,17 @@ const VERB: Record<string, string> = {
 /** The card for a source (a bottle, a jar, a spoon of something) on this step. */
 export function sourceCard(
   src: BenchSource,
-  ctx: { lesson: Lesson; vessels: readonly BenchVessel[]; locale: Locale; t: T },
+  ctx: {
+    lesson: Lesson
+    vessels: readonly BenchVessel[]
+    locale: Locale
+    t: T
+    /** Sources that already went into every cup this step asks for. */
+    done?: ReadonlySet<string>
+  },
 ): LabelCard {
   const { lesson, vessels, locale, t } = ctx
+  const finished = !!ctx.done?.has(src.id)
   // "Cup A" for a bare letter, as on the pour buttons.
   const targets = (src.into ?? []).map((id) =>
     cupName(t, vessels.find((v) => v.id === id)?.label ?? id),
@@ -83,18 +91,21 @@ export function sourceCard(
     name: src.label,
     kind: kindOf(src.item, locale),
     about: aboutMaterial(lesson, src.id, locale) ?? aboutItem(src.item, locale),
-    todo,
-    active: true,
+    // Done: the card stops asking for it, and the bench stops pointing at it.
+    todo: finished ? null : todo,
+    active: !finished,
   }
 }
 
 /** The card for a vessel: what it holds, and which of this step's sources go into it. */
 export function vesselCard(
   v: BenchVessel,
-  ctx: { sources: readonly BenchSource[]; locale: Locale; t: T },
+  ctx: { sources: readonly BenchSource[]; locale: Locale; t: T; done?: ReadonlySet<string> },
 ): LabelCard {
   const { sources, locale, t } = ctx
-  const incoming = sources.filter((s) => s.into?.includes(v.id) && s.from !== v.id)
+  const incoming = sources.filter(
+    (s) => s.into?.includes(v.id) && s.from !== v.id && !ctx.done?.has(s.id),
+  )
   const holds = v.stateName
     ? t('labels.holds', { what: v.stateName.toLocaleLowerCase(locale) })
     : t('labels.empty')
@@ -117,6 +128,7 @@ export function benchCards(ctx: {
   vessels: readonly BenchVessel[]
   locale: Locale
   t: T
+  done?: ReadonlySet<string>
 }): LabelCard[] {
   return [
     ...ctx.sources.filter((s) => !s.from).map((s) => sourceCard(s, ctx)),

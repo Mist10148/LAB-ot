@@ -631,7 +631,7 @@ export function PlayerPage() {
     if (!el) return
     el.classList.remove('bench-shake')
     // A transform on an ancestor changes the containing block of the fixed camera stage.
-    if (benchCameraOverlay || cameraFull) return
+    if (benchCameraOverlay || cameraFull || document.body.dataset.cameraStage) return
     void el.offsetWidth // restart the animation if it was still running
     el.classList.add('bench-shake')
   }
@@ -676,6 +676,17 @@ export function PlayerPage() {
       pourMl: src.pourMl,
     }
   })
+  // This step's sources that went into every cup they are meant for: their floating
+  // instruction is finished, so it goes away (the pours re-render the bench).
+  const poured = stepPours.current.step === step?.id ? stepPours.current.hits : null
+  const sourcesDone = new Set(
+    allSources
+      .filter((src) => {
+        const got = poured?.get(src.id)
+        return !!got && (src.into ?? [...got]).every((v) => got.has(v))
+      })
+      .map((src) => src.id),
+  )
   const sources: BenchSource[] = allSources.filter((src) =>
     src.steps ? src.steps.includes(step.id) : stepMaterials.includes(src.id),
   )
@@ -720,7 +731,10 @@ export function PlayerPage() {
     stirReady: readyToStir(step.checks, progress.bench ?? benchNow()),
     // Label cards for this step's parts (P8-291), with the full-screen camera flag on.
     labels: flags.fullscreenCamera
-      ? { cards: benchCards({ lesson, sources, vessels, locale, t }), readAloud: voice.readAloud }
+      ? {
+          cards: benchCards({ lesson, sources, vessels, locale, t, done: sourcesDone }),
+          readAloud: voice.readAloud,
+        }
       : undefined,
     overlay:
       isVirtual && benchSetup && !circuitGoal ? (

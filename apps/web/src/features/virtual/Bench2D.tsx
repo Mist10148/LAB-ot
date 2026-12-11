@@ -12,7 +12,14 @@
  * The view is a front view of the tray with a little depth: the front row (sources)
  * sits slightly lower than the back row (vessels).
  */
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { CATALOG, itemHeight, type ItemId } from '@/features/bench/catalog'
 import { mouthLow, pivotOf, spillRadius } from '@/features/bench/restPose'
@@ -29,6 +36,8 @@ import { usePrefersReducedMotion } from '@/lib/motion'
 import { useSettings, type ArInteraction } from '@/lib/settings'
 import { resolveSurface } from '@/features/bench/surface'
 import { cn } from '@/lib/utils'
+import { flags } from '@/lib/flags'
+import { StageSheet } from '@/components/camera/CameraStage'
 import { BenchControls } from './BenchControls'
 import { TiltGauge } from './TiltGauge'
 import { carrySourceOf } from './carry'
@@ -111,7 +120,13 @@ export function Bench2D({
   detail = 'low',
   probe = null,
   onProbe,
+  staged = false,
+  stageTools,
 }: BenchProps & {
+  /** Full screen (the stage without the camera): the drawing fills it, the controls float. */
+  staged?: boolean
+  /** The bench's toolbar, shown in the stage's sheet while staged. */
+  stageTools?: ReactNode
   /** Model detail (P8-57): Low-poly is today's drawing. */
   detail?: Detail
   /** Time this detail level for the device check (P8-58), then report it. */
@@ -420,247 +435,261 @@ export function Bench2D({
   const trayL = toView2D(f, -layout.tray.width / 2, 0, -layout.tray.depth / 2)
   const trayR = toView2D(f, layout.tray.width / 2, 0, layout.tray.depth / 2)
 
-  return (
-    <div className="space-y-2">
-      <div className="bench-backdrop relative overflow-hidden rounded-2xl text-[#3d3530] dark:text-[#e8e2da]">
-        <svg
-          ref={svgRef}
-          viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-          role="img"
-          aria-label={t('player.bench2dLabel')}
-          className="block h-64 w-full select-none phone-land:h-48"
-          data-testid="bench-2d"
-        >
-          <defs>
-            <linearGradient id="bench-tray" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#fdf9f4" />
-              <stop offset="1" stopColor="#efe6dc" />
-            </linearGradient>
-          </defs>
-          {surface === 'table' ? (
-            // No tray (P8-172): a plain table top from edge to edge.
-            <g data-testid="bench-table-2d">
+  const picture = (
+    <div
+      className={cn(
+        'bench-backdrop relative overflow-hidden text-[#3d3530] dark:text-[#e8e2da]',
+        // Full screen: the drawing sits between the stage's top controls and its bar.
+        staged
+          ? cn(
+              'absolute inset-0 pt-[calc(var(--stage-top,0px)+0.5rem)] pb-[calc(var(--stage-bar,0px)+4rem)]',
+              // A laptop's open controls float down the right side: keep the cups clear.
+              'desk:group-has-[[data-testid=stage-sheet]>[aria-expanded=true]]/full:pr-[25rem]',
+            )
+          : 'rounded-2xl',
+      )}
+    >
+      <svg
+        ref={svgRef}
+        viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+        role="img"
+        aria-label={t('player.bench2dLabel')}
+        className={cn('block w-full select-none', staged ? 'h-full' : 'h-64 phone-land:h-48')}
+        data-testid="bench-2d"
+      >
+        <defs>
+          <linearGradient id="bench-tray" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#fdf9f4" />
+            <stop offset="1" stopColor="#efe6dc" />
+          </linearGradient>
+        </defs>
+        {surface === 'table' ? (
+          // No tray (P8-172): a plain table top from edge to edge.
+          <g data-testid="bench-table-2d">
+            <rect
+              x={0}
+              y={trayL.y}
+              width={VIEW_W}
+              height={VIEW_H - trayL.y}
+              className="fill-[#e8d9c6] dark:fill-[#6b5a4c]"
+            />
+            <path
+              d={`M 0 ${trayL.y} L ${VIEW_W} ${trayL.y}`}
+              stroke="currentColor"
+              strokeOpacity="0.25"
+              strokeWidth="1.2"
+            />
+          </g>
+        ) : (
+          // The tray: a soft shadow, the top face and its rounded front edge.
+          <g data-testid="bench-tray-2d">
+            {/* A soft edge from three stacked rectangles: no blur filter (frame rate). */}
+            {[4.5, 2.5, 0.5].map((grow) => (
               <rect
-                x={0}
-                y={trayL.y}
-                width={VIEW_W}
-                height={VIEW_H - trayL.y}
-                className="fill-[#e8d9c6] dark:fill-[#6b5a4c]"
+                key={grow}
+                x={trayL.x + 4 - grow}
+                y={trayL.y + 4 - grow}
+                width={trayR.x - trayL.x + grow * 2}
+                height={trayR.y - trayL.y + 6 + grow * 2}
+                rx={10 + grow}
+                fill="#3b2a1f"
+                opacity="0.055"
               />
-              <path
-                d={`M 0 ${trayL.y} L ${VIEW_W} ${trayL.y}`}
-                stroke="currentColor"
-                strokeOpacity="0.25"
-                strokeWidth="1.2"
-              />
-            </g>
-          ) : (
-            // The tray: a soft shadow, the top face and its rounded front edge.
-            <g data-testid="bench-tray-2d">
-              {/* A soft edge from three stacked rectangles: no blur filter (frame rate). */}
-              {[4.5, 2.5, 0.5].map((grow) => (
-                <rect
-                  key={grow}
-                  x={trayL.x + 4 - grow}
-                  y={trayL.y + 4 - grow}
-                  width={trayR.x - trayL.x + grow * 2}
-                  height={trayR.y - trayL.y + 6 + grow * 2}
-                  rx={10 + grow}
-                  fill="#3b2a1f"
-                  opacity="0.055"
+            ))}
+            <rect
+              x={trayL.x}
+              y={trayL.y}
+              width={trayR.x - trayL.x}
+              height={trayR.y - trayL.y}
+              rx="10"
+              fill="url(#bench-tray)"
+              stroke="currentColor"
+              strokeOpacity="0.25"
+              strokeWidth="1.2"
+            />
+            <path
+              d={`M ${trayL.x + 10} ${trayR.y + 0.5} L ${trayR.x - 10} ${trayR.y + 0.5}`}
+              stroke="#d9cbbb"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+          </g>
+        )}
+
+        {/* Puddles a missed stream left on the tray (P8-199). */}
+        {puddles.map((p) => {
+          const c = toView2D(f, p.x, 0, row)
+          const r = spillRadius(p.ml) * f.s
+          return (
+            <g
+              key={p.key}
+              data-testid="puddle"
+              opacity={0.55}
+              className="cursor-pointer"
+              role="button"
+              tabIndex={0}
+              aria-label={t('player.clickToWipe')}
+              onClick={() => useSpills.getState().wipe()}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  useSpills.getState().wipe()
+                }
+              }}
+              onPointerMove={(e) => useSpills.getState().setHover({ x: e.clientX, y: e.clientY })}
+              onPointerLeave={() => useSpills.getState().setHover(null)}
+            >
+              {blotchShape(p.key, r).map((b, i) => (
+                <ellipse
+                  key={i}
+                  cx={c.x + b.dx}
+                  cy={c.y + b.dz * 0.22}
+                  rx={b.r}
+                  ry={Math.max(1.5, b.r * 0.22)}
+                  fill={`rgb(${p.rgb.join(' ')})`}
                 />
               ))}
+            </g>
+          )
+        })}
+
+        {/* Back row: vessels (pour targets). */}
+        {vessels.map((v) => {
+          if (!place.get(v.id)) return null
+          const body = host.realistic ? host.pose(v.id) : null
+          const spot = vesselSpot(v, place, vessels, layout.tray)
+          const carrySrc = carrySourceOf(v.id, sources)
+          const rest = v.tipped ? { dx: 0, dz: 0 } : host.offset(v.id)
+          const p = body ?? { x: spot.x + rest.dx, y: 0, z: spot.z + rest.dz }
+          return (
+            <Vessel2D
+              key={v.id}
+              vessel={v}
+              at={toView2D(f, p.x, body?.y ?? 0, p.z)}
+              turn={body ? svgTurn(body.q) : undefined}
+              trayY={(body?.y ?? 0) * f.s}
+              trayX={[trayL.x - toView2D(f, p.x, 0, p.z).x, trayR.x - toView2D(f, p.x, 0, p.z).x]}
+              scale={f.s}
+              target={drag.target === v.id}
+              last={bench.lastCup === v.id}
+              event={event && event.vessel === v.id ? event : null}
+              still={still}
+              tappable={pointerOn && (bench.canPour || !!v.tipped)}
+              onTap={() => (carrySrc ? bench.setSource(carrySrc.id) : onVesselTap(v.id))}
+              hold={
+                carrySrc && pointerOn && bench.canPour && !v.tipped
+                  ? {
+                      down: (e) => onSourceDown(e, carrySrc.id),
+                      move: onSourceMove,
+                      up: onSourceUp,
+                      cancel: onSourceCancel,
+                    }
+                  : undefined
+              }
+              held={!!carrySrc && drag.source === carrySrc.id && drag.active}
+              pose={poseAt(bench.motion(v.id), now, still)}
+              detail={detail}
+            />
+          )
+        })}
+
+        {/* A short stream after a tap or button pour. */}
+        {event && !drag.active && (
+          <ButtonStream
+            key={event.seq}
+            vessels={vessels}
+            sources={sources}
+            event={event}
+            place={place}
+            f={f}
+            still={still}
+          />
+        )}
+
+        {/* Front row: sources. The held one is tipped about its middle. */}
+        {sources.map((s) => {
+          // A cup that is poured from (Cup A through the cloth) is drawn here only while
+          // it is held: the real cup waits, unseen, in its place (P8-261).
+          const cup = s.from ? vessels.find((v) => v.id === s.from) : undefined
+          const p = place.get(cup ? cup.id : s.id)
+          if (!p) return null
+          const held = drag.source === s.id ? pose : null
+          if (cup && !held) return null
+          const item = cup ? cup.item : (s.item ?? 'bottle')
+          const spec = CATALOG[item]
+          // The held item goes where the hand carries it: it never pushes a cup (P8-197).
+          const pivot = itemHeight(spec) / 2
+          const at = held ? toView2D(f, held.x, held.y, row) : toView2D(f, p.x, 0, p.z)
+          const rot = held ? held.tilt * Math.sign(held.dir.x || 1) : 0
+          const chosen = bench.source === s.id
+          return (
+            <g
+              key={s.id}
+              data-testid={`bottle-${s.id}`}
+              data-chosen={chosen ? 'true' : undefined}
+              onPointerDown={(e) => onSourceDown(e, s.id)}
+              onPointerMove={onSourceMove}
+              onPointerUp={onSourceUp}
+              onPointerCancel={onSourceCancel}
+              style={{
+                transform: `translate(${at.x}px, ${at.y - pivot * f.s}px) rotate(${rot}deg) translate(0px, ${pivot * f.s}px)`,
+                transformBox: 'view-box',
+                transformOrigin: '0 0',
+                transition: held || still ? undefined : 'transform 260ms cubic-bezier(.2,.8,.2,1)',
+                touchAction: 'none',
+              }}
+              className={cn(
+                pointerOn && bench.canPour && (direct ? 'cursor-grab' : 'cursor-pointer'),
+                held && 'cursor-grabbing',
+              )}
+            >
               <rect
-                x={trayL.x}
-                y={trayL.y}
-                width={trayR.x - trayL.x}
-                height={trayR.y - trayL.y}
-                rx="10"
-                fill="url(#bench-tray)"
-                stroke="currentColor"
-                strokeOpacity="0.25"
-                strokeWidth="1.2"
+                x={-spec.footprint * f.s - 6}
+                y={-itemHeight(spec) * f.s - 6}
+                width={spec.footprint * 2 * f.s + 12}
+                height={itemHeight(spec) * f.s + 12}
+                fill="transparent"
               />
-              <path
-                d={`M ${trayL.x + 10} ${trayR.y + 0.5} L ${trayR.x - 10} ${trayR.y + 0.5}`}
-                stroke="#d9cbbb"
-                strokeWidth="3"
-                strokeLinecap="round"
+              <Item2D
+                item={item}
+                scale={f.s}
+                liquid={
+                  cup
+                    ? cup.liquid
+                    : s.liquid && spec.receives && spec.capacityMl > 0
+                      ? s.liquid
+                      : null
+                }
+                volumeMl={cup ? cup.volumeMl : sourceVolume(item, poured.get(s.id))}
+                // Tipped by hand, its liquid stays level (P8-198).
+                lean={held ? rot : undefined}
+                detail={detail}
+                highlight={chosen && !held ? 'chosen' : null}
+                still={still}
               />
             </g>
-          )}
+          )
+        })}
 
-          {/* Puddles a missed stream left on the tray (P8-199). */}
-          {puddles.map((p) => {
-            const c = toView2D(f, p.x, 0, row)
-            const r = spillRadius(p.ml) * f.s
-            return (
-              <g
-                key={p.key}
-                data-testid="puddle"
-                opacity={0.55}
-                className="cursor-pointer"
-                role="button"
-                tabIndex={0}
-                aria-label={t('player.clickToWipe')}
-                onClick={() => useSpills.getState().wipe()}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault()
-                    useSpills.getState().wipe()
-                  }
-                }}
-                onPointerMove={(e) => useSpills.getState().setHover({ x: e.clientX, y: e.clientY })}
-                onPointerLeave={() => useSpills.getState().setHover(null)}
-              >
-                {blotchShape(p.key, r).map((b, i) => (
-                  <ellipse
-                    key={i}
-                    cx={c.x + b.dx}
-                    cy={c.y + b.dz * 0.22}
-                    rx={b.r}
-                    ry={Math.max(1.5, b.r * 0.22)}
-                    fill={`rgb(${p.rgb.join(' ')})`}
-                  />
-                ))}
-              </g>
-            )
-          })}
-
-          {/* Back row: vessels (pour targets). */}
-          {vessels.map((v) => {
-            if (!place.get(v.id)) return null
-            const body = host.realistic ? host.pose(v.id) : null
-            const spot = vesselSpot(v, place, vessels, layout.tray)
-            const carrySrc = carrySourceOf(v.id, sources)
-            const rest = v.tipped ? { dx: 0, dz: 0 } : host.offset(v.id)
-            const p = body ?? { x: spot.x + rest.dx, y: 0, z: spot.z + rest.dz }
-            return (
-              <Vessel2D
-                key={v.id}
-                vessel={v}
-                at={toView2D(f, p.x, body?.y ?? 0, p.z)}
-                turn={body ? svgTurn(body.q) : undefined}
-                trayY={(body?.y ?? 0) * f.s}
-                trayX={[trayL.x - toView2D(f, p.x, 0, p.z).x, trayR.x - toView2D(f, p.x, 0, p.z).x]}
-                scale={f.s}
-                target={drag.target === v.id}
-                last={bench.lastCup === v.id}
-                event={event && event.vessel === v.id ? event : null}
-                still={still}
-                tappable={pointerOn && (bench.canPour || !!v.tipped)}
-                onTap={() => (carrySrc ? bench.setSource(carrySrc.id) : onVesselTap(v.id))}
-                hold={
-                  carrySrc && pointerOn && bench.canPour && !v.tipped
-                    ? {
-                        down: (e) => onSourceDown(e, carrySrc.id),
-                        move: onSourceMove,
-                        up: onSourceUp,
-                        cancel: onSourceCancel,
-                      }
-                    : undefined
-                }
-                held={!!carrySrc && drag.source === carrySrc.id && drag.active}
-                pose={poseAt(bench.motion(v.id), now, still)}
-                detail={detail}
-              />
-            )
-          })}
-
-          {/* A short stream after a tap or button pour. */}
-          {event && !drag.active && (
-            <ButtonStream
-              key={event.seq}
-              vessels={vessels}
-              sources={sources}
-              event={event}
-              place={place}
-              f={f}
-              still={still}
-            />
-          )}
-
-          {/* Front row: sources. The held one is tipped about its middle. */}
-          {sources.map((s) => {
-            // A cup that is poured from (Cup A through the cloth) is drawn here only while
-            // it is held: the real cup waits, unseen, in its place (P8-261).
-            const cup = s.from ? vessels.find((v) => v.id === s.from) : undefined
-            const p = place.get(cup ? cup.id : s.id)
-            if (!p) return null
-            const held = drag.source === s.id ? pose : null
-            if (cup && !held) return null
-            const item = cup ? cup.item : (s.item ?? 'bottle')
-            const spec = CATALOG[item]
-            // The held item goes where the hand carries it: it never pushes a cup (P8-197).
-            const pivot = itemHeight(spec) / 2
-            const at = held ? toView2D(f, held.x, held.y, row) : toView2D(f, p.x, 0, p.z)
-            const rot = held ? held.tilt * Math.sign(held.dir.x || 1) : 0
-            const chosen = bench.source === s.id
-            return (
-              <g
-                key={s.id}
-                data-testid={`bottle-${s.id}`}
-                data-chosen={chosen ? 'true' : undefined}
-                onPointerDown={(e) => onSourceDown(e, s.id)}
-                onPointerMove={onSourceMove}
-                onPointerUp={onSourceUp}
-                onPointerCancel={onSourceCancel}
-                style={{
-                  transform: `translate(${at.x}px, ${at.y - pivot * f.s}px) rotate(${rot}deg) translate(0px, ${pivot * f.s}px)`,
-                  transformBox: 'view-box',
-                  transformOrigin: '0 0',
-                  transition:
-                    held || still ? undefined : 'transform 260ms cubic-bezier(.2,.8,.2,1)',
-                  touchAction: 'none',
-                }}
-                className={cn(
-                  pointerOn && bench.canPour && (direct ? 'cursor-grab' : 'cursor-pointer'),
-                  held && 'cursor-grabbing',
-                )}
-              >
-                <rect
-                  x={-spec.footprint * f.s - 6}
-                  y={-itemHeight(spec) * f.s - 6}
-                  width={spec.footprint * 2 * f.s + 12}
-                  height={itemHeight(spec) * f.s + 12}
-                  fill="transparent"
-                />
-                <Item2D
-                  item={item}
-                  scale={f.s}
-                  liquid={
-                    cup
-                      ? cup.liquid
-                      : s.liquid && spec.receives && spec.capacityMl > 0
-                        ? s.liquid
-                        : null
-                  }
-                  volumeMl={cup ? cup.volumeMl : sourceVolume(item, poured.get(s.id))}
-                  // Tipped by hand, its liquid stays level (P8-198).
-                  lean={held ? rot : undefined}
-                  detail={detail}
-                  highlight={chosen && !held ? 'chosen' : null}
-                  still={still}
-                />
-              </g>
-            )
-          })}
-
-          {/* The hand-poured stream, from the low side of the lip (P8-198). */}
-          {(streaming || tail) && drag.source && (
-            <HandStream2D
-              source={sources.find((s) => s.id === drag.source)}
-              drag={drag}
-              vessels={vessels}
-              targets={targets}
-              f={f}
-              row={row}
-              fade={tail ? 1 - (performance.now() - streamStop.current) / STREAM_TAIL_MS : 1}
-            />
-          )}
-        </svg>
-        {drag.active && <TiltGauge tilt={Math.round(drag.tilt)} onPutDown={putDown} />}
-      </div>
+        {/* The hand-poured stream, from the low side of the lip (P8-198). */}
+        {(streaming || tail) && drag.source && (
+          <HandStream2D
+            source={sources.find((s) => s.id === drag.source)}
+            drag={drag}
+            vessels={vessels}
+            targets={targets}
+            f={f}
+            row={row}
+            fade={tail ? 1 - (performance.now() - streamStop.current) / STREAM_TAIL_MS : 1}
+          />
+        )}
+      </svg>
+      {drag.active && <TiltGauge tilt={Math.round(drag.tilt)} onPutDown={putDown} />}
+    </div>
+  )
+  const controls = (
+    <>
+      {staged && stageTools}
       {note && (
         <p data-testid="bench-hint" className="text-sm font-semibold text-warn">
           {note}
@@ -674,6 +703,19 @@ export function Bench2D({
           showPour={intentAllowed(interaction, 'pour')}
         />
       )}
+    </>
+  )
+  return flags.fullscreenCamera ? (
+    <div className={staged ? 'group/full relative h-full' : 'space-y-2'}>
+      {picture}
+      <StageSheet active={staged} defaultOpen={false}>
+        {controls}
+      </StageSheet>
+    </div>
+  ) : (
+    <div className="space-y-2">
+      {picture}
+      {controls}
     </div>
   )
 }
@@ -805,8 +847,12 @@ function Vessel2D({
   const name = vessel.label
   const state =
     withAmount(vessel.stateName, vessel.volumeMl)?.replace(/^./, (c) => c.toLowerCase()) ?? null
-  const pillW = Math.max(22, Math.max(name.length * 5.4, (state?.length ?? 0) * 4.4) + 12)
-  const pillH = state ? 22 : 15
+  // "purple, 45 mL" on one line is wider than the gap between cups: the amount gets its
+  // own line, so each label stays over its own cup.
+  const [colour, amount] = state ? state.split(/,\s*(?=[\d.]+\s*mL$)/i) : []
+  const lines = [colour, amount].filter((x): x is string => !!x)
+  const pillW = Math.max(22, Math.max(name.length * 5.4, ...lines.map((l) => l.length * 4.4)) + 10)
+  const pillH = 15 + lines.length * 7.6
   // The 2D bench is a front view: a lean shows to the left or right, about the base edge
   // on that side (a lean towards or away from the viewer shows to the right).
   const lean =
@@ -975,18 +1021,19 @@ function Vessel2D({
         >
           {name}
         </text>
-        {state && (
+        {lines.map((line, i) => (
           <text
-            y={11.4}
+            key={i}
+            y={11.4 + i * 7.6}
             textAnchor="middle"
             fontSize={6.8}
             fontWeight={600}
             fill="var(--ink, #1f1510)"
             style={{ fontFamily: 'inherit' }}
           >
-            {state}
+            {line}
           </text>
-        )}
+        ))}
       </g>
     </g>
   )

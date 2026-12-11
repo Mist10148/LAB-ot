@@ -71,8 +71,9 @@ const STAGE_ICONS: Record<string, LucideIcon> = {
 }
 
 /** A glass pill: readable on a bright table and on a dark one. */
-const PILL =
+export const STAGE_PILL =
   'inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-full border-2 border-white bg-[#141424]/70 px-3 text-sm font-bold text-white backdrop-blur-sm outline-offset-2 focus-visible:outline-2 focus-visible:outline-white'
+const PILL = STAGE_PILL
 
 const NEXT_LABELS: Record<ShowLabels, ShowLabels> = { on: 'tap', tap: 'off', off: 'on' }
 
@@ -80,9 +81,15 @@ export function StageChrome({
   onExit,
   exitRef,
   plain = false,
+  exitLabel,
+  tools,
 }: {
   onExit: () => void
   exitRef: RefObject<HTMLButtonElement | null>
+  /** The exit button's words ("Exit camera", or "Exit full screen" without the camera). */
+  exitLabel?: string
+  /** More buttons after Sound: the bench's 2D/3D and camera switches. */
+  tools?: ReactNode
   /** Exit only: the page has no bench sounds or labels (the Finder's scan). */
   plain?: boolean
 }) {
@@ -100,7 +107,9 @@ export function StageChrome({
       <div className="pointer-events-auto flex items-center gap-2 phone-land:flex-col phone-land:items-start">
         <button ref={exitRef} type="button" onClick={onExit} className={PILL}>
           <X className="size-5" aria-hidden />
-          <span className="max-sm:sr-only phone-land:sr-only">{t('camStage.exit')}</span>
+          <span className="max-sm:sr-only phone-land:sr-only">
+            {exitLabel ?? t('camStage.exit')}
+          </span>
         </button>
         {!plain && (
           <>
@@ -117,6 +126,7 @@ export function StageChrome({
                 <Volume2 className="size-5" aria-hidden />
               )}
             </button>
+            {tools}
             <span className="flex-1 phone-land:hidden" />
             <button
               type="button"

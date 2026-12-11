@@ -16,7 +16,7 @@ import { Bench2D } from './Bench2D'
 import { CarryLayer } from './carry'
 import { StirButton } from './StirButton'
 import { SunButton } from './SunButton'
-import { BenchToolbar } from './BenchTools'
+import { BenchToolbar, StageViewSwitch } from './BenchTools'
 import { useBenchPour, type BenchProps } from './bench-shared'
 import { useBenchQuality } from './useBenchQuality'
 import type { SharedBench } from '@/features/shared-ar/types'
@@ -91,6 +91,10 @@ export function Bench(props: BenchHostProps) {
     onProbe: quality.report,
   }
   const { cameraOverlay, onCameraOverlayChange } = props
+  // Full screen without the camera: the same stage as the camera view, over the bench's
+  // own backdrop, for the 2D and the 3D bench.
+  const [full, setFull] = useState(false)
+  const canFull = flags.fullscreenCamera && !props.shared
   // No camera here (none, or a plain-http link that browsers refuse it on): never offer
   // the camera view, which would only open a black screen with an error.
   const deviceCamera = useCapabilities((s) => s.camera || !s.checked)
@@ -114,7 +118,39 @@ export function Bench(props: BenchHostProps) {
   const handOn = interaction === 'hand' && !handBlocked && HandLayer
   // The camera overlay fills the screen (P8-284) in builds with the flag on. The stage is
   // always in the tree there, so turning it on or off never re-mounts the 3D bench.
-  const staged = flags.fullscreenCamera && view === '3d' && cameraOverlay && !props.shared
+  const staged = canFull && ((view === '3d' && cameraOverlay) || full)
+  const exitStage = () => {
+    setFull(false)
+    onCameraOverlayChange(false)
+  }
+  const cameraSwitch =
+    view === '3d' && cameraOffered
+      ? { on: cameraOverlay, onChange: onCameraOverlayChange }
+      : undefined
+  // In the stage the view and the camera change without leaving full screen: the camera
+  // needs the 3D bench, so turning it on from 2D switches to 3D too.
+  const stageSwitch = staged ? (
+    <StageViewSwitch
+      view={view}
+      canSwitchView={webgl && !failed}
+      onView={(v) => {
+        setFull(true)
+        update({ benchView: v })
+      }}
+      camera={
+        cameraOffered && webgl && !failed
+          ? {
+              on: view === '3d' && cameraOverlay,
+              onChange: (on) => {
+                setFull(true)
+                if (on && view !== '3d') update({ benchView: '3d' })
+                onCameraOverlayChange(on)
+              },
+            }
+          : undefined
+      }
+    />
+  ) : undefined
 
   const body = (
     <div
@@ -143,11 +179,8 @@ export function Bench(props: BenchHostProps) {
           view={view}
           onView={(v) => update({ benchView: v })}
           canSwitchView={webgl && !failed}
-          camera={
-            view === '3d' && cameraOffered
-              ? { on: cameraOverlay, onChange: onCameraOverlayChange }
-              : undefined
-          }
+          camera={cameraSwitch}
+          onFullScreen={canFull ? () => setFull(true) : undefined}
         />
       )}
       {/* Over the camera, the bench itself says whether the hand works there (P8-299). */}
@@ -175,7 +208,20 @@ export function Bench(props: BenchHostProps) {
             <p role="status">{t('sharedAr.no3d')}</p>
           ) : (
             <>
-              <Bench2D {...props} {...tuned} event={event} pour={pour} interaction={interaction} />
+              <Bench2D
+                {...props}
+                {...tuned}
+                event={event}
+                pour={pour}
+                interaction={interaction}
+                staged={staged}
+                stageTools={
+                  staged ? (
+                    // The view and camera switches are in the stage's top row.
+                    <BenchToolbar view={view} onView={() => {}} canSwitchView={false} />
+                  ) : undefined
+                }
+              />
               {/* The 3D bench's label cards, as text under the 2D bench (P8-294). */}
               {flags.fullscreenCamera && props.labels && showLabels !== 'off' && (
                 <BenchLabelText cards={props.labels.cards} />
@@ -201,13 +247,8 @@ export function Bench(props: BenchHostProps) {
                 staged={staged}
                 stageTools={
                   staged ? (
-                    <BenchToolbar
-                      view={view}
-                      onView={(v) => update({ benchView: v })}
-                      // 2D is a drawing, not something on the camera picture: choosing it
-                      // leaves the stage for the 2D bench.
-                      canSwitchView={webgl && !failed}
-                    />
+                    // The view and camera switches are in the stage's top row.
+                    <BenchToolbar view={view} onView={() => {}} canSwitchView={false} />
                   ) : undefined
                 }
               />
@@ -233,7 +274,12 @@ export function Bench(props: BenchHostProps) {
     </div>
   )
   return flags.fullscreenCamera ? (
-    <CameraStage active={staged} onExit={() => onCameraOverlayChange(false)}>
+    <CameraStage
+      active={staged}
+      onExit={exitStage}
+      camera={view === '3d' && cameraOverlay}
+      tools={stageSwitch}
+    >
       {body}
     </CameraStage>
   ) : (
