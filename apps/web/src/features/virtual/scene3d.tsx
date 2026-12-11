@@ -919,12 +919,15 @@ export function BenchScene({
     drag.cancel()
     setHeld(null)
     dragChange.current(false)
+    tiltChange.current?.(null)
   }, [stepId, drag, host])
   useEffect(
     () => () => {
       if (drag.active) {
         drag.cancel()
         dragChange.current(false)
+        // Or the tilt gauge stays up, stuck "Pouring" over a scene that holds nothing.
+        tiltChange.current?.(null)
       }
     },
     [drag],
