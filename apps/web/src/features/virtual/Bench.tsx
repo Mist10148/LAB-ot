@@ -54,6 +54,9 @@ export interface BenchHostProps extends BenchProps {
   shared?: SharedBench
   cameraOverlay: boolean
   onCameraOverlayChange: (active: boolean) => void
+  /** Full screen without the camera, kept by the page so it stays on from step to step. */
+  fullScreen?: boolean
+  onFullScreenChange?: (on: boolean) => void
   /** False while the lesson's own camera is running (B-102). */
   cameraAvailable?: boolean
 }
@@ -93,7 +96,10 @@ export function Bench(props: BenchHostProps) {
   const { cameraOverlay, onCameraOverlayChange } = props
   // Full screen without the camera: the same stage as the camera view, over the bench's
   // own backdrop, for the 2D and the 3D bench.
-  const [full, setFull] = useState(false)
+  // The lesson keeps it (a new step re-mounts the bench); without one the bench does.
+  const [ownFull, setOwnFull] = useState(false)
+  const full = props.fullScreen ?? ownFull
+  const setFull = props.onFullScreenChange ?? setOwnFull
   const canFull = flags.fullscreenCamera && !props.shared
   // No camera here (none, or a plain-http link that browsers refuse it on): never offer
   // the camera view, which would only open a black screen with an error.
