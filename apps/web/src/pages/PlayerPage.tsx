@@ -631,7 +631,7 @@ export function PlayerPage() {
     if (!el) return
     el.classList.remove('bench-shake')
     // A transform on an ancestor changes the containing block of the fixed camera stage.
-    if (benchCameraOverlay || cameraFull) return
+    if (benchCameraOverlay || cameraFull || document.body.dataset.cameraStage) return
     void el.offsetWidth // restart the animation if it was still running
     el.classList.add('bench-shake')
   }

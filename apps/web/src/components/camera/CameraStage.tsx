@@ -35,6 +35,10 @@ export function CameraStage(props: {
   children: ReactNode
   /** No bench under the picture (the Finder's scan): Exit only, without Sound and Labels. */
   plain?: boolean
+  /** False: the bench full screen without the camera ("Exit full screen"). */
+  camera?: boolean
+  /** Switches in the top row (the bench's 2D/3D and camera). */
+  tools?: ReactNode
 }) {
   if (!flags.fullscreenCamera) return <>{props.children}</>
   return <Stage {...props} />
@@ -45,11 +49,15 @@ function Stage({
   onExit,
   children,
   plain = false,
+  camera = true,
+  tools,
 }: {
   active: boolean
   onExit: () => void
   children: ReactNode
   plain?: boolean
+  camera?: boolean
+  tools?: ReactNode
 }) {
   const { t } = useTranslation()
   const box = useRef<HTMLDivElement>(null)
@@ -125,7 +133,7 @@ function Stage({
     <div
       ref={box}
       role={active ? 'region' : undefined}
-      aria-label={active ? t('camStage.label') : undefined}
+      aria-label={active ? t(camera ? 'camStage.label' : 'camStage.labelFull') : undefined}
       data-testid={active ? 'camera-stage' : undefined}
       className={cn(
         // m-0: a space-y parent would otherwise give the fixed stage a bottom margin.
@@ -139,7 +147,15 @@ function Stage({
           : undefined
       }
     >
-      {active && <StageChrome onExit={() => exit.current()} exitRef={exitRef} plain={plain} />}
+      {active && (
+        <StageChrome
+          onExit={() => exit.current()}
+          exitRef={exitRef}
+          plain={plain}
+          exitLabel={t(camera ? 'camStage.exit' : 'camStage.exitFull')}
+          tools={tools}
+        />
+      )}
       {/* Always the same wrapper, so opening or closing the stage never re-mounts the bench
           (its 3D canvas, camera and state carry on). */}
       <div className={cn(active ? 'absolute inset-0 flex flex-col' : 'space-y-3')}>{children}</div>

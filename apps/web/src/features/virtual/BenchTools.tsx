@@ -6,7 +6,7 @@
  */
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Camera, CameraOff, SlidersHorizontal } from 'lucide-react'
+import { Camera, CameraOff, Maximize2, SlidersHorizontal } from 'lucide-react'
 import { InteractionPicker } from '@/components/InteractionPicker'
 import { TrayPicker } from '@/components/TrayPicker'
 import { Button } from '@/components/ui/button'
@@ -14,12 +14,15 @@ import { Segmented } from '@/components/ui/segmented'
 import { Sheet } from '@/components/ui/sheet'
 import { useSettings, type BenchView, type ShowLabels } from '@/lib/settings'
 import { flags } from '@/lib/flags'
+import { cn } from '@/lib/utils'
+import { STAGE_PILL } from '@/components/camera/StageChrome'
 
 export function BenchToolbar({
   view,
   onView,
   canSwitchView,
   camera,
+  onFullScreen,
   extraTools,
 }: {
   view: Exclude<BenchView, 'auto'>
@@ -28,6 +31,8 @@ export function BenchToolbar({
   canSwitchView: boolean
   /** The camera overlay switch, when the 3D bench can show one. */
   camera?: { on: boolean; onChange: (on: boolean) => void }
+  /** Opens the bench full screen, without the camera (the stage over the bench's own backdrop). */
+  onFullScreen?: () => void
   /** More rows for the sheet (the tray picker, P8-173). */
   extraTools?: ReactNode
 }) {
@@ -53,6 +58,19 @@ export function BenchToolbar({
         </div>
       )}
       <div className="ml-auto flex items-center gap-2">
+        {onFullScreen && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="min-w-12"
+            aria-label={t('player.fullScreen')}
+            title={t('player.fullScreen')}
+            onClick={onFullScreen}
+          >
+            <Maximize2 className="size-5" aria-hidden />
+            <span className="sr-only">{t('player.fullScreenShort')}</span>
+          </Button>
+        )}
         {camera && (
           <Button
             variant={camera.on ? 'secondary' : 'outline'}
@@ -115,5 +133,62 @@ function ShowLabelsPicker() {
       />
       <p className="text-sm text-ink-muted">{t('labels.showHint')}</p>
     </section>
+  )
+}
+
+/**
+ * The bench's switches in the full-screen stage's top row: 2D or 3D, and the camera, so a
+ * group changes the view without leaving full screen.
+ */
+export function StageViewSwitch({
+  view,
+  onView,
+  canSwitchView,
+  camera,
+}: {
+  view: Exclude<BenchView, 'auto'>
+  onView: (v: Exclude<BenchView, 'auto'>) => void
+  canSwitchView: boolean
+  camera?: { on: boolean; onChange: (on: boolean) => void }
+}) {
+  const { t } = useTranslation()
+  return (
+    <>
+      {canSwitchView && (
+        <div
+          role="group"
+          aria-label={t('player.benchView')}
+          className="flex gap-1 phone-land:flex-col"
+        >
+          {(['2d', '3d'] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={view === v}
+              onClick={() => onView(v)}
+              className={cn(STAGE_PILL, view === v && 'bg-white text-[#141424]')}
+            >
+              {v.toUpperCase()}
+            </button>
+          ))}
+        </div>
+      )}
+      {camera && (
+        <button
+          type="button"
+          aria-pressed={camera.on}
+          aria-label={t(camera.on ? 'player.cameraOverlayStop' : 'player.cameraOverlayStart')}
+          onClick={() => camera.onChange(!camera.on)}
+          className={cn(STAGE_PILL, camera.on && 'bg-white text-[#141424]')}
+        >
+          {camera.on ? (
+            <CameraOff className="size-5" aria-hidden />
+          ) : (
+            <Camera className="size-5" aria-hidden />
+          )}
+          <span className="max-sm:sr-only phone-land:sr-only">{t('player.cameraShort')}</span>
+        </button>
+      )}
+    </>
   )
 }
