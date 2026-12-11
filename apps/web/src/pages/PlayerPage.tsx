@@ -162,6 +162,8 @@ export function PlayerPage() {
   const [aiOpen, setAiOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [benchCameraOverlay, setBenchCameraOverlay] = useState(false)
+  // Full screen without the camera stays on through Next and Back until Exit.
+  const [benchFull, setBenchFull] = useState(false)
   // The lesson camera in the full-screen stage (P8-286), in builds with the flag on.
   const [cameraStaged, setCameraStaged] = useState(false)
   // Kept through a restart ('starting'), so the stage never collapses and comes back.
@@ -726,6 +728,8 @@ export function PlayerPage() {
     onStandUp,
     cameraOverlay: benchCameraOverlay && !usesCamera,
     onCameraOverlayChange: setBenchCameraOverlay,
+    fullScreen: benchFull,
+    onFullScreenChange: setBenchFull,
     cameraAvailable: deviceCamera && !usesCamera,
     mat: benchMat,
     stirReady: readyToStir(step.checks, progress.bench ?? benchNow()),
