@@ -805,8 +805,12 @@ function Vessel2D({
   const name = vessel.label
   const state =
     withAmount(vessel.stateName, vessel.volumeMl)?.replace(/^./, (c) => c.toLowerCase()) ?? null
-  const pillW = Math.max(22, Math.max(name.length * 5.4, (state?.length ?? 0) * 4.4) + 12)
-  const pillH = state ? 22 : 15
+  // "purple, 45 mL" on one line is wider than the gap between cups: the amount gets its
+  // own line, so each label stays over its own cup.
+  const [colour, amount] = state ? state.split(/,\s*(?=[\d.]+\s*mL$)/i) : []
+  const lines = [colour, amount].filter((x): x is string => !!x)
+  const pillW = Math.max(22, Math.max(name.length * 5.4, ...lines.map((l) => l.length * 4.4)) + 10)
+  const pillH = 15 + lines.length * 7.6
   // The 2D bench is a front view: a lean shows to the left or right, about the base edge
   // on that side (a lean towards or away from the viewer shows to the right).
   const lean =
