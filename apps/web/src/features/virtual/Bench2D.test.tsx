@@ -275,7 +275,9 @@ describe('Bench2D (P8-14, P8-37)', () => {
     setup()
     expect(Number(screen.getByTestId('cup-A').getAttribute('data-level'))).toBeGreaterThan(15)
     // The pill names the liquid and says how much is in the cup (P8-233).
-    expect(screen.getByText(/^pink-red, \d+ mL$/)).toBeInTheDocument()
+    // The colour and the amount are two lines, so labels fit over their own cups.
+    expect(screen.getByText('pink-red')).toBeInTheDocument()
+    expect(screen.getAllByText(/^\d+ mL$/).length).toBeGreaterThan(0)
     expect(screen.getByLabelText(/^A · pink-red, \d+ ml$/)).toBeInTheDocument()
     expect(screen.getByTestId('marks-A')).toBeInTheDocument()
     expect(screen.getByText('B')).toBeInTheDocument()
