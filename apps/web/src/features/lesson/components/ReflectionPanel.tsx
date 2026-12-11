@@ -48,10 +48,12 @@ export function ReflectionPanel({
         return (
           <fieldset
             key={r.id}
-            className="space-y-2 rounded-2xl bg-surface p-3 ring-1 ring-line"
+            className="space-y-2 rounded-2xl bg-surface p-3 ring-1 ring-line [&>:not(legend)]:clear-both"
             disabled={submitted}
           >
-            <legend className="px-1 font-bold">{tr(r.prompt, locale)}</legend>
+            <legend className="float-left mb-2 w-full px-1 font-bold">
+              {tr(r.prompt, locale)}
+            </legend>
             {r.type === 'short' ? (
               <textarea
                 className="min-h-20 w-full rounded-xl border border-line p-2"

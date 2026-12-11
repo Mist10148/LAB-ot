@@ -122,9 +122,9 @@ export function SetupEditor({
         {setup.apparatus.map((a) => (
           <li key={a.id}>
             <fieldset
-              className={`space-y-2 rounded-2xl border-2 p-3 ${a.unsure ? 'border-dashed border-warn' : 'border-line'}`}
+              className={`space-y-2 rounded-2xl border-2 p-3 [&>:not(legend)]:clear-both ${a.unsure ? 'border-dashed border-warn' : 'border-line'}`}
             >
-              <legend className="px-1 font-semibold">
+              <legend className="float-left mb-2 w-full px-1 font-semibold">
                 {a.label}
                 {a.unsure && (
                   <span className="ml-2 rounded-full bg-warn/20 px-2 py-0.5 text-sm">
