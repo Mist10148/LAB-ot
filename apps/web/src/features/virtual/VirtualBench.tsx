@@ -566,8 +566,9 @@ export function VirtualBench({
   const pickedId = picked.step === stepId ? picked.id : null
   const showLabels = flags.fullscreenCamera && !!labels && !sharedLab
   const chosen = bench.source ? sources.find((s) => s.id === bench.source) : undefined
+  const cardOf = (id: string | null | undefined) => labels?.cards.find((c) => c.id === id)
   const guide =
-    showLabels && chosen && !chosen.from && bench.canPour
+    showLabels && chosen && !chosen.from && bench.canPour && cardOf(chosen.id)?.active !== false
       ? { from: chosen.id, to: chosen.into?.length === 1 ? chosen.into[0] : null }
       : null
   const [overlay, setOverlay] = useState<OverlayTransform>(OVERLAY_HOME)
@@ -999,7 +1000,13 @@ export function VirtualBench({
         />
       </Canvas>
       {showLabels && !inXR && (
-        <LabelLayer cards={labels!.cards} selected={pickedId ?? bench.lastCup} guide={guide} />
+        <LabelLayer
+          cards={labels!.cards}
+          // A part picked from the Parts buttons stays labelled; the cup poured into last
+          // only while something is still to go into it.
+          selected={pickedId ?? (cardOf(bench.lastCup)?.active ? bench.lastCup : null)}
+          guide={guide}
+        />
       )}
       {tilt !== null && !inXR && (
         <TiltGauge

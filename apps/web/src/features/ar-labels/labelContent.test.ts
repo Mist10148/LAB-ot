@@ -98,6 +98,16 @@ describe('labelContent (P8-289)', () => {
     expect(cards.map((c) => c.id)).toEqual(['acid1', 'B'])
   })
 
+  it('a source poured where the step asks stops asking, and its cup stops waiting', () => {
+    const lesson = { materials: [] } as unknown as Lesson
+    const done = new Set(['acid1'])
+    const cards = benchCards({ lesson, sources: [vinegar], vessels: [cupB], locale: 'en', t, done })
+    expect(cards.map((c) => [c.id, c.active, c.todo])).toEqual([
+      ['acid1', false, null],
+      ['B', false, null],
+    ])
+  })
+
   it('cardLine joins the parts for screen readers and the 2D bench', () => {
     expect(
       cardLine({ id: 'B', name: 'Cup B', kind: 'cup', about: 'Empty', todo: null, active: false }),
