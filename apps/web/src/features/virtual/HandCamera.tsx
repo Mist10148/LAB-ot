@@ -1,10 +1,8 @@
 /**
  * Hand mode in the camera overlay (P8-295 to P8-299): reach into the picture. The hand is
  * read from the overlay's own back-camera video (no second stream), mapped to the screen
- * through the same cover crop the video uses, and works the 3D bench through the same
- * pointer path as touch (`PointerBridge`): the scene's raycaster, already posed on the
- * printed mat, picks what is under the pinch, so carrying, tipping, scoring and logging
- * are exactly as with a finger.
+ * through the same cover crop the video uses. The scene's raycaster picks the object under
+ * the pinch and the 3D drag controller carries and tips it, using the same pour rules as touch.
  *
  * - A cursor with the pinch ring is drawn over everything.
  * - The occlusion mask (P8-298): a 2D canvas over the WebGL picture copies the camera's
@@ -31,7 +29,12 @@ import {
   palmDepthMm,
   widen,
 } from '@/features/bench/input/handScene'
-import { PointerBridge } from '@/features/bench/input/pointerBridge'
+import {
+  HAND_PICK_EVENT,
+  HAND_SCENE_EVENT,
+  type HandPickDetail,
+} from '@/features/bench/input/pointerBridge'
+import type { BenchIntent } from '@/features/bench/input/intents'
 import { useHandTracker } from '@/features/bench/input/useHandTracker'
 
 const RING_R = 16
@@ -74,10 +77,16 @@ export default function HandCamera({
     () =>
       new HandMachine({
         aspectRatio: () => frame().width / frame().height,
+        grabWhilePinched: true,
         pick: (p) => {
           const c = toClient(p)
           const el = document.elementFromPoint(c.x, c.y)
-          return el && stageRef.current()?.contains(el) ? 'bench' : null
+          if (!el || !stageRef.current()?.contains(el)) return null
+          const canvas = stageRef.current()?.querySelector('canvas')
+          if (!canvas || el !== canvas) return null
+          const detail: HandPickDetail = { x: c.x, y: c.y, source: null }
+          canvas.dispatchEvent(new CustomEvent(HAND_PICK_EVENT, { detail }))
+          return detail.source
         },
         // The bridge works in client pixels: x and y ride in the bench point's x and z.
         toBench: (p) => {
@@ -87,10 +96,12 @@ export default function HandCamera({
       }),
     [toClient, frame],
   )
-  // The mask canvas must not catch the bridge's presses: it is pointer-events: none, and
-  // elementFromPoint skips such elements, so the press lands on the WebGL canvas below.
-  const bridge = useMemo(() => new PointerBridge((x, y) => document.elementFromPoint(x, y)), [])
-  useEffect(() => () => bridge.apply(machine.reset()), [bridge, machine])
+  const sendIntents = useCallback((intents: readonly BenchIntent[]) => {
+    const canvas = stageRef.current()?.querySelector('canvas')
+    if (canvas && intents.length)
+      canvas.dispatchEvent(new CustomEvent(HAND_SCENE_EVENT, { detail: intents }))
+  }, [])
+  useEffect(() => () => sendIntents(machine.reset()), [sendIntents, machine])
 
   const drawMask = useCallback(
     (lm: Landmarks | null) => {
@@ -131,7 +142,7 @@ export default function HandCamera({
   const onFrame = useCallback(
     (lm: Landmarks | null, tMs: number) => {
       const { view, intents } = machine.step(lm, tMs)
-      bridge.apply(intents)
+      sendIntents(intents)
       const c = view.cursor && toClient(view.cursor)
       const dot = cursorRef.current
       if (dot) {
@@ -145,7 +156,7 @@ export default function HandCamera({
       else if (view.phase === 'grabbed') setDropped(undefined)
       setPhase(view.cursor ? view.phase : 'none')
     },
-    [machine, bridge, toClient, drawMask, frame],
+    [machine, sendIntents, toClient, drawMask, frame],
   )
   const { status, failure, delegate, fps } = useHandTracker({
     videoRef: noVideo,

@@ -23,8 +23,11 @@ import {
   Plane,
   Quaternion,
   Ray,
+  Raycaster,
+  Vector2,
   Vector3,
   type Group,
+  type Object3D,
   type Mesh,
   type MeshBasicMaterial,
 } from 'three'
@@ -50,9 +53,14 @@ import {
 } from '@/features/bench/interaction'
 import {
   BENCH_TILT_EVENT,
+  HAND_PICK_EVENT,
+  HAND_SCENE_EVENT,
   scenePointerCapture,
   type BenchTiltDetail,
+  type HandPickDetail,
 } from '@/features/bench/input/pointerBridge'
+import { driveHandScene } from '@/features/bench/input/handSceneControl'
+import type { BenchIntent } from '@/features/bench/input/intents'
 import type { BenchLayout } from '@/features/bench/layout'
 import { liquidTable, type LiquidState } from '@/features/bench/liquids'
 import { levelForVolume, mouthRadius, rimY } from '@/features/bench/profile'
@@ -1008,7 +1016,11 @@ export function BenchScene({
       tiltGesture.start(clientX, clientY, Date.now())
     }
     // Carry; or, after holding still, pull down to tip it (P8-198).
-    const tilt = tiltGesture.point(clientX, clientY, Date.now(), api.tiltNow(), drag.mouthOver)
+    // Hand input sends wrist rotation separately. Treat every hand pointer move as a
+    // carry, including downward moves, instead of interpreting it as a pull-to-tilt.
+    const tilt = p.trusted
+      ? tiltGesture.point(clientX, clientY, Date.now(), api.tiltNow(), drag.mouthOver)
+      : null
     if (tilt === null) api.move(e.ray)
     else api.tilt(tilt)
   }
@@ -1039,6 +1051,80 @@ export function BenchScene({
   // A system cancellation can arrive after the pointer has left every mesh. Listen on
   // the canvas as well as the picked object so it always clears a captured gesture.
   const canvas = useThree((s) => s.gl.domElement)
+  const scene = useThree((s) => s.scene)
+  const camera = useThree((s) => s.camera)
+  useEffect(() => {
+    const raycaster = new Raycaster()
+    const point = new Vector2()
+    const pick = (event: Event) => {
+      if (!interactive || !dragEnabled) return
+      const detail = (event as CustomEvent<HandPickDetail>).detail
+      const rect = canvas.getBoundingClientRect()
+      if (!rect.width || !rect.height) return
+      scene.updateMatrixWorld()
+      camera.updateMatrixWorld()
+      const roots: Object3D[] = []
+      scene.traverse((object) => {
+        const item = object.userData.bench as { kind?: string; id?: string } | undefined
+        if (!object.visible || !item?.id) return
+        if (item.kind === 'bottle' && sources.some((s) => s.id === item.id && !s.from))
+          roots.push(object)
+        if (
+          item.kind === 'cup' &&
+          carrySourceOf(item.id, sources) &&
+          !vessels.find((v) => v.id === item.id)?.tipped
+        )
+          roots.push(object)
+      })
+      // In an overhead view the visible rim can be narrow and the tracked pinch point
+      // jitters around the fingertips. Try the exact point first, then nearby pixels.
+      const offsets = [
+        [0, 0],
+        [-18, 0],
+        [18, 0],
+        [0, -18],
+        [0, 18],
+        [-13, -13],
+        [13, -13],
+        [-13, 13],
+        [13, 13],
+      ]
+      for (const [dx, dy] of offsets) {
+        point.set(
+          ((detail.x + dx - rect.left) / rect.width) * 2 - 1,
+          1 - ((detail.y + dy - rect.top) / rect.height) * 2,
+        )
+        raycaster.setFromCamera(point, camera)
+        let object: Object3D | null = raycaster.intersectObjects(roots, true)[0]?.object ?? null
+        while (object && !roots.includes(object)) object = object.parent
+        const item = object?.userData.bench as { kind: string; id: string } | undefined
+        if (item) {
+          detail.source =
+            (item.kind === 'cup' ? carrySourceOf(item.id, sources)?.id : item.id) ?? null
+          break
+        }
+      }
+    }
+    const hand = (event: Event) => {
+      const api = (apiRef as { current: BottleDragApi | null }).current
+      if (!api) return
+      driveHandScene((event as CustomEvent<readonly BenchIntent[]>).detail, api, (x, y) => {
+        const rect = canvas.getBoundingClientRect()
+        if (!rect.width || !rect.height) return null
+        point.set(((x - rect.left) / rect.width) * 2 - 1, 1 - ((y - rect.top) / rect.height) * 2)
+        scene.updateMatrixWorld()
+        camera.updateMatrixWorld()
+        raycaster.setFromCamera(point, camera)
+        return raycaster.ray
+      })
+    }
+    canvas.addEventListener(HAND_PICK_EVENT, pick)
+    canvas.addEventListener(HAND_SCENE_EVENT, hand)
+    return () => {
+      canvas.removeEventListener(HAND_PICK_EVENT, pick)
+      canvas.removeEventListener(HAND_SCENE_EVENT, hand)
+    }
+  }, [canvas, scene, camera, interactive, dragEnabled, sources, vessels, apiRef])
   useEffect(() => {
     const cancel = (e: PointerEvent) => {
       const p = press.current
@@ -1151,7 +1237,6 @@ export function BenchScene({
   })
 
   // Tests drive the 3D bench by item position (navigator.webdriver is set by Playwright).
-  const camera = useThree((s) => s.camera)
   const gl = useThree((s) => s.gl)
   const frames = useRef(0)
   useFrame(() => {
@@ -1165,6 +1250,8 @@ export function BenchScene({
       frames: () => frames.current,
       /** Puddles missed streams left on the tray (P8-199). */
       puddles: () => puddleCount.current,
+      /** Current drag position, for interaction tests. */
+      held: () => (drag.active ? { ...drag.at, source: drag.source } : null),
       /** Screen point above an item: a vessel's mouth, a source's middle; `lift` in mm. */
       screen(id: string, lift = 0) {
         const p = place.get(id)
@@ -1199,7 +1286,7 @@ export function BenchScene({
     return () => {
       delete w.__bench3d
     }
-  }, [place, camera, gl, trayRef])
+  }, [place, camera, gl, trayRef, drag])
 
   // Where each item is on the canvas, for the label cards over it (P8-291). Builds with the
   // full-screen camera flag only; on-demand rendering means this runs only when it draws.

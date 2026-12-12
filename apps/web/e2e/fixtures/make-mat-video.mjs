@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 
 const here = dirname(fileURLToPath(import.meta.url))
+const overhead = process.argv.includes('--overhead')
 const web = resolve(here, '../..')
 const server = await createServer({
   root: web,
@@ -30,12 +31,19 @@ try {
     height: H,
     plane: MAT.page,
     // Seen from in front and above: the far (top) edge is shorter.
-    corners: [
-      { x: 120, y: 110 },
-      { x: 520, y: 110 },
-      { x: 600, y: 420 },
-      { x: 40, y: 420 },
-    ],
+    corners: overhead
+      ? [
+          { x: 105, y: 88 },
+          { x: 535, y: 88 },
+          { x: 535, y: 392 },
+          { x: 105, y: 392 },
+        ]
+      : [
+          { x: 120, y: 110 },
+          { x: 520, y: 110 },
+          { x: 600, y: 420 },
+          { x: 40, y: 420 },
+        ],
     shade: (p) => {
       for (const c of MAT_CORNERS) {
         const s = markerShade(MAT.markerIds[c], matMarkerOrigin(c), MAT.marker.size, p)
@@ -62,8 +70,9 @@ try {
     }
   const frame = Buffer.concat([Buffer.from('FRAME\n'), Y, U, V])
   const header = Buffer.from(`YUV4MPEG2 W${W} H${H} F10:1 Ip A1:1 C420jpeg\n`)
-  writeFileSync(join(here, 'mat.y4m'), Buffer.concat([header, frame, frame]))
-  console.log('✔ e2e/fixtures/mat.y4m')
+  const output = overhead ? 'mat-overhead.y4m' : 'mat.y4m'
+  writeFileSync(join(here, output), Buffer.concat([header, frame, frame]))
+  console.log(`✔ e2e/fixtures/${output}`)
 } finally {
   await server.close()
 }

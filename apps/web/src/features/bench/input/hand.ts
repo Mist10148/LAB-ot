@@ -98,7 +98,7 @@ export function isFist(lm: Landmarks, needsOpenThumb = false, aspect = 1): boole
   if (curled < 3) return false
   // A tight pinch curls the index and the others too; in a fist the thumb wraps the
   // fingers instead of touching the index tip.
-  return !needsOpenThumb || pinchRatio(lm, aspect) > PINCH_ON
+  return !needsOpenThumb || pinchRatio(lm, aspect) > HAND_TUNING.pinchOff
 }
 
 /** The knuckle line's angle in degrees, (-180, 180]. */
@@ -174,6 +174,8 @@ export interface HandSetup {
   aspectRatio?: () => number
   /** The source under an image point, if any. */
   pick: (p: Pt) => string | null
+  /** Permit an already closed pinch to grab when it moves onto a source. */
+  grabWhilePinched?: boolean
   /** An image point on the bench, in bench millimetres. */
   toBench: (p: Pt) => { x: number; z: number }
 }
@@ -272,7 +274,7 @@ export class HandMachine {
     }
     if (!this.carried) {
       const over = fist ? null : this.setup.pick(cursor)
-      if (startPinch && over) {
+      if ((startPinch || (pinched && this.setup.grabWhilePinched)) && over) {
         intents.push({ type: 'carry', sourceId: over, at: this.setup.toBench(cursor) })
         this.carried = over
         this.neutral = roll

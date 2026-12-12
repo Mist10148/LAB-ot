@@ -105,6 +105,19 @@ const overJar: Pt = { x: 0.45, y: 0.7 }
 const overCups: Pt = { x: 0.8, y: 0.7 }
 
 describe('HandMachine (P8-178)', () => {
+  it('can grab a source by moving an already closed pinch onto it when enabled', () => {
+    let hit = false
+    const m = new HandMachine({
+      pick: () => (hit ? 'jar' : null),
+      toBench: (p) => ({ x: p.x, z: p.y }),
+      grabWhilePinched: true,
+    })
+    expect(run(m, Array(3).fill({ at: overJar, pinch: true })).view.phase).toBe('idle')
+    hit = true
+    const grabbed = run(m, [{ at: overJar, pinch: true }])
+    expect(grabbed.intents).toMatchObject([{ type: 'carry', sourceId: 'jar' }])
+    expect(grabbed.view.phase).toBe('grabbed')
+  })
   it('hovers over a source, then a pinch picks it up', () => {
     const m = machine()
     expect(run(m, [{ at: overJar }]).view.phase).toBe('hover')

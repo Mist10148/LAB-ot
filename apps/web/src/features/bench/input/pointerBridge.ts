@@ -17,6 +17,12 @@ export const HAND_POINTER_ID = 1
 export const BENCH_TILT_EVENT = 'sinag:bench-tilt'
 export type BenchTiltDetail = { deg: number }
 
+/** Synchronous hit test supplied by the 3D scene for the camera hand cursor. */
+export const HAND_PICK_EVENT = 'sinag:hand-pick'
+export type HandPickDetail = { x: number; y: number; source: string | null }
+/** Camera hand intents go straight to the 3D drag controller. */
+export const HAND_SCENE_EVENT = 'sinag:hand-scene'
+
 /** R3F records its own capture before the browser rejects a simulated pointer. */
 export function scenePointerCapture(
   target: Pick<Element, 'setPointerCapture' | 'releasePointerCapture'>,

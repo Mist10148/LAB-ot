@@ -2,15 +2,15 @@
 // and the full-screen camera on). The fake camera plays the printed mat, so the tray
 // anchors; it shows no hand, so this checks the wiring end to end: the hand model reads
 // the overlay's video (no front-camera panel), coaches, loads only from this site, and
-// stops back to Touch & mouse; off the mat it says the mat is needed. What a real hand does
-// over the picture is for a phone (hand-mode.md, Task 6).
+// stops back to Touch & mouse; off the mat it says the mat is needed. The source movement
+// test sends synthetic hand intents over a straight-down camera image.
 import { expect, test } from '@playwright/test'
 import { fileURLToPath } from 'node:url'
 import { FAKE_CAMERA } from './browserArgs'
 import { showStageControls, trackErrors } from './helpers'
-import { startVirtual } from './lesson'
+import { goToStep, startVirtual } from './lesson'
 
-const video = fileURLToPath(new URL('./fixtures/mat.y4m', import.meta.url))
+const video = fileURLToPath(new URL('./fixtures/mat-overhead.y4m', import.meta.url))
 
 trackErrors()
 test.use({
@@ -30,6 +30,45 @@ async function chooseMode(page: import('@playwright/test').Page, name: string) {
   await page.keyboard.press('Escape')
   await expect(sheet).toHaveCount(0)
 }
+
+test('an overhead camera hand grab moves a real 3D source', async ({ page }) => {
+  await startVirtual(page)
+  await goToStep(page, 2)
+  await page.getByRole('button', { name: '3D', exact: true }).click()
+  await expect(page.locator('[data-testid="bench-3d"] canvas')).toBeVisible({ timeout: 30_000 })
+  await page.getByRole('button', { name: 'Show 3D over camera' }).click()
+  await expect(page.getByText(/On the printed mat/)).toBeVisible({ timeout: 30_000 })
+  const result = await page.evaluate(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>('[data-testid="bench-3d"] canvas')!
+    const rect = canvas.getBoundingClientRect()
+    const debug = (
+      window as unknown as { __bench3d: { held: () => { x: number; z: number } | null } }
+    ).__bench3d
+    let found: { x: number; y: number; source: string | null } | null = null
+    for (let y = rect.top + 10; y < rect.bottom && !found; y += 10) {
+      for (let x = rect.left + 10; x < rect.right; x += 10) {
+        const detail = { x, y, source: null as string | null }
+        canvas.dispatchEvent(new CustomEvent('sinag:hand-pick', { detail }))
+        if (detail.source) {
+          found = detail
+          break
+        }
+      }
+    }
+    if (!found) return null
+    const send = (detail: unknown[]) =>
+      canvas.dispatchEvent(new CustomEvent('sinag:hand-scene', { detail }))
+    send([{ type: 'carry', sourceId: found.source, at: { x: found.x, z: found.y } }])
+    const before = debug.held()
+    send([{ type: 'move', at: { x: found.x + 100, z: found.y - 100 } }])
+    const after = debug.held()
+    send([{ type: 'cancel' }])
+    return { before, after }
+  })
+  expect(result?.before).not.toBeNull()
+  expect(result?.after).not.toBeNull()
+  expect(result?.after).not.toEqual(result?.before)
+})
 
 test('on the mat, the hand is read from the overlay camera, coaches, and stops back to touch', async ({
   page,
